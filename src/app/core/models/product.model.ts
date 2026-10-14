@@ -1,0 +1,112 @@
+/**
+ * @file product.model.ts
+ * @description Định nghĩa cấu trúc dữ liệu sản phẩm nước hoa cao cấp (Haute Parfumerie)
+ * và các biến thể dung tích chiết (Vial 2ml, Travel 5ml, Signature 10ml, Long-term 20ml, Fullbox Flacon).
+ */
+
+/** Nồng độ tinh dầu nước hoa tiêu chuẩn quốc tế */
+export type PerfumeConcentration =
+  | 'EDC'        // Eau de Cologne (2 - 4% tinh dầu)
+  | 'EDT'        // Eau de Toilette (5 - 15% tinh dầu)
+  | 'EDP'        // Eau de Parfum (15 - 20% tinh dầu)
+  | 'Parfum'     // Parfum / Pure Perfume (20 - 30% tinh dầu)
+  | 'Extrait';   // Extrait de Parfum (30 - 40%+ tinh dầu đậm đặc)
+
+/** Phân loại đối tượng mùi hương */
+export type PerfumeGender = 'Men' | 'Women' | 'Unisex';
+
+/** Các nhóm hương chính (Olfactory Fragrance Families) */
+export type ScentFamily =
+  | 'Woody'       // Nhóm Gỗ (Trầm hương, Đàn hương, Tuyết tùng)
+  | 'Citrus'      // Nhóm Cam chanh tươi mát (Bergamot, Quýt, Bưởi)
+  | 'Floral'      // Nhóm Hoa cỏ (Hoa hồng, Hoa nhài, Huệ tây)
+  | 'Oriental'    // Nhóm Phương Đông (Hổ phách, Vani, Gia vị ấm)
+  | 'Aromatic'    // Nhóm Thảo mộc (Oải hương, Xô thơm, Xạ hương)
+  | 'Gourmand'    // Nhóm Ngọt ngào thực phẩm (Caramel, Cà phê, Chocolate)
+  | 'Leather'     // Nhóm Da thuộc (Khói, Da thuộc mộc)
+  | 'Aquatic';    // Nhóm Biển cả / Nước tươi mát
+
+/**
+ * Biến thể dung tích của một dòng nước hoa.
+ * Mỗi dòng nước hoa có thể bán theo chai Fullbox hoặc chiết ra các size nhỏ.
+ */
+export interface PerfumeVariant {
+  /** Mã định danh biến thể (Ví dụ: 'VAR-MFK-BR540-10ML') */
+  id: string;
+  /** Dung tích (ml): 2 (Vial), 5 (Travel), 10 (Signature), 20 (Long-term), 50/70/100 (Fullbox) */
+  volumeMl: number;
+  /** Tên hiển thị dung tích (Ví dụ: 'Chiết 10ml Signature', 'Fullbox 70ml Nguyên Seal') */
+  label: string;
+  /** Đánh dấu là hàng chiết hay chai nguyên seal */
+  isDecant: boolean;
+  /** Giá bán lẻ niêm yết (VNĐ) */
+  price: number;
+  /** Giá vốn ước tính (VNĐ) */
+  costPrice: number;
+  /** Mã vạch Barcode dán trên thân chai dùng cho súng quét POS (Ví dụ: 'MFK-BR540-EXT-10ML') */
+  barcode: string;
+  /** Hệ số biên lợi nhuận áp dụng cho dung tích này (Ví dụ: 2.0x, 1.3x) */
+  multiplier: number;
+  /** Chi phí phụ kiện vỏ chai & vòi vi hạt tính vào giá bán (VNĐ) */
+  accessoryCost: number;
+  /** Tình trạng còn hàng để bán */
+  isAvailable: boolean;
+}
+
+/**
+ * Cấu trúc thông tin 3 tầng hương thơm đặc trưng của nước hoa
+ */
+export interface OlfactoryPyramid {
+  /** Hương đầu (Top notes) - Tỏa hương ngay trong 15 phút đầu */
+  top: string[];
+  /** Hương giữa / Hương tim (Heart/Middle notes) - Linh hồn của mùi hương từ 15 - 60 phút */
+  middle: string[];
+  /** Hương cuối / Hương nền (Base notes) - Lưu hương lâu dài nhất trên da 4 - 12h+ */
+  base: string[];
+}
+
+/**
+ * Cấu trúc dữ liệu chi tiết chai nước hoa trong hệ thống Authentic
+ */
+export interface Product {
+  /** Mã định danh sản phẩm (Ví dụ: 'PROD-MFK-BR540-EXT') */
+  id: string;
+  /** Tên đầy đủ (Ví dụ: 'Baccarat Rouge 540 Extrait de Parfum') */
+  name: string;
+  /** Thương hiệu nhà hương (Ví dụ: 'Maison Francis Kurkdjian', 'Tom Ford', 'Le Labo') */
+  brand: string;
+  /** Nồng độ tinh dầu */
+  concentration: PerfumeConcentration;
+  /** Phân khúc giới tính */
+  gender: PerfumeGender;
+  /** Xuất xứ (Pháp, Ý, Anh, Mỹ...) */
+  origin: string;
+  /** Năm phát hành */
+  releaseYear?: number;
+  /** Nghệ nhân chế tác mùi hương (Perfumer / Nose) */
+  perfumer?: string;
+  /** Các nhóm hương chính */
+  scentFamily: ScentFamily[];
+  /** Kim tự tháp 3 tầng hương thơm */
+  scentNotes: OlfactoryPyramid;
+  /** Mô tả trải nghiệm cảm xúc và phong cách mùi hương */
+  description: string;
+  /** Ảnh đại diện chính */
+  thumbnail: string;
+  /** Bộ sưu tập ảnh chi tiết */
+  images: string[];
+  /** Dung tích chai gốc chuẩn của nhà sản xuất (Ví dụ: 70ml hoặc 100ml) */
+  originalVolumeMl: number;
+  /** Giá niêm yết chai Fullbox nguyên seal của hãng (VNĐ) */
+  fullboxPrice: number;
+  /** Danh sách các biến thể chiết và fullbox */
+  variants: PerfumeVariant[];
+  /** Điểm đánh giá trung bình (1 - 5 sao) */
+  rating: number;
+  /** Số lượt đánh giá */
+  reviewCount: number;
+  /** Sản phẩm nổi bật / Best-seller trên trang chủ */
+  isFeatured: boolean;
+  /** Trạng thái kinh doanh */
+  isActive: boolean;
+}
