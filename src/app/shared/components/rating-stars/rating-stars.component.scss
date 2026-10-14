@@ -1,0 +1,70 @@
+@use 'styles/variables' as *;
+
+.rating-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: $font-sans;
+
+  &__icons {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+  }
+
+  &__star {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: $color-gold-accent;
+
+    &--empty {
+      color: #dcdad5;
+    }
+  }
+
+  &__svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  &__score {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: $text-primary;
+  }
+
+  &__count {
+    font-size: 0.75rem;
+    color: $text-muted;
+  }
+
+  // Modifiers
+  &--sm {
+    gap: 4px;
+    .rating-stars__svg {
+      width: 12px;
+      height: 12px;
+    }
+    .rating-stars__score {
+      font-size: 0.75rem;
+    }
+    .rating-stars__count {
+      font-size: 0.6875rem;
+    }
+  }
+
+  &--lg {
+    gap: 8px;
+    .rating-stars__svg {
+      width: 20px;
+      height: 20px;
+    }
+    .rating-stars__score {
+      font-size: 1rem;
+    }
+    .rating-stars__count {
+      font-size: 0.875rem;
+    }
+  }
+}

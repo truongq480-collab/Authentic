@@ -1,0 +1,98 @@
+<article class="perfume-card" (click)="onCardClick()">
+  <!-- Khung ảnh sản phẩm -->
+  <div class="perfume-card__media">
+    <img
+      [src]="product().thumbnail"
+      [alt]="product().name"
+      class="perfume-card__image"
+      loading="lazy"
+    />
+
+    <!-- Huy hiệu nồng độ tinh dầu -->
+    <span class="perfume-card__badge-concentration">
+      {{ product().concentration | concentration }}
+    </span>
+
+    @if (product().isFeatured) {
+      <span class="perfume-card__badge-vip badge-vip-gold">
+        ★ Niche VIP
+      </span>
+    }
+  </div>
+
+  <!-- Thông tin nội dung -->
+  <div class="perfume-card__content">
+    <div class="perfume-card__brand-row">
+      <span class="perfume-card__brand label-caps">{{ product().brand }}</span>
+      <span class="perfume-card__gender">{{ product().gender }}</span>
+    </div>
+
+    <h3 class="perfume-card__title" [title]="product().name">
+      {{ product().name }}
+    </h3>
+
+    <!-- Đánh giá sao -->
+    @if (showRating()) {
+      <div class="perfume-card__rating">
+        <app-rating-stars
+          [rating]="product().rating"
+          [reviewCount]="product().reviewCount"
+          size="sm"
+        />
+      </div>
+    }
+
+    <!-- Nốt hương tóm tắt -->
+    <p class="perfume-card__notes">
+      <span class="perfume-card__notes-label">Hương chính:</span>
+      {{ product().scentNotes.top.slice(0, 2).join(', ') }}, {{ product().scentNotes.middle[0] }}
+    </p>
+
+    <!-- Bộ chọn dung tích chiết nhanh -->
+    @if (showQuickSelect() && product().variants.length > 0) {
+      <div class="perfume-card__variants" (click)="$event.stopPropagation()">
+        <span class="perfume-card__variants-hint">Chọn dung tích:</span>
+        <div class="perfume-card__variant-pills">
+          @for (variant of product().variants; track variant.id) {
+            <button
+              type="button"
+              class="perfume-card__variant-pill"
+              [class.perfume-card__variant-pill--active]="selectedVariant()?.id === variant.id"
+              (click)="onSelectVariant(variant, $event)"
+              [title]="variant.label"
+            >
+              {{ variant.volumeMl }}ml
+            </button>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- Chân thẻ: Giá & Nút thêm vào giỏ -->
+    <div class="perfume-card__footer">
+      <div class="perfume-card__price-box">
+        <span class="perfume-card__price-label">
+          {{ selectedVariant()?.volumeMl | perfumeVolume:selectedVariant()?.isDecant:true }}
+        </span>
+        <span class="perfume-card__price-value">
+          {{ selectedVariant()?.price | currencyVnd }}
+        </span>
+      </div>
+
+      <button
+        type="button"
+        class="perfume-card__add-btn"
+        (click)="onAddToCart($event)"
+        aria-label="Thêm chai chiết này vào giỏ hàng"
+        title="Thêm vào giỏ"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="perfume-card__cart-icon">
+          <circle cx="9" cy="21" r="1"></circle>
+          <circle cx="20" cy="21" r="1"></circle>
+          <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+        </svg>
+        <span class="perfume-card__add-text">Thêm</span>
+      </button>
+    </div>
+  </div>
+</article>

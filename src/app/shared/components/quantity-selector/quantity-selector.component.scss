@@ -1,0 +1,114 @@
+@use 'styles/variables' as *;
+
+.quantity-selector {
+  display: inline-flex;
+  align-items: center;
+  background-color: $color-surface-lowest;
+  border: 1px solid $color-surface-dim;
+  border-radius: $radius-base;
+  overflow: hidden;
+  transition: $transition-fast;
+
+  &:hover {
+    border-color: $color-primary-light;
+  }
+
+  &:focus-within {
+    border-color: $color-primary;
+    box-shadow: 0 0 0 2px $color-primary-dim;
+  }
+
+  &__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    background-color: transparent;
+    color: $text-primary;
+    border: none;
+    cursor: pointer;
+    transition: $transition-fast;
+
+    &:hover:not(:disabled) {
+      background-color: $color-surface-low;
+      color: $color-primary;
+    }
+
+    &:disabled {
+      color: $text-muted;
+      cursor: not-allowed;
+      opacity: 0.4;
+    }
+  }
+
+  &__icon {
+    width: 14px;
+    height: 14px;
+  }
+
+  &__input {
+    width: 44px;
+    height: 36px;
+    text-align: center;
+    border: none;
+    background: transparent;
+    font-family: $font-sans;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: $text-primary;
+    padding: 0;
+    margin: 0;
+
+    // Ẩn spinner mũi tên tăng giảm mặc định của browser
+    &::-webkit-inner-spin-button,
+    &::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    -moz-appearance: textfield;
+
+    &:focus {
+      outline: none;
+      box-shadow: none;
+    }
+  }
+
+  // Modifiers
+  &--sm {
+    .quantity-selector__btn {
+      width: 28px;
+      height: 28px;
+    }
+    .quantity-selector__icon {
+      width: 12px;
+      height: 12px;
+    }
+    .quantity-selector__input {
+      width: 32px;
+      height: 28px;
+      font-size: 0.8125rem;
+    }
+  }
+
+  &--lg {
+    .quantity-selector__btn {
+      width: 44px;
+      height: 44px;
+    }
+    .quantity-selector__icon {
+      width: 16px;
+      height: 16px;
+    }
+    .quantity-selector__input {
+      width: 52px;
+      height: 44px;
+      font-size: 1.0625rem;
+    }
+  }
+
+  &--disabled {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+}

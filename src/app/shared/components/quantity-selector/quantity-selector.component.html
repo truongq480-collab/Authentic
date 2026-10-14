@@ -1,0 +1,37 @@
+<div [class]="'quantity-selector quantity-selector--' + size()" [class.quantity-selector--disabled]="disabled()">
+  <button
+    type="button"
+    class="quantity-selector__btn quantity-selector__btn--decrease"
+    (click)="decrease()"
+    [disabled]="disabled() || quantity() <= min()"
+    aria-label="Giảm số lượng"
+  >
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="quantity-selector__icon">
+      <line x1="5" y1="12" x2="19" y2="12"></line>
+    </svg>
+  </button>
+
+  <input
+    type="number"
+    class="quantity-selector__input"
+    [value]="quantity()"
+    [min]="min()"
+    [max]="max()"
+    [disabled]="disabled()"
+    (change)="onInputChange($event)"
+    aria-label="Số lượng sản phẩm"
+  />
+
+  <button
+    type="button"
+    class="quantity-selector__btn quantity-selector__btn--increase"
+    (click)="increase()"
+    [disabled]="disabled() || quantity() >= max()"
+    aria-label="Tăng số lượng"
+  >
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="quantity-selector__icon">
+      <line x1="12" y1="5" x2="12" y2="19"></line>
+      <line x1="5" y1="12" x2="19" y2="12"></line>
+    </svg>
+  </button>
+</div>

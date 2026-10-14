@@ -1,0 +1,229 @@
+@use 'styles/variables' as *;
+@use 'styles/mixins' as *;
+
+.perfume-card {
+  display: flex;
+  flex-direction: column;
+  background-color: $color-surface-lowest;
+  border: 1px solid rgba(220, 218, 213, 0.7);
+  border-radius: $radius-lg;
+  overflow: hidden;
+  cursor: pointer;
+  transition: $transition-smooth;
+  font-family: $font-sans;
+  position: relative;
+  height: 100%;
+
+  &:hover {
+    border-color: rgba(197, 153, 72, 0.6);
+    box-shadow: 0 12px 32px rgba(24, 20, 17, 0.1);
+    transform: translateY(-4px);
+
+    .perfume-card__image {
+      transform: scale(1.04);
+    }
+
+    .perfume-card__add-btn {
+      background-color: $color-primary;
+      color: #ffffff;
+      border-color: $color-primary;
+    }
+  }
+
+  // Khung ảnh 3:4 chuẩn mực catalog nước hoa
+  &__media {
+    position: relative;
+    width: 100%;
+    padding-top: 110%; // Tỷ lệ khung ảnh gần 1:1.1 thanh thoát
+    background-color: $color-surface-low;
+    overflow: hidden;
+  }
+
+  &__image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  &__badge-concentration {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    background: rgba(24, 20, 17, 0.78);
+    backdrop-filter: blur(4px);
+    color: #ffffff;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    padding: 3px 8px;
+    border-radius: $radius-xs;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+  }
+
+  &__badge-vip {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+  }
+
+  // Nội dung
+  &__content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: 16px;
+  }
+
+  &__brand-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+
+  &__brand {
+    color: $color-primary;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  &__gender {
+    font-size: 0.6875rem;
+    color: $text-muted;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  &__title {
+    font-family: $font-serif;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    color: $text-primary;
+    line-height: 1.35;
+    margin: 0 0 8px 0;
+    @include text-clamp(2);
+    min-height: 2.7em;
+  }
+
+  &__rating {
+    margin-bottom: 10px;
+  }
+
+  &__notes {
+    font-size: 0.8125rem;
+    color: $text-secondary;
+    line-height: 1.4;
+    margin: 0 0 14px 0;
+    @include text-truncate;
+
+    &-label {
+      font-weight: 600;
+      color: $text-primary;
+    }
+  }
+
+  // Bộ chọn dung tích chiết nhanh
+  &__variants {
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px dashed $color-surface-dim;
+    margin-bottom: 12px;
+  }
+
+  &__variants-hint {
+    display: block;
+    font-size: 0.6875rem;
+    color: $text-muted;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 6px;
+  }
+
+  &__variant-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  &__variant-pill {
+    padding: 4px 8px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    border-radius: $radius-sm;
+    background-color: $color-surface-low;
+    color: $text-secondary;
+    border: 1px solid $color-surface-dim;
+    cursor: pointer;
+    transition: $transition-fast;
+
+    &:hover {
+      border-color: $color-primary-light;
+      color: $color-primary;
+    }
+
+    &--active {
+      background-color: $color-obsidian;
+      color: #ffffff;
+      border-color: $color-gold-accent;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+  }
+
+  // Chân thẻ
+  &__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 8px;
+  }
+
+  &__price-box {
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__price-label {
+    font-size: 0.6875rem;
+    color: $text-muted;
+    text-transform: uppercase;
+  }
+
+  &__price-value {
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: $color-primary;
+    letter-spacing: -0.01em;
+  }
+
+  &__add-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    border-radius: $radius-base;
+    border: 1px solid $color-gold-accent;
+    background-color: transparent;
+    color: $color-primary;
+    cursor: pointer;
+    transition: $transition-base;
+
+    &:hover {
+      background-color: $color-primary;
+      color: #ffffff;
+      border-color: $color-primary;
+      transform: translateY(-1px);
+    }
+  }
+
+  &__cart-icon {
+    width: 15px;
+    height: 15px;
+  }
+}
