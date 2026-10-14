@@ -106,3 +106,31 @@ $$\text{Giá bán Decant (X ml)} = \left(\frac{\text{Giá Fullbox}}{\text{Dung t
 | `/admin/orders` | `features/admin/order-management` | `ed87d2fa02ca4930bc0cd4a9f4aba716` | Quản lý đơn hàng & Trạm san chiết vật lý |
 | *Layout Header* | `layouts/client-layout/header` | `c6c3e5e7be9b4aec97c4620601346231` | Header độc lập thương hiệu Authentic |
 | *Layout Footer* | `layouts/client-layout/footer` | `00858cc75d584a37a5872e9089aac3dc` | Footer độc lập chuẩn mực |
+
+---
+
+## 6. PHỤ LỤC: DANH SÁCH ĐỐI CHIẾU 19 PHẢN HỒI PHÊ DUYỆT (14/10/2026)
+
+Dưới đây là bảng đối chiếu nguyên văn 19 phản hồi của bạn vào các mục tương ứng trong tài liệu:
+
+| STT | Câu hỏi / Vấn đề làm rõ | Lựa chọn / Ý kiến chỉ đạo của bạn | Vị trí lưu trữ trong tài liệu |
+| :---: | :--- | :--- | :--- |
+| **1** | Tên gọi & Logo thương hiệu chính thức | *"Dùng phương án A cho toàn bộ thương hiệu"* (AUTHENTIC Haute Parfumerie, dùng logo Authentic SVG) | [Mục 1, Dòng 9 - 10](file:///c:/Authentic/project-specs.md#L9-L10) |
+| **2** | Header độc lập: Có menu dropdown & flyout giỏ hàng không? | *"Không"* (Giữ Header tinh gọn, chuyển trang giỏ hàng chuẩn) | [Mục 5, Dòng 107](file:///c:/Authentic/project-specs.md#L107) |
+| **3** | Footer độc lập: Dùng component riêng? | *"Đúng"* (Sử dụng màn hình Footer độc lập của Stitch) | [Mục 5, Dòng 108](file:///c:/Authentic/project-specs.md#L108) |
+| **4** | Lựa chọn Trang chủ chính thức (`/home`) | *"Trang chủ chính thức là trang chủ chung, còn trang kia chỉ xuất hiện khi client bấm vào chai chiết (decant) thôi"* | [Mục 1, Dòng 11 - 13](file:///c:/Authentic/project-specs.md#L11-L13) & [Mục 5, Dòng 97-98](file:///c:/Authentic/project-specs.md#L97-L98) |
+| **5** | Bộ lọc danh sách sản phẩm | *"Đúng vậy"* (Lọc đa chiều theo Hãng, Nhóm hương, Nồng độ, Giá) | [Mục 5, Dòng 99](file:///c:/Authentic/project-specs.md#L99) |
+| **6** | Bộ chọn dung tích trang chi tiết | *"Đúng"* (Chọn giữa 2ml, 5ml, 10ml, 20ml hoặc Fullbox 70ml/100ml) | [Mục 5, Dòng 100](file:///c:/Authentic/project-specs.md#L100) |
+| **7** | Cấu trúc Giỏ hàng & Thanh toán Online | *"Tách làm 2 trang riêng, sẽ thêm trang đang thiếu sau"* (`/cart` riêng, `/checkout` riêng) | [Mục 5, Dòng 101-102](file:///c:/Authentic/project-specs.md#L101-L102) |
+| **8** | Bố cục màn hình POS | *"Đúng"* (Trái: Lưới sản phẩm + Quét mã / Phải: Giỏ hàng + Tính tiền) | [Mục 4.1, Dòng 74-81](file:///c:/Authentic/project-specs.md#L74-L81) |
+| **9** | Admin Dashboard | *"Đúng"* (Biểu đồ doanh thu, cảnh báo chai gốc <15ml, thống kê đơn chiết) | [Mục 5, Dòng 104](file:///c:/Authentic/project-specs.md#L104) |
+| **10** | Admin Quản lý sản phẩm | *"Đúng vậy"* (Cấu hình giá, nồng độ, nhóm hương, dung tích chiết) | [Mục 5, Dòng 105](file:///c:/Authentic/project-specs.md#L105) |
+| **11** | Vai trò Màn hình Admin Quản lý Đơn hàng | *"Frame này đóng vai trò là 'Cầu nối giữa Đơn Hàng Online và Xưởng San Chiết Vật Lý'. Nhờ màn hình này, kỹ thuật viên chiết không bao giờ bị nhầm lẫn giữa hàng chục chai nước hoa đắt đỏ, biết rõ cần rút bao nhiêu ml, vào loại vỏ chai nào, đúng mã Batch nào, và hệ thống tự động trừ kho nguyên liệu chính xác đến từng mililit!"* | [Mục 4.2, Dòng 83 - 89](file:///c:/Authentic/project-specs.md#L83-L89) |
+| **12** | Cơ chế Máy quét mã vạch (Barcode Scanner) | *"Chọn cả 2"* (Bắt mã toàn cục tốc độ cao trên toàn màn hình POS VÀ cho phép nhập/quét tại ô tìm kiếm) | [Mục 4.1, Dòng 75 - 77](file:///c:/Authentic/project-specs.md#L75-L77) |
+| **13** | In nhiệt khổ K80 | *"Đúng"* (Dùng `window.print()` với `@media print` 80mm) | [Mục 4.1, Dòng 81](file:///c:/Authentic/project-specs.md#L81) |
+| **14** | Thanh toán VietQR động tại quầy POS | *"Có"* (Sinh mã VietQR động chứa STK + Số tiền hóa đơn + Mã đơn) | [Mục 4.1, Dòng 79](file:///c:/Authentic/project-specs.md#L79) |
+| **15** | Quản lý kho chai gốc (Flacon-Level) | *"Chọn phương án 1"* (Quản lý cụ thể từng chai: Chai #1 mở nắp, Chai #2 nguyên seal, trừ vào Chai #1) | [Mục 3.1, Dòng 44 - 51](file:///c:/Authentic/project-specs.md#L44-L51) |
+| **16** | Chi phí phụ kiện vỏ chai chiết theo size | *"2ml: 15.000 VNĐ; 5ml: 25.000 VNĐ; 10ml: 35.000 VNĐ; 20ml: 50.000 VNĐ"* | [Mục 3.3, Bảng dòng 56 - 63](file:///c:/Authentic/project-specs.md#L56-L63) |
+| **17** | Hệ số biên lợi nhuận theo size | *"Cho phép linh hoạt"* (Mặc định 2ml: 2.0x, 5ml: 1.5x, 10ml: 1.3x, 20ml: 1.15x nhưng cho phép chỉnh sửa trong Admin) | [Mục 3.3, Dòng 65](file:///c:/Authentic/project-specs.md#L65) |
+| **18** | Lưu trữ ngoại tuyến LocalStorage | *"Có"* (Tự động lưu giỏ hàng POS, đơn tạm treo Hold Orders, dữ liệu trừ kho ml) | [Mục 2.1, Dòng 24](file:///c:/Authentic/project-specs.md#L24) |
+| **19** | Thanh Role Switcher hỗ trợ kiểm thử | *"Có"* (Thanh chuyển đổi vai trò nhanh Khách / POS / Admin) | [Mục 2.1, Dòng 25 - 26](file:///c:/Authentic/project-specs.md#L25-L26) |
