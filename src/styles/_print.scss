@@ -1,0 +1,151 @@
+// ==============================================================================
+// AUTHENTIC HAUTE PARFUMERIE - K80 THERMAL RECEIPT PRINT STYLES
+// File: src/styles/_print.scss (Khổ giấy nhiệt 80mm)
+// ==============================================================================
+
+@media print {
+  // Ẩn tất cả các phần tử UI của trang web
+  header,
+  footer,
+  nav,
+  .no-print,
+  .btn,
+  .role-switcher,
+  .pos-sidebar,
+  .pos-catalog {
+    display: none !important;
+  }
+
+  // Cấu hình trang in nhiệt K80
+  @page {
+    size: 80mm auto;
+    margin: 2mm;
+  }
+
+  html, body {
+    width: 76mm;
+    margin: 0;
+    padding: 0;
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-family: 'Courier New', Courier, monospace, 'Plus Jakarta Sans', sans-serif;
+    font-size: 11px;
+    line-height: 1.35;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  // Khung hóa đơn in nhiệt K80
+  .k80-receipt {
+    display: block !important;
+    width: 76mm;
+    margin: 0 auto;
+    padding: 4mm 2mm;
+    background: #ffffff;
+    color: #000000;
+
+    &__header {
+      text-align: center;
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px dashed #000000;
+    }
+
+    &__logo-title {
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+
+    &__subtitle {
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    &__meta {
+      font-size: 10px;
+      margin-top: 4px;
+      line-height: 1.3;
+    }
+
+    &__divider {
+      border: none;
+      border-top: 1px dashed #000000;
+      margin: 6px 0;
+    }
+
+    &__table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 10px;
+
+      th {
+        text-align: left;
+        border-bottom: 1px dashed #000000;
+        padding: 3px 0;
+        font-weight: bold;
+      }
+
+      td {
+        padding: 4px 0;
+        vertical-align: top;
+      }
+    }
+
+    &__item-name {
+      font-weight: bold;
+      display: block;
+    }
+
+    &__item-variant {
+      font-size: 9px;
+      color: #333333;
+    }
+
+    &__summary {
+      margin-top: 6px;
+      font-size: 10px;
+
+      &-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 2px 0;
+
+        &--total {
+          font-size: 12px;
+          font-weight: 900;
+          border-top: 1px dashed #000000;
+          border-bottom: 1px dashed #000000;
+          padding: 4px 0;
+          margin: 4px 0;
+        }
+      }
+    }
+
+    &__qr {
+      text-align: center;
+      margin: 8px 0;
+
+      img {
+        width: 100px;
+        height: 100px;
+        margin: 0 auto;
+      }
+
+      p {
+        font-size: 9px;
+        margin-top: 2px;
+      }
+    }
+
+    &__footer {
+      text-align: center;
+      font-size: 9px;
+      margin-top: 8px;
+      line-height: 1.3;
+    }
+  }
+}

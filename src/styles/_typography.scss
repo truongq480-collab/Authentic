@@ -1,0 +1,95 @@
+// ==============================================================================
+// AUTHENTIC HAUTE PARFUMERIE - TYPOGRAPHY STYLES
+// File: src/styles/_typography.scss
+// ==============================================================================
+
+@use 'variables' as *;
+
+.font-serif {
+  font-family: $font-serif;
+}
+
+.font-sans {
+  font-family: $font-sans;
+}
+
+// Display & Headline Classes
+.heading-display {
+  font-family: $font-serif;
+  font-size: 3.5rem; // 56px
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+
+  @media (max-width: 767px) {
+    font-size: 2.25rem; // 36px
+  }
+}
+
+.heading-lg {
+  font-family: $font-serif;
+  font-size: 2.5rem; // 40px
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+
+  @media (max-width: 767px) {
+    font-size: 1.75rem; // 28px
+  }
+}
+
+.heading-md {
+  font-family: $font-serif;
+  font-size: 1.75rem; // 28px
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.heading-sm {
+  font-family: $font-serif;
+  font-size: 1.25rem; // 20px
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+// Body Typography
+.text-body-lg {
+  font-family: $font-sans;
+  font-size: 1.125rem; // 18px
+  line-height: 1.6;
+}
+
+.text-body {
+  font-family: $font-sans;
+  font-size: 1rem; // 16px
+  line-height: 1.6;
+}
+
+.text-body-sm {
+  font-family: $font-sans;
+  font-size: 0.875rem; // 14px
+  line-height: 1.5;
+}
+
+.text-caption {
+  font-family: $font-sans;
+  font-size: 0.75rem; // 12px
+  line-height: 1.4;
+}
+
+// Luxury Labels & Accents
+.label-caps {
+  font-family: $font-sans;
+  font-size: 0.6875rem; // 11px
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.label-gold {
+  color: $color-gold-accent;
+}
+
+.label-bronze {
+  color: $color-primary;
+}

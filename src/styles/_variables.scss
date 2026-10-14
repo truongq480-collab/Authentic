@@ -1,0 +1,75 @@
+// ==============================================================================
+// AUTHENTIC HAUTE PARFUMERIE - DESIGN SYSTEM TOKENS & VARIABLES
+// File: src/styles/_variables.scss
+// ==============================================================================
+
+// ------------------------------------------------------------------------------
+// 1. BRAND COLOR PALETTE (Bảng màu nhận diện hoàng gia)
+// ------------------------------------------------------------------------------
+$color-primary:             #8c5e28; // Bronze hoàng gia chủ đạo
+$color-primary-hover:       #734b1d; // Hover đậm
+$color-primary-light:       #aa7b41; // Bronze nhạt
+$color-primary-dim:         rgba(140, 94, 40, 0.12);
+
+// Luxury Metallic Accents
+$color-gold-accent:         #c59948; // Nhũ vàng kim loại
+$color-gold-light:          #e6ca85;
+$color-gold-dim:            rgba(197, 153, 72, 0.15);
+
+// Obsidian & Dark Elements (Topbar, Footer, Primary Dark Action Buttons)
+$color-obsidian:            #181411; // Đen than đá Obsidian cao cấp
+$color-obsidian-card:       #211b17;
+$color-obsidian-border:     #2f2721;
+$color-obsidian-dim:        rgba(24, 20, 17, 0.08);
+
+// Neutral & Haute Surface Backgrounds
+$color-surface:             #fcf9f4; // Kem Haute Cream ấm áp sang trọng
+$color-surface-dim:         #dcdad5; // Viền chia và đường kẻ line nhẹ nhàng
+$color-surface-lowest:      #ffffff; // Trắng tinh khiết cho thẻ card nổi bật
+$color-surface-low:         #f6f3ee; // Nền phụ cho khối card sản phẩm
+$color-surface-high:        #eae6df;
+
+// Typography Colors
+$text-primary:              #181411; // Chữ đậm chính (tiêu đề, giá cả, tên sản phẩm)
+$text-secondary:            #6b625b; // Chữ phụ, mô tả ngắn, phụ chú
+$text-muted:                #9e948a; // Placeholder, nhãn inactive, mã SKU
+$text-light:                #fcf9f4; // Chữ sáng trên nền đen Obsidian / Bronze
+
+// Semantic & Status Colors
+$color-success:             #2e7d32;
+$color-warning:             #ed6c02;
+$color-error:               #d32f2f;
+$color-info:                #0288d1;
+
+// ------------------------------------------------------------------------------
+// 2. TYPOGRAPHY FAMILIES
+// ------------------------------------------------------------------------------
+$font-serif:                'Playfair Display', Georgia, serif;
+$font-sans:                 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+// ------------------------------------------------------------------------------
+// 3. SPACING & GRID SYSTEM
+// ------------------------------------------------------------------------------
+$container-max-width:       1440px;
+$container-padding:         24px;
+$radius-xs:                 4px;
+$radius-sm:                 6px;
+$radius-base:               8px;
+$radius-lg:                 12px;
+$radius-xl:                 16px;
+$radius-full:               9999px;
+
+// ------------------------------------------------------------------------------
+// 4. SHADOWS & ELEVATIONS
+// ------------------------------------------------------------------------------
+$shadow-sm:                 0 1px 2px rgba(24, 20, 17, 0.04);
+$shadow-md:                 0 4px 12px rgba(24, 20, 17, 0.06);
+$shadow-lg:                 0 10px 25px rgba(24, 20, 17, 0.09);
+$shadow-gold:               0 8px 24px rgba(197, 153, 72, 0.22);
+
+// ------------------------------------------------------------------------------
+// 5. TRANSITIONS
+// ------------------------------------------------------------------------------
+$transition-fast:           all 0.15s ease-in-out;
+$transition-base:           all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+$transition-smooth:         all 0.4s cubic-bezier(0.16, 1, 0.3, 1);

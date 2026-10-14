@@ -1,0 +1,249 @@
+// ==============================================================================
+// AUTHENTIC HAUTE PARFUMERIE - GLOBAL STYLES ENTRY POINT
+// File: src/styles.scss
+// ==============================================================================
+
+@use 'sass:color';
+@use 'styles/variables' as *;
+@use 'styles/mixins' as *;
+@use 'styles/typography';
+@use 'styles/reset';
+@use 'styles/print';
+
+
+// ------------------------------------------------------------------------------
+// 1. CSS CUSTOM PROPERTIES ROOT EXPORT (:root mapping)
+// ------------------------------------------------------------------------------
+:root {
+  --primary: #{$color-primary};
+  --primary-hover: #{$color-primary-hover};
+  --primary-light: #{$color-primary-light};
+  --primary-dim: #{$color-primary-dim};
+
+  --accent-gold: #{$color-gold-accent};
+  --accent-gold-light: #{$color-gold-light};
+  --accent-gold-dim: #{$color-gold-dim};
+
+  --obsidian: #{$color-obsidian};
+  --obsidian-card: #{$color-obsidian-card};
+  --obsidian-border: #{$color-obsidian-border};
+
+  --surface: #{$color-surface};
+  --surface-low: #{$color-surface-low};
+  --surface-high: #{$color-surface-high};
+  --surface-dim: #{$color-surface-dim};
+  --surface-white: #{$color-surface-lowest};
+
+  --text-main: #{$text-primary};
+  --text-sub: #{$text-secondary};
+  --text-muted: #{$text-muted};
+  --text-light: #{$text-light};
+
+  --font-serif: #{$font-serif};
+  --font-sans: #{$font-sans};
+
+  --radius-xs: #{$radius-xs};
+  --radius-sm: #{$radius-sm};
+  --radius-base: #{$radius-base};
+  --radius-lg: #{$radius-lg};
+  --radius-xl: #{$radius-xl};
+  --radius-full: #{$radius-full};
+
+  --max-width: #{$container-max-width};
+}
+
+// ------------------------------------------------------------------------------
+// 2. GLOBAL REUSABLE COMPONENTS & BEM ATOMS
+// ------------------------------------------------------------------------------
+
+// Layout Grid Container
+.container {
+  width: 100%;
+  max-width: $container-max-width;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: $container-padding;
+  padding-right: $container-padding;
+
+  @include mobile {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}
+
+// Luxury Buttons
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background-color: $color-primary;
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 0.875rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 12px 24px;
+  border-radius: $radius-base;
+  box-shadow: $shadow-sm;
+  transition: $transition-base;
+
+  &:hover {
+    background-color: $color-primary-hover;
+    transform: translateY(-1px);
+    box-shadow: $shadow-md;
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+}
+
+.btn-obsidian {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background-color: $color-obsidian;
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 0.875rem;
+  letter-spacing: 0.04em;
+  padding: 12px 24px;
+  border-radius: $radius-base;
+  transition: $transition-base;
+
+  &:hover {
+    background-color: color.adjust($color-obsidian, $lightness: 8%);
+    transform: translateY(-1px);
+    box-shadow: $shadow-md;
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+}
+
+.btn-outline-gold {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background-color: transparent;
+  color: $color-primary;
+  border: 1px solid $color-gold-accent;
+  font-weight: 600;
+  font-size: 0.875rem;
+  padding: 11px 22px;
+  border-radius: $radius-base;
+  transition: $transition-base;
+
+  &:hover {
+    background-color: $color-gold-dim;
+    border-color: $color-primary;
+  }
+}
+
+// Badge VIP & Note Fragrance Tag
+.badge-vip-gold {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: linear-gradient(135deg, #dfba73 0%, #c59948 100%);
+  color: #181411;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: $radius-xs;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.badge-decant-tag {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: $radius-full;
+  background-color: $color-surface-dim;
+  color: $text-secondary;
+  border: 1px solid transparent;
+
+  &--active {
+    background-color: $color-obsidian;
+    color: #ffffff;
+    border-color: $color-gold-accent;
+  }
+}
+
+// Haute Parfumerie Card Surface
+.haute-card {
+  background-color: $color-surface-lowest;
+  border: 1px solid rgba(220, 218, 213, 0.7);
+  border-radius: $radius-lg;
+  padding: 20px;
+  transition: $transition-smooth;
+
+  &:hover {
+    border-color: rgba(197, 153, 72, 0.5);
+    box-shadow: $shadow-lg;
+    transform: translateY(-3px);
+  }
+}
+
+// ------------------------------------------------------------------------------
+// 3. ROLE SWITCHER TOOLBAR (Góc màn hình cho kiểm thử nhanh)
+// ------------------------------------------------------------------------------
+.role-switcher {
+  position: fixed;
+  bottom: 16px;
+  right: 16px;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  background: rgba(24, 20, 17, 0.92);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(197, 153, 72, 0.4);
+  border-radius: $radius-full;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+  font-family: $font-sans;
+
+  &__label {
+    color: #dcdad5;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding-left: 4px;
+  }
+
+  &__btn {
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #eae6df;
+    border-radius: $radius-full;
+    transition: $transition-fast;
+
+    &:hover {
+      background: rgba(197, 153, 72, 0.2);
+      color: $color-gold-light;
+    }
+
+    &--active {
+      background: $color-primary;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(140, 94, 40, 0.4);
+    }
+  }
+}

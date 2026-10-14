@@ -1,0 +1,89 @@
+// ==============================================================================
+// AUTHENTIC HAUTE PARFUMERIE - RESPONSIVE BREAKPOINT & UTILITY MIXINS
+// File: src/styles/_mixins.scss
+// ==============================================================================
+
+// ------------------------------------------------------------------------------
+// 1. RESPONSIVE BREAKPOINTS
+// ------------------------------------------------------------------------------
+$breakpoint-mobile:  640px;
+$breakpoint-tablet:  768px;
+$breakpoint-desktop: 1024px;
+$breakpoint-wide:    1280px;
+$breakpoint-xl:      1440px;
+
+@mixin mobile {
+  @media (max-width: #{$breakpoint-mobile - 1px}) { @content; }
+}
+
+@mixin tablet {
+  @media (min-width: #{$breakpoint-tablet}) and (max-width: #{$breakpoint-desktop - 1px}) { @content; }
+}
+
+@mixin desktop {
+  @media (min-width: #{$breakpoint-desktop}) { @content; }
+}
+
+@mixin wide {
+  @media (min-width: #{$breakpoint-wide}) { @content; }
+}
+
+@mixin xl {
+  @media (min-width: #{$breakpoint-xl}) { @content; }
+}
+
+// ------------------------------------------------------------------------------
+// 2. UTILITY FLEX & ALIGNMENT MIXINS
+// ------------------------------------------------------------------------------
+@mixin flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@mixin flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+@mixin flex-column {
+  display: flex;
+  flex-direction: column;
+}
+
+// ------------------------------------------------------------------------------
+// 3. TEXT UTILITIES
+// ------------------------------------------------------------------------------
+@mixin text-truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@mixin text-clamp($lines: 2) {
+  display: -webkit-box;
+  -webkit-line-clamp: $lines;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+// ------------------------------------------------------------------------------
+// 4. SCROLLBAR STYLING
+// ------------------------------------------------------------------------------
+@mixin custom-scrollbar {
+  &::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  &::-webkit-scrollbar-track {
+    background: #f6f3ee;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: #dcdad5;
+    border-radius: 3px;
+    &:hover {
+      background: #aa7b41;
+    }
+  }
+}
