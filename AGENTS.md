@@ -53,3 +53,17 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 - Design services around a single responsibility
 - Use the `providedIn: 'root'` option for singleton services
 - Use the `inject()` function instead of constructor injection
+
+## Architecture & Code Quality Conventions
+
+- **Container / Presentational Pattern**: Separate smart components (data fetching, signal orchestration) from dumb components (pure UI, `input()` and `output()`).
+- **Clean Code & ES6+**: Write self-documenting code, meaningful variable and method names, avoid magic numbers.
+- **CSS / SCSS Styling**: Strictly follow the BEM (Block Element Modifier) naming convention for class names (`.block__element--modifier`).
+- **Comprehensive Documentation**: Provide detailed JSDoc comments for all complex business logic (e.g. decant ml deduction, barcode scan buffer handling, offline sync, K80 receipt printing).
+
+## Micro-tasking & Git Workflow
+
+- Execute features incrementally following micro-tasks.
+- Ensure strict TypeScript typing and 0 compile errors after each task.
+- Commit to Git after each successful micro-task using Conventional Commits (`feat:`, `fix:`, `refactor:`, `style:`, `chore:`).
+
