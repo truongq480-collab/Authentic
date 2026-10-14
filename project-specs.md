@@ -1,217 +1,96 @@
-# TÀI LIỆU ĐẶC TẢ DỰ ÁN & QUY TRÌNH PHÁT TRIỂN HỆ THỐNG AUTHENTIC
-> **Hệ thống Quản lý Bán lẻ Nước hoa Chiết & Điểm bán hàng tại quầy (POS + E-commerce + Admin)**
+# TÀI LIỆU ĐẶC TẢ DỰ ÁN AUTHENTIC HAUTE PARFUMERIE
+> **Hệ thống Quản lý Bán lẻ Nước hoa Chiết Cao Cấp & Điểm Bán Hàng Tại Quầy (POS + E-commerce + Admin)**
 
 ---
 
 ## 1. TỔNG QUAN HỆ THỐNG (SYSTEM OVERVIEW)
 
 ### 1.1. Mục tiêu dự án
-Dự án **Authentic** là giải pháp phần mềm chuyên biệt hóa cho ngành kinh doanh nước hoa chính hãng và **nước hoa chiết** (Decant Perfume). Hệ thống tích hợp 3 trải nghiệm người dùng trên cùng một nền tảng:
-1. **Khách hàng mua sắm Online (Client E-commerce)**: Tìm kiếm mùi hương theo thương hiệu/nhóm hương, trải nghiệm thử qua các dung tích chiết nhỏ (5ml, 10ml) hoặc mua chai nguyên seal (Full size 50ml, 100ml).
-2. **Nhân viên thu ngân tại quầy (POS Terminal)**: Giao diện toàn màn hình, tốc độ xử lý tức thì, hỗ trợ máy quét mã vạch (Barcode Scanner), tính chiết khấu nhanh, tính tiền thừa, treo hóa đơn (Hold orders), và in hóa đơn ra máy in nhiệt K80.
-3. **Quản trị viên (Admin Portal)**: Báo cáo doanh thu đa kênh, quản lý danh mục nước hoa và đặc biệt là **quản lý tồn kho dung tích gốc (ml tinh dầu hao hụt)** kết hợp **quản lý số lượng vỏ chai chiết (vỏ 5ml, vỏ 10ml)**.
+Dự án **Authentic** là hệ thống thương mại điện tử kết hợp POS quầy thu ngân chuyên biệt hóa cho ngành **nước hoa chính hãng và nước hoa chiết cao cấp (Haute Parfumerie Decant)**. Hệ thống giải quyết trọn vẹn 3 trải nghiệm:
+1. **Khách hàng Online (Client E-commerce)**:
+   - Trải nghiệm thử qua Discovery Vial (2ml), Travel Size (5ml), Signature Best Seller (10ml), Long-term (20ml) hoặc Fullbox Flacon (50ml, 70ml, 100ml).
+   - Áp dụng chính sách đặc quyền: **"Thử Trước, Tự Tin Lên Fullbox" (100% Decant Cost Offset)** – Hoàn 100% tiền chai chiết khi lên Fullbox trong 30 ngày.
+2. **Thu ngân tại quầy (POS Terminal)**:
+   - Giao diện tối ưu thao tác nhanh, hỗ trợ máy quét mã vạch (Barcode Scanner) tự động nhận diện SKU chiết (`MFK-BR540-EXT-10ML`).
+   - Tính chiết khấu nhanh (% hoặc số tiền), tiền khách đưa, tính tiền thừa thời gian thực, lưu đơn tạm treo (Hold Orders) và in nhiệt chuẩn K80 (80mm).
+3. **Quản trị viên (Admin Portal)**:
+   - Thống kê doanh thu đa kênh, tỷ lệ đơn Online vs Tại quầy.
+   - Quản lý kho 2 chiều đặc thù: **Dung tích tinh dầu chai gốc (ml)** + **Số lượng vỏ chai rỗng (Vials: 2ml, 5ml, 10ml, 20ml)**.
+   - Tự động cảnh báo ngưỡng cận Flacon (<15ml) để khui chai mới hoặc khóa biến thể 20ml.
 
 ### 1.2. Công nghệ chủ đạo (Tech Stack)
 - **Frontend Framework**: Angular v21 (Standalone Components mặc định, SSR qua Express 5).
 - **Trạng thái & Phản ứng (State Management)**: Angular Signals (`signal`, `computed`, `effect`, `input`, `output`).
-- **Chiến lược render**: `ChangeDetectionStrategy.OnPush` trên 100% components.
+- **Chiến lược render**: `ChangeDetectionStrategy.OnPush` trên toàn bộ components.
 - **Ngôn ngữ**: TypeScript 5.9 (Strict mode enabled, không dùng `any`).
-- **Giao diện & Styling**: SCSS cấu trúc module, phương pháp đặt tên BEM (Block Element Modifier), thiết kế Responsive, hỗ trợ in hóa đơn nhiệt qua `@media print`.
-- **Lưu trữ ngoại tuyến**: IndexedDB / LocalStorage phục vụ cơ chế offline-first cho POS khi mất mạng.
+- **Giao diện & Styling**: SCSS cấu trúc module chuẩn BEM, Palette màu Bronze hoàng gia & Obsidian sang trọng, Google Fonts *Playfair Display* & *Plus Jakarta Sans*.
 
 ---
 
-## 2. DATA SCHEMA CHI TIẾT (NGHIỆP VỤ NƯỚC HOA CHIẾT)
+## 2. DESIGN SYSTEM: AUTHENTIC HAUTE PARFUMERIE
 
-### 2.1. Phân loại & Nồng độ nước hoa
-```typescript
-export type PerfumeConcentration = 'EDC' | 'EDT' | 'EDP' | 'Parfum' | 'Extrait';
-export type PerfumeGender = 'Men' | 'Women' | 'Unisex';
-export type ScentFamily = 'Woody' | 'Citrus' | 'Floral' | 'Oriental' | 'Aromatic' | 'Gourmand' | 'Leather' | 'Aquatic';
-```
+### 2.1. Bảng màu Nhận diện Hoàng gia (Brand Palette)
+- **Primary Bronze**: `#8c5e28` (Chủ đạo hoàng gia) | Hover: `#734b1d` | Light: `#aa7b41` | Dim: `rgba(140, 94, 40, 0.12)`.
+- **Metallic Gold Accents**: Nhũ vàng kim loại `#c59948` | Light: `#e6ca85` | Dim: `rgba(197, 153, 72, 0.15)`.
+- **Obsidian Dark**: Than đá `#181411` | Card: `#211b17` | Border: `#2f2721` | Dim: `rgba(24, 20, 17, 0.08)`.
+- **Haute Surface Cream**: Nền kem `#fcf9f4` | Dim line: `#dcdad5` | White: `#ffffff` | Low: `#f6f3ee` | High: `#eae6df`.
+- **Typography Colors**: Text chính `#181411` | Text phụ `#6b625b` | Muted SKU `#9e948a` | Light text `#fcf9f4`.
+- **Semantic Status**: Success `#2e7d32` | Warning `#ed6c02` | Error `#d32f2f` | Info `#0288d1`.
 
-### 2.2. Chi tiết Biến thể dung tích & Sản phẩm (`Product`)
-Nước hoa chiết có đặc thù: Mỗi sản phẩm gốc có thể bán nguyên chai gốc (Full bottle) hoặc bán theo các dung tích chiết (Decant) với mã barcode riêng biệt để máy quét nhận diện chính xác tại quầy:
-```typescript
-export interface PerfumeVariant {
-  id: string;                      // Mã biến thể (ví dụ: 'VAR-SAUVAGE-10ML')
-  volumeMl: number;                // Dung tích: 5, 10, 20, 50, 100
-  isDecant: boolean;               // true: hàng chiết, false: chai gốc nguyên seal
-  price: number;                   // Giá bán lẻ VND
-  costPrice: number;               // Giá vốn tính toán
-  barcode: string;                 // Mã vạch dán trên thân chai (cho máy quét POS)
-  stockQuantity?: number;          // Số chai chiết sẵn có sẵn (nếu có chiết sẵn)
-}
+### 2.2. Nghệ thuật Chữ (Haute Luxury Typography)
+- **Serif Font (Tiêu đề, Brand, Tên nước hoa)**: `'Playfair Display', Georgia, serif`.
+- **Sans Font (Nội dung, Thông số, Giá bán, Nút bấm)**: `'Plus Jakarta Sans', -apple-system, sans-serif`.
+- Hỗ trợ đầy đủ tiếng Việt không lỗi font, sử dụng `word-break: keep-all` tránh rớt từ đơn lẻ.
 
-export interface Product {
-  id: string;
-  name: string;                    // Tên nước hoa (ví dụ: 'Sauvage Eau de Parfum')
-  brand: string;                   // Hãng (Dior, Chanel, Le Labo, Tom Ford...)
-  concentration: PerfumeConcentration;
-  gender: PerfumeGender;
-  releaseYear?: number;
-  origin?: string;                 // Pháp, Ý, Mỹ...
-  scentFamily: ScentFamily[];      // Nhóm hương chính
-  scentNotes: {
-    top: string[];                 // Hương đầu
-    middle: string[];              // Hương giữa
-    base: string[];                // Hương cuối
-  };
-  description: string;
-  thumbnail: string;
-  images: string[];
-  originalVolumeMl: number;        // Dung tích chai gốc chuẩn (ví dụ: 100ml)
-  variants: PerfumeVariant[];      // Danh sách các dung tích chiết & full
-  rating: number;
-  reviewCount: number;
-  isFeatured: boolean;
-  isActive: boolean;
-}
-```
-
-### 2.3. Tồn kho Tinh dầu & Vỏ chai chiết (`Inventory`)
-Nghiệp vụ chiết yêu cầu trừ kho 2 chiều:
-1. **Dung tích tinh dầu (ml)** trong chai gốc bị giảm khi chiết cho khách.
-2. **Số lượng vỏ chai rỗng (cái)** theo từng size (5ml, 10ml) bị trừ khi lấy vỏ để chiết.
-```typescript
-export interface ProductJuiceInventory {
-  productId: string;               // ID chai nước hoa gốc
-  productName: string;
-  currentJuiceMl: number;          // Số ml tinh dầu còn lại thực tế trong chai gốc
-  originalBottleCapacityMl: number;// Dung tích chai gốc (100ml, 200ml)
-  bottlesCount: number;            // Số chai gốc nguyên seal còn trong kho
-  minAlertMl: number;              // Mức cảnh báo sắp hết nước hoa gốc (ví dụ: dưới 15ml)
-  updatedAt: string;
-}
-
-export interface EmptyVialInventory {
-  vialSizeMl: number;              // 5, 10, 20
-  material: 'glass' | 'plastic';   // Thủy tinh / Nhựa cao cấp
-  vialType: 'spray' | 'roller';    // Dạng xịt / Dạng lăn
-  quantity: number;                // Số vỏ chai còn lại
-  minAlertThreshold: number;       // Cảnh báo hết vỏ chai
-  costPrice: number;               // Giá nhập vỏ chai
-}
-```
-
-### 2.4. Đơn hàng & Phiên POS (`PosOrder`, `PosSession`)
-```typescript
-export interface PosCartItem {
-  cartItemId: string;
-  product: Product;
-  selectedVariant: PerfumeVariant;
-  quantity: number;
-  unitPrice: number;
-  totalPrice: number;
-  note?: string;                   // Ghi chú (Ví dụ: Chiết trực tiếp tại chỗ)
-}
-
-export interface PosOrder {
-  id: string;                      // Mã hóa đơn (Ví dụ: HD-20261014-001)
-  orderType: 'POS' | 'ONLINE';
-  cashierId?: string;
-  cashierName?: string;
-  items: PosCartItem[];
-  subtotal: number;
-  discountType: 'PERCENT' | 'FIXED';
-  discountValue: number;
-  discountAmount: number;
-  finalTotal: number;
-  customerPaid: number;            // Số tiền khách đưa
-  changeReturn: number;            // Tiền thừa trả khách
-  paymentMethod: 'CASH' | 'VIETQR' | 'CARD';
-  status: 'COMPLETED' | 'HOLD' | 'CANCELLED';
-  createdAt: string;
-  completedAt?: string;
-}
-
-export interface HoldOrder {
-  id: string;
-  customerLabel: string;           // Tên gợi nhớ (ví dụ: "Anh áo xanh", "Khách bàn 2")
-  items: PosCartItem[];
-  savedAt: string;
-}
-```
+### 2.3. Utility Classes & Component Atoms (BEM)
+- `.container`: Giới hạn max-width 1440px, padding 24px.
+- `.btn-primary`: Nút nền Bronze chữ trắng, bo góc 8px, hover shadow.
+- `.btn-obsidian`: Nút nền đen than đá sang trọng cho các thao tác điểm nhấn.
+- `.btn-outline-gold`: Viền vàng kim mạ ánh kim sang trọng.
+- `.badge-vip-gold`: Huy hiệu vàng gradient `#dfba73` -> `#c59948`.
+- `.badge-decant-tag`: Tag dung tích chiết bo tròn mềm mại.
+- `.haute-card`: Thẻ sản phẩm viền mỏng tinh tế, hiệu ứng hover nổi và bóng vàng gold nhẹ.
 
 ---
 
-## 3. NGUYÊN TẮC "CHIA NHỎ ĐỂ TRỊ" (MICRO-TASKING ROADMAP)
+## 3. NGHIỆP VỤ NƯỚC HOA CHIẾT & ĐỊNH GIÁ TỰ ĐỘNG
 
-Để đảm bảo code tới đâu chắc tới đó và kiểm soát hoàn hảo lỗi:
+### 3.1. Công thức Định giá ML Tự động (Dynamic ML Multiplier Formula)
+$$\text{Giá bán Decant (X ml)} = \left(\frac{\text{Giá Fullbox}}{\text{Dung tích Fullbox}} \times X\right) \times (1 + \text{Tỷ lệ hao hụt}) \times \text{Hệ số biên lợi nhuận theo Size} + \text{Chi phí phụ kiện}$$
 
-### Giai đoạn 1: Foundation & Data Contracts (Nền móng dữ liệu & Hệ thống giao diện cơ sở)
-- [ ] **Task 1.1**: Cấu hình Style Tokens (Biến màu sắc Luxury/Minimalist, Typography, Reset, Mixins, Print K80 CSS trong `src/styles/`).
-- [ ] **Task 1.2**: Định nghĩa toàn bộ TypeScript Interfaces trong `src/app/core/models/` (`product`, `inventory`, `cart`, `pos`, `order`, `user`).
-- [ ] **Task 1.3**: Xây dựng kho dữ liệu giả lập chuẩn xác trong `src/app/mock-data/` (`perfumes.mock.ts`, `brands.mock.ts`, `orders.mock.ts`).
-- [ ] **Task 1.4**: Hiện thực các Utility Pipes trong `src/app/shared/pipes/` (`currency-vnd`, `perfume-volume`, `concentration`).
-- [ ] **Task 1.5**: Hiện thực Directives trong `src/app/shared/directives/` (`auto-focus`, `barcode-listener`).
+### 3.2. Bậc thang quy mô dung tích (Volume Tiers)
+| Phân loại | Dung tích (X ml) | Mục đích sử dụng | Hệ số lợi nhuận | Chi phí phụ kiện bao gồm |
+| :--- | :---: | :--- | :---: | :--- |
+| **Vial Discovery** | **2ml** | Mẫu thử trải nghiệm | Cao nhất (1.8x – 2.2x) | Ống thủy tinh Borosilicate, vòi xịt mini, công vô trùng |
+| **Travel Decant** | **5ml** | Bỏ túi du lịch | Phổ thông (1.4x – 1.6x) | Vỏ thủy tinh dày dặn, vòi xịt mạ kim loại |
+| **Signature Decant** | **10ml** | Best-Seller chủ lực | Tối ưu biên lợi nhuận (1.2x – 1.4x) | Vỏ cao cấp mạ vàng 18K/bạc, tem laser QR |
+| **Long-term Decant** | **20ml** | Dùng lâu tiết kiệm | Cạnh tranh (1.1x – 1.15x) | Chai chiết dung tích lớn |
+| **Fullbox Flacon** | **50/70/100ml** | Chai nguyên bản | Chuẩn hãng niêm yết | Hộp nguyên seal chính hãng |
 
-### Giai đoạn 2: Reusable UI Components & Base Layouts
-- [ ] **Task 2.1**: Shared UI: `product-card` (Hiển thị thẻ nước hoa, tag nồng độ, các nút chọn chiết 5ml/10ml/gốc nhanh).
-- [ ] **Task 2.2**: Shared UI: `quantity-selector` (Tăng giảm số lượng với nút bấm nhạy, chuẩn OnPush).
-- [ ] **Task 2.3**: Shared UI: `rating-stars` & `confirm-dialog` (Modal xác nhận xóa/hủy đơn).
-- [ ] **Task 2.4**: Layouts: `client-layout` (Header menu, logo, ô tìm kiếm nhanh, icon giỏ hàng badge, Footer).
-- [ ] **Task 2.5**: Layouts: `pos-layout` (Giao diện toàn màn hình, header tối giản hiển thị ca thu ngân, đồng hồ, nút tắt/mở fullscreen).
-- [ ] **Task 2.6**: Layouts: `admin-layout` (Sidebar điều hướng dashboard, danh mục, kho, đơn hàng).
+### 3.3. Tỷ lệ hao hụt dung dịch tiêu chuẩn (1.5%)
+- Tự động khấu trừ **1.5%** hao hụt bay hơi và tráng ống nghiệm cho mỗi lần chiết từ chai gốc (Flacon).
 
-### Giai đoạn 3: Core Business Services (Angular Signals)
-- [ ] **Task 3.1**: `api.service.ts`: Mô phỏng gọi API lấy dữ liệu mock (hỗ trợ delay nhân tạo, phân trang, lọc tìm kiếm).
-- [ ] **Task 3.2**: `storage.service.ts`: Cơ chế lưu trữ offline (lưu giỏ hàng POS, danh sách đơn treo `HoldOrders` vào LocalStorage).
-- [ ] **Task 3.3**: `cart.service.ts`: Quản lý giỏ hàng Online (thêm, sửa số lượng, tính tổng giỏ bằng `computed()`).
-- [ ] **Task 3.4**: `pos-cart.service.ts`: Quản lý giỏ hàng quầy POS (áp dụng giảm giá %, VNĐ, tính tiền thừa thời gian thực, lưu trữ danh sách đơn treo).
-- [ ] **Task 3.5**: `barcode.service.ts`: Lắng nghe chuỗi phím nhập tốc độ cao từ máy quét mã vạch và tự động add vào giỏ hàng POS.
-- [ ] **Task 3.6**: `print.service.ts`: Chuẩn bị dữ liệu và kích hoạt lệnh in hóa đơn ra máy in nhiệt khổ giấy K80 (80mm).
+### 3.4. Quản lý kho & Barcode tự động
+- Tự động sinh mã SKU / Barcode: Từ mã gốc `MFK-BR540-EXT` sinh ra:
+  - `MFK-BR540-EXT-2ML`
+  - `MFK-BR540-EXT-5ML`
+  - `MFK-BR540-EXT-10ML`
+  - `MFK-BR540-EXT-20ML`
+- Cảnh báo ngưỡng cận Flacon: Khi lượng ml trong chai gốc **< 15ml**, hệ thống phát cảnh báo nhân viên khui chai flacon mới và tự động vô hiệu hóa lựa chọn chiết 20ml trên website.
 
-### Giai đoạn 4: Phân hệ Khách hàng Online (Features/Client)
-- [ ] **Task 4.1**: `features/home`: Banner hero sang trọng, danh sách nhóm hương nổi bật, sản phẩm chiết bán chạy.
-- [ ] **Task 4.2**: `features/products/product-list`: Bộ lọc theo Thương hiệu (Dior, Tom Ford, Le Labo...), Nhóm hương, Mức giá, Sắp xếp.
-- [ ] **Task 4.3**: `features/products/product-detail`: Chi tiết các nốt hương (Top/Heart/Base), tab thông tin, bộ chọn dung tích chiết tương tác cao.
-- [ ] **Task 4.4**: `features/cart/cart-page` & `checkout`: Xem giỏ hàng, nhập địa chỉ nhận hàng, chọn phương thức thanh toán.
-
-### Giai đoạn 5: Phân hệ Bán hàng tại quầy (Features/POS)
-- [ ] **Task 5.1**: `features/pos/pos-terminal`: Màn hình kép POS (Bên trái: Danh mục sản phẩm dạng lưới + tìm kiếm/quét mã; Bên phải: Bảng giỏ hàng, ô nhập tiền khách đưa, tính tiền thừa, nút thanh toán lớn).
-- [ ] **Task 5.2**: `features/pos/pos-hold-orders`: Giao diện danh sách đơn tạm treo, khôi phục đơn khi khách quay lại.
-- [ ] **Task 5.3**: `features/pos/receipt-preview`: Giao diện hóa đơn K80 chuẩn mực (Logo, tên shop, chi tiết món chiết, chiết khấu, QR chuyển khoản, cảm ơn).
-
-### Giai đoạn 6: Phân hệ Quản trị (Features/Admin)
-- [ ] **Task 6.1**: `features/admin/dashboard`: Thống kê doanh thu ngày/tháng, tỷ lệ đơn Online vs Tại quầy, top mùi hương bán chạy.
-- [ ] **Task 6.2**: `features/admin/product-management`: Bảng danh sách sản phẩm, thêm/sửa thông tin và cấu hình các dung tích chiết.
-- [ ] **Task 6.3**: `features/admin/inventory-management`: Theo dõi dung tích ml tinh dầu còn lại trong chai gốc & số lượng vỏ chai chiết tồn kho.
-- [ ] **Task 6.4**: `features/admin/order-management`: Xem và xử lý đơn hàng online, lịch sử hóa đơn POS.
+### 3.5. Chính sách "100% Decant Cost Offset"
+- Khách mua chai chiết trong vòng 30 ngày, nếu nâng cấp lên chai Fullbox sẽ được trừ thẳng 100% số tiền chai chiết vào đơn Fullbox.
 
 ---
 
-## 4. QUY TẮC LẬP TRÌNH (CODING CONVENTIONS)
+## 4. QUY TRÌNH MICRO-TASKING TRIỂN KHAI
 
-1. **Angular v21 & TypeScript Standards**:
-   - Mọi component đều là **Standalone** (mặc định trong v21, không khai báo `standalone: true`).
-   - Sử dụng **Signals** (`signal()`, `computed()`) cho reactivity. Tuyệt đối không dùng `mutate()`, chỉ dùng `set()` hoặc `update()`.
-   - Luôn đặt `changeDetection: ChangeDetectionStrategy.OnPush`.
-   - Sử dụng cú pháp native control flow (`@if`, `@for`, `@switch`) thay thế cho `*ngIf`, `*ngFor`.
-   - Sử dụng `inject()` function thay cho constructor parameter injection.
-   - Sử dụng `input()` và `output()` function thay cho `@Input()` và `@Output()`.
-   - Strict typing: Không dùng `any`. Sử dụng `unknown` hoặc generic khi cần.
-2. **Container / Presentational Component Pattern**:
-   - Tách biệt rõ: Component chứa logic/gọi service (Smart/Container) và Component thuần hiển thị nhận input/phát output (Dumb/Presentational).
-3. **BEM Styling Convention**:
-   - Đặt tên class CSS theo cấu trúc: `.block__element--modifier`.
-   - Không lồng selector quá 3 cấp trong SCSS.
-4. **JSDoc & Clean Code**:
-   - Viết comment mô tả rõ ràng ở các hàm nghiệp vụ: tính hao hụt ml chiết, tính chiết khấu kép, buffer xử lý máy quét barcode.
+Để dự án luôn trong trạng thái ổn định, sạch sẽ, không lỗi và có thể kiểm tra từng bước:
 
----
-
-## 5. TIÊU CHUẨN REVIEW, REFACTOR & GIT WORKFLOW
-
-### 5.1. Tiêu chuẩn nghiệm thu (Definition of Done - DoD)
-- Code chạy không có lỗi TypeScript, không có warning trong console.
-- Đúng thiết kế UI sang trọng, responsive mượt mà.
-- Đáp ứng WCAG AA accessibility (tương phản màu sắc, hỗ trợ bàn phím, ARIA labels).
-
-### 5.2. Quy chuẩn Git Commit (Conventional Commits)
-Mỗi micro-task hoàn thành bắt buộc commit theo định dạng:
-- `feat(<module>): <mô tả tính năng mới>` (ví dụ: `feat(core): implement perfume models and inventory schemas`)
-- `fix(<module>): <mô tả lỗi đã sửa>`
-- `refactor(<module>): <mô tả phần tối ưu hóa code>`
-- `style(<module>): <mô tả thay đổi giao diện, css>`
-- `chore(<module>): <cập nhật cấu hình, dependencies>`
+- **Bước 1 (Styles & Design System)**: Tích hợp hoàn chỉnh SCSS Global, Variables, Mixins, Typography, Reset theo chuẩn của Haute Parfumerie vào `src/styles/`.
+- **Bước 2 (Core Models & Pricing Formula)**: Hiện thực toàn bộ Typescript Interfaces (`product`, `inventory`, `cart`, `pos`, `order`, `user`) kèm hàm tiện ích tính giá chiết tự động.
+- **Bước 3 (Mock Data)**: Thiết lập bộ dữ liệu giả lập các dòng nước hoa Niche đình đám (Maison Francis Kurkdjian Baccarat Rouge 540, Tom Ford Oud Wood, Le Labo Santal 33, Creed Aventus, Dior Sauvage).
+- **Bước 4 (Pipes & Directives)**: Hiện thực `currency-vnd`, `perfume-volume`, `concentration`, `auto-focus`, `barcode-listener`.
+- **Bước 5 (Shared UI Components)**: Code các component tái sử dụng (`product-card`, `quantity-selector`, `rating-stars`, `confirm-dialog`).
+- **Bước 6 (Layouts & Navigation)**: Hoàn thiện `client-layout` (Header, Footer), `pos-layout` (Fullscreen POS Header), `admin-layout` (Sidebar).
+- **Bước 7 (Features Implementation)**: Triển khai lần lượt: Client Home/Products/Cart -> POS Terminal -> Admin Inventory & Orders.
