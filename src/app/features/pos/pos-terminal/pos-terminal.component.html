@@ -49,6 +49,28 @@
           Chai Gốc Fullbox
         </button>
       </div>
+
+      <!-- Quick brand tabs -->
+      <div class="pos-catalog__brands">
+        <button
+          type="button"
+          class="pos-brand-tab"
+          [class.pos-brand-tab--active]="selectedBrand() === 'all'"
+          (click)="selectedBrand.set('all')"
+        >
+          Tất Cả Hãng
+        </button>
+        @for (b of brands(); track b.id) {
+          <button
+            type="button"
+            class="pos-brand-tab"
+            [class.pos-brand-tab--active]="selectedBrand().toLowerCase() === b.name.toLowerCase()"
+            (click)="selectedBrand.set(b.name)"
+          >
+            {{ b.name }}
+          </button>
+        }
+      </div>
     </div>
 
     <!-- Product Grid -->
@@ -57,6 +79,10 @@
         <div class="pos-product-card">
           <div class="pos-product-card__thumb">
             <img [src]="perfume.images[0]" [alt]="perfume.name" />
+            <div class="pos-product-card__stock-tag">
+              <span class="stock-dot stock-dot--safe"></span>
+              <span>Kho: {{ perfume.originalVolumeMl }}ml</span>
+            </div>
           </div>
           <div class="pos-product-card__details">
             <span class="pos-product-card__brand">{{ perfume.brand }}</span>

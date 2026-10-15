@@ -35,8 +35,10 @@ export class PosTerminalComponent implements OnInit, OnDestroy {
   private barcodeSubscription?: Subscription;
 
   readonly perfumes = this.apiService.products;
+  readonly brands = this.apiService.brands;
   readonly searchQuery = signal<string>('');
   readonly selectedCategory = signal<'all' | 'decant' | 'fullbox'>('all');
+  readonly selectedBrand = signal<string>('all');
 
   readonly cartItems = this.posCartService.items;
   readonly subtotal = this.posCartService.subtotal;
@@ -52,15 +54,20 @@ export class PosTerminalComponent implements OnInit, OnDestroy {
 
   readonly filteredPerfumes = computed<Perfume[]>(() => {
     const q = this.searchQuery().toLowerCase().trim();
+    const brand = this.selectedBrand().toLowerCase();
+
     return this.perfumes().filter((p) => {
-      const matchName = p.name.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q);
+      const matchSearch = p.name.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q);
+      const matchBrand = brand === 'all' || p.brand.toLowerCase() === brand;
+      if (!matchSearch || !matchBrand) return false;
+
       if (this.selectedCategory() === 'decant') {
-        return matchName && p.variants.some((v: PerfumeVariant) => v.isDecant);
+        return p.variants.some((v: PerfumeVariant) => v.isDecant);
       }
       if (this.selectedCategory() === 'fullbox') {
-        return matchName && p.variants.some((v: PerfumeVariant) => !v.isDecant);
+        return p.variants.some((v: PerfumeVariant) => !v.isDecant);
       }
-      return matchName;
+      return true;
     });
   });
 
