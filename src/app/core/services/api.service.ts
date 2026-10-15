@@ -1,0 +1,331 @@
+/**
+ * @file api.service.ts
+ * @description Centralized API Data Service cho Authentic Haute Parfumerie.
+ * Cung cấp luồng dữ liệu phản ứng (Reactive Signals) cho Danh mục Nước hoa,
+ * Nhà hương (Brands), Đơn hàng đa kênh (Online & POS), và Trạm San Chiết.
+ */
+
+import { Injectable, inject, signal, computed } from '@angular/core';
+import { Product } from '../models/product.model';
+import { BrandInfo, MOCK_BRANDS } from '../../mock-data/brands.mock';
+import { MOCK_PERFUMES } from '../../mock-data/perfumes.mock';
+import { MOCK_ORDERS } from '../../mock-data/orders.mock';
+import { Order, OrderDecantStatus, OrderChannel, DecantOrderItem, CustomerOrderInfo, PaymentStatus } from '../models/order.model';
+import { StorageService, STORAGE_KEYS } from './storage.service';
+
+/** Bộ lọc tìm kiếm sản phẩm */
+export interface ProductFilter {
+  query?: string;
+  brand?: string;
+  concentration?: string;
+  gender?: string;
+  minPrice?: number;
+  maxPrice?: number;
+  isFeatured?: boolean;
+  sortBy?: 'price-asc' | 'price-desc' | 'rating' | 'name' | 'newest';
+}
+
+/** Dữ liệu đầu vào để tạo mới đơn hàng */
+export interface CreateOrderDto {
+  orderChannel: OrderChannel;
+  customer: CustomerOrderInfo;
+  items: DecantOrderItem[];
+  subtotal: number;
+  discountAmount?: number;
+  shippingFee?: number;
+  finalTotal: number;
+  paymentMethod: 'CASH' | 'VIETQR' | 'CARD' | 'COD';
+  paymentStatus?: PaymentStatus;
+  cashierName?: string;
+}
+
+@Injectable({
+  providedIn: 'root',
+})
+export class ApiService {
+  private readonly storage = inject(StorageService);
+
+  /**
+   * Kho sản phẩm nước hoa chính (Signal)
+   * Đồng bộ từ LocalStorage nếu có, mặc định là MOCK_PERFUMES
+   */
+  readonly products = signal<Product[]>(
+    this.storage.getItem<Product[]>(STORAGE_KEYS.PRODUCTS_CATALOG, MOCK_PERFUMES)
+  );
+
+  /** Danh sách các nhà hương Niche nổi tiếng thế giới */
+  readonly brands = signal<BrandInfo[]>(MOCK_BRANDS);
+
+  /**
+   * Danh sách đơn hàng toàn hệ thống (Online + POS + Trạm Chiết)
+   */
+  readonly orders = signal<Order[]>(
+    this.storage.getItem<Order[]>(STORAGE_KEYS.ORDERS_HISTORY, MOCK_ORDERS)
+  );
+
+  /** Cờ trạng thái đang tải dữ liệu */
+  readonly isLoading = signal<boolean>(false);
+
+  /** Danh sách sản phẩm tiêu biểu (Featured) */
+  readonly featuredProducts = computed<Product[]>(() => {
+    return this.products().filter((p) => p.isFeatured && p.isActive);
+  });
+
+  /** Danh sách các thương hiệu nổi bật */
+  readonly featuredBrands = computed<BrandInfo[]>(() => {
+    return this.brands().filter((b) => b.isFeatured);
+  });
+
+  /**
+   * Lấy danh sách sản phẩm theo bộ lọc tuỳ biến
+   */
+  getFilteredProducts(filter?: ProductFilter): Product[] {
+    let list = [...this.products().filter((p) => p.isActive)];
+
+    if (!filter) {
+      return list;
+    }
+
+    if (filter.query && filter.query.trim()) {
+      const q = filter.query.trim().toLowerCase();
+      list = list.filter(
+        (p) =>
+          p.name.toLowerCase().includes(q) ||
+          p.brand.toLowerCase().includes(q) ||
+          p.description.toLowerCase().includes(q) ||
+          p.scentNotes.top.some((note) => note.toLowerCase().includes(q)) ||
+          p.scentNotes.middle.some((note) => note.toLowerCase().includes(q)) ||
+          p.scentNotes.base.some((note) => note.toLowerCase().includes(q))
+      );
+    }
+
+    if (filter.brand && filter.brand !== 'all') {
+      list = list.filter((p) => p.brand.toLowerCase() === filter.brand?.toLowerCase());
+    }
+
+    if (filter.concentration && filter.concentration !== 'all') {
+      list = list.filter((p) => p.concentration.toLowerCase() === filter.concentration?.toLowerCase());
+    }
+
+    if (filter.gender && filter.gender !== 'all') {
+      list = list.filter((p) => p.gender.toLowerCase() === filter.gender?.toLowerCase());
+    }
+
+    if (filter.minPrice !== undefined && filter.minPrice > 0) {
+      list = list.filter((p) => p.fullboxPrice >= (filter.minPrice ?? 0));
+    }
+
+    if (filter.maxPrice !== undefined && filter.maxPrice > 0) {
+      list = list.filter((p) => p.fullboxPrice <= (filter.maxPrice ?? 0));
+    }
+
+    if (filter.isFeatured) {
+      list = list.filter((p) => p.isFeatured);
+    }
+
+    // Sắp xếp
+    if (filter.sortBy) {
+      switch (filter.sortBy) {
+        case 'price-asc':
+          list.sort((a, b) => a.fullboxPrice - b.fullboxPrice);
+          break;
+        case 'price-desc':
+          list.sort((a, b) => b.fullboxPrice - a.fullboxPrice);
+          break;
+        case 'rating':
+          list.sort((a, b) => b.rating - a.rating);
+          break;
+        case 'name':
+          list.sort((a, b) => a.name.localeCompare(b.name));
+          break;
+        case 'newest':
+          list.sort((a, b) => (b.releaseYear || 0) - (a.releaseYear || 0));
+          break;
+      }
+    }
+
+    return list;
+  }
+
+  /**
+   * Tìm sản phẩm theo ID
+   */
+  getProductById(id: string): Product | undefined {
+    return this.products().find((p) => p.id === id);
+  }
+
+  /**
+   * Tìm sản phẩm theo Barcode (quét qua máy POS)
+   */
+  findProductByBarcode(barcode: string): { product: Product; variantIndex: number } | null {
+    for (const product of this.products()) {
+      const idx = product.variants.findIndex((v) => v.barcode === barcode);
+      if (idx !== -1) {
+        return { product, variantIndex: idx };
+      }
+    }
+    return null;
+  }
+
+  /**
+   * Cập nhật thông tin sản phẩm hoặc cấu hình giá
+   */
+  updateProduct(updated: Product): void {
+    this.products.update((list) => {
+      const idx = list.findIndex((p) => p.id === updated.id);
+      if (idx === -1) {
+        return [...list, updated];
+      }
+      const copy = [...list];
+      copy[idx] = updated;
+      return copy;
+    });
+    this.storage.setItem(STORAGE_KEYS.PRODUCTS_CATALOG, this.products());
+  }
+
+  /**
+   * Lấy chi tiết thông tin nhà hương theo ID
+   */
+  getBrandById(id: string): BrandInfo | undefined {
+    return this.brands().find((b) => b.id === id);
+  }
+
+  /**
+   * Lấy chi tiết thông tin nhà hương theo Slug
+   */
+  getBrandBySlug(slug: string): BrandInfo | undefined {
+    return this.brands().find((b) => b.slug === slug);
+  }
+
+  /**
+   * Tìm kiếm đơn hàng theo ID
+   */
+  getOrderById(orderId: string): Order | undefined {
+    return this.orders().find((o) => o.id === orderId);
+  }
+
+  /**
+   * Tạo mới một đơn hàng (Online hoặc POS)
+   */
+  createOrder(dto: CreateOrderDto): Order {
+    const timestamp = Date.now();
+    const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+    const prefix = dto.orderChannel === 'POS' ? 'HD-POS' : 'ORD-ONL';
+    const randomSuffix = Math.floor(100 + Math.random() * 900);
+    const orderId = `${prefix}-${dateStr}-${randomSuffix}`;
+
+    const newOrder: Order = {
+      id: orderId,
+      orderChannel: dto.orderChannel,
+      status: 'PENDING_DECANT',
+      customer: dto.customer,
+      items: dto.items,
+      subtotal: dto.subtotal,
+      discountAmount: dto.discountAmount ?? 0,
+      shippingFee: dto.shippingFee ?? 0,
+      finalTotal: dto.finalTotal,
+      paymentMethod: dto.paymentMethod,
+      paymentStatus: dto.paymentStatus ?? (dto.orderChannel === 'POS' ? 'PAID' : 'UNPAID'),
+      cashierName: dto.cashierName,
+      receiptPrintCount: 0,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+
+    this.orders.update((list) => [newOrder, ...list]);
+    this.storage.setItem(STORAGE_KEYS.ORDERS_HISTORY, this.orders());
+
+    return newOrder;
+  }
+
+  /**
+   * Cập nhật trạng thái đơn hàng (ví dụ: Chuyển sang DECANTING, DECANTED_COMPLETED, COMPLETED)
+   */
+  updateOrderStatus(orderId: string, status: OrderDecantStatus): boolean {
+    let success = false;
+    this.orders.update((list) =>
+      list.map((o) => {
+        if (o.id === orderId) {
+          success = true;
+          return {
+            ...o,
+            status,
+            updatedAt: new Date().toISOString(),
+          };
+        }
+        return o;
+      })
+    );
+
+    if (success) {
+      this.storage.setItem(STORAGE_KEYS.ORDERS_HISTORY, this.orders());
+    }
+    return success;
+  }
+
+  /**
+   * Đánh dấu hoàn tất san chiết cho một món chiết cụ thể trong đơn hàng
+   */
+  markOrderItemExtracted(
+    orderId: string,
+    itemId: string,
+    technicianName: string = 'Kỹ thuật viên Lab'
+  ): boolean {
+    let success = false;
+    this.orders.update((list) =>
+      list.map((o) => {
+        if (o.id === orderId) {
+          const updatedItems = o.items.map((item) => {
+            if (item.itemId === itemId) {
+              success = true;
+              return {
+                ...item,
+                isExtracted: true,
+                extractedAt: new Date().toISOString(),
+                technicianName,
+              };
+            }
+            return item;
+          });
+
+          // Nếu tất cả các món đều đã chiết xong -> tự động chuyển trạng thái đơn sang DECANTED_COMPLETED
+          const allExtracted = updatedItems.every((it) => it.isExtracted);
+          const newStatus = allExtracted ? ('DECANTED_COMPLETED' as const) : o.status;
+
+          return {
+            ...o,
+            items: updatedItems,
+            status: newStatus,
+            updatedAt: new Date().toISOString(),
+          };
+        }
+        return o;
+      })
+    );
+
+    if (success) {
+      this.storage.setItem(STORAGE_KEYS.ORDERS_HISTORY, this.orders());
+    }
+    return success;
+  }
+
+  /**
+   * Ghi nhận đã in hóa đơn nhiệt K80
+   */
+  recordReceiptPrint(orderId: string): void {
+    this.orders.update((list) =>
+      list.map((o) => {
+        if (o.id === orderId) {
+          return {
+            ...o,
+            receiptPrintCount: o.receiptPrintCount + 1,
+            receiptPrintedAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+          };
+        }
+        return o;
+      })
+    );
+    this.storage.setItem(STORAGE_KEYS.ORDERS_HISTORY, this.orders());
+  }
+}
