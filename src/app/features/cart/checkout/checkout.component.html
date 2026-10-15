@@ -801,22 +801,50 @@
         <div class="checkout-waybill-card">
           <header class="checkout-waybill-card__header">
             <div class="checkout-waybill-card__header-left">
-              <span class="material-symbols-outlined checkout-waybill-card__icon">local_shipping</span>
-              <div>
-                <span class="checkout-waybill-card__label">Mã Vận Đơn Bưu Chính (Tracking No.)</span>
-                <strong class="checkout-waybill-card__code">{{ placedOrder()?.trackingNumber || orderCode() }}</strong>
+              <!-- 1. Mã Đơn Hàng (Order ID) -->
+              <div class="checkout-waybill-card__code-block">
+                <span class="material-symbols-outlined checkout-waybill-card__icon checkout-waybill-card__icon--order">receipt_long</span>
+                <div class="checkout-waybill-card__code-meta">
+                  <span class="checkout-waybill-card__label">Mã Đơn Hàng (Order ID)</span>
+                  <div class="checkout-waybill-card__code-row">
+                    <strong class="checkout-waybill-card__code">{{ orderCode() }}</strong>
+                    <button
+                      type="button"
+                      class="checkout-waybill-card__btn-mini-copy"
+                      (click)="copyOrderCode()"
+                      title="Sao chép mã đơn hàng"
+                      aria-label="Sao chép mã đơn hàng"
+                    >
+                      <span class="material-symbols-outlined">content_copy</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Đường phân cách giữa 2 mã -->
+              <div class="checkout-waybill-card__code-divider" aria-hidden="true"></div>
+
+              <!-- 2. Mã Vận Đơn Bưu Chính (Tracking No.) -->
+              <div class="checkout-waybill-card__code-block">
+                <span class="material-symbols-outlined checkout-waybill-card__icon">local_shipping</span>
+                <div class="checkout-waybill-card__code-meta">
+                  <span class="checkout-waybill-card__label">Mã Vận Đơn Bưu Chính (Tracking No.)</span>
+                  <div class="checkout-waybill-card__code-row">
+                    <strong class="checkout-waybill-card__code">{{ placedOrder()?.trackingNumber || orderCode() }}</strong>
+                    <button
+                      type="button"
+                      class="checkout-waybill-card__btn-mini-copy"
+                      (click)="copyWaybillCode()"
+                      title="Sao chép mã vận đơn bưu chính"
+                      aria-label="Sao chép mã vận đơn bưu chính"
+                    >
+                      <span class="material-symbols-outlined">content_copy</span>
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
             <div class="checkout-waybill-card__header-right">
-              <button
-                type="button"
-                class="checkout-waybill-card__btn-copy"
-                (click)="copyWaybillCode()"
-                title="Sao chép mã vận đơn"
-              >
-                <span class="material-symbols-outlined">content_copy</span>
-                <span>Sao Chép Mã Vận Đơn</span>
-              </button>
               <a
                 [routerLink]="['/order-tracking', placedOrder()?.id || orderCode()]"
                 class="checkout-waybill-card__btn-track"

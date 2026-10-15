@@ -473,6 +473,13 @@ export class CheckoutComponent implements OnDestroy {
   }
 
   /**
+   * Sao chép mã đơn hàng 1-chạm
+   */
+  copyOrderCode(): void {
+    this.copyTransferInfo(this.orderCode(), 'Mã đơn hàng');
+  }
+
+  /**
    * Sao chép mã vận đơn bưu chính 1-chạm
    */
   copyWaybillCode(): void {
