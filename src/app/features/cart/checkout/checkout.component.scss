@@ -1510,7 +1510,7 @@
 // SUCCESS STATE: WAYBILL & ORDER TRACKING HUB
 // ------------------------------------------------------------------------------
 .checkout-success {
-  max-width: 980px;
+  max-width: 1200px;
   margin: $space-xl auto;
   background-color: $color-surface-lowest;
   border: 1px solid rgba(20, 18, 16, 0.1);
@@ -1757,6 +1757,7 @@
     display: flex;
     align-items: center;
     gap: 6px;
+    white-space: nowrap;
   }
 
   &__btn-mini-copy {
@@ -1815,6 +1816,7 @@
     letter-spacing: 0.08em;
     color: $text-muted;
     margin-bottom: 2px;
+    white-space: nowrap;
   }
 
   &__code {
@@ -1823,13 +1825,14 @@
     font-weight: 700;
     color: $color-primary-dark;
     letter-spacing: 0.04em;
+    white-space: nowrap;
   }
 
   &__header-right {
     display: flex;
     align-items: center;
     gap: 10px;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
   }
 
   &__btn-copy {
@@ -1874,6 +1877,7 @@
     letter-spacing: 0.05em;
     text-decoration: none;
     transition: all $transition-fast;
+    white-space: nowrap;
 
     .material-symbols-outlined {
       font-size: 14px;
@@ -1901,6 +1905,7 @@
     border-radius: 12px;
     font-size: 11px;
     font-weight: 700;
+    white-space: nowrap;
   }
 
   &__badge-dot {
@@ -1941,6 +1946,7 @@
     text-transform: uppercase;
     letter-spacing: 0.08em;
     color: $text-muted;
+    white-space: nowrap;
 
     .material-symbols-outlined {
       font-size: 14px;
@@ -2311,6 +2317,7 @@
     background-color: $color-surface-container-highest;
     color: $text-secondary;
     margin-bottom: 6px;
+    white-space: nowrap;
 
     &--success {
       background-color: rgba(46, 125, 50, 0.12);
@@ -2329,7 +2336,7 @@
     color: $text-secondary;
     line-height: 1.4;
     margin: 0 0 4px;
-    max-width: 170px;
+    max-width: 210px;
 
     @media (max-width: 768px) {
       max-width: none;
@@ -2340,6 +2347,7 @@
     font-size: 10px;
     font-weight: 600;
     color: $text-muted;
+    white-space: nowrap;
 
     &--active {
       color: $color-primary;
