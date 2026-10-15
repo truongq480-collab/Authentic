@@ -12,7 +12,7 @@
         </div>
         <span class="header__topbar-divider">|</span>
         <div class="header__topbar-item header__topbar-item--hide-mobile">
-          <span>Miễn phí giao hàng đơn từ 1.000.000đ</span>
+          <a routerLink="/promotions" class="header__topbar-link">Miễn phí giao hàng đơn từ 1.000.000đ</a>
         </div>
         <span class="header__topbar-divider header__topbar-item--hide-mobile">|</span>
         <div class="header__topbar-item header__topbar-hotline">
@@ -215,8 +215,9 @@
       <ul class="header__menu">
         <li class="header__menu-item">
           <a
-            routerLink="/home"
+            routerLink="/"
             routerLinkActive="header__menu-link--active"
+            [routerLinkActiveOptions]="{ exact: true }"
             class="header__menu-link"
             (click)="closeMobileMenu()"
           >
@@ -270,7 +271,8 @@
             class="header__menu-link header__menu-link--promo"
             (click)="closeMobileMenu()"
           >
-            KHUYẾN MÃI
+            <span>KHUYẾN MÃI</span>
+            <span class="header__promo-badge">Ưu Đãi</span>
           </a>
         </li>
       </ul>

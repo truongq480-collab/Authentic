@@ -4,6 +4,10 @@ import { FormsModule } from '@angular/forms';
 import { CartService } from '../../../core/services/cart.service';
 import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
 
+/**
+ * HeaderComponent handles the global Haute Parfumerie luxury navigation bar,
+ * quick search, VIP user drawer, and shortcuts to POS and Decant Admin.
+ */
 @Component({
   selector: 'app-header',
   imports: [RouterLink, RouterLinkActive, FormsModule, CurrencyVndPipe],
