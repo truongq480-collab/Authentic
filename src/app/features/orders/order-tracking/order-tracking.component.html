@@ -124,21 +124,23 @@
                 </p>
               </div>
 
-              @if (order.giftPackaging?.hasHandwrittenCard && order.giftPackaging?.cardMessage) {
-                <div class="checkout-waybill-card__note-col checkout-waybill-card__note-col--gift">
-                  <span class="checkout-waybill-card__note-label">
-                    <span class="material-symbols-outlined">stylus_note</span>
-                    <span>
-                      Thiệp Viết Tay (Nét {{ order.giftPackaging?.cardCalligraphyStyle === 'royal_gold' ? 'Nhũ Vàng' : 'Mực Nâu' }}):
+              @if (order.giftPackaging; as pkg) {
+                @if (pkg.hasHandwrittenCard && pkg.cardMessage) {
+                  <div class="checkout-waybill-card__note-col checkout-waybill-card__note-col--gift">
+                    <span class="checkout-waybill-card__note-label">
+                      <span class="material-symbols-outlined">stylus_note</span>
+                      <span>
+                        Thiệp Viết Tay (Nét {{ pkg.cardCalligraphyStyle === 'royal_gold' ? 'Nhũ Vàng' : 'Mực Nâu' }}):
+                      </span>
+                      <span class="checkout-waybill-card__note-meta">
+                        Gửi: <strong>{{ pkg.cardRecipientName }}</strong> &bull; Từ: <strong>{{ pkg.cardSenderName }}</strong>
+                      </span>
                     </span>
-                    <span class="checkout-waybill-card__note-meta">
-                      Gửi: <strong>{{ order.giftPackaging?.cardRecipientName }}</strong> &bull; Từ: <strong>{{ order.giftPackaging?.cardSenderName }}</strong>
-                    </span>
-                  </span>
-                  <p class="checkout-waybill-card__note-val checkout-waybill-card__note-val--quote">
-                    &ldquo;{{ order.giftPackaging?.cardMessage }}&rdquo;
-                  </p>
-                </div>
+                    <p class="checkout-waybill-card__note-val checkout-waybill-card__note-val--quote">
+                      &ldquo;{{ pkg.cardMessage }}&rdquo;
+                    </p>
+                  </div>
+                }
               }
             </div>
           }
