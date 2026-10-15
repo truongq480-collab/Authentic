@@ -6,7 +6,7 @@
   padding-bottom: $space-3xl;
 
   &__container {
-    max-width: 1040px;
+    max-width: $container-max-width;
     margin: 0 auto;
     padding: 0 $container-padding;
     box-sizing: border-box;
