@@ -59,6 +59,30 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/cart/checkout/checkout.component').then((m) => m.CheckoutComponent),
       },
+      {
+        path: 'order-tracking',
+        loadComponent: () =>
+          import('./features/orders/order-tracking/order-tracking.component').then(
+            (m) => m.OrderTrackingComponent
+          ),
+      },
+      {
+        path: 'order-tracking/:id',
+        loadComponent: () =>
+          import('./features/orders/order-tracking/order-tracking.component').then(
+            (m) => m.OrderTrackingComponent
+          ),
+      },
+      {
+        path: 'tra-cuu-don-hang',
+        redirectTo: 'order-tracking',
+        pathMatch: 'full',
+      },
+      {
+        path: 'tra-cuu-don-hang/:id',
+        redirectTo: 'order-tracking/:id',
+        pathMatch: 'full',
+      },
     ],
   },
 

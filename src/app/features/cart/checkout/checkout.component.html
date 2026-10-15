@@ -715,6 +715,14 @@
                 <span class="material-symbols-outlined">content_copy</span>
                 <span>Sao Chép Mã Vận Đơn</span>
               </button>
+              <a
+                [routerLink]="['/order-tracking', placedOrder()?.id || orderCode()]"
+                class="checkout-waybill-card__btn-track"
+                title="Mở trang tra cứu bưu chính riêng biệt"
+              >
+                <span class="material-symbols-outlined">open_in_new</span>
+                <span>Trang Tra Cứu Riêng</span>
+              </a>
               <div class="checkout-waybill-card__badge">
                 <span class="checkout-waybill-card__badge-dot"></span>
                 <span>{{ shippingMethod() === 'express_2h' ? 'Bảo Ôn Hỏa Tốc 2H' : 'Giao Nhanh Sáp Đỏ' }}</span>

@@ -206,6 +206,19 @@ export class ApiService {
   }
 
   /**
+   * Tìm kiếm đơn hàng linh hoạt theo Mã Đơn (ORD-...) hoặc Mã Vận Đơn Bưu Chính (GRAB-..., GHN-...)
+   */
+  findOrder(query: string): Order | undefined {
+    const q = query.trim().toUpperCase();
+    if (!q) return undefined;
+    return this.orders().find(
+      (o) =>
+        o.id.toUpperCase() === q ||
+        (o.trackingNumber && o.trackingNumber.toUpperCase() === q)
+    );
+  }
+
+  /**
    * Tạo mới một đơn hàng (Online hoặc POS)
    */
   createOrder(dto: CreateOrderDto): Order {

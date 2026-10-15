@@ -1,0 +1,333 @@
+<div class="order-tracking-page">
+  <!-- BREADCRUMBS -->
+  <nav class="order-tracking-page__breadcrumbs" aria-label="Breadcrumb">
+    <div class="order-tracking-page__container">
+      <ol class="order-tracking-page__crumbs-list">
+        <li><a routerLink="/" class="order-tracking-page__crumb-link">Trang Chủ</a></li>
+        <li class="order-tracking-page__crumb-sep">&rsaquo;</li>
+        <li class="order-tracking-page__crumb-current" aria-current="page">Tra Cứu Đơn Hàng & Vận Đơn</li>
+      </ol>
+    </div>
+  </nav>
+
+  <div class="order-tracking-page__container">
+    <!-- SEARCH BAR BOX -->
+    <header class="order-tracking-header">
+      <div class="order-tracking-header__emblem">
+        <span class="material-symbols-outlined">local_shipping</span>
+      </div>
+      <h1 class="order-tracking-header__title">Cổng Tra Cứu Vận Đơn & Hành Trình Đơn Hàng</h1>
+      <p class="order-tracking-header__subtitle">
+        Theo dõi tiến trình bảo quản vô trùng, nạp khí trơ Argon và định vị kiện hàng thời gian thực
+      </p>
+
+      <form class="order-tracking-search" (ngSubmit)="searchOrder()">
+        <div class="order-tracking-search__input-wrap">
+          <span class="material-symbols-outlined order-tracking-search__icon">search</span>
+          <input
+            type="text"
+            class="order-tracking-search__input"
+            [(ngModel)]="searchQuery"
+            name="searchQuery"
+            placeholder="Nhập mã đơn hàng (ORD-ONL-...) hoặc mã vận đơn (GRAB-AUT-..., GHN-AUT-...)"
+            autocomplete="off"
+          />
+        </div>
+        <button type="submit" class="order-tracking-search__btn">
+          <span class="material-symbols-outlined">track_changes</span>
+          <span>Tra Cứu Ngay</span>
+        </button>
+      </form>
+    </header>
+
+    <!-- KẾT QUẢ TRA CỨU ĐƠN HÀNG -->
+    @if (currentOrder(); as order) {
+      <main class="order-tracking-result">
+        <!-- 1. Thẻ Vận Đơn Bưu Chính -->
+        <section class="checkout-waybill-card">
+          <header class="checkout-waybill-card__header">
+            <div class="checkout-waybill-card__header-left">
+              <span class="material-symbols-outlined checkout-waybill-card__icon">local_shipping</span>
+              <div>
+                <span class="checkout-waybill-card__label">Mã Vận Đơn Bưu Chính (Tracking No.)</span>
+                <strong class="checkout-waybill-card__code">{{ order.trackingNumber || order.id }}</strong>
+              </div>
+            </div>
+            <div class="checkout-waybill-card__header-right">
+              <button
+                type="button"
+                class="checkout-waybill-card__btn-copy"
+                (click)="copyWaybillCode(order.trackingNumber || order.id)"
+                title="Sao chép mã vận đơn"
+              >
+                <span class="material-symbols-outlined">content_copy</span>
+                <span>Sao Chép Mã Vận Đơn</span>
+              </button>
+              <div class="checkout-waybill-card__badge">
+                <span class="checkout-waybill-card__badge-dot"></span>
+                <span>{{ order.shippingMethod === 'express_2h' ? 'Bảo Ôn Hỏa Tốc 2H' : 'Giao Nhanh Sáp Đỏ' }}</span>
+              </div>
+            </div>
+          </header>
+
+          <div class="checkout-waybill-card__grid">
+            <div class="checkout-waybill-card__cell">
+              <span class="checkout-waybill-card__cell-title">
+                <span class="material-symbols-outlined">hub</span>
+                <span>Đơn Vị Vận Chuyển</span>
+              </span>
+              <p class="checkout-waybill-card__cell-val">{{ order.carrierName || 'Giao Hàng Hỏa Tốc Bảo Ôn 2H' }}</p>
+            </div>
+
+            <div class="checkout-waybill-card__cell">
+              <span class="checkout-waybill-card__cell-title">
+                <span class="material-symbols-outlined">schedule</span>
+                <span>Thời Gian Dự Kiến Giao</span>
+              </span>
+              <p class="checkout-waybill-card__cell-val checkout-waybill-card__cell-val--eta">
+                {{ order.estimatedDelivery || 'Hôm nay trước 15:30 (120 phút)' }}
+              </p>
+            </div>
+
+            <div class="checkout-waybill-card__cell">
+              <span class="checkout-waybill-card__cell-title">
+                <span class="material-symbols-outlined">inventory_2</span>
+                <span>Quy Cách Kiện Hàng</span>
+              </span>
+              <p class="checkout-waybill-card__cell-val">
+                {{ order.packageWeightGrams || 350 }}g &bull; {{ order.packageSpec || 'Chai Borosilicate vô trùng, Hộp sơn mài lót nhung & Túi gel lạnh' }}
+              </p>
+            </div>
+
+            <div class="checkout-waybill-card__cell">
+              <span class="checkout-waybill-card__cell-title">
+                <span class="material-symbols-outlined">location_on</span>
+                <span>Địa Chỉ Người Nhận</span>
+              </span>
+              <p class="checkout-waybill-card__cell-val">
+                <strong>{{ order.customer.name }}</strong> ({{ order.customer.phone }})<br />
+                <span class="checkout-waybill-card__address">{{ order.customer.shippingAddress }}</span>
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Thanh Tiến Trình San Chiết & Vận Đơn 5 Bước 2 Tầng -->
+        <section class="checkout-timeline-block">
+          <div class="checkout-timeline-block__header">
+            <span class="material-symbols-outlined checkout-timeline-block__icon">timeline</span>
+            <div>
+              <h2 class="checkout-timeline-block__title">Hành Trình Chế Tác & Giao Vận Thượng Lưu</h2>
+              <p class="checkout-timeline-block__subtitle">Theo dõi thời gian thực tiến trình san chiết vô trùng và bàn giao bưu kiện</p>
+            </div>
+          </div>
+
+          <div class="checkout-stepper">
+            <!-- Bước 1: Tiếp Nhận & Ghi Sổ Boutique -->
+            <div class="checkout-step" [class.checkout-step--completed]="(order.timelineStep || 1) >= 1">
+              <div class="checkout-step__marker">
+                <span class="material-symbols-outlined">check</span>
+              </div>
+              <div class="checkout-step__content">
+                <h3 class="checkout-step__title">Tiếp Nhận & Ghi Sổ Boutique</h3>
+                <div class="checkout-step__badge checkout-step__badge--success">
+                  <span>Chờ Xác Nhận Đơn</span>
+                </div>
+                <p class="checkout-step__desc">Hệ thống đã ghi nhận đơn và khóa tồn kho ml Flacon gốc</p>
+                <span class="checkout-step__time">Đã xác nhận &bull; Hoàn tất</span>
+              </div>
+            </div>
+
+            <div class="checkout-step-connector" [class.checkout-step-connector--active]="(order.timelineStep || 1) >= 2"></div>
+
+            <!-- Bước 2: Nghệ Thuật Chiết & Niêm Phong -->
+            <div
+              class="checkout-step"
+              [class.checkout-step--active]="(order.timelineStep || 1) === 2 || (order.timelineStep || 1) === 1"
+              [class.checkout-step--completed]="(order.timelineStep || 1) > 2"
+            >
+              <div class="checkout-step__marker">
+                <span class="material-symbols-outlined">science</span>
+                @if ((order.timelineStep || 1) === 2 || (order.timelineStep || 1) === 1) {
+                  <span class="checkout-step__pulse-ring"></span>
+                }
+              </div>
+              <div class="checkout-step__content">
+                <h3 class="checkout-step__title">Nghệ Thuật Chiết & Niêm Phong</h3>
+                <div class="checkout-step__badge checkout-step__badge--active">
+                  <span>Đang Chuẩn Bị Hàng</span>
+                </div>
+                <p class="checkout-step__desc">Chuyên gia đang chiết vô trùng trong tủ hút & nạp khí trơ Argon</p>
+                <span class="checkout-step__time checkout-step__time--active">Đang xử lý tại Lab...</span>
+              </div>
+            </div>
+
+            <div class="checkout-step-connector" [class.checkout-step-connector--active]="(order.timelineStep || 1) >= 3"></div>
+
+            <!-- Bước 3: Hành Trình Bảo Ôn 20°C -->
+            <div
+              class="checkout-step"
+              [class.checkout-step--active]="(order.timelineStep || 1) === 3"
+              [class.checkout-step--completed]="(order.timelineStep || 1) > 3"
+            >
+              <div class="checkout-step__marker">
+                <span class="material-symbols-outlined">ac_unit</span>
+              </div>
+              <div class="checkout-step__content">
+                <h3 class="checkout-step__title">Hành Trình Bảo Ôn 20°C</h3>
+                <div class="checkout-step__badge">
+                  <span>Đang Giao Hàng</span>
+                </div>
+                <p class="checkout-step__desc">Bàn giao Shipper hỏa tốc vận chuyển bằng thùng giữ lạnh</p>
+                <span class="checkout-step__time">Dự kiến theo lịch trình</span>
+              </div>
+            </div>
+
+            <div class="checkout-step-connector" [class.checkout-step-connector--active]="(order.timelineStep || 1) >= 4"></div>
+
+            <!-- Bước 4: Bàn Giao Tận Tay Quý Khách -->
+            <div
+              class="checkout-step"
+              [class.checkout-step--active]="(order.timelineStep || 1) === 4"
+              [class.checkout-step--completed]="(order.timelineStep || 1) > 4"
+            >
+              <div class="checkout-step__marker">
+                <span class="material-symbols-outlined">home_pin</span>
+              </div>
+              <div class="checkout-step__content">
+                <h3 class="checkout-step__title">Bàn Giao Tận Tay Quý Khách</h3>
+                <div class="checkout-step__badge">
+                  <span>Giao Hàng Xong</span>
+                </div>
+                <p class="checkout-step__desc">Bưu kiện sơn mài được trao tận tay khách hàng</p>
+                <span class="checkout-step__time">Chờ giao đến</span>
+              </div>
+            </div>
+
+            <div class="checkout-step-connector" [class.checkout-step-connector--active]="(order.timelineStep || 1) >= 5"></div>
+
+            <!-- Bước 5: Khai Mở Hương & Bảo Hành -->
+            <div
+              class="checkout-step"
+              [class.checkout-step--completed]="(order.timelineStep || 1) >= 5"
+            >
+              <div class="checkout-step__marker">
+                <span class="material-symbols-outlined">verified</span>
+              </div>
+              <div class="checkout-step__content">
+                <h3 class="checkout-step__title">Khai Mở Hương & Bảo Hành</h3>
+                <div class="checkout-step__badge">
+                  <span>Đơn Hàng Hoàn Tất</span>
+                </div>
+                <p class="checkout-step__desc">Khui hộp thưởng thức & kích hoạt bảo hành 1 đổi 1</p>
+                <span class="checkout-step__time">Đặc quyền VIP</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. Bảng Kê Chi Tiết Sản Phẩm & Minh Bạch Chi Phí -->
+        <section class="checkout-receipt-card">
+          <header class="checkout-receipt-card__header">
+            <span class="material-symbols-outlined checkout-receipt-card__icon">receipt_long</span>
+            <div>
+              <h2 class="checkout-receipt-card__title">Biên Nhận Đơn Hàng Chi Tiết</h2>
+              <p class="checkout-receipt-card__subtitle">Mã đơn: <strong>{{ order.id }}</strong> &bull; Trạng thái thanh toán: <strong>{{ order.paymentStatus === 'PAID' ? 'Đã Thanh Toán' : 'Chưa Thanh Toán' }}</strong></p>
+            </div>
+          </header>
+
+          <div class="checkout-receipt-card__items">
+            @for (item of order.items; track item.itemId) {
+              <div class="checkout-receipt-item">
+                <div class="checkout-receipt-item__left">
+                  <span class="material-symbols-outlined checkout-receipt-item__icon">science</span>
+                  <div class="checkout-receipt-item__info">
+                    <strong class="checkout-receipt-item__name">{{ item.productName }}</strong>
+                    <div class="checkout-receipt-item__meta">
+                      <span class="checkout-receipt-item__brand">{{ item.brand }}</span>
+                      <span class="checkout-receipt-item__dot">&bull;</span>
+                      <span class="checkout-receipt-item__vol">{{ item.volumeMl | perfumeVolume }}</span>
+                      <span class="checkout-receipt-item__dot">&bull;</span>
+                      <span class="checkout-receipt-item__type">{{ item.isDecant ? 'Ống chiết Lab' : 'Chai gốc seal' }}</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="checkout-receipt-item__right">
+                  <span class="checkout-receipt-item__qty">&times; {{ item.quantity }}</span>
+                  <strong class="checkout-receipt-item__price">{{ item.totalPrice | currencyVnd }}</strong>
+                </div>
+              </div>
+            }
+          </div>
+
+          <footer class="checkout-receipt-card__footer">
+            <div class="checkout-receipt-row">
+              <span>Tạm tính giỏ hàng:</span>
+              <strong>{{ order.subtotal | currencyVnd }}</strong>
+            </div>
+            @if (order.discountAmount > 0) {
+              <div class="checkout-receipt-row checkout-receipt-row--discount">
+                <span>Ưu đãi VIP & Voucher:</span>
+                <strong>-{{ order.discountAmount | currencyVnd }}</strong>
+              </div>
+            }
+            <div class="checkout-receipt-row">
+              <span>Phí vận chuyển chuyên dụng:</span>
+              <strong>{{ order.shippingFee | currencyVnd }}</strong>
+            </div>
+            <div class="checkout-receipt-row checkout-receipt-row--total">
+              <span>Tổng Tiền Thanh Toán:</span>
+              <strong class="checkout-receipt-row__final-price">{{ order.finalTotal | currencyVnd }}</strong>
+            </div>
+          </footer>
+        </section>
+
+        <!-- 4. Bộ Công Cụ Tiện Ích Hành Trình & In Ấn -->
+        <footer class="order-tracking-actions">
+          <button type="button" class="checkout-success__btn-print" (click)="printWaybill()">
+            <span class="material-symbols-outlined">print</span>
+            <span>In Vận Đơn / Tải PDF</span>
+          </button>
+          <a href="tel:1900888999" class="checkout-success__btn-concierge">
+            <span class="material-symbols-outlined">support_agent</span>
+            <span>Tổng Đài Concierge 24/7</span>
+          </a>
+          <a routerLink="/products" class="checkout-success__btn-primary">
+            <span>Tiếp Tục Mua Sắm Mùi Hương</span>
+            <span class="material-symbols-outlined">arrow_forward</span>
+          </a>
+        </footer>
+      </main>
+    } @else if (isSearched()) {
+      <!-- EMPTY STATE: KHÔNG TÌM THẤY ĐƠN HÀNG -->
+      <section class="order-tracking-empty">
+        <div class="order-tracking-empty__icon">
+          <span class="material-symbols-outlined">search_off</span>
+        </div>
+        <h2 class="order-tracking-empty__title">Không Tìm Thấy Thông Tin Đơn Hàng</h2>
+        <p class="order-tracking-empty__desc">
+          Mã tra cứu "<strong>{{ searchQuery() }}</strong>" không tồn tại trong hệ thống. Quý khách vui lòng kiểm tra lại mã đơn hàng trong email xác nhận hoặc liên hệ tổng đài hỗ trợ.
+        </p>
+        <div class="order-tracking-empty__actions">
+          <a href="tel:1900888999" class="checkout-success__btn-concierge">
+            <span class="material-symbols-outlined">support_agent</span>
+            <span>Gọi Concierge Hỗ Trợ 24/7</span>
+          </a>
+          <a routerLink="/products" class="checkout-success__btn-primary">
+            <span>Xem Danh Mục Nước Hoa</span>
+          </a>
+        </div>
+      </section>
+    }
+  </div>
+
+  <!-- TOAST FEEDBACK -->
+  @if (toastMessage()) {
+    <aside class="checkout-toast" role="status" aria-live="polite">
+      <div class="checkout-toast__icon">
+        <span class="material-symbols-outlined">check</span>
+      </div>
+      <span class="checkout-toast__text">{{ toastMessage() }}</span>
+    </aside>
+  }
+</div>

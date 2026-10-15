@@ -1534,6 +1534,38 @@
     }
   }
 
+  &__btn-track {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    background-color: rgba(140, 94, 40, 0.08);
+    color: $color-primary-dark;
+    border: 1px solid rgba(197, 153, 72, 0.35);
+    border-radius: 2px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    text-decoration: none;
+    transition: all $transition-fast;
+
+    .material-symbols-outlined {
+      font-size: 14px;
+      color: $color-primary;
+    }
+
+    &:hover {
+      background-color: $color-primary;
+      color: #ffffff;
+      border-color: $color-primary;
+
+      .material-symbols-outlined {
+        color: #ffffff;
+      }
+    }
+  }
+
   &__badge {
     display: inline-flex;
     align-items: center;
