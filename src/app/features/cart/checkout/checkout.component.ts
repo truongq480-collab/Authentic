@@ -105,8 +105,8 @@ export class CheckoutComponent implements OnDestroy {
   // --- PHƯƠNG THỨC GIAO HÀNG (SECTION 2) ---
   readonly shippingMethod = signal<'express_2h' | 'standard'>('express_2h');
 
-  // --- PHƯƠNG THỨC THANH TOÁN (SECTION 3) ---
-  readonly selectedPayment = signal<'vietqr' | 'vnpay' | 'card' | 'ewallet' | 'cod'>('vietqr');
+  // --- PHƯƠNG THỨC THANH TOÁN (SECTION 3: VIETQR HOẶC COD) ---
+  readonly selectedPayment = signal<'vietqr' | 'cod'>('vietqr');
 
   // --- TRẠNG THÁI HOÀN TẤT ĐƠN HÀNG & POPUP VIETQR MODAL ---
   readonly isOrderPlaced = signal<boolean>(false);
@@ -234,9 +234,9 @@ export class CheckoutComponent implements OnDestroy {
   }
 
   /**
-   * Chọn phương thức thanh toán
+   * Chọn phương thức thanh toán (VietQR hoặc COD)
    */
-  setPayment(method: 'vietqr' | 'vnpay' | 'card' | 'ewallet' | 'cod'): void {
+  setPayment(method: 'vietqr' | 'cod'): void {
     this.selectedPayment.set(method);
   }
 
@@ -389,12 +389,7 @@ export class CheckoutComponent implements OnDestroy {
       discountAmount: this.vipDiscountAmount() + this.voucherDiscountAmount(),
       shippingFee: this.shippingFee(),
       finalTotal: finalAmount,
-      paymentMethod:
-        this.selectedPayment() === 'vietqr'
-          ? 'VIETQR'
-          : this.selectedPayment() === 'cod'
-          ? 'COD'
-          : 'CARD',
+      paymentMethod: this.selectedPayment() === 'vietqr' ? 'VIETQR' : 'COD',
       paymentStatus: this.selectedPayment() === 'cod' ? 'UNPAID' : 'PAID',
       shippingMethod: this.shippingMethod(),
       vatInvoice: vatData,
