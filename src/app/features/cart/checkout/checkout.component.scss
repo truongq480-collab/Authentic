@@ -329,6 +329,35 @@
   }
 }
 
+.checkout-location-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  &__badge-row {
+    display: flex;
+    align-items: center;
+  }
+
+  &__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    color: $color-primary-dark;
+    background-color: rgba(140, 94, 40, 0.08);
+    border: 1px solid rgba(197, 153, 72, 0.3);
+    padding: 3px 8px;
+    border-radius: 2px;
+
+    .material-symbols-outlined {
+      font-size: 13px;
+      color: $color-gold-accent;
+    }
+  }
+}
+
 .checkout-field {
   display: flex;
   flex-direction: column;

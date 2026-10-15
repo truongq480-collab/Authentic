@@ -124,53 +124,64 @@
                 />
               </div>
 
-              <!-- Location Selectors (Tỉnh/Thành, Quận/Huyện, Phường/Xã) -->
-              <div class="checkout-form-grid__row-3">
-                <div class="checkout-field">
-                  <label for="provinceSelect" class="checkout-field__label">Tỉnh / Thành phố *</label>
-                  <select
-                    id="provinceSelect"
-                    class="checkout-field__select"
-                    [ngModel]="selectedProvince()"
-                    (ngModelChange)="selectedProvince.set($event)"
-                  >
-                    <option value="TP. Hồ Chí Minh">TP. Hồ Chí Minh</option>
-                    <option value="Hà Nội">Hà Nội</option>
-                    <option value="Đà Nẵng">Đà Nẵng</option>
-                    <option value="Hải Phòng">Hải Phòng</option>
-                    <option value="Cần Thơ">Cần Thơ</option>
-                  </select>
+              <!-- Location Selectors (Tỉnh/Thành, Quận/Huyện, Phường/Xã Chuẩn Sau Sáp Nhập) -->
+              <div class="checkout-location-block">
+                <div class="checkout-location-block__badge-row">
+                  <span class="checkout-location-block__badge">
+                    <span class="material-symbols-outlined">verified</span>
+                    <span>Cập Nhật Đơn Vị Hành Chính Chuẩn Sau Sáp Nhập 2025</span>
+                  </span>
                 </div>
 
-                <div class="checkout-field">
-                  <label for="districtSelect" class="checkout-field__label">Quận / Huyện *</label>
-                  <select
-                    id="districtSelect"
-                    class="checkout-field__select"
-                    [ngModel]="selectedDistrict()"
-                    (ngModelChange)="selectedDistrict.set($event)"
-                  >
-                    <option value="Quận 1">Quận 1</option>
-                    <option value="Quận 3">Quận 3</option>
-                    <option value="TP. Thủ Đức">TP. Thủ Đức</option>
-                    <option value="Bình Thạnh">Bình Thạnh</option>
-                    <option value="Phú Nhuận">Phú Nhuận</option>
-                  </select>
-                </div>
+                <div class="checkout-form-grid__row-3">
+                  <!-- 1. Tỉnh / Thành phố -->
+                  <div class="checkout-field">
+                    <label for="provinceSelect" class="checkout-field__label">Tỉnh / Thành phố *</label>
+                    <select
+                      id="provinceSelect"
+                      class="checkout-field__select"
+                      [ngModel]="selectedProvince()"
+                      (ngModelChange)="onProvinceChange($event)"
+                    >
+                      @for (province of provinces(); track province.code) {
+                        <option [value]="province.name">{{ province.name }}</option>
+                      }
+                    </select>
+                  </div>
 
-                <div class="checkout-field">
-                  <label for="wardSelect" class="checkout-field__label">Phường / Xã *</label>
-                  <select
-                    id="wardSelect"
-                    class="checkout-field__select"
-                    [ngModel]="selectedWard()"
-                    (ngModelChange)="selectedWard.set($event)"
-                  >
-                    <option value="Phường Bến Nghé">Phường Bến Nghé</option>
-                    <option value="Phường Bến Thành">Phường Bến Thành</option>
-                    <option value="Phường Đa Kao">Phường Đa Kao</option>
-                    <option value="Phường Cầu Kho">Phường Cầu Kho</option>
-                  </select>
+                  <!-- 2. Quận / Huyện -->
+                  <div class="checkout-field">
+                    <label for="districtSelect" class="checkout-field__label">Quận / Huyện *</label>
+                    <select
+                      id="districtSelect"
+                      class="checkout-field__select"
+                      [ngModel]="selectedDistrict()"
+                      (ngModelChange)="onDistrictChange($event)"
+                    >
+                      @for (district of availableDistricts(); track district.code) {
+                        <option [value]="district.name">
+                          {{ district.name }}
+                        </option>
+                      }
+                    </select>
+                  </div>
+
+                  <!-- 3. Phường / Xã (Chuẩn sáp nhập kèm gợi ý phường cũ) -->
+                  <div class="checkout-field">
+                    <label for="wardSelect" class="checkout-field__label">Phường / Xã (Sau Sáp Nhập) *</label>
+                    <select
+                      id="wardSelect"
+                      class="checkout-field__select"
+                      [ngModel]="selectedWard()"
+                      (ngModelChange)="onWardChange($event)"
+                    >
+                      @for (ward of availableWards(); track ward.code) {
+                        <option [value]="ward.name">
+                          {{ ward.name }}{{ ward.legacyHint ? ' (' + ward.legacyHint + ')' : '' }}
+                        </option>
+                      }
+                    </select>
+                  </div>
                 </div>
               </div>
 

@@ -12,6 +12,8 @@ import { RouterLink } from '@angular/router';
 import { CartService } from '../../../core/services/cart.service';
 import { ApiService } from '../../../core/services/api.service';
 import { DecantOrderItem, Order, VatInvoiceInfo } from '../../../core/models/order.model';
+import { AdministrativeProvince, AdministrativeDistrict, AdministrativeWard } from '../../../core/models/location.model';
+import { POST_MERGER_VIETNAM_LOCATIONS } from '../../../mock-data/locations.mock';
 import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
 import { PerfumeVolumePipe } from '../../../shared/pipes/perfume-volume.pipe';
 
@@ -42,9 +44,29 @@ export class CheckoutComponent implements OnDestroy {
   readonly fullName = signal<string>('Nguyễn Ngọc Trâm');
   readonly phone = signal<string>('0918 345 678');
   readonly email = signal<string>('tram.nguyen@hautefragrance.vn');
+
+  // --- BỘ LỌC ĐỊA CHỈ LIÊN HOÀN ĐỘNG SAU SÁP NHẬP (FT-04) ---
+  readonly provinces = signal<AdministrativeProvince[]>(POST_MERGER_VIETNAM_LOCATIONS);
   readonly selectedProvince = signal<string>('TP. Hồ Chí Minh');
   readonly selectedDistrict = signal<string>('Quận 1');
   readonly selectedWard = signal<string>('Phường Bến Nghé');
+
+  /**
+   * Danh sách Quận / Huyện thuộc Tỉnh / Thành phố đang chọn
+   */
+  readonly availableDistricts = computed<AdministrativeDistrict[]>(() => {
+    const prov = this.provinces().find((p) => p.name === this.selectedProvince());
+    return prov ? prov.districts : [];
+  });
+
+  /**
+   * Danh sách Phường / Xã thuộc Quận / Huyện đang chọn (chuẩn sau sáp nhập)
+   */
+  readonly availableWards = computed<AdministrativeWard[]>(() => {
+    const dist = this.availableDistricts().find((d) => d.name === this.selectedDistrict());
+    return dist ? dist.wards : [];
+  });
+
   readonly detailedAddress = signal<string>(
     'Căn hộ 12B Tòa nhà Landmark Riverside, 2 Bis Tôn Đức Thắng'
   );
@@ -216,6 +238,39 @@ export class CheckoutComponent implements OnDestroy {
    */
   setPayment(method: 'vietqr' | 'vnpay' | 'card' | 'ewallet' | 'cod'): void {
     this.selectedPayment.set(method);
+  }
+
+  /**
+   * Khi đổi Tỉnh / Thành phố: Tự động cập nhật Quận và Phường đầu tiên của tỉnh đó
+   */
+  onProvinceChange(provinceName: string): void {
+    this.selectedProvince.set(provinceName);
+    const districts = this.availableDistricts();
+    if (districts.length > 0) {
+      this.selectedDistrict.set(districts[0].name);
+      const wards = districts[0].wards;
+      if (wards.length > 0) {
+        this.selectedWard.set(wards[0].name);
+      }
+    }
+  }
+
+  /**
+   * Khi đổi Quận / Huyện: Tự động cập nhật Phường đầu tiên của quận đó
+   */
+  onDistrictChange(districtName: string): void {
+    this.selectedDistrict.set(districtName);
+    const wards = this.availableWards();
+    if (wards.length > 0) {
+      this.selectedWard.set(wards[0].name);
+    }
+  }
+
+  /**
+   * Khi đổi Phường / Xã
+   */
+  onWardChange(wardName: string): void {
+    this.selectedWard.set(wardName);
   }
 
   /**
