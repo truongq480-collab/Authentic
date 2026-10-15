@@ -1,6 +1,14 @@
+/**
+ * @file checkout.component.ts
+ * @description Trình điều khiển trang Giao Hàng & Thanh Toán Cao Cấp (Haute Parfumerie Checkout Step 2)
+ * Quản lý các luồng: Thông tin địa chỉ khách hàng VIP, 2 phương thức vận chuyển chuyên dụng,
+ * 5 cổng thanh toán bảo mật, tóm tắt giỏ hàng sticky và tạo đơn hàng thực tế vào hệ thống Lab San Chiết.
+ */
+
 import { Component, ChangeDetectionStrategy, inject, signal, computed } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { CartService } from '../../../core/services/cart.service';
 import { ApiService } from '../../../core/services/api.service';
 import { DecantOrderItem } from '../../../core/models/order.model';
@@ -9,7 +17,7 @@ import { PerfumeVolumePipe } from '../../../shared/pipes/perfume-volume.pipe';
 
 @Component({
   selector: 'app-checkout',
-  imports: [RouterLink, FormsModule, CurrencyVndPipe, PerfumeVolumePipe],
+  imports: [CommonModule, FormsModule, RouterLink, CurrencyVndPipe, PerfumeVolumePipe],
   templateUrl: './checkout.component.html',
   styleUrl: './checkout.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -18,35 +26,96 @@ export class CheckoutComponent {
   private readonly cartService = inject(CartService);
   private readonly apiService = inject(ApiService);
 
+  // --- DỮ LIỆU TỪ CART SERVICE ---
   readonly cartItems = this.cartService.items;
   readonly subtotal = this.cartService.subtotal;
   readonly shippingFee = this.cartService.shippingFee;
+  readonly appliedVoucher = this.cartService.appliedVoucher;
+  readonly vipDiscountAmount = this.cartService.vipDiscountAmount;
+  readonly voucherDiscountAmount = this.cartService.voucherDiscountAmount;
   readonly finalTotal = this.cartService.finalTotal;
+  readonly totalSavings = this.cartService.totalSavings;
+  readonly selectedComplimentaryVial = this.cartService.selectedComplimentaryVial;
+  readonly giftNote = this.cartService.giftNote;
 
-  readonly fullName = signal<string>('Nguyễn Hoàng Nam');
-  readonly phone = signal<string>('0918 889 900');
-  readonly address = signal<string>('Căn hộ 12.08, Landmark Plus, Bình Thạnh, TP.HCM');
-  readonly notes = signal<string>('Vui lòng bọc hộp quà tặng cao cấp, dán tem mã QR...');
+  // --- THÔNG TIN GIAO NHẬN HÀNG (SECTION 1) ---
+  readonly fullName = signal<string>('Nguyễn Ngọc Trâm');
+  readonly phone = signal<string>('0918 345 678');
+  readonly email = signal<string>('tram.nguyen@hautefragrance.vn');
+  readonly selectedProvince = signal<string>('TP. Hồ Chí Minh');
+  readonly selectedDistrict = signal<string>('Quận 1');
+  readonly selectedWard = signal<string>('Phường Bến Nghé');
+  readonly detailedAddress = signal<string>(
+    'Căn hộ 12B Tòa nhà Landmark Riverside, 2 Bis Tôn Đức Thắng'
+  );
+  readonly deliveryNotes = signal<string>('');
 
-  readonly selectedPayment = signal<'vietqr' | 'cod' | 'card'>('vietqr');
+  // --- PHƯƠNG THỨC GIAO HÀNG (SECTION 2) ---
+  readonly shippingMethod = signal<'express_2h' | 'standard'>('express_2h');
+
+  // --- PHƯƠNG THỨC THANH TOÁN (SECTION 3) ---
+  readonly selectedPayment = signal<'vietqr' | 'vnpay' | 'card' | 'ewallet' | 'cod'>('vietqr');
+
+  // --- TRẠNG THÁI HOÀN TẤT ĐƠN HÀNG ---
   readonly isOrderPlaced = signal<boolean>(false);
   readonly orderCode = signal<string>('');
   readonly paidAmount = signal<number>(0);
+  readonly toastMessage = signal<string | null>(null);
 
+  /**
+   * Tạo URL ảnh VietQR động tích hợp mã đơn hàng và số tiền
+   */
   readonly vietQrUrl = computed<string>(() => {
     const code = this.orderCode();
     const amount = this.paidAmount();
     return `https://api.vietqr.io/image/970422-0901234567-compact2.jpg?amount=${amount}&addInfo=${code}&accountName=AUTHENTIC%20HAUTE%20PARFUMERIE`;
   });
 
-  setPayment(method: 'vietqr' | 'cod' | 'card'): void {
+  /**
+   * Chọn phương thức giao hàng
+   */
+  setShippingMethod(method: 'express_2h' | 'standard'): void {
+    this.shippingMethod.set(method);
+    this.showToast(
+      method === 'express_2h'
+        ? 'Đã chọn Giao Hỏa Tốc 2H bằng thùng giữ lạnh 20°C - 22°C'
+        : 'Đã chọn Giao Nhanh Tiêu Chuẩn Toàn Quốc niêm phong sáp đỏ'
+    );
+  }
+
+  /**
+   * Chọn phương thức thanh toán
+   */
+  setPayment(method: 'vietqr' | 'vnpay' | 'card' | 'ewallet' | 'cod'): void {
     this.selectedPayment.set(method);
   }
 
+  /**
+   * Tải địa chỉ có sẵn từ sổ địa chỉ khách VIP
+   */
+  useSavedAddress(): void {
+    this.fullName.set('Nguyễn Ngọc Trâm');
+    this.phone.set('0918 345 678');
+    this.email.set('tram.nguyen@hautefragrance.vn');
+    this.selectedProvince.set('TP. Hồ Chí Minh');
+    this.selectedDistrict.set('Quận 1');
+    this.selectedWard.set('Phường Bến Nghé');
+    this.detailedAddress.set('Căn hộ 12B Tòa nhà Landmark Riverside, 2 Bis Tôn Đức Thắng');
+    this.showToast('Đã áp dụng địa chỉ mặc định từ Sổ địa chỉ VIP!');
+  }
+
+  /**
+   * Xác nhận đặt hàng & tạo đơn chuyển sang Phòng Lab San Chiết
+   */
   placeOrder(): void {
     const items = this.cartItems();
     if (items.length === 0) {
-      alert('Giỏ hàng của quý khách đang trống!');
+      this.showToast('Giỏ hàng của quý khách đang trống!');
+      return;
+    }
+
+    if (!this.fullName() || !this.phone() || !this.detailedAddress()) {
+      this.showToast('Vui lòng điền đầy đủ các thông tin giao nhận bắt buộc (*)!');
       return;
     }
 
@@ -66,31 +135,63 @@ export class CheckoutComponent {
       volumeToExtractPerUnitMl: ci.selectedVariant.volumeMl,
       totalVolumeToExtractMl: ci.selectedVariant.volumeMl * ci.quantity,
       requiredVialType: ci.selectedVariant.isDecant
-        ? `Vỏ chai chiết Borosilicate ${ci.selectedVariant.volumeMl}ml + Vòi vi hạt mạ kim`
+        ? `Vỏ chai chiết Borosilicate ${ci.selectedVariant.volumeMl}ml + Vòi vi hạt mạ vàng 18K`
         : 'Chai gốc nguyên seal Fullbox',
       isExtracted: !ci.selectedVariant.isDecant,
     }));
 
     const finalAmount = this.finalTotal();
+    const fullAddress = `${this.detailedAddress()}, ${this.selectedWard()}, ${this.selectedDistrict()}, ${this.selectedProvince()}`;
+    const shippingDesc =
+      this.shippingMethod() === 'express_2h'
+        ? '[HỎA TỐC 2H BẢO ÔN 20-22°C]'
+        : '[GIAO NHANH NIÊM PHONG SÁP ĐỎ]';
+
+    const fullCustomerNote = [
+      shippingDesc,
+      this.deliveryNotes() ? `Dặn dò: ${this.deliveryNotes()}` : '',
+      this.giftNote() ? `Thiệp viết tay: ${this.giftNote()}` : '',
+      `Mẫu thử 2ml: ${this.selectedComplimentaryVial()}`,
+    ]
+      .filter(Boolean)
+      .join(' | ');
+
     const order = this.apiService.createOrder({
       orderChannel: 'ONLINE',
       customer: {
         name: this.fullName(),
         phone: this.phone(),
-        shippingAddress: this.address(),
-        customerNote: this.notes(),
+        shippingAddress: fullAddress,
+        customerNote: fullCustomerNote,
       },
       items: orderItems,
       subtotal: this.subtotal(),
+      discountAmount: this.vipDiscountAmount() + this.voucherDiscountAmount(),
       shippingFee: this.shippingFee(),
       finalTotal: finalAmount,
-      paymentMethod: this.selectedPayment() === 'vietqr' ? 'VIETQR' : this.selectedPayment() === 'cod' ? 'COD' : 'CARD',
-      paymentStatus: 'UNPAID',
+      paymentMethod:
+        this.selectedPayment() === 'vietqr'
+          ? 'VIETQR'
+          : this.selectedPayment() === 'cod'
+          ? 'COD'
+          : 'CARD',
+      paymentStatus: this.selectedPayment() === 'cod' ? 'UNPAID' : 'PAID',
     });
 
     this.orderCode.set(order.id);
     this.paidAmount.set(finalAmount);
     this.isOrderPlaced.set(true);
     this.cartService.clearCart();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /**
+   * Toast phản hồi ngắn
+   */
+  private showToast(msg: string): void {
+    this.toastMessage.set(msg);
+    setTimeout(() => {
+      this.toastMessage.set(null);
+    }, 3500);
   }
 }

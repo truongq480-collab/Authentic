@@ -1,163 +1,670 @@
-<div class="checkout-page container">
-  @if (!isOrderPlaced()) {
-    <header class="checkout-page__header">
-      <span class="label-caps label-bronze">Hoàn Tất Đơn Đặt Hàng</span>
-      <h1 class="checkout-page__title">Thông Tin Giao Hàng &amp; Thanh Toán</h1>
-    </header>
+<div class="checkout-page">
+  <!-- ========================================================================= -->
+  <!-- TOP CHECKOUT TRACKER & SECURITY HEADER                                    -->
+  <!-- ========================================================================= -->
+  <section class="checkout-tracker">
+    <div class="container checkout-tracker__container">
+      <!-- Stepper Indicator -->
+      <div class="checkout-tracker__stepper">
+        <!-- Step 1: Completed -->
+        <a routerLink="/cart" class="checkout-tracker__step checkout-tracker__step--completed">
+          <span class="checkout-tracker__step-icon">
+            <span class="material-symbols-outlined">check</span>
+          </span>
+          <span class="checkout-tracker__step-name">1. Giỏ Hàng Tuyển Chọn</span>
+        </a>
 
-    <div class="checkout-page__layout">
-      <!-- Shipping Form -->
-      <form class="checkout-form" (submit)="$event.preventDefault(); placeOrder()">
-        <section class="checkout-form__section">
-          <h2 class="checkout-form__title">1. Thông Tin Nhận Hàng</h2>
-          <div class="checkout-form__grid">
-            <div class="form-group">
-              <label class="form-label" for="fullName">Họ và tên quý khách *</label>
-              <input
-                id="fullName"
-                type="text"
-                class="form-input"
-                placeholder="Nguyễn Văn A"
-                [ngModel]="fullName()"
-                (ngModelChange)="fullName.set($event)"
-                name="fullName"
-                required
-              />
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="phone">Số điện thoại liên hệ *</label>
-              <input
-                id="phone"
-                type="tel"
-                class="form-input"
-                placeholder="0901 234 567"
-                [ngModel]="phone()"
-                (ngModelChange)="phone.set($event)"
-                name="phone"
-                required
-              />
-            </div>
-            <div class="form-group checkout-form__full">
-              <label class="form-label" for="address">Địa chỉ giao hàng chi tiết *</label>
-              <input
-                id="address"
-                type="text"
-                class="form-input"
-                placeholder="Số nhà, tên đường, phường/xã, quận/huyện..."
-                [ngModel]="address()"
-                (ngModelChange)="address.set($event)"
-                name="address"
-                required
-              />
-            </div>
-            <div class="form-group checkout-form__full">
-              <label class="form-label" for="notes">Ghi chú mùi hương / Đóng gói quà</label>
-              <textarea
-                id="notes"
-                class="form-textarea"
-                rows="2"
-                placeholder="Ví dụ: Vui lòng bọc hộp quà tặng cao cấp, dán tem mã QR..."
-                [ngModel]="notes()"
-                (ngModelChange)="notes.set($event)"
-                name="notes"
-              ></textarea>
-            </div>
-          </div>
-        </section>
+        <span class="checkout-tracker__arrow">&rarr;</span>
 
-        <!-- Payment Method -->
-        <section class="checkout-form__section">
-          <h2 class="checkout-form__title">2. Phương Thức Thanh Toán</h2>
-          <div class="checkout-methods">
-            <label
-              class="checkout-method"
-              [class.checkout-method--selected]="selectedPayment() === 'vietqr'"
-            >
-              <input
-                type="radio"
-                name="payment"
-                [checked]="selectedPayment() === 'vietqr'"
-                (change)="setPayment('vietqr')"
-              />
-              <div class="checkout-method__info">
-                <strong>Chuyển khoản nhanh VietQR 24/7 (Khuyên dùng)</strong>
-                <p>Quét mã QR tự động xác nhận trong 3 giây qua ứng dụng ngân hàng.</p>
-              </div>
-            </label>
-
-            <label
-              class="checkout-method"
-              [class.checkout-method--selected]="selectedPayment() === 'cod'"
-            >
-              <input
-                type="radio"
-                name="payment"
-                [checked]="selectedPayment() === 'cod'"
-                (change)="setPayment('cod')"
-              />
-              <div class="checkout-method__info">
-                <strong>Thanh toán tiền mặt khi nhận hàng (COD)</strong>
-                <p>Kiểm tra tem bảo hành chính hãng trước khi thanh toán cho bưu tá.</p>
-              </div>
-            </label>
-          </div>
-        </section>
-
-        <button type="submit" class="btn-obsidian checkout-form__submit-btn">
-          Xác Nhận Đặt Hàng &bull; {{ finalTotal() | currencyVnd }}
-        </button>
-      </form>
-
-      <!-- Cart Mini Summary -->
-      <aside class="checkout-summary">
-        <h3 class="checkout-summary__title">Đơn Hàng Của Quý Khách ({{ cartItems().length }} món)</h3>
-        @for (item of cartItems(); track item.cartItemId) {
-          <div class="checkout-summary__item">
-            <span>{{ item.quantity }}x {{ item.product.name }} ({{ item.selectedVariant.volumeMl | perfumeVolume }})</span>
-            <strong>{{ item.subtotal | currencyVnd }}</strong>
-          </div>
-        }
-        <div class="checkout-summary__divider"></div>
-        <div class="checkout-summary__row">
-          <span>Tạm tính:</span>
-          <strong>{{ subtotal() | currencyVnd }}</strong>
+        <!-- Step 2: Active -->
+        <div class="checkout-tracker__step checkout-tracker__step--active">
+          <span class="checkout-tracker__step-num">2</span>
+          <span class="checkout-tracker__step-name">2. Giao Hàng &amp; Thanh Toán</span>
         </div>
-        <div class="checkout-summary__row">
-          <span>Phí vận chuyển:</span>
-          @if (shippingFee() === 0) {
-            <strong class="cart-summary__free-ship">Miễn phí (Đơn &ge; 1 triệu)</strong>
-          } @else {
-            <strong>{{ shippingFee() | currencyVnd }}</strong>
-          }
-        </div>
-        <div class="checkout-summary__row checkout-summary__row--total">
-          <span>Tổng cộng:</span>
-          <span class="checkout-summary__total-val">{{ finalTotal() | currencyVnd }}</span>
-        </div>
-      </aside>
-    </div>
-  } @else {
-    <!-- Success State -->
-    <div class="checkout-success">
-      <div class="checkout-success__icon">✨</div>
-      <span class="label-caps label-bronze">Đặt Hàng Thành Công</span>
-      <h2 class="checkout-success__title">Cảm Ơn Quý Khách Đã Lựa Chọn AUTHENTIC</h2>
-      <p class="checkout-success__desc">
-        Mã đơn hàng của quý khách: <strong>{{ orderCode() }}</strong> ({{ paidAmount() | currencyVnd }}). Đơn hàng đã được chuyển đến <strong>Phòng Lab San Chiết Vô Trùng</strong> để các chuyên gia tiến hành đóng gói tiêu chuẩn.
-      </p>
 
-      @if (selectedPayment() === 'vietqr') {
-        <div class="checkout-success__qr-box" style="margin: 24px auto; max-width: 300px; padding: 16px; background: #ffffff; border-radius: 8px; border: 1px solid #dcdad5; box-shadow: 0 4px 16px rgba(0,0,0,0.06); text-align: center;">
-          <p style="font-size: 0.85rem; color: #8c5e28; font-weight: 600; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.05em;">Mã VietQR Tự Động Ghi Nhận</p>
-          <img [src]="vietQrUrl()" alt="Mã VietQR Chuyển Khoản" style="width: 100%; border-radius: 6px; display: block;" />
-          <p style="font-size: 0.8rem; color: #6b625b; margin-top: 8px;">Nội dung CK: <strong>{{ orderCode() }}</strong></p>
-        </div>
-      }
+        <span class="checkout-tracker__arrow">&rarr;</span>
 
-      <div class="checkout-success__actions">
-        <a routerLink="/products" class="btn-obsidian">Tiếp Tục Mua Sắm</a>
-        <a routerLink="/admin/orders" class="btn-gold-outline">Xem Đơn Tại Trạm San Chiết Admin &rarr;</a>
+        <!-- Step 3: Idle / Done -->
+        <div
+          class="checkout-tracker__step"
+          [class.checkout-tracker__step--active]="isOrderPlaced()"
+          [class.checkout-tracker__step--idle]="!isOrderPlaced()"
+        >
+          <span class="checkout-tracker__step-num">3</span>
+          <span class="checkout-tracker__step-name">3. Hoàn Tất &amp; Vận Đơn</span>
+        </div>
+      </div>
+
+      <!-- SSL Security Badge -->
+      <div class="checkout-tracker__security-badge">
+        <span class="material-symbols-outlined checkout-tracker__security-icon">verified_user</span>
+        <div class="checkout-tracker__security-meta">
+          <span class="checkout-tracker__security-title">Mã hóa SSL 256-Bit</span>
+          <span class="checkout-tracker__security-sub">Tiêu chuẩn bảo mật Quốc tế</span>
+        </div>
       </div>
     </div>
+  </section>
+
+  <div class="container checkout-page__container">
+    @if (!isOrderPlaced()) {
+      <!-- ===================================================================== -->
+      <!-- MAIN CHECKOUT WORKSPACE (2-COLUMN ARCHITECTURE 60% / 40%)              -->
+      <!-- ===================================================================== -->
+      <div class="checkout-layout">
+        <!-- CỘT TRÁI (60%): ĐỊA CHỈ, VẬN CHUYỂN, CỔNG THANH TOÁN -->
+        <div class="checkout-main-col">
+          <!-- 1. THÔNG TIN GIAO NHẬN HÀNG -->
+          <section class="checkout-card">
+            <header class="checkout-card__header">
+              <div class="checkout-card__title-box">
+                <span class="checkout-card__badge-num">1</span>
+                <h2 class="checkout-card__title">Thông Tin Giao Nhận Hàng</h2>
+              </div>
+              <button
+                type="button"
+                class="checkout-card__btn-saved-address"
+                (click)="useSavedAddress()"
+              >
+                <span class="material-symbols-outlined">menu_book</span>
+                <span>Sổ địa chỉ có sẵn</span>
+              </button>
+            </header>
+
+            <div class="checkout-form-grid">
+              <!-- Họ tên & SĐT -->
+              <div class="checkout-form-grid__row-2">
+                <div class="checkout-field">
+                  <label for="fullNameInput" class="checkout-field__label">
+                    Họ và tên người nhận *
+                  </label>
+                  <input
+                    id="fullNameInput"
+                    type="text"
+                    class="checkout-field__input"
+                    [ngModel]="fullName()"
+                    (ngModelChange)="fullName.set($event)"
+                    placeholder="Nhập họ và tên..."
+                    required
+                  />
+                </div>
+
+                <div class="checkout-field">
+                  <label for="phoneInput" class="checkout-field__label">
+                    Số điện thoại *
+                  </label>
+                  <input
+                    id="phoneInput"
+                    type="tel"
+                    class="checkout-field__input"
+                    [ngModel]="phone()"
+                    (ngModelChange)="phone.set($event)"
+                    placeholder="Ví dụ: 0918 345 678"
+                    required
+                  />
+                </div>
+              </div>
+
+              <!-- Email hóa đơn điện tử -->
+              <div class="checkout-field">
+                <div class="checkout-field__header-line">
+                  <label for="emailInput" class="checkout-field__label">
+                    Địa chỉ Email (Nhận Hóa Đơn Điện Tử VAT &amp; Batch Code)
+                  </label>
+                  <span class="checkout-field__badge-safe">Bảo mật thông tin</span>
+                </div>
+                <input
+                  id="emailInput"
+                  type="email"
+                  class="checkout-field__input"
+                  [ngModel]="email()"
+                  (ngModelChange)="email.set($event)"
+                  placeholder="email@example.com"
+                  required
+                />
+              </div>
+
+              <!-- Location Selectors (Tỉnh/Thành, Quận/Huyện, Phường/Xã) -->
+              <div class="checkout-form-grid__row-3">
+                <div class="checkout-field">
+                  <label for="provinceSelect" class="checkout-field__label">Tỉnh / Thành phố *</label>
+                  <select
+                    id="provinceSelect"
+                    class="checkout-field__select"
+                    [ngModel]="selectedProvince()"
+                    (ngModelChange)="selectedProvince.set($event)"
+                  >
+                    <option value="TP. Hồ Chí Minh">TP. Hồ Chí Minh</option>
+                    <option value="Hà Nội">Hà Nội</option>
+                    <option value="Đà Nẵng">Đà Nẵng</option>
+                    <option value="Hải Phòng">Hải Phòng</option>
+                    <option value="Cần Thơ">Cần Thơ</option>
+                  </select>
+                </div>
+
+                <div class="checkout-field">
+                  <label for="districtSelect" class="checkout-field__label">Quận / Huyện *</label>
+                  <select
+                    id="districtSelect"
+                    class="checkout-field__select"
+                    [ngModel]="selectedDistrict()"
+                    (ngModelChange)="selectedDistrict.set($event)"
+                  >
+                    <option value="Quận 1">Quận 1</option>
+                    <option value="Quận 3">Quận 3</option>
+                    <option value="TP. Thủ Đức">TP. Thủ Đức</option>
+                    <option value="Bình Thạnh">Bình Thạnh</option>
+                    <option value="Phú Nhuận">Phú Nhuận</option>
+                  </select>
+                </div>
+
+                <div class="checkout-field">
+                  <label for="wardSelect" class="checkout-field__label">Phường / Xã *</label>
+                  <select
+                    id="wardSelect"
+                    class="checkout-field__select"
+                    [ngModel]="selectedWard()"
+                    (ngModelChange)="selectedWard.set($event)"
+                  >
+                    <option value="Phường Bến Nghé">Phường Bến Nghé</option>
+                    <option value="Phường Bến Thành">Phường Bến Thành</option>
+                    <option value="Phường Đa Kao">Phường Đa Kao</option>
+                    <option value="Phường Cầu Kho">Phường Cầu Kho</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Địa chỉ chi tiết -->
+              <div class="checkout-field">
+                <label for="detailedAddressInput" class="checkout-field__label">
+                  Địa chỉ chi tiết (Số nhà, Tòa nhà, Căn hộ) *
+                </label>
+                <input
+                  id="detailedAddressInput"
+                  type="text"
+                  class="checkout-field__input"
+                  [ngModel]="detailedAddress()"
+                  (ngModelChange)="detailedAddress.set($event)"
+                  placeholder="Ví dụ: Căn hộ 12B Landmark Riverside, 2 Bis Tôn Đức Thắng"
+                  required
+                />
+              </div>
+
+              <!-- Ghi chú giao hàng -->
+              <div class="checkout-field">
+                <label for="deliveryNotesInput" class="checkout-field__label">
+                  Ghi chú giao hàng đặc biệt (Tùy chọn)
+                </label>
+                <textarea
+                  id="deliveryNotesInput"
+                  class="checkout-field__textarea"
+                  rows="2"
+                  [ngModel]="deliveryNotes()"
+                  (ngModelChange)="deliveryNotes.set($event)"
+                  placeholder="Ví dụ: Gọi trước 15 phút, giao giờ hành chính, đóng gói chống sốc kỹ lưỡng tặng quà..."
+                ></textarea>
+              </div>
+            </div>
+          </section>
+
+          <!-- 2. PHƯƠNG THỨC GIAO HÀNG CAO CẤP -->
+          <section class="checkout-card">
+            <header class="checkout-card__header">
+              <div class="checkout-card__title-box">
+                <span class="checkout-card__badge-num">2</span>
+                <h2 class="checkout-card__title">Phương Thức Giao Hàng Cao Cấp</h2>
+              </div>
+            </header>
+
+            <div class="checkout-shipping-list">
+              <!-- Option 1: 2H Express (Khuyên dùng) -->
+              <label
+                class="checkout-shipping-card"
+                [class.checkout-shipping-card--selected]="shippingMethod() === 'express_2h'"
+                (click)="setShippingMethod('express_2h')"
+              >
+                <input
+                  type="radio"
+                  name="shipping_method"
+                  value="express_2h"
+                  class="checkout-shipping-card__radio"
+                  [checked]="shippingMethod() === 'express_2h'"
+                />
+                <div class="checkout-shipping-card__content">
+                  <div class="checkout-shipping-card__top-line">
+                    <div class="checkout-shipping-card__title-wrap">
+                      <strong class="checkout-shipping-card__title">
+                        Giao Hỏa Tốc 2H (Nội Thành Sài Gòn &amp; Hà Nội)
+                      </strong>
+                      <span class="checkout-shipping-card__rec-badge">Khuyên Dùng</span>
+                    </div>
+                    <span class="checkout-shipping-card__fee">Miễn Phí</span>
+                  </div>
+
+                  <p class="checkout-shipping-card__desc">
+                    Đặc quyền vận chuyển bằng túi bảo ôn nhiệt chuyên dụng, giữ trọn vẹn cấu trúc nốt hương và tinh dầu quý trong điều kiện lý tưởng 20°C - 22°C.
+                  </p>
+
+                  <div class="checkout-shipping-card__perks">
+                    <span class="checkout-shipping-card__perk-item">
+                      <span class="material-symbols-outlined">ac_unit</span>
+                      <span>Thùng giữ lạnh chuẩn salon</span>
+                    </span>
+                    <span class="checkout-shipping-card__perk-item">
+                      <span class="material-symbols-outlined">schedule</span>
+                      <span>Dự kiến nhận: Hôm nay (trước 16:30)</span>
+                    </span>
+                  </div>
+                </div>
+              </label>
+
+              <!-- Option 2: Nationwide Fast -->
+              <label
+                class="checkout-shipping-card"
+                [class.checkout-shipping-card--selected]="shippingMethod() === 'standard'"
+                (click)="setShippingMethod('standard')"
+              >
+                <input
+                  type="radio"
+                  name="shipping_method"
+                  value="standard"
+                  class="checkout-shipping-card__radio"
+                  [checked]="shippingMethod() === 'standard'"
+                />
+                <div class="checkout-shipping-card__content">
+                  <div class="checkout-shipping-card__top-line">
+                    <div class="checkout-shipping-card__title-wrap">
+                      <strong class="checkout-shipping-card__title">
+                        Giao Nhanh Tiêu Chuẩn Toàn Quốc (ViettelPost Tuyến Nhanh 24h - 48h)
+                      </strong>
+                    </div>
+                    <span class="checkout-shipping-card__fee">Miễn Phí</span>
+                  </div>
+
+                  <p class="checkout-shipping-card__desc">
+                    Đóng gói niêm phong sáp đỏ AUTHENTIC, 3 lớp bóng khí bọc màng co chuyên dụng cho thủy tinh pha lê mỏng manh.
+                  </p>
+                </div>
+              </label>
+            </div>
+          </section>
+
+          <!-- 3. PHƯƠNG THỨC THANH TOÁN BẢO MẬT -->
+          <section class="checkout-card">
+            <header class="checkout-card__header">
+              <div class="checkout-card__title-box">
+                <span class="checkout-card__badge-num">3</span>
+                <h2 class="checkout-card__title">Phương Thức Thanh Toán Bảo Mật</h2>
+              </div>
+              <span class="checkout-card__auto-badge">Tự động xử lý</span>
+            </header>
+
+            <div class="checkout-gateway-list">
+              <!-- Gateway 1: VietQR (Khuyên dùng) -->
+              <label
+                class="checkout-gateway-card"
+                [class.checkout-gateway-card--selected]="selectedPayment() === 'vietqr'"
+                (click)="setPayment('vietqr')"
+              >
+                <div class="checkout-gateway-card__top">
+                  <div class="checkout-gateway-card__left">
+                    <input
+                      type="radio"
+                      name="payment_method"
+                      value="vietqr"
+                      class="checkout-gateway-card__radio"
+                      [checked]="selectedPayment() === 'vietqr'"
+                    />
+                    <span class="material-symbols-outlined checkout-gateway-card__icon">
+                      qr_code_scanner
+                    </span>
+                    <strong class="checkout-gateway-card__name">
+                      Chuyển khoản VietQR 24/7 (Quét mã xác thực tự động)
+                    </strong>
+                  </div>
+                  <span class="checkout-gateway-card__rec-badge">Khuyên Dùng</span>
+                </div>
+                <p class="checkout-gateway-card__desc">
+                  Hệ thống tự động kích hoạt mã QR tích hợp số tiền và cú pháp riêng. Đơn hàng được phê duyệt chuyển kho đóng gói chỉ trong 30 giây sau khi chuyển thành công.
+                </p>
+              </label>
+
+              <!-- Gateway 2: VNPAY -->
+              <label
+                class="checkout-gateway-card"
+                [class.checkout-gateway-card--selected]="selectedPayment() === 'vnpay'"
+                (click)="setPayment('vnpay')"
+              >
+                <div class="checkout-gateway-card__top">
+                  <div class="checkout-gateway-card__left">
+                    <input
+                      type="radio"
+                      name="payment_method"
+                      value="vnpay"
+                      class="checkout-gateway-card__radio"
+                      [checked]="selectedPayment() === 'vnpay'"
+                    />
+                    <span class="material-symbols-outlined checkout-gateway-card__icon">
+                      account_balance_wallet
+                    </span>
+                    <strong class="checkout-gateway-card__name">Cổng thanh toán VNPAY-QR</strong>
+                  </div>
+                  <span class="checkout-gateway-card__promo-badge">Giảm ngay 50.000₫</span>
+                </div>
+              </label>
+
+              <!-- Gateway 3: Credit/Debit Card -->
+              <label
+                class="checkout-gateway-card"
+                [class.checkout-gateway-card--selected]="selectedPayment() === 'card'"
+                (click)="setPayment('card')"
+              >
+                <div class="checkout-gateway-card__top">
+                  <div class="checkout-gateway-card__left">
+                    <input
+                      type="radio"
+                      name="payment_method"
+                      value="card"
+                      class="checkout-gateway-card__radio"
+                      [checked]="selectedPayment() === 'card'"
+                    />
+                    <span class="material-symbols-outlined checkout-gateway-card__icon">
+                      credit_card
+                    </span>
+                    <strong class="checkout-gateway-card__name">
+                      Thẻ Quốc Tế (Visa, Mastercard, JCB)
+                    </strong>
+                  </div>
+                  <span class="checkout-gateway-card__info-note">Bảo mật 3D Secure 0% phí</span>
+                </div>
+              </label>
+
+              <!-- Gateway 4: E-Wallets -->
+              <label
+                class="checkout-gateway-card"
+                [class.checkout-gateway-card--selected]="selectedPayment() === 'ewallet'"
+                (click)="setPayment('ewallet')"
+              >
+                <div class="checkout-gateway-card__top">
+                  <div class="checkout-gateway-card__left">
+                    <input
+                      type="radio"
+                      name="payment_method"
+                      value="ewallet"
+                      class="checkout-gateway-card__radio"
+                      [checked]="selectedPayment() === 'ewallet'"
+                    />
+                    <span class="material-symbols-outlined checkout-gateway-card__icon">
+                      smartphone
+                    </span>
+                    <strong class="checkout-gateway-card__name">Ví Điện Tử (MoMo / ZaloPay)</strong>
+                  </div>
+                  <span class="checkout-gateway-card__info-note">Thanh toán 1 chạm</span>
+                </div>
+              </label>
+
+              <!-- Gateway 5: COD -->
+              <label
+                class="checkout-gateway-card"
+                [class.checkout-gateway-card--selected]="selectedPayment() === 'cod'"
+                (click)="setPayment('cod')"
+              >
+                <div class="checkout-gateway-card__top">
+                  <div class="checkout-gateway-card__left">
+                    <input
+                      type="radio"
+                      name="payment_method"
+                      value="cod"
+                      class="checkout-gateway-card__radio"
+                      [checked]="selectedPayment() === 'cod'"
+                    />
+                    <span class="material-symbols-outlined checkout-gateway-card__icon">
+                      local_shipping
+                    </span>
+                    <strong class="checkout-gateway-card__name">
+                      COD - Thanh toán tiền mặt khi nhận hàng
+                    </strong>
+                  </div>
+                  <span class="checkout-gateway-card__info-note">Kiểm tra trước khi trả</span>
+                </div>
+                <p class="checkout-gateway-card__desc">
+                  Quý khách được quyền mở hộp đồng kiểm ngoại quan và thử tia xịt chai chiết trước khi ký xác nhận với shipper.
+                </p>
+              </label>
+            </div>
+          </section>
+        </div>
+
+        <!-- CỘT PHẢI (40% - STICKY CARD): TÓM TẮT ĐƠN HÀNG & CAM KẾT -->
+        <aside class="checkout-side-col">
+          <div class="checkout-summary-card">
+            <header class="checkout-summary-card__header">
+              <h3 class="checkout-summary-card__title">Tóm Tắt Đơn Hàng</h3>
+              <span class="checkout-summary-card__count-badge">{{ cartItems().length }} món chiết</span>
+            </header>
+
+            <!-- Product Items List -->
+            <div class="checkout-summary-card__items-list">
+              @for (item of cartItems(); track item.cartItemId) {
+                <div class="checkout-item-row">
+                  <div class="checkout-item-row__thumb-box">
+                    <img
+                      [src]="item.product.thumbnail || item.product.images[0]"
+                      [alt]="item.product.name"
+                      class="checkout-item-row__thumb"
+                    />
+                    <span class="checkout-item-row__qty-badge">{{ item.quantity }}</span>
+                  </div>
+
+                  <div class="checkout-item-row__info">
+                    <h4 class="checkout-item-row__name">{{ item.product.name }}</h4>
+                    <p class="checkout-item-row__spec">
+                      Dung tích: {{ item.selectedVariant.volumeMl | perfumeVolume }}
+                      {{ item.selectedVariant.isDecant ? 'Atomizer mạ vàng' : 'Fullbox' }}
+                    </p>
+                    <div class="checkout-item-row__notes">
+                      <span class="checkout-item-row__dot"></span>
+                      <span>{{ item.product.brand }}</span>
+                    </div>
+                  </div>
+
+                  <div class="checkout-item-row__price-box">
+                    <strong class="checkout-item-row__price">{{ item.subtotal | currencyVnd }}</strong>
+                    @if (item.quantity > 1) {
+                      <span class="checkout-item-row__unit-price">
+                        ({{ item.unitPrice | currencyVnd }}/chai)
+                      </span>
+                    }
+                  </div>
+                </div>
+              }
+
+              <!-- Free Gift 1: Aventus Millésime -->
+              <div class="checkout-gift-row">
+                <div class="checkout-gift-row__icon-box">
+                  <span class="material-symbols-outlined">redeem</span>
+                </div>
+                <div class="checkout-gift-row__meta">
+                  <span class="checkout-gift-row__tag">Quà Tặng Connoisseur</span>
+                  <p class="checkout-gift-row__name">Vial Creed Aventus Millésime 2ml</p>
+                </div>
+                <strong class="checkout-gift-row__price">0₫</strong>
+              </div>
+
+              <!-- Free Gift 2: Velvet Box & Bag -->
+              <div class="checkout-gift-row">
+                <div class="checkout-gift-row__icon-box checkout-gift-row__icon-box--gold">
+                  <span class="material-symbols-outlined">package_2</span>
+                </div>
+                <div class="checkout-gift-row__meta">
+                  <span class="checkout-gift-row__tag checkout-gift-row__tag--gold">
+                    Đặc Quyền Đơn Hàng
+                  </span>
+                  <p class="checkout-gift-row__name">Hộp Nhung &amp; Túi Giấy Quai Lụa AUTHENTIC</p>
+                </div>
+                <strong class="checkout-gift-row__price checkout-gift-row__price--tag">Đã tặng</strong>
+              </div>
+            </div>
+
+            <!-- Voucher Status Pill -->
+            @if (appliedVoucher(); as voucher) {
+              <div class="checkout-voucher-status">
+                <div class="checkout-voucher-status__left">
+                  <span class="material-symbols-outlined">sell</span>
+                  <strong class="checkout-voucher-status__code">{{ voucher.code }}</strong>
+                </div>
+                <span class="checkout-voucher-status__badge">Đã Áp Dụng</span>
+              </div>
+            }
+
+            <!-- Price Breakdown -->
+            <div class="checkout-breakdown">
+              <div class="checkout-breakdown__row">
+                <span>Tạm tính giá trị sản phẩm</span>
+                <strong>{{ subtotal() | currencyVnd }}</strong>
+              </div>
+
+              @if (voucherDiscountAmount() > 0) {
+                <div class="checkout-breakdown__row checkout-breakdown__row--primary">
+                  <span class="checkout-breakdown__lbl-with-icon">
+                    <span class="material-symbols-outlined">sell</span>
+                    <span>Mã giảm giá {{ appliedVoucher()?.code }}</span>
+                  </span>
+                  <strong>-{{ voucherDiscountAmount() | currencyVnd }}</strong>
+                </div>
+              }
+
+              <div class="checkout-breakdown__row checkout-breakdown__row--gold">
+                <span class="checkout-breakdown__lbl-with-icon">
+                  <span class="material-symbols-outlined">workspace_premium</span>
+                  <span>Chiết khấu VIP Gold (5%)</span>
+                </span>
+                <strong>-{{ vipDiscountAmount() | currencyVnd }}</strong>
+              </div>
+
+              <div class="checkout-breakdown__row">
+                <span>Phí vận chuyển hỏa tốc 2H</span>
+                <strong class="checkout-breakdown__free-ship">Miễn phí (0₫)</strong>
+              </div>
+            </div>
+
+            <!-- Grand Total Bar -->
+            <div class="checkout-total-bar">
+              <div class="checkout-total-bar__header">
+                <div>
+                  <strong class="checkout-total-bar__lbl">TỔNG THANH TOÁN</strong>
+                  <span class="checkout-total-bar__note">(Đã bao gồm VAT &amp; bảo hiểm hàng dễ vỡ)</span>
+                </div>
+                <strong class="checkout-total-bar__amount">{{ finalTotal() | currencyVnd }}</strong>
+              </div>
+
+              <!-- Big Royale CTA Button -->
+              <button
+                type="button"
+                class="checkout-total-bar__btn-submit"
+                (click)="placeOrder()"
+              >
+                <span class="material-symbols-outlined">lock</span>
+                <span>XÁC NHẬN ĐẶT HÀNG &amp; THANH TOÁN ({{ finalTotal() | currencyVnd }})</span>
+              </button>
+
+              <div class="checkout-total-bar__back-wrap">
+                <a routerLink="/cart" class="checkout-total-bar__back-link">
+                  <span class="material-symbols-outlined">arrow_back</span>
+                  <span>Quay lại chỉnh sửa giỏ hàng</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- AUTHENTIC ROYAL GUARANTEES -->
+          <div class="checkout-guarantees-card">
+            <div class="checkout-guarantees-card__header">
+              <span class="material-symbols-outlined">verified</span>
+              <h4 class="checkout-guarantees-card__title">Cam Kết Tuyệt Đối Từ AUTHENTIC</h4>
+            </div>
+
+            <div class="checkout-guarantees-card__item">
+              <span class="material-symbols-outlined checkout-guarantees-card__icon">
+                workspace_premium
+              </span>
+              <div class="checkout-guarantees-card__meta">
+                <strong class="checkout-guarantees-card__heading">100% Nguyên Bản Chính Hãng</strong>
+                <p class="checkout-guarantees-card__desc">
+                  Cam kết bồi hoàn 1000% giá trị đơn hàng nếu phát hiện sản phẩm giả mạo hoặc pha trộn tạp chất.
+                </p>
+              </div>
+            </div>
+
+            <div class="checkout-guarantees-card__item">
+              <span class="material-symbols-outlined checkout-guarantees-card__icon">sync_alt</span>
+              <div class="checkout-guarantees-card__meta">
+                <strong class="checkout-guarantees-card__heading">Đổi Trả 1 Đổi 1 Trong 48 Giờ</strong>
+                <p class="checkout-guarantees-card__desc">
+                  Áp dụng cho mọi trường hợp vòi xịt decant tắc nghẽn, rò rỉ dung dịch do rung lắc vận chuyển.
+                </p>
+              </div>
+            </div>
+
+            <div class="checkout-guarantees-card__item">
+              <span class="material-symbols-outlined checkout-guarantees-card__icon">qr_code_2</span>
+              <div class="checkout-guarantees-card__meta">
+                <strong class="checkout-guarantees-card__heading">
+                  Niêm Phong Tem Batch Code Flacon Gốc
+                </strong>
+                <p class="checkout-guarantees-card__desc">
+                  Mỗi chai chiết đính kèm mã QR tra cứu trực tiếp ngày mở nắp và hình ảnh chai full-size nguồn gốc xuất xứ.
+                </p>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    } @else {
+      <!-- ===================================================================== -->
+      <!-- SUCCESS STATE: ORDER CONFIRMATION & VIETQR GATEWAY                    -->
+      <!-- ===================================================================== -->
+      <section class="checkout-success">
+        <div class="checkout-success__icon-box">
+          <span class="material-symbols-outlined">celebration</span>
+        </div>
+        <span class="checkout-success__eyebrow">Đặt Hàng Thành Công</span>
+        <h2 class="checkout-success__title">Cảm Ơn Quý Khách Đã Lựa Chọn AUTHENTIC</h2>
+        <p class="checkout-success__desc">
+          Mã đơn hàng của quý khách: <strong>{{ orderCode() }}</strong> ({{ paidAmount() | currencyVnd }}).
+          Đơn hàng đã được chuyển đến <strong>Phòng Lab San Chiết Vô Trùng</strong> để các chuyên gia tiến hành đóng gói khí trơ Argon tiêu chuẩn.
+        </p>
+
+        @if (selectedPayment() === 'vietqr') {
+          <div class="checkout-success__qr-card">
+            <span class="checkout-success__qr-title">Mã VietQR Tự Động Ghi Nhận</span>
+            <img [src]="vietQrUrl()" alt="Mã VietQR Chuyển Khoản" class="checkout-success__qr-img" />
+            <p class="checkout-success__qr-note">
+              Nội dung CK: <strong>{{ orderCode() }}</strong> &bull; Số tiền: <strong>{{ paidAmount() | currencyVnd }}</strong>
+            </p>
+          </div>
+        }
+
+        <div class="checkout-success__actions">
+          <a routerLink="/products" class="checkout-success__btn-primary">
+            <span>Tiếp Tục Khám Phá Mùi Hương</span>
+            <span class="material-symbols-outlined">arrow_forward</span>
+          </a>
+          <a routerLink="/admin/orders" class="checkout-success__btn-secondary">
+            <span>Xem Đơn Tại Trạm San Chiết Admin &rarr;</span>
+          </a>
+        </div>
+      </section>
+    }
+  </div>
+
+  <!-- TOAST FEEDBACK -->
+  @if (toastMessage()) {
+    <aside class="checkout-toast" role="status" aria-live="polite">
+      <div class="checkout-toast__icon">
+        <span class="material-symbols-outlined">check</span>
+      </div>
+      <span class="checkout-toast__text">{{ toastMessage() }}</span>
+    </aside>
   }
 </div>
