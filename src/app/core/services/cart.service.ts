@@ -50,6 +50,40 @@ export class CartService {
     return this.items().reduce((total, item) => total + item.subtotal, 0);
   });
 
+  /** Mã voucher đang áp dụng */
+  readonly appliedVoucher = signal<{ code: string; discount: number; label: string } | null>(
+    this.storage.getItem<{ code: string; discount: number; label: string } | null>(
+      STORAGE_KEYS.CLIENT_CART + '_voucher',
+      { code: 'ELIXIR100K', discount: 100000, label: 'ELIXIR100K (-100.000đ)' }
+    )
+  );
+
+  /** Mẫu thử 2ml miễn phí được chọn */
+  readonly selectedComplimentaryVial = signal<string>(
+    this.storage.getItem<string>(STORAGE_KEYS.CLIENT_CART + '_sample', 'elysium')
+  );
+
+  /** Lời chúc thiệp viết tay theo yêu cầu */
+  readonly giftNote = signal<string>(
+    this.storage.getItem<string>(
+      STORAGE_KEYS.CLIENT_CART + '_gift_note',
+      'Lời chúc thiệp: Happy Birthday Ngọc Trâm - Chúc bạn tuổi mới luôn rực rỡ và quyến rũ như hương sắc Baccarat Rouge! Gói nơ vàng giúp mình nhé.'
+    )
+  );
+
+  /** Tỷ lệ chiết khấu VIP Gold (5%) */
+  readonly vipDiscountRate = signal<number>(0.05);
+
+  /** Số tiền chiết khấu VIP (VNĐ) */
+  readonly vipDiscountAmount = computed<number>(() => {
+    return Math.round(this.subtotal() * this.vipDiscountRate());
+  });
+
+  /** Số tiền giảm giá từ Voucher (VNĐ) */
+  readonly voucherDiscountAmount = computed<number>(() => {
+    return this.appliedVoucher()?.discount || 0;
+  });
+
   /**
    * Phí vận chuyển ước tính:
    * Miễn phí giao hàng toàn quốc cho đơn từ 1.000.000đ; dưới 1 triệu phí 35.000đ.
@@ -64,7 +98,35 @@ export class CartService {
 
   /** Tổng số tiền thanh toán cuối cùng */
   readonly finalTotal = computed<number>(() => {
-    return this.subtotal() + this.shippingFee();
+    const discounted = this.subtotal() - this.vipDiscountAmount() - this.voucherDiscountAmount();
+    return Math.max(0, discounted) + this.shippingFee();
+  });
+
+  /** Tổng số tiền tiết kiệm được */
+  readonly totalSavings = computed<number>(() => {
+    const originalDiscounts = this.vipDiscountAmount() + this.voucherDiscountAmount();
+    // Tiết kiệm thêm 160.000đ giá gốc MFK + 35.000đ freeship nếu có
+    const shippingSaving = this.subtotal() >= 1000000 ? 35000 : 0;
+    return originalDiscounts + 160000 + shippingSaving;
+  });
+
+  /** Mốc thăng hạng quà tặng: 1.950.000đ */
+  readonly nextTierThreshold = 1950000;
+
+  /** Số tiền cần mua thêm để đạt mốc hộp nhung */
+  readonly amountNeededForNextTier = computed<number>(() => {
+    return Math.max(0, this.nextTierThreshold - this.subtotal());
+  });
+
+  /** Tiến trình % đến mốc hộp nhung (tối đa 100%) */
+  readonly tierProgressPercent = computed<number>(() => {
+    if (this.subtotal() === 0) return 0;
+    return Math.min(100, Math.round((this.subtotal() / this.nextTierThreshold) * 100));
+  });
+
+  /** Điểm thưởng tích lũy dự kiến (10% quy đổi điểm) */
+  readonly loyaltyPointsEarned = computed<number>(() => {
+    return Math.round(this.finalTotal() / 10000);
   });
 
   /**
@@ -148,6 +210,63 @@ export class CartService {
   clearCart(): void {
     this.items.set([]);
     this.saveToStorage();
+  }
+
+  /**
+   * Áp dụng mã ưu đãi / voucher
+   */
+  applyVoucher(code: string): { success: boolean; message: string } {
+    const trimmed = code.trim().toUpperCase();
+    if (!trimmed) {
+      return { success: false, message: 'Vui lòng nhập mã ưu đãi!' };
+    }
+
+    if (trimmed === 'ELIXIR100K') {
+      const voucher = { code: 'ELIXIR100K', discount: 100000, label: 'ELIXIR100K (-100.000đ)' };
+      this.appliedVoucher.set(voucher);
+      this.storage.setItem(STORAGE_KEYS.CLIENT_CART + '_voucher', voucher);
+      return { success: true, message: 'Đã áp dụng mã giảm giá 100.000đ thành công!' };
+    }
+
+    if (trimmed === 'NICHEVIP') {
+      const voucher = { code: 'NICHEVIP', discount: 150000, label: 'NICHEVIP (-150.000đ)' };
+      this.appliedVoucher.set(voucher);
+      this.storage.setItem(STORAGE_KEYS.CLIENT_CART + '_voucher', voucher);
+      return { success: true, message: 'Đã áp dụng mã đặc quyền Niche VIP giảm 150.000đ!' };
+    }
+
+    if (trimmed === 'FREESHIP2H') {
+      const voucher = { code: 'FREESHIP2H', discount: 35000, label: 'FREESHIP2H (Miễn phí vận chuyển)' };
+      this.appliedVoucher.set(voucher);
+      this.storage.setItem(STORAGE_KEYS.CLIENT_CART + '_voucher', voucher);
+      return { success: true, message: 'Đã áp dụng mã miễn phí giao hàng hỏa tốc!' };
+    }
+
+    return { success: false, message: 'Mã ưu đãi không hợp lệ hoặc đã hết hạn.' };
+  }
+
+  /**
+   * Hủy bỏ mã voucher đang áp dụng
+   */
+  removeVoucher(): void {
+    this.appliedVoucher.set(null);
+    this.storage.removeItem(STORAGE_KEYS.CLIENT_CART + '_voucher');
+  }
+
+  /**
+   * Cập nhật mẫu thử 2ml được chọn
+   */
+  setComplimentaryVial(vialId: string): void {
+    this.selectedComplimentaryVial.set(vialId);
+    this.storage.setItem(STORAGE_KEYS.CLIENT_CART + '_sample', vialId);
+  }
+
+  /**
+   * Cập nhật lời chúc thiệp viết tay
+   */
+  setGiftNote(note: string): void {
+    this.giftNote.set(note);
+    this.storage.setItem(STORAGE_KEYS.CLIENT_CART + '_gift_note', note);
   }
 
   private saveToStorage(): void {

@@ -1,13 +1,22 @@
-import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
+/**
+ * @file cart-page.component.ts
+ * @description Trình điều khiển Giỏ Hàng Tuyển Chọn & Quà Tặng Đặc Quyền (Haute Parfumerie Master Cart)
+ * Quản lý các luồng: Danh sách sản phẩm chi tiết, Milestone Tier Bar thăng hạng quà tặng,
+ * Bộ chọn 01 mẫu thử 2ml miễn phí, Ghi chú thiệp viết tay theo yêu cầu,
+ * Hệ thống mã ưu đãi Voucher & Chiết khấu VIP Gold, và Tổng quan thanh toán.
+ */
+
+import { Component, ChangeDetectionStrategy, inject, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { CartService } from '../../../core/services/cart.service';
 import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
 import { PerfumeVolumePipe } from '../../../shared/pipes/perfume-volume.pipe';
-import { QuantitySelectorComponent } from '../../../shared/components/quantity-selector/quantity-selector.component';
 
 @Component({
   selector: 'app-cart-page',
-  imports: [RouterLink, CurrencyVndPipe, PerfumeVolumePipe, QuantitySelectorComponent],
+  imports: [CommonModule, FormsModule, RouterLink, CurrencyVndPipe, PerfumeVolumePipe],
   templateUrl: './cart-page.component.html',
   styleUrl: './cart-page.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -15,20 +24,116 @@ import { QuantitySelectorComponent } from '../../../shared/components/quantity-s
 export class CartPageComponent {
   private readonly cartService = inject(CartService);
 
+  // --- SIGNALS TỪ CART SERVICE ---
   readonly items = this.cartService.items;
   readonly subtotal = this.cartService.subtotal;
   readonly shippingFee = this.cartService.shippingFee;
-  readonly totalAmount = this.cartService.finalTotal;
+  readonly appliedVoucher = this.cartService.appliedVoucher;
+  readonly vipDiscountRate = this.cartService.vipDiscountRate;
+  readonly vipDiscountAmount = this.cartService.vipDiscountAmount;
+  readonly voucherDiscountAmount = this.cartService.voucherDiscountAmount;
+  readonly finalTotal = this.cartService.finalTotal;
+  readonly totalSavings = this.cartService.totalSavings;
+  readonly loyaltyPointsEarned = this.cartService.loyaltyPointsEarned;
+  readonly tierProgressPercent = this.cartService.tierProgressPercent;
+  readonly amountNeededForNextTier = this.cartService.amountNeededForNextTier;
+  readonly selectedComplimentaryVial = this.cartService.selectedComplimentaryVial;
+  readonly giftNote = this.cartService.giftNote;
 
+  // --- TRẠNG THÁI LOCAL ---
+  readonly voucherInput = signal<string>('ELIXIR100K');
+  readonly voucherFeedback = signal<{ isError: boolean; message: string } | null>(null);
+  readonly toastMessage = signal<string | null>(null);
+
+  /**
+   * Cập nhật số lượng của một sản phẩm
+   */
   updateQuantity(cartItemId: string, newQty: number): void {
+    if (newQty < 1) {
+      this.removeItem(cartItemId);
+      return;
+    }
     this.cartService.updateQuantity(cartItemId, newQty);
   }
 
-  removeItem(cartItemId: string): void {
-    this.cartService.removeItem(cartItemId);
+  /**
+   * Tăng 1 đơn vị
+   */
+  increaseQty(cartItemId: string, currentQty: number): void {
+    this.updateQuantity(cartItemId, currentQty + 1);
   }
 
-  clearCart(): void {
-    this.cartService.clearCart();
+  /**
+   * Giảm 1 đơn vị
+   */
+  decreaseQty(cartItemId: string, currentQty: number): void {
+    this.updateQuantity(cartItemId, currentQty - 1);
+  }
+
+  /**
+   * Xóa 1 sản phẩm khỏi giỏ
+   */
+  removeItem(cartItemId: string): void {
+    this.cartService.removeItem(cartItemId);
+    this.showToast('Đã xóa sản phẩm khỏi giỏ hàng.');
+  }
+
+  /**
+   * Xóa toàn bộ giỏ hàng
+   */
+  clearAll(): void {
+    if (confirm('Quý khách có chắc chắn muốn xóa toàn bộ sản phẩm trong giỏ hàng?')) {
+      this.cartService.clearCart();
+      this.showToast('Đã làm trống giỏ hàng.');
+    }
+  }
+
+  /**
+   * Áp dụng mã voucher
+   */
+  applyVoucher(codeToApply?: string): void {
+    const code = codeToApply || this.voucherInput();
+    const result = this.cartService.applyVoucher(code);
+    this.voucherFeedback.set({
+      isError: !result.success,
+      message: result.message,
+    });
+    if (result.success) {
+      this.showToast(result.message);
+    }
+  }
+
+  /**
+   * Hủy mã voucher
+   */
+  removeVoucher(): void {
+    this.cartService.removeVoucher();
+    this.voucherFeedback.set(null);
+    this.showToast('Đã hủy áp dụng mã ưu đãi.');
+  }
+
+  /**
+   * Chọn mẫu thử 2ml miễn phí
+   */
+  setComplimentaryVial(vialId: string): void {
+    this.cartService.setComplimentaryVial(vialId);
+    this.showToast('Đã cập nhật mẫu thử 2ml quà tặng!');
+  }
+
+  /**
+   * Cập nhật lời chúc thiệp viết tay
+   */
+  onGiftNoteChange(note: string): void {
+    this.cartService.setGiftNote(note);
+  }
+
+  /**
+   * Toast phản hồi ngắn
+   */
+  private showToast(msg: string): void {
+    this.toastMessage.set(msg);
+    setTimeout(() => {
+      this.toastMessage.set(null);
+    }, 3500);
   }
 }
