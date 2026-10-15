@@ -1253,20 +1253,30 @@
 // ------------------------------------------------------------------------------
 // SUCCESS STATE: ORDER CONFIRMATION & VIETQR
 // ------------------------------------------------------------------------------
+// SUCCESS STATE: WAYBILL & ORDER TRACKING HUB
+// ------------------------------------------------------------------------------
 .checkout-success {
-  max-width: 680px;
+  max-width: 980px;
   margin: $space-xl auto;
   background-color: $color-surface-lowest;
   border: 1px solid rgba(20, 18, 16, 0.1);
   box-shadow: $shadow-lg;
   padding: $space-2xl $space-xl;
-  text-align: center;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: stretch;
+  box-sizing: border-box;
 
   @media (max-width: 768px) {
     padding: $space-xl $space-md;
+  }
+
+  &__header-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    margin-bottom: $space-xl;
   }
 
   &__icon-box {
@@ -1311,8 +1321,8 @@
     font-size: 13px;
     color: $text-secondary;
     line-height: 1.6;
-    max-width: 540px;
-    margin: 0 0 $space-lg;
+    max-width: 600px;
+    margin: 0;
 
     strong {
       color: $color-primary-dark;
@@ -1326,6 +1336,62 @@
     gap: $space-md;
     flex-wrap: wrap;
     width: 100%;
+    margin-top: $space-xl;
+  }
+
+  &__btn-print {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 13px 22px;
+    background-color: #ffffff;
+    color: $color-obsidian;
+    border: 1px solid $color-obsidian;
+    border-radius: 2px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all $transition-fast;
+
+    .material-symbols-outlined {
+      font-size: 18px;
+    }
+
+    &:hover {
+      background-color: $color-obsidian;
+      color: #ffffff;
+      transform: translateY(-2px);
+    }
+  }
+
+  &__btn-concierge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 13px 22px;
+    background-color: rgba(197, 153, 72, 0.1);
+    color: $color-primary-dark;
+    border: 1px solid $color-gold-accent;
+    border-radius: 2px;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all $transition-fast;
+
+    .material-symbols-outlined {
+      font-size: 18px;
+      color: $color-primary;
+    }
+
+    &:hover {
+      background-color: $color-gold-accent;
+      color: #ffffff;
+      transform: translateY(-2px);
+
+      .material-symbols-outlined {
+        color: #ffffff;
+      }
+    }
   }
 
   &__btn-primary {
@@ -1369,6 +1435,600 @@
       border-color: $color-primary;
       color: $color-primary;
     }
+  }
+}
+
+// ------------------------------------------------------------------------------
+// DIGITAL WAYBILL CARD (THẺ VẬN ĐƠN BƯU CHÍNH)
+// ------------------------------------------------------------------------------
+.checkout-waybill-card {
+  background-color: #ffffff;
+  border: 1px solid rgba(197, 153, 72, 0.4);
+  box-shadow: 0 4px 20px rgba(20, 18, 16, 0.04);
+  margin-bottom: $space-xl;
+  text-align: left;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-md;
+    padding: $space-md $space-lg;
+    background-color: $color-surface-container-low;
+    border-bottom: 1px solid rgba(20, 18, 16, 0.08);
+
+    @media (max-width: 600px) {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+
+  &__header-left {
+    display: flex;
+    align-items: center;
+    gap: $space-md;
+  }
+
+  &__icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background-color: $color-primary-dim;
+    color: $color-primary;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    flex-shrink: 0;
+  }
+
+  &__label {
+    display: block;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: $text-muted;
+    margin-bottom: 2px;
+  }
+
+  &__code {
+    font-family: monospace;
+    font-size: 17px;
+    font-weight: 700;
+    color: $color-primary-dark;
+    letter-spacing: 0.06em;
+  }
+
+  &__header-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  &__btn-copy {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    background-color: #ffffff;
+    color: $text-primary;
+    border: 1px solid rgba(20, 18, 16, 0.2);
+    border-radius: 2px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    transition: all $transition-fast;
+
+    .material-symbols-outlined {
+      font-size: 14px;
+    }
+
+    &:hover {
+      background-color: $color-obsidian;
+      color: #ffffff;
+      border-color: $color-obsidian;
+    }
+  }
+
+  &__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    background-color: rgba(46, 125, 50, 0.1);
+    color: $color-success;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  &__badge-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: $color-success;
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: $space-md;
+    padding: $space-lg;
+
+    @media (max-width: 860px) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    @media (max-width: 520px) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &__cell {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  &__cell-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: $text-muted;
+
+    .material-symbols-outlined {
+      font-size: 14px;
+      color: $color-primary;
+    }
+  }
+
+  &__cell-val {
+    font-size: 13px;
+    font-weight: 600;
+    color: $text-primary;
+    margin: 0;
+    line-height: 1.4;
+
+    &--eta {
+      color: $color-primary-dark;
+      font-weight: 700;
+    }
+  }
+
+  &__address {
+    font-size: 12px;
+    color: $text-secondary;
+    font-weight: 500;
+  }
+}
+
+// ------------------------------------------------------------------------------
+// DUAL-TIER ORDER TIMELINE (THANH TIẾN TRÌNH 5 BƯỚC 2 TẦNG)
+// ------------------------------------------------------------------------------
+.checkout-timeline-block {
+  background-color: #ffffff;
+  border: 1px solid rgba(20, 18, 16, 0.08);
+  padding: $space-xl $space-lg;
+  margin-bottom: $space-xl;
+  text-align: left;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: $space-md;
+    margin-bottom: $space-xl;
+    padding-bottom: $space-md;
+    border-bottom: 1px solid rgba(20, 18, 16, 0.06);
+  }
+
+  &__icon {
+    font-size: 28px;
+    color: $color-primary;
+  }
+
+  &__title {
+    font-family: $font-serif;
+    font-size: 17px;
+    font-weight: 700;
+    color: $color-obsidian;
+    margin: 0 0 2px;
+    letter-spacing: 0.02em;
+  }
+
+  &__subtitle {
+    font-size: 12px;
+    color: $text-secondary;
+    margin: 0;
+  }
+}
+
+.checkout-stepper {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+
+  @media (max-width: 768px) {
+    flex-direction: column;
+    gap: $space-lg;
+  }
+}
+
+.checkout-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  flex: 1;
+  min-width: 0;
+  position: relative;
+
+  @media (max-width: 768px) {
+    flex-direction: row;
+    align-items: flex-start;
+    text-align: left;
+    gap: $space-md;
+    width: 100%;
+  }
+
+  &__marker {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background-color: $color-surface-container-high;
+    border: 2px solid $color-surface-dim;
+    color: $text-muted;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    flex-shrink: 0;
+    transition: all $transition-base;
+
+    .material-symbols-outlined {
+      font-size: 20px;
+    }
+  }
+
+  &--completed &__marker {
+    background-color: $color-primary;
+    border-color: $color-gold-accent;
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(140, 94, 40, 0.3);
+  }
+
+  &--active &__marker {
+    background: linear-gradient(135deg, $color-obsidian, $color-primary-dark);
+    border-color: $color-gold-accent;
+    color: $color-gold-accent;
+    box-shadow: 0 0 16px rgba(197, 153, 72, 0.5);
+  }
+
+  &__pulse-ring {
+    position: absolute;
+    top: -4px;
+    left: -4px;
+    right: -4px;
+    bottom: -4px;
+    border-radius: 50%;
+    border: 2px solid $color-gold-accent;
+    animation: pulseRing 1.8s infinite;
+  }
+
+  &__content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 10px;
+
+    @media (max-width: 768px) {
+      align-items: flex-start;
+      margin-top: 0;
+    }
+  }
+
+  &__title {
+    font-size: 13px;
+    font-weight: 700;
+    color: $color-obsidian;
+    margin: 0 0 6px;
+    line-height: 1.3;
+  }
+
+  &__badge {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 3px 8px;
+    border-radius: 10px;
+    background-color: $color-surface-container-highest;
+    color: $text-secondary;
+    margin-bottom: 6px;
+
+    &--success {
+      background-color: rgba(46, 125, 50, 0.12);
+      color: $color-success;
+    }
+
+    &--active {
+      background-color: rgba(197, 153, 72, 0.2);
+      color: $color-primary-dark;
+      font-weight: 800;
+    }
+  }
+
+  &__desc {
+    font-size: 11px;
+    color: $text-secondary;
+    line-height: 1.4;
+    margin: 0 0 4px;
+    max-width: 170px;
+
+    @media (max-width: 768px) {
+      max-width: none;
+    }
+  }
+
+  &__time {
+    font-size: 10px;
+    font-weight: 600;
+    color: $text-muted;
+
+    &--active {
+      color: $color-primary;
+      font-weight: 700;
+    }
+  }
+}
+
+.checkout-step-connector {
+  flex: 0.5;
+  height: 2px;
+  background-color: $color-surface-dim;
+  margin-top: 20px;
+  align-self: flex-start;
+
+  @media (max-width: 768px) {
+    display: none;
+  }
+
+  &--active {
+    background: linear-gradient(90deg, $color-primary, $color-gold-accent);
+  }
+}
+
+// ------------------------------------------------------------------------------
+// ITEMIZED ORDER RECEIPT (BIÊN NHẬN CHI TIẾT SẢN PHẨM)
+// ------------------------------------------------------------------------------
+.checkout-receipt-card {
+  background-color: #ffffff;
+  border: 1px solid rgba(20, 18, 16, 0.08);
+  margin-bottom: $space-xl;
+  text-align: left;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: $space-md;
+    padding: $space-md $space-lg;
+    background-color: $color-surface-container-low;
+    border-bottom: 1px solid rgba(20, 18, 16, 0.08);
+  }
+
+  &__icon {
+    font-size: 24px;
+    color: $color-primary;
+  }
+
+  &__title {
+    font-family: $font-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: $color-obsidian;
+    margin: 0 0 2px;
+  }
+
+  &__subtitle {
+    font-size: 12px;
+    color: $text-secondary;
+    margin: 0;
+
+    strong {
+      color: $color-primary-dark;
+    }
+  }
+
+  &__items {
+    padding: $space-md $space-lg;
+    display: flex;
+    flex-direction: column;
+    gap: $space-sm;
+  }
+}
+
+.checkout-receipt-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-md;
+  padding: 10px 0;
+  border-bottom: 1px dashed rgba(20, 18, 16, 0.08);
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  &--gift {
+    background-color: rgba(197, 153, 72, 0.06);
+    border: 1px dashed $color-gold-accent;
+    padding: 10px 14px;
+    border-radius: 2px;
+  }
+
+  &__left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  &__icon {
+    font-size: 20px;
+    color: $color-primary;
+    flex-shrink: 0;
+  }
+
+  &__info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  &__name {
+    font-size: 13px;
+    color: $color-obsidian;
+    font-weight: 600;
+  }
+
+  &__meta {
+    font-size: 11px;
+    color: $text-muted;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  &__desc {
+    font-size: 12px;
+    color: $text-secondary;
+  }
+
+  &__right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+
+  &__qty {
+    font-size: 12px;
+    color: $text-muted;
+    font-weight: 600;
+  }
+
+  &__price {
+    font-size: 14px;
+    color: $color-obsidian;
+    font-weight: 700;
+  }
+
+  &__free-tag {
+    font-size: 11px;
+    font-weight: 700;
+    color: $color-success;
+    background-color: rgba(46, 125, 50, 0.12);
+    padding: 4px 8px;
+    border-radius: 2px;
+  }
+}
+
+.checkout-receipt-card__footer {
+  padding: $space-md $space-lg;
+  background-color: $color-surface-container-low;
+  border-top: 1px solid rgba(20, 18, 16, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.checkout-receipt-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  color: $text-secondary;
+
+  strong {
+    color: $text-primary;
+    font-weight: 600;
+  }
+
+  &--discount strong {
+    color: $color-success;
+  }
+
+  &--total {
+    border-top: 1px solid rgba(20, 18, 16, 0.1);
+    padding-top: 10px;
+    margin-top: 4px;
+    font-size: 15px;
+    font-weight: 700;
+    color: $color-obsidian;
+
+    .checkout-receipt-row__final-price {
+      font-size: 18px;
+      color: $color-primary-dark;
+      font-weight: 800;
+    }
+  }
+}
+
+@keyframes pulseRing {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.8;
+  }
+  50% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(0.95);
+    opacity: 0;
+  }
+}
+
+// ------------------------------------------------------------------------------
+// PRINT STYLES FOR WAYBILL & RECEIPT
+// ------------------------------------------------------------------------------
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  .checkout-success,
+  .checkout-success * {
+    visibility: visible;
+  }
+
+  .checkout-success {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    max-width: 100% !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .checkout-success__actions,
+  .checkout-vietqr-hub__btn-reopen,
+  .checkout-waybill-card__btn-copy {
+    display: none !important;
   }
 }
 

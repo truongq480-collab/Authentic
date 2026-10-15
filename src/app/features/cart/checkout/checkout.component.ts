@@ -348,6 +348,21 @@ export class CheckoutComponent implements OnDestroy {
   }
 
   /**
+   * In vận đơn / phiếu gửi hàng lưu trữ hoặc xuất file PDF
+   */
+  printWaybill(): void {
+    window.print();
+  }
+
+  /**
+   * Sao chép mã vận đơn bưu chính 1-chạm
+   */
+  copyWaybillCode(): void {
+    const code = this.placedOrder()?.trackingNumber || this.orderCode();
+    this.copyTransferInfo(code, 'Mã vận đơn bưu chính');
+  }
+
+  /**
    * Tải / xem ảnh QR code
    */
   downloadQr(): void {
