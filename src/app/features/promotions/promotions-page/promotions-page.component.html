@@ -1,0 +1,487 @@
+<div class="promotions">
+  <!-- 1. FLOATING TOAST NOTIFICATION FOR VOUCHER COPY & CART ADD -->
+  <div
+    class="promotions__toast"
+    [class.promotions__toast--visible]="isToastVisible()"
+    role="status"
+    aria-live="polite"
+  >
+    <span class="material-symbols-outlined promotions__toast-icon">check_circle</span>
+    <span class="promotions__toast-text">{{ toastMessage() }}</span>
+  </div>
+
+  <!-- 2. BREADCRUMB & SECTION HEADER -->
+  <header class="promotions__header">
+    <div class="container">
+      <nav aria-label="Breadcrumb" class="promotions__breadcrumb">
+        <a routerLink="/" class="promotions__breadcrumb-link">Trang Chủ</a>
+        <span class="promotions__breadcrumb-separator">/</span>
+        <span class="promotions__breadcrumb-current">Khuyến Mãi &amp; Đặc Quyền Mùi Hương</span>
+      </nav>
+
+      <div class="promotions__header-inner">
+        <div class="promotions__header-content">
+          <span class="promotions__header-eyebrow">
+            <span class="promotions__header-line"></span>
+            EXCLUSIVE PRIVILEGES &amp; SEASONAL CURATIONS
+          </span>
+          <h1 class="promotions__header-title">
+            Đặc Quyền Mùi Hương &amp; Những Ưu Đãi Thượng Lưu
+          </h1>
+          <p class="promotions__header-desc">
+            Khám phá các chương trình tri ân nghệ thuật khứu giác độc quyền: từ ưu đãi chiết trải nghiệm, quà tặng Discovery Coffret sơn mài, đến mã voucher hội viên Privé dành riêng cho những tâm hồn mộ điệu.
+          </p>
+        </div>
+
+        <div class="promotions__header-badges">
+          <div class="promotions__header-badge">
+            <span class="material-symbols-outlined promotions__badge-icon">verified</span>
+            <span>100% Phân Phối Chính Hãng</span>
+          </div>
+          <div class="promotions__header-badge">
+            <span class="material-symbols-outlined promotions__badge-icon">local_shipping</span>
+            <span>Freeship Đơn Từ 1.000.000đ</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 3. HERO FLASH PRIVILEGE BANNER (2-COLUMN LUXURY BENTO) -->
+  <section class="promotions__hero">
+    <div class="container">
+      <div class="promotions__hero-bento">
+        <!-- Left Editorial Column -->
+        <div class="promotions__hero-left">
+          <div class="promotions__hero-meta">
+            <div class="promotions__hero-tags">
+              <span class="promotions__hero-tag">SỰ KIỆN NỔI BẬT • PRIVATE SALE THÁNG NÀY</span>
+              <span class="promotions__hero-curation">Limited Curation</span>
+            </div>
+
+            <h2 class="promotions__hero-title">
+              Lễ Hội San Chiết &amp; Tuyển Tập Kiệt Tác Hương Niche
+            </h2>
+
+            <p class="promotions__hero-lead">
+              Nhận ngay <strong class="promotions__text-highlight">Voucher 200.000đ</strong> khi đặt đơn chiết đầu tiên, tặng kèm 01 ống thử Discovery 2ml tự chọn cho mỗi đơn hàng từ 1.200.000đ. Giảm thêm 10% khi thanh toán qua Apple Pay hoặc VietQR chuyển khoản.
+            </p>
+
+            <!-- Flash Countdown Component -->
+            <div class="promotions__countdown">
+              <div class="promotions__countdown-header">
+                <span class="material-symbols-outlined promotions__countdown-icon">timer</span>
+                <span class="promotions__countdown-label">Kết thúc sau:</span>
+              </div>
+
+              <div class="promotions__countdown-timer">
+                <div class="promotions__countdown-box">
+                  <span class="promotions__countdown-value">{{ countdown().days }}</span>
+                  <span class="promotions__countdown-unit">Ngày</span>
+                </div>
+                <span class="promotions__countdown-sep">:</span>
+
+                <div class="promotions__countdown-box">
+                  <span class="promotions__countdown-value">{{ countdown().hours }}</span>
+                  <span class="promotions__countdown-unit">Giờ</span>
+                </div>
+                <span class="promotions__countdown-sep">:</span>
+
+                <div class="promotions__countdown-box">
+                  <span class="promotions__countdown-value">{{ countdown().minutes }}</span>
+                  <span class="promotions__countdown-unit">Phút</span>
+                </div>
+                <span class="promotions__countdown-sep">:</span>
+
+                <div class="promotions__countdown-box promotions__countdown-box--highlight">
+                  <span class="promotions__countdown-value">{{ countdown().seconds }}</span>
+                  <span class="promotions__countdown-unit">Giây</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="promotions__hero-actions">
+            <a href="#featured-deals" class="promotions__btn promotions__btn--primary">
+              <span>Khám Phá Ưu Đãi Ngay</span>
+              <span class="material-symbols-outlined promotions__btn-icon">arrow_forward</span>
+            </a>
+            <button
+              type="button"
+              class="promotions__btn-link"
+              (click)="openRulesModal()"
+            >
+              Xem Điều Kiện Áp Dụng
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Visual Showcase Column -->
+        <div class="promotions__hero-right">
+          <img
+            src="https://lh3.googleusercontent.com/aida-public/AB6AXuAxoJ5PoSwMj13lpDB1L7rjWcgun-OWIagOU5c0aTQUreL8D_5hjVcutQzpgeyWxKMBnTfrb5aQZSEpd8ioAvOxZK1gOms7A9uc4eugU0UHRQoMb78DyXNPWVfrI6rfz6A3ri6SvPpwqsvH6h1DFFIYEpi5Y3213W0Nb_kmxiDGwNLkjPLGq1iPSNYVwiuJ0Qv1V-pWNGE79VLeaLY3k50SV9phlKZ60NCLPmtRml-X9Y6IleXleXiPRg"
+            alt="Artisanal perfume glass flacons on travertine stone block"
+            class="promotions__hero-img"
+          />
+
+          <!-- Floating Badges Layer -->
+          <div class="promotions__hero-float-top">
+            <span class="promotions__hero-badge-pill">Tặng Ống Chiết 5ml Borosilicate</span>
+            <span class="promotions__hero-badge-val">Trị giá 580.000đ</span>
+          </div>
+
+          <div class="promotions__hero-float-bottom">
+            <span class="material-symbols-outlined promotions__float-icon">local_shipping</span>
+            <span>Freeship Đơn Từ 1 Triệu</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. COUPON WALLET / INTERACTIVE VOUCHER CODES GRID -->
+  <section class="promotions__vouchers">
+    <div class="container">
+      <div class="promotions__section-head">
+        <div class="promotions__section-titles">
+          <span class="promotions__section-eyebrow">PRIVÉ CONCIERGE COUPONS</span>
+          <h2 class="promotions__section-title">
+            Kho Mã Ưu Đãi Độc Quyền AUTHENTIC (Privé Vouchers)
+          </h2>
+        </div>
+        <p class="promotions__section-desc">
+          Nhập mã tại bước thanh toán. Áp dụng đồng thời với chính sách tích lũy điểm hội viên VIP.
+        </p>
+      </div>
+
+      <!-- 4 Ticket Cards Grid -->
+      <div class="promotions__vouchers-grid">
+        @for (voucher of vouchers(); track voucher.code) {
+          <article class="promotions__ticket">
+            <div class="promotions__ticket-top">
+              <div class="promotions__ticket-meta">
+                <span
+                  class="promotions__ticket-tag"
+                  [class.promotions__ticket-tag--gold]="voucher.isVipOnly"
+                >
+                  {{ voucher.categoryTag }}
+                </span>
+                <span class="promotions__ticket-expiry">HSD: {{ voucher.expiryDate }}</span>
+              </div>
+
+              <div class="promotions__ticket-value">{{ voucher.discountDisplay }}</div>
+              <p class="promotions__ticket-desc">{{ voucher.description }}</p>
+
+              <!-- Quota Bar -->
+              <div class="promotions__ticket-quota">
+                <div class="promotions__ticket-quota-labels">
+                  <span>{{ voucher.isVipOnly ? 'Độc quyền VIP' : 'Đã dùng ' + voucher.usedPercentage + '%' }}</span>
+                  <span class="promotions__ticket-status">{{ voucher.remainingText }}</span>
+                </div>
+                <div class="promotions__ticket-progress-track">
+                  <div
+                    class="promotions__ticket-progress-fill"
+                    [class.promotions__ticket-progress-fill--gold]="voucher.isVipOnly"
+                    [style.width.%]="voucher.usedPercentage"
+                  ></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Coupon Bottom Dashed Notch -->
+            <div class="promotions__ticket-bottom">
+              <span class="promotions__ticket-code">{{ voucher.code }}</span>
+              <button
+                type="button"
+                class="promotions__ticket-copy"
+                (click)="copyVoucher(voucher.code)"
+                [attr.aria-label]="'Sao chép mã ' + voucher.code"
+              >
+                Sao Chép Mã
+              </button>
+            </div>
+          </article>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. CURATED PROMOTION TABS & PRODUCT DEALS GRID -->
+  <section class="promotions__deals" id="featured-deals">
+    <div class="container">
+      <div class="promotions__section-head promotions__section-head--center">
+        <span class="promotions__section-eyebrow">CURATED SELECTION • LIMITED OFFERS</span>
+        <h2 class="promotions__section-title">Tuyển Tập Hương Niche Đang Ưu Đãi</h2>
+        <p class="promotions__section-desc">
+          Các phiên bản san chiết thủ công từ chai gốc 100% nguyên seal cùng bộ quà tặng coffret độc quyền từ thương hiệu.
+        </p>
+      </div>
+
+      <!-- Filter Tabs -->
+      <nav class="promotions__tabs" aria-label="Bộ lọc khuyến mãi">
+        @for (category of categories(); track category.id) {
+          <button
+            type="button"
+            class="promotions__tab-btn"
+            [class.promotions__tab-btn--active]="selectedFilter() === category.id"
+            (click)="setFilter(category.id)"
+          >
+            {{ category.label }}
+          </button>
+        }
+      </nav>
+
+      <!-- Products Grid -->
+      <div class="promotions__deals-grid">
+        @for (deal of filteredDeals(); track deal.id) {
+          <article class="promotions__card">
+            <!-- Media Container -->
+            <div class="promotions__card-media">
+              <img
+                [src]="deal.imageUrl"
+                [alt]="deal.name"
+                class="promotions__card-img"
+                loading="lazy"
+              />
+
+              <!-- Top Badges -->
+              <div class="promotions__card-badges">
+                <span
+                  class="promotions__card-badge"
+                  [class.promotions__card-badge--gold]="deal.badgeType === 'giftset' || deal.badgeType === 'hot'"
+                >
+                  {{ deal.badgeText }}
+                </span>
+                @if (deal.discountPercent) {
+                  <span class="promotions__card-discount">-{{ deal.discountPercent }}%</span>
+                }
+              </div>
+
+              <!-- Bottom Glass Banner -->
+              <div class="promotions__card-gift-banner">
+                {{ deal.giftBannerText }}
+              </div>
+            </div>
+
+            <!-- Card Content -->
+            <div class="promotions__card-body">
+              <div class="promotions__card-header">
+                <span class="promotions__card-brand">{{ deal.brand }}</span>
+                <h3 class="promotions__card-title">{{ deal.name }}</h3>
+                <span class="promotions__card-spec">{{ deal.spec }}</span>
+                <p class="promotions__card-notes">{{ deal.notes }}</p>
+              </div>
+
+              <div class="promotions__card-footer">
+                <div class="promotions__card-pricing">
+                  <span class="promotions__card-old-price">{{ deal.originalPrice | currencyVnd }}</span>
+                  <span class="promotions__card-sale-price">{{ deal.salePrice | currencyVnd }}</span>
+                </div>
+                <button
+                  type="button"
+                  class="promotions__card-btn"
+                  (click)="onSelectDeal(deal)"
+                >
+                  Chọn Mua
+                </button>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. TIERED GIFT REWARDS MATRIX (DARK OBSIDIAN SPREAD) -->
+  <section class="promotions__tiers">
+    <div class="promotions__tiers-glow promotions__tiers-glow--top"></div>
+    <div class="promotions__tiers-glow promotions__tiers-glow--bottom"></div>
+
+    <div class="container promotions__tiers-inner">
+      <div class="promotions__tiers-header">
+        <span class="promotions__tiers-eyebrow">THE ART OF COMPLIMENTARY PRIVILEGE</span>
+        <h2 class="promotions__tiers-title">
+          Bậc Thang Quà Tặng Danh Giá - Tích Lũy Giá Trị Đơn Hàng
+        </h2>
+        <p class="promotions__tiers-desc">
+          Mỗi hóa đơn tại AUTHENTIC không chỉ là giao dịch mua sắm, mà là một hành trình nhận lấy những phẩm vật nghệ thuật tinh túy được chế tác riêng từ các xưởng hương truyền thống.
+        </p>
+      </div>
+
+      <!-- 4 Tier Bento Grid -->
+      <div class="promotions__tiers-grid">
+        @for (tier of tiers(); track tier.step) {
+          <div
+            class="promotions__tier-card"
+            [class.promotions__tier-card--highest]="tier.isHighestTier"
+          >
+            @if (tier.isHighestTier) {
+              <div class="promotions__tier-highlight-ribbon">Đặc Quyền Cao Cấp</div>
+            }
+
+            <div class="promotions__tier-top">
+              <div class="promotions__tier-step-row">
+                <span class="promotions__tier-step">{{ tier.step }}</span>
+                <span class="material-symbols-outlined promotions__tier-icon">{{ tier.icon }}</span>
+              </div>
+
+              <div class="promotions__tier-threshold">
+                <span class="promotions__tier-threshold-label">Đơn từ</span>
+                <div class="promotions__tier-threshold-value">{{ tier.minOrderValue | currencyVnd }}</div>
+              </div>
+
+              <ul class="promotions__tier-benefits">
+                @for (benefit of tier.benefits; track benefit) {
+                  <li class="promotions__tier-benefit-item">
+                    <span class="material-symbols-outlined promotions__tier-check">check</span>
+                    <span>{{ benefit }}</span>
+                  </li>
+                }
+              </ul>
+            </div>
+
+            <div class="promotions__tier-footer">
+              <span class="promotions__tier-note">{{ tier.footerNote }}</span>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. VIP MEMBERSHIP PRIVILEGES & POLICY ACCORDION (FAQ) -->
+  <section class="promotions__vip">
+    <div class="container">
+      <div class="promotions__vip-grid">
+        <!-- Left: VIP Guarantees -->
+        <div class="promotions__vip-left">
+          <div class="promotions__vip-header">
+            <span class="promotions__section-eyebrow">CAM KẾT &amp; ĐẶC QUYỀN</span>
+            <h2 class="promotions__vip-title">Chính Sách Hoàn 100% Giá Trị Khi Lên Fullbox</h2>
+          </div>
+
+          <div class="promotions__vip-card">
+            <div class="promotions__vip-card-head">
+              <div class="promotions__vip-icon-box">
+                <span class="material-symbols-outlined">sync_alt</span>
+              </div>
+              <div>
+                <h4 class="promotions__vip-card-title">Đổi Ngang Trải Nghiệm</h4>
+                <span class="promotions__vip-card-subtitle">Bảo toàn 100% chi phí thử nghiệm</span>
+              </div>
+            </div>
+            <p class="promotions__vip-card-desc">
+              Nếu quý khách quyết định sở hữu chai nguyên bản Fullbox trong vòng 30 ngày kể từ khi mua ống chiết 10ml, AUTHENTIC sẽ <strong>khấu trừ 100% giá trị chai chiết</strong> trực tiếp vào hóa đơn chai Fullbox. Quý khách vẫn được giữ lại ống chiết cũ để mang theo khi du lịch.
+            </p>
+          </div>
+
+          <div class="promotions__vip-card">
+            <div class="promotions__vip-card-head">
+              <div class="promotions__vip-icon-box promotions__vip-icon-box--alt">
+                <span class="material-symbols-outlined">loyalty</span>
+              </div>
+              <div>
+                <h4 class="promotions__vip-card-title">Đặc Quyền Tích Điểm AUTHENTIC Club</h4>
+                <span class="promotions__vip-card-subtitle">Quy đổi voucher trực tiếp</span>
+              </div>
+            </div>
+            <p class="promotions__vip-card-desc">
+              Mỗi chi tiêu đều được tích lũy từ 5% đến 10% giá trị đơn hàng vào tài khoản VIP Gold/Platinum. Điểm tích lũy không có hạn sử dụng và có thể trừ trực tiếp vào các lần mua sắm tiếp theo.
+            </p>
+          </div>
+        </div>
+
+        <!-- Right: FAQ Accordion -->
+        <div class="promotions__vip-right">
+          <div class="promotions__vip-header">
+            <span class="promotions__section-eyebrow">CÂU HỎI THƯỜNG GẶP</span>
+            <h2 class="promotions__vip-title">Quy Định Áp Dụng Chương Trình Ưu Đãi</h2>
+          </div>
+
+          <div class="promotions__accordion">
+            @for (faq of faqs(); track faq.id) {
+              <div class="promotions__accordion-item">
+                <button
+                  type="button"
+                  class="promotions__accordion-toggle"
+                  [attr.aria-expanded]="activeFaqId() === faq.id"
+                  (click)="toggleFaq(faq.id)"
+                >
+                  <span class="promotions__accordion-question">{{ faq.question }}</span>
+                  <span
+                    class="material-symbols-outlined promotions__accordion-icon"
+                    [class.promotions__accordion-icon--open]="activeFaqId() === faq.id"
+                  >
+                    expand_more
+                  </span>
+                </button>
+
+                @if (activeFaqId() === faq.id) {
+                  <div class="promotions__accordion-content">
+                    <p>{{ faq.answer }}</p>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+
+          <!-- Assistance Bar -->
+          <div class="promotions__assist-bar">
+            <div class="promotions__assist-text">
+              <span class="material-symbols-outlined promotions__assist-icon">support_agent</span>
+              <span>Cần tư vấn mùi hương phù hợp với sở thích của bạn?</span>
+            </div>
+            <a routerLink="/decant" class="promotions__assist-link">
+              Trò chuyện với Concierge →
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. TERMS & CONDITIONS MODAL -->
+  @if (isRulesModalOpen()) {
+    <div
+      class="promotions__modal-overlay"
+      (click)="closeRulesModal()"
+      role="dialog"
+      aria-modal="true"
+    >
+      <div
+        class="promotions__modal-dialog"
+        (click)="$event.stopPropagation()"
+      >
+        <button
+          type="button"
+          class="promotions__modal-close"
+          (click)="closeRulesModal()"
+          aria-label="Đóng điều kiện áp dụng"
+        >
+          <span class="material-symbols-outlined">close</span>
+        </button>
+
+        <div class="promotions__modal-header">
+          <span class="promotions__modal-eyebrow">TERMS &amp; CONDITIONS</span>
+          <h3 class="promotions__modal-title">Điều Kiện Áp Dụng Chương Trình Privé</h3>
+        </div>
+
+        <div class="promotions__modal-body">
+          @for (rule of rules(); track rule) {
+            <p class="promotions__modal-rule">{{ rule }}</p>
+          }
+        </div>
+
+        <div class="promotions__modal-footer">
+          <button
+            type="button"
+            class="promotions__btn promotions__btn--primary promotions__btn--full"
+            (click)="closeRulesModal()"
+          >
+            Tôi Đã Hiểu
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

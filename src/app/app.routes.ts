@@ -41,6 +41,16 @@ export const routes: Routes = [
         pathMatch: 'full',
       },
       {
+        path: 'promotions',
+        loadChildren: () =>
+          import('./features/promotions/promotions.routes').then((m) => m.PROMOTIONS_ROUTES),
+      },
+      {
+        path: 'khuyen-mai',
+        redirectTo: 'promotions',
+        pathMatch: 'full',
+      },
+      {
         path: 'cart',
         loadChildren: () => import('./features/cart/cart.routes').then((m) => m.CART_ROUTES),
       },
