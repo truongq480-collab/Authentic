@@ -16,6 +16,16 @@ export const MOCK_PROMO_CATEGORIES: PromoCategoryOption[] = [
 
 export const MOCK_PROMO_VOUCHERS: PromoVoucher[] = [
   {
+    code: 'PRIVE200K',
+    categoryTag: 'ĐẶC QUYỀN HỘI VIÊN PRIVÉ',
+    expiryDate: 'Vĩnh viễn hội viên',
+    discountDisplay: '200.000đ',
+    description: 'Voucher chào mừng 200.000₫ dành riêng cho thành viên mới gia nhập Authentic Privé Club.',
+    usedPercentage: 92,
+    remainingText: 'Độc quyền cho Bạn',
+    isVipOnly: true,
+  },
+  {
     code: 'ELIXIR200',
     categoryTag: 'CHIẾT & FULLBOX',
     expiryDate: '30/11/2026',

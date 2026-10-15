@@ -1079,15 +1079,46 @@
     margin: 2px 0 0;
   }
 
+  &__quick-vouchers-box {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-top: 4px;
+  }
+
+  &__quick-vouchers-label {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: $color-primary;
+  }
+
+  &__quick-vouchers-icon {
+    font-size: 14px;
+    color: #d4af37;
+    font-variation-settings: 'FILL' 1;
+  }
+
   &__quick-vouchers {
     display: flex;
     gap: 6px;
     overflow-x: auto;
-    padding: 2px 0;
+    padding: 2px 0 4px;
+
+    &::-webkit-scrollbar {
+      height: 3px;
+    }
+    &::-webkit-scrollbar-thumb {
+      background: rgba(20, 18, 16, 0.15);
+    }
   }
 
   &__quick-btn {
-    padding: 3px 8px;
+    padding: 4px 8px;
     background-color: $color-surface-container-low;
     border: 1px solid rgba(20, 18, 16, 0.08);
     cursor: pointer;
@@ -1096,11 +1127,45 @@
     text-align: left;
     flex-shrink: 0;
     transition: $transition-fast;
+    border-radius: 2px;
 
     &:hover {
       background-color: $color-surface-container;
       border-color: $color-primary;
+      transform: translateY(-1px);
     }
+
+    &--exclusive {
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.15) 0%, rgba(255, 252, 245, 0.95) 100%);
+      border: 1px solid rgba(212, 175, 55, 0.6);
+      box-shadow: 0 1px 4px rgba(212, 175, 55, 0.15);
+
+      &:hover {
+        border-color: #b8860b;
+        background: linear-gradient(135deg, rgba(212, 175, 55, 0.25) 0%, #ffffff 100%);
+      }
+
+      .cart-summary-card__quick-code {
+        color: #8c5e28;
+      }
+    }
+
+    &--active {
+      border-color: $color-primary;
+      background-color: rgba(140, 94, 40, 0.14);
+    }
+  }
+
+  &__quick-vip-tag {
+    font-size: 8px;
+    font-weight: 800;
+    color: #8c5e28;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    margin-bottom: 1px;
   }
 
   &__quick-code {

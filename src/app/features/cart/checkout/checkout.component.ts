@@ -192,12 +192,7 @@ export class CheckoutComponent implements OnDestroy {
 
   // --- QUẢN LÝ VOUCHER TẠI CHECKOUT (FT-01) ---
   readonly voucherCodeInput = signal<string>('');
-  readonly availableVouchers = signal([
-    { code: 'ELIXIR200', desc: '-200K (Đơn từ 1.5M)' },
-    { code: 'DISCOVERY15', desc: '-15% Discovery' },
-    { code: 'VIPGOLD', desc: 'Đặc quyền VIP' },
-    { code: 'FREESHIP', desc: 'Freeship hỏa tốc' },
-  ]);
+  readonly availableVouchers = this.cartService.availableVouchers;
 
   /**
    * Áp dụng mã voucher trực tiếp tại Checkout

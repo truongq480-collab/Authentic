@@ -937,15 +937,23 @@
 
                 <!-- Danh sách gợi ý voucher nhanh -->
                 <div class="checkout-voucher-chips">
-                  <span class="checkout-voucher-chips__title">Mã ưu đãi đặc quyền:</span>
+                  <span class="checkout-voucher-chips__title">
+                    <span class="material-symbols-outlined checkout-voucher-chips__icon">military_tech</span>
+                    Bộ mã ưu đãi độc quyền:
+                  </span>
                   <div class="checkout-voucher-chips__list">
                     @for (v of availableVouchers(); track v.code) {
                       <button
                         type="button"
                         class="checkout-voucher-chip"
+                        [class.checkout-voucher-chip--exclusive]="v.isExclusive"
+                        [class.checkout-voucher-chip--active]="appliedVoucher()?.code === v.code"
                         (click)="quickApplyVoucher(v.code)"
-                        [title]="v.desc"
+                        [title]="v.label || v.desc"
                       >
+                        @if (v.isExclusive) {
+                          <span class="checkout-voucher-chip__vip-tag">★ Privé</span>
+                        }
                         <strong>{{ v.code }}</strong>
                         <span class="checkout-voucher-chip__desc">{{ v.desc }}</span>
                       </button>

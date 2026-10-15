@@ -407,32 +407,30 @@
                 }
               }
 
-              <!-- Gợi ý Voucher Nhanh -->
-              <div class="cart-summary-card__quick-vouchers">
-                <button
-                  type="button"
-                  class="cart-summary-card__quick-btn"
-                  (click)="applyVoucher('FREESHIP2H')"
-                >
-                  <span class="cart-summary-card__quick-code">FREESHIP2H</span>
-                  <span class="cart-summary-card__quick-desc">Miễn phí ship</span>
-                </button>
-                <button
-                  type="button"
-                  class="cart-summary-card__quick-btn"
-                  (click)="applyVoucher('NICHEVIP')"
-                >
-                  <span class="cart-summary-card__quick-code">NICHEVIP</span>
-                  <span class="cart-summary-card__quick-desc">Giảm 150k</span>
-                </button>
-                <button
-                  type="button"
-                  class="cart-summary-card__quick-btn"
-                  (click)="applyVoucher('ELIXIR100K')"
-                >
-                  <span class="cart-summary-card__quick-code">ELIXIR100K</span>
-                  <span class="cart-summary-card__quick-desc">Giảm 100k</span>
-                </button>
+              <!-- Gợi ý Bộ Mã Ưu Đãi Độc Quyền (Privé & VIP Vouchers) -->
+              <div class="cart-summary-card__quick-vouchers-box">
+                <span class="cart-summary-card__quick-vouchers-label">
+                  <span class="material-symbols-outlined cart-summary-card__quick-vouchers-icon">stars</span>
+                  <span>Bộ mã ưu đãi độc quyền:</span>
+                </span>
+                <div class="cart-summary-card__quick-vouchers">
+                  @for (v of availableVouchers(); track v.code) {
+                    <button
+                      type="button"
+                      class="cart-summary-card__quick-btn"
+                      [class.cart-summary-card__quick-btn--exclusive]="v.isExclusive"
+                      [class.cart-summary-card__quick-btn--active]="appliedVoucher()?.code === v.code"
+                      (click)="applyVoucher(v.code)"
+                      [title]="v.label"
+                    >
+                      @if (v.isExclusive) {
+                        <span class="cart-summary-card__quick-vip-tag">★ Độc Quyền Privé</span>
+                      }
+                      <span class="cart-summary-card__quick-code">{{ v.code }}</span>
+                      <span class="cart-summary-card__quick-desc">{{ v.desc }}</span>
+                    </button>
+                  }
+                </div>
               </div>
             </div>
 

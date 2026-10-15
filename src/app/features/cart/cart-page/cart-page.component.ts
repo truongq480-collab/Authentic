@@ -39,6 +39,7 @@ export class CartPageComponent {
   readonly amountNeededForNextTier = this.cartService.amountNeededForNextTier;
   readonly selectedComplimentaryVial = this.cartService.selectedComplimentaryVial;
   readonly giftNote = this.cartService.giftNote;
+  readonly availableVouchers = this.cartService.availableVouchers;
 
   // --- TRẠNG THÁI LOCAL ---
   readonly voucherInput = signal<string>('ELIXIR100K');

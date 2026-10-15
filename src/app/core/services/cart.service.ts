@@ -11,6 +11,53 @@ import { Product, PerfumeVariant } from '../models/product.model';
 import { GiftBoxType, CalligraphyStyle } from '../models/order.model';
 import { MOCK_PERFUMES } from '../../mock-data/perfumes.mock';
 
+/** Thông tin một mã ưu đãi trong Bộ Mã Ưu Đãi Độc Quyền */
+export interface AvailableVoucher {
+  code: string;
+  discount: number;
+  label: string;
+  desc: string;
+  isExclusive?: boolean; // Đặc quyền độc quyền Hội Viên Privé Club
+}
+
+export const DEFAULT_AVAILABLE_VOUCHERS: AvailableVoucher[] = [
+  {
+    code: 'PRIVE200K',
+    discount: 200000,
+    label: 'PRIVE200K (-200.000₫ Đặc Quyền Privé)',
+    desc: 'Đặc quyền Privé -200K',
+    isExclusive: true,
+  },
+  {
+    code: 'NICHEVIP',
+    discount: 150000,
+    label: 'NICHEVIP (-150.000₫)',
+    desc: 'Giảm 150K VIP',
+    isExclusive: false,
+  },
+  {
+    code: 'ELIXIR100K',
+    discount: 100000,
+    label: 'ELIXIR100K (-100.000₫)',
+    desc: 'Giảm 100K',
+    isExclusive: false,
+  },
+  {
+    code: 'FREESHIP2H',
+    discount: 35000,
+    label: 'FREESHIP2H (Freeship Hỏa Tốc)',
+    desc: 'Miễn phí ship',
+    isExclusive: false,
+  },
+  {
+    code: 'DISCOVERY15',
+    discount: 0,
+    label: 'DISCOVERY15 (-15%)',
+    desc: '-15% Discovery',
+    isExclusive: false,
+  },
+];
+
 const INITIAL_CART_SAMPLE: CartItem[] = [
   {
     cartItemId: `${MOCK_PERFUMES[0].id}_${MOCK_PERFUMES[0].variants[2].id}`,
@@ -57,6 +104,11 @@ export class CartService {
       STORAGE_KEYS.CLIENT_CART + '_voucher',
       { code: 'ELIXIR100K', discount: 100000, label: 'ELIXIR100K (-100.000đ)' }
     )
+  );
+
+  /** Bộ mã ưu đãi độc quyền sẵn sàng áp dụng (Voucher Wallet / Exclusive Vouchers) */
+  readonly availableVouchers = signal<AvailableVoucher[]>(
+    this.initAvailableVouchers()
   );
 
   /** Mẫu thử 2ml miễn phí được chọn */
@@ -276,6 +328,7 @@ export class CartService {
       const voucher = { code: 'PRIVE200K', discount: 200000, label: 'PRIVE200K (-200.000₫ Đặc Quyền Privé)' };
       this.appliedVoucher.set(voucher);
       this.storage.setItem(STORAGE_KEYS.CLIENT_CART + '_voucher', voucher);
+      this.ensurePriveVoucherInList();
       return { success: true, message: 'Đã kích hoạt Voucher chào mừng 200.000₫ cho Hội Viên Privé!' };
     }
 
@@ -320,10 +373,13 @@ export class CartService {
 
   /**
    * Hủy bỏ mã voucher đang áp dụng
+   * Lưu ý: Voucher PRIVE200K (hoặc các voucher khác) vẫn tiếp tục được lưu giữ
+   * trong Bộ Mã Ưu Đãi Độc Quyền (availableVouchers) để người dùng có thể nhấp chọn lại.
    */
   removeVoucher(): void {
     this.appliedVoucher.set(null);
     this.storage.removeItem(STORAGE_KEYS.CLIENT_CART + '_voucher');
+    this.ensurePriveVoucherInList();
   }
 
   /**
@@ -337,6 +393,43 @@ export class CartService {
     };
     this.appliedVoucher.set(voucher);
     this.storage.setItem(STORAGE_KEYS.CLIENT_CART + '_voucher', voucher);
+    this.ensurePriveVoucherInList();
+  }
+
+  /**
+   * Khởi tạo danh sách bộ mã ưu đãi độc quyền từ LocalStorage hoặc danh sách mặc định
+   */
+  private initAvailableVouchers(): AvailableVoucher[] {
+    const stored = this.storage.getItem<AvailableVoucher[]>(
+      STORAGE_KEYS.CLIENT_CART + '_available_vouchers',
+      DEFAULT_AVAILABLE_VOUCHERS
+    );
+    if (!stored || !Array.isArray(stored) || stored.length === 0) {
+      this.storage.setItem(STORAGE_KEYS.CLIENT_CART + '_available_vouchers', DEFAULT_AVAILABLE_VOUCHERS);
+      return [...DEFAULT_AVAILABLE_VOUCHERS];
+    }
+    // Đảm bảo voucher đặc quyền PRIVE200K luôn nằm trong bộ mã ưu đãi độc quyền
+    if (!stored.some((v) => v.code === 'PRIVE200K')) {
+      const priveVoucher = DEFAULT_AVAILABLE_VOUCHERS[0];
+      const merged = [priveVoucher, ...stored];
+      this.storage.setItem(STORAGE_KEYS.CLIENT_CART + '_available_vouchers', merged);
+      return merged;
+    }
+    return stored;
+  }
+
+  /**
+   * Đảm bảo mã PRIVE200K luôn nằm trong Bộ Mã Ưu Đãi Độc Quyền
+   * (Ngay cả khi người dùng bấm gỡ/xóa voucher khỏi ô nhập)
+   */
+  ensurePriveVoucherInList(): void {
+    const list = this.availableVouchers();
+    if (!list.some((v) => v.code === 'PRIVE200K')) {
+      const priveVoucher = DEFAULT_AVAILABLE_VOUCHERS[0];
+      const updated = [priveVoucher, ...list];
+      this.availableVouchers.set(updated);
+      this.storage.setItem(STORAGE_KEYS.CLIENT_CART + '_available_vouchers', updated);
+    }
   }
 
   /**
