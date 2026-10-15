@@ -3,6 +3,7 @@
  * @description Kho dữ liệu giả lập các dòng nước hoa Niche & Haute Parfumerie kinh điển.
  * Tất cả các biến thể chiết (2ml, 5ml, 10ml, 20ml, Fullbox) được tính toán tự động
  * theo công thức Dynamic ML Multiplier Formula và gán mã vạch Barcode chuẩn quầy POS.
+ * Sử dụng bộ hình ảnh studio tỷ lệ 3:4 chuẩn hóa từ Stitch Haute Parfumerie Design System.
  */
 
 import { Product } from '../core/models/product.model';
@@ -26,11 +27,10 @@ export const MOCK_PERFUMES: Product[] = [
     },
     description:
       'Tuyệt tác mùi hương xa hoa bậc nhất thế giới của nhà Maison Francis Kurkdjian. Phiên bản Extrait đẩy nồng độ tinh dầu lên mức cực đại, mang đến sự quyến rũ ngọt ngào như kẹo bông cháy hòa quyện cùng hổ phách quý tộc và hạnh nhân đắng sang trọng.',
-    thumbnail: 'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?q=80&w=800&auto=format&fit=crop',
+    thumbnail:
+      'https://lh3.googleusercontent.com/aida-public/AB6AXuB47a_WpPMSbAnE_6T4jARn9z_b7-IJ-L4SjhYWViJQJLbTdBad0T7Ed5UBQzM90EwSM5K9PxNL_hAXWfmLOX8j3dudDzV7Z0paQX_zslsOx1Emr7oqKLN2CnBfPlmpbulzvA6kAfyjmxItbxCVlYuCjjx7ehq93y9mwBNTAV9yFRSZFOeHkuoaBQfLqbLsK6P5B-bM3w0szWwN0riqQ0T6DNf4Ax7lDlVlK9AllxV8b7cSgXoi0Fhl-g',
     images: [
-      'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?q=80&w=800&auto=format&fit=crop',
-      'https://images.unsplash.com/photo-1547887537-6158d64c35b3?q=80&w=800&auto=format&fit=crop',
-      'https://images.unsplash.com/photo-1523293182086-7651a899d37f?q=80&w=800&auto=format&fit=crop',
+      'https://lh3.googleusercontent.com/aida-public/AB6AXuB47a_WpPMSbAnE_6T4jARn9z_b7-IJ-L4SjhYWViJQJLbTdBad0T7Ed5UBQzM90EwSM5K9PxNL_hAXWfmLOX8j3dudDzV7Z0paQX_zslsOx1Emr7oqKLN2CnBfPlmpbulzvA6kAfyjmxItbxCVlYuCjjx7ehq93y9mwBNTAV9yFRSZFOeHkuoaBQfLqbLsK6P5B-bM3w0szWwN0riqQ0T6DNf4Ax7lDlVlK9AllxV8b7cSgXoi0Fhl-g',
     ],
     originalVolumeMl: 70,
     fullboxPrice: 8900000,
@@ -57,10 +57,10 @@ export const MOCK_PERFUMES: Product[] = [
     },
     description:
       'Biểu tượng văn hóa đại chúng của New York đương đại. Santal 33 tái hiện bầu không khí tự do phóng khoáng của miền Tây nước Mỹ với mùi khói gỗ đàn hương hun nhẹ, hòa cùng thảo mộc khô và da thuộc mộc mạc đẳng cấp.',
-    thumbnail: 'https://images.unsplash.com/photo-1547887537-6158d64c35b3?q=80&w=800&auto=format&fit=crop',
+    thumbnail:
+      'https://lh3.googleusercontent.com/aida-public/AB6AXuDMagf3191w4MJKap5jzgBqLJcwhpRG3RnRyVP3AWMHYJ30fyf1RYGqbUd8g66ocCUf_0EiJASgClFMdMpsJTeqEVHz9z9unaQiQSKO5b-KJxMS7GhUmg7lyNaeRqnc4Mwh4k6BTi-8UmT1VcJnsU2dmx2zWjfV4W2SJryQ9Rvj_wUjoCPy1AOfJxMkEQqvAr8L0dFBjI4BYkSuuratajoSFi_cTm8NG3nUDhNLItqQg2Sqq1HJ9Kj1mQ',
     images: [
-      'https://images.unsplash.com/photo-1547887537-6158d64c35b3?q=80&w=800&auto=format&fit=crop',
-      'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?q=80&w=800&auto=format&fit=crop',
+      'https://lh3.googleusercontent.com/aida-public/AB6AXuDMagf3191w4MJKap5jzgBqLJcwhpRG3RnRyVP3AWMHYJ30fyf1RYGqbUd8g66ocCUf_0EiJASgClFMdMpsJTeqEVHz9z9unaQiQSKO5b-KJxMS7GhUmg7lyNaeRqnc4Mwh4k6BTi-8UmT1VcJnsU2dmx2zWjfV4W2SJryQ9Rvj_wUjoCPy1AOfJxMkEQqvAr8L0dFBjI4BYkSuuratajoSFi_cTm8NG3nUDhNLItqQg2Sqq1HJ9Kj1mQ',
     ],
     originalVolumeMl: 100,
     fullboxPrice: 7200000,
@@ -87,10 +87,10 @@ export const MOCK_PERFUMES: Product[] = [
     },
     description:
       'Thuộc bộ sưu tập Private Blend trứ danh của Tom Ford. Oud Wood là hiện thân của sự lịch lãm, quyền lực và bí ẩn. Trầm hương quý hiếm kết hợp với các loại gỗ ngoại lai tạo nên bản hòa âm trầm ấm mượt mà khó cưỡng.',
-    thumbnail: 'https://images.unsplash.com/photo-1523293182086-7651a899d37f?q=80&w=800&auto=format&fit=crop',
+    thumbnail:
+      'https://lh3.googleusercontent.com/aida-public/AB6AXuAnMSaktUOvMHAGZiMOYYDnOG0FDt8R8JjB6ZO5a1rsuznHY_j-OX6Z80p8knOL78htn8lrH8i8mP2IGp8NRqksf-92X1yZF4l9t0UwfwCWwqriRzinZzwbwbT2mS2U0N2SQYYZwhdAfPx1OifQst7y2NcLU63X0RIoHBp-Ej1Z5NpViq6_HwdO27vksDQBrX9hvCSqHjbjKURuFj3FIUiN-2OGLp52oLP3CudWESkTGPfhpuK3EKc9-Q',
     images: [
-      'https://images.unsplash.com/photo-1523293182086-7651a899d37f?q=80&w=800&auto=format&fit=crop',
-      'https://images.unsplash.com/photo-1594035910387-fea47794261f?q=80&w=800&auto=format&fit=crop',
+      'https://lh3.googleusercontent.com/aida-public/AB6AXuAnMSaktUOvMHAGZiMOYYDnOG0FDt8R8JjB6ZO5a1rsuznHY_j-OX6Z80p8knOL78htn8lrH8i8mP2IGp8NRqksf-92X1yZF4l9t0UwfwCWwqriRzinZzwbwbT2mS2U0N2SQYYZwhdAfPx1OifQst7y2NcLU63X0RIoHBp-Ej1Z5NpViq6_HwdO27vksDQBrX9hvCSqHjbjKURuFj3FIUiN-2OGLp52oLP3CudWESkTGPfhpuK3EKc9-Q',
     ],
     originalVolumeMl: 100,
     fullboxPrice: 7800000,
@@ -117,10 +117,10 @@ export const MOCK_PERFUMES: Product[] = [
     },
     description:
       'Vị vua của thế giới nước hoa nam giới, tượng trưng cho sức mạnh, danh vọng và thành công của Hoàng đế Napoléon. Nốt hương dứa nướng khói trứ danh mở đầu tươi sáng rồi dần chuyển sang tầng hương gỗ phong trần kiêu hãnh.',
-    thumbnail: 'https://images.unsplash.com/photo-1594035910387-fea47794261f?q=80&w=800&auto=format&fit=crop',
+    thumbnail:
+      'https://lh3.googleusercontent.com/aida-public/AB6AXuClqyd0My9XYb9-BfVP1fwd5Rlre48YzJhztlAiXysfwLJ3MPSTQNpKTlMDYoI4YzHbNYN9vNhacanS1lGI7gOB4o0JjCCdjA0mxWTdXDMwuRv4-LxDtnn9iS3lH4vX4zDrynpRbWYKWAe-5EHicNwqxGnSpqP5Zsd0a3Kp3vwjg3qOIf7plgBExxassZYbPbBV2UY06_a-iXKHoEBT4Y94UAbHVIWhiFMyuxnGz94F3Y6Zdg9H0Ze2qA',
     images: [
-      'https://images.unsplash.com/photo-1594035910387-fea47794261f?q=80&w=800&auto=format&fit=crop',
-      'https://images.unsplash.com/photo-1616949755610-8c9bbc08f138?q=80&w=800&auto=format&fit=crop',
+      'https://lh3.googleusercontent.com/aida-public/AB6AXuClqyd0My9XYb9-BfVP1fwd5Rlre48YzJhztlAiXysfwLJ3MPSTQNpKTlMDYoI4YzHbNYN9vNhacanS1lGI7gOB4o0JjCCdjA0mxWTdXDMwuRv4-LxDtnn9iS3lH4vX4zDrynpRbWYKWAe-5EHicNwqxGnSpqP5Zsd0a3Kp3vwjg3qOIf7plgBExxassZYbPbBV2UY06_a-iXKHoEBT4Y94UAbHVIWhiFMyuxnGz94F3Y6Zdg9H0Ze2qA',
     ],
     originalVolumeMl: 100,
     fullboxPrice: 8500000,
@@ -147,10 +147,10 @@ export const MOCK_PERFUMES: Product[] = [
     },
     description:
       'Lấy cảm hứng từ phần rượu bốc hơi lên bầu trời trong những thùng ủ gỗ sồi mà người Pháp gọi là "Phần của những thiên thần" (La part des anges). Mùi hương quyến rũ ngọt ngào như một ly rượu Cognac quế ấm nồng trong đêm đông.',
-    thumbnail: 'https://images.unsplash.com/photo-1616949755610-8c9bbc08f138?q=80&w=800&auto=format&fit=crop',
+    thumbnail:
+      'https://lh3.googleusercontent.com/aida-public/AB6AXuCRRrPZZ87-bcEp81Xfqe0UrXRYPFnartF9mi0lJo3Wwtmggte0uW4394WGi0JyLUsnyH8_ZlPsBU6E8TOgKqMDFDcJ5t-vK7RYps8s3HFsYNNMVJz2wIzENKQnf1ArNUDk5LADMEee9kwXnXY2HDBW1eQ4gFv3CoAgPZTVThNx3QCoeUHMJ23V1lyA0NqO8-J_CuJ5kjug_FWx9F3afko-TliO15tDFsPPEhakWbmAwCu2MsAEpYuaTw',
     images: [
-      'https://images.unsplash.com/photo-1616949755610-8c9bbc08f138?q=80&w=800&auto=format&fit=crop',
-      'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?q=80&w=800&auto=format&fit=crop',
+      'https://lh3.googleusercontent.com/aida-public/AB6AXuCRRrPZZ87-bcEp81Xfqe0UrXRYPFnartF9mi0lJo3Wwtmggte0uW4394WGi0JyLUsnyH8_ZlPsBU6E8TOgKqMDFDcJ5t-vK7RYps8s3HFsYNNMVJz2wIzENKQnf1ArNUDk5LADMEee9kwXnXY2HDBW1eQ4gFv3CoAgPZTVThNx3QCoeUHMJ23V1lyA0NqO8-J_CuJ5kjug_FWx9F3afko-TliO15tDFsPPEhakWbmAwCu2MsAEpYuaTw',
     ],
     originalVolumeMl: 50,
     fullboxPrice: 5600000,
@@ -161,33 +161,33 @@ export const MOCK_PERFUMES: Product[] = [
     isActive: true,
   },
   {
-    id: 'PROD-DIOR-SAUVAGE-ELIXIR',
-    name: 'Sauvage Elixir',
-    brand: 'Dior',
-    concentration: 'Extrait',
-    gender: 'Men',
-    origin: 'Pháp',
-    releaseYear: 2021,
-    perfumer: 'François Demachy',
-    scentFamily: ['Aromatic', 'Woody'],
+    id: 'PROD-XERJOFF-NAXOS',
+    name: '1861 Naxos Eau de Parfum',
+    brand: 'Xerjoff',
+    concentration: 'EDP',
+    gender: 'Unisex',
+    origin: 'Ý',
+    releaseYear: 2015,
+    perfumer: 'Sergio Momo',
+    scentFamily: ['Aromatic', 'Gourmand'],
     scentNotes: {
-      top: ['Nhục đậu khấu', 'Quế', 'Bạch đậu khấu', 'Bưởi chùm'],
-      middle: ['Hoa oải hương Nyons cao cấp'],
-      base: ['Cam thảo', 'Gỗ đàn hương', 'Hổ phách', 'Hoắc hương', 'Cỏ hương bài Haiti'],
+      top: ['Cam Bergamot', 'Chanh vàng Sicili', 'Hoa oải hương'],
+      middle: ['Mật ong hoa trắng (Honey)', 'Quế Ceylon', 'Hoa nhài Sambac', 'Hạt Cashmeran'],
+      base: ['Lá thuốc lá (Tobacco leaf)', 'Đậu Tonka', 'Vani Madagascar'],
     },
     description:
-      'Phiên bản đậm đặc, trưởng thành và quyền năng nhất của dòng họ Sauvage. Lấy DNA tươi mát kinh điển nhưng cô đặc lại bằng gia vị phương Đông ấm áp và nốt cam thảo huyền bí, bám tỏa cực kỳ ấn tượng.',
-    thumbnail: 'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?q=80&w=800&auto=format&fit=crop',
+      'Tôn vinh vẻ đẹp tráng lệ và nắng ấm vùng biển Địa Trung Hải của đảo Sicilia. Naxos hòa quyện vị ngọt của mật ong hữu cơ cùng hương thuốc lá êm dịu và quế ấm, tạo nên vẻ đẹp vương giả không thể sao chép.',
+    thumbnail:
+      'https://lh3.googleusercontent.com/aida-public/AB6AXuCZ3N5S_EaNvQx3eqhFbD5BmHyIpn9YzwPMiljRJ8HT8pl55Sh2nz49HTwxIxysNCSZgCGHjNbGbUhw0VICnmkKG4iei2m0tqm7xzPHmOeTLFUBoEuVfB6emfVqdmsoIxtqx6t9lZumzYE-cL_9v8GQvzBRv7GL7vKPVhqJDMOvPi9cOtfM22e9z4y8kJ2hYzqBCn-SzFPWMkzUQgJgQdgkowknx9LK29PGZzuKLboGAg-KXbjCYhmLgA',
     images: [
-      'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?q=80&w=800&auto=format&fit=crop',
-      'https://images.unsplash.com/photo-1547887537-6158d64c35b3?q=80&w=800&auto=format&fit=crop',
+      'https://lh3.googleusercontent.com/aida-public/AB6AXuCZ3N5S_EaNvQx3eqhFbD5BmHyIpn9YzwPMiljRJ8HT8pl55Sh2nz49HTwxIxysNCSZgCGHjNbGbUhw0VICnmkKG4iei2m0tqm7xzPHmOeTLFUBoEuVfB6emfVqdmsoIxtqx6t9lZumzYE-cL_9v8GQvzBRv7GL7vKPVhqJDMOvPi9cOtfM22e9z4y8kJ2hYzqBCn-SzFPWMkzUQgJgQdgkowknx9LK29PGZzuKLboGAg-KXbjCYhmLgA',
     ],
-    originalVolumeMl: 60,
-    fullboxPrice: 4500000,
-    variants: generateAllDecantVariants('DIOR-SAUVAGE-ELX', 4500000, 60),
-    rating: 4.8,
-    reviewCount: 295,
-    isFeatured: false,
+    originalVolumeMl: 100,
+    fullboxPrice: 6500000,
+    variants: generateAllDecantVariants('XERJOFF-NAXOS', 6500000, 100),
+    rating: 4.9,
+    reviewCount: 215,
+    isFeatured: true,
     isActive: true,
   },
   {
@@ -207,9 +207,10 @@ export const MOCK_PERFUMES: Product[] = [
     },
     description:
       'Cái bắt tay kỳ diệu giữa Le Labo và tạp chí AnOther. Another 13 là mùi hương "skin scent" tối thượng – hòa quyện vào làn da bạn để tạo nên một mùi hương riêng biệt, sạch sẽ như trang sách mới, nửa ấm áp nửa lạnh lùng.',
-    thumbnail: 'https://images.unsplash.com/photo-1547887537-6158d64c35b3?q=80&w=800&auto=format&fit=crop',
+    thumbnail:
+      'https://lh3.googleusercontent.com/aida-public/AB6AXuADn3rPFj0jfaCKdJMju_WjNHYGlt6cj68oW0gy0JqwppR-OfJOxjfGKS7zv6MPyTyC5M3V2altGe9p5xchY-AKKt0GKoVw7wqsFxJvB-06bjCy06iUrqnD1HQ-fOqIjS4r977wG5iKlVs2GkUbxcfDt6ZFcDBK2z1Y6-nl0fjQ3YplbTVR0hX7PhhBu3lZ79U2HvexEcRuXhfQo5RnPUHHS6QSrHyvxui1sRAU3XA95ReD-a00QHrkHA',
     images: [
-      'https://images.unsplash.com/photo-1547887537-6158d64c35b3?q=80&w=800&auto=format&fit=crop',
+      'https://lh3.googleusercontent.com/aida-public/AB6AXuADn3rPFj0jfaCKdJMju_WjNHYGlt6cj68oW0gy0JqwppR-OfJOxjfGKS7zv6MPyTyC5M3V2altGe9p5xchY-AKKt0GKoVw7wqsFxJvB-06bjCy06iUrqnD1HQ-fOqIjS4r977wG5iKlVs2GkUbxcfDt6ZFcDBK2z1Y6-nl0fjQ3YplbTVR0hX7PhhBu3lZ79U2HvexEcRuXhfQo5RnPUHHS6QSrHyvxui1sRAU3XA95ReD-a00QHrkHA',
     ],
     originalVolumeMl: 100,
     fullboxPrice: 7200000,
@@ -220,31 +221,62 @@ export const MOCK_PERFUMES: Product[] = [
     isActive: true,
   },
   {
-    id: 'PROD-CHANEL-BLEU-PARFUM',
-    name: 'Bleu de Chanel Parfum',
-    brand: 'Chanel',
-    concentration: 'Parfum',
-    gender: 'Men',
-    origin: 'Pháp',
-    releaseYear: 2018,
-    perfumer: 'Olivier Polge',
-    scentFamily: ['Woody', 'Aromatic'],
+    id: 'PROD-BYREDO-BLANCHE',
+    name: 'Blanche Eau de Parfum',
+    brand: 'Byredo',
+    concentration: 'EDP',
+    gender: 'Unisex',
+    origin: 'Thụy Điển',
+    releaseYear: 2009,
+    perfumer: 'Jérôme Epinette',
+    scentFamily: ['Floral', 'Aromatic'],
     scentNotes: {
-      top: ['Vỏ chanh vàng', 'Cam Bergamot', 'Bạc hà', 'Ngải cứu'],
-      middle: ['Hoa oải hương', 'Phong lữ', 'Hương lục', 'Quả dứa'],
-      base: ['Gỗ đàn hương New Caledonia', 'Gỗ tuyết tùng', 'Hổ phách', 'Đậu Tonka'],
+      top: ['Hương An-đê-hít (Aldehydes)', 'Hoa hồng trắng', 'Hạt tiêu hồng'],
+      middle: ['Hoa mẫu đơn', 'Hoa violet', 'Hoa cam châu Phi'],
+      base: ['Xạ hương trắng', 'Gỗ đàn hương', 'Hương gỗ sạch'],
     },
     description:
-      'Đỉnh cao của sự thanh lịch mang tinh thần Chanel. Phiên bản Parfum đẩy nốt gỗ đàn hương New Caledonia lên vị trí trung tâm, mềm mại, sâu lắng và tỏa ra khí chất quý ông hoàn hảo trong mọi hoàn cảnh.',
-    thumbnail: 'https://images.unsplash.com/photo-1523293182086-7651a899d37f?q=80&w=800&auto=format&fit=crop',
+      'Tác phẩm tôn vinh sự tinh khiết tuyệt đối của nhà sáng lập Ben Gorham dành tặng người vợ. Blanche gợi nhắc cảm giác đắm mình trong tấm drap giường lụa trắng giặt sạch phơi dưới ánh nắng sớm mùa xuân Bắc Âu.',
+    thumbnail:
+      'https://lh3.googleusercontent.com/aida-public/AB6AXuATco8Ners499jIbWk4tr4cflt5TwDtmGmAMgn4IGOgWbVJ1i1xlZaXW0G0ovj7tDPALnzG4cGPdfrVqdZV4nunGDXjS-uUF5KCcxT9Lntipdi1QvCUtLbRf51f4X4ztuW5fYqBHyWEn4Q5Gig_E9iaW0DuWs88eemnlJlaL1YzEhpxwTFSn31OD6cDludaG0_6XBG7H9UyUSEYDI0TACzo743LhTOEtINu2_ZQV5jKUM1xxUq_sxP97A',
     images: [
-      'https://images.unsplash.com/photo-1523293182086-7651a899d37f?q=80&w=800&auto=format&fit=crop',
+      'https://lh3.googleusercontent.com/aida-public/AB6AXuATco8Ners499jIbWk4tr4cflt5TwDtmGmAMgn4IGOgWbVJ1i1xlZaXW0G0ovj7tDPALnzG4cGPdfrVqdZV4nunGDXjS-uUF5KCcxT9Lntipdi1QvCUtLbRf51f4X4ztuW5fYqBHyWEn4Q5Gig_E9iaW0DuWs88eemnlJlaL1YzEhpxwTFSn31OD6cDludaG0_6XBG7H9UyUSEYDI0TACzo743LhTOEtINu2_ZQV5jKUM1xxUq_sxP97A',
     ],
     originalVolumeMl: 100,
-    fullboxPrice: 4800000,
-    variants: generateAllDecantVariants('CHANEL-BLEU-PARFUM', 4800000, 100),
+    fullboxPrice: 6200000,
+    variants: generateAllDecantVariants('BYREDO-BLANCHE', 6200000, 100),
     rating: 4.8,
-    reviewCount: 310,
+    reviewCount: 204,
+    isFeatured: false,
+    isActive: true,
+  },
+  {
+    id: 'PROD-DIPTYQUE-TAMDAO',
+    name: 'Tam Dao Eau de Parfum',
+    brand: 'Diptyque',
+    concentration: 'EDP',
+    gender: 'Unisex',
+    origin: 'Pháp',
+    releaseYear: 2013,
+    perfumer: 'Daniel Moliere',
+    scentFamily: ['Woody'],
+    scentNotes: {
+      top: ['Gỗ bách Ý (Italian Cypress)', 'Hoa sim (Myrtle)', 'Hoa hồng'],
+      middle: ['Gỗ đàn hương Goa (Goa Sandalwood)', 'Gỗ tuyết tùng'],
+      base: ['Gỗ cẩm lai Brazil', 'Hổ phách', 'Xạ hương trắng', 'Gia vị ấm'],
+    },
+    description:
+      'Ký ức thời thơ ấu của nhà đồng sáng lập Yves Coueslant tại vùng núi Tam Đảo (Việt Nam). Mùi hương gỗ đàn hương Goa linh thiêng, thanh tịnh như làn sương sớm lướt qua những cánh rừng nhiệt đới cổ thụ.',
+    thumbnail:
+      'https://lh3.googleusercontent.com/aida-public/AB6AXuB-2Ns29rxnFDlYY4HnIbcPuYB89LTHt4u0v4ymZsO8MYmUNdyqtRfuqIW1EVaxCWgUCK22FHjOXAu5zIHz3iT2EjlHUHrDlG2UoM5tul4nwPTQRsdtFAXIi_Wibl9LxOgCXsspIP9Mt-xweHAmwNMOIgGwwkmzldEKXWPFnx1dqpRBwb0loO9IZw6FFEuRqvbsswJbAi47PILmcWwFrjo6Q9O9lZaMQawJOvGXCoTHC4RHOSmaXpUJrQ',
+    images: [
+      'https://lh3.googleusercontent.com/aida-public/AB6AXuB-2Ns29rxnFDlYY4HnIbcPuYB89LTHt4u0v4ymZsO8MYmUNdyqtRfuqIW1EVaxCWgUCK22FHjOXAu5zIHz3iT2EjlHUHrDlG2UoM5tul4nwPTQRsdtFAXIi_Wibl9LxOgCXsspIP9Mt-xweHAmwNMOIgGwwkmzldEKXWPFnx1dqpRBwb0loO9IZw6FFEuRqvbsswJbAi47PILmcWwFrjo6Q9O9lZaMQawJOvGXCoTHC4RHOSmaXpUJrQ',
+    ],
+    originalVolumeMl: 75,
+    fullboxPrice: 5100000,
+    variants: generateAllDecantVariants('DIPTYQUE-TAMDAO', 5100000, 75),
+    rating: 4.8,
+    reviewCount: 189,
     isFeatured: false,
     isActive: true,
   },
