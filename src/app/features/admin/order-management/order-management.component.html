@@ -1,0 +1,120 @@
+<div class="admin-orders">
+  <header class="admin-orders__header">
+    <div>
+      <span class="label-caps label-gold">Phòng Lab San Chiết Chuẩn Y Khoa</span>
+      <h1 class="admin-orders__title">Trạm San Chiết Vật Lý &amp; Điều Phối Đơn Hàng</h1>
+    </div>
+  </header>
+
+  @if (successMessage()) {
+    <div class="admin-orders__alert">
+      ✓ {{ successMessage() }}
+    </div>
+  }
+
+  <div class="admin-orders__layout">
+    <!-- Left: Order Queue -->
+    <div class="admin-orders__queue">
+      <h3 class="admin-orders__queue-title">Hàng Đợi San Chiết ({{ orders().length }} đơn)</h3>
+
+      <div class="admin-orders__queue-list">
+        @for (ord of orders(); track ord.id) {
+          <div
+            class="order-card"
+            [class.order-card--active]="selectedOrder()?.id === ord.id"
+            (click)="selectOrder(ord)"
+          >
+            <div class="order-card__header">
+              <span class="order-card__no">#{{ ord.id }}</span>
+              <span class="badge" [class.badge-gold]="ord.orderChannel === 'POS'" [class.badge-blue]="ord.orderChannel === 'ONLINE'">
+                {{ ord.orderChannel }}
+              </span>
+            </div>
+
+            <div class="order-card__customer">
+              <strong>{{ ord.customer.name }}</strong> &bull; {{ ord.customer.phone }}
+            </div>
+
+            <div class="order-card__items-preview">
+              @for (item of ord.items; track item.itemId) {
+                <span class="order-card__pill">
+                  {{ item.productName }} ({{ item.volumeMl }}ml &times; {{ item.quantity }})
+                </span>
+              }
+            </div>
+
+            <div class="order-card__footer">
+              <span class="order-card__status" [class.order-card__status--warn]="ord.status === 'PENDING_DECANT'">
+                {{ ord.status }}
+              </span>
+              <span class="order-card__amount">{{ ord.finalTotal | currencyVnd }}</span>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Right: Lab Station Workbench for selected order -->
+    @if (selectedOrder(); as ord) {
+      <div class="admin-orders__workbench">
+        <div class="workbench-card">
+          <div class="workbench-card__header">
+            <div>
+              <span class="label-caps label-bronze">Chi Tiết Thao Tác San Chiết</span>
+              <h2 class="workbench-card__title">Đơn Hàng #{{ ord.id }}</h2>
+            </div>
+            <div class="workbench-card__status-box">
+              <span class="badge" [class.badge-warning]="ord.status === 'PENDING_DECANT'" [class.badge-success]="ord.status === 'COMPLETED'">
+                {{ ord.status }}
+              </span>
+            </div>
+          </div>
+
+          <!-- Lab checklist items -->
+          <div class="workbench-card__items">
+            <h4 class="workbench-card__subtitle">Danh Sách Mùi Hương Cần San Chiết &amp; Khấu Trừ Flacon:</h4>
+
+            @for (item of ord.items; track item.itemId) {
+              <div class="decant-item-box">
+                <div class="decant-item-box__info">
+                  <h4 class="decant-item-box__name">{{ item.productName }}</h4>
+                  <div class="decant-item-box__meta">
+                    <span>Dung tích yêu cầu: <strong>{{ item.volumeMl | perfumeVolume }}</strong></span>
+                    <span>Số lượng: <strong>{{ item.quantity }} ống</strong></span>
+                    <span>Chai gốc Flacon: <strong>Chai #1 (Đang mở)</strong></span>
+                  </div>
+                  <div class="decant-item-box__formula">
+                    Thực tế trừ Flacon: {{ item.volumeMl * item.quantity }}ml + 1.5% hao hụt = <strong>{{ ((item.volumeMl * item.quantity) * 1.015).toFixed(2) }} ml</strong>
+                  </div>
+                </div>
+
+                <div class="decant-item-box__actions">
+                  <button type="button" class="btn-gold-outline decant-item-box__print-btn">
+                    🏷️ In Tem Borosilicate
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+
+          <!-- Workbench Actions -->
+          <div class="workbench-card__actions">
+            @if (ord.status === 'PENDING_DECANT') {
+              <button type="button" class="btn-obsidian workbench-card__btn" (click)="startDecanting(ord.id)">
+                Bắt Đầu Khử Trùng &amp; San Chiết
+              </button>
+            } @else if (ord.status === 'DECANTING') {
+              <button type="button" class="btn-gold-accent workbench-card__btn" (click)="completeDecanting(ord.id)">
+                ✓ Xác Nhận Đã Chiết Xong &bull; Tự Động Trừ Kho Flacon
+              </button>
+            } @else {
+              <div class="workbench-card__done-badge">
+                ✓ Đơn hàng đã hoàn tất san chiết và cập nhật dung tích Flacon.
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+</div>

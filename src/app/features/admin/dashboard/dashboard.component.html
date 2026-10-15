@@ -1,0 +1,105 @@
+<div class="admin-dashboard">
+  <header class="admin-dashboard__header">
+    <div>
+      <span class="label-caps label-gold">Báo Cáo Tổng Hợp</span>
+      <h1 class="admin-dashboard__title">Bảng Điều Khiển Quản Trị &amp; Phòng Lab</h1>
+    </div>
+    <div class="admin-dashboard__actions">
+      <a routerLink="/admin/orders" class="btn-obsidian">
+        ⚗️ Mở Trạm San Chiết Vật Lý
+      </a>
+    </div>
+  </header>
+
+  <!-- 4 KPI Cards -->
+  <div class="admin-dashboard__kpis">
+    <div class="kpi-card">
+      <div class="kpi-card__icon kpi-card__icon--gold">💰</div>
+      <div class="kpi-card__info">
+        <span class="kpi-card__label">Doanh Thu Hôm Nay (Online + POS)</span>
+        <h3 class="kpi-card__val">{{ todayRevenue() | currencyVnd }}</h3>
+        <span class="kpi-card__growth">+14.2% so với hôm qua</span>
+      </div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-card__icon kpi-card__icon--lab">⚗️</div>
+      <div class="kpi-card__info">
+        <span class="kpi-card__label">Đơn Chờ San Chiết Vô Trùng</span>
+        <h3 class="kpi-card__val">{{ pendingDecants() }} đơn</h3>
+        <span class="kpi-card__sub text-warning">Cần xử lý tại phòng Lab</span>
+      </div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-card__icon kpi-card__icon--alert">⚠️</div>
+      <div class="kpi-card__info">
+        <span class="kpi-card__label">Chai Gốc Flacon Cảnh Báo (&lt;15ml)</span>
+        <h3 class="kpi-card__val text-danger">{{ lowFlacons() }} chai</h3>
+        <span class="kpi-card__sub">Chai số 1 của Roja Elysium còn 14ml</span>
+      </div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-card__icon kpi-card__icon--success">✓</div>
+      <div class="kpi-card__info">
+        <span class="kpi-card__label">Đã Chiết Hoàn Tất Hôm Nay</span>
+        <h3 class="kpi-card__val">{{ completedToday() }} ống</h3>
+        <span class="kpi-card__sub">Chuẩn vô trùng ISO 14644</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Orders Table -->
+  <section class="admin-dashboard__section">
+    <div class="admin-dashboard__section-header">
+      <h2 class="admin-dashboard__section-title">Đơn Hàng Gần Đây Cần Xử Lý</h2>
+      <a routerLink="/admin/orders" class="admin-dashboard__link">Xem tất cả đơn &rarr;</a>
+    </div>
+
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Mã Đơn</th>
+            <th>Kênh Bán</th>
+            <th>Khách Hàng</th>
+            <th>Chi Tiết Chai Chiết</th>
+            <th>Tổng Tiền</th>
+            <th>Trạng Thái</th>
+            <th>Thao Tác</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (ord of recentOrders(); track ord.id) {
+            <tr>
+              <td><strong>#{{ ord.id }}</strong></td>
+              <td>
+                <span class="badge" [class.badge-gold]="ord.orderChannel === 'POS'" [class.badge-blue]="ord.orderChannel === 'ONLINE'">
+                  {{ ord.orderChannel }}
+                </span>
+              </td>
+              <td>{{ ord.customer.name }} ({{ ord.customer.phone }})</td>
+              <td>
+                @for (item of ord.items; track item.itemId) {
+                  <div>{{ item.productName }} - {{ item.volumeMl }}ml (SL: {{ item.quantity }})</div>
+                }
+              </td>
+              <td><strong>{{ ord.finalTotal | currencyVnd }}</strong></td>
+              <td>
+                <span class="badge" [class.badge-success]="ord.status === 'COMPLETED'" [class.badge-warning]="ord.status === 'PENDING_DECANT'">
+                  {{ ord.status }}
+                </span>
+              </td>
+              <td>
+                <a routerLink="/admin/orders" class="btn-table-action">
+                  Chiết &amp; Xử lý
+                </a>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>

@@ -1,0 +1,114 @@
+<div class="checkout-page container">
+  @if (!isOrderPlaced()) {
+    <header class="checkout-page__header">
+      <span class="label-caps label-bronze">Hoàn Tất Đơn Đặt Hàng</span>
+      <h1 class="checkout-page__title">Thông Tin Giao Hàng &amp; Thanh Toán</h1>
+    </header>
+
+    <div class="checkout-page__layout">
+      <!-- Shipping Form -->
+      <form class="checkout-form" (submit)="$event.preventDefault(); placeOrder()">
+        <section class="checkout-form__section">
+          <h2 class="checkout-form__title">1. Thông Tin Nhận Hàng</h2>
+          <div class="checkout-form__grid">
+            <div class="form-group">
+              <label class="form-label" for="fullName">Họ và tên quý khách *</label>
+              <input id="fullName" type="text" class="form-input" placeholder="Nguyễn Văn A" value="Nguyễn Hoàng Nam" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="phone">Số điện thoại liên hệ *</label>
+              <input id="phone" type="tel" class="form-input" placeholder="0901 234 567" value="0918 889 900" required />
+            </div>
+            <div class="form-group checkout-form__full">
+              <label class="form-label" for="address">Địa chỉ giao hàng chi tiết *</label>
+              <input id="address" type="text" class="form-input" placeholder="Số nhà, tên đường, phường/xã, quận/huyện..." value="Căn hộ 12.08, Landmark Plus, Bình Thạnh, TP.HCM" required />
+            </div>
+            <div class="form-group checkout-form__full">
+              <label class="form-label" for="notes">Ghi chú mùi hương / Đóng gói quà</label>
+              <textarea id="notes" class="form-textarea" rows="2" placeholder="Ví dụ: Vui lòng bọc hộp quà tặng cao cấp, dán nhãn tên nước hoa..."></textarea>
+            </div>
+          </div>
+        </section>
+
+        <!-- Payment Method -->
+        <section class="checkout-form__section">
+          <h2 class="checkout-form__title">2. Phương Thức Thanh Toán</h2>
+          <div class="checkout-methods">
+            <label
+              class="checkout-method"
+              [class.checkout-method--selected]="selectedPayment() === 'vietqr'"
+            >
+              <input
+                type="radio"
+                name="payment"
+                [checked]="selectedPayment() === 'vietqr'"
+                (change)="setPayment('vietqr')"
+              />
+              <div class="checkout-method__info">
+                <strong>Chuyển khoản nhanh VietQR 24/7 (Khuyên dùng)</strong>
+                <p>Quét mã QR tự động xác nhận trong 3 giây qua ứng dụng ngân hàng.</p>
+              </div>
+            </label>
+
+            <label
+              class="checkout-method"
+              [class.checkout-method--selected]="selectedPayment() === 'cod'"
+            >
+              <input
+                type="radio"
+                name="payment"
+                [checked]="selectedPayment() === 'cod'"
+                (change)="setPayment('cod')"
+              />
+              <div class="checkout-method__info">
+                <strong>Thanh toán tiền mặt khi nhận hàng (COD)</strong>
+                <p>Kiểm tra tem bảo hành chính hãng trước khi thanh toán cho bưu tá.</p>
+              </div>
+            </label>
+          </div>
+        </section>
+
+        <button type="submit" class="btn-obsidian checkout-form__submit-btn">
+          Xác Nhận Đặt Hàng &bull; 1.850.000 ₫
+        </button>
+      </form>
+
+      <!-- Cart Mini Summary -->
+      <aside class="checkout-summary">
+        <h3 class="checkout-summary__title">Đơn Hàng Của Quý Khách</h3>
+        <div class="checkout-summary__item">
+          <span>1x Roja Elysium Parfum Cologne (10ml)</span>
+          <strong>1.250.000 ₫</strong>
+        </div>
+        <div class="checkout-summary__item">
+          <span>2x Creed Aventus EDP (5ml)</span>
+          <strong>600.000 ₫</strong>
+        </div>
+        <div class="checkout-summary__divider"></div>
+        <div class="checkout-summary__row">
+          <span>Phí vận chuyển:</span>
+          <strong class="cart-summary__free-ship">Miễn phí</strong>
+        </div>
+        <div class="checkout-summary__row checkout-summary__row--total">
+          <span>Tổng cộng:</span>
+          <span class="checkout-summary__total-val">1.850.000 ₫</span>
+        </div>
+      </aside>
+    </div>
+  } @else {
+    <!-- Success State -->
+    <div class="checkout-success">
+      <div class="checkout-success__icon">✨</div>
+      <span class="label-caps label-bronze">Đặt Hàng Thành Công</span>
+      <h2 class="checkout-success__title">Cảm Ơn Quý Khách Đã Lựa Chọn AUTHENTIC</h2>
+      <p class="checkout-success__desc">
+        Mã đơn hàng của quý khách: <strong>{{ orderCode() }}</strong>. Đơn hàng đã được chuyển đến <strong>Phòng Lab San Chiết Vô Trùng</strong> để các chuyên gia tiến hành đóng gói tiêu chuẩn.
+      </p>
+
+      <div class="checkout-success__actions">
+        <a routerLink="/products" class="btn-obsidian">Tiếp Tục Mua Sắm</a>
+        <a routerLink="/admin/orders" class="btn-gold-outline">Xem Đơn Tại Trạm San Chiết Admin &rarr;</a>
+      </div>
+    </div>
+  }
+</div>

@@ -1,0 +1,44 @@
+<div class="pos-hold-page">
+  <div class="pos-hold-page__header">
+    <div>
+      <span class="label-caps label-gold">Danh Sách Hóa Đơn Tạm Treo</span>
+      <h2 class="pos-hold-page__title">Đơn Hàng Tạm Giữ Tại Quầy (Hold Orders)</h2>
+    </div>
+    <a routerLink="/pos" class="btn-obsidian">
+      &larr; Quay Lại Màn Hình Bán Hàng
+    </a>
+  </div>
+
+  @if (holdOrders().length > 0) {
+    <div class="pos-hold-page__list">
+      @for (order of holdOrders(); track order.id) {
+        <div class="pos-hold-card">
+          <div class="pos-hold-card__main">
+            <div class="pos-hold-card__badge">#{{ order.id }}</div>
+            <div class="pos-hold-card__info">
+              <h3 class="pos-hold-card__label">{{ order.customerLabel }}</h3>
+              <span class="pos-hold-card__time">Lưu lúc: {{ order.savedAt }}</span>
+              @if (order.note) {
+                <p class="pos-hold-card__note">Ghi chú: {{ order.note }}</p>
+              }
+            </div>
+          </div>
+
+          <div class="pos-hold-card__actions">
+            <span class="pos-hold-card__amount">{{ order.subtotal | currencyVnd }}</span>
+            <button type="button" class="btn-obsidian pos-hold-card__btn" (click)="resumeOrder(order.id)">
+              Khôi Phục Tính Tiền
+            </button>
+            <button type="button" class="pos-hold-card__del-btn" (click)="deleteOrder(order.id)">
+              Xóa Đơn
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  } @else {
+    <div class="pos-hold-page__empty">
+      <p>Hiện không có đơn hàng nào đang tạm treo.</p>
+    </div>
+  }
+</div>

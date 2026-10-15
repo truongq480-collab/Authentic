@@ -1,0 +1,118 @@
+@use 'styles/variables' as *;
+@use 'styles/mixins' as *;
+
+.pos-hold-page {
+  padding: 24px;
+  max-width: 900px;
+  margin: 0 auto;
+  color: #e5dfd5;
+
+  &__header {
+    @include flex-between;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #28211b;
+  }
+
+  &__title {
+    font-family: $font-serif;
+    font-size: 1.5rem;
+    color: #ffffff;
+    margin: 4px 0 0;
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  &__empty {
+    text-align: center;
+    padding: 60px;
+    background-color: #1a1511;
+    border-radius: $radius-base;
+    color: #8c8378;
+  }
+}
+
+.pos-hold-card {
+  @include flex-between;
+  background-color: #1a1511;
+  border: 1px solid #2d241c;
+  border-radius: $radius-base;
+  padding: 16px 20px;
+  transition: $transition-fast;
+
+  &:hover {
+    border-color: rgba(197, 160, 89, 0.4);
+  }
+
+  &__main {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  &__badge {
+    background-color: #261f18;
+    color: $color-gold-light;
+    font-weight: 800;
+    padding: 6px 10px;
+    border-radius: $radius-base;
+    font-size: 0.8125rem;
+  }
+
+  &__info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  &__label {
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 0;
+  }
+
+  &__time {
+    font-size: 0.75rem;
+    color: #8c8378;
+  }
+
+  &__note {
+    font-size: 0.75rem;
+    color: $color-warning;
+    margin: 2px 0 0;
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  &__amount {
+    font-size: 1.125rem;
+    font-weight: 800;
+    color: $color-gold-light;
+  }
+
+  &__btn {
+    padding: 8px 16px;
+    font-size: 0.8125rem;
+  }
+
+  &__del-btn {
+    background: transparent;
+    border: none;
+    color: $color-error;
+    font-size: 0.75rem;
+    cursor: pointer;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}

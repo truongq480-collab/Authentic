@@ -1,0 +1,13 @@
+@use 'styles/variables' as *;
+
+.client-layout {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background-color: $color-surface-lowest;
+
+  &__content {
+    flex: 1 0 auto;
+    width: 100%;
+  }
+}

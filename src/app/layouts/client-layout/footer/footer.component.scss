@@ -1,0 +1,344 @@
+@use 'sass:color';
+@use 'styles/variables' as *;
+@use 'styles/mixins' as *;
+
+.footer {
+  width: 100%;
+  background-color: $color-obsidian;
+  color: #dcdad5;
+  margin-top: auto;
+  border-top: 1px solid #2a241e;
+
+  // 1. TRUST PILLARS
+  &__pillars {
+    background-color: #120e0b;
+    padding: 36px 0;
+    border-bottom: 1px solid #241e18;
+
+    &-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+
+      @include tablet {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+      }
+
+      @include mobile {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+    }
+  }
+
+  &__pillar-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 12px;
+    border-radius: $radius-base;
+    background-color: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(197, 160, 89, 0.08);
+    transition: $transition-fast;
+
+    &:hover {
+      background-color: rgba(197, 160, 89, 0.05);
+      border-color: rgba(197, 160, 89, 0.25);
+      transform: translateY(-2px);
+    }
+  }
+
+  &__pillar-icon-box {
+    width: 40px;
+    height: 40px;
+    border-radius: $radius-full;
+    background: radial-gradient(circle, rgba(197, 160, 89, 0.18) 0%, rgba(18, 14, 11, 0.8) 100%);
+    border: 1px solid rgba(197, 160, 89, 0.4);
+    @include flex-center;
+    flex-shrink: 0;
+  }
+
+  &__pillar-svg {
+    width: 20px;
+    height: 20px;
+    color: $color-gold-accent;
+  }
+
+  &__pillar-text {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  &__pillar-title {
+    font-family: $font-serif;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: #f7f4ee;
+    margin: 0;
+    letter-spacing: 0.02em;
+  }
+
+  &__pillar-desc {
+    font-size: 0.75rem;
+    color: #9d968d;
+    line-height: 1.45;
+    margin: 0;
+  }
+
+  // 2. NEWSLETTER
+  &__newsletter {
+    background: linear-gradient(135deg, #1b1612 0%, #261f18 100%);
+    padding: 40px 0;
+    border-bottom: 1px solid #2e261f;
+
+    &-inner {
+      @include flex-between;
+      gap: 32px;
+
+      @include tablet {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    &-content {
+      max-width: 540px;
+    }
+
+    &-title {
+      font-family: $font-serif;
+      font-size: 1.375rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin: 8px 0 6px 0;
+    }
+
+    &-desc {
+      font-size: 0.8125rem;
+      color: #b0a89d;
+      margin: 0;
+      line-height: 1.5;
+    }
+
+    &-form {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+      max-width: 420px;
+
+      @include mobile {
+        flex-direction: column;
+      }
+    }
+
+    &-input {
+      flex: 1;
+      padding: 12px 18px;
+      font-size: 0.8125rem;
+      border-radius: $radius-base;
+      background-color: rgba(14, 11, 9, 0.7);
+      border: 1px solid #3d3328;
+      color: #ffffff;
+      outline: none;
+      transition: $transition-fast;
+
+      &::placeholder {
+        color: #7a7065;
+      }
+
+      &:focus {
+        border-color: $color-gold-accent;
+        box-shadow: 0 0 0 2px rgba(197, 160, 89, 0.2);
+      }
+    }
+
+    &-btn {
+      padding: 12px 24px;
+      font-size: 0.8125rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      border-radius: $radius-base;
+      background-color: $color-primary;
+      color: #ffffff;
+      border: none;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: $transition-fast;
+
+      &:hover {
+        background-color: $color-primary-light;
+        box-shadow: 0 4px 12px rgba(140, 94, 40, 0.35);
+      }
+    }
+  }
+
+  // 3. MAIN NAVIGATION GRID
+  &__main {
+    padding: 56px 0 40px;
+    border-bottom: 1px solid #231d17;
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr 1.2fr;
+    gap: 36px;
+
+    @include tablet {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 30px;
+    }
+
+    @include mobile {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+  }
+
+  &__col {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    &-title {
+      font-family: $font-serif;
+      font-size: 0.9375rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #f5f2eb;
+      margin: 0 0 6px 0;
+      position: relative;
+      padding-bottom: 8px;
+
+      &::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 24px;
+        height: 2px;
+        background-color: $color-gold-accent;
+      }
+    }
+  }
+
+  &__brand {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 4px;
+
+    &-title {
+      font-family: $font-serif;
+      font-size: 1.375rem;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      color: #ffffff;
+      line-height: 1;
+    }
+
+    &-subtitle {
+      font-family: $font-sans;
+      font-size: 0.625rem;
+      font-weight: 700;
+      letter-spacing: 0.28em;
+      color: $color-gold-accent;
+      margin-top: 4px;
+    }
+
+    &-desc {
+      font-size: 0.8125rem;
+      color: #9d968d;
+      line-height: 1.6;
+      margin: 6px 0 10px 0;
+    }
+  }
+
+  &__contact-item {
+    font-size: 0.8125rem;
+    color: #c4beb5;
+    margin-bottom: 4px;
+
+    strong {
+      color: #e5dfd5;
+    }
+  }
+
+  &__links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  &__link {
+    font-size: 0.8125rem;
+    color: #a8a096;
+    text-decoration: none;
+    transition: $transition-fast;
+    display: inline-flex;
+    align-items: center;
+
+    &:hover {
+      color: $color-gold-accent;
+      transform: translateX(4px);
+    }
+  }
+
+  &__address-block {
+    font-size: 0.8125rem;
+    color: #9d968d;
+    margin-bottom: 12px;
+
+    strong {
+      color: #e5dfd5;
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    p {
+      margin: 0;
+      line-height: 1.45;
+    }
+  }
+
+  // 4. BOTTOM COPYRIGHT & BADGES
+  &__bottom {
+    padding: 20px 0;
+    font-size: 0.75rem;
+    color: #7a7167;
+
+    &-inner {
+      @include flex-between;
+      gap: 16px;
+
+      @include mobile {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  }
+
+  &__copyright {
+    margin: 0;
+  }
+
+  &__payment-tags {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  &__payment-tag {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    padding: 3px 8px;
+    background-color: #1f1914;
+    border: 1px solid #332b23;
+    color: #c2bbb0;
+    border-radius: $radius-xs;
+  }
+}

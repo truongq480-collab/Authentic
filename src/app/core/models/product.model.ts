@@ -110,3 +110,10 @@ export interface Product {
   /** Trạng thái kinh doanh */
   isActive: boolean;
 }
+
+/** Bí danh thuận tiện tương đương với Product */
+export type Perfume = Product;
+
+/** Bí danh thuận tiện tương đương với PerfumeVariant */
+export type ProductVariant = PerfumeVariant;
+

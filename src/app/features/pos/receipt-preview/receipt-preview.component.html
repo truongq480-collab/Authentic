@@ -1,0 +1,87 @@
+<div class="receipt-screen">
+  <!-- Controls toolbar (hidden when printing) -->
+  <div class="receipt-screen__toolbar no-print">
+    <a routerLink="/pos" class="btn-obsidian">
+      &larr; Về Quầy POS
+    </a>
+    <button type="button" class="btn-gold-accent" (click)="printReceipt()">
+      🖨️ In Hóa Đơn Nhiệt K80 (80mm)
+    </button>
+  </div>
+
+  @if (order(); as ord) {
+    <!-- K80 Thermal Receipt Printable Container -->
+    <div class="k80-receipt">
+      <!-- Receipt Header -->
+      <div class="k80-receipt__header">
+        <h1 class="k80-receipt__brand">AUTHENTIC</h1>
+        <h2 class="k80-receipt__subbrand">HAUTE PARFUMERIE</h2>
+        <p class="k80-receipt__address">Tầng 1, TTTM Landmark 81, TP. HCM</p>
+        <p class="k80-receipt__contact">Hotline: 1900 8899 - Web: authentic-parfum.vn</p>
+        <div class="k80-receipt__separator">================================</div>
+        <h3 class="k80-receipt__title">PHIẾU THANH TOÁN BÁN LẺ</h3>
+        <p class="k80-receipt__meta">Số HĐ: <strong>{{ ord.id }}</strong></p>
+        <p class="k80-receipt__meta">Ngày: {{ ord.createdAt }}</p>
+        <p class="k80-receipt__meta">Thu ngân: Lê Hoàng - Ca sáng</p>
+        <div class="k80-receipt__separator">--------------------------------</div>
+      </div>
+
+      <!-- Items Table -->
+      <div class="k80-receipt__items">
+        <div class="k80-receipt__item-row k80-receipt__item-row--header">
+          <span class="k80-receipt__col-name">Tên hàng / Dung tích</span>
+          <span class="k80-receipt__col-qty">SL</span>
+          <span class="k80-receipt__col-price">Đ.Giá</span>
+          <span class="k80-receipt__col-total">T.Tiền</span>
+        </div>
+        <div class="k80-receipt__separator">--------------------------------</div>
+
+        @for (item of ord.items; track item.itemId) {
+          <div class="k80-receipt__item-row">
+            <span class="k80-receipt__col-name">
+              {{ item.productName }}
+              <small>({{ item.volumeMl | perfumeVolume }} - {{ item.isDecant ? 'Chiết' : 'Seal' }})</small>
+            </span>
+            <span class="k80-receipt__col-qty">{{ item.quantity }}</span>
+            <span class="k80-receipt__col-price">{{ item.unitPrice | currencyVnd }}</span>
+            <span class="k80-receipt__col-total">{{ item.totalPrice | currencyVnd }}</span>
+          </div>
+        }
+      </div>
+
+      <!-- Totals & Calculations -->
+      <div class="k80-receipt__separator">--------------------------------</div>
+      <div class="k80-receipt__totals">
+        <div class="k80-receipt__calc-row">
+          <span>Tổng tiền hàng:</span>
+          <span>{{ ord.subtotal | currencyVnd }}</span>
+        </div>
+        @if (ord.discountAmount > 0) {
+          <div class="k80-receipt__calc-row">
+            <span>Chiết khấu khuyến mãi:</span>
+            <span>-{{ ord.discountAmount | currencyVnd }}</span>
+          </div>
+        }
+        <div class="k80-receipt__separator">================================</div>
+        <div class="k80-receipt__calc-row k80-receipt__calc-row--grand">
+          <strong>TỔNG THANH TOÁN:</strong>
+          <strong>{{ ord.finalTotal | currencyVnd }}</strong>
+        </div>
+        <div class="k80-receipt__calc-row">
+          <span>Phương thức:</span>
+          <span>{{ ord.paymentMethod }}</span>
+        </div>
+      </div>
+
+      <!-- Footer & Decant Offset Policy Notice -->
+      <div class="k80-receipt__separator">--------------------------------</div>
+      <div class="k80-receipt__footer">
+        <p class="k80-receipt__offset-notice">
+          * ĐẶC QUYỀN HOÀN 100% TIỀN CHIẾT *<br>
+          Quý khách nâng cấp lên Fullbox trong 30 ngày sẽ được khấu trừ 100% giá trị chai chiết trên hóa đơn này.
+        </p>
+        <p class="k80-receipt__thanks">Cảm ơn Quý Khách &amp; Hẹn Gặp Lại!</p>
+      </div>
+    </div>
+  }
+</div>

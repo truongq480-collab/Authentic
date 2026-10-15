@@ -1,0 +1,290 @@
+@use 'sass:color';
+@use 'styles/variables' as *;
+@use 'styles/mixins' as *;
+
+.admin-layout {
+  display: flex;
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+  background-color: $color-surface-dim;
+
+  // SIDEBAR
+  &__sidebar {
+    width: 280px;
+    background-color: $color-obsidian;
+    border-right: 1px solid #28211b;
+    display: flex;
+    flex-direction: column;
+    shrink: 0;
+    transition: width 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  &--collapsed {
+    .admin-layout__sidebar {
+      width: 0;
+      overflow: hidden;
+      border-right: none;
+    }
+  }
+
+  &__brand {
+    padding: 20px 24px;
+    border-bottom: 1px solid #241e18;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  &__brand-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: $radius-base;
+    background: linear-gradient(135deg, $color-primary 0%, #6e461b 100%);
+    color: #ffffff;
+    @include flex-center;
+    box-shadow: 0 4px 12px rgba(140, 94, 40, 0.4);
+    shrink: 0;
+  }
+
+  &__brand-svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  &__brand-text {
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__brand-title {
+    font-family: $font-serif;
+    font-size: 1.125rem;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    color: #ffffff;
+    line-height: 1;
+  }
+
+  &__brand-subtitle {
+    font-size: 0.5625rem;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    color: $color-gold-accent;
+    margin-top: 3px;
+  }
+
+  // MENU
+  &__menu {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  &__menu-header {
+    font-size: 0.5625rem;
+    font-weight: 800;
+    letter-spacing: 0.15em;
+    color: #7a7065;
+    padding: 12px 12px 6px;
+    text-transform: uppercase;
+  }
+
+  &__menu-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border-radius: $radius-base;
+    color: #b0a89d;
+    text-decoration: none;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    transition: $transition-fast;
+
+    &:hover {
+      background-color: rgba(255, 255, 255, 0.05);
+      color: #ffffff;
+    }
+
+    &--active {
+      background-color: $color-primary;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(140, 94, 40, 0.35);
+
+      .admin-layout__menu-icon {
+        color: #ffffff;
+      }
+    }
+  }
+
+  &__menu-icon {
+    width: 17px;
+    height: 17px;
+    color: #9d968d;
+    shrink: 0;
+
+    &--gold {
+      color: $color-gold-accent;
+    }
+  }
+
+  &__menu-label {
+    flex: 1;
+  }
+
+  &__badge {
+    padding: 2px 7px;
+    font-size: 0.625rem;
+    font-weight: 700;
+    border-radius: $radius-full;
+
+    &--gold {
+      background-color: $color-gold-accent;
+      color: $color-obsidian;
+    }
+
+    &--warning {
+      background-color: $color-warning;
+      color: $color-obsidian;
+    }
+  }
+
+  // USER FOOTER
+  &__user {
+    padding: 16px;
+    border-top: 1px solid #241e18;
+    background-color: #120e0b;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  &__user-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: $radius-full;
+    background: rgba(197, 160, 89, 0.2);
+    border: 1px solid $color-gold-accent;
+    color: $color-gold-accent;
+    font-weight: 700;
+    font-size: 0.75rem;
+    @include flex-center;
+    shrink: 0;
+  }
+
+  &__user-info {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  &__user-name {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #ffffff;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  &__user-role {
+    font-size: 0.625rem;
+    color: $color-gold-light;
+    white-space: nowrap;
+  }
+
+  // MAIN VIEW
+  &__main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  &__topbar {
+    height: 56px;
+    background-color: $color-surface;
+    border-bottom: 1px solid $color-surface-dim;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    shrink: 0;
+
+    &-left, &-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+  }
+
+  &__toggle {
+    background: transparent;
+    border: 1px solid $color-surface-dim;
+    border-radius: $radius-base;
+    width: 34px;
+    height: 34px;
+    @include flex-center;
+    cursor: pointer;
+    color: $text-secondary;
+    transition: $transition-fast;
+
+    &:hover {
+      background-color: $color-surface-low;
+      color: $text-primary;
+    }
+  }
+
+  &__toggle-svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  &__lab-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: $text-secondary;
+    background-color: $color-surface-lowest;
+    padding: 6px 12px;
+    border-radius: $radius-full;
+    border: 1px solid $color-surface-dim;
+
+    @include mobile {
+      display: none;
+    }
+  }
+
+  &__lab-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: $radius-full;
+    background-color: $color-success;
+    box-shadow: 0 0 6px $color-success;
+  }
+
+  &__sync-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: $color-primary;
+  }
+
+  &__sync-icon {
+    width: 13px;
+    height: 13px;
+  }
+
+  &__content {
+    flex: 1;
+    overflow-y: auto;
+    background-color: $color-surface-lowest;
+  }
+}

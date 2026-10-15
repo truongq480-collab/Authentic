@@ -1,0 +1,43 @@
+<div class="home-page">
+  <!-- Hero Section -->
+  <section class="home-hero">
+    <div class="container home-hero__inner">
+      <div class="home-hero__content">
+        <span class="label-caps label-bronze">Thế Giới Nước Hoa Niche Cao Cấp</span>
+        <h1 class="home-hero__title">
+          Nghệ Thuật San Chiết Vô Trùng &amp; Hương Thơm Độc Bản
+        </h1>
+        <p class="home-hero__desc">
+          Trải nghiệm những kiệt tác mùi hương từ Roja Dove, Creed, Le Labo, Maison Margiela với định lượng linh hoạt 2ml, 5ml, 10ml, 20ml hoặc chai Fullbox nguyên seal. Hoàn 100% tiền chiết khi nâng cấp Fullbox.
+        </p>
+        <div class="home-hero__actions">
+          <a routerLink="/products" class="btn-obsidian">
+            Khám Phá Nước Hoa Chiết
+          </a>
+          <a routerLink="/products" [queryParams]="{ type: 'fullbox' }" class="btn-gold-outline">
+            Chai Gốc Fullbox
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured Section -->
+  <section class="home-featured container">
+    <div class="home-featured__header">
+      <div>
+        <span class="label-caps label-gold">Mùi Hương Tiêu Biểu</span>
+        <h2 class="home-featured__title">Tuyển Chọn Niche Best-Seller</h2>
+      </div>
+      <a routerLink="/products" class="home-featured__more-link">
+        Xem tất cả sản phẩm &rarr;
+      </a>
+    </div>
+
+    <div class="home-featured__grid">
+      @for (item of featuredPerfumes(); track item.id) {
+        <app-product-card [product]="item" />
+      }
+    </div>
+  </section>
+</div>

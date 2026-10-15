@@ -1,0 +1,45 @@
+<div class="product-list-page container">
+  <!-- Page Header -->
+  <header class="product-list-page__header">
+    <span class="label-caps label-bronze">Bộ Sưu Tập Niche Nước Hoa Chiết &amp; Fullbox</span>
+    <h1 class="product-list-page__title">Danh Mục Nước Hoa Chính Hãng</h1>
+    <p class="product-list-page__subtitle">
+      Khám phá bảng mùi thượng lưu với tỷ lệ chiết chuẩn xác, vô trùng 100% bằng ống Borosilicate.
+    </p>
+
+    <!-- Filters -->
+    <div class="product-list-page__filters">
+      <button
+        type="button"
+        class="product-list-page__filter-btn"
+        [class.product-list-page__filter-btn--active]="selectedFilter() === 'all'"
+        (click)="setFilter('all')"
+      >
+        Tất Cả ({{ products().length }})
+      </button>
+      <button
+        type="button"
+        class="product-list-page__filter-btn"
+        [class.product-list-page__filter-btn--active]="selectedFilter() === 'decant'"
+        (click)="setFilter('decant')"
+      >
+        Nước Hoa Chiết (2ml &bull; 5ml &bull; 10ml &bull; 20ml)
+      </button>
+      <button
+        type="button"
+        class="product-list-page__filter-btn"
+        [class.product-list-page__filter-btn--active]="selectedFilter() === 'fullbox'"
+        (click)="setFilter('fullbox')"
+      >
+        Chai Gốc Fullbox
+      </button>
+    </div>
+  </header>
+
+  <!-- Product Grid -->
+  <main class="product-list-page__grid">
+    @for (item of products(); track item.id) {
+      <app-product-card [product]="item" />
+    }
+  </main>
+</div>

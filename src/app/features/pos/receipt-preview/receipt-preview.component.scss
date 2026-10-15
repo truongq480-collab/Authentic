@@ -1,0 +1,141 @@
+@use 'styles/variables' as *;
+@use 'styles/mixins' as *;
+
+.receipt-screen {
+  min-height: calc(100vh - 56px);
+  background-color: #14100d;
+  padding: 24px;
+  @include flex-center;
+  flex-direction: column;
+
+  &__toolbar {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+}
+
+// Thermal K80 Receipt Container (80mm width standard)
+.k80-receipt {
+  width: 80mm;
+  background-color: #ffffff;
+  color: #000000;
+  padding: 12px 10px;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 11px;
+  line-height: 1.35;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+  border-radius: 2px;
+
+  &__header {
+    text-align: center;
+  }
+
+  &__brand {
+    font-size: 16px;
+    font-weight: 900;
+    margin: 0;
+    letter-spacing: 2px;
+  }
+
+  &__subbrand {
+    font-size: 10px;
+    font-weight: 700;
+    margin: 2px 0 6px;
+    letter-spacing: 1px;
+  }
+
+  &__address, &__contact {
+    margin: 2px 0;
+    font-size: 10px;
+  }
+
+  &__title {
+    font-size: 13px;
+    font-weight: 800;
+    margin: 6px 0;
+  }
+
+  &__meta {
+    margin: 2px 0;
+    font-size: 10px;
+  }
+
+  &__separator {
+    text-align: center;
+    overflow: hidden;
+    letter-spacing: -1px;
+    margin: 4px 0;
+    font-size: 10px;
+  }
+
+  // Items
+  &__item-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 4px;
+
+    &--header {
+      font-weight: 800;
+      border-bottom: 1px dashed #000;
+      padding-bottom: 2px;
+    }
+  }
+
+  &__col-name {
+    flex: 1;
+    min-width: 0;
+    word-break: break-word;
+
+    small {
+      display: block;
+      font-size: 9px;
+    }
+  }
+
+  &__col-qty {
+    width: 24px;
+    text-align: center;
+  }
+
+  &__col-price {
+    width: 65px;
+    text-align: right;
+  }
+
+  &__col-total {
+    width: 75px;
+    text-align: right;
+    font-weight: 700;
+  }
+
+  // Totals
+  &__calc-row {
+    display: flex;
+    justify-content: space-between;
+    margin: 3px 0;
+
+    &--grand {
+      font-size: 13px;
+    }
+  }
+
+  // Footer
+  &__footer {
+    text-align: center;
+    margin-top: 8px;
+  }
+
+  &__offset-notice {
+    font-size: 9px;
+    font-style: italic;
+    margin: 4px 0 8px;
+    line-height: 1.3;
+  }
+
+  &__thanks {
+    font-size: 11px;
+    font-weight: 700;
+    margin: 6px 0;
+  }
+}

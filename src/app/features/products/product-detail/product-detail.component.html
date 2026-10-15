@@ -1,0 +1,113 @@
+@if (product(); as item) {
+  <div class="product-detail-page container">
+    <!-- Breadcrumb -->
+    <nav class="product-detail__breadcrumb">
+      <a routerLink="/products">Bộ Sưu Tập</a>
+      <span>/</span>
+      <span class="product-detail__breadcrumb-brand">{{ item.brand }}</span>
+      <span>/</span>
+      <span class="product-detail__breadcrumb-name">{{ item.name }}</span>
+    </nav>
+
+    <div class="product-detail__layout">
+      <!-- Media Gallery -->
+      <div class="product-detail__gallery">
+        <div class="product-detail__image-box">
+          <img [src]="item.images[0]" [alt]="item.name" class="product-detail__image" />
+          <div class="product-detail__badges">
+            <span class="product-card__badge product-card__badge--niche">{{ item.concentration | concentration }}</span>
+            <span class="product-card__badge product-card__badge--seal">Seal Chính Hãng</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Info & Ordering Form -->
+      <div class="product-detail__info">
+        <span class="label-caps label-bronze">{{ item.brand }}</span>
+        <h1 class="product-detail__title">{{ item.name }}</h1>
+
+        <div class="product-detail__rating-row">
+          <app-rating-stars [rating]="item.rating" [showScore]="true" [reviewCount]="item.reviewCount" />
+          <span class="product-detail__sku">Mã: {{ selectedVariant()?.barcode ?? item.id }}</span>
+        </div>
+
+        <div class="product-detail__price-box">
+          <span class="product-detail__price">{{ selectedPrice() | currencyVnd }}</span>
+          @if (selectedVariant()?.isDecant) {
+            <span class="product-detail__price-note">Bao gồm chai chiết Borosilicate + Vòi xịt vi hạt</span>
+          } @else {
+            <span class="product-detail__price-note">Chai gốc nguyên seal, bảo hành trọn đời</span>
+          }
+        </div>
+
+        <!-- Size Variant Selector -->
+        <div class="product-detail__variants">
+          <label class="product-detail__variant-label">
+            Chọn Dung Tích San Chiết / Fullbox:
+          </label>
+          <div class="product-detail__variant-list">
+            @for (variant of item.variants; track variant.id) {
+              <button
+                type="button"
+                class="product-detail__variant-btn"
+                [class.product-detail__variant-btn--selected]="selectedVariant()?.id === variant.id"
+                (click)="selectVariant(variant)"
+              >
+                <span class="product-detail__variant-vol">
+                  {{ variant.volumeMl | perfumeVolume }}
+                </span>
+                <span class="product-detail__variant-price">
+                  {{ variant.price | currencyVnd }}
+                </span>
+                @if (variant.isDecant && variant.volumeMl === 10) {
+                  <span class="product-detail__variant-tag">Best Seller</span>
+                }
+              </button>
+            }
+          </div>
+        </div>
+
+        <!-- 100% Decant Cost Offset Banner -->
+        <div class="product-detail__offset-banner">
+          <div class="product-detail__offset-icon">💎</div>
+          <div class="product-detail__offset-text">
+            <strong>Đặc Quyền 100% Decant Cost Offset:</strong>
+            <p>Toàn bộ số tiền mua chai chiết này sẽ được khấu trừ 100% nếu quý khách mua chai Fullbox {{ item.name }} trong 30 ngày.</p>
+          </div>
+        </div>
+
+        <!-- Quantity & Add to Cart -->
+        <div class="product-detail__actions">
+          <app-quantity-selector [quantity]="quantity()" (quantityChange)="onQuantityChange($event)" />
+
+          <button type="button" class="btn-obsidian product-detail__add-btn" (click)="addToCart()">
+            Thêm Vào Giỏ Hàng &bull; {{ (selectedPrice() * quantity()) | currencyVnd }}
+          </button>
+        </div>
+
+        @if (addedNotification()) {
+          <div class="product-detail__alert">
+            ✓ Đã thêm {{ quantity() }}x {{ item.name }} ({{ selectedVariant()?.volumeMl | perfumeVolume }}) vào giỏ hàng thành công!
+          </div>
+        }
+
+        <!-- Olfactory Pyramid -->
+        <div class="product-detail__pyramid">
+          <h3 class="product-detail__pyramid-title">Kim Tự Tháp Nốt Hương (Olfactory Notes)</h3>
+          <div class="product-detail__pyramid-row">
+            <span class="product-detail__pyramid-type">Hương Đầu (Top):</span>
+            <span class="product-detail__pyramid-notes">{{ item.scentNotes.top.join(', ') }}</span>
+          </div>
+          <div class="product-detail__pyramid-row">
+            <span class="product-detail__pyramid-type">Hương Giữa (Heart):</span>
+            <span class="product-detail__pyramid-notes">{{ item.scentNotes.middle.join(', ') }}</span>
+          </div>
+          <div class="product-detail__pyramid-row">
+            <span class="product-detail__pyramid-type">Hương Cuối (Base):</span>
+            <span class="product-detail__pyramid-notes">{{ item.scentNotes.base.join(', ') }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+}

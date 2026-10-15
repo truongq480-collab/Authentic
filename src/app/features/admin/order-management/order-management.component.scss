@@ -1,0 +1,265 @@
+@use 'styles/variables' as *;
+@use 'styles/mixins' as *;
+
+.admin-orders {
+  padding: 24px;
+  max-width: 1400px;
+  margin: 0 auto;
+
+  &__header {
+    margin-bottom: 24px;
+  }
+
+  &__title {
+    font-family: $font-serif;
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: $text-primary;
+    margin: 4px 0 0;
+  }
+
+  &__alert {
+    padding: 12px 18px;
+    background-color: rgba(56, 142, 60, 0.15);
+    border: 1px solid rgba(56, 142, 60, 0.35);
+    color: #2e7d32;
+    font-size: 0.875rem;
+    font-weight: 600;
+    border-radius: $radius-base;
+    margin-bottom: 20px;
+  }
+
+  &__layout {
+    display: grid;
+    grid-template-columns: 420px 1fr;
+    gap: 24px;
+
+    @include tablet {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &__queue {
+    background-color: $color-surface;
+    border: 1px solid $color-surface-dim;
+    border-radius: $radius-base;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+
+    &-title {
+      font-family: $font-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      color: $text-primary;
+      margin: 0 0 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid $color-surface-dim;
+    }
+
+    &-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: calc(100vh - 240px);
+      overflow-y: auto;
+    }
+  }
+
+  &__workbench {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+// ORDER CARD IN QUEUE
+.order-card {
+  padding: 14px;
+  background-color: $color-surface-lowest;
+  border: 1px solid $color-surface-dim;
+  border-radius: $radius-base;
+  cursor: pointer;
+  transition: $transition-fast;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  &:hover {
+    border-color: $color-primary-light;
+  }
+
+  &--active {
+    border-color: $color-primary;
+    background-color: $color-primary-dim;
+    box-shadow: 0 0 0 1px $color-primary;
+  }
+
+  &__header {
+    @include flex-between;
+  }
+
+  &__no {
+    font-weight: 800;
+    color: $text-primary;
+    font-size: 0.8125rem;
+  }
+
+  &__customer {
+    font-size: 0.75rem;
+    color: $text-secondary;
+  }
+
+  &__items-preview {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  &__pill {
+    font-size: 0.625rem;
+    background-color: $color-surface-dim;
+    padding: 2px 6px;
+    border-radius: $radius-xs;
+    color: $text-secondary;
+  }
+
+  &__footer {
+    @include flex-between;
+    padding-top: 6px;
+    border-top: 1px dashed $color-surface-dim;
+  }
+
+  &__status {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    color: $text-muted;
+
+    &--warn {
+      color: $color-warning;
+    }
+  }
+
+  &__amount {
+    font-size: 0.8125rem;
+    font-weight: 800;
+    color: $color-primary;
+  }
+}
+
+// WORKBENCH CARD
+.workbench-card {
+  background-color: $color-surface;
+  border: 1px solid $color-surface-dim;
+  border-radius: $radius-base;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+
+  &__header {
+    @include flex-between;
+    padding-bottom: 16px;
+    border-bottom: 1px solid $color-surface-dim;
+  }
+
+  &__title {
+    font-family: $font-serif;
+    font-size: 1.5rem;
+    font-weight: 800;
+    margin: 4px 0 0;
+    color: $text-primary;
+  }
+
+  &__subtitle {
+    font-family: $font-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: $text-primary;
+    margin: 0 0 16px;
+  }
+
+  &__items {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  &__actions {
+    margin-top: 8px;
+  }
+
+  &__btn {
+    width: 100%;
+    padding: 16px;
+    font-size: 0.9375rem;
+    text-align: center;
+  }
+
+  &__done-badge {
+    padding: 14px;
+    background-color: rgba(56, 142, 60, 0.15);
+    border: 1px solid rgba(56, 142, 60, 0.35);
+    color: #2e7d32;
+    font-weight: 700;
+    font-size: 0.875rem;
+    text-align: center;
+    border-radius: $radius-base;
+  }
+}
+
+// DECANT ITEM BOX
+.decant-item-box {
+  @include flex-between;
+  padding: 16px;
+  background-color: $color-surface-lowest;
+  border: 1px solid $color-surface-dim;
+  border-radius: $radius-base;
+  gap: 16px;
+
+  @include mobile {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  &__info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  &__name {
+    font-family: $font-serif;
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: $text-primary;
+    margin: 0;
+  }
+
+  &__meta {
+    display: flex;
+    gap: 16px;
+    font-size: 0.75rem;
+    color: $text-secondary;
+    flex-wrap: wrap;
+
+    strong {
+      color: $text-primary;
+    }
+  }
+
+  &__formula {
+    font-size: 0.75rem;
+    color: $color-primary;
+    background-color: rgba(140, 94, 40, 0.08);
+    padding: 4px 8px;
+    border-radius: $radius-xs;
+    margin-top: 4px;
+    display: inline-block;
+  }
+
+  &__print-btn {
+    padding: 8px 14px;
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
+}

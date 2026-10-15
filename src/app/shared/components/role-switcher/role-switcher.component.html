@@ -1,0 +1,69 @@
+<aside class="role-switcher" [class.role-switcher--collapsed]="isCollapsed()" aria-label="Bộ chuyển đổi vai trò hệ thống">
+  <div class="role-switcher__header">
+    <div class="role-switcher__indicator">
+      <span class="role-switcher__dot"></span>
+      <span class="role-switcher__label">VAI TRÒ TRẢI NGHIỆM</span>
+    </div>
+    <button
+      type="button"
+      class="role-switcher__toggle-btn"
+      (click)="toggleCollapsed()"
+      [title]="isCollapsed() ? 'Mở rộng bảng vai trò' : 'Thu gọn'"
+      aria-label="Thu gọn/mở rộng thanh vai trò"
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="role-switcher__toggle-svg">
+        @if (isCollapsed()) {
+          <path d="M18 15l-6-6-6 6"/>
+        } @else {
+          <path d="M6 9l6 6 6-6"/>
+        }
+      </svg>
+    </button>
+  </div>
+
+  @if (!isCollapsed()) {
+    <div class="role-switcher__pills">
+      <!-- 1. Client Storefront -->
+      <a
+        routerLink="/home"
+        class="role-switcher__pill"
+        [class.role-switcher__pill--active]="currentRole() === 'client'"
+        title="Trang chủ mua sắm nước hoa chiết & fullbox"
+      >
+        <span class="role-switcher__pill-icon">🛍️</span>
+        <div class="role-switcher__pill-info">
+          <span class="role-switcher__pill-name">Khách Mua Hàng</span>
+          <span class="role-switcher__pill-path">/home &bull; Web Shop</span>
+        </div>
+      </a>
+
+      <!-- 2. POS Terminal -->
+      <a
+        routerLink="/pos"
+        class="role-switcher__pill"
+        [class.role-switcher__pill--active]="currentRole() === 'pos'"
+        title="Máy POS thu ngân tại boutique"
+      >
+        <span class="role-switcher__pill-icon">💻</span>
+        <div class="role-switcher__pill-info">
+          <span class="role-switcher__pill-name">Thu Ngân POS</span>
+          <span class="role-switcher__pill-path">/pos &bull; Quầy Thu Ngân</span>
+        </div>
+      </a>
+
+      <!-- 3. Admin & Decanting Lab -->
+      <a
+        routerLink="/admin/orders"
+        class="role-switcher__pill"
+        [class.role-switcher__pill--active]="currentRole() === 'admin'"
+        title="Trạm san chiết vật lý & Quản trị kho Flacon"
+      >
+        <span class="role-switcher__pill-icon">⚗️</span>
+        <div class="role-switcher__pill-info">
+          <span class="role-switcher__pill-name">Trạm San Chiết Admin</span>
+          <span class="role-switcher__pill-path">/admin &bull; Kho &amp; Đơn Hàng</span>
+        </div>
+      </a>
+    </div>
+  }
+</aside>

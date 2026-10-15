@@ -1,0 +1,86 @@
+<div class="cart-page container">
+  <header class="cart-page__header">
+    <span class="label-caps label-bronze">Túi Mua Sắm Của Quý Khách</span>
+    <h1 class="cart-page__title">Giỏ Hàng Nước Hoa</h1>
+  </header>
+
+  @if (items().length > 0) {
+    <div class="cart-page__layout">
+      <!-- Items Table -->
+      <div class="cart-page__items">
+        @for (item of items(); track item.cartItemId; let i = $index) {
+          <div class="cart-item">
+            <div class="cart-item__image-box">
+              <img [src]="item.product.images[0]" [alt]="item.product.name" class="cart-item__image" />
+            </div>
+
+            <div class="cart-item__info">
+              <span class="cart-item__brand">{{ item.product.brand }}</span>
+              <h3 class="cart-item__name">{{ item.product.name }}</h3>
+              <span class="cart-item__variant-badge">
+                Dung tích: {{ item.selectedVariant.volumeMl | perfumeVolume }}
+                ({{ item.selectedVariant.isDecant ? 'San Chiết Vô Trùng' : 'Fullbox' }})
+              </span>
+              <span class="cart-item__unit-price">{{ item.unitPrice | currencyVnd }}</span>
+            </div>
+
+            <div class="cart-item__qty">
+              <app-quantity-selector
+                [quantity]="item.quantity"
+                (quantityChange)="updateQuantity(i, $event)"
+              />
+            </div>
+
+            <div class="cart-item__subtotal">
+              <span class="cart-item__subtotal-val">{{ (item.unitPrice * item.quantity) | currencyVnd }}</span>
+              <button type="button" class="cart-item__remove-btn" (click)="removeItem(i)" title="Xóa khỏi giỏ">
+                &times; Xóa
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- Order Summary Card -->
+      <aside class="cart-summary">
+        <h2 class="cart-summary__title">Tóm Tắt Đơn Hàng</h2>
+
+        <div class="cart-summary__row">
+          <span>Tạm tính tiền hàng:</span>
+          <strong>{{ subtotal() | currencyVnd }}</strong>
+        </div>
+
+        <div class="cart-summary__row">
+          <span>Phí vận chuyển:</span>
+          @if (shippingFee() === 0) {
+            <strong class="cart-summary__free-ship">Miễn Phí (Đơn &ge; 1 triệu)</strong>
+          } @else {
+            <strong>{{ shippingFee() | currencyVnd }}</strong>
+          }
+        </div>
+
+        <div class="cart-summary__divider"></div>
+
+        <div class="cart-summary__row cart-summary__row--total">
+          <span>Tổng thanh toán:</span>
+          <span class="cart-summary__total-amount">{{ totalAmount() | currencyVnd }}</span>
+        </div>
+
+        <a routerLink="/cart/checkout" class="btn-obsidian cart-summary__checkout-btn">
+          Tiến Hành Thanh Toán &rarr;
+        </a>
+
+        <a routerLink="/products" class="cart-summary__continue-link">
+          &larr; Tiếp tục chọn thêm mùi hương
+        </a>
+      </aside>
+    </div>
+  } @else {
+    <div class="cart-page__empty">
+      <div class="cart-page__empty-icon">🛍️</div>
+      <h2 class="cart-page__empty-title">Giỏ hàng của quý khách đang trống</h2>
+      <p class="cart-page__empty-desc">Hãy khám phá bộ sưu tập nước hoa chiết vô trùng và hương thơm độc bản của chúng tôi.</p>
+      <a routerLink="/products" class="btn-obsidian">Khám Phá Sản Phẩm Ngay</a>
+    </div>
+  }
+</div>

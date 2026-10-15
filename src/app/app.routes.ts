@@ -1,0 +1,46 @@
+import { Routes } from '@angular/router';
+import { ClientLayoutComponent } from './layouts/client-layout/client-layout.component';
+import { PosLayoutComponent } from './layouts/pos-layout/pos-layout.component';
+import { AdminLayoutComponent } from './layouts/admin-layout/admin-layout.component';
+
+export const routes: Routes = [
+  // 1. Client Storefront Shell
+  {
+    path: '',
+    component: ClientLayoutComponent,
+    children: [
+      {
+        path: '',
+        loadChildren: () => import('./features/home/home.routes').then((m) => m.HOME_ROUTES),
+      },
+      {
+        path: 'products',
+        loadChildren: () => import('./features/products/products.routes').then((m) => m.PRODUCTS_ROUTES),
+      },
+      {
+        path: 'cart',
+        loadChildren: () => import('./features/cart/cart.routes').then((m) => m.CART_ROUTES),
+      },
+    ],
+  },
+
+  // 2. Boutique Cashier POS Shell
+  {
+    path: 'pos',
+    component: PosLayoutComponent,
+    loadChildren: () => import('./features/pos/pos.routes').then((m) => m.POS_ROUTES),
+  },
+
+  // 3. Admin & Physical Decanting Laboratory Shell
+  {
+    path: 'admin',
+    component: AdminLayoutComponent,
+    loadChildren: () => import('./features/admin/admin.routes').then((m) => m.ADMIN_ROUTES),
+  },
+
+  // Fallback
+  {
+    path: '**',
+    redirectTo: '',
+  },
+];

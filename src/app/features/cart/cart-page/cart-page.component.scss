@@ -1,0 +1,244 @@
+@use 'styles/variables' as *;
+@use 'styles/mixins' as *;
+
+.cart-page {
+  padding: 40px 16px 80px;
+
+  &__header {
+    margin-bottom: 32px;
+  }
+
+  &__title {
+    font-family: $font-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    margin-top: 6px;
+    color: $text-primary;
+  }
+
+  &__layout {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 36px;
+
+    @include tablet {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &__items {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  // EMPTY
+  &__empty {
+    text-align: center;
+    padding: 80px 20px;
+    background-color: $color-surface;
+    border-radius: $radius-lg;
+    border: 1px solid $color-surface-dim;
+
+    &-icon {
+      font-size: 3rem;
+      margin-bottom: 16px;
+    }
+
+    &-title {
+      font-family: $font-serif;
+      font-size: 1.5rem;
+      color: $text-primary;
+      margin-bottom: 8px;
+    }
+
+    &-desc {
+      font-size: 0.875rem;
+      color: $text-secondary;
+      margin-bottom: 24px;
+    }
+  }
+}
+
+// CART ITEM
+.cart-item {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 16px 20px;
+  background-color: $color-surface;
+  border-radius: $radius-base;
+  border: 1px solid $color-surface-dim;
+
+  @include mobile {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  &__image-box {
+    width: 80px;
+    height: 80px;
+    border-radius: $radius-base;
+    background-color: $color-surface-lowest;
+    border: 1px solid $color-surface-dim;
+    @include flex-center;
+    overflow: hidden;
+    shrink: 0;
+  }
+
+  &__image {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 6px;
+  }
+
+  &__info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  &__brand {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: $color-primary;
+    text-transform: uppercase;
+  }
+
+  &__name {
+    font-family: $font-serif;
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: $text-primary;
+    margin: 0;
+  }
+
+  &__variant-badge {
+    font-size: 0.75rem;
+    color: $text-secondary;
+  }
+
+  &__unit-price {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: $text-muted;
+  }
+
+  &__qty {
+    shrink: 0;
+  }
+
+  &__subtotal {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+    min-width: 120px;
+    shrink: 0;
+
+    @include mobile {
+      align-items: flex-start;
+      width: 100%;
+      flex-direction: row;
+      justify-content: space-between;
+    }
+
+    &-val {
+      font-size: 1.125rem;
+      font-weight: 800;
+      color: $color-primary;
+    }
+  }
+
+  &__remove-btn {
+    background: transparent;
+    border: none;
+    font-size: 0.75rem;
+    color: $color-error;
+    cursor: pointer;
+    padding: 2px 4px;
+    border-radius: $radius-xs;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+// SUMMARY
+.cart-summary {
+  background-color: $color-surface;
+  border-radius: $radius-lg;
+  border: 1px solid $color-surface-dim;
+  padding: 24px;
+  height: fit-content;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  &__title {
+    font-family: $font-serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: $text-primary;
+    margin: 0 0 8px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid $color-surface-dim;
+  }
+
+  &__row {
+    @include flex-between;
+    font-size: 0.875rem;
+    color: $text-secondary;
+
+    strong {
+      color: $text-primary;
+    }
+
+    &--total {
+      font-size: 1rem;
+      font-weight: 700;
+      color: $text-primary;
+      margin-top: 4px;
+    }
+  }
+
+  &__free-ship {
+    color: $color-success !important;
+  }
+
+  &__divider {
+    height: 1px;
+    background-color: $color-surface-dim;
+  }
+
+  &__total-amount {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: $color-primary;
+  }
+
+  &__checkout-btn {
+    width: 100%;
+    padding: 14px;
+    font-size: 0.9375rem;
+    text-align: center;
+    text-decoration: none;
+    margin-top: 8px;
+  }
+
+  &__continue-link {
+    text-align: center;
+    font-size: 0.8125rem;
+    color: $text-secondary;
+    text-decoration: none;
+
+    &:hover {
+      color: $color-primary;
+      text-decoration: underline;
+    }
+  }
+}
