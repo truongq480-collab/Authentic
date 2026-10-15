@@ -863,34 +863,52 @@
           </header>
 
           <div class="checkout-waybill-card__grid">
+            <!-- Ô 1: Đơn Vị Vận Chuyển -->
             <div class="checkout-waybill-card__cell">
               <span class="checkout-waybill-card__cell-title">
                 <span class="material-symbols-outlined">hub</span>
                 <span>Đơn Vị Vận Chuyển</span>
               </span>
-              <p class="checkout-waybill-card__cell-val">{{ placedOrder()?.carrierName || 'Giao Hàng Hỏa Tốc Bảo Ôn 2H' }}</p>
+              <p class="checkout-waybill-card__cell-val">
+                {{ shippingMethod() === 'express_2h' ? 'Giao Hàng Hỏa Tốc Bảo Ôn' : 'Giao Hàng Nhanh Toàn Quốc' }}
+              </p>
+              <span class="checkout-waybill-card__val-sub-badge">
+                <span class="material-symbols-outlined">{{ shippingMethod() === 'express_2h' ? 'ac_unit' : 'verified' }}</span>
+                <span>{{ shippingMethod() === 'express_2h' ? 'Thùng Lạnh 20°C' : 'Niêm Phong Sáp Đỏ' }}</span>
+              </span>
             </div>
 
+            <!-- Ô 2: Thời Gian Dự Kiến Giao -->
             <div class="checkout-waybill-card__cell">
               <span class="checkout-waybill-card__cell-title">
                 <span class="material-symbols-outlined">schedule</span>
                 <span>Thời Gian Dự Kiến Giao</span>
               </span>
               <p class="checkout-waybill-card__cell-val checkout-waybill-card__cell-val--eta">
-                {{ placedOrder()?.estimatedDelivery || 'Hôm nay trước 15:30 (120 phút)' }}
+                {{ shippingMethod() === 'express_2h' ? 'Hôm nay trước 16:30' : '1 - 2 ngày làm việc' }}
               </p>
+              <span class="checkout-waybill-card__val-sub-badge checkout-waybill-card__val-sub-badge--eta">
+                <span class="material-symbols-outlined">bolt</span>
+                <span>{{ shippingMethod() === 'express_2h' ? 'Hỏa Tốc 120 Phút' : 'Toàn Quốc' }}</span>
+              </span>
             </div>
 
+            <!-- Ô 3: Quy Cách Kiện Hàng -->
             <div class="checkout-waybill-card__cell">
               <span class="checkout-waybill-card__cell-title">
                 <span class="material-symbols-outlined">inventory_2</span>
                 <span>Quy Cách Kiện Hàng</span>
               </span>
               <p class="checkout-waybill-card__cell-val">
-                {{ placedOrder()?.packageWeightGrams || 350 }}g &bull; {{ placedOrder()?.packageSpec || 'Chai Borosilicate vô trùng, Hộp sơn mài lót nhung & Túi gel lạnh' }}
+                <strong>{{ placedOrder()?.packageWeightGrams || 440 }}g</strong> &bull; Hộp sơn mài &amp; Borosilicate
               </p>
+              <span class="checkout-waybill-card__val-sub-badge">
+                <span class="material-symbols-outlined">lock</span>
+                <span>Túi Gel Lạnh &amp; Sáp Đỏ</span>
+              </span>
             </div>
 
+            <!-- Ô 4: Địa Chỉ Người Nhận -->
             <div class="checkout-waybill-card__cell">
               <span class="checkout-waybill-card__cell-title">
                 <span class="material-symbols-outlined">location_on</span>
@@ -992,7 +1010,7 @@
                 <span class="material-symbols-outlined">check</span>
               </div>
               <div class="checkout-step__content">
-                <h4 class="checkout-step__title">Tiếp Nhận & Ghi Sổ Boutique</h4>
+                <h4 class="checkout-step__title">Tiếp Nhận Đơn<br />& Ghi Sổ Boutique</h4>
                 <div class="checkout-step__badge checkout-step__badge--success">
                   <span>Đã Tiếp Nhận Đơn</span>
                 </div>
@@ -1010,11 +1028,11 @@
                 <span class="checkout-step__pulse-ring"></span>
               </div>
               <div class="checkout-step__content">
-                <h4 class="checkout-step__title">Nghệ Thuật Chiết & Niêm Phong</h4>
+                <h4 class="checkout-step__title">Nghệ Thuật Chiết<br />& Niêm Phong Khí Trơ</h4>
                 <div class="checkout-step__badge checkout-step__badge--active">
                   <span>Đang Chuẩn Bị Hàng</span>
                 </div>
-                <p class="checkout-step__desc">Chuyên gia đang chiết vô trùng trong tủ hút & nạp khí trơ Argon</p>
+                <p class="checkout-step__desc">Chuyên gia đang chiết vô trùng trong tủ hút &amp; nạp khí trơ Argon</p>
                 <span class="checkout-step__time checkout-step__time--active">Đang xử lý tại Lab...</span>
               </div>
             </div>
@@ -1027,7 +1045,7 @@
                 <span class="material-symbols-outlined">ac_unit</span>
               </div>
               <div class="checkout-step__content">
-                <h4 class="checkout-step__title">Hành Trình Bảo Ôn 20°C</h4>
+                <h4 class="checkout-step__title">Hành Trình Bảo Ôn<br />Tiêu Chuẩn 20°C</h4>
                 <div class="checkout-step__badge">
                   <span>Đang Giao Hàng</span>
                 </div>
@@ -1044,7 +1062,7 @@
                 <span class="material-symbols-outlined">home_pin</span>
               </div>
               <div class="checkout-step__content">
-                <h4 class="checkout-step__title">Bàn Giao Tận Tay Quý Khách</h4>
+                <h4 class="checkout-step__title">Bàn Giao Bưu Kiện<br />Tận Tay Quý Khách</h4>
                 <div class="checkout-step__badge">
                   <span>Giao Hàng Xong</span>
                 </div>
@@ -1061,11 +1079,11 @@
                 <span class="material-symbols-outlined">verified</span>
               </div>
               <div class="checkout-step__content">
-                <h4 class="checkout-step__title">Khai Mở Hương & Bảo Hành</h4>
+                <h4 class="checkout-step__title">Khai Mở Mùi Hương<br />& Kích Hoạt Bảo Hành</h4>
                 <div class="checkout-step__badge">
                   <span>Đơn Hàng Hoàn Tất</span>
                 </div>
-                <p class="checkout-step__desc">Khui hộp thưởng thức & kích hoạt bảo hành 1 đổi 1</p>
+                <p class="checkout-step__desc">Khui hộp thưởng thức &amp; kích hoạt bảo hành 1 đổi 1</p>
                 <span class="checkout-step__time">Đặc quyền VIP</span>
               </div>
             </div>
