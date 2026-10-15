@@ -16,15 +16,20 @@
 // ------------------------------------------------------------------------------
 :root {
   --primary: #{$color-primary};
+  --primary-dark: #{$color-primary-dark};
   --primary-hover: #{$color-primary-hover};
   --primary-light: #{$color-primary-light};
   --primary-dim: #{$color-primary-dim};
+  --primary-container: #{$color-primary-container};
 
   --accent-gold: #{$color-gold-accent};
+  --accent-gold-champagne: #{$color-gold-champagne};
   --accent-gold-light: #{$color-gold-light};
   --accent-gold-dim: #{$color-gold-dim};
+  --accent-gold-halo: #{$color-gold-halo};
 
   --obsidian: #{$color-obsidian};
+  --obsidian-variant: #{$color-obsidian-variant};
   --obsidian-card: #{$color-obsidian-card};
   --obsidian-border: #{$color-obsidian-border};
 
@@ -33,6 +38,9 @@
   --surface-high: #{$color-surface-high};
   --surface-dim: #{$color-surface-dim};
   --surface-white: #{$color-surface-lowest};
+  --surface-container: #{$color-surface-container};
+  --surface-container-high: #{$color-surface-container-high};
+  --surface-container-highest: #{$color-surface-container-highest};
 
   --text-main: #{$text-primary};
   --text-sub: #{$text-secondary};
