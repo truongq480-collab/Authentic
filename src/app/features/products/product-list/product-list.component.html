@@ -1,500 +1,794 @@
-<div class="product-list-page container">
+<div class="product-catalog-page">
   <!-- Toast thông báo thêm giỏ hàng thành công -->
   @if (cartToast()) {
-    <div class="product-toast" role="status" aria-live="polite">
-      <div class="product-toast__icon">✓</div>
-      <div class="product-toast__text">{{ cartToast() }}</div>
-      <a routerLink="/cart" class="product-toast__link">Xem giỏ hàng &rarr;</a>
+    <div class="catalog-toast" role="status" aria-live="polite">
+      <span class="material-symbols-outlined catalog-toast__icon">check_circle</span>
+      <div class="catalog-toast__text">{{ cartToast() }}</div>
+      <a routerLink="/cart" class="catalog-toast__link">Xem giỏ hàng &rarr;</a>
     </div>
   }
 
-  <!-- Header Giới Thiệu Danh Mục -->
-  <header class="catalog-hero">
-    <span class="label-caps label-bronze">HƯƠNG THƠM THƯỢNG LƯU &bull; BẢNG MÙI ĐỘC BẢN</span>
-    <h1 class="catalog-hero__title">Bộ Sưu Tập Nước Hoa Niche Chính Hãng</h1>
-    <p class="catalog-hero__subtitle">
-      Khám phá các kiệt tác mùi hương với 4 định lượng chiết phòng lab (2ml &bull; 5ml &bull; 10ml &bull; 20ml) và chai Fullbox nguyên seal. Cam kết trừ 100% tiền chiết khi lên chai trong 30 ngày.
-    </p>
-  </header>
+  <!-- ------------------------------------------------------------------------- -->
+  <!-- 1. EDITORIAL BREADCRUMB & HEADER SECTION                                  -->
+  <!-- ------------------------------------------------------------------------- -->
+  <section class="catalog-header-section">
+    <div class="catalog-container">
+      <nav class="catalog-breadcrumb" aria-label="Breadcrumb">
+        <a routerLink="/" class="catalog-breadcrumb__link">Trang chủ</a>
+        <span class="catalog-breadcrumb__separator">/</span>
+        <span class="catalog-breadcrumb__current">Nước hoa chính hãng &amp; Chai chiết</span>
+      </nav>
 
-  <!-- Bố Cục 12 Cột: 3 Cột Sidebar Trái + 9 Cột Catalog Phải -->
-  <div class="catalog-layout">
-    <!-- ----------------------------------------------------------------------- -->
-    <!-- SIDEBAR BỘ LỌC ĐA TẦNG (FACETED FILTERS)                                 -->
-    <!-- ----------------------------------------------------------------------- -->
-    <aside class="catalog-sidebar" [class.catalog-sidebar--open]="isFilterDrawerOpen()">
-      <div class="catalog-sidebar__header-mobile">
-        <h3 class="catalog-sidebar__title-mobile">Bộ Lọc Mùi Hương</h3>
-        <button type="button" class="catalog-sidebar__close-btn" (click)="toggleFilterDrawer()">✕</button>
+      <div class="catalog-header">
+        <div class="catalog-header__info">
+          <span class="catalog-header__kicker">Cataloge des Parfums d'Exception</span>
+          <h1 class="catalog-header__title">
+            Tất Cả Sản Phẩm Nước Hoa
+            <span class="catalog-header__count">({{ filteredProducts().length }} kiệt tác)</span>
+          </h1>
+          <p class="catalog-header__desc">
+            Tuyển chọn những làn hương niche đỉnh cao được bảo quản chuẩn phòng thí nghiệm. Lựa chọn dung tích chiết 10ml chuẩn atomizer cao cấp hoặc nguyên bản seal vàng từ chính hãng.
+          </p>
+        </div>
+
+        <!-- Sort Bar & View Mode Control -->
+        <div class="catalog-controls">
+          <div class="catalog-sort">
+            <span class="catalog-sort__label">Sắp xếp:</span>
+            <div class="catalog-sort__select-wrap">
+              <select
+                class="catalog-sort__select"
+                [value]="sortBy()"
+                (change)="onSortChange($event)"
+                aria-label="Sắp xếp sản phẩm"
+              >
+                <option value="bestseller">Bán chạy nhất</option>
+                <option value="popular">Phổ biến nhất</option>
+                <option value="price-asc">Giá tăng dần</option>
+                <option value="price-desc">Giá giảm dần</option>
+                <option value="rating">Đánh giá cao nhất</option>
+              </select>
+              <span class="material-symbols-outlined catalog-sort__arrow">expand_more</span>
+            </div>
+          </div>
+
+          <!-- Chế độ xem lưới 3 cột / 4 cột -->
+          <div class="catalog-view-mode">
+            <button
+              type="button"
+              class="catalog-view-mode__btn"
+              [class.catalog-view-mode__btn--active]="gridCols() === 3"
+              (click)="setGridCols(3)"
+              title="Lưới 3 cột"
+            >
+              <span class="material-symbols-outlined">grid_view</span>
+            </button>
+            <button
+              type="button"
+              class="catalog-view-mode__btn"
+              [class.catalog-view-mode__btn--active]="gridCols() === 4"
+              (click)="setGridCols(4)"
+              title="Lưới dày 4 cột"
+            >
+              <span class="material-symbols-outlined">view_comfy</span>
+            </button>
+          </div>
+
+          <!-- Nút mở drawer bộ lọc trên mobile -->
+          <button
+            type="button"
+            class="catalog-mobile-filter-trigger"
+            (click)="toggleFilterDrawer()"
+          >
+            <span class="material-symbols-outlined">tune</span>
+            <span>Bộ lọc</span>
+          </button>
+        </div>
       </div>
+    </div>
+  </section>
 
-      <!-- Ô Tìm Kiếm Nhanh -->
-      <div class="filter-group filter-group--search">
-        <label for="catalog-search" class="filter-group__title">Tìm kiếm mùi hương</label>
-        <div class="search-input-box">
-          <input
-            id="catalog-search"
-            type="text"
-            [(ngModel)]="searchQuery"
-            placeholder="Tên chai, nhà hương, nốt hương..."
-            class="search-input"
-          />
-          @if (searchQuery()) {
-            <button type="button" class="search-clear-btn" (click)="searchQuery.set('')">✕</button>
+  <!-- ------------------------------------------------------------------------- -->
+  <!-- 2. ACTIVE FILTERING PILLS & QUICK STATUS BAR                              -->
+  <!-- ------------------------------------------------------------------------- -->
+  <section class="catalog-active-filters-section">
+    <div class="catalog-container">
+      <div class="catalog-status-bar">
+        <div class="catalog-status-bar__left">
+          <span class="catalog-status-bar__title">Bộ lọc đang bật:</span>
+          @if (activeChips().length === 0) {
+            <span class="catalog-status-bar__none">Chưa áp dụng bộ lọc nào (Hiển thị toàn bộ catalog)</span>
+          } @else {
+            <div class="catalog-chips-list">
+              @for (chip of activeChips(); track chip.id) {
+                <span class="catalog-chip">
+                  <span>{{ chip.label }}</span>
+                  <button
+                    type="button"
+                    class="catalog-chip__remove"
+                    (click)="removeChip(chip)"
+                    aria-label="Xóa bộ lọc này"
+                  >
+                    <span class="material-symbols-outlined">close</span>
+                  </button>
+                </span>
+              }
+            </div>
           }
         </div>
-      </div>
 
-      <!-- Lọc Theo Hình Thức (Tất cả / Chiết / Fullbox) -->
-      <div class="filter-group">
-        <h4 class="filter-group__title">Hình Thức Trải Nghiệm</h4>
-        <div class="filter-pills">
-          <button
-            type="button"
-            class="filter-pill"
-            [class.filter-pill--active]="selectedProductType() === 'all'"
-            (click)="selectedProductType.set('all'); currentPage.set(1)"
-          >
-            Tất Cả
-          </button>
-          <button
-            type="button"
-            class="filter-pill"
-            [class.filter-pill--active]="selectedProductType() === 'decant'"
-            (click)="selectedProductType.set('decant'); currentPage.set(1)"
-          >
-            Nước Hoa Chiết
-          </button>
-          <button
-            type="button"
-            class="filter-pill"
-            [class.filter-pill--active]="selectedProductType() === 'fullbox'"
-            (click)="selectedProductType.set('fullbox'); currentPage.set(1)"
-          >
-            Chai Gốc Fullbox
-          </button>
-        </div>
-      </div>
-
-      <!-- Lọc Theo Dung Tích Chiết -->
-      <div class="filter-group">
-        <h4 class="filter-group__title">Dung Tích Chiết Chuẩn Lab</h4>
-        <div class="filter-pills">
-          <button
-            type="button"
-            class="filter-pill"
-            [class.filter-pill--active]="selectedSize() === 'all'"
-            (click)="selectedSize.set('all'); currentPage.set(1)"
-          >
-            Tất Cả
-          </button>
-          <button
-            type="button"
-            class="filter-pill"
-            [class.filter-pill--active]="selectedSize() === '2'"
-            (click)="selectedSize.set('2'); currentPage.set(1)"
-          >
-            2ml Vial
-          </button>
-          <button
-            type="button"
-            class="filter-pill"
-            [class.filter-pill--active]="selectedSize() === '5'"
-            (click)="selectedSize.set('5'); currentPage.set(1)"
-          >
-            5ml Travel
-          </button>
-          <button
-            type="button"
-            class="filter-pill"
-            [class.filter-pill--active]="selectedSize() === '10'"
-            (click)="selectedSize.set('10'); currentPage.set(1)"
-          >
-            10ml Signature
-          </button>
-          <button
-            type="button"
-            class="filter-pill"
-            [class.filter-pill--active]="selectedSize() === '20'"
-            (click)="selectedSize.set('20'); currentPage.set(1)"
-          >
-            20ml Flacon
-          </button>
-        </div>
-      </div>
-
-      <!-- Lọc Theo Nhà Hương (Brand Facet) -->
-      <div class="filter-group">
-        <h4 class="filter-group__title">Nhà Hương (Brands)</h4>
-        <div class="filter-list">
-          <label class="filter-radio">
-            <input
-              type="radio"
-              name="brandFilter"
-              [checked]="selectedBrand() === 'all'"
-              (change)="selectedBrand.set('all'); currentPage.set(1)"
-            />
-            <span class="filter-radio__label">Tất cả thương hiệu</span>
-            <span class="filter-radio__count">({{ allProducts().length }})</span>
-          </label>
-
-          @for (brand of brands(); track brand.id) {
-            <label class="filter-radio">
-              <input
-                type="radio"
-                name="brandFilter"
-                [checked]="selectedBrand().toLowerCase() === brand.name.toLowerCase()"
-                (change)="selectedBrand.set(brand.name); currentPage.set(1)"
-              />
-              <span class="filter-radio__label">{{ brand.name }}</span>
-              <span class="filter-radio__count">({{ getBrandCount(brand.name) }})</span>
-            </label>
+        <div class="catalog-status-bar__right">
+          @if (activeChips().length > 0) {
+            <button
+              type="button"
+              class="catalog-clear-all-btn"
+              (click)="clearAllFilters()"
+            >
+              Xóa tất cả bộ lọc
+            </button>
+            <span class="catalog-status-bar__divider">|</span>
           }
-        </div>
-      </div>
-
-      <!-- Lọc Theo Giới Tính & Phong Cách -->
-      <div class="filter-group">
-        <h4 class="filter-group__title">Giới Tính</h4>
-        <div class="filter-list">
-          <label class="filter-radio">
-            <input
-              type="radio"
-              name="genderFilter"
-              [checked]="selectedGender() === 'all'"
-              (change)="selectedGender.set('all'); currentPage.set(1)"
-            />
-            <span class="filter-radio__label">Tất cả</span>
-          </label>
-          <label class="filter-radio">
-            <input
-              type="radio"
-              name="genderFilter"
-              [checked]="selectedGender() === 'Men'"
-              (change)="selectedGender.set('Men'); currentPage.set(1)"
-            />
-            <span class="filter-radio__label">Nước hoa Nam</span>
-          </label>
-          <label class="filter-radio">
-            <input
-              type="radio"
-              name="genderFilter"
-              [checked]="selectedGender() === 'Women'"
-              (change)="selectedGender.set('Women'); currentPage.set(1)"
-            />
-            <span class="filter-radio__label">Nước hoa Nữ</span>
-          </label>
-          <label class="filter-radio">
-            <input
-              type="radio"
-              name="genderFilter"
-              [checked]="selectedGender() === 'Unisex'"
-              (change)="selectedGender.set('Unisex'); currentPage.set(1)"
-            />
-            <span class="filter-radio__label">Unisex Độc Bản</span>
-          </label>
-        </div>
-      </div>
-
-      <!-- Lọc Theo Nhóm Hương (Olfactory Family) -->
-      <div class="filter-group">
-        <h4 class="filter-group__title">Nhóm Hương (Fragrance Notes)</h4>
-        <div class="filter-list">
-          <label class="filter-radio">
-            <input
-              type="radio"
-              name="scentFamilyFilter"
-              [checked]="selectedScentFamily() === 'all'"
-              (change)="selectedScentFamily.set('all'); currentPage.set(1)"
-            />
-            <span class="filter-radio__label">Tất cả nhóm hương</span>
-          </label>
-          @for (fam of scentFamilyList; track fam.key) {
-            <label class="filter-radio">
-              <input
-                type="radio"
-                name="scentFamilyFilter"
-                [checked]="selectedScentFamily() === fam.key"
-                (change)="selectedScentFamily.set(fam.key); currentPage.set(1)"
-              />
-              <span class="filter-radio__label">{{ fam.label }}</span>
-              <span class="filter-radio__count">({{ getScentFamilyCount(fam.key) }})</span>
-            </label>
-          }
-        </div>
-      </div>
-
-      <!-- Lọc Theo Nồng Độ Tinh Dầu -->
-      <div class="filter-group">
-        <h4 class="filter-group__title">Nồng Độ Tinh Dầu</h4>
-        <div class="filter-list">
-          <label class="filter-radio">
-            <input
-              type="radio"
-              name="concentrationFilter"
-              [checked]="selectedConcentration() === 'all'"
-              (change)="selectedConcentration.set('all'); currentPage.set(1)"
-            />
-            <span class="filter-radio__label">Tất cả nồng độ</span>
-          </label>
-          <label class="filter-radio">
-            <input
-              type="radio"
-              name="concentrationFilter"
-              [checked]="selectedConcentration() === 'Extrait'"
-              (change)="selectedConcentration.set('Extrait'); currentPage.set(1)"
-            />
-            <span class="filter-radio__label">Extrait de Parfum (30-40%+)</span>
-          </label>
-          <label class="filter-radio">
-            <input
-              type="radio"
-              name="concentrationFilter"
-              [checked]="selectedConcentration() === 'EDP'"
-              (change)="selectedConcentration.set('EDP'); currentPage.set(1)"
-            />
-            <span class="filter-radio__label">Eau de Parfum (15-20%)</span>
-          </label>
-          <label class="filter-radio">
-            <input
-              type="radio"
-              name="concentrationFilter"
-              [checked]="selectedConcentration() === 'EDT'"
-              (change)="selectedConcentration.set('EDT'); currentPage.set(1)"
-            />
-            <span class="filter-radio__label">Eau de Toilette (5-15%)</span>
-          </label>
-        </div>
-      </div>
-
-      <!-- Lọc Theo Khoảng Giá -->
-      <div class="filter-group">
-        <h4 class="filter-group__title">Khoảng Giá</h4>
-        <div class="filter-list">
-          <label class="filter-radio">
-            <input
-              type="radio"
-              name="priceFilter"
-              [checked]="selectedPriceRange() === 'all'"
-              (change)="selectedPriceRange.set('all'); currentPage.set(1)"
-            />
-            <span class="filter-radio__label">Tất cả mức giá</span>
-          </label>
-          <label class="filter-radio">
-            <input
-              type="radio"
-              name="priceFilter"
-              [checked]="selectedPriceRange() === '<1m'"
-              (change)="selectedPriceRange.set('<1m'); currentPage.set(1)"
-            />
-            <span class="filter-radio__label">Dưới 1.000.000đ</span>
-          </label>
-          <label class="filter-radio">
-            <input
-              type="radio"
-              name="priceFilter"
-              [checked]="selectedPriceRange() === '1m-3m'"
-              (change)="selectedPriceRange.set('1m-3m'); currentPage.set(1)"
-            />
-            <span class="filter-radio__label">1.000.000đ - 3.000.000đ</span>
-          </label>
-          <label class="filter-radio">
-            <input
-              type="radio"
-              name="priceFilter"
-              [checked]="selectedPriceRange() === '3m-6m'"
-              (change)="selectedPriceRange.set('3m-6m'); currentPage.set(1)"
-            />
-            <span class="filter-radio__label">3.000.000đ - 6.000.000đ</span>
-          </label>
-          <label class="filter-radio">
-            <input
-              type="radio"
-              name="priceFilter"
-              [checked]="selectedPriceRange() === '>6m'"
-              (change)="selectedPriceRange.set('>6m'); currentPage.set(1)"
-            />
-            <span class="filter-radio__label">Trên 6.000.000đ</span>
-          </label>
-        </div>
-      </div>
-
-      <!-- Nút Xóa Bộ Lọc -->
-      <div class="filter-sidebar-actions">
-        <button type="button" class="btn-clear-filters" (click)="clearAllFilters()">
-          Đặt Lại Tất Cả Bộ Lọc
-        </button>
-      </div>
-    </aside>
-
-    <!-- Overlay cho Drawer trên Mobile -->
-    @if (isFilterDrawerOpen()) {
-      <div class="catalog-backdrop" (click)="toggleFilterDrawer()"></div>
-    }
-
-    <!-- ----------------------------------------------------------------------- -->
-    <!-- MAIN CATALOG CONTENT (9 CỘT)                                            -->
-    <!-- ----------------------------------------------------------------------- -->
-    <main class="catalog-main">
-      <!-- Toolbar Header -->
-      <div class="catalog-toolbar">
-        <div class="catalog-toolbar__left">
-          <button type="button" class="catalog-mobile-filter-btn" (click)="toggleFilterDrawer()">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
-              <line x1="4" y1="21" x2="4" y2="14"></line>
-              <line x1="4" y1="10" x2="4" y2="3"></line>
-              <line x1="12" y1="21" x2="12" y2="12"></line>
-              <line x1="12" y1="8" x2="12" y2="3"></line>
-              <line x1="20" y1="21" x2="20" y2="16"></line>
-              <line x1="20" y1="12" x2="20" y2="3"></line>
-              <line x1="1" y1="14" x2="7" y2="14"></line>
-              <line x1="9" y1="8" x2="15" y2="8"></line>
-              <line x1="17" y1="16" x2="23" y2="16"></line>
-            </svg>
-            <span>Bộ Lọc</span>
-            @if (activeChips().length > 0) {
-              <span class="filter-badge">{{ activeChips().length }}</span>
-            }
-          </button>
-          <span class="catalog-count">
-            Hiển thị <strong>{{ filteredProducts().length }}</strong> kiệt tác nước hoa
+          <span class="catalog-status-bar__counter">
+            Tìm thấy <strong>{{ filteredProducts().length }}</strong> mùi hương tương ứng
           </span>
         </div>
-
-        <div class="catalog-toolbar__right">
-          <!-- Dropdown Sắp Xếp -->
-          <div class="sort-box">
-            <label for="catalog-sort" class="sort-box__label">Sắp xếp:</label>
-            <select
-              id="catalog-sort"
-              [ngModel]="sortBy()"
-              (ngModelChange)="sortBy.set($event)"
-              class="sort-select"
-            >
-              <option value="featured">Đặc sắc &amp; Best-Seller</option>
-              <option value="price-asc">Giá: Thấp đến Cao</option>
-              <option value="price-desc">Giá: Cao đến Thấp</option>
-              <option value="rating">Đánh giá cao nhất</option>
-              <option value="name">Tên sản phẩm (A &rarr; Z)</option>
-            </select>
-          </div>
-
-          <!-- Grid columns toggle -->
-          <div class="grid-toggle">
-            <button
-              type="button"
-              class="grid-toggle__btn"
-              [class.grid-toggle__btn--active]="gridCols() === 3"
-              (click)="gridCols.set(3)"
-              title="Lưới 3 cột"
-              aria-label="Hiển thị lưới 3 cột"
-            >
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
-                <rect x="2" y="2" width="5.5" height="20"></rect>
-                <rect x="9.25" y="2" width="5.5" height="20"></rect>
-                <rect x="16.5" y="2" width="5.5" height="20"></rect>
-              </svg>
-            </button>
-            <button
-              type="button"
-              class="grid-toggle__btn"
-              [class.grid-toggle__btn--active]="gridCols() === 4"
-              (click)="gridCols.set(4)"
-              title="Lưới 4 cột"
-              aria-label="Hiển thị lưới 4 cột"
-            >
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
-                <rect x="2" y="2" width="4" height="20"></rect>
-                <rect x="7.5" y="2" width="4" height="20"></rect>
-                <rect x="13" y="2" width="4" height="20"></rect>
-                <rect x="18.5" y="2" width="4" height="20"></rect>
-              </svg>
-            </button>
-          </div>
-        </div>
       </div>
+    </div>
+  </section>
 
-      <!-- Dải Active Filter Chips (Thẻ bộ lọc đang hoạt động) -->
-      @if (activeChips().length > 0) {
-        <div class="active-chips-bar">
-          <span class="active-chips-bar__label">Đang lọc theo:</span>
-          <div class="active-chips-bar__list">
-            @for (chip of activeChips(); track chip.id) {
-              <span class="filter-chip">
-                {{ chip.label }}
-                <button type="button" class="filter-chip__remove" (click)="removeChip(chip)" title="Bỏ lọc">✕</button>
-              </span>
-            }
-            <button type="button" class="clear-all-chips" (click)="clearAllFilters()">
-              Xóa tất cả
-            </button>
-          </div>
-        </div>
-      }
-
-      <!-- Lưới Sản Phẩm -->
-      @if (paginatedProducts().length > 0) {
-        <div
-          class="catalog-grid"
-          [class.catalog-grid--cols-4]="gridCols() === 4"
-        >
-          @for (item of paginatedProducts(); track item.id) {
-            <app-product-card
-              [product]="item"
-              (cardClick)="onProductCardClick($event)"
-              (addToCart)="onAddToCart($event)"
-            />
-          }
-        </div>
-
-        <!-- Phân Trang (Pagination) -->
-        @if (totalPages() > 1) {
-          <nav class="catalog-pagination" aria-label="Phân trang sản phẩm">
+  <!-- ------------------------------------------------------------------------- -->
+  <!-- 3. MAIN WORKSPACE: 12-COLUMN RESPONSIVE LAYOUT                           -->
+  <!-- ------------------------------------------------------------------------- -->
+  <section class="catalog-main-section">
+    <div class="catalog-container catalog-workspace">
+      <!-- SIDEBAR BỘ LỌC ĐA TẦNG (3 CỘT) -->
+      <aside
+        class="catalog-sidebar"
+        [class.catalog-sidebar--open]="isFilterDrawerOpen()"
+      >
+        <div class="catalog-sidebar__card">
+          <!-- Mobile Drawer Header -->
+          <div class="catalog-sidebar__mobile-header">
+            <h3 class="catalog-sidebar__mobile-title">Bộ Lọc Mùi Hương</h3>
             <button
               type="button"
-              class="pagination-btn pagination-btn--prev"
-              [disabled]="currentPage() === 1"
-              (click)="goToPage(currentPage() - 1)"
+              class="catalog-sidebar__close-btn"
+              (click)="toggleFilterDrawer()"
+              aria-label="Đóng bộ lọc"
             >
-              &larr; Trang trước
+              <span class="material-symbols-outlined">close</span>
             </button>
+          </div>
 
-            <div class="pagination-pages">
-              @for (p of [].constructor(totalPages()); track $index; let idx = $index) {
+          <!-- LỌC 1: LOẠI ĐỊNH DẠNG -->
+          <div class="sidebar-filter-group">
+            <span class="sidebar-filter-group__heading">Loại định dạng</span>
+            <div class="sidebar-filter-group__options">
+              <label
+                class="filter-checkbox-row"
+                [class.filter-checkbox-row--active]="selectedProductType() === 'decant'"
+                (click)="setProductType(selectedProductType() === 'decant' ? 'all' : 'decant')"
+              >
+                <div class="filter-checkbox-row__left">
+                  <span class="custom-checkbox" [class.custom-checkbox--checked]="selectedProductType() === 'decant'">
+                    @if (selectedProductType() === 'decant') {
+                      <span class="material-symbols-outlined">check</span>
+                    }
+                  </span>
+                  <span class="filter-checkbox-row__label">Chai chiết (Decant 10ml/20ml)</span>
+                </div>
+                <span class="filter-checkbox-row__count">{{ getDecantCount() }}</span>
+              </label>
+
+              <label
+                class="filter-checkbox-row"
+                [class.filter-checkbox-row--active]="selectedProductType() === 'fullbox'"
+                (click)="setProductType(selectedProductType() === 'fullbox' ? 'all' : 'fullbox')"
+              >
+                <div class="filter-checkbox-row__left">
+                  <span class="custom-checkbox" [class.custom-checkbox--checked]="selectedProductType() === 'fullbox'">
+                    @if (selectedProductType() === 'fullbox') {
+                      <span class="material-symbols-outlined">check</span>
+                    }
+                  </span>
+                  <span class="filter-checkbox-row__label">Fullbox nguyên seal 100%</span>
+                </div>
+                <span class="filter-checkbox-row__count">{{ getFullboxCount() }}</span>
+              </label>
+
+              <label
+                class="filter-checkbox-row"
+                [class.filter-checkbox-row--active]="selectedProductType() === 'discovery'"
+                (click)="setProductType(selectedProductType() === 'discovery' ? 'all' : 'discovery')"
+              >
+                <div class="filter-checkbox-row__left">
+                  <span class="custom-checkbox" [class.custom-checkbox--checked]="selectedProductType() === 'discovery'">
+                    @if (selectedProductType() === 'discovery') {
+                      <span class="material-symbols-outlined">check</span>
+                    }
+                  </span>
+                  <span class="filter-checkbox-row__label">Set Discovery / Quà tặng</span>
+                </div>
+                <span class="filter-checkbox-row__count">{{ getDiscoveryCount() }}</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="sidebar-divider"></div>
+
+          <!-- LỌC 2: THƯƠNG HIỆU NICHE (CÓ MINI SEARCH) -->
+          <div class="sidebar-filter-group">
+            <div class="sidebar-filter-group__header-row">
+              <span class="sidebar-filter-group__heading">Thương hiệu Niche</span>
+              <span class="sidebar-filter-group__meta">{{ brands().length }} hãng</span>
+            </div>
+
+            <div class="sidebar-search-box">
+              <span class="material-symbols-outlined sidebar-search-box__icon">search</span>
+              <input
+                type="text"
+                class="sidebar-search-box__input"
+                placeholder="Tìm nhãn hàng..."
+                [(ngModel)]="brandSearchQuery"
+              />
+              @if (brandSearchQuery()) {
                 <button
                   type="button"
-                  class="pagination-page-number"
-                  [class.pagination-page-number--active]="currentPage() === idx + 1"
-                  (click)="goToPage(idx + 1)"
+                  class="sidebar-search-box__clear"
+                  (click)="brandSearchQuery.set('')"
                 >
-                  {{ idx + 1 }}
+                  ✕
                 </button>
               }
             </div>
 
+            <div class="sidebar-brands-scroll">
+              @for (brand of filteredBrandsList(); track brand.id) {
+                <label
+                  class="filter-checkbox-row"
+                  [class.filter-checkbox-row--active]="selectedBrand() === brand.name"
+                  (click)="setBrand(brand.name)"
+                >
+                  <div class="filter-checkbox-row__left">
+                    <span class="custom-checkbox" [class.custom-checkbox--checked]="selectedBrand() === brand.name">
+                      @if (selectedBrand() === brand.name) {
+                        <span class="material-symbols-outlined">check</span>
+                      }
+                    </span>
+                    <span class="filter-checkbox-row__label" [class.filter-checkbox-row__label--bold]="selectedBrand() === brand.name">
+                      {{ brand.name }}
+                    </span>
+                  </div>
+                  <span class="filter-checkbox-row__count">{{ getBrandCount(brand.name) }}</span>
+                </label>
+              }
+            </div>
+          </div>
+
+          <div class="sidebar-divider"></div>
+
+          <!-- LỌC 3: NHÓM HƯƠNG (SENSORY CHIPS) -->
+          <div class="sidebar-filter-group">
+            <span class="sidebar-filter-group__heading">Nhóm hương (Olfactory Families)</span>
+            <div class="sensory-chips-grid">
+              @for (family of scentFamilyList; track family.key) {
+                <button
+                  type="button"
+                  class="sensory-chip"
+                  [class.sensory-chip--active]="selectedScentFamily() === family.key"
+                  (click)="setScentFamily(family.key)"
+                >
+                  <span class="sensory-chip__dot"></span>
+                  <span>{{ family.label }} ({{ family.enName }})</span>
+                </button>
+              }
+            </div>
+          </div>
+
+          <div class="sidebar-divider"></div>
+
+          <!-- LỌC 4: GIỚI TÍNH PHÙ HỢP -->
+          <div class="sidebar-filter-group">
+            <span class="sidebar-filter-group__heading">Giới tính phù hợp</span>
+            <div class="gender-segmented-grid">
+              <button
+                type="button"
+                class="gender-pill-btn"
+                [class.gender-pill-btn--active]="selectedGender() === 'Men'"
+                (click)="setGender(selectedGender() === 'Men' ? 'all' : 'Men')"
+              >
+                Nam
+              </button>
+              <button
+                type="button"
+                class="gender-pill-btn"
+                [class.gender-pill-btn--active]="selectedGender() === 'Women'"
+                (click)="setGender(selectedGender() === 'Women' ? 'all' : 'Women')"
+              >
+                Nữ
+              </button>
+              <button
+                type="button"
+                class="gender-pill-btn"
+                [class.gender-pill-btn--active]="selectedGender() === 'Unisex'"
+                (click)="setGender(selectedGender() === 'Unisex' ? 'all' : 'Unisex')"
+              >
+                Unisex
+              </button>
+            </div>
+          </div>
+
+          <div class="sidebar-divider"></div>
+
+          <!-- LỌC 5: KHOẢNG GIÁ (VND) -->
+          <div class="sidebar-filter-group">
+            <div class="sidebar-filter-group__header-row">
+              <span class="sidebar-filter-group__heading">Khoảng giá (VND)</span>
+              <span class="sidebar-filter-group__meta sidebar-filter-group__meta--gold">
+                450.000đ - 9.850.000đ
+              </span>
+            </div>
+
+            <!-- Price SVG Sparkline Illustration -->
+            <div class="price-sparkline-wrap">
+              <svg class="price-sparkline-svg" viewBox="0 0 200 24">
+                <path d="M0 20 Q 30 18, 50 12 T 90 6 T 130 14 T 170 4 T 200 18" fill="none" stroke="currentColor" stroke-width="2"></path>
+                <circle cx="50" cy="12" fill="currentColor" r="3"></circle>
+                <circle cx="170" cy="4" fill="currentColor" r="3"></circle>
+              </svg>
+              <div class="price-slider-track">
+                <div class="price-slider-track__bar"></div>
+                <div class="price-slider-track__handle price-slider-track__handle--start"></div>
+                <div class="price-slider-track__handle price-slider-track__handle--end"></div>
+              </div>
+            </div>
+
+            <!-- Quick Segment Ranges -->
+            <div class="price-segments-list">
+              <button
+                type="button"
+                class="price-segment-btn"
+                [class.price-segment-btn--active]="selectedPriceRange() === '<500k'"
+                (click)="setPriceRange('<500k')"
+              >
+                <span>Dưới 500k (Mẫu chiết thử)</span>
+                <span class="price-segment-btn__count">48</span>
+              </button>
+              <button
+                type="button"
+                class="price-segment-btn"
+                [class.price-segment-btn--active]="selectedPriceRange() === '500k-1.5m'"
+                (click)="setPriceRange('500k-1.5m')"
+              >
+                <span>500k - 1.500.000đ</span>
+                <span class="price-segment-btn__count">65</span>
+              </button>
+              <button
+                type="button"
+                class="price-segment-btn"
+                [class.price-segment-btn--active]="selectedPriceRange() === '1.5m-3.5m'"
+                (click)="setPriceRange('1.5m-3.5m')"
+              >
+                <span>1.500.000đ - 3.500.000đ</span>
+                <span class="price-segment-btn__count">42</span>
+              </button>
+              <button
+                type="button"
+                class="price-segment-btn"
+                [class.price-segment-btn--active]="selectedPriceRange() === '>3.5m'"
+                (click)="setPriceRange('>3.5m')"
+              >
+                <span class="price-segment-btn__label--bold">Trên 3.500.000đ (Fullbox Niche)</span>
+                <span class="price-segment-btn__count price-segment-btn__count--primary">31</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="sidebar-divider"></div>
+
+          <!-- LỌC 6: DUNG TÍCH CÓ SẴN -->
+          <div class="sidebar-filter-group">
+            <span class="sidebar-filter-group__heading">Dung tích có sẵn</span>
+            <div class="volume-selector-grid">
+              <button
+                type="button"
+                class="volume-btn"
+                [class.volume-btn--active]="selectedSize() === '2'"
+                (click)="setSize('2')"
+              >
+                2ml Sample
+              </button>
+              <button
+                type="button"
+                class="volume-btn"
+                [class.volume-btn--active]="selectedSize() === '5'"
+                (click)="setSize('5')"
+              >
+                5ml Chiết
+              </button>
+              <button
+                type="button"
+                class="volume-btn"
+                [class.volume-btn--active]="selectedSize() === '10'"
+                (click)="setSize('10')"
+              >
+                10ml Chiết
+              </button>
+              <button
+                type="button"
+                class="volume-btn"
+                [class.volume-btn--active]="selectedSize() === '20'"
+                (click)="setSize('20')"
+              >
+                20ml Chiết
+              </button>
+              <button
+                type="button"
+                class="volume-btn"
+                [class.volume-btn--active]="selectedSize() === '50'"
+                (click)="setSize('50')"
+              >
+                50ml Full
+              </button>
+              <button
+                type="button"
+                class="volume-btn"
+                [class.volume-btn--active]="selectedSize() === '100'"
+                (click)="setSize('100')"
+              >
+                100ml Full
+              </button>
+            </div>
+          </div>
+
+          <div class="sidebar-divider"></div>
+
+          <!-- LỌC 7: NỒNG ĐỘ TINH DẦU -->
+          <div class="sidebar-filter-group">
+            <span class="sidebar-filter-group__heading">Nồng độ tinh dầu</span>
+            <div class="sidebar-filter-group__options">
+              <label
+                class="filter-checkbox-row"
+                [class.filter-checkbox-row--active]="selectedConcentration() === 'Extrait'"
+                (click)="setConcentration('Extrait')"
+              >
+                <div class="filter-checkbox-row__left">
+                  <span class="custom-checkbox" [class.custom-checkbox--checked]="selectedConcentration() === 'Extrait'">
+                    @if (selectedConcentration() === 'Extrait') {
+                      <span class="material-symbols-outlined">check</span>
+                    }
+                  </span>
+                  <span class="filter-checkbox-row__label">Extrait de Parfum (25 - 40%)</span>
+                </div>
+                <span class="filter-checkbox-row__count">19</span>
+              </label>
+
+              <label
+                class="filter-checkbox-row"
+                [class.filter-checkbox-row--active]="selectedConcentration() === 'EDP'"
+                (click)="setConcentration('EDP')"
+              >
+                <div class="filter-checkbox-row__left">
+                  <span class="custom-checkbox" [class.custom-checkbox--checked]="selectedConcentration() === 'EDP'">
+                    @if (selectedConcentration() === 'EDP') {
+                      <span class="material-symbols-outlined">check</span>
+                    }
+                  </span>
+                  <span class="filter-checkbox-row__label filter-checkbox-row__label--bold">
+                    Eau de Parfum (EDP 15 - 20%)
+                  </span>
+                </div>
+                <span class="filter-checkbox-row__count filter-checkbox-row__count--primary">115</span>
+              </label>
+
+              <label
+                class="filter-checkbox-row"
+                [class.filter-checkbox-row--active]="selectedConcentration() === 'EDT'"
+                (click)="setConcentration('EDT')"
+              >
+                <div class="filter-checkbox-row__left">
+                  <span class="custom-checkbox" [class.custom-checkbox--checked]="selectedConcentration() === 'EDT'">
+                    @if (selectedConcentration() === 'EDT') {
+                      <span class="material-symbols-outlined">check</span>
+                    }
+                  </span>
+                  <span class="filter-checkbox-row__label">Eau de Toilette (EDT 5 - 15%)</span>
+                </div>
+                <span class="filter-checkbox-row__count">48</span>
+              </label>
+
+              <label
+                class="filter-checkbox-row"
+                [class.filter-checkbox-row--active]="selectedConcentration() === 'EDC'"
+                (click)="setConcentration('EDC')"
+              >
+                <div class="filter-checkbox-row__left">
+                  <span class="custom-checkbox" [class.custom-checkbox--checked]="selectedConcentration() === 'EDC'">
+                    @if (selectedConcentration() === 'EDC') {
+                      <span class="material-symbols-outlined">check</span>
+                    }
+                  </span>
+                  <span class="filter-checkbox-row__label">Eau de Cologne / Fraîche</span>
+                </div>
+                <span class="filter-checkbox-row__count">4</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- NÚT ÁP DỤNG / ĐẶT LẠI -->
+          <div class="sidebar-action-buttons">
             <button
               type="button"
-              class="pagination-btn pagination-btn--next"
-              [disabled]="currentPage() === totalPages()"
-              (click)="goToPage(currentPage() + 1)"
+              class="sidebar-apply-btn"
+              (click)="toggleFilterDrawer()"
             >
-              Trang sau &rarr;
+              Áp Dụng Bộ Lọc ({{ filteredProducts().length }})
             </button>
-          </nav>
-        }
-      } @else {
-        <!-- Trạng Thái Trống Khi Không Có Kết Quả -->
-        <div class="catalog-empty">
-          <div class="catalog-empty__icon">🔍</div>
-          <h3 class="catalog-empty__title">Không Tìm Thấy Mùi Hương Phù Hợp</h3>
-          <p class="catalog-empty__desc">
-            Không có sản phẩm nào thỏa mãn toàn bộ tiêu chí lọc hiện tại. Hãy thử chọn nhà hương khác hoặc đặt lại bộ lọc.
-          </p>
-          <button type="button" class="btn-primary" (click)="clearAllFilters()">
-            Đặt Lại Bộ Lọc &rarr;
-          </button>
+            <button
+              type="button"
+              class="sidebar-reset-btn"
+              (click)="clearAllFilters()"
+            >
+              Đặt lại mặc định
+            </button>
+          </div>
         </div>
-      }
-    </main>
-  </div>
+
+        <!-- THẺ GỢI Ý CỐ VẤN SALON -->
+        <div class="salon-advice-card">
+          <div class="salon-advice-card__glow"></div>
+          <span class="material-symbols-outlined salon-advice-card__icon">assistant</span>
+          <h4 class="salon-advice-card__title">Chưa chọn được mùi hương signature?</h4>
+          <p class="salon-advice-card__desc">
+            Trò chuyện với Chuyên gia Nước hoa Authentic để được giám định phong vị cá nhân và nhận set 3 mẫu thử 2ml tại gia.
+          </p>
+          <a routerLink="/fragrance-knowledge" class="salon-advice-card__cta">
+            <span>Đặt lịch cố vấn hương thơm</span>
+            <span class="material-symbols-outlined">arrow_forward</span>
+          </a>
+        </div>
+      </aside>
+
+      <!-- CATALOG SHOWCASE GRID (9 CỘT) -->
+      <main class="catalog-content">
+        <!-- TRƯỜNG HỢP KHÔNG TÌM THẤY SẢN PHẨM -->
+        @if (filteredProducts().length === 0) {
+          <div class="catalog-empty-state">
+            <span class="material-symbols-outlined catalog-empty-state__icon">filter_alt_off</span>
+            <h3 class="catalog-empty-state__title">Không tìm thấy kiệt tác hương thơm phù hợp</h3>
+            <p class="catalog-empty-state__desc">
+              Rất tiếc, không có sản phẩm nào thỏa mãn tất cả tiêu chí bộ lọc của quý khách. Hãy thử đặt lại bộ lọc hoặc tìm kiếm tên khác.
+            </p>
+            <button
+              type="button"
+              class="catalog-empty-state__btn"
+              (click)="clearAllFilters()"
+            >
+              Đặt lại toàn bộ bộ lọc
+            </button>
+          </div>
+        } @else {
+          <!-- LƯỚI SẢN PHẨM DYNAMIC (3 CỘT HOẶC 4 CỘT) -->
+          <div
+            class="catalog-grid"
+            [class.catalog-grid--cols-3]="gridCols() === 3"
+            [class.catalog-grid--cols-4]="gridCols() === 4"
+          >
+            @for (product of paginatedProducts(); track product.id) {
+              <article
+                class="catalog-card"
+                (click)="onProductCardClick(product)"
+              >
+                <!-- MEDIA & HOVER TRAY -->
+                <div class="catalog-card__media">
+                  <img
+                    [src]="product.thumbnail"
+                    [alt]="product.name"
+                    class="catalog-card__image"
+                    loading="lazy"
+                  />
+
+                  <!-- Badges Top Left -->
+                  <div class="catalog-card__badges">
+                    @if (product.isFeatured) {
+                      <span class="catalog-card__badge-tag catalog-card__badge-tag--dark">
+                        Bestseller Niche
+                      </span>
+                    } @else {
+                      <span class="catalog-card__badge-tag catalog-card__badge-tag--dark">
+                        Chính Hãng 100%
+                      </span>
+                    }
+                    <span class="catalog-card__badge-tag catalog-card__badge-tag--translucent">
+                      {{ product.concentration }}
+                    </span>
+                  </div>
+
+                  <!-- Wishlist Heart Button -->
+                  <button
+                    type="button"
+                    class="catalog-card__wishlist-btn"
+                    [class.catalog-card__wishlist-btn--active]="isFavorite(product.id)"
+                    (click)="toggleFavorite(product.id, $event)"
+                    aria-label="Yêu thích"
+                  >
+                    <span
+                      class="material-symbols-outlined"
+                      [style.fontVariationSettings]="isFavorite(product.id) ? '\'FILL\' 1' : '\'FILL\' 0'"
+                    >
+                      favorite
+                    </span>
+                  </button>
+
+                  <!-- Quick Action Tray On Hover -->
+                  <div class="catalog-card__quick-tray">
+                    <button
+                      type="button"
+                      class="catalog-card__action-btn catalog-card__action-btn--primary"
+                      (click)="onProductCardClick(product)"
+                    >
+                      <span class="material-symbols-outlined">add_shopping_cart</span>
+                      <span>Chọn dung tích</span>
+                    </button>
+                    <button
+                      type="button"
+                      class="catalog-card__action-btn catalog-card__action-btn--icon"
+                      (click)="onProductCardClick(product)"
+                      title="Xem chi tiết"
+                    >
+                      <span class="material-symbols-outlined">visibility</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- CARD DETAILS CONTENT -->
+                <div class="catalog-card__body">
+                  <div class="catalog-card__header-info">
+                    <span class="catalog-card__brand">{{ product.brand }}</span>
+                    <h3 class="catalog-card__title" [title]="product.name">
+                      {{ product.name }}
+                    </h3>
+
+                    <!-- Scent Notes Summary -->
+                    <p class="catalog-card__notes">
+                      <span class="material-symbols-outlined">grain</span>
+                      <span>{{ getNotesSummary(product) }}</span>
+                    </p>
+
+                    <!-- Star Ratings -->
+                    <div class="catalog-card__rating">
+                      <div class="catalog-card__stars">
+                        <span class="material-symbols-outlined">star</span>
+                        <span class="material-symbols-outlined">star</span>
+                        <span class="material-symbols-outlined">star</span>
+                        <span class="material-symbols-outlined">star</span>
+                        <span class="material-symbols-outlined">star</span>
+                      </div>
+                      <span class="catalog-card__rating-val">{{ product.rating | number:'1.1-1' }}</span>
+                      <span class="catalog-card__reviews">({{ product.reviewCount }} đánh giá)</span>
+                    </div>
+                  </div>
+
+                  <!-- DUAL-PRICE SPECTRUM BREAKDOWN BOX -->
+                  <div class="catalog-card__price-box">
+                    <div
+                      class="catalog-card__price-tier"
+                      (click)="onAddToCart(product, 'decant', $event)"
+                      title="Nhấn để thêm chai chiết 10ml vào giỏ"
+                    >
+                      <span class="catalog-card__tier-label">{{ getDecantLabel(product) }}</span>
+                      <span class="catalog-card__tier-value catalog-card__tier-value--primary">
+                        {{ getDecantPrice(product) | currencyVnd }}
+                      </span>
+                    </div>
+
+                    <div class="catalog-card__tier-divider"></div>
+
+                    <div
+                      class="catalog-card__price-tier catalog-card__price-tier--right"
+                      (click)="onAddToCart(product, 'fullbox', $event)"
+                      title="Nhấn để thêm Fullbox vào giỏ"
+                    >
+                      <span class="catalog-card__tier-label">{{ getFullboxLabel(product) }}</span>
+                      <span class="catalog-card__tier-value">
+                        {{ getFullboxPrice(product) | currencyVnd }}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            }
+          </div>
+        }
+
+        <!-- MASTER DECANT ASSURANCE CALLOUT BANNER -->
+        <div class="master-decant-banner">
+          <div class="master-decant-banner__left">
+            <span class="material-symbols-outlined master-decant-banner__icon">science</span>
+            <div class="master-decant-banner__text">
+              <span class="master-decant-banner__kicker">Tiêu chuẩn Chiết Authentic</span>
+              <h4 class="master-decant-banner__title">Bơm hút chân không y tế - Giữ trọn 100% tầng hương</h4>
+              <p class="master-decant-banner__desc">
+                Mỗi chai chiết 10ml/20ml được chiết trực tiếp từ chai Fullbox nguyên seal trong tủ kính vô trùng, trang bị vòi xịt nhôm mạ kim và gioăng cao su chống bay mùi tuyệt đối.
+              </p>
+            </div>
+          </div>
+
+          <div class="master-decant-banner__right">
+            <div class="master-decant-banner__badge-info">
+              <span class="master-decant-banner__badge-title">Bảo hành giọt hương cuối cùng</span>
+              <span class="master-decant-banner__badge-sub">Đổi mới nếu rò rỉ hoặc bay mùi</span>
+            </div>
+            <span class="material-symbols-outlined master-decant-banner__check-icon">verified</span>
+          </div>
+        </div>
+
+        <!-- PAGINATION & BROWSING COUNTER -->
+        @if (totalPages() > 1) {
+          <div class="catalog-pagination-wrap">
+            <div class="catalog-pagination-counter">
+              Hiển thị <span class="catalog-pagination-counter__highlight">{{ paginationStart() }} - {{ paginationEnd() }}</span>
+              trên tổng số <span class="catalog-pagination-counter__highlight">{{ filteredProducts().length }}</span> sản phẩm nước hoa
+            </div>
+
+            <nav class="catalog-pagination-nav" aria-label="Phân trang danh mục">
+              <button
+                type="button"
+                class="catalog-page-btn"
+                [disabled]="currentPage() === 1"
+                (click)="goToPage(currentPage() - 1)"
+                title="Trang trước"
+              >
+                <span class="material-symbols-outlined">chevron_left</span>
+              </button>
+
+              @for (p of pageNumbers(); track p) {
+                <button
+                  type="button"
+                  class="catalog-page-btn"
+                  [class.catalog-page-btn--active]="currentPage() === p"
+                  (click)="goToPage(p)"
+                >
+                  {{ p }}
+                </button>
+              }
+
+              <button
+                type="button"
+                class="catalog-page-btn"
+                [disabled]="currentPage() === totalPages()"
+                (click)="goToPage(currentPage() + 1)"
+                title="Trang tiếp theo"
+              >
+                <span class="material-symbols-outlined">chevron_right</span>
+              </button>
+            </nav>
+          </div>
+        }
+      </main>
+    </div>
+  </section>
+
+  <!-- ------------------------------------------------------------------------- -->
+  <!-- 4. LIVE BOUTIQUE CONSULTATION FLOATING WIDGET (BOTTOM-RIGHT)              -->
+  <!-- ------------------------------------------------------------------------- -->
+  @if (isConsultationOpen()) {
+    <div class="boutique-floating-widget">
+      <div class="boutique-floating-widget__icon-wrap">
+        <span class="material-symbols-outlined">forum</span>
+      </div>
+      <div class="boutique-floating-widget__info">
+        <span class="boutique-floating-widget__kicker">Tư vấn chọn mùi</span>
+        <span class="boutique-floating-widget__status">Chuyên gia đang online</span>
+      </div>
+      <button
+        type="button"
+        class="boutique-floating-widget__close"
+        (click)="closeConsultation()"
+        aria-label="Đóng widget tư vấn"
+      >
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+  }
 </div>

@@ -1,12 +1,14 @@
 import { Component, ChangeDetectionStrategy, signal, computed, inject, OnInit } from '@angular/core';
 import { Router, ActivatedRoute, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { ProductCardComponent } from '../../../shared/components/product-card/product-card.component';
+import { DecimalPipe } from '@angular/common';
 import { ApiService } from '../../../core/services/api.service';
 import { CartService } from '../../../core/services/cart.service';
 import { Product, PerfumeVariant, ScentFamily } from '../../../core/models/product.model';
+import { BrandInfo } from '../../../mock-data/brands.mock';
+import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
 
-interface FilterChip {
+export interface FilterChip {
   id: string;
   label: string;
   type: 'brand' | 'gender' | 'concentration' | 'scentFamily' | 'price' | 'size' | 'productType';
@@ -14,7 +16,7 @@ interface FilterChip {
 
 @Component({
   selector: 'app-product-list',
-  imports: [RouterLink, FormsModule, ProductCardComponent],
+  imports: [RouterLink, FormsModule, CurrencyVndPipe, DecimalPipe],
   templateUrl: './product-list.component.html',
   styleUrl: './product-list.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -34,36 +36,45 @@ export class ProductListComponent implements OnInit {
   readonly selectedConcentration = signal<string>('all');
   readonly selectedScentFamily = signal<string>('all');
   readonly selectedPriceRange = signal<string>('all');
-  readonly selectedProductType = signal<'all' | 'decant' | 'fullbox'>('all');
+  readonly selectedProductType = signal<'all' | 'decant' | 'fullbox' | 'discovery'>('all');
   readonly selectedSize = signal<string>('all');
   readonly searchQuery = signal<string>('');
+  readonly brandSearchQuery = signal<string>('');
 
   // Sort & Layout signals
-  readonly sortBy = signal<'featured' | 'price-asc' | 'price-desc' | 'rating' | 'name'>('featured');
+  readonly sortBy = signal<'popular' | 'bestseller' | 'price-asc' | 'price-desc' | 'rating'>('bestseller');
   readonly gridCols = signal<3 | 4>(3);
 
   // Pagination signals
   readonly currentPage = signal<number>(1);
   readonly pageSize = signal<number>(9);
 
-  // Mobile drawer & toast notification
+  // UI state signals
   readonly isFilterDrawerOpen = signal<boolean>(false);
+  readonly isConsultationOpen = signal<boolean>(true);
   readonly cartToast = signal<string | null>(null);
+  readonly favorites = signal<Set<string>>(new Set());
 
   // Scent families dictionary
-  readonly scentFamilyList: { key: ScentFamily; label: string }[] = [
-    { key: 'Woody', label: 'Gỗ Trầm Hương' },
-    { key: 'Oriental', label: 'Phương Đông & Hổ Phách' },
-    { key: 'Floral', label: 'Hoa Cỏ Quý Tộc' },
-    { key: 'Citrus', label: 'Cam Chanh Tươi Mát' },
-    { key: 'Aromatic', label: 'Thảo Mộc & Xạ Hương' },
-    { key: 'Gourmand', label: 'Ngọt Ngào Men Say' },
-    { key: 'Leather', label: 'Da Thuộc Đẳng Cấp' },
-    { key: 'Aquatic', label: 'Biển Cả Tự Do' },
+  readonly scentFamilyList: { key: ScentFamily; label: string; enName: string }[] = [
+    { key: 'Woody', label: 'Gỗ quý', enName: 'Woody' },
+    { key: 'Floral', label: 'Hoa cỏ', enName: 'Floral' },
+    { key: 'Citrus', label: 'Cam chanh', enName: 'Citrus Fresh' },
+    { key: 'Oriental', label: 'Phương Đông', enName: 'Oriental Amber' },
+    { key: 'Leather', label: 'Da thuộc & Gia vị', enName: 'Leather' },
+    { key: 'Gourmand', label: 'Gourmand', enName: 'Ngọt Vani' },
   ];
 
+  // Danh sách thương hiệu đã lọc theo ô tìm kiếm hãng
+  readonly filteredBrandsList = computed<BrandInfo[]>(() => {
+    const list = this.brands();
+    const query = this.brandSearchQuery().trim().toLowerCase();
+    if (!query) return list;
+    return list.filter((b) => b.name.toLowerCase().includes(query));
+  });
+
   ngOnInit(): void {
-    // Sync URL query params with state
+    // Đồng bộ URL query params với state Signals
     this.route.queryParams.subscribe((params) => {
       if (params['brand']) this.selectedBrand.set(params['brand']);
       if (params['gender']) {
@@ -76,7 +87,7 @@ export class ProductListComponent implements OnInit {
       if (params['size']) this.selectedSize.set(params['size']);
       if (params['type']) {
         const t = params['type'];
-        if (t === 'decant' || t === 'fullbox') this.selectedProductType.set(t);
+        if (t === 'decant' || t === 'fullbox' || t === 'discovery') this.selectedProductType.set(t);
       }
     });
   }
@@ -85,38 +96,39 @@ export class ProductListComponent implements OnInit {
   readonly activeChips = computed<FilterChip[]>(() => {
     const chips: FilterChip[] = [];
 
-    if (this.selectedBrand() !== 'all') {
-      chips.push({ id: 'brand', label: `Hãng: ${this.selectedBrand()}`, type: 'brand' });
-    }
     if (this.selectedGender() !== 'all') {
       const gLabel = this.selectedGender() === 'Men' ? 'Nam' : this.selectedGender() === 'Women' ? 'Nữ' : 'Unisex';
       chips.push({ id: 'gender', label: `Giới tính: ${gLabel}`, type: 'gender' });
-    }
-    if (this.selectedConcentration() !== 'all') {
-      chips.push({ id: 'concentration', label: `Nồng độ: ${this.selectedConcentration()}`, type: 'concentration' });
     }
     if (this.selectedScentFamily() !== 'all') {
       const match = this.scentFamilyList.find((s) => s.key === this.selectedScentFamily());
       chips.push({ id: 'scentFamily', label: `Nhóm hương: ${match?.label || this.selectedScentFamily()}`, type: 'scentFamily' });
     }
-    if (this.selectedPriceRange() !== 'all') {
-      const priceLabels: Record<string, string> = {
-        '<1m': 'Dưới 1 triệu',
-        '1m-3m': '1 - 3 triệu',
-        '3m-6m': '3 - 6 triệu',
-        '>6m': 'Trên 6 triệu',
+    if (this.selectedBrand() !== 'all') {
+      chips.push({ id: 'brand', label: `Thương hiệu: ${this.selectedBrand()}`, type: 'brand' });
+    }
+    if (this.selectedProductType() !== 'all') {
+      const typeLabels: Record<string, string> = {
+        decant: 'Chai chiết (Decant)',
+        fullbox: 'Fullbox nguyên seal',
+        discovery: 'Set Discovery',
       };
-      chips.push({ id: 'price', label: `Giá: ${priceLabels[this.selectedPriceRange()]}`, type: 'price' });
+      chips.push({ id: 'productType', label: `Định dạng: ${typeLabels[this.selectedProductType()] || this.selectedProductType()}`, type: 'productType' });
     }
     if (this.selectedSize() !== 'all') {
       chips.push({ id: 'size', label: `Dung tích: ${this.selectedSize()}ml`, type: 'size' });
     }
-    if (this.selectedProductType() !== 'all') {
-      chips.push({
-        id: 'productType',
-        label: this.selectedProductType() === 'decant' ? 'Chỉ Nước Hoa Chiết' : 'Chỉ Chai Fullbox',
-        type: 'productType',
-      });
+    if (this.selectedPriceRange() !== 'all') {
+      const priceLabels: Record<string, string> = {
+        '<500k': 'Dưới 500k',
+        '500k-1.5m': '500k - 1.500.000đ',
+        '1.5m-3.5m': '1.500.000đ - 3.500.000đ',
+        '>3.5m': 'Trên 3.500.000đ',
+      };
+      chips.push({ id: 'price', label: `Khoảng giá: ${priceLabels[this.selectedPriceRange()] || this.selectedPriceRange()}`, type: 'price' });
+    }
+    if (this.selectedConcentration() !== 'all') {
+      chips.push({ id: 'concentration', label: `Nồng độ: ${this.selectedConcentration()}`, type: 'concentration' });
     }
 
     return chips;
@@ -126,7 +138,7 @@ export class ProductListComponent implements OnInit {
   readonly filteredProducts = computed<Product[]>(() => {
     let list = this.allProducts().filter((p) => p.isActive);
 
-    // Search query
+    // Tìm kiếm tự do theo query
     const query = this.searchQuery().trim().toLowerCase();
     if (query) {
       list = list.filter(
@@ -138,53 +150,55 @@ export class ProductListComponent implements OnInit {
       );
     }
 
-    // Brand filter
+    // Lọc theo thương hiệu
     if (this.selectedBrand() !== 'all') {
       list = list.filter((p) => p.brand.toLowerCase() === this.selectedBrand().toLowerCase());
     }
 
-    // Gender filter
+    // Lọc theo giới tính
     if (this.selectedGender() !== 'all') {
       list = list.filter((p) => p.gender === this.selectedGender() || p.gender === 'Unisex');
     }
 
-    // Concentration filter
+    // Lọc theo nồng độ
     if (this.selectedConcentration() !== 'all') {
-      list = list.filter((p) => p.concentration === this.selectedConcentration());
+      list = list.filter((p) => p.concentration.toLowerCase() === this.selectedConcentration().toLowerCase());
     }
 
-    // Scent family filter
+    // Lọc theo nhóm hương
     if (this.selectedScentFamily() !== 'all') {
       list = list.filter((p) => p.scentFamily.includes(this.selectedScentFamily() as ScentFamily));
     }
 
-    // Product Type filter (decant vs fullbox)
+    // Lọc theo loại định dạng (Decant vs Fullbox vs Discovery)
     if (this.selectedProductType() === 'decant') {
       list = list.filter((p) => p.variants.some((v) => v.isDecant));
     } else if (this.selectedProductType() === 'fullbox') {
       list = list.filter((p) => p.variants.some((v) => !v.isDecant));
+    } else if (this.selectedProductType() === 'discovery') {
+      list = list.filter((p) => p.variants.some((v) => v.volumeMl <= 5));
     }
 
-    // Size filter
+    // Lọc theo dung tích cụ thể
     if (this.selectedSize() !== 'all') {
       const vol = Number(this.selectedSize());
       list = list.filter((p) => p.variants.some((v) => v.volumeMl === vol));
     }
 
-    // Price range filter (dựa trên giá của biến thể 10ml hoặc giá thấp nhất)
+    // Lọc theo khoảng giá
     if (this.selectedPriceRange() !== 'all') {
       const range = this.selectedPriceRange();
       list = list.filter((p) => {
-        const minVariantPrice = Math.min(...p.variants.map((v) => v.price));
-        if (range === '<1m') return minVariantPrice < 1000000;
-        if (range === '1m-3m') return minVariantPrice >= 1000000 && minVariantPrice <= 3000000;
-        if (range === '3m-6m') return minVariantPrice > 3000000 && minVariantPrice <= 6000000;
-        if (range === '>6m') return minVariantPrice > 6000000;
+        const minPrice = Math.min(...p.variants.map((v) => v.price));
+        if (range === '<500k') return minPrice < 500000;
+        if (range === '500k-1.5m') return minPrice >= 500000 && minPrice <= 1500000;
+        if (range === '1.5m-3.5m') return minPrice > 1500000 && minPrice <= 3500000;
+        if (range === '>3.5m') return minPrice > 3500000 || p.fullboxPrice > 3500000;
         return true;
       });
     }
 
-    // Sorting
+    // Sắp xếp
     const sort = this.sortBy();
     return [...list].sort((a, b) => {
       if (sort === 'price-asc') {
@@ -200,10 +214,10 @@ export class ProductListComponent implements OnInit {
       if (sort === 'rating') {
         return b.rating - a.rating;
       }
-      if (sort === 'name') {
-        return a.name.localeCompare(b.name, 'vi');
+      if (sort === 'bestseller') {
+        return (b.reviewCount || 0) - (a.reviewCount || 0);
       }
-      // 'featured'
+      // 'popular' / 'featured'
       return (b.isFeatured ? 1 : 0) - (a.isFeatured ? 1 : 0);
     });
   });
@@ -219,25 +233,101 @@ export class ProductListComponent implements OnInit {
     return this.filteredProducts().slice(start, start + this.pageSize());
   });
 
-  // Brand item count lookup
+  // Vị trí phân trang hiển thị
+  readonly paginationStart = computed<number>(() => {
+    if (this.filteredProducts().length === 0) return 0;
+    return (this.currentPage() - 1) * this.pageSize() + 1;
+  });
+
+  readonly paginationEnd = computed<number>(() => {
+    return Math.min(this.currentPage() * this.pageSize(), this.filteredProducts().length);
+  });
+
+  // Danh sách các trang để render nút
+  readonly pageNumbers = computed<number[]>(() => {
+    const total = this.totalPages();
+    const arr: number[] = [];
+    for (let i = 1; i <= total; i++) {
+      arr.push(i);
+    }
+    return arr;
+  });
+
+  // =========================================================================
+  // HELPER METHODS FOR COUNTS & PRICES
+  // =========================================================================
+
   getBrandCount(brandName: string): number {
     return this.allProducts().filter((p) => p.brand.toLowerCase() === brandName.toLowerCase()).length;
   }
 
-  // Scent family count lookup
   getScentFamilyCount(family: ScentFamily): number {
     return this.allProducts().filter((p) => p.scentFamily.includes(family)).length;
   }
 
-  // Filter modifiers
+  getDecantCount(): number {
+    return this.allProducts().filter((p) => p.variants.some((v) => v.isDecant)).length;
+  }
+
+  getFullboxCount(): number {
+    return this.allProducts().filter((p) => p.variants.some((v) => !v.isDecant)).length;
+  }
+
+  getDiscoveryCount(): number {
+    return this.allProducts().filter((p) => p.variants.some((v) => v.volumeMl <= 5)).length;
+  }
+
+  getDecantPrice(p: Product): number {
+    const decant = p.variants.find((v) => v.volumeMl === 10) || p.variants.find((v) => v.isDecant) || p.variants[0];
+    return decant ? decant.price : p.variants[0]?.price || 0;
+  }
+
+  getDecantLabel(p: Product): string {
+    const decant = p.variants.find((v) => v.volumeMl === 10) || p.variants.find((v) => v.isDecant) || p.variants[0];
+    return decant ? `Chiết ${decant.volumeMl}ml chuẩn` : 'Chiết 10ml chuẩn';
+  }
+
+  getFullboxPrice(p: Product): number {
+    const full = p.variants.find((v) => !v.isDecant) || p.variants[p.variants.length - 1];
+    return full ? full.price : p.fullboxPrice || 0;
+  }
+
+  getFullboxLabel(p: Product): string {
+    const full = p.variants.find((v) => !v.isDecant) || p.variants[p.variants.length - 1];
+    return full ? `Fullbox ${full.volumeMl}ml Seal` : `Fullbox ${p.originalVolumeMl || 100}ml Seal`;
+  }
+
+  getNotesSummary(p: Product): string {
+    const notes = [...(p.scentNotes.top || []).slice(0, 2), ...(p.scentNotes.middle || []).slice(0, 1)];
+    return notes.join(' • ');
+  }
+
+  // =========================================================================
+  // ACTIONS & INTERACTIONS
+  // =========================================================================
+
+  toggleFavorite(productId: string, event: MouseEvent): void {
+    event.stopPropagation();
+    this.favorites.update((set) => {
+      const next = new Set(set);
+      if (next.has(productId)) next.delete(productId);
+      else next.add(productId);
+      return next;
+    });
+  }
+
+  isFavorite(productId: string): boolean {
+    return this.favorites().has(productId);
+  }
+
   removeChip(chip: FilterChip): void {
-    if (chip.type === 'brand') this.selectedBrand.set('all');
     if (chip.type === 'gender') this.selectedGender.set('all');
-    if (chip.type === 'concentration') this.selectedConcentration.set('all');
     if (chip.type === 'scentFamily') this.selectedScentFamily.set('all');
-    if (chip.type === 'price') this.selectedPriceRange.set('all');
-    if (chip.type === 'size') this.selectedSize.set('all');
+    if (chip.type === 'brand') this.selectedBrand.set('all');
     if (chip.type === 'productType') this.selectedProductType.set('all');
+    if (chip.type === 'size') this.selectedSize.set('all');
+    if (chip.type === 'price') this.selectedPriceRange.set('all');
+    if (chip.type === 'concentration') this.selectedConcentration.set('all');
     this.currentPage.set(1);
   }
 
@@ -250,13 +340,59 @@ export class ProductListComponent implements OnInit {
     this.selectedProductType.set('all');
     this.selectedSize.set('all');
     this.searchQuery.set('');
+    this.brandSearchQuery.set('');
+    this.currentPage.set(1);
+  }
+
+  setGender(gender: 'Men' | 'Women' | 'Unisex' | 'all'): void {
+    this.selectedGender.set(gender);
+    this.currentPage.set(1);
+  }
+
+  setScentFamily(family: string): void {
+    this.selectedScentFamily.set(this.selectedScentFamily() === family ? 'all' : family);
+    this.currentPage.set(1);
+  }
+
+  setBrand(brand: string): void {
+    this.selectedBrand.set(this.selectedBrand() === brand ? 'all' : brand);
+    this.currentPage.set(1);
+  }
+
+  setProductType(type: 'all' | 'decant' | 'fullbox' | 'discovery'): void {
+    this.selectedProductType.set(type);
+    this.currentPage.set(1);
+  }
+
+  setSize(size: string): void {
+    this.selectedSize.set(this.selectedSize() === size ? 'all' : size);
+    this.currentPage.set(1);
+  }
+
+  setConcentration(conc: string): void {
+    this.selectedConcentration.set(this.selectedConcentration() === conc ? 'all' : conc);
+    this.currentPage.set(1);
+  }
+
+  setPriceRange(range: string): void {
+    this.selectedPriceRange.set(this.selectedPriceRange() === range ? 'all' : range);
+    this.currentPage.set(1);
+  }
+
+  setGridCols(cols: 3 | 4): void {
+    this.gridCols.set(cols);
+  }
+
+  onSortChange(event: Event): void {
+    const val = (event.target as HTMLSelectElement).value as 'popular' | 'bestseller' | 'price-asc' | 'price-desc' | 'rating';
+    this.sortBy.set(val);
     this.currentPage.set(1);
   }
 
   goToPage(page: number): void {
     if (page >= 1 && page <= this.totalPages()) {
       this.currentPage.set(page);
-      window.scrollTo({ top: 200, behavior: 'smooth' });
+      window.scrollTo({ top: 120, behavior: 'smooth' });
     }
   }
 
@@ -264,12 +400,23 @@ export class ProductListComponent implements OnInit {
     this.router.navigate(['/products', product.id]);
   }
 
-  onAddToCart(event: { product: Product; variant: PerfumeVariant }): void {
-    this.cartService.addItem(event.product, event.variant, 1);
-    this.cartToast.set(`Đã thêm ${event.product.name} (${event.variant.volumeMl}ml) vào giỏ hàng`);
-    setTimeout(() => {
-      this.cartToast.set(null);
-    }, 3500);
+  onAddToCart(product: Product, type: 'decant' | 'fullbox', event: MouseEvent): void {
+    event.stopPropagation();
+    const targetVariant =
+      type === 'decant'
+        ? product.variants.find((v) => v.volumeMl === 10) || product.variants.find((v) => v.isDecant) || product.variants[0]
+        : product.variants.find((v) => !v.isDecant) || product.variants[product.variants.length - 1];
+
+    if (targetVariant) {
+      this.cartService.addItem(product, targetVariant, 1);
+      const label = type === 'decant' ? this.getDecantLabel(product) : this.getFullboxLabel(product);
+      this.cartToast.set(`Đã thêm ${product.name} (${label}) vào giỏ hàng`);
+      setTimeout(() => this.cartToast.set(null), 3500);
+    }
+  }
+
+  closeConsultation(): void {
+    this.isConsultationOpen.set(false);
   }
 
   toggleFilterDrawer(): void {
