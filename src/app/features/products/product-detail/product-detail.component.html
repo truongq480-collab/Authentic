@@ -1,441 +1,642 @@
 @if (product(); as item) {
-  <div class="product-detail-page container">
-    <!-- Toast thông báo thêm giỏ hàng thành công -->
+  <div class="product-detail-page">
+    <!-- Toast Thông Báo Khi Thêm Vào Giỏ Hàng -->
     @if (addedNotification()) {
-      <div class="product-toast" role="status" aria-live="polite">
-        <div class="product-toast__icon">✓</div>
-        <div class="product-toast__text">{{ addedNotification() }}</div>
-        <a routerLink="/cart" class="product-toast__link">Xem giỏ hàng &rarr;</a>
+      <div class="pdp-toast" role="status" aria-live="polite">
+        <span class="material-symbols-outlined pdp-toast__icon">check_circle</span>
+        <span class="pdp-toast__text">{{ addedNotification() }}</span>
+        <a routerLink="/cart" class="pdp-toast__link">Xem giỏ hàng &rarr;</a>
       </div>
     }
 
-    <!-- Breadcrumb -->
-    <nav class="product-detail__breadcrumb" aria-label="Điều hướng trang">
-      <a routerLink="/products">Bộ Sưu Tập</a>
-      <span class="breadcrumb-sep">/</span>
-      <a routerLink="/products" [queryParams]="{ brand: item.brand }">{{ item.brand }}</a>
-      <span class="breadcrumb-sep">/</span>
-      <span class="product-detail__breadcrumb-current">{{ item.name }}</span>
+    <!-- 1. BREADCRUMB ĐIỀU HƯỚNG TRANG -->
+    <nav class="pdp-breadcrumb-nav" aria-label="Điều hướng trang">
+      <div class="pdp-container">
+        <ol class="pdp-breadcrumb">
+          <li class="pdp-breadcrumb__item">
+            <a routerLink="/" class="pdp-breadcrumb__link">Trang Chủ</a>
+          </li>
+          <li class="pdp-breadcrumb__sep">/</li>
+          <li class="pdp-breadcrumb__item">
+            <a routerLink="/products" class="pdp-breadcrumb__link">Nước Hoa Haute Parfumerie</a>
+          </li>
+          <li class="pdp-breadcrumb__sep">/</li>
+          <li class="pdp-breadcrumb__item">
+            <a routerLink="/products" [queryParams]="{ brand: item.brand }" class="pdp-breadcrumb__link">
+              {{ item.brand }}
+            </a>
+          </li>
+          <li class="pdp-breadcrumb__sep">/</li>
+          <li class="pdp-breadcrumb__item pdp-breadcrumb__item--active" aria-current="page">
+            {{ item.name }}
+          </li>
+        </ol>
+      </div>
     </nav>
 
-    <!-- Bố Cục Chính: 2 Cột Gallery & Thông Tin Đặt Hàng -->
-    <div class="product-detail__main-grid">
-      <!-- ------------------------------------------------------------------- -->
-      <!-- 1. BỘ SƯU TẬP HÌNH ẢNH (MEDIA GALLERY)                                -->
-      <!-- ------------------------------------------------------------------- -->
-      <div class="product-detail__gallery">
-        <!-- Ảnh Chính Lớn -->
-        <div class="gallery-main-frame">
-          <img
-            [src]="galleryImages()[selectedImageIndex()]"
-            [alt]="item.name"
-            class="gallery-main-image"
-          />
-          <div class="gallery-badges">
-            <span class="badge-vip-gold">★ Niche Couture</span>
-            <span class="badge-concentration">{{ item.concentration | concentration }}</span>
-            <span class="badge-seal">Seal Chính Hãng 100%</span>
-          </div>
-        </div>
+    <!-- 2. MAIN SHOWCASE: 12-COLUMN DUAL PURCHASING SUITE -->
+    <section class="pdp-showcase-section">
+      <div class="pdp-container pdp-showcase-grid">
+        <!-- CỘT TRÁI: DUAL GALLERY & MEDIA SHOWCASE (7 CỘT) -->
+        <div class="pdp-gallery-col">
+          <div class="pdp-gallery-card">
+            <!-- Badges Nổi Góc Trái -->
+            <div class="pdp-gallery-card__badges">
+              <span class="pdp-badge pdp-badge--dark">
+                {{ item.concentration }}
+              </span>
+              @if (item.isFeatured) {
+                <span class="pdp-badge pdp-badge--gold">
+                  <span class="material-symbols-outlined">local_fire_department</span>
+                  <span>Bestseller Niche</span>
+                </span>
+              }
+              <span class="pdp-badge pdp-badge--glass">
+                Chính Hãng 100%
+              </span>
+            </div>
 
-        <!-- Hàng 4 Thumbnail Bên Dưới -->
-        <div class="gallery-thumbnails">
-          @for (img of galleryImages(); track $index; let idx = $index) {
+            <!-- Nút Tim Yêu Thích Góc Phải -->
             <button
               type="button"
-              class="gallery-thumb-btn"
-              [class.gallery-thumb-btn--active]="selectedImageIndex() === idx"
-              (click)="selectImage(idx)"
-              [attr.aria-label]="'Xem góc ảnh thứ ' + (idx + 1)"
+              class="pdp-gallery-card__wishlist-btn"
+              [class.pdp-gallery-card__wishlist-btn--active]="isWishlisted()"
+              (click)="toggleWishlist()"
+              aria-label="Thêm vào danh sách yêu thích"
             >
-              <img [src]="img" [alt]="item.name + ' - Ảnh ' + (idx + 1)" class="gallery-thumb-img" />
-            </button>
-          }
-        </div>
-      </div>
-
-      <!-- ------------------------------------------------------------------- -->
-      <!-- 2. THÔNG TIN SẢN PHẨM & FORM ĐẶT MUA                                 -->
-      <!-- ------------------------------------------------------------------- -->
-      <div class="product-detail__info">
-        <div class="product-detail__brand-row">
-          <span class="label-caps label-bronze">{{ item.brand }}</span>
-          <span class="product-detail__gender-tag">{{ item.gender }} &bull; Xuất xứ {{ item.origin }}</span>
-        </div>
-
-        <h1 class="product-detail__title">{{ item.name }}</h1>
-
-        <!-- Rating & Sku -->
-        <div class="product-detail__rating-row">
-          <app-rating-stars [rating]="item.rating" [showScore]="true" [reviewCount]="item.reviewCount" />
-          <span class="product-detail__sku">Mã SKU: {{ selectedVariant()?.barcode ?? item.id }}</span>
-        </div>
-
-        <!-- Price Display -->
-        <div class="product-detail__price-box">
-          <div class="product-detail__price-row">
-            <span class="product-detail__price">{{ selectedPrice() | currencyVnd }}</span>
-            @if (selectedVariant()?.isDecant) {
-              <span class="product-detail__price-badge">Định Lượng San Chiết Chuẩn Lab</span>
-            } @else {
-              <span class="product-detail__price-badge product-detail__price-badge--fullbox">Chai Gốc Nguyên Hộp Seal</span>
-            }
-          </div>
-          <p class="product-detail__price-note">
-            @if (selectedVariant()?.isDecant) {
-              Đã bao gồm ống thủy tinh Borosilicate cao cấp, vòi phun sương vi hạt và tem niêm phong QR code.
-            } @else {
-              Sản phẩm nguyên hộp nguyên seal của hãng sản xuất, bảo hành mùi hương chính hãng trọn đời.
-            }
-          </p>
-        </div>
-
-        <!-- Size Variant Selector -->
-        <div class="product-detail__variants">
-          <div class="product-detail__variants-header">
-            <label class="product-detail__variant-label">Chọn Định Lượng Trải Nghiệm:</label>
-            <span class="product-detail__variant-guide">Chiết 2ml - 20ml &bull; Fullbox</span>
-          </div>
-
-          <div class="product-detail__variant-grid">
-            @for (variant of item.variants; track variant.id) {
-              <button
-                type="button"
-                class="variant-btn"
-                [class.variant-btn--selected]="selectedVariant()?.id === variant.id"
-                (click)="selectVariant(variant)"
+              <span
+                class="material-symbols-outlined"
+                [style.fontVariationSettings]="isWishlisted() ? '\'FILL\' 1' : '\'FILL\' 0'"
               >
-                <div class="variant-btn__header">
-                  <span class="variant-btn__vol">
-                    {{ variant.volumeMl | perfumeVolume:variant.isDecant:true }}
+                favorite
+              </span>
+            </button>
+
+            <!-- Khung Ảnh Chính Tỷ Lệ 4:5 Sắc Nét -->
+            <div class="pdp-gallery-card__main-frame">
+              <img
+                [src]="galleryImages()[selectedImageIndex()]"
+                [alt]="item.name + ' - Góc ảnh ' + (selectedImageIndex() + 1)"
+                class="pdp-gallery-card__main-image"
+              />
+
+              <!-- Thanh Chú Thích Kính Mờ Đáy Ảnh -->
+              <div class="pdp-gallery-card__caption-bar">
+                <div class="pdp-gallery-card__caption-left">
+                  <span class="material-symbols-outlined">loupe</span>
+                  <span class="pdp-gallery-card__caption-text">
+                    {{ galleryCaptions[selectedImageIndex()] || 'Chai nước hoa chính hãng tại boutique' }}
                   </span>
-                  @if (variant.isDecant && variant.volumeMl === 10) {
-                    <span class="variant-btn__tag">Best-Seller</span>
-                  }
                 </div>
-                <div class="variant-btn__price">
-                  {{ variant.price | currencyVnd }}
-                </div>
-              </button>
-            }
-          </div>
-        </div>
-
-        <!-- 100% Decant Cost Offset Banner -->
-        <div class="offset-banner">
-          <div class="offset-banner__icon">💎</div>
-          <div class="offset-banner__text">
-            <strong>Đặc Quyền 100% Khấu Trừ Tiền Chiết Khi Lên Chai:</strong>
-            <p>
-              Toàn bộ số tiền mua chai chiết này sẽ được khấu trừ 100% vào hóa đơn nếu quý khách nâng cấp lên chai Fullbox {{ item.name }} trong vòng 30 ngày.
-            </p>
-          </div>
-        </div>
-
-        <!-- Purchase Actions (Quantity & Dual CTAs) -->
-        <div class="purchase-panel">
-          <div class="purchase-panel__qty-row">
-            <span class="purchase-panel__qty-label">Số lượng:</span>
-            <app-quantity-selector [quantity]="quantity()" (quantityChange)="onQuantityChange($event)" />
-            <span class="purchase-panel__total-text">
-              Thành tiền: <strong>{{ (selectedPrice() * quantity()) | currencyVnd }}</strong>
-            </span>
-          </div>
-
-          <!-- Dual Action Buttons -->
-          <div class="purchase-panel__actions">
-            <button
-              type="button"
-              class="btn-primary purchase-panel__btn-buynow"
-              (click)="buyNow2H()"
-            >
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="12" cy="12" r="10"></circle>
-                <polyline points="12 6 12 12 16 14"></polyline>
-              </svg>
-              <span>Mua Ngay (Giao Hỏa Tốc 2H)</span>
-            </button>
-
-            <button
-              type="button"
-              class="btn-obsidian purchase-panel__btn-add"
-              (click)="addToCart()"
-            >
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="9" cy="21" r="1"></circle>
-                <circle cx="20" cy="21" r="1"></circle>
-                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
-              </svg>
-              <span>Thêm Vào Giỏ Hàng</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Trust Features Mini List -->
-        <div class="mini-trust">
-          <div class="mini-trust__item">
-            <span class="mini-trust__icon">✓</span>
-            <span>Cam kết 100% chính hãng &bull; Hoàn tiền 200% nếu giả</span>
-          </div>
-          <div class="mini-trust__item">
-            <span class="mini-trust__icon">✓</span>
-            <span>Chiết phòng lab vô trùng ISO 14644 &bull; Giữ trọn 3 tầng hương</span>
-          </div>
-          <div class="mini-trust__item">
-            <span class="mini-trust__icon">✓</span>
-            <span>Miễn phí giao hàng toàn quốc cho đơn từ 1.000.000đ</span>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- --------------------------------------------------------------------- -->
-    <!-- 3. DEEP DIVE TABS (Đặc tính mùi hương, Quy trình chiết, Đánh giá)     -->
-    <!-- --------------------------------------------------------------------- -->
-    <section class="product-tabs-section">
-      <div class="tabs-nav" role="tablist">
-        <button
-          type="button"
-          role="tab"
-          class="tabs-nav__item"
-          [class.tabs-nav__item--active]="activeDetailTab() === 'scent'"
-          (click)="activeDetailTab.set('scent')"
-        >
-          Đặc Tính &amp; Kim Tự Tháp Nốt Hương
-        </button>
-        <button
-          type="button"
-          role="tab"
-          class="tabs-nav__item"
-          [class.tabs-nav__item--active]="activeDetailTab() === 'sterile'"
-          (click)="activeDetailTab.set('sterile')"
-        >
-          Quy Trình San Chiết Vô Trùng 4 Bước
-        </button>
-        <button
-          type="button"
-          role="tab"
-          class="tabs-nav__item"
-          [class.tabs-nav__item--active]="activeDetailTab() === 'reviews'"
-          (click)="activeDetailTab.set('reviews')"
-        >
-          Đánh Giá Khách Hàng ({{ item.reviewCount }})
-        </button>
-      </div>
-
-      <div class="tabs-content">
-        <!-- TAB 1: ĐẶC TÍNH MÙI HƯƠNG (SCENT CHARACTERISTICS) -->
-        @if (activeDetailTab() === 'scent') {
-          <div class="scent-tab">
-            <div class="scent-tab__grid">
-              <!-- Kim tự tháp nốt hương -->
-              <div class="pyramid-card">
-                <h3 class="tab-subtitle">Kim Tự Tháp Nốt Hương (Olfactory Pyramid)</h3>
-                <p class="tab-subtext">Cấu trúc 3 tầng hương được điều chế bởi perfumer danh tiếng thế giới.</p>
-
-                <div class="pyramid-tiers">
-                  <div class="pyramid-tier">
-                    <div class="pyramid-tier__badge">Hương Đầu (Top Notes)</div>
-                    <p class="pyramid-tier__notes">{{ item.scentNotes.top.join(', ') }}</p>
-                    <span class="pyramid-tier__time">Tỏa hương trong 15-30 phút đầu tiên</span>
-                  </div>
-
-                  <div class="pyramid-tier">
-                    <div class="pyramid-tier__badge">Hương Giữa (Heart Notes)</div>
-                    <p class="pyramid-tier__notes">{{ item.scentNotes.middle.join(', ') }}</p>
-                    <span class="pyramid-tier__time">Linh hồn của mùi hương, kéo dài 2-4 giờ</span>
-                  </div>
-
-                  <div class="pyramid-tier">
-                    <div class="pyramid-tier__badge">Hương Cuối (Base Notes)</div>
-                    <p class="pyramid-tier__notes">{{ item.scentNotes.base.join(', ') }}</p>
-                    <span class="pyramid-tier__time">Hương nền trầm ấm, lưu luyến 8-12+ giờ trên da</span>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Thước đo đặc tính (Metrics Radar) -->
-              <div class="metrics-card">
-                <h3 class="tab-subtitle">Chỉ Số Hiệu Năng &amp; Phong Cách</h3>
-                <p class="tab-subtext">Đánh giá thực tế từ hội đồng chuyên gia thẩm định khứu giác Authentic.</p>
-
-                <div class="scent-metric">
-                  <div class="scent-metric__header">
-                    <span class="scent-metric__label">Độ Lưu Hương (Longevity)</span>
-                    <span class="scent-metric__val">Rất Lâu (8 - 12 Giờ)</span>
-                  </div>
-                  <div class="scent-metric__track">
-                    <div class="scent-metric__bar" style="width: 92%"></div>
-                  </div>
-                </div>
-
-                <div class="scent-metric">
-                  <div class="scent-metric__header">
-                    <span class="scent-metric__label">Độ Tỏa Hương (Sillage)</span>
-                    <span class="scent-metric__val">Tỏa Xa (Bán kính 2 mét)</span>
-                  </div>
-                  <div class="scent-metric__track">
-                    <div class="scent-metric__bar" style="width: 85%"></div>
-                  </div>
-                </div>
-
-                <div class="scent-metric-list">
-                  <div class="metric-info-row">
-                    <span class="metric-info-label">Thời điểm khuyên dùng:</span>
-                    <span class="metric-info-val">Mùa Thu - Đông, Dạ tiệc tối, Gặp gỡ đối tác VIP</span>
-                  </div>
-                  <div class="metric-info-row">
-                    <span class="metric-info-label">Phong cách:</span>
-                    <span class="metric-info-val">Xa hoa, Quyền lực, Cuốn hút, Bí ẩn</span>
-                  </div>
-                  <div class="metric-info-row">
-                    <span class="metric-info-label">Nhóm hương chính:</span>
-                    <span class="metric-info-val">{{ item.scentFamily.join(' &bull; ') }}</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        }
-
-        <!-- TAB 2: QUY TRÌNH SAN CHIẾT 4 BƯỚC VÔ TRÙNG -->
-        @if (activeDetailTab() === 'sterile') {
-          <div class="sterile-tab">
-            <div class="sterile-workflow">
-              <div class="sterile-step">
-                <div class="sterile-step__number">01</div>
-                <h4 class="sterile-step__title">Tiệt Trùng Buồng Áp Suất Âm</h4>
-                <p class="sterile-step__desc">
-                  Phòng sạch ISO 14644 với hệ thống lọc HEPA lọc sạch 99.97% bụi mịn. Ống nghiệm và chai thủy tinh Borosilicate được khử khuẩn bằng tia cực tím UV-C trước khi đưa vào khay chiết.
-                </p>
-              </div>
-
-              <div class="sterile-step">
-                <div class="sterile-step__number">02</div>
-                <h4 class="sterile-step__title">Chiết Bằng Xilanh Chia Độ Kín</h4>
-                <p class="sterile-step__desc">
-                  Sử dụng kim hút chuyên dụng rút trực tiếp từ chai flacon gốc mà không tháo rời vòi xịt hãng. Mỗi chai nước hoa dùng riêng 1 xilanh thủy tinh y tế mới 100%, triệt tiêu nhiễm chéo.
-                </p>
-              </div>
-
-              <div class="sterile-step">
-                <div class="sterile-step__number">03</div>
-                <h4 class="sterile-step__title">Khóa Nắp Đệm Ren Teflon Kín Khí</h4>
-                <p class="sterile-step__desc">
-                  Vòi xịt phun sương hạt mịn được siết chặt với ron cao su Teflon chuyên dụng, chống bay hơi dung môi và ngăn tràn rò rỉ ngay cả khi di chuyển bằng máy bay.
-                </p>
-              </div>
-
-              <div class="sterile-step">
-                <div class="sterile-step__number">04</div>
-                <h4 class="sterile-step__title">Dán Tem Niêm Phong QR Hologram</h4>
-                <p class="sterile-step__desc">
-                  Mỗi chai chiết xuất xưởng được dán tem niêm phong chống hàng giả có mã QR truy xuất ngày chiết, số batch chai gốc và kỹ thuật viên phụ trách san chiết.
-                </p>
-              </div>
-            </div>
-          </div>
-        }
-
-        <!-- TAB 3: ĐÁNH GIÁ KHÁCH HÀNG (REVIEWS BREAKDOWN) -->
-        @if (activeDetailTab() === 'reviews') {
-          <div class="reviews-tab">
-            <div class="reviews-summary">
-              <div class="reviews-score-card">
-                <div class="reviews-score-card__number">{{ item.rating }}</div>
-                <app-rating-stars [rating]="item.rating" size="md" />
-                <div class="reviews-score-card__total">{{ item.reviewCount }} đánh giá từ người mua</div>
-              </div>
-
-              <div class="reviews-breakdown">
-                <div class="breakdown-row">
-                  <span class="breakdown-stars">5 Sao</span>
-                  <div class="breakdown-track">
-                    <div class="breakdown-bar" style="width: 88%"></div>
-                  </div>
-                  <span class="breakdown-percent">88%</span>
-                </div>
-                <div class="breakdown-row">
-                  <span class="breakdown-stars">4 Sao</span>
-                  <div class="breakdown-track">
-                    <div class="breakdown-bar" style="width: 10%"></div>
-                  </div>
-                  <span class="breakdown-percent">10%</span>
-                </div>
-                <div class="breakdown-row">
-                  <span class="breakdown-stars">3 Sao</span>
-                  <div class="breakdown-track">
-                    <div class="breakdown-bar" style="width: 2%"></div>
-                  </div>
-                  <span class="breakdown-percent">2%</span>
-                </div>
-                <div class="breakdown-row">
-                  <span class="breakdown-stars">2 Sao</span>
-                  <div class="breakdown-track">
-                    <div class="breakdown-bar" style="width: 0%"></div>
-                  </div>
-                  <span class="breakdown-percent">0%</span>
-                </div>
-                <div class="breakdown-row">
-                  <span class="breakdown-stars">1 Sao</span>
-                  <div class="breakdown-track">
-                    <div class="breakdown-bar" style="width: 0%"></div>
-                  </div>
-                  <span class="breakdown-percent">0%</span>
-                </div>
+                <span class="pdp-gallery-card__caption-tag">Hình chụp thực tế boutique</span>
               </div>
             </div>
 
-            <!-- Danh sách đánh giá chi tiết -->
-            <div class="reviews-feed">
-              @for (rev of reviewsList; track rev.id) {
-                <div class="review-item">
-                  <div class="review-item__header">
-                    <div class="review-item__avatar">{{ rev.avatarLetter }}</div>
-                    <div class="review-item__meta">
-                      <div class="review-item__author">{{ rev.author }}</div>
-                      <div class="review-item__sub">
-                        @if (rev.verified) {
-                          <span class="verified-badge">✓ Đã mua hàng chính hãng</span>
-                        }
-                        <span class="review-date">{{ rev.date }}</span>
-                        <span class="review-variant">Phân loại: {{ rev.variantPurchased }}</span>
-                      </div>
-                    </div>
-                    <div class="review-item__stars">★★★★★</div>
-                  </div>
-                  <h4 class="review-item__title">{{ rev.title }}</h4>
-                  <p class="review-item__content">{{ rev.content }}</p>
-                </div>
+            <!-- Dải 5 Thumbnail Chuyển Góc Chụp -->
+            <div class="pdp-thumbnails-strip">
+              @for (img of galleryImages(); track $index; let idx = $index) {
+                <button
+                  type="button"
+                  class="pdp-thumb-btn"
+                  [class.pdp-thumb-btn--active]="selectedImageIndex() === idx"
+                  (click)="selectImage(idx)"
+                  [attr.aria-label]="'Xem góc ảnh thứ ' + (idx + 1)"
+                >
+                  <img
+                    [src]="img"
+                    [alt]="item.name + ' thumbnail ' + (idx + 1)"
+                    class="pdp-thumb-btn__img"
+                  />
+                </button>
               }
             </div>
           </div>
-        }
+
+          <!-- Thanh 3 Huy Hiệu Bảo Chứng Dưới Gallery -->
+          <div class="pdp-trust-bar">
+            <div class="pdp-trust-item">
+              <span class="material-symbols-outlined pdp-trust-item__icon">security</span>
+              <div class="pdp-trust-item__text">
+                <span class="pdp-trust-item__title">Tem Vỡ Kiểm Định</span>
+                <span class="pdp-trust-item__sub">Check mã vạch &amp; batch code</span>
+              </div>
+            </div>
+
+            <div class="pdp-trust-item">
+              <span class="material-symbols-outlined pdp-trust-item__icon">science</span>
+              <div class="pdp-trust-item__text">
+                <span class="pdp-trust-item__title">Chiết Áp Suất Kín</span>
+                <span class="pdp-trust-item__sub">Không bay hơi, giữ 100% mùi</span>
+              </div>
+            </div>
+
+            <div class="pdp-trust-item">
+              <span class="material-symbols-outlined pdp-trust-item__icon">local_shipping</span>
+              <div class="pdp-trust-item__text">
+                <span class="pdp-trust-item__title">Ship Hỏa Tốc 2H</span>
+                <span class="pdp-trust-item__sub">Nội thành HN &amp; TP. HCM</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CỘT PHẢI: PURCHASING SUITE ĐẶT HÀNG (5 CỘT) -->
+        <div class="pdp-purchasing-col">
+          <!-- Thương Hiệu & Tiêu Đề -->
+          <div class="pdp-header-info">
+            <div class="pdp-header-info__top">
+              <span class="pdp-header-info__brand">{{ item.brand }}</span>
+              <span class="pdp-header-info__sku">SKU: {{ selectedVariant()?.barcode ?? item.id }}</span>
+            </div>
+
+            <h1 class="pdp-header-info__title">{{ item.name }}</h1>
+
+            <p class="pdp-header-info__excerpt">
+              "{{ item.description }}"
+            </p>
+          </div>
+
+          <!-- Chỉ Số Đánh Giá & Số Lượng Đã Bán -->
+          <div class="pdp-rating-strip">
+            <div class="pdp-rating-strip__stars">
+              <span class="material-symbols-outlined">star</span>
+              <span class="material-symbols-outlined">star</span>
+              <span class="material-symbols-outlined">star</span>
+              <span class="material-symbols-outlined">star</span>
+              <span class="material-symbols-outlined">star</span>
+              <span class="pdp-rating-strip__score">{{ item.rating | number:'1.1-1' }}</span>
+            </div>
+            <span class="pdp-rating-strip__divider">|</span>
+            <a href="#reviewsSection" class="pdp-rating-strip__reviews-link">
+              {{ item.reviewCount }} đánh giá thực tế
+            </a>
+            <span class="pdp-rating-strip__divider">|</span>
+            <span class="pdp-rating-strip__sold">1.840 lượt đã bán</span>
+          </div>
+
+          <!-- Khối Hiển Thị Giá Động Theo Dung Tích -->
+          <div class="pdp-price-card">
+            <div class="pdp-price-card__row">
+              <span class="pdp-price-card__current">{{ selectedPrice() | currencyVnd }}</span>
+              <span class="pdp-price-card__original">{{ originalPrice() | currencyVnd }}</span>
+              <span class="pdp-price-card__discount-tag">Tiết kiệm 15%</span>
+            </div>
+            <div class="pdp-price-card__bonus">
+              <span class="material-symbols-outlined">redeem</span>
+              <span>Tích lũy {{ vipPoints() | number }} điểm VIP + Tặng kèm ống test 0.5ml tùy chọn</span>
+            </div>
+          </div>
+
+          <!-- Bộ Chọn 5 Phân Loại Dung Tích Chuẩn Stitch -->
+          <div class="pdp-variant-selector">
+            <div class="pdp-variant-selector__heading">
+              <label class="pdp-variant-selector__label">Chọn Dung Tích / Phân Loại:</label>
+              <span class="pdp-variant-selector__selected-text">
+                {{ selectedVariant()?.label }}
+              </span>
+            </div>
+
+            <div class="pdp-variant-grid">
+              @for (variant of item.variants; track variant.id) {
+                <button
+                  type="button"
+                  class="pdp-variant-btn"
+                  [class.pdp-variant-btn--active]="selectedVariant()?.id === variant.id"
+                  [class.pdp-variant-btn--fullbox]="!variant.isDecant"
+                  (click)="selectVariant(variant)"
+                >
+                  @if (variant.isDecant && variant.volumeMl === 10) {
+                    <span class="pdp-variant-btn__badge">Khuyên dùng</span>
+                  }
+                  <div class="pdp-variant-btn__top">
+                    <span class="pdp-variant-btn__title">
+                      @if (!variant.isDecant) {
+                        <span class="material-symbols-outlined pdp-variant-btn__gift-icon">card_giftcard</span>
+                      }
+                      {{ variant.volumeMl | perfumeVolume:variant.isDecant:true }}
+                    </span>
+                    <span class="pdp-variant-btn__price">{{ variant.price | currencyVnd }}</span>
+                  </div>
+                  <span class="pdp-variant-btn__desc">
+                    @if (variant.volumeMl === 2) {
+                      Xịt được ~30 lần để cảm nhận nốt hương
+                    } @else if (variant.volumeMl === 5) {
+                      Nhỏ gọn mang theo tiệc tùng, công tác
+                    } @else if (variant.volumeMl === 10) {
+                      Đủ dùng 2-3 tháng liên tục hàng ngày
+                    } @else if (variant.volumeMl === 20) {
+                      Giá tốt hơn mua lẻ 10ml, vỏ thủy tinh dày
+                    } @else {
+                      ★ Tặng kèm 2 vial chiết 5ml + Khắc tên laser miễn phí
+                    }
+                  </span>
+                </button>
+              }
+            </div>
+          </div>
+
+          <!-- Banner Đặc Quyền Khấu Trừ 100% Tiền Chiết Khi Lên Fullbox -->
+          <div class="pdp-offset-banner">
+            <span class="material-symbols-outlined pdp-offset-banner__icon">auto_awesome</span>
+            <div class="pdp-offset-banner__content">
+              <strong class="pdp-offset-banner__title">Đặc Quyền 100% Khấu Trừ Tiền Chiết Khi Lên Chai:</strong>
+              <p class="pdp-offset-banner__desc">
+                Toàn bộ số tiền mua chai chiết này sẽ được khấu trừ 100% vào hóa đơn nếu quý khách nâng cấp lên chai Fullbox {{ item.name }} trong vòng 30 ngày.
+              </p>
+            </div>
+          </div>
+
+          <!-- Bộ Đếm Số Lượng & Hai Nút Mua Hàng -->
+          <div class="pdp-action-suite">
+            <div class="pdp-action-suite__row">
+              <div class="pdp-qty-stepper">
+                <button
+                  type="button"
+                  class="pdp-qty-stepper__btn"
+                  (click)="decreaseQty()"
+                  [disabled]="quantity() <= 1"
+                  aria-label="Giảm số lượng"
+                >
+                  -
+                </button>
+                <span class="pdp-qty-stepper__val">{{ quantity() }}</span>
+                <button
+                  type="button"
+                  class="pdp-qty-stepper__btn"
+                  (click)="increaseQty()"
+                  [disabled]="quantity() >= 10"
+                  aria-label="Tăng số lượng"
+                >
+                  +
+                </button>
+              </div>
+
+              <button
+                type="button"
+                class="pdp-btn-add-cart"
+                (click)="addToCart()"
+              >
+                <span class="material-symbols-outlined">add_shopping_cart</span>
+                <span>Thêm Vào Giỏ</span>
+              </button>
+            </div>
+
+            <!-- Nút Mua Ngay Hỏa Tốc Nổi Bật Màu Hổ Phách -->
+            <button
+              type="button"
+              class="pdp-btn-buynow"
+              (click)="buyNow2H()"
+            >
+              <span class="material-symbols-outlined">bolt</span>
+              <span>Mua Ngay — Giao Nhanh 2 Giờ Nội Thành</span>
+            </button>
+          </div>
+
+          <!-- Cam Kết Chất Lượng Tuyệt Đối -->
+          <div class="pdp-guarantee-box">
+            <span class="material-symbols-outlined pdp-guarantee-box__icon">verified_user</span>
+            <div class="pdp-guarantee-box__content">
+              <span class="pdp-guarantee-box__title">Cam kết Chất lượng Tuyệt đối từ Authentic</span>
+              <p class="pdp-guarantee-box__desc">
+                100% Nước hoa chính hãng nguồn gốc Pháp, Ý &amp; Anh Quốc. Mỗi sản phẩm chiết đều có tem niêm phong chống cạy mở và thẻ bảo hành mùi hương trọn đời. Quý khách được quyền đồng kiểm cùng shipper trước khi thanh toán.
+              </p>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- --------------------------------------------------------------------- -->
-    <!-- 4. RELATED PRODUCTS ("Các Tuyệt Tác Cùng Nhà Hương")                   -->
-    <!-- --------------------------------------------------------------------- -->
-    @if (relatedProducts().length > 0) {
-      <section class="related-section">
-        <div class="related-section__header">
+    <!-- 3. CẤU TRÚC KHỨU GIÁC: KIM TỰ THÁP 3 TẦNG HƯƠNG & ĐẶC TÍNH HIỆU NĂNG -->
+    <section class="pdp-pyramid-section">
+      <div class="pdp-container">
+        <div class="pdp-section-header">
           <div>
-            <span class="label-caps label-bronze">GỢI Ý DÀNH CHO BẠN</span>
-            <h2 class="related-section__title">Các Tuyệt Tác Mùi Hương Tương Tự</h2>
+            <span class="pdp-section-kicker">Cấu trúc khứu giác</span>
+            <h2 class="pdp-section-title">Kim Tự Tháp 3 Tầng Hương</h2>
           </div>
-          <a routerLink="/products" [queryParams]="{ brand: item.brand }" class="related-section__link">
-            Xem thêm từ {{ item.brand }} &rarr;
-          </a>
+          <p class="pdp-section-desc">
+            Cấu trúc phân tầng chuẩn Haute Parfumerie được điều chế công phu bởi bậc thầy nước hoa, bung tỏa từng sắc thái diệu kỳ theo thời gian.
+          </p>
         </div>
 
-        <div class="related-grid">
-          @for (rel of relatedProducts(); track rel.id) {
-            <app-product-card
-              [product]="rel"
-              (cardClick)="onRelatedProductClick($event)"
-            />
+        <div class="pdp-pyramid-grid">
+          <!-- Cột Trái: 3 Tầng Hương Trực Quan (7 Cột) -->
+          <div class="pdp-pyramid-tiers">
+            <!-- Tầng 1: Hương Đầu -->
+            <div class="pdp-tier-card">
+              <div class="pdp-tier-card__left">
+                <div class="pdp-tier-card__num pdp-tier-card__num--top">01</div>
+                <div class="pdp-tier-card__info">
+                  <span class="pdp-tier-card__kicker">Hương Đầu (Top Notes) &bull; 15 - 30 phút đầu</span>
+                  <h3 class="pdp-tier-card__title">{{ item.scentNotes.top.join(' &bull; ') }}</h3>
+                </div>
+              </div>
+              <span class="pdp-tier-card__badge">
+                Khởi đầu sắc sảo, tươi sáng, đánh thức khứu giác
+              </span>
+            </div>
+
+            <!-- Tầng 2: Hương Giữa -->
+            <div class="pdp-tier-card">
+              <div class="pdp-tier-card__left">
+                <div class="pdp-tier-card__num pdp-tier-card__num--heart">02</div>
+                <div class="pdp-tier-card__info">
+                  <span class="pdp-tier-card__kicker">Hương Giữa (Heart Notes) &bull; 2 - 6 giờ tiếp theo</span>
+                  <h3 class="pdp-tier-card__title">{{ item.scentNotes.middle.join(' &bull; ') }}</h3>
+                </div>
+              </div>
+              <span class="pdp-tier-card__badge">
+                Linh hồn của mùi hương, nở rộ kiêu hãnh và thanh tao
+              </span>
+            </div>
+
+            <!-- Tầng 3: Hương Cuối -->
+            <div class="pdp-tier-card">
+              <div class="pdp-tier-card__left">
+                <div class="pdp-tier-card__num pdp-tier-card__num--base">03</div>
+                <div class="pdp-tier-card__info">
+                  <span class="pdp-tier-card__kicker">Hương Cuối (Base Notes) &bull; Lưu hương trên 12h</span>
+                  <h3 class="pdp-tier-card__title">{{ item.scentNotes.base.join(' &bull; ') }}</h3>
+                </div>
+              </div>
+              <span class="pdp-tier-card__badge">
+                Dư vị trầm ấm, quyến rũ, bám tỏa vô tận trên da
+              </span>
+            </div>
+
+            <!-- Nhãn Nhóm Hương Chính -->
+            <div class="pdp-families-row">
+              <span class="pdp-families-row__label">Nhóm hương chính:</span>
+              @for (fam of item.scentFamily; track fam) {
+                <span class="pdp-family-chip">{{ fam }}</span>
+              }
+              <span class="pdp-family-chip">{{ item.gender }}</span>
+            </div>
+          </div>
+
+          <!-- Cột Phải: Đặc Tính Hiệu Năng Radar (5 Cột) -->
+          <div class="pdp-metrics-card">
+            <div class="pdp-metrics-card__header">
+              <h3 class="pdp-metrics-card__title">Đặc Tính Hiệu Năng</h3>
+              <span class="pdp-badge pdp-badge--dark">{{ item.concentration }}</span>
+            </div>
+
+            <div class="pdp-metrics-list">
+              <!-- Độ Lưu Hương -->
+              <div class="pdp-metric-item">
+                <div class="pdp-metric-item__header">
+                  <span class="pdp-metric-item__label">
+                    <span class="material-symbols-outlined">schedule</span>
+                    <span>Độ Lưu Hương</span>
+                  </span>
+                  <span class="pdp-metric-item__val">Rất Lâu (Trên 12 Giờ)</span>
+                </div>
+                <div class="pdp-metric-item__track">
+                  <div class="pdp-metric-item__bar" style="width: 95%"></div>
+                </div>
+                <span class="pdp-metric-item__sub">Lưu trên da từ 10-14 tiếng, trên áo khoác đến vài ngày.</span>
+              </div>
+
+              <!-- Độ Tỏa Hương -->
+              <div class="pdp-metric-item">
+                <div class="pdp-metric-item__header">
+                  <span class="pdp-metric-item__label">
+                    <span class="material-symbols-outlined">radar</span>
+                    <span>Độ Tỏa Hương</span>
+                  </span>
+                  <span class="pdp-metric-item__val">Xa (Bán kính 2 mét)</span>
+                </div>
+                <div class="pdp-metric-item__track">
+                  <div class="pdp-metric-item__bar" style="width: 85%"></div>
+                </div>
+                <span class="pdp-metric-item__sub">Tạo vệt hương cuốn hút mà không gây gắt mũi người xung quanh.</span>
+              </div>
+
+              <!-- Thời Điểm & Phong Cách -->
+              <div class="pdp-metric-details">
+                <div class="pdp-metric-details__row">
+                  <span class="pdp-metric-details__key">Thời điểm khuyên dùng:</span>
+                  <span class="pdp-metric-details__val">Mùa Thu - Đông, Dạ tiệc tối, Gặp gỡ VIP</span>
+                </div>
+                <div class="pdp-metric-details__row">
+                  <span class="pdp-metric-details__key">Phong cách:</span>
+                  <span class="pdp-metric-details__val">Xa hoa, Quyền lực, Cuốn hút, Quyến rũ</span>
+                </div>
+                <div class="pdp-metric-details__row">
+                  <span class="pdp-metric-details__key">Độ tuổi khuyên dùng:</span>
+                  <span class="pdp-metric-details__val">Trên 22 tuổi</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. NGHỆ THUẬT SAN CHIẾT: 4 BƯỚC CHIẾT VÔ TRÙNG KHÉP KÍN -->
+    <section class="pdp-sterile-section">
+      <div class="pdp-container">
+        <div class="pdp-sterile-header">
+          <span class="pdp-section-kicker">Nghệ Thuật San Chiết Chuẩn Salon</span>
+          <h2 class="pdp-section-title">4 Bước Chiết Vô Trùng Khép Kín</h2>
+          <p class="pdp-section-desc">
+            Mỗi giọt nước hoa chiết ra từ Authentic đều được thực hiện theo tiêu chuẩn phòng Lab khép kín, tuyệt đối không tiếp xúc với không khí bên ngoài, giữ trọn 100% tinh chất hương gốc.
+          </p>
+        </div>
+
+        <div class="pdp-sterile-grid">
+          <!-- Bước 1 -->
+          <div class="pdp-sterile-card">
+            <div class="pdp-sterile-card__num">01</div>
+            <h3 class="pdp-sterile-card__title">Khử Trùng Tia Cực Tím UV-C</h3>
+            <p class="pdp-sterile-card__desc">
+              Chai thủy tinh chiết và vòi bơm được sấy khô và chiếu đèn UV-C diệt khuẩn 99.9%, đảm bảo môi trường vô trùng hoàn hảo.
+            </p>
+          </div>
+
+          <!-- Bước 2 -->
+          <div class="pdp-sterile-card">
+            <div class="pdp-sterile-card__num">02</div>
+            <h3 class="pdp-sterile-card__title">Bơm Áp Suất Khép Kín</h3>
+            <p class="pdp-sterile-card__desc">
+              Sử dụng đầu nối y tế chuyên dụng bơm trực tiếp từ chai gốc sang chai chiết mà không cần xịt ra ngoài khí quyển hay mở nắp flacon.
+            </p>
+          </div>
+
+          <!-- Bước 3 -->
+          <div class="pdp-sterile-card">
+            <div class="pdp-sterile-card__num">03</div>
+            <h3 class="pdp-sterile-card__title">Niêm Phong Vòi Kim Loại</h3>
+            <p class="pdp-sterile-card__desc">
+              Vặn nắp khít tuyệt đối với ron cao su chống tràn khí và phủ một lớp màng co nhiệt bảo vệ chống cạy mở hay rò rỉ khi di chuyển máy bay.
+            </p>
+          </div>
+
+          <!-- Bước 4 -->
+          <div class="pdp-sterile-card">
+            <div class="pdp-sterile-card__num">04</div>
+            <h3 class="pdp-sterile-card__title">Nhãn Kim Loại &amp; Mã Vạch</h3>
+            <p class="pdp-sterile-card__desc">
+              Dán nhãn hợp kim chống trầy xước ghi rõ tên thương hiệu, nồng độ, dung tích và mã QR dẫn về hóa đơn nguồn gốc sản phẩm.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. ĐÁNH GIÁ THỰC TẾ & ẢNH UNBOXING KHÁCH HÀNG -->
+    <section class="pdp-reviews-section" id="reviewsSection">
+      <div class="pdp-container">
+        <!-- Tổng Điểm & Bộ Lọc Nhanh -->
+        <div class="pdp-reviews-overview">
+          <div class="pdp-reviews-overview__score-block">
+            <div class="pdp-reviews-score">
+              <span class="pdp-reviews-score__num">5.0</span>
+              <div class="pdp-reviews-score__stars">
+                <span class="material-symbols-outlined">star</span>
+                <span class="material-symbols-outlined">star</span>
+                <span class="material-symbols-outlined">star</span>
+                <span class="material-symbols-outlined">star</span>
+                <span class="material-symbols-outlined">star</span>
+              </div>
+              <span class="pdp-reviews-score__sub">{{ item.reviewCount }} khách đã đánh giá</span>
+            </div>
+
+            <!-- Thanh Phân Bổ Số Sao -->
+            <div class="pdp-rating-bars">
+              <div class="pdp-rating-bar-row">
+                <span>5 sao</span>
+                <div class="pdp-rating-bar-row__track">
+                  <div class="pdp-rating-bar-row__fill" style="width: 96%"></div>
+                </div>
+                <span>96%</span>
+              </div>
+              <div class="pdp-rating-bar-row">
+                <span>4 sao</span>
+                <div class="pdp-rating-bar-row__track">
+                  <div class="pdp-rating-bar-row__fill" style="width: 4%"></div>
+                </div>
+                <span>4%</span>
+              </div>
+              <div class="pdp-rating-bar-row">
+                <span>3 sao</span>
+                <div class="pdp-rating-bar-row__track">
+                  <div class="pdp-rating-bar-row__fill" style="width: 0%"></div>
+                </div>
+                <span>0%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bộ Lọc Đánh Giá Nhanh -->
+          <div class="pdp-reviews-filter-chips">
+            <button
+              type="button"
+              class="pdp-filter-chip"
+              [class.pdp-filter-chip--active]="reviewFilter() === 'all'"
+              (click)="setReviewFilter('all')"
+            >
+              Tất cả ({{ allReviews.length }})
+            </button>
+            <button
+              type="button"
+              class="pdp-filter-chip"
+              [class.pdp-filter-chip--active]="reviewFilter() === 'photo'"
+              (click)="setReviewFilter('photo')"
+            >
+              Có Ảnh/Video (2)
+            </button>
+            <button
+              type="button"
+              class="pdp-filter-chip"
+              [class.pdp-filter-chip--active]="reviewFilter() === '10ml'"
+              (click)="setReviewFilter('10ml')"
+            >
+              Chai chiết 10ml
+            </button>
+            <button
+              type="button"
+              class="pdp-filter-chip"
+              [class.pdp-filter-chip--active]="reviewFilter() === 'fullbox'"
+              (click)="setReviewFilter('fullbox')"
+            >
+              Chai Fullbox 70ml
+            </button>
+          </div>
+        </div>
+
+        <!-- Lưới Các Đánh Giá Kèm Ảnh Thực Tế -->
+        <div class="pdp-reviews-grid">
+          @for (rev of filteredReviews(); track rev.id) {
+            <article class="pdp-review-card">
+              <div class="pdp-review-card__header">
+                <div class="pdp-review-card__user">
+                  <div class="pdp-review-card__avatar">{{ rev.avatarLetter }}</div>
+                  <div class="pdp-review-card__meta">
+                    <span class="pdp-review-card__name">{{ rev.author }}</span>
+                    @if (rev.verified) {
+                      <span class="pdp-review-card__badge">
+                        <span class="material-symbols-outlined">verified</span>
+                        <span>Đã mua {{ rev.variantPurchased }}</span>
+                      </span>
+                    }
+                  </div>
+                </div>
+                <span class="pdp-review-card__date">{{ rev.date }}</span>
+              </div>
+
+              <!-- Sao Đánh Giá -->
+              <div class="pdp-review-card__stars">
+                <span class="material-symbols-outlined">star</span>
+                <span class="material-symbols-outlined">star</span>
+                <span class="material-symbols-outlined">star</span>
+                <span class="material-symbols-outlined">star</span>
+                <span class="material-symbols-outlined">star</span>
+              </div>
+
+              <!-- Nội Dung Đánh Giá -->
+              <h4 class="pdp-review-card__title">{{ rev.title }}</h4>
+              <p class="pdp-review-card__content">"{{ rev.content }}"</p>
+
+              <!-- Ảnh Unboxing Thực Tế Nếu Có -->
+              @if (rev.photos && rev.photos.length > 0) {
+                <div class="pdp-review-card__photos">
+                  @for (photo of rev.photos; track $index) {
+                    <div class="pdp-review-card__photo-frame">
+                      <img [src]="photo" [alt]="rev.author + ' unboxing'" class="pdp-review-card__photo-img" />
+                    </div>
+                  }
+                </div>
+              }
+            </article>
           }
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. CÙNG THƯƠNG HIỆU & MÙI HƯƠNG TƯƠNG TỰ (RELATED CREATIONS) -->
+    @if (relatedProducts().length > 0) {
+      <section class="pdp-related-section">
+        <div class="pdp-container">
+          <div class="pdp-related-header">
+            <div>
+              <span class="pdp-section-kicker">Gợi ý dành riêng cho bạn</span>
+              <h2 class="pdp-section-title">Cùng Thương Hiệu {{ item.brand }} &amp; Mùi Hương Tương Tự</h2>
+            </div>
+            <a routerLink="/products" [queryParams]="{ brand: item.brand }" class="pdp-related-header__link">
+              <span>Xem tất cả BST {{ item.brand }}</span>
+              <span class="material-symbols-outlined">arrow_forward</span>
+            </a>
+          </div>
+
+          <div class="pdp-related-grid">
+            @for (rel of relatedProducts(); track rel.id) {
+              <app-product-card
+                [product]="rel"
+                (cardClick)="onRelatedProductClick($event)"
+              />
+            }
+          </div>
         </div>
       </section>
     }
