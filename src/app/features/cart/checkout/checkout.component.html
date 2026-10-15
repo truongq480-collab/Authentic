@@ -693,11 +693,17 @@
         @if (selectedPayment() === 'vietqr') {
           <div class="checkout-vietqr-hub">
             <header class="checkout-vietqr-hub__header">
-              <span class="material-symbols-outlined checkout-vietqr-hub__icon">qr_code_scanner</span>
-              <div>
-                <h3 class="checkout-vietqr-hub__title">Thông Tin Thanh Toán Chuyển Khoản 24/7 (VietQR)</h3>
-                <p class="checkout-vietqr-hub__subtitle">Quét mã QR hoặc sao chép thông tin để chuyển khoản bằng ứng dụng ngân hàng</p>
+              <div class="checkout-vietqr-hub__header-main">
+                <span class="material-symbols-outlined checkout-vietqr-hub__icon">qr_code_scanner</span>
+                <div>
+                  <h3 class="checkout-vietqr-hub__title">Thông Tin Thanh Toán Chuyển Khoản 24/7 (VietQR)</h3>
+                  <p class="checkout-vietqr-hub__subtitle">Quét mã QR hoặc sao chép thông tin để chuyển khoản bằng ứng dụng ngân hàng</p>
+                </div>
               </div>
+              <button type="button" class="checkout-vietqr-hub__btn-reopen" (click)="openQrModal()" title="Mở cổng thanh toán toàn màn hình">
+                <span class="material-symbols-outlined">fullscreen</span>
+                <span>Mở Lại Cửa Sổ VietQR</span>
+              </button>
             </header>
 
             <div class="checkout-vietqr-hub__body">
@@ -801,6 +807,152 @@
       </section>
     }
   </div>
+
+  <!-- ===================================================================== -->
+  <!-- POPUP MODAL CỔNG THANH TOÁN VIETQR 24/7 (PAYMENT GATEWAY MODAL)      -->
+  <!-- ===================================================================== -->
+  @if (showQrModal()) {
+    <div class="checkout-modal-backdrop" (click)="closeQrModal()">
+      <div class="checkout-modal" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle" (click)="$event.stopPropagation()">
+        <!-- Header -->
+        <header class="checkout-modal__header">
+          <div class="checkout-modal__header-left">
+            <span class="material-symbols-outlined checkout-modal__icon">qr_code_scanner</span>
+            <div>
+              <h3 id="qrModalTitle" class="checkout-modal__title">Cổng Thanh Toán Chuyển Khoản 24/7 (VietQR)</h3>
+              <p class="checkout-modal__subtitle">Mã đơn hàng: <strong>{{ orderCode() }}</strong> &bull; Quét mã bằng bất kỳ App ngân hàng nào</p>
+            </div>
+          </div>
+          <button type="button" class="checkout-modal__close-btn" (click)="closeQrModal()" aria-label="Đóng cửa sổ">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </header>
+
+        <!-- Thanh đếm ngược thời gian giữ chỗ nước hoa -->
+        <div class="checkout-modal__timer-bar">
+          <div class="checkout-modal__timer-info">
+            <span class="material-symbols-outlined">schedule</span>
+            <span>Đơn hàng đang chờ thanh toán &bull; Thời gian giữ chỗ nước hoa:</span>
+          </div>
+          <div class="checkout-modal__countdown">
+            {{ formattedCountdown() }}
+          </div>
+        </div>
+
+        <!-- Thân Modal (2 cột) -->
+        <div class="checkout-modal__body">
+          <!-- Cột Trái: Mã QR động + Tải ảnh -->
+          <div class="checkout-modal__qr-col">
+            <div class="checkout-modal__qr-frame">
+              <img [src]="vietQrUrl()" alt="Mã VietQR Chuyển Khoản" class="checkout-modal__qr-img" />
+            </div>
+            <div class="checkout-modal__status-pill">
+              <span class="checkout-modal__pulse"></span>
+              <span>Tự động kích hoạt sau khi nhận tiền</span>
+            </div>
+            <button type="button" class="checkout-modal__btn-download" (click)="downloadQr()">
+              <span class="material-symbols-outlined">download</span>
+              <span>Lưu / Tải Mã QR Về Máy</span>
+            </button>
+          </div>
+
+          <!-- Cột Phải: Thông tin & Bộ phím sao chép 1-chạm -->
+          <div class="checkout-modal__details-col">
+            <!-- Hàng 1: Ngân hàng -->
+            <div class="checkout-vietqr-row">
+              <div class="checkout-vietqr-row__meta">
+                <span class="checkout-vietqr-row__label">Ngân Hàng Thụ Hưởng</span>
+                <strong class="checkout-vietqr-row__value">{{ bankDetails.bankName }}</strong>
+                <span class="checkout-vietqr-row__sub">{{ bankDetails.branch }}</span>
+              </div>
+            </div>
+
+            <!-- Hàng 2: STK + Copy -->
+            <div class="checkout-vietqr-row">
+              <div class="checkout-vietqr-row__meta">
+                <span class="checkout-vietqr-row__label">Số Tài Khoản (STK)</span>
+                <strong class="checkout-vietqr-row__value checkout-vietqr-row__value--highlight">{{ bankDetails.accountNumber }}</strong>
+              </div>
+              <button
+                type="button"
+                class="checkout-vietqr-row__btn-copy"
+                (click)="copyTransferInfo(bankDetails.accountNumber, 'Số tài khoản')"
+              >
+                <span class="material-symbols-outlined">content_copy</span>
+                <span>Sao Chép STK</span>
+              </button>
+            </div>
+
+            <!-- Hàng 3: Tên chủ tài khoản -->
+            <div class="checkout-vietqr-row">
+              <div class="checkout-vietqr-row__meta">
+                <span class="checkout-vietqr-row__label">Chủ Tài Khoản</span>
+                <strong class="checkout-vietqr-row__value">{{ bankDetails.accountHolder }}</strong>
+              </div>
+            </div>
+
+            <!-- Hàng 4: Số tiền + Copy -->
+            <div class="checkout-vietqr-row">
+              <div class="checkout-vietqr-row__meta">
+                <span class="checkout-vietqr-row__label">Số Tiền Chính Xác</span>
+                <strong class="checkout-vietqr-row__value checkout-vietqr-row__value--price">{{ paidAmount() | currencyVnd }}</strong>
+              </div>
+              <button
+                type="button"
+                class="checkout-vietqr-row__btn-copy"
+                (click)="copyTransferInfo(paidAmount().toString(), 'Số tiền')"
+              >
+                <span class="material-symbols-outlined">content_copy</span>
+                <span>Sao Chép Số Tiền</span>
+              </button>
+            </div>
+
+            <!-- Hàng 5: Nội dung chuyển khoản + Copy -->
+            <div class="checkout-vietqr-row checkout-vietqr-row--memo">
+              <div class="checkout-vietqr-row__meta">
+                <span class="checkout-vietqr-row__label">Nội Dung Chuyển Khoản (Bắt Buộc)</span>
+                <strong class="checkout-vietqr-row__value checkout-vietqr-row__value--code">{{ orderCode() }}</strong>
+              </div>
+              <button
+                type="button"
+                class="checkout-vietqr-row__btn-copy checkout-vietqr-row__btn-copy--primary"
+                (click)="copyTransferInfo(orderCode(), 'Nội dung chuyển khoản')"
+              >
+                <span class="material-symbols-outlined">content_copy</span>
+                <span>Sao Chép Cú Pháp</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chân Modal: Các nút tương tác -->
+        <footer class="checkout-modal__footer">
+          <button
+            type="button"
+            class="checkout-modal__btn-confirm"
+            [disabled]="isVerifyingPayment()"
+            (click)="confirmPaymentDone()"
+          >
+            @if (isVerifyingPayment()) {
+              <span class="checkout-modal__spinner"></span>
+              <span>Đang Kiểm Tra Tín Hiệu Ngân Hàng...</span>
+            } @else {
+              <span class="material-symbols-outlined">check_circle</span>
+              <span>Tôi Đã Hoàn Tất Chuyển Khoản</span>
+            }
+          </button>
+
+          <button
+            type="button"
+            class="checkout-modal__btn-later"
+            (click)="payLater()"
+          >
+            <span>Để Tôi Chuyển Khoản Sau &rarr;</span>
+          </button>
+        </footer>
+      </div>
+    </div>
+  }
 
   <!-- TOAST FEEDBACK -->
   @if (toastMessage()) {

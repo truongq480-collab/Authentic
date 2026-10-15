@@ -5,7 +5,7 @@
  * 5 cổng thanh toán bảo mật, tóm tắt giỏ hàng sticky và tạo đơn hàng thực tế vào hệ thống Lab San Chiết.
  */
 
-import { Component, ChangeDetectionStrategy, inject, signal, computed } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject, signal, computed, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -22,7 +22,7 @@ import { PerfumeVolumePipe } from '../../../shared/pipes/perfume-volume.pipe';
   styleUrl: './checkout.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class CheckoutComponent {
+export class CheckoutComponent implements OnDestroy {
   private readonly cartService = inject(CartService);
   private readonly apiService = inject(ApiService);
 
@@ -56,8 +56,20 @@ export class CheckoutComponent {
   // --- PHƯƠNG THỨC THANH TOÁN (SECTION 3) ---
   readonly selectedPayment = signal<'vietqr' | 'vnpay' | 'card' | 'ewallet' | 'cod'>('vietqr');
 
-  // --- TRẠNG THÁI HOÀN TẤT ĐƠN HÀNG ---
+  // --- TRẠNG THÁI HOÀN TẤT ĐƠN HÀNG & POPUP VIETQR MODAL ---
   readonly isOrderPlaced = signal<boolean>(false);
+  readonly showQrModal = signal<boolean>(false);
+  readonly isVerifyingPayment = signal<boolean>(false);
+  readonly countdownSeconds = signal<number>(900); // 15:00
+  private countdownTimer: ReturnType<typeof setInterval> | null = null;
+
+  readonly formattedCountdown = computed<string>(() => {
+    const totalSec = this.countdownSeconds();
+    const m = Math.floor(totalSec / 60);
+    const s = totalSec % 60;
+    return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+  });
+
   readonly orderCode = signal<string>('');
   readonly paidAmount = signal<number>(0);
   readonly toastMessage = signal<string | null>(null);
@@ -265,9 +277,86 @@ export class CheckoutComponent {
 
     this.orderCode.set(order.id);
     this.paidAmount.set(finalAmount);
-    this.isOrderPlaced.set(true);
     this.cartService.clearCart();
+
+    if (this.selectedPayment() === 'vietqr') {
+      // Mở ngay Cửa Sổ Cổng Thanh Toán VietQR 24/7 trực tiếp trên màn hình
+      this.openQrModal();
+    } else {
+      this.isOrderPlaced.set(true);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+
+  /**
+   * Mở Popup Cổng Thanh Toán VietQR & kích hoạt bộ đếm ngược 15 phút
+   */
+  openQrModal(): void {
+    this.showQrModal.set(true);
+    this.countdownSeconds.set(900); // 15 phút
+    if (this.countdownTimer) {
+      clearInterval(this.countdownTimer);
+    }
+    this.countdownTimer = setInterval(() => {
+      this.countdownSeconds.update((sec) => {
+        if (sec <= 1) {
+          if (this.countdownTimer) {
+            clearInterval(this.countdownTimer);
+            this.countdownTimer = null;
+          }
+          return 0;
+        }
+        return sec - 1;
+      });
+    }, 1000);
+  }
+
+  /**
+   * Đóng Popup Modal và hiển thị màn hình Hoàn tất đơn hàng
+   */
+  closeQrModal(): void {
+    if (this.countdownTimer) {
+      clearInterval(this.countdownTimer);
+      this.countdownTimer = null;
+    }
+    this.showQrModal.set(false);
+    this.isOrderPlaced.set(true);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /**
+   * Khách xác nhận đã hoàn tất chuyển khoản: mô phỏng kiểm tra giao dịch & kích hoạt đơn hàng
+   */
+  confirmPaymentDone(): void {
+    this.isVerifyingPayment.set(true);
+    setTimeout(() => {
+      this.isVerifyingPayment.set(false);
+      this.closeQrModal();
+      this.showToast('Hệ thống đã ghi nhận thanh toán! Đơn hàng đang được điều phối vào Phòng Lab.');
+    }, 1200);
+  }
+
+  /**
+   * Khách chọn chuyển khoản sau
+   */
+  payLater(): void {
+    this.closeQrModal();
+    this.showToast('Đơn hàng đã được lưu trữ an toàn. Quý khách có thể chuyển khoản bất kỳ lúc nào.');
+  }
+
+  /**
+   * Tải / xem ảnh QR code
+   */
+  downloadQr(): void {
+    window.open(this.vietQrUrl(), '_blank');
+    this.showToast('Đang mở ảnh QR độ phân giải cao để lưu về máy!');
+  }
+
+  ngOnDestroy(): void {
+    if (this.countdownTimer) {
+      clearInterval(this.countdownTimer);
+      this.countdownTimer = null;
+    }
   }
 
   /**

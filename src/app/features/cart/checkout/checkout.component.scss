@@ -1393,10 +1393,49 @@
   &__header {
     display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: $space-md;
     padding-bottom: $space-md;
     border-bottom: 1px solid rgba(20, 18, 16, 0.08);
     margin-bottom: $space-lg;
+
+    @media (max-width: 576px) {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+
+  &__header-main {
+    display: flex;
+    align-items: center;
+    gap: $space-md;
+  }
+
+  &__btn-reopen {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    background-color: $color-surface-container-high;
+    border: 1px solid rgba(197, 153, 72, 0.4);
+    color: $color-primary-dark;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all $transition-fast;
+
+    .material-symbols-outlined {
+      font-size: 16px;
+    }
+
+    &:hover {
+      background-color: $color-obsidian;
+      color: #ffffff;
+      border-color: $color-gold-accent;
+    }
   }
 
   &__icon {
@@ -1650,6 +1689,347 @@
   }
 }
 
+
+// ------------------------------------------------------------------------------
+// POPUP MODAL CỔNG THANH TOÁN VIETQR 24/7 (PAYMENT GATEWAY MODAL)
+// ------------------------------------------------------------------------------
+.checkout-modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 2000;
+  background-color: rgba(20, 18, 16, 0.78);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: $space-md;
+  box-sizing: border-box;
+  animation: modalBackdropFadeIn 0.25s ease-out;
+}
+
+.checkout-modal {
+  width: 100%;
+  max-width: 740px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background-color: #ffffff;
+  border: 1px solid rgba(197, 153, 72, 0.5);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+  border-radius: 2px;
+  display: flex;
+  flex-direction: column;
+  animation: modalSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  box-sizing: border-box;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-md;
+    padding: $space-md $space-lg;
+    background-color: $color-surface-container-low;
+    border-bottom: 1px solid rgba(20, 18, 16, 0.08);
+  }
+
+  &__header-left {
+    display: flex;
+    align-items: center;
+    gap: $space-md;
+  }
+
+  &__icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background-color: $color-primary-dim;
+    color: $color-primary;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    flex-shrink: 0;
+  }
+
+  &__title {
+    font-family: $font-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: $color-obsidian;
+    margin: 0 0 2px;
+    letter-spacing: 0.02em;
+  }
+
+  &__subtitle {
+    font-size: 12px;
+    color: $text-secondary;
+    margin: 0;
+
+    strong {
+      color: $color-primary-dark;
+    }
+  }
+
+  &__close-btn {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    border: none;
+    color: $text-muted;
+    cursor: pointer;
+    border-radius: 50%;
+    transition: all $transition-fast;
+
+    .material-symbols-outlined {
+      font-size: 20px;
+    }
+
+    &:hover {
+      background-color: rgba(20, 18, 16, 0.08);
+      color: $color-obsidian;
+    }
+  }
+
+  &__timer-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-sm;
+    padding: 10px 20px;
+    background: linear-gradient(90deg, rgba(140, 94, 40, 0.08) 0%, rgba(197, 153, 72, 0.12) 100%);
+    border-bottom: 1px solid rgba(197, 153, 72, 0.25);
+
+    @media (max-width: 540px) {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+    }
+  }
+
+  &__timer-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: $color-primary-dark;
+    font-weight: 600;
+
+    .material-symbols-outlined {
+      font-size: 16px;
+      color: $color-primary;
+    }
+  }
+
+  &__countdown {
+    font-family: monospace;
+    font-size: 18px;
+    font-weight: 700;
+    color: $color-primary-dark;
+    letter-spacing: 0.08em;
+    background-color: #ffffff;
+    padding: 2px 10px;
+    border-radius: 2px;
+    border: 1px solid rgba(197, 153, 72, 0.3);
+  }
+
+  &__body {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: $space-lg;
+    padding: $space-lg;
+    align-items: start;
+
+    @media (max-width: 680px) {
+      grid-template-columns: 1fr;
+      padding: $space-md;
+    }
+  }
+
+  &__qr-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 10px;
+  }
+
+  &__qr-frame {
+    background: #ffffff;
+    padding: 10px;
+    border: 1px solid rgba(20, 18, 16, 0.1);
+    box-shadow: 0 4px 16px rgba(20, 18, 16, 0.08);
+  }
+
+  &__qr-img {
+    width: 190px;
+    height: 190px;
+    object-fit: contain;
+    display: block;
+  }
+
+  &__status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    color: $color-primary-dark;
+    background-color: $color-primary-dim;
+    padding: 4px 10px;
+    border-radius: 12px;
+  }
+
+  &__pulse {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: $color-success;
+    display: inline-block;
+    flex-shrink: 0;
+    animation: pulseVietQR 1.6s infinite;
+  }
+
+  &__btn-download {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 8px 12px;
+    border: 1px solid rgba(20, 18, 16, 0.2);
+    background: none;
+    color: $text-secondary;
+    cursor: pointer;
+    transition: all $transition-fast;
+    width: 100%;
+    justify-content: center;
+
+    .material-symbols-outlined {
+      font-size: 15px;
+    }
+
+    &:hover {
+      border-color: $color-primary;
+      color: $color-primary;
+      background-color: $color-surface-container-low;
+    }
+  }
+
+  &__details-col {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  &__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-md;
+    padding: $space-md $space-lg;
+    background-color: $color-surface-container-low;
+    border-top: 1px solid rgba(20, 18, 16, 0.08);
+
+    @media (max-width: 580px) {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+
+  &__btn-confirm {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: linear-gradient(135deg, $color-obsidian, $color-primary-dark);
+    color: #ffffff;
+    padding: 12px 24px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    border: 1px solid $color-gold-accent;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all $transition-base;
+
+    .material-symbols-outlined {
+      font-size: 18px;
+      color: $color-gold-accent;
+    }
+
+    &:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 16px rgba(140, 94, 40, 0.3);
+    }
+
+    &:disabled {
+      opacity: 0.8;
+      cursor: wait;
+    }
+  }
+
+  &__spinner {
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-top-color: #ffffff;
+    border-radius: 50%;
+    animation: spinModal 0.8s linear infinite;
+  }
+
+  &__btn-later {
+    background: none;
+    border: none;
+    color: $text-secondary;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: underline;
+    transition: color $transition-fast;
+    text-align: center;
+
+    &:hover {
+      color: $color-primary;
+    }
+  }
+}
+
+@keyframes modalBackdropFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modalSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes spinModal {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
 
 // ------------------------------------------------------------------------------
 // TOAST NOTIFICATION
