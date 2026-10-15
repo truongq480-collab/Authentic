@@ -18,6 +18,10 @@ export const routes: Routes = [
         loadChildren: () => import('./features/products/products.routes').then((m) => m.PRODUCTS_ROUTES),
       },
       {
+        path: 'decant',
+        loadChildren: () => import('./features/decant/decant.routes').then((m) => m.DECANT_ROUTES),
+      },
+      {
         path: 'cart',
         loadChildren: () => import('./features/cart/cart.routes').then((m) => m.CART_ROUTES),
       },
