@@ -4,16 +4,18 @@
 
 .footer {
   width: 100%;
-  background-color: $color-obsidian;
-  color: #dcdad5;
+  background-color: #fcfaf6;
+  color: #1c1917;
   margin-top: auto;
-  border-top: 1px solid #2a241e;
 
-  // 1. TRUST PILLARS
+  // ----------------------------------------------------------------------------
+  // TẦNG 1: CAM KẾT HAUTE PARFUMERIE & LAB SAN CHIẾT (4 TRUST PILLARS)
+  // ----------------------------------------------------------------------------
   &__pillars {
-    background-color: #120e0b;
-    padding: 36px 0;
-    border-bottom: 1px solid #241e18;
+    background-color: #f7f2ea;
+    border-top: 1px solid #e7e0d4;
+    border-bottom: 1px solid #e7e0d4;
+    padding: 32px 0;
 
     &-grid {
       display: grid;
@@ -35,63 +37,54 @@
   &__pillar-card {
     display: flex;
     align-items: flex-start;
-    gap: 14px;
-    padding: 12px;
-    border-radius: $radius-base;
-    background-color: rgba(255, 255, 255, 0.02);
-    border: 1px solid rgba(197, 160, 89, 0.08);
-    transition: $transition-fast;
-
-    &:hover {
-      background-color: rgba(197, 160, 89, 0.05);
-      border-color: rgba(197, 160, 89, 0.25);
-      transform: translateY(-2px);
-    }
+    gap: 16px;
   }
 
   &__pillar-icon-box {
-    width: 40px;
-    height: 40px;
-    border-radius: $radius-full;
-    background: radial-gradient(circle, rgba(197, 160, 89, 0.18) 0%, rgba(18, 14, 11, 0.8) 100%);
-    border: 1px solid rgba(197, 160, 89, 0.4);
-    @include flex-center;
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background-color: rgba(140, 94, 40, 0.1);
+    border: 1px solid rgba(140, 94, 40, 0.2);
+    color: $color-primary;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     flex-shrink: 0;
   }
 
   &__pillar-svg {
-    width: 20px;
-    height: 20px;
-    color: $color-gold-accent;
+    width: 22px;
+    height: 22px;
   }
 
-  &__pillar-text {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
+  &__pillar-content {
+    flex: 1;
   }
 
   &__pillar-title {
     font-family: $font-serif;
-    font-size: 0.9375rem;
+    font-size: 0.875rem; // 14px
     font-weight: 700;
-    color: #f7f4ee;
-    margin: 0;
+    color: #1c1917;
+    margin: 0 0 4px;
     letter-spacing: 0.02em;
   }
 
   &__pillar-desc {
-    font-size: 0.75rem;
-    color: #9d968d;
-    line-height: 1.45;
+    font-size: 0.75rem; // 12px
+    color: #57534e;
+    line-height: 1.5;
     margin: 0;
   }
 
-  // 2. NEWSLETTER
+  // ----------------------------------------------------------------------------
+  // TẦNG 2: NEWSLETTER SUBSCRIPTION & VIP REWARD BANNER
+  // ----------------------------------------------------------------------------
   &__newsletter {
-    background: linear-gradient(135deg, #1b1612 0%, #261f18 100%);
-    padding: 40px 0;
-    border-bottom: 1px solid #2e261f;
+    background-color: #efe8dd;
+    border-bottom: 1px solid #e5dcd0;
+    padding: 24px 0;
 
     &-inner {
       @include flex-between;
@@ -100,171 +93,298 @@
       @include tablet {
         flex-direction: column;
         align-items: flex-start;
+        gap: 20px;
       }
     }
 
     &-content {
-      max-width: 540px;
+      max-width: 580px;
+    }
+
+    &-tag {
+      display: block;
+      font-size: 10px;
+      font-weight: 700;
+      color: $color-primary;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      margin-bottom: 4px;
     }
 
     &-title {
       font-family: $font-serif;
-      font-size: 1.375rem;
+      font-size: 1.25rem;
       font-weight: 700;
-      color: #ffffff;
-      margin: 8px 0 6px 0;
+      color: #1c1917;
+      margin: 0;
     }
 
     &-desc {
-      font-size: 0.8125rem;
-      color: #b0a89d;
-      margin: 0;
+      font-size: 0.75rem;
+      color: #57534e;
+      margin: 4px 0 0;
       line-height: 1.5;
+    }
+
+    &-action {
+      flex-shrink: 0;
+
+      @include tablet {
+        width: 100%;
+      }
     }
 
     &-form {
       display: flex;
+      align-items: center;
       gap: 8px;
-      width: 100%;
-      max-width: 420px;
 
       @include mobile {
         flex-direction: column;
+        width: 100%;
       }
     }
 
     &-input {
-      flex: 1;
-      padding: 12px 18px;
-      font-size: 0.8125rem;
-      border-radius: $radius-base;
-      background-color: rgba(14, 11, 9, 0.7);
-      border: 1px solid #3d3328;
-      color: #ffffff;
+      padding: 10px 16px;
+      background-color: #ffffff;
+      border: 1px solid #d6cbba;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      color: #1c1917;
+      min-width: 250px;
       outline: none;
-      transition: $transition-fast;
+      transition: border-color 0.2s;
+
+      @include mobile {
+        width: 100%;
+        min-width: 0;
+      }
 
       &::placeholder {
-        color: #7a7065;
+        color: #a8a29e;
       }
 
       &:focus {
-        border-color: $color-gold-accent;
-        box-shadow: 0 0 0 2px rgba(197, 160, 89, 0.2);
+        border-color: $color-primary;
       }
     }
 
     &-btn {
-      padding: 12px 24px;
-      font-size: 0.8125rem;
+      background-color: #1c1917;
+      color: $color-gold-accent;
+      font-size: 0.75rem;
       font-weight: 700;
-      letter-spacing: 0.05em;
-      border-radius: $radius-base;
-      background-color: $color-primary;
-      color: #ffffff;
+      padding: 10px 22px;
+      border-radius: 8px;
       border: none;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
       cursor: pointer;
+      transition: all 0.2s;
       white-space: nowrap;
-      transition: $transition-fast;
+
+      @include mobile {
+        width: 100%;
+      }
 
       &:hover {
-        background-color: $color-primary-light;
-        box-shadow: 0 4px 12px rgba(140, 94, 40, 0.35);
+        background-color: $color-primary;
+        color: #ffffff;
       }
+    }
+
+    &-success {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: #2e7d32;
+      background-color: rgba(46, 125, 50, 0.1);
+      padding: 8px 16px;
+      border-radius: 6px;
+      border: 1px solid rgba(46, 125, 50, 0.2);
     }
   }
 
-  // 3. MAIN NAVIGATION GRID
+  // ----------------------------------------------------------------------------
+  // TẦNG 3: CÁC CỘT NỘI DUNG & HỆ THỐNG SALON BOUTIQUE (5 CỘT)
+  // ----------------------------------------------------------------------------
   &__main {
-    padding: 56px 0 40px;
-    border-bottom: 1px solid #231d17;
+    background-color: #fcfaf6;
+    padding: 48px 0;
   }
 
   &__grid {
     display: grid;
-    grid-template-columns: 1.4fr 1fr 1fr 1.2fr;
-    gap: 36px;
+    grid-template-columns: 2fr 1fr 1fr 1.25fr;
+    gap: 40px;
 
     @include tablet {
       grid-template-columns: repeat(2, 1fr);
-      gap: 30px;
+      gap: 32px;
     }
 
     @include mobile {
       grid-template-columns: 1fr;
-      gap: 24px;
+      gap: 28px;
     }
   }
 
-  &__col {
+  // Brand Column
+  &__col--brand {
+    padding-right: 24px;
+
+    @include tablet {
+      padding-right: 0;
+      grid-column: span 2;
+    }
+
+    @include mobile {
+      grid-column: span 1;
+    }
+  }
+
+  &__brand-lockup {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    text-decoration: none;
+    margin-bottom: 16px;
+  }
+
+  &__emblem-box {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    background-color: #ffffff;
+    padding: 3px;
+    border: 1px solid rgba(228, 196, 123, 0.4);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  &__emblem-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  &__brand-text {
     display: flex;
     flex-direction: column;
-    gap: 12px;
-
-    &-title {
-      font-family: $font-serif;
-      font-size: 0.9375rem;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      color: #f5f2eb;
-      margin: 0 0 6px 0;
-      position: relative;
-      padding-bottom: 8px;
-
-      &::after {
-        content: '';
-        position: absolute;
-        bottom: 0;
-        left: 0;
-        width: 24px;
-        height: 2px;
-        background-color: $color-gold-accent;
-      }
-    }
   }
 
-  &__brand {
+  &__brand-title {
+    font-family: $font-serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    color: #1c1917;
+    line-height: 1;
+  }
+
+  &__brand-subtitle {
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.38em;
+    color: $color-primary;
+    font-weight: 700;
+    margin-top: 3px;
+  }
+
+  &__brand-desc {
+    font-size: 0.75rem;
+    color: #57534e;
+    line-height: 1.6;
+    margin: 0 0 18px;
+  }
+
+  &__guarantee-box {
+    margin-bottom: 18px;
+  }
+
+  &__guarantee-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    background-color: rgba(140, 94, 40, 0.1);
+    color: $color-primary;
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(140, 94, 40, 0.2);
+  }
+
+  &__guarantee-icon {
+    width: 14px;
+    height: 14px;
+  }
+
+  &__guarantee-note {
+    font-size: 11px;
+    color: #78716c;
+    margin: 4px 0 0;
+  }
+
+  &__concierge-contact {
     display: flex;
     flex-direction: column;
-    margin-bottom: 4px;
-
-    &-title {
-      font-family: $font-serif;
-      font-size: 1.375rem;
-      font-weight: 800;
-      letter-spacing: 0.18em;
-      color: #ffffff;
-      line-height: 1;
-    }
-
-    &-subtitle {
-      font-family: $font-sans;
-      font-size: 0.625rem;
-      font-weight: 700;
-      letter-spacing: 0.28em;
-      color: $color-gold-accent;
-      margin-top: 4px;
-    }
-
-    &-desc {
-      font-size: 0.8125rem;
-      color: #9d968d;
-      line-height: 1.6;
-      margin: 6px 0 10px 0;
-    }
+    gap: 4px;
+    margin-top: 14px;
   }
 
-  &__contact-item {
-    font-size: 0.8125rem;
-    color: #c4beb5;
-    margin-bottom: 4px;
-
-    strong {
-      color: #e5dfd5;
-    }
+  &__concierge-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #1c1917;
   }
 
-  &__links {
+  &__hotline-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.875rem;
+    color: $color-primary;
+  }
+
+  &__hotline-icon {
+    width: 15px;
+    height: 15px;
+  }
+
+  &__hotline-num {
+    font-family: monospace;
+    font-size: 0.9375rem;
+  }
+
+  &__hotline-hours {
+    font-size: 0.75rem;
+    color: #78716c;
+  }
+
+  &__email-contact {
+    font-size: 0.75rem;
+    color: #78716c;
+  }
+
+  // Nav Columns
+  &__col-title {
+    font-family: $font-serif;
+    font-size: 0.875rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #1c1917;
+    margin: 0 0 16px;
+  }
+
+  &__nav-list {
     list-style: none;
     margin: 0;
     padding: 0;
@@ -273,72 +393,231 @@
     gap: 10px;
   }
 
-  &__link {
-    font-size: 0.8125rem;
-    color: #a8a096;
+  &__nav-link {
+    font-size: 0.75rem;
+    color: #57534e;
+    font-weight: 500;
     text-decoration: none;
-    transition: $transition-fast;
-    display: inline-flex;
-    align-items: center;
+    transition: color 0.15s;
 
     &:hover {
-      color: $color-gold-accent;
-      transform: translateX(4px);
+      color: $color-primary;
+    }
+
+    &--highlight {
+      color: $color-primary;
+      font-weight: 700;
     }
   }
 
-  &__address-block {
-    font-size: 0.8125rem;
-    color: #9d968d;
-    margin-bottom: 12px;
+  // Salons Column
+  &__salons-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  &__salon-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    &--hotline {
+      padding-top: 8px;
+      border-top: 1px solid #e5dcd0;
+      margin-top: 4px;
+    }
+  }
+
+  &__salon-name {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #1c1917;
+  }
+
+  &__salon-addr {
+    font-size: 11px;
+    color: #57534e;
+    margin: 0;
+    line-height: 1.4;
+  }
+
+  &__salon-tel {
+    font-size: 11px;
+    color: $color-primary;
+    font-family: monospace;
+  }
+
+  &__salon-hotline-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #1c1917;
+  }
+
+  &__salon-hotline-val {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.75rem;
+    color: $color-primary;
+    margin-top: 2px;
 
     strong {
-      color: #e5dfd5;
-      display: block;
-      margin-bottom: 3px;
+      font-family: monospace;
+      font-size: 0.8125rem;
     }
 
-    p {
-      margin: 0;
-      line-height: 1.45;
+    span {
+      font-size: 10px;
+      color: #78716c;
     }
   }
 
-  // 4. BOTTOM COPYRIGHT & BADGES
+  &__salon-phone-icon {
+    width: 12px;
+    height: 12px;
+  }
+
+  // ----------------------------------------------------------------------------
+  // TẦNG 4: THANH TOÁN, MẠNG XÃ HỘI & COPYRIGHT CHÂN TRANG (#181411 Obsidian)
+  // ----------------------------------------------------------------------------
   &__bottom {
-    padding: 20px 0;
-    font-size: 0.75rem;
-    color: #7a7167;
+    background-color: $color-obsidian; // #181411
+    color: #a8a095;
+    padding: 24px 0;
+    border-top: 1px solid #2d2620;
 
-    &-inner {
-      @include flex-between;
+    &-upper {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
       gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid #2a241e;
 
-      @include mobile {
+      @include tablet {
         flex-direction: column;
         align-items: flex-start;
+        gap: 14px;
       }
     }
+
+    &-lower {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding-top: 16px;
+      font-size: 11px;
+      color: #78716c;
+
+      @include tablet {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+      }
+    }
+  }
+
+  &__payments {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+
+    &-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #8c857b;
+      font-weight: 600;
+    }
+
+    &-list {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+  }
+
+  &__pay-tag {
+    font-size: 10px;
+    font-family: monospace;
+    background-color: #241e1a;
+    border: 1px solid #383029;
+    color: #dcdad5;
+    padding: 3px 8px;
+    border-radius: 4px;
+  }
+
+  &__socials {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    &-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #8c857b;
+      font-weight: 600;
+    }
+
+    &-list {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+  }
+
+  &__social-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background-color: #241e1a;
+    border: 1px solid #383029;
+    color: #dcdad5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    transition: all 0.2s;
+
+    &:hover {
+      background-color: $color-primary;
+      color: #ffffff;
+      border-color: $color-primary;
+    }
+  }
+
+  &__social-svg {
+    width: 14px;
+    height: 14px;
   }
 
   &__copyright {
     margin: 0;
   }
 
-  &__payment-tags {
+  &__legal-links {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 12px;
     flex-wrap: wrap;
   }
 
-  &__payment-tag {
-    font-size: 0.6875rem;
-    font-weight: 600;
-    padding: 3px 8px;
-    background-color: #1f1914;
-    border: 1px solid #332b23;
-    color: #c2bbb0;
-    border-radius: $radius-xs;
+  &__legal-link {
+    color: #8c857b;
+    text-decoration: none;
+    transition: color 0.15s;
+
+    &:hover {
+      color: #ffffff;
+    }
+  }
+
+  &__legal-dot {
+    color: #4a423b;
   }
 }
