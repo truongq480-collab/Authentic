@@ -48,359 +48,325 @@
 }
 
 // ------------------------------------------------------------------------------
-// 1. HERO SECTION
+// 1. HERO SECTION: ATELIER STUDIO BAR (STITCH SPEC)
 // ------------------------------------------------------------------------------
-.decant-hero {
+.atelier-studio-bar {
   position: relative;
   width: 100%;
   background-color: $color-surface-container-low;
-  padding: $space-xl 0 $space-2xl;
-  border-bottom: 1px solid rgba(20, 18, 16, 0.08);
+  border-bottom: 1px solid rgba(20, 18, 16, 0.1);
+  padding: $space-lg 0;
 
   &__container {
-    padding-top: $space-md;
-  }
+    width: 100%;
+    max-width: $container-max-width;
+    margin: 0 auto;
+    padding: 0 $container-padding;
+    box-sizing: border-box;
 
-  &__grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: $space-xl;
-    align-items: center;
-
-    @media (min-width: 1024px) {
-      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.9fr);
-      gap: $space-2xl;
+    @media (max-width: 768px) {
+      padding: 0 16px;
     }
   }
 
-  &__content {
+  &__header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: $space-md;
+    margin-bottom: $space-md;
+    padding-bottom: $space-sm;
+    border-bottom: 1px solid rgba(20, 18, 16, 0.08);
+    flex-wrap: wrap;
+
+    @media (max-width: 768px) {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: $space-sm;
+    }
+  }
+
+  &__title-group {
     display: flex;
     flex-direction: column;
-    z-index: 2;
   }
 
   &__eyebrow {
     display: flex;
     align-items: center;
-    gap: $space-sm;
-    margin-bottom: $space-sm;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
 
-    &-line {
-      display: inline-block;
-      width: 32px;
-      height: 2px;
-      background-color: $color-primary;
-    }
+  &__pulse-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: $color-primary;
+    animation: atelierPulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
 
-    &-text {
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.22em;
-      text-transform: uppercase;
-      color: $color-primary;
+  &__eyebrow-text {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.22em;
+    color: $color-primary;
+
+    @media (max-width: 640px) {
+      font-size: 10px;
+      letter-spacing: 0.12em;
     }
   }
 
   &__title {
     font-family: $font-serif;
-    font-size: 32px;
+    font-size: 26px;
     font-weight: 600;
-    line-height: 1.2;
     color: $text-primary;
-    margin: 0 0 $space-md;
+    margin: 0;
+    line-height: 1.25;
 
-    @media (min-width: 768px) {
-      font-size: 44px;
-    }
-
-    @media (min-width: 1280px) {
-      font-size: 50px;
-    }
-
-    &-italic {
-      font-style: italic;
-      color: $color-primary;
+    @media (max-width: 768px) {
+      font-size: 20px;
     }
   }
 
   &__desc {
-    font-size: 16px;
-    line-height: 1.6;
+    font-size: 14px;
     color: $text-secondary;
-    max-width: 580px;
-    margin: 0 0 $space-md;
+    margin: 4px 0 0;
+    line-height: 1.5;
+
+    @media (max-width: 768px) {
+      font-size: 12px;
+    }
   }
 
-  &__offset-banner {
+  &__offset-badge {
     display: flex;
     align-items: center;
-    gap: $space-md;
+    gap: 10px;
     background-color: $color-surface-lowest;
-    padding: $space-md;
-    border: 1px solid rgba(197, 153, 72, 0.4);
+    padding: 8px 16px;
+    border: 1px solid rgba(197, 153, 72, 0.45);
     box-shadow: $shadow-sm;
-    margin-bottom: $space-lg;
-    max-width: 600px;
-  }
-
-  &__offset-icon-wrap {
-    width: 38px;
-    height: 38px;
-    border-radius: $radius-full;
-    background-color: $color-primary-dim;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: $color-primary;
     flex-shrink: 0;
   }
 
-  &__offset-label {
-    display: block;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    color: $color-primary;
-  }
-
-  &__offset-formula {
-    font-size: 13px;
-    font-weight: 500;
-    line-height: 1.4;
-    color: $text-primary;
-    margin: 2px 0 0;
-  }
-
-  &__offset-arrow {
-    color: $color-primary;
-    font-weight: 700;
-  }
-
-  &__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: $space-md;
-    margin-bottom: $space-xl;
-  }
-
-  &__btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 14px $space-lg;
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    text-decoration: none;
-    transition: $transition-base;
-    cursor: pointer;
-    box-sizing: border-box;
-
-    span.material-symbols-outlined {
-      font-size: 18px;
-      margin-right: 8px;
-    }
-
-    &--primary {
-      background-color: $color-obsidian;
-      color: $color-surface-lowest;
-      border: 1px solid $color-obsidian;
-      box-shadow: $shadow-md;
-
-      span.material-symbols-outlined:first-child {
-        color: $color-gold-light;
-      }
-
-      &:hover {
-        background-color: $color-primary;
-        border-color: $color-primary;
-        box-shadow: $shadow-lg;
-
-        .decant-hero__btn-arrow {
-          transform: translateX(4px);
-        }
-      }
-    }
-
-    &--secondary {
-      background-color: $color-surface-lowest;
-      color: $text-primary;
-      border: 1px solid rgba(140, 94, 40, 0.4);
-      box-shadow: $shadow-sm;
-
-      span.material-symbols-outlined:first-child {
-        color: $color-primary;
-      }
-
-      &:hover {
-        background-color: $color-surface-container;
-        color: $color-primary;
-        border-color: $color-primary;
-      }
-    }
-
-    &-arrow {
-      margin-right: 0 !important;
-      margin-left: 8px;
-      transition: transform 0.2s ease;
-    }
-  }
-
-  &__stats {
-    display: flex;
-    align-items: center;
-    gap: $space-lg;
-    padding-top: $space-xs;
-  }
-
-  &__stat-item {
-    display: flex;
-    flex-direction: column;
-  }
-
-  &__stat-val {
-    font-family: $font-serif;
-    font-size: 26px;
-    font-weight: 700;
-    line-height: 1;
-    color: $text-primary;
-  }
-
-  &__stat-lbl {
-    font-size: 11px;
-    color: $text-muted;
-    margin-top: 4px;
-  }
-
-  &__stat-divider {
-    width: 1px;
+  &__offset-icon-wrap {
+    width: 32px;
     height: 32px;
-    background-color: $color-surface-dim;
-  }
-
-  &__visual {
-    position: relative;
-    width: 100%;
-  }
-
-  &__main-frame {
-    position: relative;
-    width: 100%;
-    aspect-ratio: 4 / 5;
-    max-height: 540px;
-    overflow: hidden;
-    background-color: $color-surface-container;
-    border: 1px solid rgba(20, 18, 16, 0.08);
-    box-shadow: $shadow-lg;
-  }
-
-  &__main-img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
-
-    &:hover {
-      transform: scale(1.04);
-    }
-  }
-
-  &__glass-badge {
-    position: absolute;
-    bottom: 16px;
-    left: 16px;
-    right: 16px;
-    padding: $space-md;
-    background: rgba(255, 255, 255, 0.94);
-    backdrop-filter: blur(10px);
-    box-shadow: $shadow-md;
-    border: 1px solid rgba(20, 18, 16, 0.08);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: $space-sm;
-  }
-
-  &__badge-left {
-    display: flex;
-    align-items: center;
-    gap: $space-sm;
-  }
-
-  &__badge-icon-box {
-    width: 36px;
-    height: 36px;
-    border-radius: $radius-full;
+    border-radius: 50%;
     background-color: $color-primary-dim;
     display: flex;
     align-items: center;
     justify-content: center;
     color: $color-primary;
+
+    .material-symbols-outlined {
+      font-size: 18px;
+    }
   }
 
-  &__badge-meta {
+  &__offset-text-wrap {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+  }
+
+  &__offset-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: $color-primary;
+  }
+
+  &__offset-desc {
+    font-size: 12px;
+    font-weight: 600;
+    color: $text-primary;
+  }
+
+  // 3 Action Quick-Nav Cards
+  &__cards-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: $space-md;
+    margin-bottom: $space-md;
+
+    @media (max-width: 900px) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  // 4 Trust Pills Grid
+  &__pills-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    padding-top: 4px;
+
+    @media (max-width: 900px) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    @media (max-width: 480px) {
+      grid-template-columns: 1fr;
+    }
+  }
+}
+
+// ------------------------------------------------------------------------------
+// ATELIER NAV CARD
+// ------------------------------------------------------------------------------
+.atelier-nav-card {
+  background-color: $color-surface-lowest;
+  border: 1px solid rgba(20, 18, 16, 0.1);
+  padding: $space-md;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-decoration: none;
+  box-shadow: $shadow-sm;
+  transition: all $transition-base;
+  cursor: pointer;
+
+  &:hover {
+    background-color: $color-surface-container-high;
+    border-color: $color-primary;
+    box-shadow: $shadow-md;
+    transform: translateY(-2px);
+
+    .atelier-nav-card__icon-wrap {
+      background-color: $color-primary;
+      color: #ffffff;
+    }
+
+    .atelier-nav-card__title {
+      color: $color-primary;
+    }
+
+    .atelier-nav-card__arrow {
+      transform: translateX(4px);
+    }
+  }
+
+  &__top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+
+  &__icon-wrap {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: rgba(255, 220, 188, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: $color-primary;
+    transition: all $transition-fast;
+
+    .material-symbols-outlined {
+      font-size: 20px;
+    }
+  }
+
+  &__badge {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: $color-primary;
+    background-color: rgba(140, 94, 40, 0.08);
+    padding: 3px 8px;
+    border-radius: 2px;
+  }
+
+  &__body {
+    flex: 1;
     display: flex;
     flex-direction: column;
   }
 
-  &__badge-tag {
-    font-size: 9px;
-    font-weight: 700;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    color: $color-primary;
-  }
-
-  &__badge-title {
-    font-size: 14px;
+  &__title {
+    font-family: $font-serif;
+    font-size: 16px;
     font-weight: 600;
     color: $text-primary;
-    line-height: 1.2;
+    margin: 0;
+    transition: color $transition-fast;
   }
 
-  &__badge-right {
-    text-align: right;
+  &__desc {
+    font-size: 12px;
+    color: $text-secondary;
+    line-height: 1.5;
+    margin: 6px 0 0;
   }
 
-  &__badge-volume {
-    display: block;
-    font-size: 10px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: $text-muted;
-  }
-
-  &__badge-price {
-    font-size: 15px;
+  &__footer {
+    margin-top: 14px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(20, 18, 16, 0.06);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
     font-weight: 700;
     color: $color-primary;
-    line-height: 1.2;
+    letter-spacing: 0.05em;
   }
 
-  &__floating-card {
-    display: none;
-
-    @media (min-width: 1280px) {
-      display: block;
-      position: absolute;
-      top: -24px;
-      right: -24px;
-      width: 160px;
-      height: 210px;
-      overflow: hidden;
-      box-shadow: $shadow-lg;
-      border: 3px solid $color-surface-lowest;
-      transform: rotate(3deg);
-      z-index: 3;
-    }
+  &__action-text {
+    font-size: 11px;
+    text-transform: uppercase;
   }
 
-  &__floating-img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+  &__arrow {
+    font-size: 16px;
+    transition: transform $transition-fast;
+  }
+}
+
+// ------------------------------------------------------------------------------
+// ATELIER PILL
+// ------------------------------------------------------------------------------
+.atelier-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background-color: rgba(255, 255, 255, 0.75);
+  border: 1px solid rgba(20, 18, 16, 0.08);
+  font-size: 12px;
+  font-weight: 500;
+  color: $text-primary;
+
+  &__icon {
+    font-size: 18px;
+    color: $color-primary;
+  }
+
+  &__text {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+@keyframes atelierPulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.4;
+    transform: scale(0.85);
   }
 }
 
