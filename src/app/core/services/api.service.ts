@@ -10,7 +10,7 @@ import { Product } from '../models/product.model';
 import { BrandInfo, MOCK_BRANDS } from '../../mock-data/brands.mock';
 import { MOCK_PERFUMES } from '../../mock-data/perfumes.mock';
 import { MOCK_ORDERS } from '../../mock-data/orders.mock';
-import { Order, OrderDecantStatus, OrderChannel, DecantOrderItem, CustomerOrderInfo, PaymentStatus, VatInvoiceInfo } from '../models/order.model';
+import { Order, OrderDecantStatus, OrderChannel, DecantOrderItem, CustomerOrderInfo, PaymentStatus, VatInvoiceInfo, GiftPackagingSelection } from '../models/order.model';
 import { StorageService, STORAGE_KEYS } from './storage.service';
 
 /** Bộ lọc tìm kiếm sản phẩm */
@@ -40,6 +40,8 @@ export interface CreateOrderDto {
   shippingMethod?: 'express_2h' | 'standard';
   /** Thông tin xuất hóa đơn VAT điện tử */
   vatInvoice?: VatInvoiceInfo;
+  /** Dịch vụ gói quà tặng Bespoke & thiệp niêm phong sáp đỏ (FT-05) */
+  giftPackaging?: GiftPackagingSelection;
 }
 
 @Injectable({
