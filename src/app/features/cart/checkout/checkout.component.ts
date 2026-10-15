@@ -70,7 +70,7 @@ export class CheckoutComponent implements OnDestroy {
   readonly detailedAddress = signal<string>(
     'Căn hộ 12B Tòa nhà Landmark Riverside, 2 Bis Tôn Đức Thắng'
   );
-  readonly deliveryNotes = signal<string>('');
+  readonly deliveryNotes = signal<string>('Giao giờ hành chính, gọi trước khi đến 15 phút');
 
   // --- THÔNG TIN XUẤT HÓA ĐƠN ĐIỆN TỬ VAT (FT-03) ---
   readonly requiresVatInvoice = signal<boolean>(false);
@@ -284,6 +284,7 @@ export class CheckoutComponent implements OnDestroy {
     this.selectedDistrict.set('Quận 1');
     this.selectedWard.set('Phường Bến Nghé');
     this.detailedAddress.set('Căn hộ 12B Tòa nhà Landmark Riverside, 2 Bis Tôn Đức Thắng');
+    this.deliveryNotes.set('Giao giờ hành chính, gọi trước khi đến 15 phút');
     this.showToast('Đã áp dụng địa chỉ mặc định từ Sổ địa chỉ VIP!');
   }
 

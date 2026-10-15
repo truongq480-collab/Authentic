@@ -900,8 +900,41 @@
                 <strong>{{ placedOrder()?.customer?.name || fullName() }}</strong> ({{ placedOrder()?.customer?.phone || phone() }})<br />
                 <span class="checkout-waybill-card__address">{{ placedOrder()?.customer?.shippingAddress || detailedAddress() }}</span>
               </p>
+              @if (deliveryNotes() || giftNote() || placedOrder()?.customer?.customerNote) {
+                <span class="checkout-waybill-card__cell-tag">
+                  <span class="material-symbols-outlined">assignment</span>
+                  <span>Có dặn dò giao hàng &amp; thiệp quà</span>
+                </span>
+              }
             </div>
           </div>
+
+          <!-- Thanh Chỉ Dẫn Bưu Tá / Dặn Dò Giao Hàng & Thiệp Viết Tay -->
+          @if (deliveryNotes() || giftNote() || placedOrder()?.customer?.customerNote) {
+            <div class="checkout-waybill-card__notes-bar">
+              <div class="checkout-waybill-card__note-col">
+                <span class="checkout-waybill-card__note-label">
+                  <span class="material-symbols-outlined">directions_bike</span>
+                  <span>Chỉ Dẫn Shipper / Dặn Dò Giao Hàng:</span>
+                </span>
+                <p class="checkout-waybill-card__note-val">
+                  {{ deliveryNotes() || 'Giao giờ hành chính, gọi trước khi đến 15 phút. Cho phép đồng kiểm ngoại quan.' }}
+                </p>
+              </div>
+
+              @if (giftNote()) {
+                <div class="checkout-waybill-card__note-col checkout-waybill-card__note-col--gift">
+                  <span class="checkout-waybill-card__note-label">
+                    <span class="material-symbols-outlined">featured_seasonal_and_gifts</span>
+                    <span>Lời Chúc Thiệp Viết Tay Sáp Thơm:</span>
+                  </span>
+                  <p class="checkout-waybill-card__note-val checkout-waybill-card__note-val--quote">
+                    &ldquo;{{ giftNote() }}&rdquo;
+                  </p>
+                </div>
+              }
+            </div>
+          }
 
           <!-- Thanh Trạng Thái & Phương Thức Thanh Toán (VietQR hoặc COD) -->
           <div
@@ -1078,6 +1111,21 @@
                   <div class="checkout-receipt-item__info">
                     <strong class="checkout-receipt-item__name">[Quà Tặng Thượng Lưu] Ống Thử Niche 2ml</strong>
                     <span class="checkout-receipt-item__desc">Mẫu thử: {{ selectedComplimentaryVial() }}</span>
+                  </div>
+                </div>
+                <div class="checkout-receipt-item__right">
+                  <span class="checkout-receipt-item__free-tag">Miễn Phí 0₫</span>
+                </div>
+              </div>
+            }
+
+            @if (giftNote()) {
+              <div class="checkout-receipt-item checkout-receipt-item--gift">
+                <div class="checkout-receipt-item__left">
+                  <span class="material-symbols-outlined checkout-receipt-item__icon">featured_seasonal_and_gifts</span>
+                  <div class="checkout-receipt-item__info">
+                    <strong class="checkout-receipt-item__name">[Đặc Quyền VIP] Thiệp Viết Tay Kèm Sáp Thơm</strong>
+                    <span class="checkout-receipt-item__desc">&ldquo;{{ giftNote() }}&rdquo;</span>
                   </div>
                 </div>
                 <div class="checkout-receipt-item__right">
