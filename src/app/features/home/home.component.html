@@ -1,402 +1,403 @@
 <div class="home-page">
   <!-- Toast thông báo thêm giỏ hàng thành công -->
-  @if (cartNotification()) {
+  @if (toastMessage()) {
     <div class="home-toast" role="status" aria-live="polite">
       <div class="home-toast__icon">✓</div>
-      <div class="home-toast__text">{{ cartNotification() }}</div>
+      <div class="home-toast__text">{{ toastMessage() }}</div>
       <a routerLink="/cart" class="home-toast__link">Xem giỏ hàng &rarr;</a>
     </div>
   }
 
   <!-- ========================================================================= -->
-  <!-- 1. HERO SECTION                                                          -->
+  <!-- 1. HERO SECTION WITH EDITORIAL ASYMMETRY                                  -->
   <!-- ========================================================================= -->
-  @if (isDecantPriveMode()) {
-    <!-- Decant Privé Atelier Specialized Hero -->
-    <section class="decant-hero">
-      <div class="container decant-hero__inner">
-        <div class="decant-hero__content">
-          <div class="decant-hero__badge">
-            <span class="label-caps label-champagne">DECANT PRIVÉ ATELIER &bull; PHÒNG SAN CHIẾT VÔ TRÙNG</span>
-          </div>
-          <h1 class="decant-hero__title">
-            Nghệ Thuật Khám Phá Niche Trong Từng Giọt Tinh Tế
-          </h1>
-          <p class="decant-hero__desc">
-            Phòng Lab chuẩn y khoa ISO 14644 với công nghệ rút chiết xilanh kín chống oxy hóa, bảo toàn nguyên vẹn 100% cấu trúc 3 tầng hương gốc. Lựa chọn định lượng tinh hoa: 2ml, 5ml, 10ml, 20ml và an tâm với cam kết hoàn 100% tiền chiết khi lên Fullbox trong 30 ngày.
-          </p>
-          <div class="decant-hero__actions">
-            <a routerLink="/products" [queryParams]="{ size: '10' }" class="btn-primary">
-              Khám Phá Size 10ml Signature
-            </a>
-            <a routerLink="/products" [queryParams]="{ size: '2' }" class="btn-outline-gold">
-              Bộ Khám Phá 2ml Discovery
-            </a>
-          </div>
-
-          <div class="hero-stats">
-            <div class="hero-stats__item">
-              <span class="hero-stats__value">100%</span>
-              <span class="hero-stats__label">Bảo toàn nốt hương gốc</span>
-            </div>
-            <div class="hero-stats__divider"></div>
-            <div class="hero-stats__item">
-              <span class="hero-stats__value">4 Size</span>
-              <span class="hero-stats__label">2ml, 5ml, 10ml, 20ml</span>
-            </div>
-            <div class="hero-stats__divider"></div>
-            <div class="hero-stats__item">
-              <span class="hero-stats__value">30 Ngày</span>
-              <span class="hero-stats__label">Khấu trừ tiền khi lên chai</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="decant-hero__visual">
-          <div class="decant-hero__image-wrapper">
-            <img
-              src="https://images.unsplash.com/photo-1547887537-6158d64c35b3?q=80&w=900&auto=format&fit=crop"
-              alt="Phòng san chiết vô trùng Decant Privé Atelier"
-              class="decant-hero__image"
-            />
-            <div class="floating-prive-card">
-              <span class="floating-prive-card__badge">Chuẩn ISO 14644</span>
-              <div class="floating-prive-card__title">San chiết khép kín 100%</div>
-              <p class="floating-prive-card__desc">Khử khuẩn tia cực tím UV-C &amp; xilanh thủy tinh y tế 1 lần</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Bảng so sánh 4 Dung tích chiết tiêu chuẩn -->
-    <section class="decant-sizes container">
-      <div class="section-header">
-        <span class="label-caps label-bronze">ĐỊNH LƯỢNG CHUẨN MỰC</span>
-        <h2 class="section-title">Chọn Dung Tích Chiết Phù Hợp Với Bạn</h2>
-        <p class="section-desc">Mỗi giọt hương đều được định lượng chuẩn xác đến từng mililit bằng xilanh chia độ phòng lab.</p>
-      </div>
-
-      <div class="decant-sizes__grid">
-        <div class="size-card">
-          <div class="size-card__header">
-            <span class="size-card__volume">2ml</span>
-            <span class="size-card__tag">Discovery Vial</span>
-          </div>
-          <div class="size-card__sprays">~30 - 35 lần xịt</div>
-          <p class="size-card__desc">Lý tưởng để test mùi trên da 5-7 ngày trước khi quyết định đầu tư dung tích lớn hơn.</p>
-          <a routerLink="/products" [queryParams]="{ size: '2' }" class="size-card__link">Chọn mua 2ml &rarr;</a>
-        </div>
-
-        <div class="size-card">
-          <div class="size-card__header">
-            <span class="size-card__volume">5ml</span>
-            <span class="size-card__tag">Travel Pocket</span>
-          </div>
-          <div class="size-card__sprays">~75 - 80 lần xịt</div>
-          <p class="size-card__desc">Kích thước gọn nhẹ, hoàn hảo cho những chuyến công tác hoặc du lịch ngắn ngày 2-3 tuần.</p>
-          <a routerLink="/products" [queryParams]="{ size: '5' }" class="size-card__link">Chọn mua 5ml &rarr;</a>
-        </div>
-
-        <div class="size-card size-card--featured">
-          <div class="size-card__badge">BÁN CHẠY NHẤT</div>
-          <div class="size-card__header">
-            <span class="size-card__volume">10ml</span>
-            <span class="size-card__tag">Signature Purse</span>
-          </div>
-          <div class="size-card__sprays">~150 - 160 lần xịt</div>
-          <p class="size-card__desc">Lựa chọn tối ưu chi phí và trải nghiệm mùi hương hàng ngày trọn vẹn từ 1-2 tháng.</p>
-          <a routerLink="/products" [queryParams]="{ size: '10' }" class="size-card__btn">Chọn mua 10ml &rarr;</a>
-        </div>
-
-        <div class="size-card">
-          <div class="size-card__header">
-            <span class="size-card__volume">20ml</span>
-            <span class="size-card__tag">Collector Flacon</span>
-          </div>
-          <div class="size-card__sprays">~300 - 320 lần xịt</div>
-          <p class="size-card__desc">Dành cho mùi hương bạn yêu thích sử dụng liên tục 3-4 tháng với mức giá tiết kiệm tối đa.</p>
-          <a routerLink="/products" [queryParams]="{ size: '20' }" class="size-card__link">Chọn mua 20ml &rarr;</a>
-        </div>
-      </div>
-    </section>
-
-  } @else {
-    <!-- EDITORIAL LUXURY HERO (Stitch Master Design) -->
-    <section class="editorial-hero">
-      <div class="container editorial-hero__inner">
-        <!-- Cột trái: Văn bản & CTA -->
-        <div class="editorial-hero__content">
-          <div class="editorial-hero__badge">
-            <svg class="editorial-hero__badge-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-              <polyline points="9 12 11 14 15 10"></polyline>
-            </svg>
-            <span class="label-caps">AUTHENTIC PRIVÉ · HAUTE PARFUMERIE &amp; LAB SAN CHIẾT</span>
+  <section class="editorial-hero">
+    <div class="container editorial-hero__inner">
+      <div class="editorial-hero__grid">
+        <!-- Cột trái: Tuyên ngôn nghệ thuật (Editorial Statement) -->
+        <div class="editorial-hero__statement">
+          <div class="editorial-hero__tag-row">
+            <span class="editorial-hero__tag-bar"></span>
+            <span class="editorial-hero__tag-text">LA HAUTE PARFUMERIE &amp; DECANT PRIVÉ</span>
           </div>
 
           <h1 class="editorial-hero__title">
-            Nghệ Thuật Khám Phá <span class="editorial-hero__title-italic">Hương Thơm</span> Độc Bản
+            Nghệ Thuật <br />
+            <span class="editorial-hero__title-italic">Hương Thơm</span> <br />
+            Vượt Thời Gian
           </h1>
 
           <p class="editorial-hero__desc">
-            Trải nghiệm những kiệt tác mùi hương niche từ Roja Dove, Creed, Le Labo, MFK... Phòng lab vô trùng ISO bảo toàn trọn vẹn từng giọt hương gốc với chính sách độc quyền trừ tiền chiết khi mua Fullbox.
+            Trải nghiệm những kiệt tác Niche &amp; Designer nguyên bản 100% cùng định dạng chai chiết xi-lanh áp suất vô trùng. Khởi đầu hành trình thưởng hương đẳng cấp với tinh thần tôn vinh xúc cảm cá nhân.
           </p>
 
+          <!-- Dual Call to Actions -->
           <div class="editorial-hero__actions">
-            <a routerLink="/products" class="btn-primary editorial-hero__btn-main">
-              Khám Phá Bộ Sưu Tập &rarr;
+            <a routerLink="/products" class="btn-obsidian editorial-hero__btn-primary">
+              <span>Khám phá Bộ Sưu Tập</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="editorial-hero__btn-arrow">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
             </a>
-            <a routerLink="/decant" class="btn-outline-gold editorial-hero__btn-sub">
-              Thử Mẫu Chiết Từ 180k
+
+            <a routerLink="/decant" class="btn-white editorial-hero__btn-secondary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="editorial-hero__btn-icon">
+                <path d="M10 2v6.29a3 3 0 0 0 .88 2.12L19 18.5a3 3 0 0 1-2.12 5.12H7.12A3 3 0 0 1 5 18.5l8.12-8.09A3 3 0 0 0 14 8.29V2"></path>
+                <line x1="8" y1="2" x2="16" y2="2"></line>
+              </svg>
+              <span>Thử Mẫu Chiết Từ 180k</span>
             </a>
           </div>
 
-          <!-- 3 Micro Trust Metas -->
+          <!-- 3 Micro Metas -->
           <div class="editorial-hero__metas">
-            <div class="editorial-hero__meta-item">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="editorial-hero__meta-icon">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                <polyline points="9 12 11 14 15 10"></polyline>
-              </svg>
-              <span>100% Cam kết chính hãng</span>
+            <div class="editorial-hero__meta-col">
+              <span class="editorial-hero__meta-num">1.250+</span>
+              <span class="editorial-hero__meta-label">Kiệt tác Niche sẵn có</span>
             </div>
-            <div class="editorial-hero__meta-item">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="editorial-hero__meta-icon">
-                <path d="M10 2v6.29a3 3 0 0 0 .88 2.12L19 18.5a3 3 0 0 1-2.12 5.12H7.12A3 3 0 0 1 5 18.5l8.12-8.09A3 3 0 0 0 14 8.29V2"></path>
-              </svg>
-              <span>Rút chiết xilanh áp suất</span>
+            <div class="editorial-hero__meta-divider"></div>
+            <div class="editorial-hero__meta-col">
+              <span class="editorial-hero__meta-num">100%</span>
+              <span class="editorial-hero__meta-label">Chuẩn phân phối chính hãng</span>
             </div>
-            <div class="editorial-hero__meta-item">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="editorial-hero__meta-icon">
-                <rect x="1" y="3" width="15" height="13"></rect>
-                <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
-                <circle cx="5.5" cy="18.5" r="2.5"></circle>
-                <circle cx="18.5" cy="18.5" r="2.5"></circle>
-              </svg>
-              <span>Giao hỏa tốc 2H</span>
+            <div class="editorial-hero__meta-divider"></div>
+            <div class="editorial-hero__meta-col">
+              <span class="editorial-hero__meta-num">4.98★</span>
+              <span class="editorial-hero__meta-label">Hơn 48.000+ tín đồ tin yêu</span>
             </div>
           </div>
         </div>
 
-        <!-- Cột phải: Mosaic hình ảnh Editorial -->
+        <!-- Cột phải: Visual Narrative Mosaic (2 ảnh lồng ghép) -->
         <div class="editorial-hero__mosaic">
-          <!-- Ảnh phụ nghiêng 2 độ ở góc trên phải -->
-          <div class="editorial-hero__accent-card">
+          <!-- Ảnh chính 4:5 Baccarat 540 trên đá travertine -->
+          <div class="editorial-hero__main-frame">
             <img
-              src="https://lh3.googleusercontent.com/aida-public/AB6AXuAwWnIcgA6qakBOK2_Fy9u_T8cZkG8Y3aWvK0B6j2F_G9d0n3Fz5l5P5X12L90M8Y7_B9n3=s800"
-              alt="Ống chiết thủy tinh y khoa 10ml"
-              class="editorial-hero__accent-img"
-            />
-            <div class="editorial-hero__accent-tag">Vial Chiết Y Khoa 10ml</div>
-          </div>
-
-          <!-- Ảnh chính 4:5 với chai Baccarat Rouge 540 trên bệ đá travertine -->
-          <div class="editorial-hero__main-card">
-            <img
-              src="https://lh3.googleusercontent.com/aida-public/AB6AXuAK3PHaVZSgiBvOtlapoxL6Hw6X7n1Rz3q9bCqgU9t8aP5e5d1MId-iHwNl11xK64cnhN0hL9u3Z14_bFkKkK8F7xX12Z6pP4Y4sBvSff9s5o0Z_K8Wb2s=s1200"
+              src="https://lh3.googleusercontent.com/aida-public/AB6AXuAK3PHaVZSgiBvOtlapoxL_N_0rBcnwUuegIR0ezqRlL43eZJxeJ85rjaGqfy_VAPKOCo6DhSjY6sbp0d9T13AuYCH_iv3zJQwo-iEqJYNmNuZzgOddn_i1X5fiijrsHIC7QOVhLF7ANObzC5klTpihVoQD1kI44B54ffgdo0FztHCIh9dpno5YyeZLn-6EphZGR5I2x0xnTSxe7s0p4SUNoq6puWjGmnkagkA5rBi7VPSvugSe1py4jg"
               alt="Baccarat Rouge 540 Extrait de Parfum trên đá Travertine"
               class="editorial-hero__main-img"
             />
 
-            <!-- Badge nổi bên dưới ảnh chính -->
-            <div class="editorial-hero__floating-badge">
-              <div class="editorial-hero__floating-header">
-                <span class="editorial-hero__floating-pill">MÙI HƯƠNG CỦA THÁNG</span>
-                <span class="editorial-hero__floating-rating">★★★★★ 4.95</span>
+            <!-- Floating Olfactory Badge -->
+            <div class="editorial-hero__floating-card">
+              <div class="editorial-hero__floating-left">
+                <span class="editorial-hero__floating-icon-box">
+                  <svg viewBox="0 0 24 24" fill="currentColor" class="editorial-hero__floating-svg">
+                    <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"></path>
+                  </svg>
+                </span>
+                <div class="editorial-hero__floating-text">
+                  <span class="editorial-hero__floating-tag">MÙI HƯƠNG CỦA THÁNG</span>
+                  <span class="editorial-hero__floating-title">Baccarat Rouge 540 Extrait</span>
+                </div>
               </div>
-              <div class="editorial-hero__floating-name">Baccarat Rouge 540 Extrait</div>
-              <div class="editorial-hero__floating-price">
-                <span class="editorial-hero__decant-price">Chiết 10ml: <strong>890.000₫</strong></span>
-                <span class="editorial-hero__full-price">Fullbox: 9.450.000₫</span>
+              <div class="editorial-hero__floating-right">
+                <span class="editorial-hero__floating-price-label">Chiết 10ml từ</span>
+                <p class="editorial-hero__floating-price-val">890.000₫</p>
               </div>
             </div>
           </div>
+
+          <!-- Staggered Accent Visual (Xoay 2.5 độ ở góc trên phải) -->
+          <div class="editorial-hero__accent-frame">
+            <img
+              src="https://lh3.googleusercontent.com/aida-public/AB6AXuAwWnIcgA6qakBOK2_Fy9ESRyU3sKVdnwbqfIdmPYiywqHoufgBsUTCHmBJ-f-uvhEmK1Vka8vcaX5QlrSZtcrklduPx9rB2JKqX0Id3SJ9yoRNln-FVxPdNCyTfCEPc-HtzKdqVZr9bK4jiQf5TVLV84ZK8hMtb82vpb4z0bxHtneXd-KMtaYExq6dBrqvlFlanI0Tz9_8rUzzDqVT84mxEnoZYTiOU0mV4QdVJPbgPfeUiq4fhy0reQ"
+              alt="Ống chiết thủy tinh nghệ nhân phun sương"
+              class="editorial-hero__accent-img"
+            />
+          </div>
         </div>
       </div>
-    </section>
+    </div>
 
-    <!-- 2. HIGH-TRUST PERKS BAR (4 Cột cam kết vàng) -->
-    <section class="trust-perks container">
+    <!-- 4 High-Trust Perks Bar -->
+    <div class="trust-perks container">
       <div class="trust-perks__grid">
-        @for (perk of trustPerks; track perk.title) {
+        @for (perk of heroPerks; track perk.title) {
           <div class="trust-perks__item">
             <div class="trust-perks__icon-box">
               @switch (perk.icon) {
                 @case ('verified') {
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="trust-perks__icon">
-                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                    <polyline points="9 12 11 14 15 10"></polyline>
+                  <svg viewBox="0 0 24 24" fill="currentColor" class="trust-perks__icon">
+                    <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"></path>
                   </svg>
                 }
                 @case ('vaccines') {
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="trust-perks__icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="trust-perks__icon">
                     <path d="M10 2v6.29a3 3 0 0 0 .88 2.12L19 18.5a3 3 0 0 1-2.12 5.12H7.12A3 3 0 0 1 5 18.5l8.12-8.09A3 3 0 0 0 14 8.29V2"></path>
                     <line x1="8" y1="2" x2="16" y2="2"></line>
                     <line x1="9" y1="14" x2="15" y2="14"></line>
                   </svg>
                 }
                 @case ('psychology') {
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="trust-perks__icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="trust-perks__icon">
                     <path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 4.44-5.04z"></path>
                     <path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-4.44-5.04z"></path>
                   </svg>
                 }
                 @default {
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="trust-perks__icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="trust-perks__icon">
                     <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
                   </svg>
                 }
               }
             </div>
-            <div class="trust-perks__body">
-              <h3 class="trust-perks__title">{{ perk.title }}</h3>
+            <div class="trust-perks__content">
+              <h4 class="trust-perks__title">{{ perk.title }}</h4>
               <p class="trust-perks__desc">{{ perk.desc }}</p>
             </div>
           </div>
         }
       </div>
-    </section>
-
-    <!-- 3. FEATURED CATEGORIES SPOTLIGHT (4 Danh mục chuẩn phong cách Stitch) -->
-    <section class="home-categories container">
-      <div class="section-header">
-        <span class="label-caps label-bronze">BỘ SƯU TẬP TUYỂN CHỌN</span>
-        <h2 class="section-title">Danh Mục Mùi Hương Nổi Bật</h2>
-        <p class="section-desc">Khám phá các phong cách nước hoa được định hình riêng cho từng cá tính và hoàn cảnh.</p>
-      </div>
-
-      <div class="home-categories__grid">
-        @for (cat of categories; track cat.id) {
-          <a
-            [routerLink]="['/products']"
-            [queryParams]="cat.queryParam"
-            class="cat-card"
-          >
-            <div class="cat-card__media">
-              <img [src]="cat.image" [alt]="cat.name" class="cat-card__image" loading="lazy" />
-              <div class="cat-card__overlay"></div>
-            </div>
-            <div class="cat-card__info">
-              <span class="cat-card__tag label-caps">{{ cat.tag }}</span>
-              <h3 class="cat-card__name">{{ cat.name }}</h3>
-              <p class="cat-card__subtitle">{{ cat.subtitle }}</p>
-              <span class="cat-card__cta">{{ cat.countCta }}</span>
-            </div>
-          </a>
-        }
-      </div>
-    </section>
-  }
-
-  <!-- ========================================================================= -->
-  <!-- 4. SẢN PHẨM BEST-SELLER / FEATURED SECTION CÓ FILTER TABS                 -->
-  <!-- ========================================================================= -->
-  <section class="home-featured container">
-    <div class="home-featured__header">
-      <div>
-        <span class="label-caps label-bronze">TUYỂN CHỌN ĐẶC SẮC</span>
-        <h2 class="home-featured__title">Kiệt Tác Niche Best-Seller</h2>
-      </div>
-
-      <!-- Scent Family Filter Pills -->
-      <div class="bestseller-tabs">
-        <button
-          type="button"
-          class="bestseller-tabs__pill"
-          [class.bestseller-tabs__pill--active]="activeBestsellerFilter() === 'all'"
-          (click)="setBestsellerFilter('all')"
-        >
-          Tất cả
-        </button>
-        <button
-          type="button"
-          class="bestseller-tabs__pill"
-          [class.bestseller-tabs__pill--active]="activeBestsellerFilter() === 'woody'"
-          (click)="setBestsellerFilter('woody')"
-        >
-          Gỗ &amp; Da Thuộc
-        </button>
-        <button
-          type="button"
-          class="bestseller-tabs__pill"
-          [class.bestseller-tabs__pill--active]="activeBestsellerFilter() === 'amber'"
-          (click)="setBestsellerFilter('amber')"
-        >
-          Hổ Phách &amp; Vani
-        </button>
-        <button
-          type="button"
-          class="bestseller-tabs__pill"
-          [class.bestseller-tabs__pill--active]="activeBestsellerFilter() === 'fresh'"
-          (click)="setBestsellerFilter('fresh')"
-        >
-          Tươi Mát &amp; Biển
-        </button>
-      </div>
-
-      <a routerLink="/products" class="home-featured__more-link">
-        Xem tất cả sản phẩm &rarr;
-      </a>
-    </div>
-
-    <!-- Product Grid -->
-    <div class="home-featured__grid">
-      @for (item of displayedBestsellers(); track item.id) {
-        <app-product-card
-          [product]="item"
-          (cardClick)="onProductCardClick($event)"
-          (addToCart)="onAddToCart($event)"
-        />
-      }
     </div>
   </section>
 
   <!-- ========================================================================= -->
-  <!-- 5. 8 LEADING FRAGRANCE HOUSES (Stitch Brands Grid)                        -->
+  <!-- 2. DANH MỤC NỔI BẬT (CATEGORIES SPOTLIGHT)                                -->
   <!-- ========================================================================= -->
-  <section class="home-brands container">
-    <div class="section-header">
-      <span class="label-caps label-bronze">NHÀ HƯƠNG DANH GIÁ</span>
-      <h2 class="section-title">Các Nhà Nước Hoa Hàng Đầu Thế Giới</h2>
-      <p class="section-desc">Hợp tác trực tiếp với những thương hiệu Haute Parfumerie biểu tượng từ Paris, London và New York.</p>
+  <section class="cat-spotlight container">
+    <div class="cat-spotlight__header">
+      <div class="cat-spotlight__header-left">
+        <span class="cat-spotlight__tag">KHÁM PHÁ BẢN THÂN QUA TẦNG HƯƠNG</span>
+        <h2 class="cat-spotlight__title">Danh Mục Nổi Bật</h2>
+      </div>
+      <p class="cat-spotlight__desc">
+        Mỗi danh mục là một không gian khứu giác biệt lập, được tinh tuyển để đồng điệu với khí chất và phong cách sống của bạn.
+      </p>
     </div>
 
-    <div class="brands-grid">
-      @for (brand of brandsList; track brand.id) {
-        <a
-          [routerLink]="['/products']"
-          [queryParams]="{ brand: brand.name }"
-          class="brand-card"
-        >
-          <div class="brand-card__country label-caps">{{ brand.sub }}</div>
-          <h3 class="brand-card__title">{{ brand.name }}</h3>
-          <span class="brand-card__badge">{{ brand.count }}</span>
+    <div class="cat-spotlight__grid">
+      @for (cat of categories; track cat.id) {
+        <a [routerLink]="['/products']" [queryParams]="cat.queryParam" class="cat-spotlight__card">
+          <div class="cat-spotlight__media">
+            <img [src]="cat.image" [alt]="cat.name" class="cat-spotlight__img" loading="lazy" />
+            <div class="cat-spotlight__overlay"></div>
+            <span class="cat-spotlight__badge">{{ cat.tag }}</span>
+          </div>
+          <div class="cat-spotlight__info">
+            <h3 class="cat-spotlight__name">{{ cat.name }}</h3>
+            <p class="cat-spotlight__subtitle">{{ cat.subtitle }}</p>
+            <div class="cat-spotlight__cta">
+              <span>{{ cat.countCta }}</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="cat-spotlight__cta-arrow">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </div>
+          </div>
         </a>
       }
     </div>
   </section>
 
   <!-- ========================================================================= -->
-  <!-- 6. DARK LABORATORY COMMITMENT SECTION (Nền đen Obsidian #141210)          -->
+  <!-- 3. TOP BÁN CHẠY (BESTSELLERS OF THE SEASON WITH DUAL PRICE BOX)           -->
   <!-- ========================================================================= -->
-  <section class="dark-lab-section">
-    <div class="container dark-lab-section__inner">
-      <div class="dark-lab-section__left">
-        <span class="label-caps label-champagne">CÔNG NGHỆ SAN CHIẾT PHÒNG LAB</span>
-        <h2 class="dark-lab-section__title">Nghệ Thuật San Chiết Nước Hoa Đỉnh Cao</h2>
-        <p class="dark-lab-section__desc">
-          Khác biệt hoàn toàn với cách chiết thủ công ngoài không khí dễ làm biến tính tinh dầu, trạm chiết Authentic Parfumerie vận hành theo tiêu chuẩn phòng sạch y tế khắt khe.
+  <section class="bestsellers">
+    <div class="container">
+      <div class="bestsellers__header">
+        <div>
+          <div class="bestsellers__tag-row">
+            <svg viewBox="0 0 24 24" fill="currentColor" class="bestsellers__tag-icon">
+              <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"></path>
+            </svg>
+            <span class="bestsellers__tag">TUYỂN TẬP KINH ĐIỂN</span>
+          </div>
+          <h2 class="bestsellers__title">Top Mùi Hương Được Săn Đón</h2>
+        </div>
+
+        <!-- Filter Pills -->
+        <div class="bestsellers__tabs">
+          <button
+            type="button"
+            class="bestsellers__tab"
+            [class.bestsellers__tab--active]="activeFilter() === 'all'"
+            (click)="setFilter('all')"
+          >
+            Tất cả (48)
+          </button>
+          <button
+            type="button"
+            class="bestsellers__tab"
+            [class.bestsellers__tab--active]="activeFilter() === 'woody'"
+            (click)="setFilter('woody')"
+          >
+            Gỗ &amp; Da Thuộc
+          </button>
+          <button
+            type="button"
+            class="bestsellers__tab"
+            [class.bestsellers__tab--active]="activeFilter() === 'amber'"
+            (click)="setFilter('amber')"
+          >
+            Hổ Phách &amp; Vani
+          </button>
+          <button
+            type="button"
+            class="bestsellers__tab"
+            [class.bestsellers__tab--active]="activeFilter() === 'fresh'"
+            (click)="setFilter('fresh')"
+          >
+            Tươi Mát &amp; Biển
+          </button>
+        </div>
+      </div>
+
+      <!-- Specialized Stitch Bestseller Cards Grid -->
+      <div class="bestsellers__grid">
+        @for (item of filteredBestsellers(); track item.id) {
+          <article class="bestseller-card" (click)="navigateToProduct(item)">
+            <!-- Khung ảnh sản phẩm -->
+            <div class="bestseller-card__media">
+              <img [src]="item.image" [alt]="item.name" class="bestseller-card__img" loading="lazy" />
+
+              <!-- Badges -->
+              <div class="bestseller-card__badges">
+                <span class="bestseller-card__badge bestseller-card__badge--dark">{{ item.badges[0] }}</span>
+                @if (item.badges[1]) {
+                  <span class="bestseller-card__badge bestseller-card__badge--gold">{{ item.badges[1] }}</span>
+                }
+              </div>
+
+              <!-- Nút Favorite -->
+              <button
+                type="button"
+                class="bestseller-card__fav-btn"
+                [class.bestseller-card__fav-btn--active]="isFavorite(item.id)"
+                (click)="toggleFavorite(item.id, $event)"
+                title="Thêm vào yêu thích"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="bestseller-card__fav-icon">
+                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                </svg>
+              </button>
+
+              <!-- Hover Action Button: Thêm vào giỏ -->
+              <div class="bestseller-card__hover-actions" (click)="$event.stopPropagation()">
+                <button
+                  type="button"
+                  class="bestseller-card__add-btn"
+                  (click)="onAddToCart(item, 'decant', $event)"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="bestseller-card__cart-icon">
+                    <circle cx="9" cy="21" r="1"></circle>
+                    <circle cx="20" cy="21" r="1"></circle>
+                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                  </svg>
+                  <span>Thêm vào giỏ</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Nội dung chi tiết sản phẩm -->
+            <div class="bestseller-card__body">
+              <span class="bestseller-card__brand">{{ item.brand }}</span>
+              <h4 class="bestseller-card__title">{{ item.name }}</h4>
+              <p class="bestseller-card__notes">{{ item.notes }}</p>
+
+              <!-- Đánh giá sao -->
+              <div class="bestseller-card__rating">
+                <div class="bestseller-card__stars">★★★★★</div>
+                <span class="bestseller-card__reviews">{{ item.rating }} ({{ item.reviewCount }} đánh giá)</span>
+              </div>
+
+              <!-- Price Tier Distinction Box (Chiết 10ml vs Fullbox cạnh nhau) -->
+              <div class="bestseller-card__price-box">
+                <div class="bestseller-card__price-tier" (click)="onAddToCart(item, 'decant', $event)" title="Nhấn để chọn mua chiết 10ml">
+                  <span class="bestseller-card__tier-label">{{ item.decantLabel }}</span>
+                  <strong class="bestseller-card__tier-val bestseller-card__tier-val--gold">
+                    {{ item.decantPrice | currencyVnd }}
+                  </strong>
+                </div>
+
+                <div class="bestseller-card__tier-divider"></div>
+
+                <div class="bestseller-card__price-tier bestseller-card__price-tier--right" (click)="onAddToCart(item, 'fullbox', $event)" title="Nhấn để chọn mua Fullbox">
+                  <span class="bestseller-card__tier-label">{{ item.fullboxLabel }}</span>
+                  <strong class="bestseller-card__tier-val">
+                    {{ item.fullboxPrice | currencyVnd }}
+                  </strong>
+                </div>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+
+      <!-- Big CTA to Decant Collection -->
+      <div class="bestsellers__cta-wrap">
+        <a routerLink="/decant" class="bestsellers__cta-btn">
+          <span>Xem Toàn Bộ 250+ Mẫu Chai Chiết 10ml Chính Hãng</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="bestsellers__cta-arrow">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================= -->
+  <!-- 4. THƯƠNG HIỆU NỔI BẬT (FEATURED BRANDS)                                   -->
+  <!-- ========================================================================= -->
+  <section class="brands-showcase container">
+    <div class="brands-showcase__header">
+      <span class="brands-showcase__tag">DANH GIA VỌNG TỘC KHỨU GIÁC</span>
+      <h2 class="brands-showcase__title">Các Nhà Nước Hoa Hàng Đầu</h2>
+      <p class="brands-showcase__desc">
+        Hợp tác và nhập khẩu chính ngạch từ các biểu tượng chế tác hương thơm danh giá bậc nhất thế giới.
+      </p>
+    </div>
+
+    <div class="brands-showcase__grid">
+      @for (brand of brandsList; track brand.id) {
+        <a [routerLink]="['/products']" [queryParams]="{ brand: brand.name }" class="brand-item">
+          <h3 class="brand-item__name">{{ brand.name }}</h3>
+          <span class="brand-item__sub">{{ brand.sub }}</span>
+          <span class="brand-item__count">{{ brand.count }}</span>
+        </a>
+      }
+    </div>
+  </section>
+
+  <!-- ========================================================================= -->
+  <!-- 5. TẠI SAO CHỌN AUTHENTIC (4 HIGH-TRUST PILLARS & DECANT SCIENCE)         -->
+  <!-- ========================================================================= -->
+  <section class="lab-science">
+    <div class="container lab-science__inner">
+      <!-- Cột trái: Triết lý & Biểu đồ Purity Sparkline -->
+      <div class="lab-science__left">
+        <span class="lab-science__tag">TIÊU CHUẨN ĐỘC BẢN TẠI VIỆT NAM</span>
+        <h2 class="lab-science__title">Nghệ Thuật Chiết Hương &amp; Cam Kết Vĩnh Viễn</h2>
+        <p class="lab-science__desc">
+          Chúng tôi hiểu rằng nước hoa là ký ức và cảm xúc thiêng liêng. Authentic là đơn vị tiên phong ứng dụng kỹ thuật chiết áp suất y khoa chuẩn châu Âu, loại bỏ hoàn toàn nguy cơ biến đổi nốt hương hay rò rỉ tinh dầu.
         </p>
 
-        <!-- 4 Bento Cards Grid -->
-        <div class="lab-bento-grid">
-          @for (pillar of bentoPillars; track pillar.title) {
-            <div class="lab-bento-card">
-              <div class="lab-bento-card__icon-box">
+        <!-- Sparkline Bar Visualization -->
+        <div class="lab-science__sparkline-box">
+          <div class="lab-science__sparkline-header">
+            <span class="lab-science__sparkline-label">Độ trọn vẹn của 3 tầng hương</span>
+            <span class="lab-science__sparkline-val">99.8%</span>
+          </div>
+          <div class="lab-science__sparkline-track">
+            <div class="lab-science__sparkline-bar"></div>
+          </div>
+          <p class="lab-science__sparkline-note">
+            So sánh quang phổ sắc ký khí giữa chai chiết áp suất Authentic và chai gốc nguyên bản từ nhà sản xuất.
+          </p>
+        </div>
+      </div>
+
+      <!-- Cột phải: 4 Pillar Bento Cards -->
+      <div class="lab-science__right">
+        <div class="lab-science__bento-grid">
+          @for (pillar of sciencePillars; track pillar.title) {
+            <div class="bento-card">
+              <div class="bento-card__icon-box">
                 @switch (pillar.icon) {
                   @case ('gavel') {
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="lab-bento-card__icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="bento-card__icon">
                       <path d="M14.5 2.5l7 7-3.5 3.5-7-7z"></path>
                       <path d="M9.5 7.5L2 15l2 2 7.5-7.5"></path>
                       <path d="M14 17l4 4"></path>
@@ -404,21 +405,21 @@
                     </svg>
                   }
                   @case ('sanitizer') {
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="lab-bento-card__icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="bento-card__icon">
                       <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
                       <path d="M10 12h4"></path>
                       <path d="M12 10v4"></path>
                     </svg>
                   }
                   @case ('view_column') {
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="lab-bento-card__icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="bento-card__icon">
                       <rect x="4" y="3" width="4" height="18"></rect>
                       <rect x="10" y="3" width="4" height="18"></rect>
                       <rect x="16" y="3" width="4" height="18"></rect>
                     </svg>
                   }
                   @default {
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="lab-bento-card__icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="bento-card__icon">
                       <polyline points="23 4 23 10 17 10"></polyline>
                       <polyline points="1 20 1 14 7 14"></polyline>
                       <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
@@ -426,71 +427,48 @@
                   }
                 }
               </div>
-              <h4 class="lab-bento-card__title">{{ pillar.title }}</h4>
-              <p class="lab-bento-card__desc">{{ pillar.desc }}</p>
+              <h4 class="bento-card__title">{{ pillar.title }}</h4>
+              <p class="bento-card__desc">{{ pillar.desc }}</p>
             </div>
           }
-        </div>
-
-        <!-- Progress purity metric -->
-        <div class="lab-purity">
-          <div class="lab-purity__header">
-            <span class="lab-purity__label">Độ Tinh Khiết &amp; Bảo Toàn Nguyên Bản</span>
-            <span class="lab-purity__value">99.8%</span>
-          </div>
-          <div class="lab-purity__track">
-            <div class="lab-purity__bar"></div>
-          </div>
-        </div>
-
-        <div class="dark-lab-section__cta">
-          <a routerLink="/decant" class="btn-primary">
-            Khám Phá Phòng Lab Chiết Hương &rarr;
-          </a>
-        </div>
-      </div>
-
-      <div class="dark-lab-section__right">
-        <div class="lab-visual-card">
-          <img
-            src="https://images.unsplash.com/photo-1547887537-6158d64c35b3?q=80&w=800&auto=format&fit=crop"
-            alt="San chiết phòng lab vô trùng"
-            class="lab-visual-card__img"
-          />
-          <div class="lab-guarantee-badge">
-            <div class="lab-guarantee-badge__title">BẢO HIỂM MÙI HƯƠNG TRỌN ĐỜI</div>
-            <p class="lab-guarantee-badge__text">
-              Nếu phát hiện mùi hương bị biến chất trong suốt quá trình sử dụng, đổi mới hoặc hoàn tiền ngay trong 24h.
-            </p>
-          </div>
         </div>
       </div>
     </div>
   </section>
 
   <!-- ========================================================================= -->
-  <!-- 7. TESTIMONIALS SECTION (3 Đánh giá khách hàng VIP với Avatar chuẩn)       -->
+  <!-- 6. CẢM NHẬN TỪ KHÁCH HÀNG & KOL (TESTIMONIALS)                             -->
   <!-- ========================================================================= -->
-  <section class="home-reviews container">
-    <div class="section-header">
-      <span class="label-caps label-bronze">CẢM NHẬN KHÁCH HÀNG</span>
-      <h2 class="section-title">Tiếng Nói Từ Những Nhà Sưu Tầm Mùi Hương</h2>
-      <p class="section-desc">Hơn 15.000 khách hàng VIP và người yêu thích nước hoa Niche đã tin tưởng lựa chọn Authentic.</p>
+  <section class="reviews-section container">
+    <div class="reviews-section__header">
+      <div>
+        <span class="reviews-section__tag">CỘNG ĐỒNG THƯỞNG HƯƠNG TINH HOA</span>
+        <h2 class="reviews-section__title">Cảm Nhận Khách Hàng</h2>
+      </div>
+
+      <div class="reviews-section__rating-summary">
+        <div class="reviews-section__stars">★★★★★</div>
+        <strong class="reviews-section__score">4.98/5.0</strong>
+        <span class="reviews-section__count">(Từ hơn 12.800+ đánh giá xác thực)</span>
+      </div>
     </div>
 
-    <div class="reviews-grid">
+    <div class="reviews-section__grid">
       @for (rev of testimonials; track rev.author) {
-        <div class="review-card">
-          <div class="review-card__header">
-            <div class="review-card__stars">★★★★★</div>
-            <span class="review-card__badge">{{ rev.productBadge }}</span>
+        <div class="review-box">
+          <div class="review-box__upper">
+            <div class="review-box__rating-row">
+              <span class="review-box__stars">★★★★★</span>
+              <span class="review-box__badge">{{ rev.productBadge }}</span>
+            </div>
+            <p class="review-box__quote">“{{ rev.quote }}”</p>
           </div>
-          <p class="review-card__quote">“{{ rev.quote }}”</p>
-          <div class="review-card__author-box">
-            <img [src]="rev.avatar" [alt]="rev.author" class="review-card__avatar-img" />
-            <div>
-              <div class="review-card__author-name">{{ rev.author }}</div>
-              <div class="review-card__author-meta">{{ rev.role }}</div>
+
+          <div class="review-box__author-row">
+            <img [src]="rev.avatar" [alt]="rev.author" class="review-box__avatar" />
+            <div class="review-box__author-meta">
+              <strong class="review-box__author-name">{{ rev.author }}</strong>
+              <span class="review-box__author-role">{{ rev.role }}</span>
             </div>
           </div>
         </div>
@@ -499,40 +477,61 @@
   </section>
 
   <!-- ========================================================================= -->
-  <!-- 8. VOUCHER BANNER (Ưu đãi thành viên mới 200.000đ & E-Book)               -->
+  <!-- 7. VIP PERFUME CLUB BANNER & VOUCHER 200.000₫                            -->
   <!-- ========================================================================= -->
-  <section class="voucher-section container">
-    <div class="voucher-card">
-      <div class="voucher-card__content">
-        <span class="label-caps label-champagne">CÂU LẠC BỘ THÀNH VIÊN AUTHENTIC PRIVÉ</span>
-        <h2 class="voucher-card__title">Nhận Ngay Voucher 200.000₫ &amp; E-Book "Bản Đồ Nốt Hương Niche"</h2>
-        <p class="voucher-card__desc">
-          Đăng ký tham gia cộng đồng mùi hương thượng lưu. Nhận ngay cẩm nang 50 trang phân tích nốt hương chuyên sâu cùng đặc quyền mua các mẻ chiết giới hạn trước giờ mở bán công khai.
-        </p>
+  <section class="vip-voucher container">
+    <div class="vip-voucher__card">
+      <div class="vip-voucher__ambient-glow"></div>
 
-        @if (newsletterSubscribed()) {
-          <div class="voucher-success">
-            <div class="voucher-success__icon">✓</div>
-            <div>
-              <strong>Đăng ký thành công!</strong>
-              <p>Mã voucher <strong>PRIVE200K</strong> và liên kết tải E-Book đã được gửi về hòm thư của bạn. Vui lòng kiểm tra hộp thư đến.</p>
-            </div>
+      <div class="vip-voucher__inner">
+        <div class="vip-voucher__content">
+          <div class="vip-voucher__tag-row">
+            <svg viewBox="0 0 24 24" fill="currentColor" class="vip-voucher__tag-icon">
+              <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+              <line x1="2" y1="10" x2="22" y2="10"></line>
+            </svg>
+            <span class="vip-voucher__tag">CẨM NANG HƯƠNG THƠM &amp; ĐÃI NGỘ THÀNH VIÊN</span>
           </div>
-        } @else {
-          <form class="voucher-form" (submit)="onSubscribeVoucher(); $event.preventDefault()">
-            <input
-              type="email"
-              [(ngModel)]="emailInput"
-              name="email"
-              placeholder="Nhập địa chỉ email của bạn..."
-              required
-              class="voucher-form__input"
-            />
-            <button type="submit" class="voucher-form__submit btn-primary">
-              Nhận Voucher &amp; E-Book
-            </button>
-          </form>
-        }
+
+          <h3 class="vip-voucher__title">
+            Nhận Voucher <span class="vip-voucher__title-gold">200.000₫</span> Cho Đơn Chiết Đầu Tiên
+          </h3>
+
+          <p class="vip-voucher__desc">
+            Đăng ký để nhận ngay cuốn e-book “Nghệ Thuật Phân Biệt Tầng Hương Niche 2024”, nhận thiệp mời Private Sale và đặc quyền thử mẫu hương hiếm trước ngày ra mắt chính thức.
+          </p>
+        </div>
+
+        <div class="vip-voucher__action">
+          @if (isVoucherSubscribed()) {
+            <div class="vip-voucher__success">
+              <strong>✓ Đăng ký thành công!</strong>
+              <p>Mã voucher 200.000₫ &amp; liên kết tải e-book đã được gửi về email của bạn.</p>
+            </div>
+          } @else {
+            <form class="vip-voucher__form" (submit)="onSubscribeVoucher(); $event.preventDefault()">
+              <input
+                type="email"
+                [(ngModel)]="emailInput"
+                name="vipEmail"
+                placeholder="Nhập email của quý khách..."
+                required
+                class="vip-voucher__input"
+              />
+              <button type="submit" class="vip-voucher__btn">
+                Nhận Ưu Đãi
+              </button>
+            </form>
+
+            <div class="vip-voucher__security">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="vip-voucher__lock-icon">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+              <span>Bảo mật thông tin 100%. Không spam, quý khách có thể hủy đăng ký bất cứ lúc nào.</span>
+            </div>
+          }
+        </div>
       </div>
     </div>
   </section>
