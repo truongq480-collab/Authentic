@@ -11,7 +11,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { CartService } from '../../../core/services/cart.service';
 import { ApiService } from '../../../core/services/api.service';
-import { DecantOrderItem, Order } from '../../../core/models/order.model';
+import { DecantOrderItem, Order, VatInvoiceInfo } from '../../../core/models/order.model';
 import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
 import { PerfumeVolumePipe } from '../../../shared/pipes/perfume-volume.pipe';
 
@@ -49,6 +49,36 @@ export class CheckoutComponent implements OnDestroy {
     'Căn hộ 12B Tòa nhà Landmark Riverside, 2 Bis Tôn Đức Thắng'
   );
   readonly deliveryNotes = signal<string>('');
+
+  // --- THÔNG TIN XUẤT HÓA ĐƠN ĐIỆN TỬ VAT (FT-03) ---
+  readonly requiresVatInvoice = signal<boolean>(false);
+  readonly vatCompanyName = signal<string>('');
+  readonly vatTaxCode = signal<string>('');
+  readonly vatAddress = signal<string>('');
+  readonly vatEmail = signal<string>('');
+
+  /**
+   * Kiểm tra định dạng Mã Số Thuế doanh nghiệp hợp lệ (10 chữ số hoặc 13 chữ số)
+   * Theo quy chuẩn Tổng Cục Thuế Việt Nam
+   */
+  readonly isTaxCodeValid = computed<boolean>(() => {
+    const code = this.vatTaxCode().trim().replace(/\s+/g, '');
+    if (!code) return false;
+    return /^\d{10}$/.test(code) || /^\d{13}$/.test(code) || /^\d{10}-\d{3}$/.test(code);
+  });
+
+  /**
+   * Kiểm tra toàn bộ form VAT đã hợp lệ chưa
+   */
+  readonly isVatFormValid = computed<boolean>(() => {
+    if (!this.requiresVatInvoice()) return true;
+    return (
+      this.vatCompanyName().trim().length >= 3 &&
+      this.isTaxCodeValid() &&
+      this.vatAddress().trim().length >= 5 &&
+      /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.vatEmail().trim())
+    );
+  });
 
   // --- PHƯƠNG THỨC GIAO HÀNG (SECTION 2) ---
   readonly shippingMethod = signal<'express_2h' | 'standard'>('express_2h');
@@ -203,6 +233,29 @@ export class CheckoutComponent implements OnDestroy {
   }
 
   /**
+   * Bật/Tắt tùy chọn xuất Hóa Đơn Điện Tử VAT
+   */
+  toggleVatInvoice(): void {
+    const nextState = !this.requiresVatInvoice();
+    this.requiresVatInvoice.set(nextState);
+    if (nextState && !this.vatEmail()) {
+      this.vatEmail.set(this.email());
+    }
+  }
+
+  /**
+   * Điền nhanh thông tin doanh nghiệp mẫu để kiểm thử tính năng xuất hóa đơn VAT
+   */
+  fillSampleVatData(): void {
+    this.requiresVatInvoice.set(true);
+    this.vatCompanyName.set('CÔNG TY CỔ PHẦN HAUTE LUXURY VIỆT NAM');
+    this.vatTaxCode.set('0316889988');
+    this.vatAddress.set('Tầng 18 Landmark 81, 720A Điện Biên Phủ, Phường 22, Bình Thạnh, TP. Hồ Chí Minh');
+    this.vatEmail.set(this.email() || 'ke-toan@hauteluxury.vn');
+    this.showToast('Đã điền thông tin doanh nghiệp mẫu thành công!');
+  }
+
+  /**
    * Xác nhận đặt hàng & tạo đơn chuyển sang Phòng Lab San Chiết
    */
   placeOrder(): void {
@@ -214,6 +267,11 @@ export class CheckoutComponent implements OnDestroy {
 
     if (!this.fullName() || !this.phone() || !this.detailedAddress()) {
       this.showToast('Vui lòng điền đầy đủ các thông tin giao nhận bắt buộc (*)!');
+      return;
+    }
+
+    if (this.requiresVatInvoice() && !this.isVatFormValid()) {
+      this.showToast('Vui lòng kiểm tra lại thông tin Hóa Đơn VAT (Mã số thuế 10-13 số, Tên Cty, Địa chỉ, Email)!');
       return;
     }
 
@@ -254,6 +312,15 @@ export class CheckoutComponent implements OnDestroy {
       .filter(Boolean)
       .join(' | ');
 
+    const vatData: VatInvoiceInfo | undefined = this.requiresVatInvoice()
+      ? {
+          companyName: this.vatCompanyName().trim(),
+          taxCode: this.vatTaxCode().trim().toUpperCase(),
+          companyAddress: this.vatAddress().trim(),
+          invoiceEmail: this.vatEmail().trim(),
+        }
+      : undefined;
+
     const order = this.apiService.createOrder({
       orderChannel: 'ONLINE',
       customer: {
@@ -275,6 +342,7 @@ export class CheckoutComponent implements OnDestroy {
           : 'CARD',
       paymentStatus: this.selectedPayment() === 'cod' ? 'UNPAID' : 'PAID',
       shippingMethod: this.shippingMethod(),
+      vatInvoice: vatData,
     });
 
     this.orderCode.set(order.id);

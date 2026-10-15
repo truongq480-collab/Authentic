@@ -10,7 +10,7 @@ import { Product } from '../models/product.model';
 import { BrandInfo, MOCK_BRANDS } from '../../mock-data/brands.mock';
 import { MOCK_PERFUMES } from '../../mock-data/perfumes.mock';
 import { MOCK_ORDERS } from '../../mock-data/orders.mock';
-import { Order, OrderDecantStatus, OrderChannel, DecantOrderItem, CustomerOrderInfo, PaymentStatus } from '../models/order.model';
+import { Order, OrderDecantStatus, OrderChannel, DecantOrderItem, CustomerOrderInfo, PaymentStatus, VatInvoiceInfo } from '../models/order.model';
 import { StorageService, STORAGE_KEYS } from './storage.service';
 
 /** Bộ lọc tìm kiếm sản phẩm */
@@ -38,6 +38,8 @@ export interface CreateOrderDto {
   paymentStatus?: PaymentStatus;
   cashierName?: string;
   shippingMethod?: 'express_2h' | 'standard';
+  /** Thông tin xuất hóa đơn VAT điện tử */
+  vatInvoice?: VatInvoiceInfo;
 }
 
 @Injectable({
@@ -270,6 +272,7 @@ export class ApiService {
       packageWeightGrams: 350 + dto.items.length * 45,
       packageSpec:
         'Chai Borosilicate vô trùng, Hộp sơn mài lót nhung, Túi gel giữ lạnh bảo ôn & Niêm phong sáp đỏ',
+      vatInvoice: dto.vatInvoice,
     };
 
     this.orders.update((list) => [newOrder, ...list]);

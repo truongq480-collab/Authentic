@@ -110,4 +110,22 @@ export interface Order {
   packageWeightGrams?: number;
   /** Quy cách đóng gói bảo ôn */
   packageSpec?: string;
+
+  // --- THÔNG TIN HÓA ĐƠN ĐIỆN TỬ VAT (FT-03) ---
+  /** Thông tin xuất hóa đơn VAT nếu khách hàng yêu cầu */
+  vatInvoice?: VatInvoiceInfo;
+}
+
+/**
+ * Thông tin xuất Hóa Đơn Điện Tử Giá Trị Gia Tăng (VAT)
+ */
+export interface VatInvoiceInfo {
+  /** Tên công ty / Cơ quan / Tổ chức mua hàng */
+  companyName: string;
+  /** Mã số thuế doanh nghiệp (10 số hoặc 13 số, VD: 0316889988) */
+  taxCode: string;
+  /** Địa chỉ trụ sở chính đăng ký theo GPKD */
+  companyAddress: string;
+  /** Địa chỉ email nhận hóa đơn điện tử (.xml / .pdf) */
+  invoiceEmail: string;
 }

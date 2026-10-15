@@ -4,7 +4,8 @@
     <div class="container header__topbar-inner">
       <div class="header__topbar-left">
         <div class="header__topbar-item">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="header__topbar-icon header__topbar-icon--gold">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            class="header__topbar-icon header__topbar-icon--gold">
             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
             <polyline points="9 12 11 14 15 10"></polyline>
           </svg>
@@ -12,12 +13,15 @@
         </div>
         <span class="header__topbar-divider">|</span>
         <div class="header__topbar-item header__topbar-item--hide-mobile">
-          <a routerLink="/promotions" class="header__topbar-link">Miễn phí giao hàng đơn từ 1.000.000đ</a>
+          <span>Miễn phí giao hàng đơn từ 1.000.000đ</span>
         </div>
         <span class="header__topbar-divider header__topbar-item--hide-mobile">|</span>
         <div class="header__topbar-item header__topbar-hotline">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="header__topbar-icon header__topbar-icon--gold">
-            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            class="header__topbar-icon header__topbar-icon--gold">
+            <path
+              d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z">
+            </path>
           </svg>
           <span>Hotline: <strong>1900 8899</strong></span>
         </div>
@@ -25,19 +29,8 @@
 
       <div class="header__topbar-right">
         <div class="header__topbar-item">
-          <a routerLink="/order-tracking" class="header__topbar-link">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="header__topbar-icon header__topbar-icon--gold">
-              <rect x="1" y="3" width="15" height="13"></rect>
-              <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
-              <circle cx="5.5" cy="18.5" r="2.5"></circle>
-              <circle cx="18.5" cy="18.5" r="2.5"></circle>
-            </svg>
-            <span>Tra Cứu Đơn Hàng</span>
-          </a>
-        </div>
-        <span class="header__topbar-divider">|</span>
-        <div class="header__topbar-item">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="header__topbar-icon header__topbar-icon--gold">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            class="header__topbar-icon header__topbar-icon--gold">
             <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
             <circle cx="12" cy="10" r="3"></circle>
           </svg>
@@ -61,9 +54,7 @@
       <a routerLink="/" class="header__logo">
         <img
           src="https://lh3.googleusercontent.com/aida-public/AB6AXuC8iMQZuNkz-jGdCSHCh1yLteTABtLTX9qUNmg_y_RKISL7HEuoeAV4vySkZfgmJCfculiSa3bUgmneDHkclZkc_bT96Bpkt4OV9UcHh0DK12a1703U0qBrVJaYKuxKug73h74Ep_FLevIejNi-oQgklm2hcJxYuKzCVpML5zVsf3L9CI_oX1oFIoYn9MSWPmo1ZWsJUzz8sF_H8uCgCJytlOXk-E9Eqs5sjZ0PZT7yqvUW_DvvN84T2I_PESBV47zLMO0"
-          alt="Authentic Logo Emblem"
-          class="header__logo-img"
-        />
+          alt="Authentic Logo Emblem" class="header__logo-img" />
         <div class="header__logo-text">
           <span class="header__logo-title">AUTHENTIC</span>
           <span class="header__logo-subtitle">HAUTE PARFUMERIE</span>
@@ -77,15 +68,11 @@
             <circle cx="11" cy="11" r="8"></circle>
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
           </svg>
-          <input
-            type="text"
-            class="header__search-input"
-            [(ngModel)]="searchQuery"
-            name="search"
-            placeholder="Tìm theo tên nước hoa, thương hiệu (Roja, Creed, Le Labo, Tom Ford...)"
-          />
+          <input type="text" class="header__search-input" [(ngModel)]="searchQuery" name="search"
+            placeholder="Tìm theo tên nước hoa, thương hiệu (Roja, Creed, Le Labo, Tom Ford...)" />
           <button type="button" class="header__search-tune" (click)="onSearch()" title="Lọc chi tiết">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="header__search-tune-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              class="header__search-tune-icon">
               <line x1="4" y1="21" x2="4" y2="14"></line>
               <line x1="4" y1="10" x2="4" y2="3"></line>
               <line x1="12" y1="21" x2="12" y2="12"></line>
@@ -106,7 +93,9 @@
         <a routerLink="/products" class="header__action-btn" title="Danh sách yêu thích">
           <div class="header__action-circle">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="header__action-svg">
-              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+              <path
+                d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z">
+              </path>
             </svg>
           </div>
           <span class="header__badge-count">3</span>
@@ -132,85 +121,68 @@
 
         <!-- AUTH STATE: Khách VIP vs Khách Vãng Lai -->
         @if (isLoggedIn()) {
-          <!-- Trạng Thái 01: Khách VIP Đã Đăng Nhập (Ngọc Trâm - VIP Gold) -->
-          <div class="header__user-wrapper">
-            <button
-              type="button"
-              class="header__user-profile"
-              (click)="toggleUserMenu()"
-              aria-label="Tài khoản khách hàng"
-            >
-              <div class="header__avatar-box">
-                <img
-                  src="https://lh3.googleusercontent.com/aida/AEtjO1UnugjPHcoeNpmOGHUBPEuIFSR1-_QdDM--N8BV1d9DASJ32Syr1Dwcjaw7iQlvfkKlSmI4Rb_FwQgTgD7VnbYa3SniipagAfMJlWckz20ZR75VQyNwTlmBVVbqTQtWj5JKbMQWE8C0c6XtCQ1lW_ewvAtRCm_Av_RaNEs25zJK1TUykl3bF-iUFS68c7U_n58lhPuJksDU_hGqqvq-8E3REcZso5xe53thflBg0EkijeA24NEDY-QPXffS"
-                  alt="Avatar Ngọc Trâm"
-                  class="header__avatar-img"
-                />
-                <span class="header__avatar-star" title="Thành viên VIP">★</span>
-              </div>
-              <div class="header__user-meta">
-                <span class="header__user-name">Ngọc Trâm</span>
-                <span class="header__user-vip-pill">VIP Gold</span>
-              </div>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="header__user-chevron">
-                <polyline points="6 9 12 15 18 9"></polyline>
-              </svg>
-            </button>
+        <!-- Trạng Thái 01: Khách VIP Đã Đăng Nhập (Ngọc Trâm - VIP Gold) -->
+        <div class="header__user-wrapper">
+          <button type="button" class="header__user-profile" (click)="toggleUserMenu()"
+            aria-label="Tài khoản khách hàng">
+            <div class="header__avatar-box">
+              <img
+                src="https://lh3.googleusercontent.com/aida/AEtjO1UnugjPHcoeNpmOGHUBPEuIFSR1-_QdDM--N8BV1d9DASJ32Syr1Dwcjaw7iQlvfkKlSmI4Rb_FwQgTgD7VnbYa3SniipagAfMJlWckz20ZR75VQyNwTlmBVVbqTQtWj5JKbMQWE8C0c6XtCQ1lW_ewvAtRCm_Av_RaNEs25zJK1TUykl3bF-iUFS68c7U_n58lhPuJksDU_hGqqvq-8E3REcZso5xe53thflBg0EkijeA24NEDY-QPXffS"
+                alt="Avatar Ngọc Trâm" class="header__avatar-img" />
+              <span class="header__avatar-star" title="Thành viên VIP">★</span>
+            </div>
+            <div class="header__user-meta">
+              <span class="header__user-name">Ngọc Trâm</span>
+              <span class="header__user-vip-pill">VIP Gold</span>
+            </div>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="header__user-chevron">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
 
-            <!-- Dropdown Menu -->
-            @if (isUserMenuOpen()) {
-              <div class="header__user-dropdown" (click)="$event.stopPropagation()">
-                <div class="header__dropdown-header">
-                  <strong>Ngọc Trâm</strong>
-                  <span class="header__dropdown-tier">Hội Viên VIP Gold (Tích lũy 18.500.000₫)</span>
-                </div>
-                <div class="header__dropdown-divider"></div>
-                <a routerLink="/cart" class="header__dropdown-item" (click)="isUserMenuOpen.set(false)">
-                  <span>Đơn Hàng Của Tôi</span>
-                </a>
-                <a routerLink="/products" class="header__dropdown-item" (click)="isUserMenuOpen.set(false)">
-                  <span>Sổ Nốt Hương Đã Lưu</span>
-                </a>
-                <div class="header__dropdown-divider"></div>
-                <button type="button" class="header__dropdown-item header__dropdown-item--switch" (click)="toggleAuthState($event)">
-                  <span>Chuyển sang Khách Vãng Lai (Demo)</span>
-                </button>
-              </div>
-            }
+          <!-- Dropdown Menu -->
+          @if (isUserMenuOpen()) {
+          <div class="header__user-dropdown" (click)="$event.stopPropagation()">
+            <div class="header__dropdown-header">
+              <strong>Ngọc Trâm</strong>
+              <span class="header__dropdown-tier">Hội Viên VIP Gold (Tích lũy 18.500.000₫)</span>
+            </div>
+            <div class="header__dropdown-divider"></div>
+            <a routerLink="/cart" class="header__dropdown-item" (click)="isUserMenuOpen.set(false)">
+              <span>Đơn Hàng Của Tôi</span>
+            </a>
+            <a routerLink="/products" class="header__dropdown-item" (click)="isUserMenuOpen.set(false)">
+              <span>Sổ Nốt Hương Đã Lưu</span>
+            </a>
+            <div class="header__dropdown-divider"></div>
+            <button type="button" class="header__dropdown-item header__dropdown-item--switch"
+              (click)="toggleAuthState($event)">
+              <span>Chuyển sang Khách Vãng Lai (Demo)</span>
+            </button>
           </div>
+          }
+        </div>
         } @else {
-          <!-- Trạng Thái 02: Khách Vãng Lai Chưa Đăng Nhập -->
-          <div class="header__guest-auth">
-            <button
-              type="button"
-              class="header__guest-login"
-              (click)="toggleAuthState($event)"
-              title="Đăng nhập tài khoản"
-            >
-              Đăng Nhập
-            </button>
-            <button
-              type="button"
-              class="header__guest-register"
-              (click)="toggleAuthState($event)"
-              title="Đăng ký tài khoản VIP"
-            >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="header__guest-icon">
-                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                <circle cx="12" cy="7" r="4"></circle>
-              </svg>
-              <span>Đăng Ký</span>
-            </button>
-          </div>
+        <!-- Trạng Thái 02: Khách Vãng Lai Chưa Đăng Nhập -->
+        <div class="header__guest-auth">
+          <button type="button" class="header__guest-login" (click)="toggleAuthState($event)"
+            title="Đăng nhập tài khoản">
+            Đăng Nhập
+          </button>
+          <button type="button" class="header__guest-register" (click)="toggleAuthState($event)"
+            title="Đăng ký tài khoản VIP">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="header__guest-icon">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+            <span>Đăng Ký</span>
+          </button>
+        </div>
         }
 
         <!-- Mobile Menu Toggle Button -->
-        <button
-          type="button"
-          class="header__mobile-toggle"
-          (click)="toggleMobileMenu()"
-          aria-label="Mở menu điều hướng"
-        >
+        <button type="button" class="header__mobile-toggle" (click)="toggleMobileMenu()"
+          aria-label="Mở menu điều hướng">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="header__mobile-icon">
             <line x1="3" y1="12" x2="21" y2="12"></line>
             <line x1="3" y1="6" x2="21" y2="6"></line>
@@ -226,72 +198,47 @@
     <div class="container header__nav-inner">
       <ul class="header__menu">
         <li class="header__menu-item">
-          <a
-            routerLink="/"
-            routerLinkActive="header__menu-link--active"
-            [routerLinkActiveOptions]="{ exact: true }"
-            class="header__menu-link"
-            (click)="closeMobileMenu()"
-          >
+          <a routerLink="/home" routerLinkActive="header__menu-link--active" class="header__menu-link"
+            (click)="closeMobileMenu()">
             TRANG CHỦ
           </a>
         </li>
         <li class="header__menu-item">
-          <a
-            routerLink="/products"
-            routerLinkActive="header__menu-link--active"
-            class="header__menu-link"
-            (click)="closeMobileMenu()"
-          >
+          <a routerLink="/products" routerLinkActive="header__menu-link--active" class="header__menu-link"
+            (click)="closeMobileMenu()">
             BỘ SƯU TẬP
           </a>
         </li>
         <li class="header__menu-item">
-          <a
-            routerLink="/decant"
-            routerLinkActive="header__menu-link--active"
-            class="header__menu-link"
-            (click)="closeMobileMenu()"
-          >
+          <a routerLink="/decant" routerLinkActive="header__menu-link--active" class="header__menu-link"
+            (click)="closeMobileMenu()">
             CHAI CHIẾT (DECANT)
           </a>
         </li>
         <li class="header__menu-item">
-          <a
-            routerLink="/brands"
-            routerLinkActive="header__menu-link--active"
-            class="header__menu-link"
-            (click)="closeMobileMenu()"
-          >
+          <a routerLink="/brands" routerLinkActive="header__menu-link--active" class="header__menu-link"
+            (click)="closeMobileMenu()">
             THƯƠNG HIỆU
           </a>
         </li>
         <li class="header__menu-item">
-          <a
-            routerLink="/knowledge"
-            routerLinkActive="header__menu-link--active"
-            class="header__menu-link"
-            (click)="closeMobileMenu()"
-          >
+          <a routerLink="/knowledge" routerLinkActive="header__menu-link--active" class="header__menu-link"
+            (click)="closeMobileMenu()">
             KIẾN THỨC HƯƠNG THƠM
           </a>
         </li>
         <li class="header__menu-item">
-          <a
-            routerLink="/promotions"
-            routerLinkActive="header__menu-link--active"
-            class="header__menu-link header__menu-link--promo"
-            (click)="closeMobileMenu()"
-          >
-            <span>KHUYẾN MÃI</span>
-            <span class="header__promo-badge">Ưu Đãi</span>
+          <a routerLink="/promotions" routerLinkActive="header__menu-link--active"
+            class="header__menu-link header__menu-link--promo" (click)="closeMobileMenu()">
+            KHUYẾN MÃI
           </a>
         </li>
       </ul>
 
       <!-- Shortcut Switcher to POS / Admin for testing -->
       <div class="header__shortcuts">
-        <a routerLink="/pos" class="header__shortcut-btn header__shortcut-btn--pos" (click)="closeMobileMenu()" title="Mở máy bán hàng POS">
+        <a routerLink="/pos" class="header__shortcut-btn header__shortcut-btn--pos" (click)="closeMobileMenu()"
+          title="Mở máy bán hàng POS">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="header__shortcut-svg">
             <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
             <line x1="8" y1="21" x2="16" y2="21"></line>
@@ -299,9 +246,12 @@
           </svg>
           <span>Máy POS Thu Ngân</span>
         </a>
-        <a routerLink="/admin/dashboard" class="header__shortcut-btn header__shortcut-btn--admin" (click)="closeMobileMenu()" title="Mở Trạm San Chiết Admin">
+        <a routerLink="/admin/dashboard" class="header__shortcut-btn header__shortcut-btn--admin"
+          (click)="closeMobileMenu()" title="Mở Trạm San Chiết Admin">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="header__shortcut-svg">
-            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path>
+            <path
+              d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z">
+            </path>
           </svg>
           <span>Trạm Chiết Admin</span>
         </a>

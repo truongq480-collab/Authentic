@@ -178,6 +178,19 @@ export const MOCK_ORDERS: Order[] = [
     receiptPrintCount: 0,
     createdAt: '2026-10-14T10:50:00Z',
     updatedAt: '2026-10-14T11:15:00Z',
+    trackingNumber: 'GRAB-AUT-20261014-9921',
+    carrierName: 'Giao Hàng Hỏa Tốc Bảo Ôn 2H (Thùng Giữ Lạnh 20°C)',
+    shippingMethod: 'express_2h',
+    estimatedDelivery: 'Hôm nay trước 15:30 (Giao hỏa tốc 120 phút)',
+    timelineStep: 2,
+    packageWeightGrams: 395,
+    packageSpec: 'Chai Borosilicate vô trùng, Hộp sơn mài lót nhung, Túi gel giữ lạnh bảo ôn & Niêm phong sáp đỏ',
+    vatInvoice: {
+      companyName: 'CÔNG TY TNHH TRUYỀN THÔNG & ĐẦU TƯ YẾN LÊ',
+      taxCode: '0109887766',
+      companyAddress: 'Tầng 8 Tòa nhà Capital Tower, 109 Trần Hưng Đạo, P. Cửa Nam, Q. Hoàn Kiếm, Hà Nội',
+      invoiceEmail: 'hoangyen.le@outlook.com',
+    },
   },
 ];
 

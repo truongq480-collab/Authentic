@@ -393,6 +393,186 @@
 }
 
 // ------------------------------------------------------------------------------
+// VAT INVOICE ACCORDION BOX (FT-03)
+// ------------------------------------------------------------------------------
+.checkout-vat-box {
+  margin-top: $space-md;
+  border: 1px solid rgba(197, 153, 72, 0.3);
+  background-color: rgba(247, 244, 238, 0.5);
+  transition: all $transition-base;
+  padding: 14px 16px;
+
+  &--active {
+    border-color: $color-primary;
+    background-color: #ffffff;
+    box-shadow: 0 4px 16px rgba(140, 94, 40, 0.06);
+  }
+
+  &__trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  &__checkbox-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  &__checkbox {
+    width: 18px;
+    height: 18px;
+    accent-color: $color-primary;
+    cursor: pointer;
+    margin: 0;
+  }
+
+  &__label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    cursor: pointer;
+    margin: 0;
+  }
+
+  &__title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: $color-obsidian;
+    letter-spacing: 0.01em;
+  }
+
+  &__badge-official {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 2px 7px;
+    background-color: rgba(140, 94, 40, 0.12);
+    color: $color-primary-dark;
+    border: 1px solid rgba(197, 153, 72, 0.3);
+    border-radius: 2px;
+  }
+
+  &__chevron {
+    font-size: 20px;
+    color: $color-primary;
+    transition: transform $transition-fast;
+  }
+
+  &__desc {
+    margin: 8px 0 0 28px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: $text-secondary;
+  }
+
+  &__form {
+    margin-top: $space-md;
+    padding-top: $space-md;
+    border-top: 1px dashed rgba(197, 153, 72, 0.35);
+    display: flex;
+    flex-direction: column;
+    gap: $space-md;
+    animation: vatExpand 0.25s ease-out;
+  }
+
+  &__quick-fill {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 8px 12px;
+    background-color: rgba(140, 94, 40, 0.06);
+    border-left: 3px solid $color-gold-accent;
+  }
+
+  &__quick-fill-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: $text-secondary;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  &__quick-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #ffffff;
+    border: 1px solid rgba(197, 153, 72, 0.4);
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    color: $color-primary-dark;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: all $transition-fast;
+
+    .material-symbols-outlined {
+      font-size: 14px;
+      color: $color-gold-accent;
+    }
+
+    &:hover {
+      background-color: $color-primary;
+      color: #ffffff;
+      border-color: $color-primary;
+
+      .material-symbols-outlined {
+        color: #ffffff;
+      }
+    }
+  }
+
+  &__tax-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 600;
+
+    .material-symbols-outlined {
+      font-size: 14px;
+    }
+
+    &--valid {
+      color: #2e7d32;
+    }
+
+    &--invalid {
+      color: #c62828;
+    }
+  }
+
+  &__field-hint {
+    font-size: 11px;
+    margin-top: 2px;
+
+    &--error {
+      color: #c62828;
+      font-weight: 500;
+    }
+  }
+}
+
+@keyframes vatExpand {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// ------------------------------------------------------------------------------
 // SHIPPING METHOD CARDS
 // ------------------------------------------------------------------------------
 .checkout-shipping-list {
@@ -1973,6 +2153,96 @@
     background-color: rgba(46, 125, 50, 0.12);
     padding: 4px 8px;
     border-radius: 2px;
+  }
+}
+
+// ------------------------------------------------------------------------------
+// RECEIPT VAT INVOICE DISPLAY BOX (FT-03)
+// ------------------------------------------------------------------------------
+.checkout-receipt-vat {
+  margin: $space-md $space-lg;
+  padding: $space-md;
+  background-color: rgba(247, 244, 238, 0.7);
+  border: 1px solid rgba(197, 153, 72, 0.35);
+  border-left: 4px solid $color-primary;
+  text-align: left;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-sm;
+    padding-bottom: $space-sm;
+    border-bottom: 1px dashed rgba(197, 153, 72, 0.3);
+    margin-bottom: $space-sm;
+    flex-wrap: wrap;
+  }
+
+  &__title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  &__icon {
+    font-size: 18px;
+    color: $color-primary;
+  }
+
+  &__title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: $color-obsidian;
+    letter-spacing: 0.02em;
+  }
+
+  &__badge {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 3px 8px;
+    background-color: rgba(46, 125, 50, 0.12);
+    color: #2e7d32;
+    border: 1px solid rgba(46, 125, 50, 0.3);
+    border-radius: 2px;
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 16px;
+
+    @media (max-width: 600px) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &__cell {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 12.5px;
+
+    &--full {
+      grid-column: 1 / -1;
+    }
+  }
+
+  &__label {
+    font-size: 11px;
+    color: $text-secondary;
+    font-weight: 600;
+  }
+
+  &__val {
+    color: $text-primary;
+
+    &--tax {
+      color: $color-primary-dark;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
   }
 }
 

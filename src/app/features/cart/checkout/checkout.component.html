@@ -204,6 +204,137 @@
                   placeholder="Ví dụ: Gọi trước 15 phút, giao giờ hành chính, đóng gói chống sốc kỹ lưỡng tặng quà..."
                 ></textarea>
               </div>
+
+              <!-- TÙY CHỌN XUẤT HÓA ĐƠN ĐIỆN TỬ VAT (FT-03) -->
+              <div class="checkout-vat-box" [class.checkout-vat-box--active]="requiresVatInvoice()">
+                <div class="checkout-vat-box__trigger" (click)="toggleVatInvoice()">
+                  <div class="checkout-vat-box__checkbox-wrap">
+                    <input
+                      type="checkbox"
+                      id="vatInvoiceCheckbox"
+                      class="checkout-vat-box__checkbox"
+                      [checked]="requiresVatInvoice()"
+                      (click)="$event.stopPropagation()"
+                      (change)="toggleVatInvoice()"
+                    />
+                    <label for="vatInvoiceCheckbox" class="checkout-vat-box__label">
+                      <span class="checkout-vat-box__title">Yêu cầu xuất Hóa Đơn Điện Tử Giá Trị Gia Tăng (VAT)</span>
+                      <span class="checkout-vat-box__badge-official">Chuẩn Bộ Tài Chính &bull; e-Invoice</span>
+                    </label>
+                  </div>
+                  <span class="material-symbols-outlined checkout-vat-box__chevron">
+                    {{ requiresVatInvoice() ? 'expand_less' : 'expand_more' }}
+                  </span>
+                </div>
+
+                <p class="checkout-vat-box__desc">
+                  Áp dụng cho doanh nghiệp, cơ quan hoặc cá nhân thanh toán công tác phí. Hóa đơn điện tử hợp lệ (kèm file XML &amp; PDF có chữ ký số điện tử) sẽ được phát hành và gửi tự động qua email khi đơn hàng hoàn tất.
+                </p>
+
+                @if (requiresVatInvoice()) {
+                  <div class="checkout-vat-box__form">
+                    <div class="checkout-vat-box__quick-fill">
+                      <span class="checkout-vat-box__quick-fill-label">Trải nghiệm nhanh:</span>
+                      <button
+                        type="button"
+                        class="checkout-vat-box__quick-btn"
+                        (click)="fillSampleVatData()"
+                      >
+                        <span class="material-symbols-outlined">bolt</span>
+                        <span>Điền mẫu: CTY CP HAUTE LUXURY VN (MST: 0316889988)</span>
+                      </button>
+                    </div>
+
+                    <div class="checkout-form-grid__row-2">
+                      <!-- 1. Tên công ty -->
+                      <div class="checkout-field">
+                        <label for="vatCompanyInput" class="checkout-field__label">
+                          Tên công ty / Tổ chức mua hàng *
+                        </label>
+                        <input
+                          id="vatCompanyInput"
+                          type="text"
+                          class="checkout-field__input"
+                          [ngModel]="vatCompanyName()"
+                          (ngModelChange)="vatCompanyName.set($event)"
+                          placeholder="Ví dụ: CÔNG TY CỔ PHẦN HAUTE LUXURY VIỆT NAM"
+                          required
+                        />
+                        @if (requiresVatInvoice() && vatCompanyName().length > 0 && vatCompanyName().length < 3) {
+                          <span class="checkout-vat-box__field-hint checkout-vat-box__field-hint--error">
+                            Tên doanh nghiệp tối thiểu 3 ký tự
+                          </span>
+                        }
+                      </div>
+
+                      <!-- 2. Mã số thuế -->
+                      <div class="checkout-field">
+                        <div class="checkout-field__header-line">
+                          <label for="vatTaxInput" class="checkout-field__label">
+                            Mã số thuế doanh nghiệp (10 hoặc 13 số) *
+                          </label>
+                          @if (vatTaxCode().length > 0) {
+                            <span
+                              class="checkout-vat-box__tax-status"
+                              [class.checkout-vat-box__tax-status--valid]="isTaxCodeValid()"
+                              [class.checkout-vat-box__tax-status--invalid]="!isTaxCodeValid()"
+                            >
+                              <span class="material-symbols-outlined">
+                                {{ isTaxCodeValid() ? 'check_circle' : 'cancel' }}
+                              </span>
+                              <span>{{ isTaxCodeValid() ? 'MST Hợp Lệ' : 'MST Chưa Đúng' }}</span>
+                            </span>
+                          }
+                        </div>
+                        <input
+                          id="vatTaxInput"
+                          type="text"
+                          class="checkout-field__input"
+                          [ngModel]="vatTaxCode()"
+                          (ngModelChange)="vatTaxCode.set($event)"
+                          placeholder="Ví dụ: 0316889988 hoặc 0101234567-001"
+                          maxlength="14"
+                          required
+                        />
+                      </div>
+                    </div>
+
+                    <div class="checkout-form-grid__row-2">
+                      <!-- 3. Địa chỉ trụ sở -->
+                      <div class="checkout-field">
+                        <label for="vatAddressInput" class="checkout-field__label">
+                          Địa chỉ đăng ký kinh doanh theo GPKD *
+                        </label>
+                        <input
+                          id="vatAddressInput"
+                          type="text"
+                          class="checkout-field__input"
+                          [ngModel]="vatAddress()"
+                          (ngModelChange)="vatAddress.set($event)"
+                          placeholder="Ví dụ: Tòa nhà Landmark 81, 720A Điện Biên Phủ, P. 22, Q. Bình Thạnh, TP.HCM"
+                          required
+                        />
+                      </div>
+
+                      <!-- 4. Email nhận hóa đơn -->
+                      <div class="checkout-field">
+                        <label for="vatEmailInput" class="checkout-field__label">
+                          Email nhận file hóa đơn điện tử (XML / PDF) *
+                        </label>
+                        <input
+                          id="vatEmailInput"
+                          type="email"
+                          class="checkout-field__input"
+                          [ngModel]="vatEmail()"
+                          (ngModelChange)="vatEmail.set($event)"
+                          placeholder="ke-toan@company.com"
+                          required
+                        />
+                      </div>
+                    </div>
+                  </div>
+                }
+              </div>
             </div>
           </section>
 
@@ -1023,6 +1154,37 @@
               </div>
             }
           </div>
+
+          <!-- Thông Tin Hóa Đơn VAT Điện Tử (Nếu khách yêu cầu) -->
+          @if (placedOrder()?.vatInvoice; as vat) {
+            <div class="checkout-receipt-vat">
+              <div class="checkout-receipt-vat__header">
+                <div class="checkout-receipt-vat__title-wrap">
+                  <span class="material-symbols-outlined checkout-receipt-vat__icon">receipt</span>
+                  <strong class="checkout-receipt-vat__title">Hóa Đơn Điện Tử Giá Trị Gia Tăng (VAT)</strong>
+                </div>
+                <span class="checkout-receipt-vat__badge">Đã Tiếp Nhận Xuất HĐĐT</span>
+              </div>
+              <div class="checkout-receipt-vat__grid">
+                <div class="checkout-receipt-vat__cell">
+                  <span class="checkout-receipt-vat__label">Đơn Vị Mua Hàng:</span>
+                  <strong class="checkout-receipt-vat__val">{{ vat.companyName }}</strong>
+                </div>
+                <div class="checkout-receipt-vat__cell">
+                  <span class="checkout-receipt-vat__label">Mã Số Thuế (MST):</span>
+                  <strong class="checkout-receipt-vat__val checkout-receipt-vat__val--tax">{{ vat.taxCode }}</strong>
+                </div>
+                <div class="checkout-receipt-vat__cell checkout-receipt-vat__cell--full">
+                  <span class="checkout-receipt-vat__label">Địa Chỉ Trụ Sở:</span>
+                  <span class="checkout-receipt-vat__val">{{ vat.companyAddress }}</span>
+                </div>
+                <div class="checkout-receipt-vat__cell checkout-receipt-vat__cell--full">
+                  <span class="checkout-receipt-vat__label">Email Nhận Hóa Đơn:</span>
+                  <span class="checkout-receipt-vat__val">{{ vat.invoiceEmail }} (File .xml &amp; .pdf gốc)</span>
+                </div>
+              </div>
+            </div>
+          }
 
           <!-- Tóm tắt chi phí -->
           <footer class="checkout-receipt-card__footer">
