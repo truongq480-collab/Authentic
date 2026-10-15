@@ -62,6 +62,48 @@ export class CheckoutComponent {
   readonly paidAmount = signal<number>(0);
   readonly toastMessage = signal<string | null>(null);
 
+  // --- QUẢN LÝ VOUCHER TẠI CHECKOUT (FT-01) ---
+  readonly voucherCodeInput = signal<string>('');
+  readonly availableVouchers = signal([
+    { code: 'ELIXIR200', desc: '-200K (Đơn từ 1.5M)' },
+    { code: 'DISCOVERY15', desc: '-15% Discovery' },
+    { code: 'VIPGOLD', desc: 'Đặc quyền VIP' },
+    { code: 'FREESHIP', desc: 'Freeship hỏa tốc' },
+  ]);
+
+  /**
+   * Áp dụng mã voucher trực tiếp tại Checkout
+   */
+  applyVoucher(): void {
+    const code = this.voucherCodeInput().trim();
+    if (!code) {
+      this.showToast('Vui lòng nhập mã ưu đãi!');
+      return;
+    }
+
+    const result = this.cartService.applyVoucher(code);
+    this.showToast(result.message);
+    if (result.success) {
+      this.voucherCodeInput.set('');
+    }
+  }
+
+  /**
+   * Hủy bỏ mã voucher đang áp dụng
+   */
+  removeVoucher(): void {
+    this.cartService.removeVoucher();
+    this.showToast('Đã gỡ bỏ mã giảm giá.');
+  }
+
+  /**
+   * Chọn nhanh voucher từ gợi ý
+   */
+  quickApplyVoucher(code: string): void {
+    this.voucherCodeInput.set(code);
+    this.applyVoucher();
+  }
+
   /**
    * Tạo URL ảnh VietQR động tích hợp mã đơn hàng và số tiền
    */

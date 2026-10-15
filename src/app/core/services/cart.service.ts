@@ -221,8 +221,45 @@ export class CartService {
       return { success: false, message: 'Vui lòng nhập mã ưu đãi!' };
     }
 
-    if (trimmed === 'ELIXIR100K') {
-      const voucher = { code: 'ELIXIR100K', discount: 100000, label: 'ELIXIR100K (-100.000đ)' };
+    const currentSubtotal = this.subtotal();
+
+    if (trimmed === 'ELIXIR200' || trimmed === 'AUTH200') {
+      if (currentSubtotal < 1500000) {
+        return {
+          success: false,
+          message: 'Mã ELIXIR200 chỉ áp dụng cho đơn hàng từ 1.500.000đ!',
+        };
+      }
+      const voucher = { code: trimmed, discount: 200000, label: `${trimmed} (-200.000đ)` };
+      this.appliedVoucher.set(voucher);
+      this.storage.setItem(STORAGE_KEYS.CLIENT_CART + '_voucher', voucher);
+      return { success: true, message: 'Đã áp dụng mã giảm 200.000đ thành công!' };
+    }
+
+    if (trimmed === 'DISCOVERY15') {
+      const discount = Math.min(400000, Math.round(currentSubtotal * 0.15));
+      const voucher = { code: 'DISCOVERY15', discount, label: `DISCOVERY15 (-${discount.toLocaleString('vi-VN')}đ)` };
+      this.appliedVoucher.set(voucher);
+      this.storage.setItem(STORAGE_KEYS.CLIENT_CART + '_voucher', voucher);
+      return { success: true, message: `Đã áp dụng mã ưu đãi Discovery giảm 15% (-${discount.toLocaleString('vi-VN')}đ)!` };
+    }
+
+    if (trimmed === 'VIPGOLD') {
+      const voucher = { code: 'VIPGOLD', discount: 150000, label: 'VIPGOLD (-150.000đ + Nến Grasse 70g)' };
+      this.appliedVoucher.set(voucher);
+      this.storage.setItem(STORAGE_KEYS.CLIENT_CART + '_voucher', voucher);
+      return { success: true, message: 'Đã áp dụng mã đặc quyền VIP Gold thành công!' };
+    }
+
+    if (trimmed === 'FREESHIP' || trimmed === 'FREESHIP2H') {
+      const voucher = { code: trimmed, discount: 35000, label: `${trimmed} (Miễn phí vận chuyển hỏa tốc)` };
+      this.appliedVoucher.set(voucher);
+      this.storage.setItem(STORAGE_KEYS.CLIENT_CART + '_voucher', voucher);
+      return { success: true, message: 'Đã áp dụng mã miễn phí giao hàng hỏa tốc!' };
+    }
+
+    if (trimmed === 'ELIXIR100K' || trimmed === 'AUTH100K') {
+      const voucher = { code: trimmed, discount: 100000, label: `${trimmed} (-100.000đ)` };
       this.appliedVoucher.set(voucher);
       this.storage.setItem(STORAGE_KEYS.CLIENT_CART + '_voucher', voucher);
       return { success: true, message: 'Đã áp dụng mã giảm giá 100.000đ thành công!' };
@@ -233,13 +270,6 @@ export class CartService {
       this.appliedVoucher.set(voucher);
       this.storage.setItem(STORAGE_KEYS.CLIENT_CART + '_voucher', voucher);
       return { success: true, message: 'Đã áp dụng mã đặc quyền Niche VIP giảm 150.000đ!' };
-    }
-
-    if (trimmed === 'FREESHIP2H') {
-      const voucher = { code: 'FREESHIP2H', discount: 35000, label: 'FREESHIP2H (Miễn phí vận chuyển)' };
-      this.appliedVoucher.set(voucher);
-      this.storage.setItem(STORAGE_KEYS.CLIENT_CART + '_voucher', voucher);
-      return { success: true, message: 'Đã áp dụng mã miễn phí giao hàng hỏa tốc!' };
     }
 
     return { success: false, message: 'Mã ưu đãi không hợp lệ hoặc đã hết hạn.' };

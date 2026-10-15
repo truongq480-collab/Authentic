@@ -506,16 +506,71 @@
               </div>
             </div>
 
-            <!-- Voucher Status Pill -->
-            @if (appliedVoucher(); as voucher) {
-              <div class="checkout-voucher-status">
-                <div class="checkout-voucher-status__left">
-                  <span class="material-symbols-outlined">sell</span>
-                  <strong class="checkout-voucher-status__code">{{ voucher.code }}</strong>
+            <!-- Voucher Wallet Section (FT-01) -->
+            <div class="checkout-voucher-box">
+              @if (appliedVoucher(); as voucher) {
+                <div class="checkout-voucher-status">
+                  <div class="checkout-voucher-status__left">
+                    <span class="material-symbols-outlined">sell</span>
+                    <div class="checkout-voucher-status__info">
+                      <strong class="checkout-voucher-status__code">{{ voucher.code }}</strong>
+                      <span class="checkout-voucher-status__amount">(-{{ voucher.discount | currencyVnd }})</span>
+                    </div>
+                  </div>
+                  <div class="checkout-voucher-status__right">
+                    <span class="checkout-voucher-status__badge">Đã Áp Dụng</span>
+                    <button
+                      type="button"
+                      class="checkout-voucher-status__btn-remove"
+                      (click)="removeVoucher()"
+                      title="Gỡ bỏ mã giảm giá này"
+                    >
+                      <span class="material-symbols-outlined">close</span>
+                    </button>
+                  </div>
                 </div>
-                <span class="checkout-voucher-status__badge">Đã Áp Dụng</span>
-              </div>
-            }
+              } @else {
+                <!-- Form nhập mã voucher trực tiếp -->
+                <div class="checkout-voucher-form">
+                  <div class="checkout-voucher-form__input-wrap">
+                    <span class="material-symbols-outlined checkout-voucher-form__icon">sell</span>
+                    <input
+                      type="text"
+                      class="checkout-voucher-form__input"
+                      [ngModel]="voucherCodeInput()"
+                      (ngModelChange)="voucherCodeInput.set($event)"
+                      (keyup.enter)="applyVoucher()"
+                      placeholder="Nhập mã ưu đãi (ELIXIR200, DISCOVERY15...)"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    class="checkout-voucher-form__btn-apply"
+                    (click)="applyVoucher()"
+                  >
+                    Áp Dụng
+                  </button>
+                </div>
+
+                <!-- Danh sách gợi ý voucher nhanh -->
+                <div class="checkout-voucher-chips">
+                  <span class="checkout-voucher-chips__title">Mã ưu đãi đặc quyền:</span>
+                  <div class="checkout-voucher-chips__list">
+                    @for (v of availableVouchers(); track v.code) {
+                      <button
+                        type="button"
+                        class="checkout-voucher-chip"
+                        (click)="quickApplyVoucher(v.code)"
+                        [title]="v.desc"
+                      >
+                        <strong>{{ v.code }}</strong>
+                        <span class="checkout-voucher-chip__desc">{{ v.desc }}</span>
+                      </button>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
 
             <!-- Price Breakdown -->
             <div class="checkout-breakdown">

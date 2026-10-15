@@ -848,7 +848,14 @@
   }
 }
 
-// Voucher pill
+// Voucher Wallet Box (FT-01)
+.checkout-voucher-box {
+  margin-bottom: $space-md;
+  padding: 12px;
+  background-color: $color-surface-container-low;
+  border: 1px solid rgba(20, 18, 16, 0.08);
+}
+
 .checkout-voucher-status {
   display: flex;
   align-items: center;
@@ -856,7 +863,6 @@
   padding: 8px 12px;
   background-color: rgba(46, 125, 50, 0.08);
   border: 1px solid rgba(46, 125, 50, 0.2);
-  margin-bottom: $space-md;
 
   &__left {
     display: flex;
@@ -869,9 +875,28 @@
     }
   }
 
+  &__info {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+
   &__code {
     font-size: 12px;
     letter-spacing: 0.05em;
+    font-weight: 700;
+  }
+
+  &__amount {
+    font-size: 11px;
+    color: $color-success;
+    font-weight: 600;
+  }
+
+  &__right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
   }
 
   &__badge {
@@ -879,6 +904,139 @@
     text-transform: uppercase;
     font-weight: 700;
     color: $color-success;
+  }
+
+  &__btn-remove {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: $text-muted;
+    transition: color 0.15s ease;
+
+    .material-symbols-outlined {
+      font-size: 16px;
+    }
+
+    &:hover {
+      color: $color-error;
+    }
+  }
+}
+
+.checkout-voucher-form {
+  display: flex;
+  gap: 8px;
+
+  &__input-wrap {
+    flex: 1;
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  &__icon {
+    position: absolute;
+    left: 10px;
+    font-size: 16px;
+    color: $color-primary;
+    pointer-events: none;
+  }
+
+  &__input {
+    width: 100%;
+    padding: 8px 10px 8px 34px;
+    font-size: 11px;
+    font-family: $font-sans;
+    border: 1px solid rgba(20, 18, 16, 0.15);
+    background-color: #ffffff;
+    text-transform: uppercase;
+    outline: none;
+    transition: border-color 0.2s ease;
+
+    &:focus {
+      border-color: $color-primary;
+      box-shadow: 0 0 0 2px rgba(140, 94, 40, 0.1);
+    }
+
+    &::placeholder {
+      text-transform: none;
+      color: $text-muted;
+      font-size: 11px;
+    }
+  }
+
+  &__btn-apply {
+    padding: 8px 16px;
+    background-color: $color-obsidian;
+    color: #ffffff;
+    border: none;
+    font-family: $font-sans;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+    white-space: nowrap;
+
+    &:hover {
+      background-color: $color-primary;
+    }
+  }
+}
+
+.checkout-voucher-chips {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  &__title {
+    font-size: 10px;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: $text-muted;
+    letter-spacing: 0.06em;
+  }
+
+  &__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+}
+
+.checkout-voucher-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  font-size: 10px;
+  font-family: $font-sans;
+  background-color: #ffffff;
+  border: 1px dashed rgba(140, 94, 40, 0.3);
+  color: $text-primary;
+  cursor: pointer;
+  transition: all 0.15s ease;
+
+  strong {
+    color: $color-primary;
+    font-weight: 700;
+  }
+
+  &__desc {
+    color: $text-muted;
+    font-size: 9px;
+  }
+
+  &:hover {
+    border-color: $color-primary;
+    background-color: rgba(140, 94, 40, 0.06);
+    transform: translateY(-1px);
   }
 }
 
