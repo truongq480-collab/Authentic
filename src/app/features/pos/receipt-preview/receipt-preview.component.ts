@@ -1,6 +1,7 @@
 import { Component, ChangeDetectionStrategy, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { MOCK_ORDERS } from '../../../mock-data/orders.mock';
+import { ApiService } from '../../../core/services/api.service';
+import { PrintService } from '../../../core/services/print.service';
 import { Order } from '../../../core/models/order.model';
 import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
 import { PerfumeVolumePipe } from '../../../shared/pipes/perfume-volume.pipe';
@@ -14,18 +15,24 @@ import { PerfumeVolumePipe } from '../../../shared/pipes/perfume-volume.pipe';
 })
 export class ReceiptPreviewComponent {
   private readonly route = inject(ActivatedRoute);
+  private readonly apiService = inject(ApiService);
+  private readonly printService = inject(PrintService);
 
   readonly order = signal<Order | null>(null);
 
   constructor() {
     this.route.paramMap.subscribe((params) => {
       const orderId = params.get('orderId');
-      const found = MOCK_ORDERS.find((o) => o.id === orderId) ?? MOCK_ORDERS[0];
+      const found = (orderId ? this.apiService.getOrderById(orderId) : undefined) ?? this.apiService.orders()[0];
       this.order.set(found);
     });
   }
 
   printReceipt(): void {
-    window.print();
+    const currentOrder = this.order();
+    if (currentOrder) {
+      this.apiService.recordReceiptPrint(currentOrder.id);
+    }
+    this.printService.printReceipt();
   }
 }

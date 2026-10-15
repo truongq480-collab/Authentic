@@ -1,7 +1,6 @@
-import { Component, ChangeDetectionStrategy, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
-import { HoldOrder } from '../../../core/models/pos.model';
-import { MOCK_HOLD_ORDERS } from '../../../mock-data/orders.mock';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
+import { PosCartService } from '../../../core/services/pos-cart.service';
 import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
 
 @Component({
@@ -12,13 +11,17 @@ import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PosHoldOrdersComponent {
-  readonly holdOrders = signal<HoldOrder[]>(MOCK_HOLD_ORDERS);
+  private readonly posCartService = inject(PosCartService);
+  private readonly router = inject(Router);
+
+  readonly holdOrders = this.posCartService.heldOrders;
 
   resumeOrder(id: string): void {
-    alert(`Khôi phục đơn tạm #${id} vào máy POS thành công!`);
+    this.posCartService.resumeHoldOrder(id);
+    this.router.navigate(['/pos']);
   }
 
   deleteOrder(id: string): void {
-    this.holdOrders.update((list) => list.filter((item) => item.id !== id));
+    this.posCartService.deleteHoldOrder(id);
   }
 }
