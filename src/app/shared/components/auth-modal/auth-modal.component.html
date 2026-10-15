@@ -1,0 +1,556 @@
+@if (authService.isModalOpen()) {
+  <div class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <!-- Nền mờ khói đen nhung (Backdrop) -->
+    <div class="auth-modal__backdrop" (click)="closeModal()"></div>
+
+    <!-- Cửa sổ Container chính -->
+    <div class="auth-modal__container" (click)="$event.stopPropagation()">
+      
+      <!-- CỘT TRÁI (42%): ĐẶC QUYỀN HỘI VIÊN PRIVÉ CLUB -->
+      <aside class="auth-modal__prive-col">
+        <!-- Vòng hào quang vàng kim chuyển sắc -->
+        <div class="auth-modal__glow auth-modal__glow--top"></div>
+        <div class="auth-modal__glow auth-modal__glow--bottom"></div>
+
+        <div class="auth-modal__prive-content">
+          <!-- Nhận diện thương hiệu & Câu lạc bộ -->
+          <div class="auth-modal__prive-brand">
+            <span class="material-symbols-outlined auth-modal__prive-crown">workspace_premium</span>
+            <span class="auth-modal__prive-tag">Câu Lạc Bộ Khách Hàng Tinh Hoa</span>
+          </div>
+
+          <h2 class="auth-modal__prive-title" id="authModalTitle">
+            Gia Nhập <br />
+            <span class="auth-modal__prive-title--italic">AUTHENTIC Privé Club</span>
+          </h2>
+
+          <p class="auth-modal__prive-desc">
+            Mở khóa thế giới hương thơm độc quyền cùng những đặc quyền lưu trữ khứu giác thượng lưu từ Authentic Haute Parfumerie.
+          </p>
+
+          <!-- Danh sách 4 đặc quyền thượng lưu -->
+          <ul class="auth-modal__privilege-list">
+            <!-- Đặc quyền 1 -->
+            <li class="auth-modal__privilege-item">
+              <div class="auth-modal__privilege-icon-wrap">
+                <span class="material-symbols-outlined">redeem</span>
+              </div>
+              <div class="auth-modal__privilege-text">
+                <strong class="auth-modal__privilege-name">Voucher 200.000₫ chào mừng</strong>
+                <span class="auth-modal__privilege-sub">Áp dụng trực tiếp ngay cho đơn hàng chiết đầu tiên</span>
+              </div>
+            </li>
+
+            <!-- Đặc quyền 2 -->
+            <li class="auth-modal__privilege-item">
+              <div class="auth-modal__privilege-icon-wrap">
+                <span class="material-symbols-outlined">science</span>
+              </div>
+              <div class="auth-modal__privilege-text">
+                <strong class="auth-modal__privilege-name">Tặng Vial thử mùi 2ml trị giá 180k</strong>
+                <span class="auth-modal__privilege-sub">Tự do lựa chọn nốt hương Niche gửi kèm mọi đơn hàng</span>
+              </div>
+            </li>
+
+            <!-- Đặc quyền 3 -->
+            <li class="auth-modal__privilege-item">
+              <div class="auth-modal__privilege-icon-wrap">
+                <span class="material-symbols-outlined">loyalty</span>
+              </div>
+              <div class="auth-modal__privilege-text">
+                <strong class="auth-modal__privilege-name">Thăng hạng VIP &amp; Quà sinh nhật</strong>
+                <span class="auth-modal__privilege-sub">Tích lũy điểm Elixir, nhân đôi ưu đãi &amp; quà tặng vào tháng sinh nhật</span>
+              </div>
+            </li>
+
+            <!-- Đặc quyền 4 -->
+            <li class="auth-modal__privilege-item">
+              <div class="auth-modal__privilege-icon-wrap">
+                <span class="material-symbols-outlined">auto_stories</span>
+              </div>
+              <div class="auth-modal__privilege-text">
+                <strong class="auth-modal__privilege-name">Bản đồ Khứu giác Cá nhân</strong>
+                <span class="auth-modal__privilege-sub">AI Scent-mapping phân tích nốt hương &amp; ghi chú trải nghiệm riêng</span>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Tem Bảo Chứng 100% Chính Hãng -->
+        <div class="auth-modal__seal-badge">
+          <span class="material-symbols-outlined auth-modal__seal-icon">verified</span>
+          <div class="auth-modal__seal-meta">
+            <span class="auth-modal__seal-title">100% AUTHENTIC GUARANTEED</span>
+            <span class="auth-modal__seal-sub">Nhập khẩu chính ngạch • Cam kết bồi hoàn 1000%</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- CỘT PHẢI (58%): FORM ĐĂNG NHẬP / ĐĂNG KÝ MỚI -->
+      <section class="auth-modal__form-col">
+        <!-- Thanh điều hướng Tab & Nút đóng -->
+        <header class="auth-modal__form-header">
+          <div class="auth-modal__tabs-nav">
+            <button
+              type="button"
+              class="auth-modal__tab-btn"
+              [class.auth-modal__tab-btn--active]="authService.activeTab() === 'login'"
+              (click)="switchTab('login')"
+            >
+              Đăng Nhập
+            </button>
+            <button
+              type="button"
+              class="auth-modal__tab-btn"
+              [class.auth-modal__tab-btn--active]="authService.activeTab() === 'register'"
+              (click)="switchTab('register')"
+            >
+              Gia Nhập Privé Mới
+            </button>
+          </div>
+
+          <!-- Nút Đóng Modal (ESC) -->
+          <button
+            type="button"
+            class="auth-modal__close-btn"
+            (click)="closeModal()"
+            title="Đóng cửa sổ (ESC)"
+            aria-label="Đóng cửa sổ"
+          >
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </header>
+
+        <!-- NỘI DUNG TAB 1: ĐĂNG NHẬP -->
+        @if (authService.activeTab() === 'login') {
+          <div class="auth-modal__view auth-modal__view--login">
+            <div class="auth-modal__view-intro">
+              <h3 class="auth-modal__view-title">Chào mừng trở lại Salon</h3>
+              <p class="auth-modal__view-desc">Tiếp tục hành trình lưu giữ phong vị nước hoa cao cấp của bạn</p>
+            </div>
+
+            <!-- ĐĂNG NHẬP NHANH MẠNG XÃ HỘI (GOOGLE & FACEBOOK) -->
+            <div class="auth-modal__social-grid">
+              <!-- Nút Google -->
+              <button
+                type="button"
+                class="auth-modal__social-btn auth-modal__social-btn--google"
+                (click)="onSocialLogin('google')"
+                title="Đăng nhập qua Google"
+              >
+                <svg class="auth-modal__social-svg" viewBox="0 0 24 24" width="18" height="18">
+                  <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"></path>
+                  <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"></path>
+                  <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" fill="#FBBC05"></path>
+                  <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" fill="#EA4335"></path>
+                </svg>
+                <span>Google</span>
+              </button>
+
+              <!-- Nút Facebook -->
+              <button
+                type="button"
+                class="auth-modal__social-btn auth-modal__social-btn--facebook"
+                (click)="onSocialLogin('facebook')"
+                title="Đăng nhập qua Facebook"
+              >
+                <svg class="auth-modal__social-svg" viewBox="0 0 24 24" width="18" height="18" fill="#1877F2">
+                  <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"></path>
+                </svg>
+                <span>Facebook</span>
+              </button>
+            </div>
+
+            <!-- Dòng phân cách -->
+            <div class="auth-modal__divider">
+              <span class="auth-modal__divider-line"></span>
+              <span class="auth-modal__divider-text">Hoặc với email / số điện thoại</span>
+              <span class="auth-modal__divider-line"></span>
+            </div>
+
+            <!-- Form Đăng Nhập -->
+            <form (ngSubmit)="onLoginSubmit()" class="auth-modal__form">
+              <!-- Trường Email hoặc SĐT -->
+              <div class="auth-modal__field">
+                <div class="auth-modal__field-header">
+                  <label for="loginIdentifierInput" class="auth-modal__label">Email hoặc Số điện thoại</label>
+                  <span class="auth-modal__ssl-badge">
+                    <span class="material-symbols-outlined">lock</span>
+                    <span>Bảo mật SSL 256-bit</span>
+                  </span>
+                </div>
+                <div class="auth-modal__input-wrapper">
+                  <span class="material-symbols-outlined auth-modal__input-icon">alternate_email</span>
+                  <input
+                    id="loginIdentifierInput"
+                    type="text"
+                    class="auth-modal__input"
+                    [ngModel]="loginIdentifier()"
+                    (ngModelChange)="loginIdentifier.set($event)"
+                    name="loginIdentifier"
+                    placeholder="quyco.niche@authentic.vn hoặc 0918..."
+                    required
+                  />
+                </div>
+              </div>
+
+              <!-- Trường Mật khẩu -->
+              <div class="auth-modal__field">
+                <div class="auth-modal__field-header">
+                  <label for="loginPasswordInput" class="auth-modal__label">Mật khẩu</label>
+                  <button type="button" class="auth-modal__forgot-btn" (click)="authService.showToast('Vui lòng liên hệ Hotline 1900 8899 hoặc gửi email để đặt lại mật khẩu!', 'info')">
+                    Quên mật khẩu?
+                  </button>
+                </div>
+                <div class="auth-modal__input-wrapper">
+                  <span class="material-symbols-outlined auth-modal__input-icon">lock</span>
+                  <input
+                    id="loginPasswordInput"
+                    [type]="showLoginPassword() ? 'text' : 'password'"
+                    class="auth-modal__input"
+                    [ngModel]="loginPassword()"
+                    (ngModelChange)="loginPassword.set($event)"
+                    name="loginPassword"
+                    placeholder="Nhập mật khẩu hội viên"
+                    required
+                  />
+                  <button
+                    type="button"
+                    class="auth-modal__eye-btn"
+                    (click)="toggleLoginPasswordVisibility()"
+                    title="Ẩn / Hiện mật khẩu"
+                  >
+                    <span class="material-symbols-outlined">
+                      {{ showLoginPassword() ? 'visibility_off' : 'visibility' }}
+                    </span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Ghi nhớ đăng nhập -->
+              <div class="auth-modal__options-row">
+                <label class="auth-modal__checkbox-label">
+                  <input
+                    type="checkbox"
+                    class="auth-modal__checkbox"
+                    [checked]="loginRememberMe()"
+                    (change)="loginRememberMe.set(!loginRememberMe())"
+                  />
+                  <span>Ghi nhớ đăng nhập trên thiết bị này</span>
+                </label>
+              </div>
+
+              <!-- Thông báo lỗi nếu có -->
+              @if (loginError()) {
+                <div class="auth-modal__alert auth-modal__alert--error">
+                  <span class="material-symbols-outlined">error</span>
+                  <span>{{ loginError() }}</span>
+                </div>
+              }
+
+              <!-- Nút CTA Submit chính -->
+              <button type="submit" class="auth-modal__submit-btn">
+                <span>Đăng Nhập Vào AUTHENTIC Privé</span>
+                <span class="material-symbols-outlined">arrow_forward</span>
+              </button>
+
+              <!-- Phím tắt Demo nhanh cho khách trải nghiệm VIP Gold -->
+              <div class="auth-modal__quick-demo">
+                <button type="button" class="auth-modal__quick-demo-btn" (click)="quickDemoLogin()">
+                  <span class="material-symbols-outlined">bolt</span>
+                  <span>Trải nghiệm nhanh: Ngọc Trâm (VIP Gold)</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        }
+
+        <!-- NỘI DUNG TAB 2: ĐĂNG KÝ HỘI VIÊN MỚI -->
+        @if (authService.activeTab() === 'register') {
+          <div class="auth-modal__view auth-modal__view--register">
+            <div class="auth-modal__view-intro">
+              <h3 class="auth-modal__view-title">Khởi Tạo Tài Khoản Privé</h3>
+              <p class="auth-modal__view-desc">Nhận ngay Voucher 200k &amp; Bộ quà chào đón hội viên mới</p>
+            </div>
+
+            <form (ngSubmit)="onRegisterSubmit()" class="auth-modal__form">
+              <!-- Hàng 1: Họ tên + Số điện thoại -->
+              <div class="auth-modal__grid-row">
+                <div class="auth-modal__field">
+                  <label for="regNameInput" class="auth-modal__label">Họ và tên quý khách *</label>
+                  <div class="auth-modal__input-wrapper">
+                    <span class="material-symbols-outlined auth-modal__input-icon">person</span>
+                    <input
+                      id="regNameInput"
+                      type="text"
+                      class="auth-modal__input"
+                      [ngModel]="regName()"
+                      (ngModelChange)="regName.set($event)"
+                      name="regName"
+                      placeholder="Ví dụ: Nguyễn Ngọc Trâm"
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div class="auth-modal__field">
+                  <label for="regPhoneInput" class="auth-modal__label">Số điện thoại *</label>
+                  <div class="auth-modal__input-wrapper">
+                    <span class="material-symbols-outlined auth-modal__input-icon">call</span>
+                    <input
+                      id="regPhoneInput"
+                      type="tel"
+                      class="auth-modal__input"
+                      [ngModel]="regPhone()"
+                      (ngModelChange)="regPhone.set($event)"
+                      name="regPhone"
+                      placeholder="0918 345 678"
+                      required
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Hàng 2: Email + Ngày sinh (để tặng quà VIP) -->
+              <div class="auth-modal__grid-row">
+                <div class="auth-modal__field">
+                  <label for="regEmailInput" class="auth-modal__label">Địa chỉ Email *</label>
+                  <div class="auth-modal__input-wrapper">
+                    <span class="material-symbols-outlined auth-modal__input-icon">mail</span>
+                    <input
+                      id="regEmailInput"
+                      type="email"
+                      class="auth-modal__input"
+                      [ngModel]="regEmail()"
+                      (ngModelChange)="regEmail.set($event)"
+                      name="regEmail"
+                      placeholder="tram.nguyen@example.com"
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div class="auth-modal__field">
+                  <label for="regBirthdayInput" class="auth-modal__label">
+                    <span>Ngày sinh nhật</span>
+                    <span class="auth-modal__label-hint">(Quà VIP sinh nhật)</span>
+                  </label>
+                  <div class="auth-modal__input-wrapper">
+                    <span class="material-symbols-outlined auth-modal__input-icon">cake</span>
+                    <input
+                      id="regBirthdayInput"
+                      type="date"
+                      class="auth-modal__input"
+                      [ngModel]="regBirthday()"
+                      (ngModelChange)="regBirthday.set($event)"
+                      name="regBirthday"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Mật khẩu bảo mật & Thanh đo độ mạnh mật khẩu -->
+              <div class="auth-modal__field">
+                <div class="auth-modal__field-header">
+                  <label for="regPasswordInput" class="auth-modal__label">Mật khẩu bảo mật *</label>
+                  @if (regPassword()) {
+                    <span
+                      class="auth-modal__strength-tag"
+                      [class.auth-modal__strength-tag--weak]="passwordStrengthScore() <= 1"
+                      [class.auth-modal__strength-tag--medium]="passwordStrengthScore() === 2"
+                      [class.auth-modal__strength-tag--good]="passwordStrengthScore() === 3"
+                      [class.auth-modal__strength-tag--strong]="passwordStrengthScore() >= 4"
+                    >
+                      Độ mạnh: {{ passwordStrengthLabel() }}
+                    </span>
+                  }
+                </div>
+                <div class="auth-modal__input-wrapper">
+                  <span class="material-symbols-outlined auth-modal__input-icon">lock</span>
+                  <input
+                    id="regPasswordInput"
+                    [type]="showRegPassword() ? 'text' : 'password'"
+                    class="auth-modal__input"
+                    [ngModel]="regPassword()"
+                    (ngModelChange)="regPassword.set($event)"
+                    name="regPassword"
+                    placeholder="Tối thiểu 8 ký tự (chữ hoa, số, ký tự đặc biệt)"
+                    required
+                  />
+                  <button
+                    type="button"
+                    class="auth-modal__eye-btn"
+                    (click)="toggleRegPasswordVisibility()"
+                    title="Ẩn / Hiện mật khẩu"
+                  >
+                    <span class="material-symbols-outlined">
+                      {{ showRegPassword() ? 'visibility_off' : 'visibility' }}
+                    </span>
+                  </button>
+                </div>
+
+                <!-- THANH ĐO ĐỘ MẠNH MẬT KHẨU (PASSWORD STRENGTH METER) -->
+                @if (regPassword()) {
+                  <div class="auth-modal__meter-bars">
+                    <span
+                      class="auth-modal__meter-segment"
+                      [class.auth-modal__meter-segment--active-1]="passwordStrengthScore() >= 1"
+                    ></span>
+                    <span
+                      class="auth-modal__meter-segment"
+                      [class.auth-modal__meter-segment--active-2]="passwordStrengthScore() >= 2"
+                    ></span>
+                    <span
+                      class="auth-modal__meter-segment"
+                      [class.auth-modal__meter-segment--active-3]="passwordStrengthScore() >= 3"
+                    ></span>
+                    <span
+                      class="auth-modal__meter-segment"
+                      [class.auth-modal__meter-segment--active-4]="passwordStrengthScore() >= 4"
+                    ></span>
+                  </div>
+                }
+
+                <!-- GỢI Ý 4 TIÊU CHUẨN MẬT KHẨU (Theo yêu cầu) -->
+                <div class="auth-modal__criteria-list">
+                  <div
+                    class="auth-modal__criteria-item"
+                    [class.auth-modal__criteria-item--valid]="passwordCriteria().hasLower"
+                  >
+                    <span class="material-symbols-outlined">
+                      {{ passwordCriteria().hasLower ? 'check_circle' : 'radio_button_unchecked' }}
+                    </span>
+                    <span>Chữ thường (a-z)</span>
+                  </div>
+
+                  <div
+                    class="auth-modal__criteria-item"
+                    [class.auth-modal__criteria-item--valid]="passwordCriteria().hasUpper"
+                  >
+                    <span class="material-symbols-outlined">
+                      {{ passwordCriteria().hasUpper ? 'check_circle' : 'radio_button_unchecked' }}
+                    </span>
+                    <span>Chữ hoa (A-Z)</span>
+                  </div>
+
+                  <div
+                    class="auth-modal__criteria-item"
+                    [class.auth-modal__criteria-item--valid]="passwordCriteria().hasNumber"
+                  >
+                    <span class="material-symbols-outlined">
+                      {{ passwordCriteria().hasNumber ? 'check_circle' : 'radio_button_unchecked' }}
+                    </span>
+                    <span>Chữ số (0-9)</span>
+                  </div>
+
+                  <div
+                    class="auth-modal__criteria-item"
+                    [class.auth-modal__criteria-item--valid]="passwordCriteria().hasSpecial"
+                  >
+                    <span class="material-symbols-outlined">
+                      {{ passwordCriteria().hasSpecial ? 'check_circle' : 'radio_button_unchecked' }}
+                    </span>
+                    <span>Ký tự đặc biệt (!@#$)</span>
+                  </div>
+
+                  <div
+                    class="auth-modal__criteria-item"
+                    [class.auth-modal__criteria-item--valid]="passwordCriteria().hasLength"
+                  >
+                    <span class="material-symbols-outlined">
+                      {{ passwordCriteria().hasLength ? 'check_circle' : 'radio_button_unchecked' }}
+                    </span>
+                    <span>Tối thiểu 8 ký tự</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- CHECKBOX ĐIỀU KHOẢN (Để trống ban đầu, cảnh báo nếu chưa tích) -->
+              <div
+                class="auth-modal__terms-box"
+                [class.auth-modal__terms-box--warning]="regSubmitted() && !regAgreed()"
+              >
+                <label class="auth-modal__terms-label">
+                  <input
+                    type="checkbox"
+                    class="auth-modal__checkbox"
+                    [checked]="regAgreed()"
+                    (change)="regAgreed.set(!regAgreed())"
+                  />
+                  <span class="auth-modal__terms-text">
+                    Tôi đồng ý với <strong>Điều khoản dịch vụ</strong> và muốn nhận đặc quyền <strong>Voucher 200.000₫</strong> &amp; quà sinh nhật VIP.
+                  </span>
+                </label>
+                @if (regSubmitted() && !regAgreed()) {
+                  <p class="auth-modal__terms-alert">
+                    <span class="material-symbols-outlined">warning</span>
+                    <span>Quý khách cần tích chọn đồng ý điều khoản để kích hoạt tài khoản Privé!</span>
+                  </p>
+                }
+              </div>
+
+              <!-- Thông báo lỗi chung nếu có -->
+              @if (regError()) {
+                <div class="auth-modal__alert auth-modal__alert--error">
+                  <span class="material-symbols-outlined">error</span>
+                  <span>{{ regError() }}</span>
+                </div>
+              }
+
+              <!-- Nút CTA Tạo tài khoản -->
+              <button type="submit" class="auth-modal__submit-btn auth-modal__submit-btn--gold">
+                <span class="material-symbols-outlined">stars</span>
+                <span>Tạo Tài Khoản &amp; Nhận Quà 200k</span>
+              </button>
+            </form>
+          </div>
+        }
+
+        <!-- FOOTER: Chuyển đổi nhanh & Cam kết bảo mật -->
+        <footer class="auth-modal__form-footer">
+          <div class="auth-modal__switch-link">
+            @if (authService.activeTab() === 'login') {
+              <span>Bạn chưa có tài khoản hội viên?</span>
+              <button type="button" class="auth-modal__link-btn" (click)="switchTab('register')">
+                Đăng ký nhận ngay quà 200k
+              </button>
+            } @else {
+              <span>Đã có tài khoản thành viên?</span>
+              <button type="button" class="auth-modal__link-btn" (click)="switchTab('login')">
+                Đăng nhập tại đây
+              </button>
+            }
+          </div>
+
+          <div class="auth-modal__security-note">
+            <span class="material-symbols-outlined">lock</span>
+            <span>Mã hóa bảo mật danh tính &amp; Cam kết không tiết lộ dữ liệu cá nhân</span>
+          </div>
+        </footer>
+      </section>
+
+    </div>
+  </div>
+}
+
+<!-- TOAST THÔNG BÁO AUTH PHẢN HỒI NHANH -->
+@if (authService.authToast(); as toast) {
+  <aside
+    class="auth-toast"
+    [class.auth-toast--success]="toast.type === 'success'"
+    [class.auth-toast--error]="toast.type === 'error'"
+    [class.auth-toast--info]="toast.type === 'info'"
+    role="status"
+    aria-live="polite"
+  >
+    <div class="auth-toast__icon">
+      <span class="material-symbols-outlined">
+        {{ toast.type === 'success' ? 'check_circle' : toast.type === 'error' ? 'cancel' : 'info' }}
+      </span>
+    </div>
+    <span class="auth-toast__message">{{ toast.message }}</span>
+    <button type="button" class="auth-toast__close" (click)="authService.clearToast()" aria-label="Đóng thông báo">
+      <span class="material-symbols-outlined">close</span>
+    </button>
+  </aside>
+}

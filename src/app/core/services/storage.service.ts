@@ -15,6 +15,7 @@ export const STORAGE_KEYS = {
   VIAL_INVENTORY: 'authentic_vial_inventory',
   ORDERS_HISTORY: 'authentic_orders_history',
   PRODUCTS_CATALOG: 'authentic_products_catalog',
+  USER_SESSION: 'authentic_user_session',
 } as const;
 
 export type StorageKey = (typeof STORAGE_KEYS)[keyof typeof STORAGE_KEYS];

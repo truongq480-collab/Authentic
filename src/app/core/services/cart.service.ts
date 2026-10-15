@@ -272,17 +272,11 @@ export class CartService {
 
     const currentSubtotal = this.subtotal();
 
-    if (trimmed === 'ELIXIR200' || trimmed === 'AUTH200') {
-      if (currentSubtotal < 1500000) {
-        return {
-          success: false,
-          message: 'Mã ELIXIR200 chỉ áp dụng cho đơn hàng từ 1.500.000đ!',
-        };
-      }
-      const voucher = { code: trimmed, discount: 200000, label: `${trimmed} (-200.000đ)` };
+    if (trimmed === 'PRIVE200K' || trimmed === 'ELIXIR200' || trimmed === 'AUTH200') {
+      const voucher = { code: 'PRIVE200K', discount: 200000, label: 'PRIVE200K (-200.000₫ Đặc Quyền Privé)' };
       this.appliedVoucher.set(voucher);
       this.storage.setItem(STORAGE_KEYS.CLIENT_CART + '_voucher', voucher);
-      return { success: true, message: 'Đã áp dụng mã giảm 200.000đ thành công!' };
+      return { success: true, message: 'Đã kích hoạt Voucher chào mừng 200.000₫ cho Hội Viên Privé!' };
     }
 
     if (trimmed === 'DISCOVERY15') {
@@ -330,6 +324,19 @@ export class CartService {
   removeVoucher(): void {
     this.appliedVoucher.set(null);
     this.storage.removeItem(STORAGE_KEYS.CLIENT_CART + '_voucher');
+  }
+
+  /**
+   * Tự động áp dụng Voucher chào mừng 200.000₫ khi khách gia nhập Authentic Privé Club
+   */
+  applyWelcomeVoucher(): void {
+    const voucher = {
+      code: 'PRIVE200K',
+      discount: 200000,
+      label: 'PRIVE200K (-200.000₫ Đặc Quyền Privé)',
+    };
+    this.appliedVoucher.set(voucher);
+    this.storage.setItem(STORAGE_KEYS.CLIENT_CART + '_voucher', voucher);
   }
 
   /**

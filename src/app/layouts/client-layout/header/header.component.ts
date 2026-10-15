@@ -2,6 +2,7 @@ import { Component, ChangeDetectionStrategy, signal, inject } from '@angular/cor
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { CartService } from '../../../core/services/cart.service';
+import { AuthService } from '../../../core/services/auth.service';
 import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
 
 /**
@@ -18,13 +19,15 @@ import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
 export class HeaderComponent {
   private readonly router = inject(Router);
   private readonly cartService = inject(CartService);
+  readonly authService = inject(AuthService);
 
   readonly isMobileMenuOpen = signal<boolean>(false);
   readonly isUserMenuOpen = signal<boolean>(false);
   readonly searchQuery = signal<string>('');
 
-  // Hỗ trợ chuyển đổi trạng thái Khách VIP (Logged-in) và Khách vãng lai (Guest)
-  readonly isLoggedIn = signal<boolean>(true);
+  // Đồng bộ trạng thái đăng nhập từ AuthService
+  readonly isLoggedIn = this.authService.isLoggedIn;
+  readonly currentUser = this.authService.currentUser;
 
   readonly cartCount = this.cartService.itemCount;
   readonly cartTotal = this.cartService.subtotal;
@@ -41,13 +44,31 @@ export class HeaderComponent {
     this.isUserMenuOpen.update((open) => !open);
   }
 
-  toggleAuthState(event?: MouseEvent): void {
+  openLogin(event?: MouseEvent): void {
     if (event) {
       event.preventDefault();
       event.stopPropagation();
     }
-    this.isLoggedIn.update((auth) => !auth);
     this.isUserMenuOpen.set(false);
+    this.authService.openLogin();
+  }
+
+  openRegister(event?: MouseEvent): void {
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    this.isUserMenuOpen.set(false);
+    this.authService.openRegister();
+  }
+
+  logout(event?: MouseEvent): void {
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    this.isUserMenuOpen.set(false);
+    this.authService.logout();
   }
 
   onSearch(): void {

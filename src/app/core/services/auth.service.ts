@@ -1,0 +1,237 @@
+/**
+ * @file auth.service.ts
+ * @description Centralized Authentication & Privé Club Membership Service cho Authentic Haute Parfumerie.
+ * Quản lý trạng thái đăng nhập, hồ sơ hội viên, mở/đóng Auth Modal, và cấp voucher chào mừng 200.000₫.
+ */
+
+import { Injectable, inject, signal, computed } from '@angular/core';
+import { StorageService, STORAGE_KEYS } from './storage.service';
+import { CartService } from './cart.service';
+
+/** Hồ sơ hội viên câu lạc bộ Authentic Privé */
+export interface UserProfile {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  birthday?: string;
+  tier: 'GUEST' | 'SILVER' | 'GOLD' | 'DIAMOND';
+  tierLabel: string;
+  avatarUrl?: string;
+  points: number;
+  joinedDate: string;
+}
+
+/** Dữ liệu đăng ký tài khoản hội viên mới */
+export interface RegisterDto {
+  name: string;
+  phone: string;
+  email: string;
+  birthday?: string;
+  password: string;
+  agreedToTerms: boolean;
+}
+
+/** Dữ liệu đăng nhập */
+export interface LoginDto {
+  identifier: string; // Email hoặc Số điện thoại
+  password: string;
+  rememberMe?: boolean;
+}
+
+/** Thông tin hội viên VIP mẫu mặc định (Ngọc Trâm - VIP Gold) */
+export const MOCK_USER_NGOC_TRAM: UserProfile = {
+  id: 'USR-VIP-8899',
+  name: 'Ngọc Trâm',
+  email: 'tram.nguyen@hautefragrance.vn',
+  phone: '0918 345 678',
+  birthday: '1995-10-24',
+  tier: 'GOLD',
+  tierLabel: 'VIP Gold',
+  avatarUrl:
+    'https://lh3.googleusercontent.com/aida/AEtjO1UnugjPHcoeNpmOGHUBPEuIFSR1-_QdDM--N8BV1d9DASJ32Syr1Dwcjaw7iQlvfkKlSmI4Rb_FwQgTgD7VnbYa3SniipagAfMJlWckz20ZR75VQyNwTlmBVVbqTQtWj5JKbMQWE8C0c6XtCQ1lW_ewvAtRCm_Av_RaNEs25zJK1TUykl3bF-iUFS68c7U_n58lhPuJksDU_hGqqvq-8E3REcZso5xe53thflBg0EkijeA24NEDY-QPXffS',
+  points: 1850,
+  joinedDate: '2024-03-15',
+};
+
+@Injectable({
+  providedIn: 'root',
+})
+export class AuthService {
+  private readonly storage = inject(StorageService);
+  private readonly cartService = inject(CartService);
+
+  /** Trạng thái mở / đóng của Cửa sổ Auth Modal */
+  readonly isModalOpen = signal<boolean>(false);
+
+  /** Tab đang kích hoạt trong Modal: 'login' hoặc 'register' */
+  readonly activeTab = signal<'login' | 'register'>('login');
+
+  /** Thông tin người dùng hiện tại (null nếu là khách vãng lai) */
+  readonly currentUser = signal<UserProfile | null>(
+    this.storage.getItem<UserProfile | null>(STORAGE_KEYS.USER_SESSION, MOCK_USER_NGOC_TRAM)
+  );
+
+  /** Kiểm tra trạng thái đã đăng nhập */
+  readonly isLoggedIn = computed<boolean>(() => this.currentUser() !== null);
+
+  /** Tên hiển thị người dùng hoặc Khách Vãng Lai */
+  readonly userName = computed<string>(() => this.currentUser()?.name ?? 'Khách Vãng Lai');
+
+  /** Thông báo phản hồi Toast nhanh */
+  readonly authToast = signal<{ message: string; type: 'success' | 'error' | 'info' } | null>(null);
+
+  /**
+   * Mở Auth Modal với tab Đăng Nhập
+   */
+  openLogin(): void {
+    this.activeTab.set('login');
+    this.isModalOpen.set(true);
+  }
+
+  /**
+   * Mở Auth Modal với tab Đăng Ký Mới Privé Club
+   */
+  openRegister(): void {
+    this.activeTab.set('register');
+    this.isModalOpen.set(true);
+  }
+
+  /**
+   * Đóng Auth Modal
+   */
+  closeModal(): void {
+    this.isModalOpen.set(false);
+  }
+
+  /**
+   * Chuyển tab giữa Đăng Nhập và Đăng Ký
+   */
+  switchTab(tab: 'login' | 'register'): void {
+    this.activeTab.set(tab);
+  }
+
+  /**
+   * Đăng nhập với Email/SĐT và Mật khẩu
+   */
+  login(dto: LoginDto): { success: boolean; message: string } {
+    const trimmedId = dto.identifier.trim();
+    if (!trimmedId) {
+      return { success: false, message: 'Vui lòng nhập Email hoặc Số điện thoại!' };
+    }
+    if (!dto.password || dto.password.length < 6) {
+      return { success: false, message: 'Mật khẩu phải từ 6 ký tự trở lên!' };
+    }
+
+    // Thiết lập tài khoản đăng nhập thành công
+    const user: UserProfile = {
+      ...MOCK_USER_NGOC_TRAM,
+      name: trimmedId.includes('@') ? trimmedId.split('@')[0] : 'Quý Khách',
+      email: trimmedId.includes('@') ? trimmedId : 'khachhang@authentic.vn',
+      phone: !trimmedId.includes('@') ? trimmedId : '0918 345 678',
+    };
+
+    this.currentUser.set(user);
+    if (dto.rememberMe !== false) {
+      this.storage.setItem(STORAGE_KEYS.USER_SESSION, user);
+    }
+
+    this.closeModal();
+    this.showToast(`Chào mừng ${user.name} trở lại AUTHENTIC Privé!`, 'success');
+    return { success: true, message: 'Đăng nhập thành công!' };
+  }
+
+  /**
+   * Đăng nhập nhanh 1-chạm qua Mạng Xã Hội (Google hoặc Facebook)
+   */
+  loginSocial(provider: 'google' | 'facebook'): void {
+    const providerName = provider === 'google' ? 'Google' : 'Facebook';
+    const socialUser: UserProfile = {
+      id: `USR-${provider.toUpperCase()}-${Date.now().toString().slice(-4)}`,
+      name: provider === 'google' ? 'Ngọc Trâm (Google)' : 'Ngọc Trâm (Facebook)',
+      email: 'tram.nguyen@hautefragrance.vn',
+      phone: '0918 345 678',
+      birthday: '1995-10-24',
+      tier: 'GOLD',
+      tierLabel: 'VIP Gold',
+      avatarUrl: MOCK_USER_NGOC_TRAM.avatarUrl,
+      points: 1850,
+      joinedDate: new Date().toISOString().slice(0, 10),
+    };
+
+    this.currentUser.set(socialUser);
+    this.storage.setItem(STORAGE_KEYS.USER_SESSION, socialUser);
+    this.closeModal();
+    this.showToast(`Đăng nhập thành công qua ${providerName}! Chào mừng bạn.`, 'success');
+  }
+
+  /**
+   * Đăng ký tài khoản hội viên mới & Tự động kích hoạt Voucher PRIVE200K
+   */
+  register(dto: RegisterDto): { success: boolean; message: string } {
+    if (!dto.name.trim()) {
+      return { success: false, message: 'Vui lòng nhập họ và tên quý khách!' };
+    }
+    if (!dto.phone.trim() || dto.phone.trim().length < 9) {
+      return { success: false, message: 'Vui lòng nhập số điện thoại hợp lệ để tích điểm hội viên!' };
+    }
+    if (!dto.email.trim() || !dto.email.includes('@')) {
+      return { success: false, message: 'Vui lòng nhập địa chỉ email hợp lệ!' };
+    }
+    if (!dto.password || dto.password.length < 8) {
+      return { success: false, message: 'Mật khẩu bảo mật phải có tối thiểu 8 ký tự!' };
+    }
+    if (!dto.agreedToTerms) {
+      return { success: false, message: 'Quý khách vui lòng đồng ý với Điều khoản dịch vụ & Nhận quà VIP!' };
+    }
+
+    const newUser: UserProfile = {
+      id: `USR-PRIVE-${Date.now().toString().slice(-4)}`,
+      name: dto.name.trim(),
+      email: dto.email.trim(),
+      phone: dto.phone.trim(),
+      birthday: dto.birthday?.trim() || undefined,
+      tier: 'SILVER',
+      tierLabel: 'Hội Viên Privé Silver',
+      points: 200, // Thưởng 200 điểm chào mừng
+      joinedDate: new Date().toISOString().slice(0, 10),
+    };
+
+    this.currentUser.set(newUser);
+    this.storage.setItem(STORAGE_KEYS.USER_SESSION, newUser);
+
+    // Tự động nạp Voucher chào mừng 200.000₫ (PRIVE200K) vào giỏ hàng
+    this.cartService.applyWelcomeVoucher();
+
+    this.closeModal();
+    this.showToast(
+      `Chúc mừng ${newUser.name} đã gia nhập AUTHENTIC Privé Club! Đã kích hoạt Voucher 200.000₫.`,
+      'success'
+    );
+
+    return { success: true, message: 'Đăng ký thành công!' };
+  }
+
+  /**
+   * Đăng xuất & chuyển về trạng thái khách vãng lai
+   */
+  logout(): void {
+    this.currentUser.set(null);
+    this.storage.removeItem(STORAGE_KEYS.USER_SESSION);
+    this.showToast('Đã đăng xuất khỏi AUTHENTIC Privé.', 'info');
+  }
+
+  /**
+   * Hiển thị thông báo Toast nhanh trong 4 giây
+   */
+  showToast(message: string, type: 'success' | 'error' | 'info' = 'success'): void {
+    this.authToast.set({ message, type });
+    setTimeout(() => {
+      this.clearToast();
+    }, 4000);
+  }
+
+  clearToast(): void {
+    this.authToast.set(null);
+  }
+}

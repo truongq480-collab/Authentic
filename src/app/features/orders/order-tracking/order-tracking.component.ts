@@ -31,7 +31,10 @@ export class OrderTrackingComponent implements OnInit {
   readonly toastMessage = signal<string | null>(null);
 
   ngOnInit(): void {
-    const idParam = this.route.snapshot.paramMap.get('id');
+    const idParam =
+      this.route.snapshot.paramMap.get('id') ||
+      this.route.snapshot.queryParamMap.get('id') ||
+      this.route.snapshot.queryParamMap.get('q');
     if (idParam) {
       this.searchQuery.set(idParam.trim());
       this.searchOrder();
