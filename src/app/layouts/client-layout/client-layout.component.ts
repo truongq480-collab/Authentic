@@ -10,4 +10,4 @@ import { FooterComponent } from './footer/footer.component';
   styleUrl: './client-layout.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ClientLayoutComponent {}
+export class ClientLayoutComponent { }

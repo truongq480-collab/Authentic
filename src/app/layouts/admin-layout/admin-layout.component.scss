@@ -16,7 +16,7 @@
     border-right: 1px solid #28211b;
     display: flex;
     flex-direction: column;
-    shrink: 0;
+    flex-shrink: 0;
     transition: width 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
@@ -44,7 +44,7 @@
     color: #ffffff;
     @include flex-center;
     box-shadow: 0 4px 12px rgba(140, 94, 40, 0.4);
-    shrink: 0;
+    flex-shrink: 0;
   }
 
   &__brand-svg {
@@ -125,7 +125,7 @@
     width: 17px;
     height: 17px;
     color: #9d968d;
-    shrink: 0;
+    flex-shrink: 0;
 
     &--gold {
       color: $color-gold-accent;
@@ -173,7 +173,7 @@
     font-weight: 700;
     font-size: 0.75rem;
     @include flex-center;
-    shrink: 0;
+    flex-shrink: 0;
   }
 
   &__user-info {
@@ -212,7 +212,7 @@
     align-items: center;
     justify-content: space-between;
     padding: 0 24px;
-    shrink: 0;
+    flex-shrink: 0;
 
     &-left, &-right {
       display: flex;
