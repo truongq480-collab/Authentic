@@ -198,47 +198,65 @@
 
 ---
 
-## 4. KẾ HOẠCH HÀNH ĐỘNG & HƯỚNG DẪN CHỈNH SỬA (ACTION PLAN)
+## 4. KẾ HOẠCH HÀNH ĐỘNG & TIẾN ĐỘ THỰC HIỆN (ACTION PLAN & PROGRESS)
 
-Dưới đây là thứ tự ưu tiên các bước triển khai để đồng bộ hóa 100% dự án với `DESIGN.md`:
+Toàn bộ 6 bước trong kế hoạch hành động đã được triển khai, kiểm thử và commit thành công vào kho mã nguồn:
 
-### Bước 1: Chuẩn hóa Tokens & Hình khối toàn cục (Global Styles)
-* Cập nhật file `src/styles/_variables.scss`:
-  * Đặt `$color-obsidian: #141210;`
-  * Đặt `$radius-base: 0px;` và `$radius-lg: 2px;`
-  * Thêm các biến container: `$color-surface-container: #F0EDE9;`, `$color-surface-container-high: #EBE8E3;`
-  * Bổ sung `word-break: keep-all;` vào các thẻ heading trong `src/styles/_reset.scss`.
+### ✅ Bước 1: Chuẩn hóa Tokens & Hình khối toàn cục (Global Styles) - [HOÀN THÀNH]
+* **Files:** `src/styles/_variables.scss`, `src/styles/_typography.scss`, `src/styles/_reset.scss`, `src/styles.scss`
+* **Nội dung:** Chuẩn hóa bảng màu Matured Amber `#8C5E28`, Noir Obsidian `#141210`, Haute Cream `#FCF9F4`, phân cấp surface containers, góc cắt sắc sảo 90 độ (`$radius-base: 0px`, `$radius-lg: 0px`), quy tắc `word-break: keep-all;`.
+* **Git Commits:** `157d6b6`, `30c58e2`.
 
-### Bước 2: Nâng cấp Trang Chủ (`/home`) bám sát Stitch
-* Bổ sung các section còn thiếu vào `src/app/features/home/home.component.html`:
-  * Hero 2 cột kèm ảnh phát sáng hổ phách và card nổi.
+### ✅ Bước 2: Nâng cấp Trang Chủ (`/home` & `/decant`) bám sát Stitch - [HOÀN THÀNH]
+* **Files:** `src/app/features/home/home.component.ts`, `.html`, `.scss`
+* **Nội dung:**
+  * Hero 2 cột kèm ảnh nghệ thuật chai nước hoa, thẻ floating card và 3 chỉ số tín nhiệm (500+ Mẫu Niche, 100% Chính hãng, 2H Giao hỏa tốc).
+  * Dải 4 cam kết chất lượng (Trust Bar) bọc viền hairline.
   * Khối 4 danh mục nổi bật (Nam, Nữ, Niche, Chiết).
-  * Khối logo 8 thương hiệu đối tác lừng danh.
-  * Khối nền đen Cam kết phòng chiết vô trùng ISO (99.8%).
-  * Khối Cảm nhận khách hàng & Banner voucher 100k.
+  * Lưới logo 8 nhà nước hoa hàng đầu thế giới (Roja, Creed, Tom Ford, MFK, Le Labo...).
+  * Khối Dark Laboratory "Nghệ Thuật Chiết Hương & Cam Kết Vĩnh Viễn" trên nền đen Obsidian `#141210` kèm thanh đo độ tinh khiết 99.8%.
+  * 3 đánh giá khách hàng VIP và Banner nhận mã Voucher 100k chào mừng.
+* **Git Commit:** `649a8e1`.
 
-### Bước 3: Nâng cấp Trang Danh Sách Nước Hoa (`/products`)
-* Tái cấu trúc `src/app/features/products/product-list/product-list.component.html`:
-  * Xây dựng Sidebar lọc đa chiều (Brand, Nhóm hương, Giới tính, Slider khoảng giá).
-  * Thêm thanh toolbar công cụ: Đếm số lượng sản phẩm, Dropdown sắp xếp, Chip tag đang lọc, Phân trang.
+### ✅ Bước 3: Nâng cấp Trang Danh Sách Nước Hoa (`/products`) - [HOÀN THÀNH]
+* **Files:** `src/app/features/products/product-list/product-list.component.ts`, `.html`, `.scss`
+* **Nội dung:**
+  * Layout 12 cột chuẩn mực (3 cột Sidebar Trái + 9 cột Catalog Phải).
+  * Bộ lọc đa tầng Faceted: Thương hiệu, Giới tính, Nồng độ tinh dầu, Nhóm hương, Dung tích, Khoảng giá.
+  * Thanh Toolbar: Đếm số lượng kết quả, Dropdown sắp xếp, Nút chuyển lưới 3/4 cột.
+  * Dải Active Filter Chips với nút xóa nhanh và xóa tất cả.
+  * Thanh phân trang (Pagination controls) sắc sảo.
+* **Git Commit:** `aa053ac`.
 
-### Bước 4: Nâng cấp Trang Chi Tiết Sản Phẩm (`/products/:id`)
-* Thêm vào `src/app/features/products/product-detail/product-detail.component.html`:
-  * Cụm 4 ảnh thumbnail góc chụp.
-  * Nút hành động kép "Mua ngay hỏa tốc 2h".
-  * Khối thước đo đặc tính lưu/tỏa hương.
-  * Khối 4 bước quy trình chiết vô trùng.
-  * Danh sách bình luận & đánh giá khách hàng.
+### ✅ Bước 4: Nâng cấp Trang Chi Tiết Sản Phẩm (`/products/:id`) - [HOÀN THÀNH]
+* **Files:** `src/app/features/products/product-detail/product-detail.component.ts`, `.html`, `.scss`
+* **Nội dung:**
+  * Cụm Media Gallery 4 thumbnail góc chụp với outline hổ phách khi chọn.
+  * Bộ đôi nút CTA hành động kép: "Mua Ngay (Giao Hỏa Tốc 2H)" (màu Amber) & "Thêm Vào Giỏ Hàng" (Obsidian).
+  * Hệ thống Tabs chuyên sâu:
+    * Tab 1: Kim tự tháp 3 tầng hương & Thước đo đặc tính lưu/tỏa hương (Longevity/Sillage Radar).
+    * Tab 2: Quy trình san chiết 4 bước vô trùng chuẩn y tế ISO 14644.
+    * Tab 3: Phân bổ đánh giá khách hàng 5 sao và danh sách bình luận chi tiết.
+  * Danh mục sản phẩm cùng thương hiệu liên quan.
+* **Git Commit:** `604d24c`.
 
-### Bước 5: Chuyển đổi giao diện POS Thu Ngân (`/pos`) sang Light Mode
-* Tinh chỉnh `src/app/features/pos/pos-terminal/pos-terminal.component.scss`:
-  * Đổi màu nền sang kem ngà `#FCF9F4`.
-  * Thẻ sản phẩm nền trắng `#FFFFFF`.
-  * Thêm vạch hiển thị ml Flacon còn lại và chấm màu cảnh báo cận nắp.
-  * Thêm thanh nút bấm lọc thương hiệu nhanh.
+### ✅ Bước 5: Chuyển đổi giao diện POS Thu Ngân (`/pos`) sang Haute Cream Light Mode - [HOÀN THÀNH]
+* **Files:** `src/app/features/pos/pos-terminal/pos-terminal.component.ts`, `.html`, `.scss`
+* **Nội dung:**
+  * Chuyển toàn bộ giao diện POS sang nền kem ngà `#FCF9F4` chuẩn salon cao cấp.
+  * Thẻ sản phẩm nền trắng `#FFFFFF` sắc nét với chấm trạng thái mức dung tích còn lại của Flacon.
+  * Thanh nút bấm lọc nhanh theo từng nhà hương.
+  * Bảng hóa đơn thanh toán bên phải tinh gọn, thanh toán một chạm bằng tiền mặt, thẻ hoặc VietQR.
+* **Git Commit:** `58ec5aa`.
 
-### Bước 6: Hoàn thiện Admin Dashboard (`/admin/dashboard`)
-* Bổ sung khối card cảnh báo Flacon <15ml và 2 biểu đồ phân tích doanh thu.
+### ✅ Bước 6: Hoàn thiện Admin Dashboard (`/admin/dashboard`) - [HOÀN THÀNH]
+* **Files:** `src/app/features/admin/dashboard/dashboard.component.ts`, `.html`, `.scss`
+* **Nội dung:**
+  * Khối banner cảnh báo khẩn cấp các chai Flacon cận đáy (<15ml) kèm nút hành động "Khui Mở Chai Mới Ngay".
+  * Biểu đồ cột phân tích doanh thu 7 ngày gần nhất (Online vs POS).
+  * Biểu đồ tỷ lệ đóng góp doanh thu theo dung tích (10ml dẫn đầu với 58%).
+  * Bảng quản lý đơn hàng cần xử lý tại phòng Lab.
+* **Git Commit:** `255e2e7`.
 
 ---
-*Tài liệu này được tạo tự động bởi AI Pair-Programmer để phục vụ việc rà soát và chỉnh sửa giao diện dự án AUTHENTIC Haute Parfumerie.*
+*Tài liệu này được đồng bộ và cập nhật sau khi hoàn thành 100% các bước triển khai của dự án AUTHENTIC Haute Parfumerie.*
