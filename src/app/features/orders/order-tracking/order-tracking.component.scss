@@ -994,27 +994,187 @@
   }
 }
 
+// ------------------------------------------------------------------------------
+// PRINT STYLES FOR RECEIPT ONLY (CHỈ IN BIÊN NHẬN ĐƠN HÀNG CHI TIẾT)
+// ------------------------------------------------------------------------------
+.checkout-receipt-print-header {
+  display: none; // Luôn ẩn trên màn hình thường
+}
+
 @media print {
+  // 1. Ẩn toàn bộ trang web (header, footer, nav, tracking, floating buttons)
   body * {
     visibility: hidden;
   }
 
-  .order-tracking-result,
-  .order-tracking-result * {
+  // 2. Chỉ hiển thị duy nhất khối Biên Nhận Đơn Hàng Chi Tiết
+  .checkout-receipt-card,
+  .checkout-receipt-card * {
     visibility: visible;
   }
 
-  .order-tracking-result {
+  // 3. Đưa khối biên nhận lên đầu trang in, phủ vừa khổ giấy chuẩn A4/A5
+  .checkout-receipt-card {
     position: absolute;
     left: 0;
     top: 0;
-    width: 100%;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 16px 20px !important;
+    background: #ffffff !important;
+    color: #141210 !important;
+    border: 1px solid #141210 !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    page-break-inside: auto;
   }
 
+  // 4. Ẩn các khối không cần in
   .order-tracking-page__breadcrumbs,
   .order-tracking-header,
+  .order-tracking-search-bar,
   .order-tracking-actions,
-  .checkout-waybill-card__btn-copy {
+  .checkout-waybill-card,
+  .checkout-timeline-block,
+  .floating-action-buttons,
+  app-header,
+  app-footer {
     display: none !important;
+  }
+
+  // 5. Hiển thị và định dạng Print-Only Header
+  .checkout-receipt-print-header {
+    display: block !important;
+    border-bottom: 2px solid #141210;
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+
+    &__top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 10px;
+    }
+
+    &__brand {
+      font-family: 'Playfair Display', serif;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      margin: 0 0 2px 0;
+      color: #141210;
+    }
+
+    &__tagline {
+      font-size: 10px;
+      color: #555555;
+      margin: 0 0 2px 0;
+      font-style: italic;
+    }
+
+    &__contact {
+      font-size: 9px;
+      color: #777777;
+      margin: 0;
+    }
+
+    &__doc-info {
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    &__doc-type {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: #8c5e28;
+    }
+
+    &__order-id {
+      font-size: 11px;
+      font-weight: 700;
+      color: #141210;
+    }
+
+    &__date {
+      font-size: 9px;
+      color: #666666;
+    }
+
+    &__customer-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      padding: 8px 12px;
+      background-color: #fcfbf9;
+      border: 1px solid #e8e4dc;
+    }
+
+    &__customer-col {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    &__lbl {
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #777777;
+      letter-spacing: 0.05em;
+    }
+
+    &__val {
+      font-size: 11px;
+      color: #141210;
+    }
+
+    &__sub {
+      font-size: 9px;
+      color: #555555;
+    }
+  }
+
+  // Tinh chỉnh biên nhận khi in
+  .checkout-receipt-card__header {
+    border-bottom: 1px solid #e0e0e0 !important;
+    padding-bottom: 8px !important;
+    margin-bottom: 10px !important;
+  }
+
+  .checkout-receipt-card__icon {
+    display: none !important;
+  }
+
+  .checkout-receipt-item {
+    border-bottom: 1px dashed #e0e0e0 !important;
+    padding: 6px 0 !important;
+    page-break-inside: avoid;
+  }
+
+  .checkout-receipt-item__icon {
+    display: none !important;
+  }
+
+  .checkout-receipt-vat {
+    border: 1px solid #d5d0c8 !important;
+    background: #faf9f7 !important;
+    padding: 8px 10px !important;
+    margin-top: 10px !important;
+    page-break-inside: avoid;
+  }
+
+  .checkout-receipt-card__footer {
+    border-top: 2px solid #141210 !important;
+    margin-top: 12px !important;
+    padding-top: 10px !important;
+    page-break-inside: avoid;
+  }
+
+  .checkout-receipt-row {
+    font-size: 11px !important;
   }
 }

@@ -1429,6 +1429,38 @@
         </div>
         <!-- 4. Bảng Kê Chi Tiết Sản Phẩm & Minh Bạch Chi Phí (Itemized Receipt) -->
         <div class="checkout-receipt-card">
+          <!-- Print-Only Header: Thông tin Cửa Hàng & Khách Hàng khi in biên nhận chi tiết -->
+          <div class="checkout-receipt-print-header">
+            <div class="checkout-receipt-print-header__top">
+              <div class="checkout-receipt-print-header__brand-box">
+                <h2 class="checkout-receipt-print-header__brand">AUTHENTIC HAUTE PARFUMERIE</h2>
+                <p class="checkout-receipt-print-header__tagline">Nước Hoa Chính Hãng &bull; Chiết Thủ Công Borosilicate &bull; Quà Tặng Bespoke</p>
+                <p class="checkout-receipt-print-header__contact">Hotline: 1900 8899 &bull; Boutique Salon: 68 Đồng Khởi, Bến Nghé, Quận 1, TP.HCM</p>
+              </div>
+              <div class="checkout-receipt-print-header__doc-info">
+                <span class="checkout-receipt-print-header__doc-type">HÓA ĐƠN BÁN LẺ / BIÊN NHẬN CHI TIẾT</span>
+                <span class="checkout-receipt-print-header__order-id">Mã đơn: <strong>{{ orderCode() }}</strong></span>
+                <span class="checkout-receipt-print-header__date">Thời gian in: {{ printDate() }}</span>
+              </div>
+            </div>
+
+            <div class="checkout-receipt-print-header__customer-grid">
+              <div class="checkout-receipt-print-header__customer-col">
+                <span class="checkout-receipt-print-header__lbl">Khách hàng / Người nhận:</span>
+                <strong class="checkout-receipt-print-header__val">{{ placedOrder()?.customer?.name || fullName() }}</strong>
+                <span class="checkout-receipt-print-header__sub">Số điện thoại: {{ placedOrder()?.customer?.phone || phone() }}</span>
+                <span class="checkout-receipt-print-header__sub">Email: {{ placedOrder()?.customer?.email || email() }}</span>
+              </div>
+              <div class="checkout-receipt-print-header__customer-col">
+                <span class="checkout-receipt-print-header__lbl">Địa chỉ nhận hàng:</span>
+                <span class="checkout-receipt-print-header__val">{{ placedOrder()?.customer?.shippingAddress || detailedAddress() }}</span>
+                <span class="checkout-receipt-print-header__sub">
+                  Phương thức: {{ selectedDelivery() === 'instant_2h' ? 'Giao Hỏa Tốc 2H Bằng Thùng Giữ Lạnh' : 'Chuyển Phát Nhanh Tiêu Chuẩn 24H' }}
+                </span>
+              </div>
+            </div>
+          </div>
+
           <header class="checkout-receipt-card__header">
             <span class="material-symbols-outlined checkout-receipt-card__icon">receipt_long</span>
             <div>
@@ -1640,7 +1672,7 @@
         <div class="checkout-success__actions">
           <button type="button" class="checkout-success__btn-print" (click)="printWaybill()">
             <span class="material-symbols-outlined">print</span>
-            <span>In Vận Đơn / Tải PDF</span>
+            <span>In Biên Nhận Chi Tiết (PDF)</span>
           </button>
           <a href="tel:1900888999" class="checkout-success__btn-concierge">
             <span class="material-symbols-outlined">support_agent</span>

@@ -29,6 +29,15 @@ export class OrderTrackingComponent implements OnInit {
   readonly currentOrder = signal<Order | null>(null);
   readonly isSearched = signal<boolean>(false);
   readonly toastMessage = signal<string | null>(null);
+  readonly printDate = signal<string>(
+    new Date().toLocaleDateString('vi-VN', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    })
+  );
 
   ngOnInit(): void {
     const idParam =

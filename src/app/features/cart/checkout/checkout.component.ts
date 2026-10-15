@@ -189,6 +189,15 @@ export class CheckoutComponent implements OnDestroy {
   readonly paidAmount = signal<number>(0);
   readonly placedOrder = signal<Order | null>(null);
   readonly toastMessage = signal<string | null>(null);
+  readonly printDate = signal<string>(
+    new Date().toLocaleDateString('vi-VN', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    })
+  );
 
   // --- QUẢN LÝ VOUCHER TẠI CHECKOUT (FT-01) ---
   readonly voucherCodeInput = signal<string>('');
