@@ -156,38 +156,40 @@
   <!-- ========================================================================= -->
   <!-- 2. DANH MỤC NỔI BẬT (CATEGORIES SPOTLIGHT)                                -->
   <!-- ========================================================================= -->
-  <section class="cat-spotlight container">
-    <div class="cat-spotlight__header">
-      <div class="cat-spotlight__header-left">
-        <span class="cat-spotlight__tag">KHÁM PHÁ BẢN THÂN QUA TẦNG HƯƠNG</span>
-        <h2 class="cat-spotlight__title">Danh Mục Nổi Bật</h2>
+  <section class="cat-spotlight">
+    <div class="container">
+      <div class="cat-spotlight__header">
+        <div class="cat-spotlight__header-left">
+          <span class="cat-spotlight__tag">KHÁM PHÁ BẢN THÂN QUA TẦNG HƯƠNG</span>
+          <h2 class="cat-spotlight__title">Danh Mục Nổi Bật</h2>
+        </div>
+        <p class="cat-spotlight__desc">
+          Mỗi danh mục là một không gian khứu giác biệt lập, được tinh tuyển để đồng điệu với khí chất và phong cách sống của bạn.
+        </p>
       </div>
-      <p class="cat-spotlight__desc">
-        Mỗi danh mục là một không gian khứu giác biệt lập, được tinh tuyển để đồng điệu với khí chất và phong cách sống của bạn.
-      </p>
-    </div>
 
-    <div class="cat-spotlight__grid">
-      @for (cat of categories; track cat.id) {
-        <a [routerLink]="['/products']" [queryParams]="cat.queryParam" class="cat-spotlight__card">
-          <div class="cat-spotlight__media">
-            <img [src]="cat.image" [alt]="cat.name" class="cat-spotlight__img" loading="lazy" />
-            <div class="cat-spotlight__overlay"></div>
-            <span class="cat-spotlight__badge">{{ cat.tag }}</span>
-          </div>
-          <div class="cat-spotlight__info">
-            <h3 class="cat-spotlight__name">{{ cat.name }}</h3>
-            <p class="cat-spotlight__subtitle">{{ cat.subtitle }}</p>
-            <div class="cat-spotlight__cta">
-              <span>{{ cat.countCta }}</span>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="cat-spotlight__cta-arrow">
-                <line x1="5" y1="12" x2="19" y2="12"></line>
-                <polyline points="12 5 19 12 12 19"></polyline>
-              </svg>
+      <div class="cat-spotlight__grid">
+        @for (cat of categories; track cat.id) {
+          <a [routerLink]="['/products']" [queryParams]="cat.queryParam" class="cat-spotlight__card">
+            <div class="cat-spotlight__media">
+              <img [src]="cat.image" [alt]="cat.name" class="cat-spotlight__img" loading="lazy" />
+              <div class="cat-spotlight__overlay"></div>
+              <span class="cat-spotlight__badge">{{ cat.tag }}</span>
             </div>
-          </div>
-        </a>
-      }
+            <div class="cat-spotlight__info">
+              <h3 class="cat-spotlight__name">{{ cat.name }}</h3>
+              <p class="cat-spotlight__subtitle">{{ cat.subtitle }}</p>
+              <div class="cat-spotlight__cta">
+                <span>{{ cat.countCta }}</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="cat-spotlight__cta-arrow">
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                  <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+              </div>
+            </div>
+          </a>
+        }
+      </div>
     </div>
   </section>
 
@@ -341,23 +343,25 @@
   <!-- ========================================================================= -->
   <!-- 4. THƯƠNG HIỆU NỔI BẬT (FEATURED BRANDS)                                   -->
   <!-- ========================================================================= -->
-  <section class="brands-showcase container">
-    <div class="brands-showcase__header">
-      <span class="brands-showcase__tag">DANH GIA VỌNG TỘC KHỨU GIÁC</span>
-      <h2 class="brands-showcase__title">Các Nhà Nước Hoa Hàng Đầu</h2>
-      <p class="brands-showcase__desc">
-        Hợp tác và nhập khẩu chính ngạch từ các biểu tượng chế tác hương thơm danh giá bậc nhất thế giới.
-      </p>
-    </div>
+  <section class="brands-showcase">
+    <div class="container">
+      <div class="brands-showcase__header">
+        <span class="brands-showcase__tag">DANH GIA VỌNG TỘC KHỨU GIÁC</span>
+        <h2 class="brands-showcase__title">Các Nhà Nước Hoa Hàng Đầu</h2>
+        <p class="brands-showcase__desc">
+          Hợp tác và nhập khẩu chính ngạch từ các biểu tượng chế tác hương thơm danh giá bậc nhất thế giới.
+        </p>
+      </div>
 
-    <div class="brands-showcase__grid">
-      @for (brand of brandsList; track brand.id) {
-        <a [routerLink]="['/products']" [queryParams]="{ brand: brand.name }" class="brand-item">
-          <h3 class="brand-item__name">{{ brand.name }}</h3>
-          <span class="brand-item__sub">{{ brand.sub }}</span>
-          <span class="brand-item__count">{{ brand.count }}</span>
-        </a>
-      }
+      <div class="brands-showcase__grid">
+        @for (brand of brandsList; track brand.id) {
+          <a [routerLink]="['/products']" [queryParams]="{ brand: brand.name }" class="brand-item">
+            <h3 class="brand-item__name">{{ brand.name }}</h3>
+            <span class="brand-item__sub">{{ brand.sub }}</span>
+            <span class="brand-item__count">{{ brand.count }}</span>
+          </a>
+        }
+      </div>
     </div>
   </section>
 
@@ -439,98 +443,102 @@
   <!-- ========================================================================= -->
   <!-- 6. CẢM NHẬN TỪ KHÁCH HÀNG & KOL (TESTIMONIALS)                             -->
   <!-- ========================================================================= -->
-  <section class="reviews-section container">
-    <div class="reviews-section__header">
-      <div>
-        <span class="reviews-section__tag">CỘNG ĐỒNG THƯỞNG HƯƠNG TINH HOA</span>
-        <h2 class="reviews-section__title">Cảm Nhận Khách Hàng</h2>
-      </div>
-
-      <div class="reviews-section__rating-summary">
-        <div class="reviews-section__stars">★★★★★</div>
-        <strong class="reviews-section__score">4.98/5.0</strong>
-        <span class="reviews-section__count">(Từ hơn 12.800+ đánh giá xác thực)</span>
-      </div>
-    </div>
-
-    <div class="reviews-section__grid">
-      @for (rev of testimonials; track rev.author) {
-        <div class="review-box">
-          <div class="review-box__upper">
-            <div class="review-box__rating-row">
-              <span class="review-box__stars">★★★★★</span>
-              <span class="review-box__badge">{{ rev.productBadge }}</span>
-            </div>
-            <p class="review-box__quote">“{{ rev.quote }}”</p>
-          </div>
-
-          <div class="review-box__author-row">
-            <img [src]="rev.avatar" [alt]="rev.author" class="review-box__avatar" />
-            <div class="review-box__author-meta">
-              <strong class="review-box__author-name">{{ rev.author }}</strong>
-              <span class="review-box__author-role">{{ rev.role }}</span>
-            </div>
-          </div>
+  <section class="reviews-section">
+    <div class="container">
+      <div class="reviews-section__header">
+        <div>
+          <span class="reviews-section__tag">CỘNG ĐỒNG THƯỞNG HƯƠNG TINH HOA</span>
+          <h2 class="reviews-section__title">Cảm Nhận Khách Hàng</h2>
         </div>
-      }
+
+        <div class="reviews-section__rating-summary">
+          <div class="reviews-section__stars">★★★★★</div>
+          <strong class="reviews-section__score">4.98/5.0</strong>
+          <span class="reviews-section__count">(Từ hơn 12.800+ đánh giá xác thực)</span>
+        </div>
+      </div>
+
+      <div class="reviews-section__grid">
+        @for (rev of testimonials; track rev.author) {
+          <div class="review-box">
+            <div class="review-box__upper">
+              <div class="review-box__rating-row">
+                <span class="review-box__stars">★★★★★</span>
+                <span class="review-box__badge">{{ rev.productBadge }}</span>
+              </div>
+              <p class="review-box__quote">“{{ rev.quote }}”</p>
+            </div>
+
+            <div class="review-box__author-row">
+              <img [src]="rev.avatar" [alt]="rev.author" class="review-box__avatar" />
+              <div class="review-box__author-meta">
+                <strong class="review-box__author-name">{{ rev.author }}</strong>
+                <span class="review-box__author-role">{{ rev.role }}</span>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
     </div>
   </section>
 
   <!-- ========================================================================= -->
   <!-- 7. VIP PERFUME CLUB BANNER & VOUCHER 200.000₫                            -->
   <!-- ========================================================================= -->
-  <section class="vip-voucher container">
-    <div class="vip-voucher__card">
-      <div class="vip-voucher__ambient-glow"></div>
+  <section class="vip-voucher">
+    <div class="container">
+      <div class="vip-voucher__card">
+        <div class="vip-voucher__ambient-glow"></div>
 
-      <div class="vip-voucher__inner">
-        <div class="vip-voucher__content">
-          <div class="vip-voucher__tag-row">
-            <svg viewBox="0 0 24 24" fill="currentColor" class="vip-voucher__tag-icon">
-              <rect x="2" y="4" width="20" height="16" rx="2"></rect>
-              <line x1="2" y1="10" x2="22" y2="10"></line>
-            </svg>
-            <span class="vip-voucher__tag">CẨM NANG HƯƠNG THƠM &amp; ĐÃI NGỘ THÀNH VIÊN</span>
+        <div class="vip-voucher__inner">
+          <div class="vip-voucher__content">
+            <div class="vip-voucher__tag-row">
+              <svg viewBox="0 0 24 24" fill="currentColor" class="vip-voucher__tag-icon">
+                <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                <line x1="2" y1="10" x2="22" y2="10"></line>
+              </svg>
+              <span class="vip-voucher__tag">CẨM NANG HƯƠNG THƠM &amp; ĐÃI NGỘ THÀNH VIÊN</span>
+            </div>
+
+            <h3 class="vip-voucher__title">
+              Nhận Voucher <span class="vip-voucher__title-gold">200.000₫</span> Cho Đơn Chiết Đầu Tiên
+            </h3>
+
+            <p class="vip-voucher__desc">
+              Đăng ký để nhận ngay cuốn e-book “Nghệ Thuật Phân Biệt Tầng Hương Niche 2024”, nhận thiệp mời Private Sale và đặc quyền thử mẫu hương hiếm trước ngày ra mắt chính thức.
+            </p>
           </div>
 
-          <h3 class="vip-voucher__title">
-            Nhận Voucher <span class="vip-voucher__title-gold">200.000₫</span> Cho Đơn Chiết Đầu Tiên
-          </h3>
+          <div class="vip-voucher__action">
+            @if (isVoucherSubscribed()) {
+              <div class="vip-voucher__success">
+                <strong>✓ Đăng ký thành công!</strong>
+                <p>Mã voucher 200.000₫ &amp; liên kết tải e-book đã được gửi về email của bạn.</p>
+              </div>
+            } @else {
+              <form class="vip-voucher__form" (submit)="onSubscribeVoucher(); $event.preventDefault()">
+                <input
+                  type="email"
+                  [(ngModel)]="emailInput"
+                  name="vipEmail"
+                  placeholder="Nhập email của quý khách..."
+                  required
+                  class="vip-voucher__input"
+                />
+                <button type="submit" class="vip-voucher__btn">
+                  Nhận Ưu Đãi
+                </button>
+              </form>
 
-          <p class="vip-voucher__desc">
-            Đăng ký để nhận ngay cuốn e-book “Nghệ Thuật Phân Biệt Tầng Hương Niche 2024”, nhận thiệp mời Private Sale và đặc quyền thử mẫu hương hiếm trước ngày ra mắt chính thức.
-          </p>
-        </div>
-
-        <div class="vip-voucher__action">
-          @if (isVoucherSubscribed()) {
-            <div class="vip-voucher__success">
-              <strong>✓ Đăng ký thành công!</strong>
-              <p>Mã voucher 200.000₫ &amp; liên kết tải e-book đã được gửi về email của bạn.</p>
-            </div>
-          } @else {
-            <form class="vip-voucher__form" (submit)="onSubscribeVoucher(); $event.preventDefault()">
-              <input
-                type="email"
-                [(ngModel)]="emailInput"
-                name="vipEmail"
-                placeholder="Nhập email của quý khách..."
-                required
-                class="vip-voucher__input"
-              />
-              <button type="submit" class="vip-voucher__btn">
-                Nhận Ưu Đãi
-              </button>
-            </form>
-
-            <div class="vip-voucher__security">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="vip-voucher__lock-icon">
-                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-              </svg>
-              <span>Bảo mật thông tin 100%. Không spam, quý khách có thể hủy đăng ký bất cứ lúc nào.</span>
-            </div>
-          }
+              <div class="vip-voucher__security">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="vip-voucher__lock-icon">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+                <span>Bảo mật thông tin 100%. Không spam, quý khách có thể hủy đăng ký bất cứ lúc nào.</span>
+              </div>
+            }
+          </div>
         </div>
       </div>
     </div>

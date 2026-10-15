@@ -410,7 +410,8 @@
   grid-template-columns: minmax(0, 1fr);
   gap: $space-xl;
   width: 100%;
-  max-width: 100%;
+  max-width: $container-max-width;
+  margin: 0 auto;
 
   @media (min-width: 1024px) {
     grid-template-columns: 280px minmax(0, 1fr);
