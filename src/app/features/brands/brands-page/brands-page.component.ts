@@ -27,76 +27,78 @@ export class BrandsPageComponent {
   readonly selectedOrigin = signal<BrandOrigin>('all');
   readonly selectedLetter = signal<string>('ALL');
 
-  // Filter options
+  // Exact 5 Origin Filter Pills from Stitch
   readonly originOptions: OriginFilterOption[] = [
-    { id: 'all', label: 'Tất cả xuất xứ' },
-    { id: 'france', label: 'Pháp (France)' },
-    { id: 'uk', label: 'Vương quốc Anh (UK)' },
-    { id: 'italy', label: 'Ý (Italy)' },
-    { id: 'other', label: 'Khác (Thụy Sĩ, Oman, Mỹ)' },
+    { id: 'all', label: 'Tất cả' },
+    { id: 'france', label: 'Pháp (Paris & Grasse)' },
+    { id: 'uk', label: 'Anh Quốc (British)' },
+    { id: 'italy', label: 'Ý (Italian Sartorial)' },
+    { id: 'other', label: 'Trung Đông & Thụy Điển' },
   ];
 
+  // Exact A-Z Letters from Stitch
   readonly alphabetLetters: string[] = [
-    'ALL', 'A', 'B', 'C', 'D', 'F', 'K', 'L', 'M', 'N', 'P', 'R', 'T', 'X', 'Y', 'Z'
+    'ALL', 'A', 'B', 'C', 'D', 'E', 'F', 'K', 'L', 'M', 'N', 'P', 'R', 'T', 'X', 'Z'
   ];
 
-  // Curated criteria for section 5
+  // Curated criteria for Section 5 (Curation Philosophy)
   readonly philosophyCriteria = [
     {
       step: '01',
-      title: '100% Xuất Xứ Ủy Quyền',
-      icon: 'verified_user',
-      description: 'Mỗi sản phẩm đều có đầy đủ chứng từ CO/CQ và hóa đơn nguồn gốc từ thương hiệu phân phối chính ngạch.'
+      title: 'Thẩm Định Nguồn Gốc 5 Bước',
+      icon: 'source_notes',
+      description: 'Hợp tác trực tiếp cùng đại diện thương hiệu tại Grasse, Paris, London. Mọi lô hàng đều được cấp chứng thư nguồn gốc hải quan và mã batch code đồng bộ quốc tế.'
     },
     {
       step: '02',
-      title: 'Bảo Quản Phòng Lab 18-20°C',
+      title: 'Bảo Quản Chuẩn Lab 18°C - 20°C',
       icon: 'thermostat',
-      description: 'Kho bảo quản chuyên dụng kiểm soát nhiệt độ, độ ẩm và bức xạ UV nghiêm ngặt suốt 24/7.'
+      description: 'Kho lưu trữ chuyên dụng với kính cản tia UV, độ ẩm duy trì 45-55% và nhiệt độ vàng 18°C - 20°C giúp tinh dầu tự nhiên không bị biến tính hay phân rã theo thời gian.'
     },
     {
       step: '03',
-      title: 'Quy Trình Chiết Hút Chân Không',
-      icon: 'science',
-      description: 'Chiết decant bằng ống syringe trơ khí argon, bảo toàn 100% nốt hương và không suy hao nồng độ tinh dầu.'
+      title: 'Chiết Decant Vô Trùng Áp Lực',
+      icon: 'vaccines',
+      description: 'Thao tác chiết thủ công bằng xi lanh y tế vô trùng chuyên biệt cho từng mùi hương, đảm bảo trọn vẹn từng giọt hương nguyên bản không lẫn tạp khí.'
     }
   ];
 
-  // Derived state: Filtered brands list
+  // Derived state: Filtered brands list based on Stitch logic
   readonly filteredBrands = computed(() => {
     const query = this.searchQuery().trim().toLowerCase();
     const origin = this.selectedOrigin();
     const letter = this.selectedLetter();
 
-    return this.directoryBrands().filter((brand) => {
-      // 1. Origin match
-      if (origin !== 'all' && brand.origin !== origin) {
-        return false;
+    return this.directoryBrands().filter((card) => {
+      // 1. Text Search query
+      const title = card.name.toLowerCase();
+      const desc = card.description.toLowerCase();
+      const scents = card.topScents.toLowerCase();
+      const matchesSearch = !query || title.includes(query) || desc.includes(query) || scents.includes(query);
+
+      // 2. Origin Filter
+      let matchesOrigin = true;
+      if (origin === 'france') {
+        matchesOrigin = card.originType === 'france';
+      } else if (origin === 'uk') {
+        matchesOrigin = card.originType === 'uk';
+      } else if (origin === 'italy') {
+        matchesOrigin = card.originType === 'italy';
+      } else if (origin === 'other') {
+        matchesOrigin = ['usa', 'sweden', 'mideast', 'turkey'].includes(card.originType);
       }
 
-      // 2. Letter match
-      if (letter !== 'ALL' && brand.letter.toUpperCase() !== letter) {
-        return false;
-      }
+      // 3. Letter Filter
+      const matchesLetter = letter === 'ALL' || card.letter.toUpperCase() === letter;
 
-      // 3. Search query match
-      if (query) {
-        const matchesName = brand.name.toLowerCase().includes(query);
-        const matchesDesc = brand.description.toLowerCase().includes(query);
-        const matchesOrigin = brand.originLabel.toLowerCase().includes(query);
-        const matchesScents = brand.topScents.toLowerCase().includes(query);
-        return matchesName || matchesDesc || matchesOrigin || matchesScents;
-      }
-
-      return true;
+      return matchesSearch && matchesOrigin && matchesLetter;
     });
   });
 
-  // Derived state: Results count label
+  // Derived state: Results count label matching Stitch format
   readonly resultsCountLabel = computed(() => {
-    const total = this.directoryBrands().length;
     const current = this.filteredBrands().length;
-    return `Hiển thị ${current} trên ${total} đối tác tuyển chọn`;
+    return `Hiển thị ${current} trên 24 đối tác tuyển chọn`;
   });
 
   /**

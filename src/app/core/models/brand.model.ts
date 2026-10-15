@@ -1,7 +1,7 @@
 /**
  * @file brand.model.ts
  * @description Định nghĩa cấu trúc dữ liệu cho danh mục Nhà Hương (Maisons de Parfum)
- * Phục vụ phân hệ Brands Showcase, Spotlight, Bộ lọc Xuất xứ và Tra cứu A-Z.
+ * Chuẩn hóa 100% theo Stitch Spec: Spotlight 4 trụ cột, Directory 12 đối tác tuyển chọn, bộ lọc địa lý và A-Z.
  */
 
 export type BrandOrigin = 'all' | 'france' | 'uk' | 'italy' | 'other';
@@ -11,9 +11,9 @@ export interface BrandSpotlight {
   name: string;
   slug: string;
   origin: BrandOrigin;
-  originLabel: string;
-  foundedYear: number;
-  badgeTag: string;
+  locationBadge: string;
+  highlightBadge: string;
+  estText: string;
   tierTag: string;
   tierIcon: string;
   description: string;
@@ -27,8 +27,8 @@ export interface BrandDirectoryItem {
   name: string;
   slug: string;
   origin: BrandOrigin;
-  originLabel: string;
-  foundedYear: number;
+  originType: 'france' | 'uk' | 'italy' | 'usa' | 'sweden' | 'mideast' | 'turkey';
+  locationText: string;
   establishedText: string;
   letter: string;
   description: string;
