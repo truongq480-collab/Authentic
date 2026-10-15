@@ -1,12 +1,24 @@
 <div class="admin-dashboard">
+  <!-- Toast thông báo khui chai mới thành công -->
+  @if (unsealSuccessToast()) {
+    <div class="admin-toast" role="status" aria-live="polite">
+      <div class="admin-toast__icon">✓</div>
+      <div class="admin-toast__text">{{ unsealSuccessToast() }}</div>
+    </div>
+  }
+
+  <!-- Header Bảng Điều Khiển -->
   <header class="admin-dashboard__header">
     <div>
-      <span class="label-caps label-gold">Báo Cáo Tổng Hợp</span>
+      <span class="label-caps label-bronze">BÁO CÁO TỔNG HỢP &bull; HAUTE PARFUMERIE</span>
       <h1 class="admin-dashboard__title">Bảng Điều Khiển Quản Trị &amp; Phòng Lab</h1>
     </div>
     <div class="admin-dashboard__actions">
-      <a routerLink="/admin/orders" class="btn-obsidian">
+      <a routerLink="/admin/orders" class="btn-primary">
         ⚗️ Mở Trạm San Chiết Vật Lý
+      </a>
+      <a routerLink="/admin/inventory" class="btn-outline-gold">
+        📦 Quản Lý Tồn Kho Flacon
       </a>
     </div>
   </header>
@@ -27,16 +39,22 @@
       <div class="kpi-card__info">
         <span class="kpi-card__label">Đơn Chờ San Chiết Vô Trùng</span>
         <h3 class="kpi-card__val">{{ pendingDecants() }} đơn</h3>
-        <span class="kpi-card__sub text-warning">Cần xử lý tại phòng Lab</span>
+        <span class="kpi-card__sub text-warning">Cần xử lý tại phòng Lab ISO</span>
       </div>
     </div>
 
-    <div class="kpi-card">
+    <div class="kpi-card" [class.kpi-card--danger]="lowFlaconsCount() > 0">
       <div class="kpi-card__icon kpi-card__icon--alert">⚠️</div>
       <div class="kpi-card__info">
-        <span class="kpi-card__label">Chai Gốc Flacon Cảnh Báo (&lt;15ml)</span>
-        <h3 class="kpi-card__val text-danger">{{ lowFlacons() }} chai</h3>
-        <span class="kpi-card__sub">Chai số 1 của Roja Elysium còn 14ml</span>
+        <span class="kpi-card__label">Chai Gốc Flacon Cận Đáy (&lt;15ml)</span>
+        <h3 class="kpi-card__val text-danger">{{ lowFlaconsCount() }} chai</h3>
+        <span class="kpi-card__sub">
+          @if (lowFlaconsCount() > 0) {
+            Cần khui chai mới ngay lập tức
+          } @else {
+            Toàn bộ flacon ở ngưỡng an toàn
+          }
+        </span>
       </div>
     </div>
 
@@ -45,15 +63,165 @@
       <div class="kpi-card__info">
         <span class="kpi-card__label">Đã Chiết Hoàn Tất Hôm Nay</span>
         <h3 class="kpi-card__val">{{ completedToday() }} ống</h3>
-        <span class="kpi-card__sub">Chuẩn vô trùng ISO 14644</span>
+        <span class="kpi-card__sub">Bảo toàn 100% tầng hương</span>
       </div>
     </div>
   </div>
 
-  <!-- Recent Orders Table -->
+  <!-- ----------------------------------------------------------------------- -->
+  <!-- CRITICAL LOW-STOCK FLACON ALERT BANNER (<15ML)                          -->
+  <!-- ----------------------------------------------------------------------- -->
+  @if (nearEmptyFlacons().length > 0) {
+    <section class="critical-alert-box">
+      <div class="critical-alert-box__header">
+        <div class="critical-alert-box__title-row">
+          <span class="critical-alert-box__badge">CẢNH BÁO CẬN ĐÁY FLACON</span>
+          <h2 class="critical-alert-box__title">Phát Hiện {{ nearEmptyFlacons().length }} Chai Flacon Dưới Ngưỡng 15ml</h2>
+        </div>
+        <p class="critical-alert-box__desc">
+          Lượng tinh dầu còn lại sắp cạn. Hệ thống khuyến nghị kỹ thuật viên khui mở chai niêm phong dự phòng tiếp theo để đảm bảo tiến độ san chiết đơn hàng.
+        </p>
+      </div>
+
+      <div class="critical-alert-box__list">
+        @for (item of nearEmptyFlacons(); track item.productId) {
+          @if (item.activeFlacon; as flacon) {
+            <div class="flacon-alert-card">
+              <div class="flacon-alert-card__icon">🧪</div>
+              <div class="flacon-alert-card__body">
+                <div class="flacon-alert-card__name-row">
+                  <h4 class="flacon-alert-card__name">{{ item.productName }}</h4>
+                  <span class="flacon-alert-card__status">CÒN {{ flacon.currentJuiceMl }}ML</span>
+                </div>
+                <div class="flacon-alert-card__meta">
+                  <span>Mã Flacon: <strong>{{ flacon.flaconId }}</strong></span>
+                  <span>Batch: <strong>{{ flacon.batchCode }}</strong></span>
+                  <span>Dự phòng trong kho: <strong>{{ item.sealedCount }} chai nguyên seal</strong></span>
+                </div>
+
+                <!-- Progress bar mức tinh dầu -->
+                <div class="flacon-alert-card__progress-wrap">
+                  <div class="flacon-alert-card__progress-track">
+                    <div
+                      class="flacon-alert-card__progress-bar"
+                      [style.width.%]="(flacon.currentJuiceMl / flacon.originalCapacityMl) * 100"
+                    ></div>
+                  </div>
+                  <span class="flacon-alert-card__percent">
+                    {{ ((flacon.currentJuiceMl / flacon.originalCapacityMl) * 100) | number:'1.0-0' }}%
+                  </span>
+                </div>
+              </div>
+
+              <div class="flacon-alert-card__action">
+                <button
+                  type="button"
+                  class="btn-primary flacon-alert-card__btn"
+                  [disabled]="item.sealedCount === 0"
+                  (click)="onUnsealNext(item)"
+                >
+                  Khui Mở Chai Mới Ngay &rarr;
+                </button>
+              </div>
+            </div>
+          }
+        }
+      </div>
+    </section>
+  }
+
+  <!-- ----------------------------------------------------------------------- -->
+  <!-- REVENUE BREAKDOWN & CHARTS ANALYTICS GRID                               -->
+  <!-- ----------------------------------------------------------------------- -->
+  <section class="analytics-grid">
+    <!-- Chart 1: Doanh Thu 7 Ngày (Online vs POS) -->
+    <div class="analytics-card">
+      <div class="analytics-card__header">
+        <div>
+          <span class="label-caps label-bronze">XU HƯỚNG TĂNG TRƯỞNG</span>
+          <h3 class="analytics-card__title">Doanh Thu 7 Ngày Gần Nhất (Online vs POS)</h3>
+        </div>
+        <div class="chart-legend">
+          <div class="chart-legend__item">
+            <span class="chart-legend__dot chart-legend__dot--online"></span>
+            <span>Online Store</span>
+          </div>
+          <div class="chart-legend__item">
+            <span class="chart-legend__dot chart-legend__dot--pos"></span>
+            <span>POS Thu Ngân</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- CSS Bar Chart -->
+      <div class="revenue-chart">
+        <div class="revenue-chart__bars">
+          @for (d of weeklyRevenue; track d.day) {
+            <div class="chart-col">
+              <div class="chart-col__bars-group">
+                <div
+                  class="chart-bar chart-bar--online"
+                  [style.height.%]="d.onlineHeightPercent"
+                  [title]="'Online: ' + (d.online | currencyVnd)"
+                ></div>
+                <div
+                  class="chart-bar chart-bar--pos"
+                  [style.height.%]="d.posHeightPercent"
+                  [title]="'POS: ' + (d.pos | currencyVnd)"
+                ></div>
+              </div>
+              <span class="chart-col__label">{{ d.day }}</span>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Chart 2: Tỷ Lệ Đóng Góp Doanh Thu Theo Định Lượng Chiết -->
+    <div class="analytics-card">
+      <div class="analytics-card__header">
+        <div>
+          <span class="label-caps label-bronze">CƠ CẤU DOANH SỐ</span>
+          <h3 class="analytics-card__title">Đóng Góp Doanh Thu Theo Dung Tích</h3>
+        </div>
+      </div>
+
+      <div class="volume-shares">
+        @for (share of volumeShares; track share.label) {
+          <div class="share-item">
+            <div class="share-item__row">
+              <span class="share-item__label">{{ share.label }}</span>
+              <span class="share-item__percent">{{ share.percent }}% ({{ share.amount }})</span>
+            </div>
+            <div class="share-item__track">
+              <div
+                class="share-item__bar"
+                [style.width.%]="share.percent"
+                [style.background-color]="share.color"
+              ></div>
+            </div>
+          </div>
+        }
+      </div>
+
+      <div class="volume-shares__insight">
+        <div class="insight-icon">💡</div>
+        <p class="insight-text">
+          <strong>Chiết 10ml Signature</strong> tiếp tục dẫn đầu với 58% doanh số toàn hệ thống, là dung tích chuyển đổi khách hàng tiềm năng thành công nhất trước khi lên Fullbox.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ----------------------------------------------------------------------- -->
+  <!-- RECENT ORDERS TABLE                                                     -->
+  <!-- ----------------------------------------------------------------------- -->
   <section class="admin-dashboard__section">
     <div class="admin-dashboard__section-header">
-      <h2 class="admin-dashboard__section-title">Đơn Hàng Gần Đây Cần Xử Lý</h2>
+      <div>
+        <span class="label-caps label-bronze">DANH SÁCH ĐƠN HÀNG</span>
+        <h2 class="admin-dashboard__section-title">Đơn Hàng Gần Đây Cần Xử Lý</h2>
+      </div>
       <a routerLink="/admin/orders" class="admin-dashboard__link">Xem tất cả đơn &rarr;</a>
     </div>
 
@@ -79,22 +247,34 @@
                   {{ ord.orderChannel }}
                 </span>
               </td>
-              <td>{{ ord.customer.name }} ({{ ord.customer.phone }})</td>
               <td>
-                @for (item of ord.items; track item.itemId) {
-                  <div>{{ item.productName }} - {{ item.volumeMl }}ml (SL: {{ item.quantity }})</div>
-                }
+                <div class="table-cust">
+                  <div class="table-cust__name">{{ ord.customer.name }}</div>
+                  <div class="table-cust__phone">{{ ord.customer.phone }}</div>
+                </div>
               </td>
-              <td><strong>{{ ord.finalTotal | currencyVnd }}</strong></td>
               <td>
-                <span class="badge" [class.badge-success]="ord.status === 'COMPLETED'" [class.badge-warning]="ord.status === 'PENDING_DECANT'">
+                <div class="table-items">
+                  @for (it of ord.items; track it.productId) {
+                    <div class="table-item-line">
+                      {{ it.quantity }}x {{ it.productName }} ({{ it.volumeMl }}ml)
+                    </div>
+                  }
+                </div>
+              </td>
+              <td><strong class="text-gold">{{ ord.finalTotal | currencyVnd }}</strong></td>
+              <td>
+                <span
+                  class="badge-status"
+                  [class.badge-status--decanting]="ord.status === 'DECANTING'"
+                  [class.badge-status--completed]="ord.status === 'DECANTED_COMPLETED' || ord.status === 'COMPLETED'"
+                  [class.badge-status--pending]="ord.status === 'PENDING_DECANT'"
+                >
                   {{ ord.status }}
                 </span>
               </td>
               <td>
-                <a routerLink="/admin/orders" class="btn-table-action">
-                  Chiết &amp; Xử lý
-                </a>
+                <a routerLink="/admin/orders" class="table-action-link">Chi tiết &rarr;</a>
               </td>
             </tr>
           }

@@ -2,150 +2,560 @@
 @use 'styles/mixins' as *;
 
 .admin-dashboard {
-  padding: 24px;
-  max-width: 1400px;
-  margin: 0 auto;
+  padding: 32px 24px 80px;
+  background-color: $color-surface;
+  min-height: calc(100vh - 56px);
 
   &__header {
     @include flex-between;
-    margin-bottom: 28px;
-
-    @include mobile {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 16px;
-    }
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+    gap: 16px;
   }
 
   &__title {
     font-family: $font-serif;
-    font-size: 1.75rem;
-    font-weight: 800;
+    font-size: 2rem;
+    font-weight: 700;
     color: $text-primary;
-    margin: 4px 0 0;
-  }
-
-  &__kpis {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 20px;
-    margin-bottom: 32px;
-
-    @include tablet {
-      grid-template-columns: repeat(2, 1fr);
-    }
+    margin-top: 4px;
 
     @include mobile {
-      grid-template-columns: 1fr;
+      font-size: 1.5rem;
     }
   }
 
-  &__section {
-    background-color: $color-surface;
-    border: 1px solid $color-surface-dim;
-    border-radius: $radius-base;
-    padding: 20px;
-
-    &-header {
-      @include flex-between;
-      margin-bottom: 16px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid $color-surface-dim;
-    }
-
-    &-title {
-      font-family: $font-serif;
-      font-size: 1.125rem;
-      font-weight: 700;
-      color: $text-primary;
-      margin: 0;
-    }
-  }
-
-  &__link {
-    font-size: 0.8125rem;
-    color: $color-primary;
-    text-decoration: none;
-    font-weight: 600;
-
-    &:hover {
-      text-decoration: underline;
-    }
+  &__actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
   }
 }
 
-// KPI CARD
+// Toast
+.admin-toast {
+  position: fixed;
+  top: 70px;
+  right: 24px;
+  background-color: $color-success;
+  color: #ffffff;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  padding: 12px 20px;
+  border-radius: $radius-base;
+  box-shadow: $shadow-md;
+  z-index: 10001;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  animation: slideInRight 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes slideInRight {
+  from {
+    transform: translateX(30px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+// ------------------------------------------------------------------------------
+// KPI Cards Grid
+// ------------------------------------------------------------------------------
+.admin-dashboard__kpis {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  margin-bottom: 36px;
+
+  @include tablet {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @include mobile {
+    grid-template-columns: 1fr;
+  }
+}
+
 .kpi-card {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 16px;
-  padding: 20px;
-  background-color: $color-surface;
+  background: $color-surface-lowest;
   border: 1px solid $color-surface-dim;
   border-radius: $radius-base;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03);
+  padding: 22px 20px;
+  transition: $transition-fast;
+  box-shadow: $shadow-sm;
+
+  &:hover {
+    border-color: $color-primary;
+    box-shadow: $shadow-md;
+    transform: translateY(-2px);
+  }
+
+  &--danger {
+    border-color: rgba(186, 26, 26, 0.4);
+    background: linear-gradient(180deg, #fffcfc 0%, #ffffff 100%);
+  }
 
   &__icon {
-    width: 44px;
-    height: 44px;
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
     border-radius: $radius-base;
-    @include flex-center;
-    font-size: 1.25rem;
-    shrink: 0;
+    background: $color-surface-container;
+    flex-shrink: 0;
 
     &--gold {
-      background-color: rgba(197, 160, 89, 0.15);
-      border: 1px solid rgba(197, 160, 89, 0.3);
+      background: $color-primary-container;
     }
-    &--lab {
-      background-color: rgba(140, 94, 40, 0.15);
-      border: 1px solid rgba(140, 94, 40, 0.3);
-    }
+
     &--alert {
-      background-color: rgba(229, 57, 53, 0.12);
-      border: 1px solid rgba(229, 57, 53, 0.3);
+      background: #ffdad6;
     }
+
     &--success {
-      background-color: rgba(56, 142, 60, 0.12);
-      border: 1px solid rgba(56, 142, 60, 0.3);
-      color: #2e7d32;
-      font-weight: 900;
+      background: #e8f5e9;
     }
   }
 
   &__info {
-    display: flex;
-    flex-direction: column;
+    flex: 1;
+    min-width: 0;
   }
 
   &__label {
-    font-size: 0.6875rem;
-    font-weight: 700;
-    color: $text-muted;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+    font-size: 0.75rem;
+    color: $text-secondary;
+    display: block;
+    margin-bottom: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   &__val {
-    font-size: 1.375rem;
+    font-family: $font-serif;
+    font-size: 1.5rem;
     font-weight: 800;
     color: $text-primary;
-    margin: 4px 0 2px;
+    line-height: 1.15;
+    margin-bottom: 4px;
   }
 
   &__growth {
     font-size: 0.6875rem;
     color: $color-success;
-    font-weight: 600;
+    font-weight: 700;
   }
 
   &__sub {
     font-size: 0.6875rem;
-    color: $text-secondary;
+    color: $text-muted;
   }
 }
 
-// ADMIN TABLE
+.text-danger {
+  color: $color-error !important;
+}
+
+.text-warning {
+  color: $color-warning !important;
+}
+
+// ------------------------------------------------------------------------------
+// Critical Low-Stock Flacon Alert Banner
+// ------------------------------------------------------------------------------
+.critical-alert-box {
+  background: rgba(186, 26, 26, 0.03);
+  border: 1.5px solid rgba(186, 26, 26, 0.35);
+  border-radius: $radius-base;
+  padding: 24px;
+  margin-bottom: 36px;
+  box-shadow: 0 4px 16px rgba(186, 26, 26, 0.06);
+
+  &__header {
+    margin-bottom: 20px;
+  }
+
+  &__title-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 6px;
+    flex-wrap: wrap;
+  }
+
+  &__badge {
+    background: $color-error;
+    color: #ffffff;
+    font-size: 0.6875rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    padding: 3px 8px;
+    border-radius: $radius-base;
+    text-transform: uppercase;
+  }
+
+  &__title {
+    font-family: $font-serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: $text-primary;
+  }
+
+  &__desc {
+    font-size: 0.8125rem;
+    color: $text-secondary;
+    line-height: 1.5;
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+}
+
+.flacon-alert-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: $color-surface-lowest;
+  border: 1px solid rgba(186, 26, 26, 0.2);
+  border-radius: $radius-base;
+  padding: 16px 20px;
+  transition: $transition-fast;
+
+  @include mobile {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  &:hover {
+    border-color: $color-error;
+    box-shadow: $shadow-md;
+  }
+
+  &__icon {
+    font-size: 2rem;
+    line-height: 1;
+  }
+
+  &__body {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__name-row {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 4px;
+    flex-wrap: wrap;
+  }
+
+  &__name {
+    font-family: $font-serif;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    color: $text-primary;
+  }
+
+  &__status {
+    font-size: 0.75rem;
+    font-weight: 800;
+    color: $color-error;
+    background: #ffdad6;
+    padding: 2px 8px;
+    border-radius: $radius-base;
+  }
+
+  &__meta {
+    display: flex;
+    gap: 16px;
+    font-size: 0.75rem;
+    color: $text-secondary;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+
+    strong {
+      color: $text-primary;
+    }
+  }
+
+  &__progress-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: 320px;
+  }
+
+  &__progress-track {
+    flex-grow: 1;
+    height: 6px;
+    background: $color-surface-container;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  &__progress-bar {
+    height: 100%;
+    background: $color-error;
+  }
+
+  &__percent {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: $color-error;
+    min-width: 32px;
+  }
+
+  &__action {
+    flex-shrink: 0;
+
+    @include mobile {
+      width: 100%;
+    }
+  }
+
+  &__btn {
+    padding: 10px 18px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    white-space: nowrap;
+
+    @include mobile {
+      width: 100%;
+    }
+  }
+}
+
+// ------------------------------------------------------------------------------
+// Analytics & Charts Grid
+// ------------------------------------------------------------------------------
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 24px;
+  margin-bottom: 36px;
+
+  @include tablet {
+    grid-template-columns: 1fr;
+  }
+}
+
+.analytics-card {
+  background: $color-surface-lowest;
+  border: 1px solid $color-surface-dim;
+  border-radius: $radius-base;
+  padding: 24px;
+  box-shadow: $shadow-sm;
+
+  &__header {
+    @include flex-between;
+    margin-bottom: 24px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  &__title {
+    font-family: $font-serif;
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: $text-primary;
+    margin-top: 2px;
+  }
+}
+
+.chart-legend {
+  display: flex;
+  gap: 14px;
+  font-size: 0.75rem;
+  color: $text-secondary;
+
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  &__dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+
+    &--online {
+      background: $color-gold-accent;
+    }
+
+    &--pos {
+      background: $color-primary;
+    }
+  }
+}
+
+// CSS Bar Chart
+.revenue-chart {
+  height: 200px;
+  border-bottom: 1px solid $color-surface-dim;
+  padding-bottom: 8px;
+
+  &__bars {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    height: 100%;
+    gap: 8px;
+  }
+}
+
+.chart-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+
+  &__bars-group {
+    flex: 1;
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    width: 100%;
+    justify-content: center;
+  }
+
+  &__label {
+    font-size: 0.6875rem;
+    color: $text-muted;
+    margin-top: 8px;
+    white-space: nowrap;
+  }
+}
+
+.chart-bar {
+  width: 14px;
+  border-radius: 2px 2px 0 0;
+  transition: height 0.4s ease;
+
+  &:hover {
+    filter: brightness(1.15);
+  }
+
+  &--online {
+    background: $color-gold-accent;
+  }
+
+  &--pos {
+    background: $color-primary;
+  }
+}
+
+// Volume Share Breakdown
+.volume-shares {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.share-item {
+  &__row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8125rem;
+    margin-bottom: 6px;
+  }
+
+  &__label {
+    font-weight: 600;
+    color: $text-primary;
+  }
+
+  &__percent {
+    font-weight: 700;
+    color: $text-secondary;
+  }
+
+  &__track {
+    height: 8px;
+    background: $color-surface-container;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  &__bar {
+    height: 100%;
+    border-radius: 4px;
+  }
+}
+
+.volume-shares__insight {
+  display: flex;
+  gap: 12px;
+  background: $color-surface-container;
+  border-radius: $radius-base;
+  padding: 14px 16px;
+
+  .insight-icon {
+    font-size: 1.25rem;
+  }
+
+  .insight-text {
+    font-size: 0.8125rem;
+    color: $text-secondary;
+    line-height: 1.45;
+
+    strong {
+      color: $text-primary;
+    }
+  }
+}
+
+// ------------------------------------------------------------------------------
+// Recent Orders Table
+// ------------------------------------------------------------------------------
+.admin-dashboard__section {
+  background: $color-surface-lowest;
+  border: 1px solid $color-surface-dim;
+  border-radius: $radius-base;
+  padding: 24px;
+  box-shadow: $shadow-sm;
+
+  &-header {
+    @include flex-between;
+    margin-bottom: 20px;
+    align-items: flex-end;
+  }
+
+  &-title {
+    font-family: $font-serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: $text-primary;
+    margin-top: 2px;
+  }
+}
+
+.admin-dashboard__link {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: $color-primary;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
 .admin-table-wrap {
   overflow-x: auto;
 }
@@ -153,65 +563,102 @@
 .admin-table {
   width: 100%;
   border-collapse: collapse;
+  text-align: left;
   font-size: 0.8125rem;
 
   th {
-    text-align: left;
-    padding: 10px 12px;
-    background-color: $color-surface-lowest;
-    color: $text-muted;
+    padding: 12px 14px;
+    background: $color-surface-container;
+    color: $text-secondary;
     font-weight: 700;
     border-bottom: 1px solid $color-surface-dim;
     white-space: nowrap;
   }
 
   td {
-    padding: 12px;
+    padding: 14px;
     border-bottom: 1px solid $color-surface-dim;
-    color: $text-secondary;
+    color: $text-primary;
     vertical-align: middle;
   }
 
-  tbody tr:hover {
-    background-color: $color-surface-low;
+  tr:hover td {
+    background: $color-surface-low;
   }
 }
 
 .badge {
   display: inline-block;
   padding: 3px 8px;
-  border-radius: $radius-xs;
   font-size: 0.6875rem;
   font-weight: 700;
+  border-radius: $radius-base;
 
   &-gold {
-    background-color: rgba(197, 160, 89, 0.2);
+    background: $color-primary-container;
     color: $color-primary-dark;
   }
+
   &-blue {
-    background-color: rgba(30, 136, 229, 0.15);
-    color: #1565c0;
-  }
-  &-success {
-    background-color: rgba(56, 142, 60, 0.15);
-    color: #2e7d32;
-  }
-  &-warning {
-    background-color: rgba(245, 124, 0, 0.15);
-    color: #e65100;
+    background: #e1f5fe;
+    color: #0288d1;
   }
 }
 
-.btn-table-action {
-  padding: 5px 10px;
+.badge-status {
+  display: inline-block;
+  padding: 3px 8px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  border-radius: $radius-base;
+
+  &--decanting {
+    background: #fff3e0;
+    color: #ef6c00;
+  }
+
+  &--completed {
+    background: #e8f5e9;
+    color: #2e7d32;
+  }
+
+  &--pending {
+    background: #ffebee;
+    color: #c62828;
+  }
+}
+
+.table-cust {
+  &__name {
+    font-weight: 600;
+  }
+  &__phone {
+    font-size: 0.75rem;
+    color: $text-muted;
+  }
+}
+
+.table-items {
+  max-width: 220px;
+}
+
+.table-item-line {
   font-size: 0.75rem;
+  color: $text-secondary;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.text-gold {
+  color: $color-primary;
+}
+
+.table-action-link {
+  color: $color-primary;
   font-weight: 600;
-  background-color: $color-obsidian;
-  color: #ffffff;
-  border-radius: $radius-xs;
-  text-decoration: none;
 
   &:hover {
-    background-color: $color-primary;
+    text-decoration: underline;
   }
 }
