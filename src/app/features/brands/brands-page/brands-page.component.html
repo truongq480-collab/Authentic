@@ -1,0 +1,328 @@
+<div class="brands-page">
+  <!-- 1. HERO EDITORIAL HEADER -->
+  <section class="brands-hero">
+    <div class="brands-hero__container">
+      <!-- Breadcrumb -->
+      <nav class="brands-hero__breadcrumb" aria-label="Breadcrumb">
+        <a routerLink="/" class="brands-hero__breadcrumb-link">TRANG CHỦ</a>
+        <span class="brands-hero__breadcrumb-sep">/</span>
+        <span class="brands-hero__breadcrumb-current">MAISONS DE PARFUM</span>
+      </nav>
+
+      <div class="brands-hero__header">
+        <span class="brands-hero__kicker">HAUTE PARFUMERIE DIRECTORY</span>
+        <h1 class="brands-hero__title">Tuyển Tập Các Nhà Hương / Maisons de Parfum</h1>
+        <p class="brands-hero__lead">
+          Khám phá bản đồ nghệ thuật chế tác khứu giác thượng lưu. Mỗi thương hiệu là một di sản,
+          một triết lý độc bản và câu chuyện vị nghệ thuật trường tồn.
+        </p>
+      </div>
+
+      <!-- 3 Metrics Bar -->
+      <div class="brands-hero__metrics">
+        <div class="brands-hero__metric-card">
+          <div class="brands-hero__metric-val">24+</div>
+          <div class="brands-hero__metric-label">NHÀ HƯƠNG ĐỐI TÁC</div>
+          <div class="brands-hero__metric-desc">Tất cả đều có chứng nhận xuất xứ CO/CQ</div>
+        </div>
+        <div class="brands-hero__metric-card">
+          <div class="brands-hero__metric-val">100%</div>
+          <div class="brands-hero__metric-label">CHÍNH HÃNG CHÍNH NGẠCH</div>
+          <div class="brands-hero__metric-desc">Bồi hoàn x10 giá trị nếu phát hiện sai lệch</div>
+        </div>
+        <div class="brands-hero__metric-card">
+          <div class="brands-hero__metric-val">Exclusive</div>
+          <div class="brands-hero__metric-label">BỘ SƯU TẬP GIỚI HẠN</div>
+          <div class="brands-hero__metric-desc">Phân phối chính thức các dòng Flacon độc bản</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. SMART FILTER & SCENT COMPASS -->
+  <section class="brands-filter">
+    <div class="brands-filter__container">
+      <!-- Live Search Box -->
+      <div class="brands-filter__search-wrap">
+        <span class="material-symbols-outlined brands-filter__search-icon">search</span>
+        <input
+          type="text"
+          class="brands-filter__search-input"
+          placeholder="Tìm kiếm thương hiệu, nhà chế tác, quốc gia, nốt hương..."
+          [ngModel]="searchQuery()"
+          (ngModelChange)="searchQuery.set($event)"
+          aria-label="Tìm kiếm thương hiệu"
+        />
+        @if (searchQuery()) {
+          <button
+            type="button"
+            class="brands-filter__search-clear"
+            (click)="searchQuery.set('')"
+            aria-label="Xóa tìm kiếm"
+          >
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        }
+      </div>
+
+      <!-- Origin Pills Filter -->
+      <div class="brands-filter__origins" role="tablist" aria-label="Lọc theo xuất xứ">
+        @for (opt of originOptions; track opt.id) {
+          <button
+            type="button"
+            class="brands-filter__origin-pill"
+            [class.brands-filter__origin-pill--active]="selectedOrigin() === opt.id"
+            (click)="setOrigin(opt.id)"
+            role="tab"
+            [attr.aria-selected]="selectedOrigin() === opt.id"
+          >
+            {{ opt.label }}
+          </button>
+        }
+      </div>
+
+      <!-- A-Z Alphabet Compass -->
+      <div class="brands-filter__alphabet" role="navigation" aria-label="Tra cứu theo vần A-Z">
+        <span class="brands-filter__alphabet-label">Tra cứu A-Z:</span>
+        <div class="brands-filter__alphabet-list">
+          @for (letter of alphabetLetters; track letter) {
+            <button
+              type="button"
+              class="brands-filter__letter-btn"
+              [class.brands-filter__letter-btn--active]="selectedLetter() === letter"
+              (click)="setLetter(letter)"
+              [attr.aria-label]="'Lọc chữ cái ' + letter"
+            >
+              {{ letter }}
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. FEATURED MAISONS SPOTLIGHT -->
+  <section class="brands-spotlight">
+    <div class="brands-spotlight__container">
+      <div class="brands-spotlight__header">
+        <span class="brands-spotlight__kicker">HAUTE PARFUMERIE SPOTLIGHT</span>
+        <h2 class="brands-spotlight__title">Bốn Trụ Cột Di Sản Tuyển Chọn</h2>
+        <p class="brands-spotlight__lead">
+          Những nhà hương đại diện cho đỉnh cao nghệ thuật khứu giác với sự hiện diện độc quyền tại Authentic.
+        </p>
+      </div>
+
+      <div class="brands-spotlight__grid">
+        @for (item of spotlightBrands(); track item.id) {
+          <article class="brands-spotlight__card">
+            <!-- Image & Tag Overlays -->
+            <div class="brands-spotlight__media-wrap">
+              <img
+                [src]="item.image"
+                [alt]="item.name"
+                class="brands-spotlight__image"
+                loading="lazy"
+              />
+              <div class="brands-spotlight__overlay"></div>
+
+              <div class="brands-spotlight__badges">
+                <span class="brands-spotlight__badge-kicker">{{ item.badgeTag }}</span>
+                <span class="brands-spotlight__tier-badge">
+                  <span class="material-symbols-outlined brands-spotlight__tier-icon">{{ item.tierIcon }}</span>
+                  <span>{{ item.tierTag }}</span>
+                </span>
+              </div>
+            </div>
+
+            <!-- Content Details -->
+            <div class="brands-spotlight__content">
+              <span class="brands-spotlight__origin">{{ item.originLabel }}</span>
+              <h3 class="brands-spotlight__name">{{ item.name }}</h3>
+              <p class="brands-spotlight__desc">{{ item.description }}</p>
+
+              <!-- Iconic notes pills -->
+              <div class="brands-spotlight__notes">
+                <span class="brands-spotlight__notes-label">Hương tiêu biểu:</span>
+                <div class="brands-spotlight__notes-tags">
+                  @for (note of item.iconicScents; track note) {
+                    <span class="brands-spotlight__note-tag">{{ note }}</span>
+                  }
+                </div>
+              </div>
+
+              <div class="brands-spotlight__footer">
+                <span class="brands-spotlight__count">{{ item.productCountText }}</span>
+                <a
+                  [routerLink]="['/products']"
+                  [queryParams]="{ brand: item.slug }"
+                  class="brands-spotlight__cta-link"
+                >
+                  <span>Khám phá</span>
+                  <span class="material-symbols-outlined">arrow_forward</span>
+                </a>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. FULL BRAND DIRECTORY GRID -->
+  <section class="brands-directory" id="directory">
+    <div class="brands-directory__container">
+      <div class="brands-directory__header">
+        <div class="brands-directory__title-group">
+          <span class="brands-directory__kicker">OFFICIAL PARTNER DIRECTORY</span>
+          <h2 class="brands-directory__title">Danh Mục Thương Hiệu Đối Tác</h2>
+        </div>
+
+        <div class="brands-directory__status">
+          <span class="brands-directory__count">{{ resultsCountLabel() }}</span>
+          @if (searchQuery() || selectedOrigin() !== 'all' || selectedLetter() !== 'ALL') {
+            <button
+              type="button"
+              class="brands-directory__reset-btn"
+              (click)="resetFilters()"
+            >
+              <span class="material-symbols-outlined">restart_alt</span>
+              <span>Đặt lại bộ lọc</span>
+            </button>
+          }
+        </div>
+      </div>
+
+      <!-- Directory Card Grid -->
+      @if (filteredBrands().length > 0) {
+        <div class="brands-directory__grid">
+          @for (brand of filteredBrands(); track brand.id) {
+            <article class="brands-directory__card">
+              <!-- Top Card Bar -->
+              <div class="brands-directory__card-top">
+                <div class="brands-directory__monogram-box">
+                  <span class="brands-directory__monogram">{{ brand.letter }}</span>
+                </div>
+                <div class="brands-directory__card-titles">
+                  <h3 class="brands-directory__brand-name">{{ brand.name }}</h3>
+                  <div class="brands-directory__meta-line">
+                    <span class="brands-directory__origin-tag">{{ brand.originLabel }}</span>
+                    <span class="brands-directory__est-badge">{{ brand.establishedText }}</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Body Description -->
+              <p class="brands-directory__desc">{{ brand.description }}</p>
+
+              <!-- Stock & Decant Availability -->
+              <div class="brands-directory__inventory">
+                <div class="brands-directory__inv-item">
+                  <span class="material-symbols-outlined brands-directory__inv-icon">inventory_2</span>
+                  <span class="brands-directory__inv-text"><strong>{{ brand.fullboxCount }}</strong> Fullbox</span>
+                </div>
+                <div class="brands-directory__inv-item">
+                  <span class="material-symbols-outlined brands-directory__inv-icon">colorize</span>
+                  <span class="brands-directory__inv-text"><strong>{{ brand.decantCount }}</strong> Decant Privé</span>
+                </div>
+              </div>
+
+              <!-- Top Signature Scents -->
+              <div class="brands-directory__top-scents">
+                <span class="brands-directory__scents-label">Nổi bật:</span>
+                <span class="brands-directory__scents-val">{{ brand.topScents }}</span>
+              </div>
+
+              <!-- Card Action Button -->
+              <div class="brands-directory__action-wrap">
+                <a
+                  [routerLink]="['/products']"
+                  [queryParams]="{ brand: brand.slug }"
+                  class="brands-directory__cta-btn"
+                >
+                  <span>{{ brand.actionText }}</span>
+                  <span class="material-symbols-outlined">arrow_forward</span>
+                </a>
+              </div>
+            </article>
+          }
+        </div>
+      } @else {
+        <!-- Empty State -->
+        <div class="brands-directory__empty">
+          <span class="material-symbols-outlined brands-directory__empty-icon">search_off</span>
+          <h3 class="brands-directory__empty-title">Không tìm thấy nhà hương phù hợp</h3>
+          <p class="brands-directory__empty-desc">
+            Không có kết quả nào trùng khớp với tiêu chí tìm kiếm hoặc bộ lọc hiện tại của quý khách.
+          </p>
+          <button
+            type="button"
+            class="brands-directory__empty-btn"
+            (click)="resetFilters()"
+          >
+            Hiển thị toàn bộ 12 nhà hương
+          </button>
+        </div>
+      }
+    </div>
+  </section>
+
+  <!-- 5. CURATION PHILOSOPHY (Dark Obsidian Noir Spread) -->
+  <section class="brands-philosophy">
+    <div class="brands-philosophy__container">
+      <div class="brands-philosophy__header">
+        <span class="brands-philosophy__badge">TIÊU CHUẨN KHẮT KHE</span>
+        <h2 class="brands-philosophy__title">Triết Lý Tuyển Chọn Nhà Hương</h2>
+        <p class="brands-philosophy__lead">
+          Chúng tôi chỉ hợp tác với các nhà hương độc lập và đối tác ủy quyền chính thức.
+          Mỗi chai nước hoa về tay khách hàng đều mang trọn vẹn ADN và độ tươi nguyên bản của nhà chế tác.
+        </p>
+      </div>
+
+      <div class="brands-philosophy__grid">
+        @for (item of philosophyCriteria; track item.step) {
+          <div class="brands-philosophy__card">
+            <div class="brands-philosophy__card-top">
+              <span class="brands-philosophy__step">{{ item.step }}</span>
+              <div class="brands-philosophy__icon-circle">
+                <span class="material-symbols-outlined">{{ item.icon }}</span>
+              </div>
+            </div>
+            <h3 class="brands-philosophy__card-title">{{ item.title }}</h3>
+            <p class="brands-philosophy__card-desc">{{ item.description }}</p>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. OLFACTORY SOMMELIER CONCIERGE CTA BANNER -->
+  <section class="brands-concierge">
+    <div class="brands-concierge__container">
+      <div class="brands-concierge__card">
+        <div class="brands-concierge__badge">
+          <span class="material-symbols-outlined">stars</span>
+          <span>CONCIERGE KHỨU GIÁC PRIVÉ</span>
+        </div>
+
+        <h2 class="brands-concierge__title">
+          Bạn Đang Tìm Kiếm Mùi Hương Đại Diện Cho Bản Thân?
+        </h2>
+        <p class="brands-concierge__subtitle">
+          Đặt lịch hẹn thẩm hương 1-on-1 cùng chuyên gia Sommelier tại không gian Private Salon của Authentic
+          hoặc nhận tư vấn trực tuyến từ xa.
+        </p>
+
+        <div class="brands-concierge__actions">
+          <a routerLink="/products" class="brands-concierge__btn brands-concierge__btn--primary">
+            <span>ĐẶT LỊCH HẸN PRIVATE SALON</span>
+            <span class="material-symbols-outlined">calendar_month</span>
+          </a>
+          <a href="tel:19008899" class="brands-concierge__btn brands-concierge__btn--secondary">
+            <span>HOTLINE CONCIERGE: 1900 8899</span>
+            <span class="material-symbols-outlined">call</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>

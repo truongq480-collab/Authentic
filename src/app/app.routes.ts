@@ -27,6 +27,10 @@ export const routes: Routes = [
         pathMatch: 'full',
       },
       {
+        path: 'brands',
+        loadChildren: () => import('./features/brands/brands.routes').then((m) => m.BRANDS_ROUTES),
+      },
+      {
         path: 'cart',
         loadChildren: () => import('./features/cart/cart.routes').then((m) => m.CART_ROUTES),
       },
