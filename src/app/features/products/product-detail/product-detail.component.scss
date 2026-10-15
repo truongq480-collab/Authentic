@@ -1,4 +1,3 @@
-@use 'sass:color';
 @use 'styles/variables' as *;
 @use 'styles/mixins' as *;
 
@@ -6,311 +5,912 @@
   padding: 32px 16px 80px;
 }
 
-.product-detail {
-  &__breadcrumb {
+// ------------------------------------------------------------------------------
+// Toast Notification
+// ------------------------------------------------------------------------------
+.product-toast {
+  position: fixed;
+  top: 90px;
+  right: 24px;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: $color-obsidian;
+  color: #ffffff;
+  padding: 14px 20px;
+  border-left: 4px solid $color-primary;
+  border-radius: $radius-base;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  animation: slideInRight 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+
+  &__icon {
     display: flex;
     align-items: center;
-    gap: 8px;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    background: $color-primary;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: bold;
+    border-radius: 50%;
+  }
+
+  &__text {
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  &__link {
+    color: $color-gold-light;
     font-size: 0.8125rem;
-    color: $text-muted;
-    margin-bottom: 32px;
-
-    a {
-      color: $text-secondary;
-      text-decoration: none;
-      &:hover {
-        color: $color-primary;
-      }
-    }
-
-    &-brand {
-      color: $text-secondary;
-      font-weight: 600;
-    }
-
-    &-name {
-      color: $text-primary;
-      font-weight: 700;
-    }
-  }
-
-  &__layout {
-    display: grid;
-    grid-template-columns: 1fr 1.25fr;
-    gap: 48px;
-
-    @include tablet {
-      grid-template-columns: 1fr;
-      gap: 32px;
-    }
-  }
-
-  // GALLERY
-  &__gallery {
-    position: relative;
-  }
-
-  &__image-box {
-    position: relative;
-    border-radius: $radius-lg;
-    background-color: $color-surface;
-    border: 1px solid $color-surface-dim;
-    overflow: hidden;
-    aspect-ratio: 1;
-    @include flex-center;
-  }
-
-  &__image {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    padding: 24px;
-    transition: transform 0.4s ease;
+    font-weight: 600;
+    text-decoration: underline;
+    margin-left: 8px;
 
     &:hover {
-      transform: scale(1.05);
+      color: #ffffff;
+    }
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+// ------------------------------------------------------------------------------
+// Breadcrumb
+// ------------------------------------------------------------------------------
+.product-detail__breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8125rem;
+  color: $text-secondary;
+  margin-bottom: 32px;
+  flex-wrap: wrap;
+
+  a {
+    color: $text-secondary;
+    transition: $transition-fast;
+
+    &:hover {
+      color: $color-primary;
     }
   }
 
-  &__badges {
-    position: absolute;
-    top: 16px;
-    left: 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
+  .breadcrumb-sep {
+    color: $text-muted;
   }
 
-  // INFO
-  &__info {
-    display: flex;
-    flex-direction: column;
-  }
-
-  &__title {
-    font-family: $font-serif;
-    font-size: 2.25rem;
-    font-weight: 800;
+  &-current {
     color: $text-primary;
-    margin: 8px 0 12px;
-    line-height: 1.2;
+    font-weight: 600;
+  }
+}
 
-    @include mobile {
-      font-size: 1.75rem;
-    }
+// ------------------------------------------------------------------------------
+// Main 2-Column Grid
+// ------------------------------------------------------------------------------
+.product-detail__main-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 56px;
+  align-items: start;
+  margin-bottom: 72px;
+
+  @include tablet {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+}
+
+// ------------------------------------------------------------------------------
+// Media Gallery
+// ------------------------------------------------------------------------------
+.product-detail__gallery {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.gallery-main-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  background: $color-surface-lowest;
+  border: 1px solid $color-surface-dim;
+  border-radius: $radius-base;
+  overflow: hidden;
+  box-shadow: $shadow-md;
+}
+
+.gallery-main-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+
+  &:hover {
+    transform: scale(1.03);
+  }
+}
+
+.gallery-badges {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.badge-concentration {
+  background: rgba(20, 18, 16, 0.85);
+  backdrop-filter: blur(4px);
+  color: #ffffff;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: $radius-base;
+  letter-spacing: 0.05em;
+}
+
+.badge-seal {
+  background: rgba(46, 125, 50, 0.85);
+  backdrop-filter: blur(4px);
+  color: #ffffff;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: $radius-base;
+}
+
+.gallery-thumbnails {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.gallery-thumb-btn {
+  aspect-ratio: 1;
+  background: $color-surface-lowest;
+  border: 2px solid $color-surface-dim;
+  border-radius: $radius-base;
+  overflow: hidden;
+  cursor: pointer;
+  padding: 0;
+  transition: $transition-fast;
+
+  &:hover {
+    border-color: $color-primary;
   }
 
-  &__rating-row {
+  &--active {
+    border-color: $color-primary;
+    box-shadow: 0 0 0 2px $color-primary-dim;
+  }
+}
+
+.gallery-thumb-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+// ------------------------------------------------------------------------------
+// Product Info & Order Panel
+// ------------------------------------------------------------------------------
+.product-detail__info {
+  display: flex;
+  flex-direction: column;
+}
+
+.product-detail__brand-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.product-detail__gender-tag {
+  font-size: 0.8125rem;
+  color: $text-secondary;
+}
+
+.product-detail__title {
+  font-family: $font-serif;
+  font-size: 2.25rem;
+  font-weight: 700;
+  color: $text-primary;
+  line-height: 1.25;
+  margin-bottom: 12px;
+
+  @include mobile {
+    font-size: 1.75rem;
+  }
+}
+
+.product-detail__rating-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.product-detail__sku {
+  font-size: 0.75rem;
+  color: $text-muted;
+  letter-spacing: 0.05em;
+}
+
+// Price Box
+.product-detail__price-box {
+  background: $color-surface-lowest;
+  border: 1px solid $color-surface-dim;
+  border-radius: $radius-base;
+  padding: 20px 24px;
+  margin-bottom: 28px;
+}
+
+.product-detail__price-row {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.product-detail__price {
+  font-family: $font-serif;
+  font-size: 2.25rem;
+  font-weight: 800;
+  color: $color-primary;
+}
+
+.product-detail__price-badge {
+  background: $color-primary-container;
+  color: $color-primary-dark;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: $radius-base;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+
+  &--fullbox {
+    background: #e8f5e9;
+    color: #2e7d32;
+  }
+}
+
+.product-detail__price-note {
+  font-size: 0.8125rem;
+  color: $text-secondary;
+  line-height: 1.5;
+}
+
+// Variant Selection Grid
+.product-detail__variants {
+  margin-bottom: 24px;
+
+  &-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 12px;
+  }
+
+  &-label {
+    font-family: $font-serif;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: $text-primary;
+  }
+
+  &-guide {
+    font-size: 0.75rem;
+    color: $text-muted;
+  }
+}
+
+.product-detail__variant-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+
+  @include mobile {
+    grid-template-columns: 1fr;
+  }
+}
+
+.variant-btn {
+  background: $color-surface-lowest;
+  border: 1px solid $color-surface-dim;
+  border-radius: $radius-base;
+  padding: 14px 16px;
+  text-align: left;
+  cursor: pointer;
+  transition: $transition-fast;
+
+  &:hover {
+    border-color: $color-gold-accent;
+  }
+
+  &--selected {
+    border-color: $color-primary;
+    background: linear-gradient(180deg, #fffcf7 0%, #ffffff 100%);
+    box-shadow: 0 0 0 1px $color-primary;
+  }
+
+  &__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+  }
+
+  &__vol {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: $text-primary;
+  }
+
+  &__tag {
+    background: $color-primary;
+    color: #ffffff;
+    font-size: 0.625rem;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: $radius-base;
+    text-transform: uppercase;
+  }
+
+  &__price {
+    font-family: $font-serif;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: $color-primary;
+  }
+}
+
+// Offset Banner
+.offset-banner {
+  display: flex;
+  gap: 14px;
+  background: linear-gradient(135deg, rgba(140, 94, 40, 0.08) 0%, rgba(197, 153, 72, 0.12) 100%);
+  border: 1px solid rgba(197, 153, 72, 0.35);
+  border-radius: $radius-base;
+  padding: 16px 20px;
+  margin-bottom: 28px;
+
+  &__icon {
+    font-size: 1.5rem;
+    line-height: 1.2;
+  }
+
+  &__text {
+    strong {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: $color-primary-dark;
+      margin-bottom: 4px;
+    }
+
+    p {
+      font-size: 0.8125rem;
+      color: $text-secondary;
+      line-height: 1.45;
+    }
+  }
+}
+
+// Purchase Panel & Dual CTAs
+.purchase-panel {
+  background: $color-surface-container;
+  border: 1px solid $color-surface-dim;
+  border-radius: $radius-base;
+  padding: 24px;
+  margin-bottom: 24px;
+
+  &__qty-row {
     display: flex;
     align-items: center;
     gap: 16px;
     margin-bottom: 20px;
-    padding-bottom: 16px;
-    border-bottom: 1px solid $color-surface-dim;
+    flex-wrap: wrap;
   }
 
-  &__sku {
-    font-size: 0.75rem;
-    color: $text-muted;
-    font-family: monospace;
-  }
-
-  &__price-box {
-    background-color: $color-surface;
-    border-radius: $radius-base;
-    padding: 16px 20px;
-    margin-bottom: 24px;
-    border: 1px solid $color-surface-dim;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  &__price {
-    font-size: 1.875rem;
-    font-weight: 800;
-    color: $color-primary;
-    font-family: $font-sans;
-  }
-
-  &__price-note {
-    font-size: 0.75rem;
-    color: $text-muted;
-  }
-
-  // VARIANTS
-  &__variants {
-    margin-bottom: 24px;
-  }
-
-  &__variant-label {
-    display: block;
-    font-size: 0.8125rem;
-    font-weight: 700;
+  &__qty-label {
+    font-size: 0.875rem;
+    font-weight: 600;
     color: $text-primary;
-    margin-bottom: 10px;
   }
 
-  &__variant-list {
+  &__total-text {
+    font-size: 0.875rem;
+    color: $text-secondary;
+    margin-left: auto;
+
+    strong {
+      font-family: $font-serif;
+      font-size: 1.125rem;
+      font-weight: 700;
+      color: $color-primary;
+    }
+  }
+
+  &__actions {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
 
     @include mobile {
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: 1fr;
     }
   }
 
-  &__variant-btn {
+  &__btn-buynow,
+  &__btn-add {
+    padding: 14px 20px;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+}
+
+.mini-trust {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 12px;
+
+  &__item {
     display: flex;
-    flex-direction: column;
     align-items: center;
-    padding: 10px 12px;
-    border-radius: $radius-base;
-    background-color: $color-surface;
-    border: 1px solid $color-surface-dim;
+    gap: 8px;
+    font-size: 0.8125rem;
+    color: $text-secondary;
+  }
+
+  &__icon {
+    color: $color-primary;
+    font-weight: bold;
+  }
+}
+
+// ------------------------------------------------------------------------------
+// Deep Dive Tabs
+// ------------------------------------------------------------------------------
+.product-tabs-section {
+  background: $color-surface-lowest;
+  border: 1px solid $color-surface-dim;
+  border-radius: $radius-base;
+  margin-bottom: 72px;
+  overflow: hidden;
+}
+
+.tabs-nav {
+  display: flex;
+  border-bottom: 1px solid $color-surface-dim;
+  background: $color-surface-container;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  &__item {
+    padding: 18px 28px;
+    font-family: $font-serif;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: $text-secondary;
+    background: transparent;
+    border: none;
     cursor: pointer;
+    white-space: nowrap;
+    border-bottom: 2px solid transparent;
     transition: $transition-fast;
-    position: relative;
 
     &:hover {
-      border-color: $color-primary-light;
-      background-color: $color-surface-low;
+      color: $text-primary;
     }
 
-    &--selected {
-      border-color: $color-primary;
-      background-color: $color-primary-dim;
-      box-shadow: 0 0 0 1px $color-primary;
-
-      .product-detail__variant-vol {
-        color: $color-primary-dark;
-      }
+    &--active {
+      color: $color-primary;
+      border-bottom-color: $color-primary;
+      background: $color-surface-lowest;
+      font-weight: 700;
     }
   }
+}
 
-  &__variant-vol {
+.tabs-content {
+  padding: 40px 36px;
+
+  @include mobile {
+    padding: 24px 16px;
+  }
+}
+
+.tab-subtitle {
+  font-family: $font-serif;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: $text-primary;
+  margin-bottom: 6px;
+}
+
+.tab-subtext {
+  font-size: 0.875rem;
+  color: $text-secondary;
+  margin-bottom: 28px;
+}
+
+// Tab 1: Scent Pyramid & Metrics
+.scent-tab {
+  &__grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+
+    @include tablet {
+      grid-template-columns: 1fr;
+    }
+  }
+}
+
+.pyramid-tiers {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.pyramid-tier {
+  background: $color-surface-container;
+  border-left: 3px solid $color-primary;
+  padding: 16px 20px;
+  border-radius: $radius-base;
+
+  &__badge {
+    font-family: $font-serif;
     font-size: 0.875rem;
+    font-weight: 700;
+    color: $color-primary-dark;
+    margin-bottom: 4px;
+  }
+
+  &__notes {
+    font-size: 0.9375rem;
+    color: $text-primary;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  &__time {
+    font-size: 0.75rem;
+    color: $text-muted;
+  }
+}
+
+.scent-metric {
+  margin-bottom: 20px;
+
+  &__header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.875rem;
+    margin-bottom: 8px;
+  }
+
+  &__label {
+    font-weight: 600;
+    color: $text-primary;
+  }
+
+  &__val {
+    font-family: $font-serif;
+    font-weight: 700;
+    color: $color-primary;
+  }
+
+  &__track {
+    width: 100%;
+    height: 6px;
+    background: $color-surface-dim;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  &__bar {
+    height: 100%;
+    background: linear-gradient(90deg, $color-primary 0%, $color-gold-accent 100%);
+  }
+}
+
+.scent-metric-list {
+  border-top: 1px solid $color-surface-dim;
+  padding-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.metric-info-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.875rem;
+
+  @include mobile {
+    flex-direction: column;
+    gap: 2px;
+  }
+}
+
+.metric-info-label {
+  color: $text-secondary;
+}
+
+.metric-info-val {
+  font-weight: 600;
+  color: $text-primary;
+}
+
+// Tab 2: Sterile Workflow
+.sterile-workflow {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+
+  @include tablet {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @include mobile {
+    grid-template-columns: 1fr;
+  }
+}
+
+.sterile-step {
+  background: $color-surface-container;
+  border: 1px solid $color-surface-dim;
+  border-radius: $radius-base;
+  padding: 28px 20px;
+
+  &__number {
+    font-family: $font-serif;
+    font-size: 2.25rem;
+    font-weight: 800;
+    color: $color-primary;
+    line-height: 1;
+    margin-bottom: 12px;
+  }
+
+  &__title {
+    font-family: $font-serif;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    color: $text-primary;
+    margin-bottom: 8px;
+  }
+
+  &__desc {
+    font-size: 0.8125rem;
+    color: $text-secondary;
+    line-height: 1.55;
+  }
+}
+
+// Tab 3: Customer Reviews
+.reviews-summary {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 36px;
+  align-items: center;
+  padding-bottom: 36px;
+  margin-bottom: 36px;
+  border-bottom: 1px solid $color-surface-dim;
+
+  @include mobile {
+    grid-template-columns: 1fr;
+  }
+}
+
+.reviews-score-card {
+  text-align: center;
+  background: $color-surface-container;
+  padding: 24px;
+  border-radius: $radius-base;
+
+  &__number {
+    font-family: $font-serif;
+    font-size: 3rem;
+    font-weight: 800;
+    color: $text-primary;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  &__total {
+    font-size: 0.75rem;
+    color: $text-muted;
+    margin-top: 8px;
+  }
+}
+
+.reviews-breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.breakdown-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.8125rem;
+}
+
+.breakdown-stars {
+  width: 50px;
+  color: $text-secondary;
+}
+
+.breakdown-track {
+  flex-grow: 1;
+  height: 6px;
+  background: $color-surface-dim;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.breakdown-bar {
+  height: 100%;
+  background: $color-primary;
+}
+
+.breakdown-percent {
+  width: 36px;
+  text-align: right;
+  color: $text-muted;
+  font-size: 0.75rem;
+}
+
+.reviews-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.review-item {
+  border-bottom: 1px solid $color-surface-dim;
+  padding-bottom: 24px;
+
+  &:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 12px;
+  }
+
+  &__avatar {
+    width: 40px;
+    height: 40px;
+    background: $color-surface-container;
+    color: $color-primary;
+    font-family: $font-serif;
+    font-size: 1.125rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+  }
+
+  &__meta {
+    flex-grow: 1;
+  }
+
+  &__author {
+    font-size: 0.9375rem;
     font-weight: 700;
     color: $text-primary;
   }
 
-  &__variant-price {
+  &__sub {
+    display: flex;
+    gap: 12px;
     font-size: 0.75rem;
-    color: $text-secondary;
+    color: $text-muted;
+    flex-wrap: wrap;
     margin-top: 2px;
   }
 
-  &__variant-tag {
-    position: absolute;
-    top: -6px;
-    right: -4px;
-    background-color: $color-primary;
-    color: #ffffff;
-    font-size: 0.5rem;
-    font-weight: 800;
-    padding: 1px 5px;
-    border-radius: $radius-xs;
+  .verified-badge {
+    color: #2e7d32;
+    font-weight: 600;
   }
 
-  // OFFSET BANNER
-  &__offset-banner {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    padding: 14px 16px;
-    border-radius: $radius-base;
-    background-color: rgba(197, 160, 89, 0.1);
-    border: 1px solid rgba(197, 160, 89, 0.3);
-    margin-bottom: 24px;
-
-    strong {
-      font-size: 0.8125rem;
-      color: $color-primary-dark;
-      display: block;
-      margin-bottom: 2px;
-    }
-
-    p {
-      font-size: 0.75rem;
-      color: $text-secondary;
-      margin: 0;
-      line-height: 1.45;
-    }
+  &__stars {
+    color: $color-gold-accent;
+    font-size: 0.875rem;
+    letter-spacing: 2px;
   }
 
-  &__offset-icon {
-    font-size: 1.25rem;
-    line-height: 1;
+  &__title {
+    font-family: $font-serif;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    color: $text-primary;
+    margin-bottom: 6px;
   }
 
-  // ACTIONS
-  &__actions {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    margin-bottom: 16px;
+  &__content {
+    font-size: 0.875rem;
+    color: $text-secondary;
+    line-height: 1.6;
+  }
+}
+
+// ------------------------------------------------------------------------------
+// Related Products Section
+// ------------------------------------------------------------------------------
+.related-section {
+  margin-top: 32px;
+
+  &__header {
+    @include flex-between;
+    margin-bottom: 32px;
+    align-items: flex-end;
+  }
+
+  &__title {
+    font-family: $font-serif;
+    font-size: 2rem;
+    font-weight: 700;
+    color: $text-primary;
+    margin-top: 4px;
 
     @include mobile {
-      flex-direction: column;
-      align-items: stretch;
+      font-size: 1.5rem;
     }
   }
 
-  &__add-btn {
-    flex: 1;
-    padding: 14px 24px;
+  &__link {
     font-size: 0.875rem;
-  }
-
-  &__alert {
-    padding: 12px 16px;
-    border-radius: $radius-base;
-    background-color: rgba(56, 142, 60, 0.1);
-    border: 1px solid rgba(56, 142, 60, 0.3);
-    color: #2e7d32;
-    font-size: 0.8125rem;
     font-weight: 600;
-    margin-bottom: 24px;
+    color: $color-primary;
+
+    &:hover {
+      text-decoration: underline;
+    }
   }
 
-  // PYRAMID
-  &__pyramid {
-    background-color: $color-surface;
-    border: 1px solid $color-surface-dim;
-    border-radius: $radius-base;
-    padding: 20px;
-    margin-top: 16px;
+  .related-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
 
-    &-title {
-      font-family: $font-serif;
-      font-size: 1rem;
-      font-weight: 700;
-      color: $text-primary;
-      margin: 0 0 14px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid $color-surface-dim;
+    @include tablet {
+      grid-template-columns: repeat(2, 1fr);
     }
 
-    &-row {
-      display: flex;
-      margin-bottom: 8px;
-      font-size: 0.8125rem;
-
-      &:last-child {
-        margin-bottom: 0;
-      }
-    }
-
-    &-type {
-      font-weight: 700;
-      color: $color-primary;
-      width: 140px;
-      shrink: 0;
-    }
-
-    &-notes {
-      color: $text-secondary;
+    @include mobile {
+      grid-template-columns: 1fr;
     }
   }
 }
