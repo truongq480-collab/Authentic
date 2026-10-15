@@ -27,13 +27,13 @@
             <div class="cart-item__qty">
               <app-quantity-selector
                 [quantity]="item.quantity"
-                (quantityChange)="updateQuantity(i, $event)"
+                (quantityChange)="updateQuantity(item.cartItemId, $event)"
               />
             </div>
 
             <div class="cart-item__subtotal">
               <span class="cart-item__subtotal-val">{{ (item.unitPrice * item.quantity) | currencyVnd }}</span>
-              <button type="button" class="cart-item__remove-btn" (click)="removeItem(i)" title="Xóa khỏi giỏ">
+              <button type="button" class="cart-item__remove-btn" (click)="removeItem(item.cartItemId)" title="Xóa khỏi giỏ">
                 &times; Xóa
               </button>
             </div>

@@ -8,6 +8,26 @@ import { Injectable, inject, signal, computed } from '@angular/core';
 import { StorageService, STORAGE_KEYS } from './storage.service';
 import { CartItem } from '../models/cart.model';
 import { Product, PerfumeVariant } from '../models/product.model';
+import { MOCK_PERFUMES } from '../../mock-data/perfumes.mock';
+
+const INITIAL_CART_SAMPLE: CartItem[] = [
+  {
+    cartItemId: `${MOCK_PERFUMES[0].id}_${MOCK_PERFUMES[0].variants[2].id}`,
+    product: MOCK_PERFUMES[0],
+    selectedVariant: MOCK_PERFUMES[0].variants[2],
+    quantity: 1,
+    unitPrice: MOCK_PERFUMES[0].variants[2].price,
+    subtotal: MOCK_PERFUMES[0].variants[2].price,
+  },
+  {
+    cartItemId: `${MOCK_PERFUMES[1].id}_${MOCK_PERFUMES[1].variants[1].id}`,
+    product: MOCK_PERFUMES[1],
+    selectedVariant: MOCK_PERFUMES[1].variants[1],
+    quantity: 2,
+    unitPrice: MOCK_PERFUMES[1].variants[1].price,
+    subtotal: MOCK_PERFUMES[1].variants[1].price * 2,
+  },
+];
 
 @Injectable({
   providedIn: 'root',
@@ -17,7 +37,7 @@ export class CartService {
 
   /** Danh sách các món trong giỏ hàng Online */
   readonly items = signal<CartItem[]>(
-    this.storage.getItem<CartItem[]>(STORAGE_KEYS.CLIENT_CART, [])
+    this.storage.getItem<CartItem[]>(STORAGE_KEYS.CLIENT_CART, INITIAL_CART_SAMPLE)
   );
 
   /** Tổng số lượng sản phẩm trong giỏ */

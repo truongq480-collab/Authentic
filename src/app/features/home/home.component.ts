@@ -1,8 +1,8 @@
-import { Component, ChangeDetectionStrategy, inject, signal } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject, signal, computed } from '@angular/core';
 import { RouterLink, Router, NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs';
 import { ProductCardComponent } from '../../shared/components/product-card/product-card.component';
-import { MOCK_PERFUMES } from '../../mock-data/perfumes.mock';
+import { ApiService } from '../../core/services/api.service';
 import { Perfume } from '../../core/models/product.model';
 
 @Component({
@@ -14,8 +14,9 @@ import { Perfume } from '../../core/models/product.model';
 })
 export class HomeComponent {
   private readonly router = inject(Router);
+  private readonly apiService = inject(ApiService);
 
-  readonly featuredPerfumes = signal<Perfume[]>(MOCK_PERFUMES.slice(0, 4));
+  readonly featuredPerfumes = this.apiService.featuredProducts;
   readonly isDecantPriveMode = signal<boolean>(false);
 
   constructor() {

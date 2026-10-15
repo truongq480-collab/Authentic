@@ -13,19 +13,54 @@
           <div class="checkout-form__grid">
             <div class="form-group">
               <label class="form-label" for="fullName">Họ và tên quý khách *</label>
-              <input id="fullName" type="text" class="form-input" placeholder="Nguyễn Văn A" value="Nguyễn Hoàng Nam" required />
+              <input
+                id="fullName"
+                type="text"
+                class="form-input"
+                placeholder="Nguyễn Văn A"
+                [ngModel]="fullName()"
+                (ngModelChange)="fullName.set($event)"
+                name="fullName"
+                required
+              />
             </div>
             <div class="form-group">
               <label class="form-label" for="phone">Số điện thoại liên hệ *</label>
-              <input id="phone" type="tel" class="form-input" placeholder="0901 234 567" value="0918 889 900" required />
+              <input
+                id="phone"
+                type="tel"
+                class="form-input"
+                placeholder="0901 234 567"
+                [ngModel]="phone()"
+                (ngModelChange)="phone.set($event)"
+                name="phone"
+                required
+              />
             </div>
             <div class="form-group checkout-form__full">
               <label class="form-label" for="address">Địa chỉ giao hàng chi tiết *</label>
-              <input id="address" type="text" class="form-input" placeholder="Số nhà, tên đường, phường/xã, quận/huyện..." value="Căn hộ 12.08, Landmark Plus, Bình Thạnh, TP.HCM" required />
+              <input
+                id="address"
+                type="text"
+                class="form-input"
+                placeholder="Số nhà, tên đường, phường/xã, quận/huyện..."
+                [ngModel]="address()"
+                (ngModelChange)="address.set($event)"
+                name="address"
+                required
+              />
             </div>
             <div class="form-group checkout-form__full">
               <label class="form-label" for="notes">Ghi chú mùi hương / Đóng gói quà</label>
-              <textarea id="notes" class="form-textarea" rows="2" placeholder="Ví dụ: Vui lòng bọc hộp quà tặng cao cấp, dán nhãn tên nước hoa..."></textarea>
+              <textarea
+                id="notes"
+                class="form-textarea"
+                rows="2"
+                placeholder="Ví dụ: Vui lòng bọc hộp quà tặng cao cấp, dán tem mã QR..."
+                [ngModel]="notes()"
+                (ngModelChange)="notes.set($event)"
+                name="notes"
+              ></textarea>
             </div>
           </div>
         </section>
@@ -69,29 +104,35 @@
         </section>
 
         <button type="submit" class="btn-obsidian checkout-form__submit-btn">
-          Xác Nhận Đặt Hàng &bull; 1.850.000 ₫
+          Xác Nhận Đặt Hàng &bull; {{ finalTotal() | currencyVnd }}
         </button>
       </form>
 
       <!-- Cart Mini Summary -->
       <aside class="checkout-summary">
-        <h3 class="checkout-summary__title">Đơn Hàng Của Quý Khách</h3>
-        <div class="checkout-summary__item">
-          <span>1x Roja Elysium Parfum Cologne (10ml)</span>
-          <strong>1.250.000 ₫</strong>
-        </div>
-        <div class="checkout-summary__item">
-          <span>2x Creed Aventus EDP (5ml)</span>
-          <strong>600.000 ₫</strong>
-        </div>
+        <h3 class="checkout-summary__title">Đơn Hàng Của Quý Khách ({{ cartItems().length }} món)</h3>
+        @for (item of cartItems(); track item.cartItemId) {
+          <div class="checkout-summary__item">
+            <span>{{ item.quantity }}x {{ item.product.name }} ({{ item.selectedVariant.volumeMl | perfumeVolume }})</span>
+            <strong>{{ item.subtotal | currencyVnd }}</strong>
+          </div>
+        }
         <div class="checkout-summary__divider"></div>
         <div class="checkout-summary__row">
+          <span>Tạm tính:</span>
+          <strong>{{ subtotal() | currencyVnd }}</strong>
+        </div>
+        <div class="checkout-summary__row">
           <span>Phí vận chuyển:</span>
-          <strong class="cart-summary__free-ship">Miễn phí</strong>
+          @if (shippingFee() === 0) {
+            <strong class="cart-summary__free-ship">Miễn phí (Đơn &ge; 1 triệu)</strong>
+          } @else {
+            <strong>{{ shippingFee() | currencyVnd }}</strong>
+          }
         </div>
         <div class="checkout-summary__row checkout-summary__row--total">
           <span>Tổng cộng:</span>
-          <span class="checkout-summary__total-val">1.850.000 ₫</span>
+          <span class="checkout-summary__total-val">{{ finalTotal() | currencyVnd }}</span>
         </div>
       </aside>
     </div>
@@ -102,8 +143,16 @@
       <span class="label-caps label-bronze">Đặt Hàng Thành Công</span>
       <h2 class="checkout-success__title">Cảm Ơn Quý Khách Đã Lựa Chọn AUTHENTIC</h2>
       <p class="checkout-success__desc">
-        Mã đơn hàng của quý khách: <strong>{{ orderCode() }}</strong>. Đơn hàng đã được chuyển đến <strong>Phòng Lab San Chiết Vô Trùng</strong> để các chuyên gia tiến hành đóng gói tiêu chuẩn.
+        Mã đơn hàng của quý khách: <strong>{{ orderCode() }}</strong> ({{ paidAmount() | currencyVnd }}). Đơn hàng đã được chuyển đến <strong>Phòng Lab San Chiết Vô Trùng</strong> để các chuyên gia tiến hành đóng gói tiêu chuẩn.
       </p>
+
+      @if (selectedPayment() === 'vietqr') {
+        <div class="checkout-success__qr-box" style="margin: 24px auto; max-width: 300px; padding: 16px; background: #ffffff; border-radius: 8px; border: 1px solid #dcdad5; box-shadow: 0 4px 16px rgba(0,0,0,0.06); text-align: center;">
+          <p style="font-size: 0.85rem; color: #8c5e28; font-weight: 600; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.05em;">Mã VietQR Tự Động Ghi Nhận</p>
+          <img [src]="vietQrUrl()" alt="Mã VietQR Chuyển Khoản" style="width: 100%; border-radius: 6px; display: block;" />
+          <p style="font-size: 0.8rem; color: #6b625b; margin-top: 8px;">Nội dung CK: <strong>{{ orderCode() }}</strong></p>
+        </div>
+      }
 
       <div class="checkout-success__actions">
         <a routerLink="/products" class="btn-obsidian">Tiếp Tục Mua Sắm</a>

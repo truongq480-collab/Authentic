@@ -1,7 +1,8 @@
-import { Component, ChangeDetectionStrategy, signal } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject, signal } from '@angular/core';
 import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
 import { PerfumeVolumePipe } from '../../../shared/pipes/perfume-volume.pipe';
-import { MOCK_ORDERS } from '../../../mock-data/orders.mock';
+import { ApiService } from '../../../core/services/api.service';
+import { InventoryService } from '../../../core/services/inventory.service';
 import { Order } from '../../../core/models/order.model';
 
 @Component({
@@ -12,8 +13,11 @@ import { Order } from '../../../core/models/order.model';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class OrderManagementComponent {
-  readonly orders = signal<Order[]>(MOCK_ORDERS);
-  readonly selectedOrder = signal<Order | null>(MOCK_ORDERS[0]);
+  private readonly apiService = inject(ApiService);
+  private readonly inventoryService = inject(InventoryService);
+
+  readonly orders = this.apiService.orders;
+  readonly selectedOrder = signal<Order | null>(this.orders()[0] ?? null);
   readonly successMessage = signal<string | null>(null);
 
   selectOrder(order: Order): void {
@@ -21,24 +25,41 @@ export class OrderManagementComponent {
   }
 
   startDecanting(orderId: string): void {
-    this.orders.update((list) =>
-      list.map((o) => (o.id === orderId ? { ...o, status: 'DECANTING' as const } : o))
-    );
-    if (this.selectedOrder()?.id === orderId) {
-      this.selectedOrder.update((o) => (o ? { ...o, status: 'DECANTING' } : null));
+    this.apiService.updateOrderStatus(orderId, 'DECANTING');
+    const updated = this.apiService.getOrderById(orderId);
+    if (updated) {
+      this.selectedOrder.set(updated);
     }
   }
 
   completeDecanting(orderId: string): void {
-    this.orders.update((list) =>
-      list.map((o) => (o.id === orderId ? { ...o, status: 'COMPLETED' as const } : o))
-    );
-    if (this.selectedOrder()?.id === orderId) {
-      this.selectedOrder.update((o) => (o ? { ...o, status: 'COMPLETED' } : null));
+    const order = this.apiService.getOrderById(orderId);
+    if (!order) return;
+
+    let totalMlDeducted = 0;
+    for (const item of order.items) {
+      if (item.isDecant) {
+        this.inventoryService.deductMlForDecant(
+          order.id,
+          item.productId,
+          item.volumeMl,
+          item.quantity,
+          'Kỹ thuật viên Lab Trương Trọng'
+        );
+        this.apiService.markOrderItemExtracted(order.id, item.itemId, 'Kỹ thuật viên Lab Trương Trọng');
+        totalMlDeducted += item.volumeMl * item.quantity * 1.015;
+      }
     }
+
+    this.apiService.updateOrderStatus(orderId, 'COMPLETED');
+    const updated = this.apiService.getOrderById(orderId);
+    if (updated) {
+      this.selectedOrder.set(updated);
+    }
+
     this.successMessage.set(
-      `Đã hoàn tất san chiết đơn #${orderId}. Đã tự động trừ dung tích chai Flacon gốc kèm 1.5% tỷ lệ hao hụt bay hơi!`
+      `Đã hoàn tất san chiết đơn #${orderId}! Tổng dung tích khấu trừ từ Flacon Chai #1: ${totalMlDeducted.toFixed(2)}ml (gồm 1.5% tỷ lệ hao hụt bay hơi và tráng xi-lanh).`
     );
-    setTimeout(() => this.successMessage.set(null), 4000);
+    setTimeout(() => this.successMessage.set(null), 5000);
   }
 }

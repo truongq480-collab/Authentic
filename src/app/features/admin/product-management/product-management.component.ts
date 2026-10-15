@@ -1,8 +1,8 @@
-import { Component, ChangeDetectionStrategy, signal } from '@angular/core';
-import { MOCK_PERFUMES } from '../../../mock-data/perfumes.mock';
+import { Component, ChangeDetectionStrategy, inject, signal } from '@angular/core';
+import { ApiService } from '../../../core/services/api.service';
 import { Perfume } from '../../../core/models/product.model';
 import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
-import { calculateDecantPrice } from '../../../core/utils/decant-pricing.util';
+import { calculateDecantPrice, generateAllDecantVariants } from '../../../core/utils/decant-pricing.util';
 
 @Component({
   selector: 'app-product-management',
@@ -12,7 +12,9 @@ import { calculateDecantPrice } from '../../../core/utils/decant-pricing.util';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProductManagementComponent {
-  readonly perfumes = signal<Perfume[]>(MOCK_PERFUMES);
+  private readonly apiService = inject(ApiService);
+
+  readonly perfumes = this.apiService.products;
 
   // Configurable dynamic pricing parameters
   readonly lossRatePercent = signal<number>(1.5);
@@ -34,6 +36,27 @@ export class ProductManagementComponent {
   }
 
   saveConfig(): void {
+    const customMultipliers: Record<number, number> = {
+      2: this.multiplier2ml(),
+      5: this.multiplier5ml(),
+      10: this.multiplier10ml(),
+      20: this.multiplier20ml(),
+    };
+
+    for (const p of this.perfumes()) {
+      const baseSku = p.id.replace('PROD-', '');
+      const updatedVariants = generateAllDecantVariants(
+        baseSku,
+        p.fullboxPrice,
+        p.originalVolumeMl,
+        customMultipliers
+      );
+      this.apiService.updateProduct({
+        ...p,
+        variants: updatedVariants,
+      });
+    }
+
     this.savedToast.set(true);
     setTimeout(() => this.savedToast.set(false), 3000);
   }

@@ -115,13 +115,15 @@ export function generateVariantBarcode(baseSku: string, volumeMl: number): strin
 export function generateAllDecantVariants(
   baseSku: string,
   fullboxPrice: number,
-  fullboxVolumeMl: number
+  fullboxVolumeMl: number,
+  customMultipliers?: Record<number, number>
 ): PerfumeVariant[] {
   const volumes = [2, 5, 10, 20];
 
   const decantVariants: PerfumeVariant[] = volumes.map((volume) => {
-    const price = calculateDecantPrice(fullboxPrice, fullboxVolumeMl, volume);
-    const multiplier = DEFAULT_MULTIPLIER_BY_VOLUME[volume] || 1.3;
+    const customMul = customMultipliers ? customMultipliers[volume] : undefined;
+    const price = calculateDecantPrice(fullboxPrice, fullboxVolumeMl, volume, customMul);
+    const multiplier = customMul ?? DEFAULT_MULTIPLIER_BY_VOLUME[volume] ?? 1.3;
     const accessoryCost = ACCESSORY_COST_BY_VOLUME[volume] || 25000;
     const costPrice = roundCurrencyVnd(
       (fullboxPrice / fullboxVolumeMl) * volume * (1 + EVAPORATION_LOSS_RATE) + accessoryCost,

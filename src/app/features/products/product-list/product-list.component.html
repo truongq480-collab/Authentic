@@ -15,7 +15,7 @@
         [class.product-list-page__filter-btn--active]="selectedFilter() === 'all'"
         (click)="setFilter('all')"
       >
-        Tất Cả ({{ products().length }})
+        Tất Cả ({{ allProducts().length }})
       </button>
       <button
         type="button"
@@ -38,7 +38,7 @@
 
   <!-- Product Grid -->
   <main class="product-list-page__grid">
-    @for (item of products(); track item.id) {
+    @for (item of filteredProducts(); track item.id) {
       <app-product-card [product]="item" />
     }
   </main>

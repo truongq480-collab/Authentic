@@ -1,6 +1,7 @@
 import { Component, ChangeDetectionStrategy, inject, signal, computed } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { MOCK_PERFUMES } from '../../../mock-data/perfumes.mock';
+import { ApiService } from '../../../core/services/api.service';
+import { CartService } from '../../../core/services/cart.service';
 import { Perfume, ProductVariant } from '../../../core/models/product.model';
 import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
 import { PerfumeVolumePipe } from '../../../shared/pipes/perfume-volume.pipe';
@@ -24,6 +25,8 @@ import { RatingStarsComponent } from '../../../shared/components/rating-stars/ra
 })
 export class ProductDetailComponent {
   private readonly route = inject(ActivatedRoute);
+  private readonly apiService = inject(ApiService);
+  private readonly cartService = inject(CartService);
 
   readonly product = signal<Perfume | null>(null);
   readonly selectedVariant = signal<ProductVariant | null>(null);
@@ -37,11 +40,11 @@ export class ProductDetailComponent {
   constructor() {
     this.route.paramMap.subscribe((params) => {
       const id = params.get('id');
-      const found = MOCK_PERFUMES.find((p) => p.id === id) ?? MOCK_PERFUMES[0];
+      const found = (id ? this.apiService.getProductById(id) : undefined) ?? this.apiService.products()[0];
       this.product.set(found);
 
       // Default to 10ml variant or first variant
-      const defaultVariant = found.variants.find((v) => v.volumeMl === 10) ?? found.variants[0];
+      const defaultVariant = found?.variants.find((v) => v.volumeMl === 10) ?? found?.variants[0] ?? null;
       this.selectedVariant.set(defaultVariant);
     });
   }
@@ -55,7 +58,14 @@ export class ProductDetailComponent {
   }
 
   addToCart(): void {
-    this.addedNotification.set(true);
-    setTimeout(() => this.addedNotification.set(false), 3000);
+    const prod = this.product();
+    const variant = this.selectedVariant();
+    const qty = this.quantity();
+
+    if (prod && variant && qty > 0) {
+      this.cartService.addItem(prod, variant, qty);
+      this.addedNotification.set(true);
+      setTimeout(() => this.addedNotification.set(false), 3000);
+    }
   }
 }

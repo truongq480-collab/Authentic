@@ -14,7 +14,7 @@
           appAutoFocus
           placeholder="Quét mã vạch (Barcode Scanner) hoặc tìm tên nước hoa / thương hiệu..."
           [value]="searchQuery()"
-          (input)="searchQuery.set($any($event.target).value)"
+          (input)="onSearchInput($any($event.target).value)"
         />
         <div class="pos-catalog__barcode-indicator" title="Sẵn sàng nhận tín hiệu súng quét barcode HID">
           <span class="pos-catalog__pulse-dot"></span>
@@ -114,9 +114,9 @@
 
             <!-- Qty Stepper -->
             <div class="pos-ticket-item__stepper">
-              <button type="button" (click)="updateQuantity(i, -1)" class="pos-ticket-item__step-btn">&minus;</button>
+              <button type="button" (click)="updateQuantity(item.cartItemId, -1)" class="pos-ticket-item__step-btn">&minus;</button>
               <span class="pos-ticket-item__qty">{{ item.quantity }}</span>
-              <button type="button" (click)="updateQuantity(i, 1)" class="pos-ticket-item__step-btn">&plus;</button>
+              <button type="button" (click)="updateQuantity(item.cartItemId, 1)" class="pos-ticket-item__step-btn">&plus;</button>
             </div>
 
             <div class="pos-ticket-item__price">
@@ -151,7 +151,7 @@
             type="button"
             class="pos-ticket__discount-pill"
             [class.pos-ticket__discount-pill--active]="discountPercent() === 0"
-            (click)="discountPercent.set(0)"
+            (click)="setDiscount(0)"
           >
             0%
           </button>
@@ -159,7 +159,7 @@
             type="button"
             class="pos-ticket__discount-pill"
             [class.pos-ticket__discount-pill--active]="discountPercent() === 5"
-            (click)="discountPercent.set(5)"
+            (click)="setDiscount(5)"
           >
             5%
           </button>
@@ -167,7 +167,7 @@
             type="button"
             class="pos-ticket__discount-pill"
             [class.pos-ticket__discount-pill--active]="discountPercent() === 10"
-            (click)="discountPercent.set(10)"
+            (click)="setDiscount(10)"
           >
             10%
           </button>
@@ -245,7 +245,7 @@
         <p class="pos-modal__desc">Mời khách dùng App ngân hàng quét mã thanh toán đúng <strong>{{ finalTotal() | currencyVnd }}</strong></p>
         <div class="pos-modal__qr-frame">
           <img
-            src="https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=AUTHENTIC_POS_ORD_2026_001"
+            [src]="vietQrData().qrDataUrl"
             alt="Mã VietQR Thu Ngân"
             class="pos-modal__qr-img"
           />

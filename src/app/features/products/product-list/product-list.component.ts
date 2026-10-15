@@ -1,6 +1,6 @@
-import { Component, ChangeDetectionStrategy, signal } from '@angular/core';
+import { Component, ChangeDetectionStrategy, signal, computed, inject } from '@angular/core';
 import { ProductCardComponent } from '../../../shared/components/product-card/product-card.component';
-import { MOCK_PERFUMES } from '../../../mock-data/perfumes.mock';
+import { ApiService } from '../../../core/services/api.service';
 import { Perfume } from '../../../core/models/product.model';
 
 @Component({
@@ -11,10 +11,25 @@ import { Perfume } from '../../../core/models/product.model';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProductListComponent {
-  readonly products = signal<Perfume[]>(MOCK_PERFUMES);
-  readonly selectedFilter = signal<string>('all');
+  private readonly apiService = inject(ApiService);
 
-  setFilter(filter: string): void {
+  readonly allProducts = this.apiService.products;
+  readonly selectedFilter = signal<'all' | 'decant' | 'fullbox'>('all');
+
+  readonly filteredProducts = computed<Perfume[]>(() => {
+    const list = this.allProducts().filter((p) => p.isActive);
+    const filter = this.selectedFilter();
+
+    if (filter === 'decant') {
+      return list.filter((p) => p.variants.some((v) => v.isDecant));
+    }
+    if (filter === 'fullbox') {
+      return list.filter((p) => p.variants.some((v) => !v.isDecant));
+    }
+    return list;
+  });
+
+  setFilter(filter: 'all' | 'decant' | 'fullbox'): void {
     this.selectedFilter.set(filter);
   }
 }
