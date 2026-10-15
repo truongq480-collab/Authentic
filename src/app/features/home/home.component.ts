@@ -1,5 +1,6 @@
 import { Component, ChangeDetectionStrategy, inject, signal } from '@angular/core';
-import { RouterLink, ActivatedRoute } from '@angular/router';
+import { RouterLink, Router, NavigationEnd } from '@angular/router';
+import { filter } from 'rxjs';
 import { ProductCardComponent } from '../../shared/components/product-card/product-card.component';
 import { MOCK_PERFUMES } from '../../mock-data/perfumes.mock';
 import { Perfume } from '../../core/models/product.model';
@@ -12,15 +13,22 @@ import { Perfume } from '../../core/models/product.model';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HomeComponent {
-  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
 
   readonly featuredPerfumes = signal<Perfume[]>(MOCK_PERFUMES.slice(0, 4));
   readonly isDecantPriveMode = signal<boolean>(false);
 
   constructor() {
-    this.route.url.subscribe((segments) => {
-      const isDecant = segments.some((s) => s.path === 'decant');
-      this.isDecantPriveMode.set(isDecant);
-    });
+    this.checkDecantMode(this.router.url);
+
+    this.router.events
+      .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))
+      .subscribe((e) => {
+        this.checkDecantMode(e.urlAfterRedirects);
+      });
+  }
+
+  private checkDecantMode(url: string): void {
+    this.isDecantPriveMode.set(url.includes('/decant'));
   }
 }

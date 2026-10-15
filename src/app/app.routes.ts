@@ -21,6 +21,11 @@ export const routes: Routes = [
         path: 'cart',
         loadChildren: () => import('./features/cart/cart.routes').then((m) => m.CART_ROUTES),
       },
+      {
+        path: 'checkout',
+        loadComponent: () =>
+          import('./features/cart/checkout/checkout.component').then((m) => m.CheckoutComponent),
+      },
     ],
   },
 

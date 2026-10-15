@@ -1,33 +1,60 @@
 <div class="home-page">
-  <!-- Hero Section -->
-  <section class="home-hero">
-    <div class="container home-hero__inner">
-      <div class="home-hero__content">
-        <span class="label-caps label-bronze">Thế Giới Nước Hoa Niche Cao Cấp</span>
-        <h1 class="home-hero__title">
-          Nghệ Thuật San Chiết Vô Trùng &amp; Hương Thơm Độc Bản
-        </h1>
-        <p class="home-hero__desc">
-          Trải nghiệm những kiệt tác mùi hương từ Roja Dove, Creed, Le Labo, Maison Margiela với định lượng linh hoạt 2ml, 5ml, 10ml, 20ml hoặc chai Fullbox nguyên seal. Hoàn 100% tiền chiết khi nâng cấp Fullbox.
-        </p>
-        <div class="home-hero__actions">
-          <a routerLink="/products" class="btn-obsidian">
-            Khám Phá Nước Hoa Chiết
-          </a>
-          <a routerLink="/products" [queryParams]="{ type: 'fullbox' }" class="btn-gold-outline">
-            Chai Gốc Fullbox
-          </a>
+  @if (isDecantPriveMode()) {
+    <!-- Decant Privé Atelier Specialized Hero (Stitch: fbc7c7bdc2364d12ae65aeead75a301a) -->
+    <section class="home-hero home-hero--decant">
+      <div class="container home-hero__inner">
+        <div class="home-hero__content">
+          <span class="label-caps label-gold">Decant Privé Atelier &bull; Trạm San Chiết Vô Trùng</span>
+          <h1 class="home-hero__title">
+            Nghệ Thuật Khám Phá Niche Trong Từng Giọt Tinh Tế
+          </h1>
+          <p class="home-hero__desc">
+            Phòng Lab chuẩn y khoa ISO 14644 bảo toàn nguyên vẹn 3 tầng hương gốc. Trải nghiệm 4 định lượng tiêu chuẩn: 2ml Vial Sample, 5ml Travel, 10ml Signature và 20ml Long-term với cam kết hoàn 100% chi phí khi nâng cấp Fullbox trong 30 ngày.
+          </p>
+          <div class="home-hero__actions">
+            <a routerLink="/products" [queryParams]="{ size: '10' }" class="btn-obsidian">
+              Khám Phá Size 10ml Signature (Best-Seller)
+            </a>
+            <a routerLink="/products" [queryParams]="{ size: '2' }" class="btn-gold-outline">
+              Bộ Khám Phá 2ml Discovery
+            </a>
+          </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
+  } @else {
+    <!-- Master Brand Portal Hero (Stitch: f15e6d7ea8d9470da4884bc50aadf21a) -->
+    <section class="home-hero">
+      <div class="container home-hero__inner">
+        <div class="home-hero__content">
+          <span class="label-caps label-bronze">Thế Giới Nước Hoa Niche Cao Cấp</span>
+          <h1 class="home-hero__title">
+            Nghệ Thuật Khứu Giác Thượng Lưu &amp; Hương Thơm Độc Bản
+          </h1>
+          <p class="home-hero__desc">
+            Trải nghiệm những kiệt tác mùi hương từ Roja Dove, Creed, Le Labo, Maison Margiela với định lượng linh hoạt 2ml, 5ml, 10ml, 20ml hoặc chai Fullbox nguyên seal. Hoàn 100% tiền chiết khi nâng cấp Fullbox.
+          </p>
+          <div class="home-hero__actions">
+            <a routerLink="/decant" class="btn-obsidian">
+              Khám Phá Xưởng Chiết Decant Privé &rarr;
+            </a>
+            <a routerLink="/products" [queryParams]="{ type: 'fullbox' }" class="btn-gold-outline">
+              Chai Gốc Fullbox Nguyên Seal
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  }
 
   <!-- Featured Section -->
   <section class="home-featured container">
     <div class="home-featured__header">
       <div>
         <span class="label-caps label-gold">Mùi Hương Tiêu Biểu</span>
-        <h2 class="home-featured__title">Tuyển Chọn Niche Best-Seller</h2>
+        <h2 class="home-featured__title">
+          {{ isDecantPriveMode() ? 'Nước Hoa Chiết Được Yêu Thích Nhất' : 'Tuyển Chọn Niche Best-Seller' }}
+        </h2>
       </div>
       <a routerLink="/products" class="home-featured__more-link">
         Xem tất cả sản phẩm &rarr;
