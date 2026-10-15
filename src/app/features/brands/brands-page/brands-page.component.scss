@@ -48,9 +48,16 @@ $stitch-on-secondary-container: #676461;
 .brands-philosophy__container,
 .brands-concierge__container {
   width: 100%;
-  max-width: 80rem; // 1280px (max-w-7xl)
+  max-width: $container-max-width;
   margin: 0 auto;
   box-sizing: border-box;
+  padding-left: $container-padding;
+  padding-right: $container-padding;
+
+  @media (max-width: 640px) {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
 }
 
 // ------------------------------------------------------------------------------
@@ -59,12 +66,8 @@ $stitch-on-secondary-container: #676461;
 .brands-hero {
   position: relative;
   width: 100%;
-  padding: 2.5rem 1.5rem; // py-space-xl px-margin
+  padding: 2.5rem 0;
   overflow: hidden;
-
-  @media (min-width: 768px) {
-    padding: 2.5rem 3rem;
-  }
 
   &__ambient-glow {
     position: absolute;
@@ -223,12 +226,8 @@ $stitch-on-secondary-container: #676461;
 // ------------------------------------------------------------------------------
 .brands-filter {
   width: 100%;
-  padding: 0 1.5rem;
+  padding: 0;
   margin-bottom: 2.5rem;
-
-  @media (min-width: 768px) {
-    padding: 0 3rem;
-  }
 
   &__card {
     background-color: $stitch-surface-container-lowest;
@@ -428,12 +427,8 @@ $stitch-on-secondary-container: #676461;
 // ------------------------------------------------------------------------------
 .brands-spotlight {
   width: 100%;
-  padding: 0 1.5rem;
+  padding: 0;
   margin-bottom: 2.5rem;
-
-  @media (min-width: 768px) {
-    padding: 0 3rem;
-  }
 
   &__header {
     display: flex;
@@ -667,12 +662,8 @@ $stitch-on-secondary-container: #676461;
 // ------------------------------------------------------------------------------
 .brands-directory {
   width: 100%;
-  padding: 0 1.5rem;
+  padding: 0;
   margin-bottom: 2.5rem;
-
-  @media (min-width: 768px) {
-    padding: 0 3rem;
-  }
 
   &__header {
     display: flex;
@@ -939,12 +930,8 @@ $stitch-on-secondary-container: #676461;
   width: 100%;
   background-color: $stitch-inverse-surface;
   color: $stitch-inverse-on-surface;
-  padding: 2.5rem 1.5rem;
+  padding: 3.5rem 0;
   margin-bottom: 2.5rem;
-
-  @media (min-width: 768px) {
-    padding: 2.5rem 3rem;
-  }
 
   &__header {
     display: flex;
@@ -1095,12 +1082,8 @@ $stitch-on-secondary-container: #676461;
 // ------------------------------------------------------------------------------
 .brands-concierge {
   width: 100%;
-  padding: 0 1.5rem;
-  margin-bottom: 2.5rem;
-
-  @media (min-width: 768px) {
-    padding: 0 3rem;
-  }
+  padding: 0;
+  margin-bottom: 3.5rem;
 
   &__card {
     background-color: $stitch-surface-container;

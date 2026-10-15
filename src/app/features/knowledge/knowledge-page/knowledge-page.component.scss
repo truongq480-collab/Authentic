@@ -49,9 +49,16 @@ $stitch-surface-container-highest: #e5e2dd;
 .knowledge-articles__container,
 .knowledge-newsletter__container {
   width: 100%;
-  max-width: 72rem; // max-w-6xl (1152px)
+  max-width: $container-max-width;
   margin: 0 auto;
   box-sizing: border-box;
+  padding-left: $container-padding;
+  padding-right: $container-padding;
+
+  @media (max-width: 640px) {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
 }
 
 // Utility: Hide scrollbar for category tabs
@@ -70,12 +77,8 @@ $stitch-surface-container-highest: #e5e2dd;
   position: relative;
   width: 100%;
   background-color: $stitch-surface-container-low;
-  padding: 2.5rem 1.5rem;
+  padding: 2.5rem 0;
   overflow: hidden;
-
-  @media (min-width: 768px) {
-    padding: 2.5rem 3rem;
-  }
 
   &__ambient-glow {
     position: absolute;
@@ -270,11 +273,7 @@ $stitch-surface-container-highest: #e5e2dd;
   background-color: rgba(252, 249, 244, 0.95);
   backdrop-filter: blur(8px);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-  padding: 0.5rem 1.5rem;
-
-  @media (min-width: 768px) {
-    padding: 0.5rem 3rem;
-  }
+  padding: 0.5rem 0;
 
   &__list {
     display: flex;
@@ -320,11 +319,7 @@ $stitch-surface-container-highest: #e5e2dd;
 // ==============================================================================
 .knowledge-spotlight {
   width: 100%;
-  padding: 2.5rem 1.5rem;
-
-  @media (min-width: 768px) {
-    padding: 2.5rem 3rem;
-  }
+  padding: 2.5rem 0;
 
   &__header {
     display: flex;
@@ -592,11 +587,7 @@ $stitch-surface-container-highest: #e5e2dd;
 .knowledge-pillars {
   width: 100%;
   background-color: $stitch-surface-container-low;
-  padding: 2.5rem 1.5rem;
-
-  @media (min-width: 768px) {
-    padding: 2.5rem 3rem;
-  }
+  padding: 3rem 0;
 
   &__header {
     display: flex;
@@ -863,11 +854,7 @@ $stitch-surface-container-highest: #e5e2dd;
 // ==============================================================================
 .knowledge-auth-fake {
   width: 100%;
-  padding: 2.5rem 1.5rem;
-
-  @media (min-width: 768px) {
-    padding: 2.5rem 3rem;
-  }
+  padding: 2.5rem 0;
 
   &__card {
     background-color: $stitch-inverse-surface;
@@ -1112,11 +1099,7 @@ $stitch-surface-container-highest: #e5e2dd;
 // ==============================================================================
 .knowledge-articles {
   width: 100%;
-  padding: 2.5rem 1.5rem;
-
-  @media (min-width: 768px) {
-    padding: 2.5rem 3rem;
-  }
+  padding: 2.5rem 0;
 
   &__layout {
     display: grid;
@@ -1531,11 +1514,7 @@ $stitch-surface-container-highest: #e5e2dd;
 // ==============================================================================
 .knowledge-newsletter {
   width: 100%;
-  padding: 2.5rem 1.5rem;
-
-  @media (min-width: 768px) {
-    padding: 2.5rem 3rem;
-  }
+  padding: 2.5rem 0 4rem;
 
   &__card {
     background-color: $stitch-surface-container;
