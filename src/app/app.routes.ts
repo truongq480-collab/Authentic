@@ -31,6 +31,16 @@ export const routes: Routes = [
         loadChildren: () => import('./features/brands/brands.routes').then((m) => m.BRANDS_ROUTES),
       },
       {
+        path: 'knowledge',
+        loadChildren: () =>
+          import('./features/knowledge/knowledge.routes').then((m) => m.KNOWLEDGE_ROUTES),
+      },
+      {
+        path: 'fragrance-knowledge',
+        redirectTo: 'knowledge',
+        pathMatch: 'full',
+      },
+      {
         path: 'cart',
         loadChildren: () => import('./features/cart/cart.routes').then((m) => m.CART_ROUTES),
       },

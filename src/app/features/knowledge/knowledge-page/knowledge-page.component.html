@@ -1,0 +1,543 @@
+<div class="knowledge-page">
+  <!-- ========================================================================= -->
+  <!-- SECTION 1: HUB HERO HEADER WITH SEARCH & OLFACTORY AMBIENCE              -->
+  <!-- ========================================================================= -->
+  <section class="knowledge-hero">
+    <div class="knowledge-hero__ambient-glow knowledge-hero__ambient-glow--right"></div>
+    <div class="knowledge-hero__ambient-glow knowledge-hero__ambient-glow--left"></div>
+
+    <div class="knowledge-hero__container">
+      <!-- Badge Pill -->
+      <div class="knowledge-hero__badge">
+        <span class="material-symbols-outlined knowledge-hero__badge-icon">auto_stories</span>
+        <span class="knowledge-hero__badge-text">The Olfactory Journal • Édition 2025</span>
+      </div>
+
+      <!-- Main Heading -->
+      <h1 class="knowledge-hero__title">
+        Cẩm Nang Kiến Thức Nước Hoa Tinh Hoa
+      </h1>
+
+      <p class="knowledge-hero__lead">
+        Khám phá thế giới mùi hương từ các chuyên gia Niche: nghệ thuật bảo quản, kỹ thuật xịt lưu hương 24h và phân tích chi tiết từng kiệt tác hương thơm kinh điển.
+      </p>
+
+      <!-- Search Input Container -->
+      <div class="knowledge-hero__search-wrap">
+        <span class="material-symbols-outlined knowledge-hero__search-icon">search</span>
+        <input
+          type="text"
+          class="knowledge-hero__search-input"
+          id="hub-search"
+          placeholder="Tìm bài viết, cách xịt, review nước hoa, phân biệt Auth-Fake..."
+          [ngModel]="searchQuery()"
+          (ngModelChange)="searchQuery.set($event)"
+          (keyup.enter)="onSearch()"
+        />
+        <button
+          type="button"
+          class="knowledge-hero__search-btn"
+          (click)="onSearch()"
+        >
+          <span>Tìm Kiếm</span>
+        </button>
+      </div>
+
+      <!-- Quick Metrics Bar -->
+      <div class="knowledge-hero__metrics">
+        @for (metric of quickMetrics(); track metric.label) {
+          <div class="knowledge-hero__metric-item">
+            <span class="knowledge-hero__metric-val">{{ metric.value }}</span>
+            <span class="knowledge-hero__metric-label">{{ metric.label }}</span>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================= -->
+  <!-- SECTION 2: INTERACTIVE CATEGORY FILTER TABS (STICKY)                     -->
+  <!-- ========================================================================= -->
+  <section class="knowledge-tabs" aria-label="Phân loại chủ đề kiến thức">
+    <div class="knowledge-tabs__container">
+      <div class="knowledge-tabs__list no-scrollbar">
+        @for (cat of categories(); track cat.id) {
+          <button
+            type="button"
+            class="knowledge-tabs__pill"
+            [class.knowledge-tabs__pill--active]="selectedCategory() === cat.id"
+            (click)="setCategory(cat.id)"
+          >
+            {{ cat.label }}
+          </button>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================= -->
+  <!-- SECTION 3: FEATURED SPOTLIGHT ARTICLE (EDITORIAL ASYMMETRIC LAYOUT)      -->
+  <!-- ========================================================================= -->
+  <section class="knowledge-spotlight">
+    <div class="knowledge-spotlight__container">
+      <div class="knowledge-spotlight__header">
+        <div class="knowledge-spotlight__header-left">
+          <span class="material-symbols-outlined knowledge-spotlight__header-icon">local_fire_department</span>
+          <span class="knowledge-spotlight__kicker">Tiêu Điểm Mùa Này</span>
+        </div>
+        <span class="knowledge-spotlight__updated">Cập nhật 2 giờ trước</span>
+      </div>
+
+      @let article = spotlightArticle();
+      <article class="knowledge-spotlight__card group">
+        <!-- Visual Media (7 Cols) -->
+        <div class="knowledge-spotlight__media">
+          <img
+            class="knowledge-spotlight__image"
+            [src]="article.image"
+            alt="Macro editorial luxury perfume bottle spraying golden aromatic mist"
+            loading="lazy"
+          />
+          <div class="knowledge-spotlight__overlay"></div>
+          <div class="knowledge-spotlight__badge">
+            {{ article.badge }}
+          </div>
+        </div>
+
+        <!-- Editorial Content (5 Cols) -->
+        <div class="knowledge-spotlight__content">
+          <div class="knowledge-spotlight__content-main">
+            <div class="knowledge-spotlight__meta">
+              <span>{{ article.categoryTag }}</span>
+              <span>•</span>
+              <span>{{ article.readTime }}</span>
+            </div>
+
+            <h2 class="knowledge-spotlight__title">
+              {{ article.title }}
+            </h2>
+
+            <p class="knowledge-spotlight__lead">
+              {{ article.lead }}
+            </p>
+
+            <!-- Key Takeaways Pill List -->
+            <div class="knowledge-spotlight__takeaways">
+              <span class="knowledge-spotlight__takeaways-title">
+                <span class="material-symbols-outlined">lightbulb</span>
+                <span>Điểm cốt lõi bài viết:</span>
+              </span>
+              <ul class="knowledge-spotlight__takeaways-list">
+                @for (point of article.takeawayPoints; track point) {
+                  <li>{{ point }}</li>
+                }
+              </ul>
+            </div>
+          </div>
+
+          <!-- Card Footer with Author and CTA -->
+          <div class="knowledge-spotlight__footer">
+            <div class="knowledge-spotlight__author">
+              <img
+                class="knowledge-spotlight__author-img"
+                [src]="article.author.avatar"
+                [alt]="article.author.name"
+              />
+              <div class="knowledge-spotlight__author-info">
+                <span class="knowledge-spotlight__author-name">{{ article.author.name }}</span>
+                <span class="knowledge-spotlight__author-role">{{ article.author.role }}</span>
+              </div>
+            </div>
+
+            <a
+              routerLink="/products"
+              class="knowledge-spotlight__cta-btn"
+            >
+              <span>Đọc chi tiết</span>
+              <span class="material-symbols-outlined">arrow_forward</span>
+            </a>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ========================================================================= -->
+  <!-- SECTION 4: 3 TRỤ CỘT KIẾN THỨC TRỌNG TÂM (HIGH VALUE CARDS)               -->
+  <!-- ========================================================================= -->
+  <section class="knowledge-pillars">
+    <div class="knowledge-pillars__container">
+      <div class="knowledge-pillars__header">
+        <div>
+          <span class="knowledge-pillars__kicker">Trụ Cột Tri Thức</span>
+          <h3 class="knowledge-pillars__title">3 Chủ Đề Vàng Dành Cho Người Mộ Điệu</h3>
+        </div>
+        <p class="knowledge-pillars__lead">
+          Được đúc kết từ kinh nghiệm thực chiến của nghệ nhân điều chế và các nhà sưu tập nước hoa Niche hàng đầu.
+        </p>
+      </div>
+
+      <div class="knowledge-pillars__grid">
+        @for (pillar of pillars(); track pillar.id) {
+          <article class="knowledge-pillars__card group">
+            <div class="knowledge-pillars__card-body">
+              <div class="knowledge-pillars__media">
+                <img
+                  class="knowledge-pillars__image"
+                  [src]="pillar.image"
+                  [alt]="pillar.title"
+                  loading="lazy"
+                />
+                <div class="knowledge-pillars__badge">
+                  {{ pillar.categoryBadge }}
+                </div>
+              </div>
+
+              <div class="knowledge-pillars__meta">
+                <span class="material-symbols-outlined knowledge-pillars__meta-icon">
+                  @if (pillar.type === 'breakdown') { schedule }
+                  @else if (pillar.type === 'dos-donts') { science }
+                  @else { balance }
+                </span>
+                <span>{{ pillar.readTime }}</span>
+                <span>•</span>
+                <span>{{ pillar.highlightTag }}</span>
+              </div>
+
+              <h4 class="knowledge-pillars__card-title">
+                {{ pillar.title }}
+              </h4>
+
+              <p class="knowledge-pillars__card-desc">
+                {{ pillar.description }}
+              </p>
+
+              <!-- Sub-component: Breakdown Items for Card 1 & Card 2 -->
+              @if (pillar.breakdownItems) {
+                <div class="knowledge-pillars__breakdown">
+                  @for (item of pillar.breakdownItems; track item.label) {
+                    <div class="knowledge-pillars__breakdown-row">
+                      <span class="knowledge-pillars__breakdown-label">
+                        @if (pillar.type === 'breakdown') {
+                          <span class="material-symbols-outlined knowledge-pillars__check-icon">check_circle</span>
+                        }
+                        {{ item.label }}
+                      </span>
+                      <span
+                        class="knowledge-pillars__breakdown-val"
+                        [class.knowledge-pillars__breakdown-val--warning]="item.isWarning"
+                      >
+                        {{ item.value }}
+                      </span>
+                    </div>
+                  }
+                </div>
+              }
+
+              <!-- Sub-component: Comparison Bars for Card 3 -->
+              @if (pillar.comparisonBars) {
+                <div class="knowledge-pillars__comparison">
+                  @for (bar of pillar.comparisonBars; track bar.title) {
+                    <div class="knowledge-pillars__comparison-item">
+                      <div class="knowledge-pillars__comparison-header">
+                        <span>{{ bar.title }}</span>
+                        <span class="knowledge-pillars__comparison-score">{{ bar.score }}</span>
+                      </div>
+                      <div class="knowledge-pillars__progress-track">
+                        <div
+                          class="knowledge-pillars__progress-bar"
+                          [class.knowledge-pillars__progress-bar--tertiary]="bar.colorType === 'tertiary'"
+                          [style.width.%]="bar.percentage"
+                        ></div>
+                      </div>
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+
+            <div class="knowledge-pillars__card-footer">
+              <span class="knowledge-pillars__action-text">{{ pillar.actionText }}</span>
+              <span class="material-symbols-outlined knowledge-pillars__bookmark-icon">bookmark_border</span>
+            </div>
+          </article>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================= -->
+  <!-- SECTION 5: GÓC CẢNH BÁO & PHÂN BIỆT THẬT - GIẢ (AUTH VS FAKE GUIDE)       -->
+  <!-- ========================================================================= -->
+  <section class="knowledge-auth-fake">
+    <div class="knowledge-auth-fake__container">
+      <div class="knowledge-auth-fake__card">
+        <!-- Watermark Icon -->
+        <div class="knowledge-auth-fake__watermark">
+          <span class="material-symbols-outlined">verified</span>
+        </div>
+
+        <div class="knowledge-auth-fake__content">
+          <!-- Top Row Header -->
+          <div class="knowledge-auth-fake__header">
+            <div>
+              <div class="knowledge-auth-fake__kicker">
+                <span class="material-symbols-outlined">gpp_maybe</span>
+                <span>Cẩm Nang Bảo Vệ Người Mua Hàng</span>
+              </div>
+              <h3 class="knowledge-auth-fake__title">
+                Cẩm Nang Soi Thật - Giả (Auth vs Fake): 4 Điểm Khắc Cốt Ghi Tâm
+              </h3>
+            </div>
+
+            <div class="knowledge-auth-fake__badge">
+              <span class="material-symbols-outlined">verified_user</span>
+              <span>Chuẩn Giám Định AUTHENTIC</span>
+            </div>
+          </div>
+
+          <p class="knowledge-auth-fake__lead">
+            Thị trường nước hoa Replica, Super Fake ngày càng tinh vi với công nghệ in ấn giống đến 95%. Tuy nhiên, cơ khí chính xác của vòi xịt vi mô và chất lượng thủy tinh quang học châu Âu vẫn là ranh giới không thể sao chép.
+          </p>
+
+          <!-- 4 Inspection Points Grid -->
+          <div class="knowledge-auth-fake__grid">
+            @for (point of authFakePoints(); track point.step) {
+              <div class="knowledge-auth-fake__item">
+                <div class="knowledge-auth-fake__step-num">{{ point.step }}</div>
+                <h4 class="knowledge-auth-fake__item-title">{{ point.title }}</h4>
+                <p class="knowledge-auth-fake__item-desc">{{ point.description }}</p>
+                <div class="knowledge-auth-fake__item-tip">
+                  <span class="material-symbols-outlined">check</span>
+                  <span>{{ point.tip }}</span>
+                </div>
+              </div>
+            }
+          </div>
+
+          <!-- Bottom Help CTA Banner -->
+          <div class="knowledge-auth-fake__cta-banner">
+            <div class="knowledge-auth-fake__cta-info">
+              <span class="material-symbols-outlined knowledge-auth-fake__cta-icon">contact_support</span>
+              <div>
+                <h4 class="knowledge-auth-fake__cta-title">Bạn đang băn khoăn về chai nước hoa đang sở hữu?</h4>
+                <p class="knowledge-auth-fake__cta-desc">
+                  Gửi hình ảnh đáy chai, vòi xịt đến đội ngũ kiểm định viên AUTHENTIC để được thẩm định miễn phí.
+                </p>
+              </div>
+            </div>
+            <a href="tel:19008899" class="knowledge-auth-fake__cta-btn">
+              Gửi Yêu Cầu Thẩm Định
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================= -->
+  <!-- SECTION 6: GRID BÀI VIẾT PHỔ BIẾN & ĐỀ XUẤT MÙI HƯƠNG (SIDEBAR LAYOUT)   -->
+  <!-- ========================================================================= -->
+  <section class="knowledge-articles">
+    <div class="knowledge-articles__container">
+      <div class="knowledge-articles__layout">
+        <!-- Main Column: Bài viết phổ biến (8 Cols) -->
+        <div class="knowledge-articles__main">
+          <div class="knowledge-articles__header">
+            <div>
+              <span class="knowledge-articles__kicker">Kho Tri Thức Mở Rộng</span>
+              <h3 class="knowledge-articles__title">Bài Viết Được Đọc Nhiều Nhất</h3>
+            </div>
+            <button
+              type="button"
+              class="knowledge-articles__all-link"
+              (click)="setCategory('all')"
+            >
+              Xem tất cả (120) →
+            </button>
+          </div>
+
+          <!-- Article List -->
+          <div class="knowledge-articles__list">
+            @for (article of filteredPopularArticles(); track article.id) {
+              <article class="knowledge-articles__card group">
+                <div class="knowledge-articles__card-media">
+                  <img
+                    class="knowledge-articles__card-img"
+                    [src]="article.image"
+                    [alt]="article.title"
+                    loading="lazy"
+                  />
+                </div>
+
+                <div class="knowledge-articles__card-content">
+                  <div>
+                    <div class="knowledge-articles__card-meta">
+                      <span class="knowledge-articles__card-category">{{ article.categoryLabel }}</span>
+                      <span>•</span>
+                      <span>{{ article.readTime }}</span>
+                      <span>•</span>
+                      <span>{{ article.views }}</span>
+                    </div>
+
+                    <h4 class="knowledge-articles__card-title">
+                      {{ article.title }}
+                    </h4>
+
+                    <p class="knowledge-articles__card-summary">
+                      {{ article.summary }}
+                    </p>
+                  </div>
+
+                  <div class="knowledge-articles__card-footer">
+                    <span class="knowledge-articles__card-author">Tác giả: {{ article.author }}</span>
+                    <span class="material-symbols-outlined knowledge-articles__arrow-icon">arrow_forward</span>
+                  </div>
+                </div>
+              </article>
+            }
+          </div>
+        </div>
+
+        <!-- Sidebar Column: Đề xuất mùi hương & Bộ dụng cụ (4 Cols) -->
+        <aside class="knowledge-articles__sidebar">
+          <!-- Widget 1: Mùi hương nhắc đến trong bài -->
+          <div class="knowledge-sidebar-widget">
+            <div class="knowledge-sidebar-widget__header">
+              <span class="material-symbols-outlined knowledge-sidebar-widget__icon">shopping_bag</span>
+              <h4 class="knowledge-sidebar-widget__title">Mùi Hương Nhắc Đến Trong Bài</h4>
+            </div>
+
+            <p class="knowledge-sidebar-widget__desc">
+              Trải nghiệm thực tế các nốt hương qua chai chiết Decant 10ml chuẩn hãng AUTHENTIC:
+            </p>
+
+            <div class="knowledge-sidebar-widget__products">
+              @for (prod of relatedDecants(); track prod.id) {
+                <div class="knowledge-decant-item">
+                  <div class="knowledge-decant-item__info">
+                    <img
+                      class="knowledge-decant-item__img"
+                      [src]="prod.image"
+                      [alt]="prod.name"
+                      loading="lazy"
+                    />
+                    <div class="knowledge-decant-item__meta">
+                      <span class="knowledge-decant-item__name">{{ prod.name }}</span>
+                      <span class="knowledge-decant-item__type">{{ prod.typeText }}</span>
+                      <span class="knowledge-decant-item__price">{{ prod.price | currencyVnd }}</span>
+                    </div>
+                  </div>
+                  <a
+                    [routerLink]="['/products']"
+                    [queryParams]="{ search: prod.name }"
+                    class="knowledge-decant-item__btn"
+                    title="Khám phá mùi hương"
+                  >
+                    <span class="material-symbols-outlined">add_shopping_cart</span>
+                  </a>
+                </div>
+              }
+            </div>
+
+            <a
+              routerLink="/decant"
+              class="knowledge-sidebar-widget__link"
+            >
+              Khám phá 250+ chai chiết chính hãng →
+            </a>
+          </div>
+
+          <!-- Widget 2: Decant Preservation Starter Kit Banner -->
+          <div class="knowledge-kit-banner">
+            <div>
+              <span class="knowledge-kit-banner__kicker">Bộ Dụng Cụ Độc Quyền</span>
+              <h4 class="knowledge-kit-banner__title">Set Bảo Quản Nước Hoa Chiết Chuyên Dụng</h4>
+              <p class="knowledge-kit-banner__desc">
+                Gồm 03 lọ thủy tinh tráng UV, nắp vặn ren Teflon chống bay hơi và túi nhung đen chống sốc nhiệt.
+              </p>
+            </div>
+            <div class="knowledge-kit-banner__footer">
+              <span class="knowledge-kit-banner__price">290.000đ</span>
+              <a
+                routerLink="/decant"
+                class="knowledge-kit-banner__btn"
+              >
+                Mua Ngay
+              </a>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================= -->
+  <!-- SECTION 7: BOX ĐĂNG KÝ BẢN TIN CHUYÊN GIA HƯƠNG THƠM HÀNG TUẦN           -->
+  <!-- ========================================================================= -->
+  <section class="knowledge-newsletter">
+    <div class="knowledge-newsletter__container">
+      <div class="knowledge-newsletter__card">
+        <!-- Form Column -->
+        <div class="knowledge-newsletter__form-side">
+          <div class="knowledge-newsletter__kicker">
+            <span class="material-symbols-outlined">mark_email_read</span>
+            <span>Thư Gửi Người Mộ Điệu</span>
+          </div>
+
+          <h3 class="knowledge-newsletter__title">
+            Đăng Ký Nhận Bản Tin Chuyên Gia Hàng Tuần
+          </h3>
+
+          <p class="knowledge-newsletter__desc">
+            Mỗi thứ Sáu, nhận ngay 01 bí quyết thẩm hương độc quyền, phân tích công thức điều chế hiếm và nhận vé mời tham dự các buổi Workshop thử mùi hương giới hạn tại Boutique AUTHENTIC.
+          </p>
+
+          <!-- Newsletter Form -->
+          <form class="knowledge-newsletter__form" (submit)="onSubscribe(); $event.preventDefault()">
+            <div class="knowledge-newsletter__input-wrap">
+              <input
+                type="email"
+                class="knowledge-newsletter__input"
+                placeholder="Nhập địa chỉ email của bạn..."
+                [(ngModel)]="emailSubscription"
+                name="email"
+                required
+              />
+            </div>
+            <button
+              type="submit"
+              class="knowledge-newsletter__submit-btn"
+            >
+              Gia Nhập Ngay
+            </button>
+          </form>
+
+          @if (isSubscribed()) {
+            <p class="knowledge-newsletter__success-msg">
+              ✓ Quý khách đã đăng ký thành công! Chúng tôi sẽ gửi bí quyết thẩm hương vào thứ Sáu tới.
+            </p>
+          }
+
+          <span class="knowledge-newsletter__security-note">
+            *Chúng tôi cam kết bảo mật tuyệt đối. Hủy đăng ký bất kỳ lúc nào chỉ bằng 1 cú nhấp chuột.
+          </span>
+        </div>
+
+        <!-- VIP Club Card Accent -->
+        <div class="knowledge-newsletter__vip-card">
+          <div class="knowledge-newsletter__vip-icon-wrap">
+            <span class="material-symbols-outlined">cruelty_free</span>
+          </div>
+          <span class="knowledge-newsletter__vip-title">Private Fragrance Club</span>
+          <span class="knowledge-newsletter__vip-desc">Đặc quyền hội viên VIP</span>
+          <div class="knowledge-newsletter__vip-perks">
+            <span>• Sample hiếm</span>
+            <span>• Private Sale</span>
+            <span>• Workshop</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
