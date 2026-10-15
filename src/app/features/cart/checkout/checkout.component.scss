@@ -2395,30 +2395,6 @@
     margin-top: $space-xl;
   }
 
-  &__btn-print {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 13px 22px;
-    background-color: #ffffff;
-    color: $color-obsidian;
-    border: 1px solid $color-obsidian;
-    border-radius: 2px;
-    font-size: 13px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: all $transition-fast;
-
-    .material-symbols-outlined {
-      font-size: 18px;
-    }
-
-    &:hover {
-      background-color: $color-obsidian;
-      color: #ffffff;
-      transform: translateY(-2px);
-    }
-  }
 
   &__btn-concierge {
     display: inline-flex;

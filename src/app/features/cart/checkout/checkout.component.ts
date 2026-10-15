@@ -636,12 +636,6 @@ export class CheckoutComponent implements OnDestroy {
     this.showToast('Đơn hàng đã được lưu trữ an toàn. Quý khách có thể chuyển khoản bất kỳ lúc nào.');
   }
 
-  /**
-   * In vận đơn / phiếu gửi hàng lưu trữ hoặc xuất file PDF
-   */
-  printWaybill(): void {
-    window.print();
-  }
 
   /**
    * Sao chép mã đơn hàng 1-chạm

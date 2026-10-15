@@ -114,12 +114,6 @@ export class OrderTrackingComponent implements OnInit {
     }
   }
 
-  /**
-   * In vận đơn bưu chính / xuất PDF
-   */
-  printWaybill(): void {
-    window.print();
-  }
 
   /**
    * Hiển thị toast phản hồi
