@@ -11,8 +11,4 @@ export const HOME_ROUTES: Routes = [
     redirectTo: '',
     pathMatch: 'full',
   },
-  {
-    path: 'decant',
-    component: HomeComponent,
-  },
 ];

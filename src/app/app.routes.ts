@@ -22,6 +22,11 @@ export const routes: Routes = [
         loadChildren: () => import('./features/decant/decant.routes').then((m) => m.DECANT_ROUTES),
       },
       {
+        path: 'decants',
+        redirectTo: 'decant',
+        pathMatch: 'full',
+      },
+      {
         path: 'cart',
         loadChildren: () => import('./features/cart/cart.routes').then((m) => m.CART_ROUTES),
       },
