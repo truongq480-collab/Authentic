@@ -11,7 +11,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { CartService } from '../../../core/services/cart.service';
 import { ApiService } from '../../../core/services/api.service';
-import { DecantOrderItem } from '../../../core/models/order.model';
+import { DecantOrderItem, Order } from '../../../core/models/order.model';
 import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
 import { PerfumeVolumePipe } from '../../../shared/pipes/perfume-volume.pipe';
 
@@ -72,6 +72,7 @@ export class CheckoutComponent implements OnDestroy {
 
   readonly orderCode = signal<string>('');
   readonly paidAmount = signal<number>(0);
+  readonly placedOrder = signal<Order | null>(null);
   readonly toastMessage = signal<string | null>(null);
 
   // --- QUẢN LÝ VOUCHER TẠI CHECKOUT (FT-01) ---
@@ -273,10 +274,12 @@ export class CheckoutComponent implements OnDestroy {
           ? 'COD'
           : 'CARD',
       paymentStatus: this.selectedPayment() === 'cod' ? 'UNPAID' : 'PAID',
+      shippingMethod: this.shippingMethod(),
     });
 
     this.orderCode.set(order.id);
     this.paidAmount.set(finalAmount);
+    this.placedOrder.set(order);
     this.cartService.clearCart();
 
     if (this.selectedPayment() === 'vietqr') {

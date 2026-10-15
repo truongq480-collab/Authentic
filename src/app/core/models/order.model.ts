@@ -94,4 +94,20 @@ export interface Order {
   receiptPrintCount: number;
   createdAt: string;
   updatedAt: string;
+
+  // --- THÔNG TIN VẬN ĐƠN & TIẾN TRÌNH HÀNH TRÌNH (WAYBILL & TRACKING) ---
+  /** Mã vận đơn bưu chính (Ví dụ: 'GRAB-AUT-20261015-9921' hoặc 'GHN-AUT-20261015-4412') */
+  trackingNumber?: string;
+  /** Đơn vị vận chuyển (Ví dụ: 'Giao Hàng Hỏa Tốc Bảo Ôn 2H' hoặc 'GHN Express Niêm Phong Sáp Đỏ') */
+  carrierName?: string;
+  /** Phương thức vận chuyển */
+  shippingMethod?: 'express_2h' | 'standard';
+  /** Thời gian giao hàng dự kiến */
+  estimatedDelivery?: string;
+  /** Mốc tiến trình hiện tại (1: Chờ xác nhận, 2: Chuẩn bị hàng, 3: Đang giao hàng, 4: Giao hàng xong, 5: Hoàn tất) */
+  timelineStep?: 1 | 2 | 3 | 4 | 5;
+  /** Trọng lượng ước tính của kiện hàng (gam) */
+  packageWeightGrams?: number;
+  /** Quy cách đóng gói bảo ôn */
+  packageSpec?: string;
 }

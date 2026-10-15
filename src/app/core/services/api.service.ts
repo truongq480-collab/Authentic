@@ -37,6 +37,7 @@ export interface CreateOrderDto {
   paymentMethod: 'CASH' | 'VIETQR' | 'CARD' | 'COD';
   paymentStatus?: PaymentStatus;
   cashierName?: string;
+  shippingMethod?: 'express_2h' | 'standard';
 }
 
 @Injectable({
@@ -214,6 +215,23 @@ export class ApiService {
     const randomSuffix = Math.floor(100 + Math.random() * 900);
     const orderId = `${prefix}-${dateStr}-${randomSuffix}`;
 
+    const isExpress =
+      dto.shippingMethod === 'express_2h' ||
+      dto.customer.customerNote?.includes('HỎA TỐC');
+    const carrierCode = isExpress ? 'GRAB-AUT' : 'GHN-AUT';
+    const trackingNumber = `${carrierCode}-${dateStr}-${Math.floor(1000 + Math.random() * 9000)}`;
+    const carrierName = isExpress
+      ? 'Giao Hàng Hỏa Tốc Bảo Ôn 2H (Thùng Giữ Lạnh 20°C)'
+      : 'Giao Hàng Nhanh Toàn Quốc (Niêm Phong Sáp Đỏ)';
+
+    const now = new Date();
+    const eta = isExpress
+      ? `Hôm nay trước ${new Date(now.getTime() + 2 * 60 * 60 * 1000).toLocaleTimeString('vi-VN', {
+          hour: '2-digit',
+          minute: '2-digit',
+        })} (Giao hỏa tốc 120 phút)`
+      : `Dự kiến giao trong 1-2 ngày làm việc (Toàn quốc)`;
+
     const newOrder: Order = {
       id: orderId,
       orderChannel: dto.orderChannel,
@@ -230,6 +248,15 @@ export class ApiService {
       receiptPrintCount: 0,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
+      // Vận đơn & Hành trình
+      trackingNumber,
+      carrierName,
+      shippingMethod: isExpress ? 'express_2h' : 'standard',
+      estimatedDelivery: eta,
+      timelineStep: 1, // Bắt đầu ở bước 1: Tiếp Nhận & Ghi Sổ Boutique [Chờ xác nhận]
+      packageWeightGrams: 350 + dto.items.length * 45,
+      packageSpec:
+        'Chai Borosilicate vô trùng, Hộp sơn mài lót nhung, Túi gel giữ lạnh bảo ôn & Niêm phong sáp đỏ',
     };
 
     this.orders.update((list) => [newOrder, ...list]);
