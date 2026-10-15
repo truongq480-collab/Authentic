@@ -21,25 +21,35 @@
         <div class="cart-stepper__step cart-stepper__step--active">
           <div class="cart-stepper__step-num">1</div>
           <div class="cart-stepper__step-meta">
-            <strong class="cart-stepper__step-title">1. Giỏ Hàng Tuyển Chọn</strong>
+            <strong class="cart-stepper__step-title">Giỏ Hàng Tuyển Chọn</strong>
             <span class="cart-stepper__step-desc">{{ items().length }} mùi hương &amp; Quà tặng</span>
           </div>
         </div>
 
         <!-- Bước 2: Giao hàng & Thanh toán -->
-        <div class="cart-stepper__step">
-          <div class="cart-stepper__step-num">2</div>
-          <div class="cart-stepper__step-meta">
-            <strong class="cart-stepper__step-title">2. Giao Hàng &amp; Thanh Toán</strong>
-            <span class="cart-stepper__step-desc">Địa chỉ, Hỏa tốc, VietQR</span>
+        @if (items().length > 0) {
+          <a routerLink="/checkout" class="cart-stepper__step cart-stepper__step--clickable" title="Chuyển sang trang thanh toán">
+            <div class="cart-stepper__step-num">2</div>
+            <div class="cart-stepper__step-meta">
+              <strong class="cart-stepper__step-title">Giao Hàng &amp; Thanh Toán</strong>
+              <span class="cart-stepper__step-desc">Địa chỉ, Hỏa tốc, VietQR</span>
+            </div>
+          </a>
+        } @else {
+          <div class="cart-stepper__step cart-stepper__step--muted">
+            <div class="cart-stepper__step-num">2</div>
+            <div class="cart-stepper__step-meta">
+              <strong class="cart-stepper__step-title">Giao Hàng &amp; Thanh Toán</strong>
+              <span class="cart-stepper__step-desc">Địa chỉ, Hỏa tốc, VietQR</span>
+            </div>
           </div>
-        </div>
+        }
 
         <!-- Bước 3: Hoàn tất đơn hàng -->
         <div class="cart-stepper__step cart-stepper__step--muted">
           <div class="cart-stepper__step-num">3</div>
           <div class="cart-stepper__step-meta">
-            <strong class="cart-stepper__step-title">3. Hoàn Tất Đơn Hàng</strong>
+            <strong class="cart-stepper__step-title">Hoàn Tất &amp; Vận Đơn</strong>
             <span class="cart-stepper__step-desc">Xác nhận &amp; Vận đơn</span>
           </div>
         </div>

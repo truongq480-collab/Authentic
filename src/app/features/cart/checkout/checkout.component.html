@@ -6,32 +6,66 @@
     <div class="container checkout-tracker__container">
       <!-- Stepper Indicator -->
       <div class="checkout-tracker__stepper">
-        <!-- Step 1: Completed -->
-        <a routerLink="/cart" class="checkout-tracker__step checkout-tracker__step--completed">
-          <span class="checkout-tracker__step-icon">
-            <span class="material-symbols-outlined">check</span>
-          </span>
-          <span class="checkout-tracker__step-name">1. Giỏ Hàng Tuyển Chọn</span>
-        </a>
+        <!-- Step 1: Giỏ Hàng Tuyển Chọn -->
+        @if (!isOrderPlaced()) {
+          <a routerLink="/cart" class="checkout-tracker__step checkout-tracker__step--completed" title="Quay lại giỏ hàng">
+            <span class="checkout-tracker__step-icon">
+              <span class="material-symbols-outlined">check</span>
+            </span>
+            <span class="checkout-tracker__step-name">Giỏ Hàng Tuyển Chọn</span>
+          </a>
+        } @else {
+          <div class="checkout-tracker__step checkout-tracker__step--completed checkout-tracker__step--locked">
+            <span class="checkout-tracker__step-icon">
+              <span class="material-symbols-outlined">check</span>
+            </span>
+            <span class="checkout-tracker__step-name">Giỏ Hàng Tuyển Chọn</span>
+          </div>
+        }
 
-        <span class="checkout-tracker__arrow">&rarr;</span>
+        <!-- Thanh kết nối 1 -> 2 (Luôn hoàn tất) -->
+        <span class="checkout-tracker__connector checkout-tracker__connector--completed">
+          <span class="checkout-tracker__connector-line"></span>
+        </span>
 
-        <!-- Step 2: Active -->
-        <div class="checkout-tracker__step checkout-tracker__step--active">
-          <span class="checkout-tracker__step-num">2</span>
-          <span class="checkout-tracker__step-name">2. Giao Hàng &amp; Thanh Toán</span>
+        <!-- Step 2: Giao Hàng & Thanh Toán -->
+        <div
+          class="checkout-tracker__step"
+          [class.checkout-tracker__step--active]="!isOrderPlaced()"
+          [class.checkout-tracker__step--completed]="isOrderPlaced()"
+        >
+          @if (isOrderPlaced()) {
+            <span class="checkout-tracker__step-icon">
+              <span class="material-symbols-outlined">check</span>
+            </span>
+          } @else {
+            <span class="checkout-tracker__step-num">2</span>
+          }
+          <span class="checkout-tracker__step-name">Giao Hàng &amp; Thanh Toán</span>
         </div>
 
-        <span class="checkout-tracker__arrow">&rarr;</span>
+        <!-- Thanh kết nối 2 -> 3 (Hoàn tất khi isOrderPlaced) -->
+        <span
+          class="checkout-tracker__connector"
+          [class.checkout-tracker__connector--completed]="isOrderPlaced()"
+        >
+          <span class="checkout-tracker__connector-line"></span>
+        </span>
 
-        <!-- Step 3: Idle / Done -->
+        <!-- Step 3: Hoàn Tất & Vận Đơn -->
         <div
           class="checkout-tracker__step"
           [class.checkout-tracker__step--active]="isOrderPlaced()"
           [class.checkout-tracker__step--idle]="!isOrderPlaced()"
         >
-          <span class="checkout-tracker__step-num">3</span>
-          <span class="checkout-tracker__step-name">3. Hoàn Tất &amp; Vận Đơn</span>
+          @if (isOrderPlaced()) {
+            <span class="checkout-tracker__step-icon checkout-tracker__step-icon--success">
+              <span class="material-symbols-outlined">verified</span>
+            </span>
+          } @else {
+            <span class="checkout-tracker__step-num">3</span>
+          }
+          <span class="checkout-tracker__step-name">Hoàn Tất &amp; Vận Đơn</span>
         </div>
       </div>
 

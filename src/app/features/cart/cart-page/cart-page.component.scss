@@ -125,6 +125,21 @@
       }
     }
 
+    &--clickable {
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+
+      &:hover {
+        background-color: $color-surface-lowest;
+        border-left-color: rgba(197, 153, 72, 0.5);
+
+        .cart-stepper__step-title {
+          color: $color-primary;
+        }
+      }
+    }
+
     &--muted {
       opacity: 0.65;
     }
