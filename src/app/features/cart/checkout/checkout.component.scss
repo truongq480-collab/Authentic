@@ -42,16 +42,16 @@
     max-width: $container-max-width;
     margin: 0 auto;
     padding: 0 $container-padding;
+    position: relative;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
+    justify-content: center; // Căn giữa hoàn toàn thanh tiến trình trên toàn bộ chiều ngang
     gap: $space-md;
 
     @media (max-width: 768px) {
       padding: 0 16px;
       flex-direction: column;
-      align-items: flex-start;
+      align-items: center;
       gap: $space-sm;
     }
   }
@@ -59,13 +59,14 @@
   &__stepper {
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: $space-md;
     flex-wrap: wrap;
 
     @media (max-width: 768px) {
       gap: $space-xs;
       width: 100%;
-      justify-content: space-between;
+      justify-content: center;
     }
   }
 
@@ -188,6 +189,8 @@
   }
 
   &__security-badge {
+    position: absolute;
+    right: $container-padding;
     display: flex;
     align-items: center;
     gap: 8px;
@@ -195,6 +198,10 @@
     background-color: rgba(46, 125, 50, 0.08);
     border: 1px solid rgba(46, 125, 50, 0.2);
     border-radius: 2px;
+
+    @media (max-width: 1024px) {
+      display: none;
+    }
   }
 
   &__security-icon {
