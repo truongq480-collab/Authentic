@@ -1319,47 +1319,6 @@
     }
   }
 
-  &__qr-card {
-    background-color: $color-surface-container-low;
-    border: 1px solid rgba(20, 18, 16, 0.08);
-    padding: $space-lg;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: $space-sm;
-    margin-bottom: $space-xl;
-    width: 100%;
-    max-width: 380px;
-    box-sizing: border-box;
-  }
-
-  &__qr-title {
-    font-size: 12px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: $color-obsidian;
-  }
-
-  &__qr-img {
-    width: 220px;
-    height: 220px;
-    object-fit: contain;
-    background-color: #ffffff;
-    padding: 8px;
-    box-shadow: $shadow-sm;
-  }
-
-  &__qr-note {
-    font-size: 12px;
-    color: $text-secondary;
-    margin: 0;
-
-    strong {
-      color: $color-primary;
-    }
-  }
-
   &__actions {
     display: flex;
     align-items: center;
@@ -1412,6 +1371,285 @@
     }
   }
 }
+
+// ------------------------------------------------------------------------------
+// VIETQR TRANSFER HUB & 1-CLICK COPY ACTIONS
+// ------------------------------------------------------------------------------
+.checkout-vietqr-hub {
+  width: 100%;
+  max-width: 680px;
+  background-color: #ffffff;
+  border: 1px solid rgba(197, 153, 72, 0.35);
+  box-shadow: 0 8px 24px rgba(20, 18, 16, 0.05);
+  padding: $space-lg;
+  margin-bottom: $space-xl;
+  text-align: left;
+  box-sizing: border-box;
+
+  @media (max-width: 576px) {
+    padding: $space-md;
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: $space-md;
+    padding-bottom: $space-md;
+    border-bottom: 1px solid rgba(20, 18, 16, 0.08);
+    margin-bottom: $space-lg;
+  }
+
+  &__icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background-color: $color-primary-dim;
+    color: $color-primary;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    flex-shrink: 0;
+  }
+
+  &__title {
+    font-family: $font-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: $color-obsidian;
+    margin: 0 0 4px;
+    letter-spacing: 0.02em;
+  }
+
+  &__subtitle {
+    font-size: 12px;
+    color: $text-secondary;
+    margin: 0;
+    line-height: 1.4;
+  }
+
+  &__body {
+    display: grid;
+    grid-template-columns: 210px 1fr;
+    gap: $space-lg;
+    align-items: start;
+
+    @media (max-width: 680px) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &__qr-side {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 10px;
+  }
+
+  &__img-wrap {
+    background: #ffffff;
+    padding: 10px;
+    border: 1px solid rgba(20, 18, 16, 0.1);
+    box-shadow: 0 4px 12px rgba(20, 18, 16, 0.06);
+    display: inline-block;
+  }
+
+  &__img {
+    width: 180px;
+    height: 180px;
+    object-fit: contain;
+    display: block;
+  }
+
+  &__auto-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    color: $color-primary-dark;
+    background-color: $color-primary-dim;
+    padding: 5px 10px;
+    border-radius: 12px;
+    line-height: 1.3;
+  }
+
+  &__pulse-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: $color-success;
+    display: inline-block;
+    flex-shrink: 0;
+    animation: pulseVietQR 1.6s infinite;
+  }
+
+  &__details-side {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  &__footer {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: $space-md;
+    padding: 10px 14px;
+    background-color: rgba(140, 94, 40, 0.06);
+    border-left: 3px solid $color-gold-accent;
+    font-size: 12px;
+    color: $text-secondary;
+    line-height: 1.5;
+
+    strong {
+      color: $color-obsidian;
+      font-weight: 700;
+    }
+  }
+
+  &__footer-icon {
+    font-size: 16px;
+    color: $color-primary;
+    margin-top: 2px;
+    flex-shrink: 0;
+  }
+}
+
+// ------------------------------------------------------------------------------
+// VIETQR DETAIL ROWS & COPY BUTTONS
+// ------------------------------------------------------------------------------
+.checkout-vietqr-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-sm;
+  padding: 10px 14px;
+  background-color: $color-surface-container-low;
+  border: 1px solid rgba(20, 18, 16, 0.06);
+  border-radius: 2px;
+  transition: all $transition-fast;
+
+  &:hover {
+    border-color: rgba(197, 153, 72, 0.4);
+    background-color: #ffffff;
+  }
+
+  &--memo {
+    background-color: rgba(212, 175, 55, 0.07);
+    border-color: rgba(197, 153, 72, 0.4);
+
+    &:hover {
+      background-color: rgba(212, 175, 55, 0.12);
+    }
+  }
+
+  &__meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  &__label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: $text-muted;
+  }
+
+  &__value {
+    font-size: 13px;
+    font-weight: 600;
+    color: $text-primary;
+    word-break: break-word;
+
+    &--highlight {
+      font-size: 15px;
+      font-weight: 700;
+      color: $color-obsidian;
+      letter-spacing: 0.04em;
+    }
+
+    &--price {
+      font-size: 15px;
+      font-weight: 700;
+      color: $color-primary-dark;
+    }
+
+    &--code {
+      font-family: monospace;
+      font-size: 15px;
+      font-weight: 700;
+      color: $color-primary-dark;
+      letter-spacing: 0.08em;
+    }
+  }
+
+  &__sub {
+    font-size: 11px;
+    color: $text-muted;
+  }
+
+  &__btn-copy {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border: 1px solid rgba(20, 18, 16, 0.15);
+    background-color: #ffffff;
+    color: $text-primary;
+    border-radius: 2px;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all $transition-fast;
+
+    .material-symbols-outlined {
+      font-size: 14px;
+    }
+
+    &:hover {
+      background-color: $color-obsidian;
+      color: #ffffff;
+      border-color: $color-obsidian;
+    }
+
+    &--primary {
+      background-color: $color-primary;
+      color: #ffffff;
+      border-color: $color-primary;
+
+      &:hover {
+        background-color: $color-primary-dark;
+        border-color: $color-primary-dark;
+        transform: translateY(-1px);
+        box-shadow: 0 2px 6px rgba(112, 70, 18, 0.25);
+      }
+    }
+  }
+}
+
+@keyframes pulseVietQR {
+  0% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(46, 125, 50, 0.7);
+  }
+  70% {
+    transform: scale(1);
+    box-shadow: 0 0 0 6px rgba(46, 125, 50, 0);
+  }
+  100% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(46, 125, 50, 0);
+  }
+}
+
 
 // ------------------------------------------------------------------------------
 // TOAST NOTIFICATION

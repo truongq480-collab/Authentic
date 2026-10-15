@@ -104,6 +104,49 @@ export class CheckoutComponent {
     this.applyVoucher();
   }
 
+  // --- THÔNG TIN TÀI KHOẢN NGÂN HÀNG VIETQR (FT-02) ---
+  readonly bankDetails = {
+    bankName: 'MB Bank (Ngân hàng Quân Đội)',
+    accountNumber: '0901234567',
+    accountHolder: 'AUTHENTIC HAUTE PARFUMERIE',
+    branch: 'Chi nhánh Sài Gòn',
+  };
+
+  /**
+   * Sao chép thông tin chuyển khoản 1-chạm vào clipboard
+   */
+  copyTransferInfo(text: string, label: string): void {
+    if (navigator?.clipboard?.writeText) {
+      navigator.clipboard
+        .writeText(text)
+        .then(() => {
+          this.showToast(`Đã sao chép ${label}: ${text}`);
+        })
+        .catch(() => {
+          this.fallbackCopy(text, label);
+        });
+    } else {
+      this.fallbackCopy(text, label);
+    }
+  }
+
+  private fallbackCopy(text: string, label: string): void {
+    try {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+      this.showToast(`Đã sao chép ${label}: ${text}`);
+    } catch {
+      this.showToast(`${label}: ${text}`);
+    }
+  }
+
   /**
    * Tạo URL ảnh VietQR động tích hợp mã đơn hàng và số tiền
    */

@@ -691,12 +691,101 @@
         </p>
 
         @if (selectedPayment() === 'vietqr') {
-          <div class="checkout-success__qr-card">
-            <span class="checkout-success__qr-title">Mã VietQR Tự Động Ghi Nhận</span>
-            <img [src]="vietQrUrl()" alt="Mã VietQR Chuyển Khoản" class="checkout-success__qr-img" />
-            <p class="checkout-success__qr-note">
-              Nội dung CK: <strong>{{ orderCode() }}</strong> &bull; Số tiền: <strong>{{ paidAmount() | currencyVnd }}</strong>
-            </p>
+          <div class="checkout-vietqr-hub">
+            <header class="checkout-vietqr-hub__header">
+              <span class="material-symbols-outlined checkout-vietqr-hub__icon">qr_code_scanner</span>
+              <div>
+                <h3 class="checkout-vietqr-hub__title">Thông Tin Thanh Toán Chuyển Khoản 24/7 (VietQR)</h3>
+                <p class="checkout-vietqr-hub__subtitle">Quét mã QR hoặc sao chép thông tin để chuyển khoản bằng ứng dụng ngân hàng</p>
+              </div>
+            </header>
+
+            <div class="checkout-vietqr-hub__body">
+              <!-- Cột trái: Mã QR động -->
+              <div class="checkout-vietqr-hub__qr-side">
+                <div class="checkout-vietqr-hub__img-wrap">
+                  <img [src]="vietQrUrl()" alt="Mã VietQR Chuyển Khoản Tự Động" class="checkout-vietqr-hub__img" />
+                </div>
+                <div class="checkout-vietqr-hub__auto-badge">
+                  <span class="checkout-vietqr-hub__pulse-dot"></span>
+                  <span>Hệ thống tự động kích hoạt đơn trong 30 giây</span>
+                </div>
+              </div>
+
+              <!-- Cột phải: Thông tin & Bộ phím sao chép 1-chạm -->
+              <div class="checkout-vietqr-hub__details-side">
+                <!-- Hàng 1: Ngân hàng -->
+                <div class="checkout-vietqr-row">
+                  <div class="checkout-vietqr-row__meta">
+                    <span class="checkout-vietqr-row__label">Ngân Hàng Thụ Hưởng</span>
+                    <strong class="checkout-vietqr-row__value">{{ bankDetails.bankName }}</strong>
+                    <span class="checkout-vietqr-row__sub">{{ bankDetails.branch }}</span>
+                  </div>
+                </div>
+
+                <!-- Hàng 2: Số tài khoản + Nút sao chép -->
+                <div class="checkout-vietqr-row">
+                  <div class="checkout-vietqr-row__meta">
+                    <span class="checkout-vietqr-row__label">Số Tài Khoản (STK)</span>
+                    <strong class="checkout-vietqr-row__value checkout-vietqr-row__value--highlight">{{ bankDetails.accountNumber }}</strong>
+                  </div>
+                  <button
+                    type="button"
+                    class="checkout-vietqr-row__btn-copy"
+                    (click)="copyTransferInfo(bankDetails.accountNumber, 'Số tài khoản')"
+                  >
+                    <span class="material-symbols-outlined">content_copy</span>
+                    <span>Sao Chép STK</span>
+                  </button>
+                </div>
+
+                <!-- Hàng 3: Chủ tài khoản -->
+                <div class="checkout-vietqr-row">
+                  <div class="checkout-vietqr-row__meta">
+                    <span class="checkout-vietqr-row__label">Chủ Tài Khoản</span>
+                    <strong class="checkout-vietqr-row__value">{{ bankDetails.accountHolder }}</strong>
+                  </div>
+                </div>
+
+                <!-- Hàng 4: Số tiền + Nút sao chép -->
+                <div class="checkout-vietqr-row">
+                  <div class="checkout-vietqr-row__meta">
+                    <span class="checkout-vietqr-row__label">Số Tiền Chính Xác</span>
+                    <strong class="checkout-vietqr-row__value checkout-vietqr-row__value--price">{{ paidAmount() | currencyVnd }}</strong>
+                  </div>
+                  <button
+                    type="button"
+                    class="checkout-vietqr-row__btn-copy"
+                    (click)="copyTransferInfo(paidAmount().toString(), 'Số tiền')"
+                  >
+                    <span class="material-symbols-outlined">content_copy</span>
+                    <span>Sao Chép Số Tiền</span>
+                  </button>
+                </div>
+
+                <!-- Hàng 5: Nội dung chuyển khoản + Nút sao chép -->
+                <div class="checkout-vietqr-row checkout-vietqr-row--memo">
+                  <div class="checkout-vietqr-row__meta">
+                    <span class="checkout-vietqr-row__label">Nội Dung Chuyển Khoản (Bắt Buộc)</span>
+                    <strong class="checkout-vietqr-row__value checkout-vietqr-row__value--code">{{ orderCode() }}</strong>
+                  </div>
+                  <button
+                    type="button"
+                    class="checkout-vietqr-row__btn-copy checkout-vietqr-row__btn-copy--primary"
+                    (click)="copyTransferInfo(orderCode(), 'Nội dung chuyển khoản')"
+                  >
+                    <span class="material-symbols-outlined">content_copy</span>
+                    <span>Sao Chép Cú Pháp</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Footer ghi chú an toàn -->
+            <footer class="checkout-vietqr-hub__footer">
+              <span class="material-symbols-outlined checkout-vietqr-hub__footer-icon">info</span>
+              <span>Quý khách vui lòng chuyển đúng <strong>chính xác số tiền</strong> và <strong>nội dung chuyển khoản</strong> để hệ thống tự động ghi nhận và chuyển đơn hàng sang phòng Lab san chiết.</span>
+            </footer>
           </div>
         }
 
