@@ -1271,6 +1271,7 @@ $stitch-surface-container-highest: #e5e2dd;
     margin-top: 0.25rem;
     display: -webkit-box;
     -webkit-line-clamp: 2;
+    line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
@@ -1412,6 +1413,7 @@ $stitch-surface-container-highest: #e5e2dd;
     color: $stitch-on-surface;
     display: -webkit-box;
     -webkit-line-clamp: 1;
+    line-clamp: 1;
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
