@@ -1,59 +1,270 @@
 <div class="home-page">
+  <!-- Toast thông báo thêm giỏ hàng thành công -->
+  @if (cartNotification()) {
+    <div class="home-toast" role="status" aria-live="polite">
+      <div class="home-toast__icon">✓</div>
+      <div class="home-toast__text">{{ cartNotification() }}</div>
+      <a routerLink="/cart" class="home-toast__link">Xem giỏ hàng &rarr;</a>
+    </div>
+  }
+
+  <!-- ========================================================================= -->
+  <!-- 1. HERO SECTION (Tùy biến theo chế độ Decant Privé hoặc Storefront chuẩn) -->
+  <!-- ========================================================================= -->
   @if (isDecantPriveMode()) {
-    <!-- Decant Privé Atelier Specialized Hero (Stitch: fbc7c7bdc2364d12ae65aeead75a301a) -->
-    <section class="home-hero home-hero--decant">
-      <div class="container home-hero__inner">
-        <div class="home-hero__content">
-          <span class="label-caps label-gold">Decant Privé Atelier &bull; Trạm San Chiết Vô Trùng</span>
-          <h1 class="home-hero__title">
+    <!-- Decant Privé Atelier Specialized Hero (Stitch: 776269dfc9804b4088a2114d59187ecf) -->
+    <section class="decant-hero">
+      <div class="container decant-hero__inner">
+        <div class="decant-hero__content">
+          <div class="decant-hero__badge">
+            <span class="label-caps label-champagne">DECANT PRIVÉ ATELIER &bull; PHÒNG SAN CHIẾT VÔ TRÙNG</span>
+          </div>
+          <h1 class="decant-hero__title">
             Nghệ Thuật Khám Phá Niche Trong Từng Giọt Tinh Tế
           </h1>
-          <p class="home-hero__desc">
-            Phòng Lab chuẩn y khoa ISO 14644 bảo toàn nguyên vẹn 3 tầng hương gốc. Trải nghiệm 4 định lượng tiêu chuẩn: 2ml Vial Sample, 5ml Travel, 10ml Signature và 20ml Long-term với cam kết hoàn 100% chi phí khi nâng cấp Fullbox trong 30 ngày.
+          <p class="decant-hero__desc">
+            Phòng Lab chuẩn y khoa ISO 14644 với công nghệ rút chiết xilanh kín chống oxy hóa, bảo toàn nguyên vẹn 100% cấu trúc 3 tầng hương gốc. Lựa chọn định lượng tinh hoa: 2ml, 5ml, 10ml, 20ml và an tâm với cam kết hoàn 100% tiền chiết khi lên Fullbox trong 30 ngày.
           </p>
-          <div class="home-hero__actions">
-            <a routerLink="/products" [queryParams]="{ size: '10' }" class="btn-obsidian">
-              Khám Phá Size 10ml Signature (Best-Seller)
+          <div class="decant-hero__actions">
+            <a routerLink="/products" [queryParams]="{ size: '10' }" class="btn-primary">
+              Khám Phá Size 10ml Signature
             </a>
-            <a routerLink="/products" [queryParams]="{ size: '2' }" class="btn-gold-outline">
+            <a routerLink="/products" [queryParams]="{ size: '2' }" class="btn-outline-gold">
               Bộ Khám Phá 2ml Discovery
             </a>
+          </div>
+
+          <div class="hero-stats">
+            <div class="hero-stats__item">
+              <span class="hero-stats__value">100%</span>
+              <span class="hero-stats__label">Bảo toàn nốt hương gốc</span>
+            </div>
+            <div class="hero-stats__divider"></div>
+            <div class="hero-stats__item">
+              <span class="hero-stats__value">4 Size</span>
+              <span class="hero-stats__label">2ml, 5ml, 10ml, 20ml</span>
+            </div>
+            <div class="hero-stats__divider"></div>
+            <div class="hero-stats__item">
+              <span class="hero-stats__value">30 Ngày</span>
+              <span class="hero-stats__label">Khấu trừ tiền khi lên chai</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="decant-hero__visual">
+          <div class="decant-hero__image-wrapper">
+            <img
+              src="https://images.unsplash.com/photo-1547887537-6158d64c35b3?q=80&w=900&auto=format&fit=crop"
+              alt="Phòng san chiết vô trùng Decant Privé Atelier"
+              class="decant-hero__image"
+            />
+            <div class="floating-prive-card">
+              <span class="floating-prive-card__badge">Chuẩn ISO 14644</span>
+              <div class="floating-prive-card__title">San chiết khép kín 100%</div>
+              <p class="floating-prive-card__desc">Khử khuẩn tia cực tím UV-C &amp; xilanh thủy tinh y tế 1 lần</p>
+            </div>
           </div>
         </div>
       </div>
     </section>
+
+    <!-- Bảng so sánh 4 Dung tích chiết tiêu chuẩn -->
+    <section class="decant-sizes container">
+      <div class="section-header">
+        <span class="label-caps label-bronze">ĐỊNH LƯỢNG CHUẨN MỰC</span>
+        <h2 class="section-title">Chọn Dung Tích Chiết Phù Hợp Với Bạn</h2>
+        <p class="section-desc">Mỗi giọt hương đều được định lượng chuẩn xác đến từng mililit bằng xilanh chia độ phòng lab.</p>
+      </div>
+
+      <div class="decant-sizes__grid">
+        <div class="size-card">
+          <div class="size-card__header">
+            <span class="size-card__volume">2ml</span>
+            <span class="size-card__tag">Discovery Vial</span>
+          </div>
+          <div class="size-card__sprays">~30 - 35 lần xịt</div>
+          <p class="size-card__desc">Lý tưởng để test mùi trên da 5-7 ngày trước khi quyết định đầu tư dung tích lớn hơn.</p>
+          <a routerLink="/products" [queryParams]="{ size: '2' }" class="size-card__link">Chọn mua 2ml &rarr;</a>
+        </div>
+
+        <div class="size-card">
+          <div class="size-card__header">
+            <span class="size-card__volume">5ml</span>
+            <span class="size-card__tag">Travel Pocket</span>
+          </div>
+          <div class="size-card__sprays">~75 - 80 lần xịt</div>
+          <p class="size-card__desc">Kích thước gọn nhẹ, hoàn hảo cho những chuyến công tác hoặc du lịch ngắn ngày 2-3 tuần.</p>
+          <a routerLink="/products" [queryParams]="{ size: '5' }" class="size-card__link">Chọn mua 5ml &rarr;</a>
+        </div>
+
+        <div class="size-card size-card--featured">
+          <div class="size-card__badge">BÁN CHẠY NHẤT</div>
+          <div class="size-card__header">
+            <span class="size-card__volume">10ml</span>
+            <span class="size-card__tag">Signature Purse</span>
+          </div>
+          <div class="size-card__sprays">~150 - 160 lần xịt</div>
+          <p class="size-card__desc">Lựa chọn tối ưu chi phí và trải nghiệm mùi hương hàng ngày trọn vẹn từ 1-2 tháng.</p>
+          <a routerLink="/products" [queryParams]="{ size: '10' }" class="size-card__btn">Chọn mua 10ml &rarr;</a>
+        </div>
+
+        <div class="size-card">
+          <div class="size-card__header">
+            <span class="size-card__volume">20ml</span>
+            <span class="size-card__tag">Collector Flacon</span>
+          </div>
+          <div class="size-card__sprays">~300 - 320 lần xịt</div>
+          <p class="size-card__desc">Dành cho mùi hương bạn yêu thích sử dụng liên tục 3-4 tháng với mức giá tiết kiệm tối đa.</p>
+          <a routerLink="/products" [queryParams]="{ size: '20' }" class="size-card__link">Chọn mua 20ml &rarr;</a>
+        </div>
+      </div>
+    </section>
+
   } @else {
-    <!-- Master Brand Portal Hero (Stitch: f15e6d7ea8d9470da4884bc50aadf21a) -->
+    <!-- Master Brand Portal Hero (Stitch: 24a1ff92882142278ee3a4f66a87756f) -->
     <section class="home-hero">
       <div class="container home-hero__inner">
         <div class="home-hero__content">
-          <span class="label-caps label-bronze">Thế Giới Nước Hoa Niche Cao Cấp</span>
+          <div class="home-hero__badge">
+            <span class="label-caps label-champagne">BST XUÂN HÈ 2024 &bull; NICHE COUTURE</span>
+          </div>
           <h1 class="home-hero__title">
-            Nghệ Thuật Khứu Giác Thượng Lưu &amp; Hương Thơm Độc Bản
+            Đánh Thức Giác Quan Với Nghệ Thuật Mùi Hương Thượng Lưu
           </h1>
           <p class="home-hero__desc">
-            Trải nghiệm những kiệt tác mùi hương từ Roja Dove, Creed, Le Labo, Maison Margiela với định lượng linh hoạt 2ml, 5ml, 10ml, 20ml hoặc chai Fullbox nguyên seal. Hoàn 100% tiền chiết khi nâng cấp Fullbox.
+            Trải nghiệm những kiệt tác mùi hương độc bản từ Roja Dove, Creed, Le Labo, MFK... Phòng lab vô trùng ISO bảo toàn 100% tầng hương gốc với chính sách độc quyền trừ tiền chiết khi mua Fullbox trong 30 ngày.
           </p>
           <div class="home-hero__actions">
-            <a routerLink="/decant" class="btn-obsidian">
-              Khám Phá Xưởng Chiết Decant Privé &rarr;
+            <a routerLink="/products" class="btn-primary">
+              Khám Phá Bộ Sưu Tập &rarr;
             </a>
-            <a routerLink="/products" [queryParams]="{ type: 'fullbox' }" class="btn-gold-outline">
-              Chai Gốc Fullbox Nguyên Seal
+            <a routerLink="/decant" class="btn-outline-gold">
+              Tìm Hiểu Xưởng Chiết
             </a>
           </div>
+
+          <div class="hero-stats">
+            <div class="hero-stats__item">
+              <span class="hero-stats__value">500+</span>
+              <span class="hero-stats__label">Mẫu Niche Độc Bản</span>
+            </div>
+            <div class="hero-stats__divider"></div>
+            <div class="hero-stats__item">
+              <span class="hero-stats__value">100%</span>
+              <span class="hero-stats__label">Chính Hãng Trọn Đời</span>
+            </div>
+            <div class="hero-stats__divider"></div>
+            <div class="hero-stats__item">
+              <span class="hero-stats__value">2 Giờ</span>
+              <span class="hero-stats__label">Hỏa Tốc Nội Thành</span>
+            </div>
+          </div>
         </div>
+
+        <div class="home-hero__visual">
+          <div class="home-hero__image-wrapper">
+            <img
+              src="https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?q=80&w=900&auto=format&fit=crop"
+              alt="Authentic Haute Parfumerie Masterpiece"
+              class="home-hero__image"
+            />
+            <div class="floating-hero-card">
+              <div class="floating-hero-card__stars">★★★★★</div>
+              <div class="floating-hero-card__title">Vial Mẫu Thử 2ml</div>
+              <div class="floating-hero-card__desc">Trải nghiệm mùi hương trước khi quyết định lên chai</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 Dải Cam Kết Dưới Hero (Trust Bar) -->
+    <section class="trust-bar container">
+      <div class="trust-bar__grid">
+        @for (pillar of trustPillars; track pillar.title) {
+          <div class="trust-bar__item">
+            <div class="trust-bar__icon-box">
+              @switch (pillar.icon) {
+                @case ('shield') {
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="trust-bar__icon">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                    <polyline points="9 12 11 14 15 10"></polyline>
+                  </svg>
+                }
+                @case ('lab') {
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="trust-bar__icon">
+                    <path d="M10 2v6.29a3 3 0 0 0 .88 2.12L19 18.5a3 3 0 0 1-2.12 5.12H7.12A3 3 0 0 1 5 18.5l8.12-8.09A3 3 0 0 0 14 8.29V2"></path>
+                    <line x1="8" y1="2" x2="16" y2="2"></line>
+                    <line x1="9" y1="14" x2="15" y2="14"></line>
+                  </svg>
+                }
+                @case ('refresh') {
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="trust-bar__icon">
+                    <polyline points="23 4 23 10 17 10"></polyline>
+                    <polyline points="1 20 1 14 7 14"></polyline>
+                    <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                  </svg>
+                }
+                @default {
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="trust-bar__icon">
+                    <rect x="1" y="3" width="15" height="13"></rect>
+                    <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
+                    <circle cx="5.5" cy="18.5" r="2.5"></circle>
+                    <circle cx="18.5" cy="18.5" r="2.5"></circle>
+                  </svg>
+                }
+              }
+            </div>
+            <div class="trust-bar__content">
+              <h3 class="trust-bar__title">{{ pillar.title }}</h3>
+              <p class="trust-bar__desc">{{ pillar.desc }}</p>
+            </div>
+          </div>
+        }
+      </div>
+    </section>
+
+    <!-- Khối Danh Mục Nổi Bật (Featured Categories - 4 Cards) -->
+    <section class="home-categories container">
+      <div class="section-header">
+        <span class="label-caps label-bronze">BỘ SƯU TẬP TUYỂN CHỌN</span>
+        <h2 class="section-title">Danh Mục Mùi Hương Nổi Bật</h2>
+        <p class="section-desc">Khám phá các phong cách nước hoa được định hình riêng cho từng cá tính và hoàn cảnh.</p>
+      </div>
+
+      <div class="home-categories__grid">
+        @for (cat of categories; track cat.id) {
+          <a
+            [routerLink]="['/products']"
+            [queryParams]="cat.queryParam"
+            class="cat-card"
+          >
+            <div class="cat-card__media">
+              <img [src]="cat.image" [alt]="cat.name" class="cat-card__image" loading="lazy" />
+              <div class="cat-card__overlay"></div>
+            </div>
+            <div class="cat-card__info">
+              <span class="cat-card__count label-caps">{{ cat.count }}</span>
+              <h3 class="cat-card__name">{{ cat.name }}</h3>
+              <p class="cat-card__subtitle">{{ cat.subtitle }}</p>
+              <span class="cat-card__cta">Khám phá &rarr;</span>
+            </div>
+          </a>
+        }
       </div>
     </section>
   }
 
-  <!-- Featured Section -->
+  <!-- ========================================================================= -->
+  <!-- 2. SẢN PHẨM BEST-SELLER / FEATURED SECTION (Dùng chung cho cả 2 view) -->
+  <!-- ========================================================================= -->
   <section class="home-featured container">
     <div class="home-featured__header">
       <div>
-        <span class="label-caps label-gold">Mùi Hương Tiêu Biểu</span>
+        <span class="label-caps label-bronze">TUYỂN CHỌN ĐẶC SẮC</span>
         <h2 class="home-featured__title">
-          {{ isDecantPriveMode() ? 'Nước Hoa Chiết Được Yêu Thích Nhất' : 'Tuyển Chọn Niche Best-Seller' }}
+          {{ isDecantPriveMode() ? 'Mẫu Chiết Niche Được Yêu Thích Nhất' : 'Kiệt Tác Niche Best-Seller' }}
         </h2>
       </div>
       <a routerLink="/products" class="home-featured__more-link">
@@ -63,8 +274,181 @@
 
     <div class="home-featured__grid">
       @for (item of featuredPerfumes(); track item.id) {
-        <app-product-card [product]="item" />
+        <app-product-card
+          [product]="item"
+          (cardClick)="onProductCardClick($event)"
+          (addToCart)="onAddToCart($event)"
+        />
       }
+    </div>
+  </section>
+
+  <!-- ========================================================================= -->
+  <!-- 3. BRAND LOGOS GRID (8 Thương hiệu hoàng gia theo Stitch) -->
+  <!-- ========================================================================= -->
+  <section class="home-brands container">
+    <div class="section-header">
+      <span class="label-caps label-bronze">NHÀ HƯƠNG DANH GIÁ</span>
+      <h2 class="section-title">Các Nhà Nước Hoa Hàng Đầu Thế Giới</h2>
+      <p class="section-desc">Hợp tác trực tiếp với những thương hiệu Haute Parfumerie biểu tượng từ Paris, London và New York.</p>
+    </div>
+
+    <div class="brands-grid">
+      @for (brand of brands(); track brand.id) {
+        <a
+          [routerLink]="['/products']"
+          [queryParams]="{ brand: brand.name }"
+          class="brand-card"
+        >
+          <div class="brand-card__country label-caps">{{ brand.country }} &bull; Est. {{ brand.foundedYear }}</div>
+          <h3 class="brand-card__title">{{ brand.logoText }}</h3>
+          <p class="brand-card__desc">{{ brand.description }}</p>
+          <div class="brand-card__badge">Bộ Sưu Tập Chính Hãng &rarr;</div>
+        </a>
+      }
+    </div>
+  </section>
+
+  <!-- ========================================================================= -->
+  <!-- 4. DARK LABORATORY COMMITMENT SECTION (Nền đen Obsidian #141210) -->
+  <!-- ========================================================================= -->
+  <section class="dark-lab-section">
+    <div class="container dark-lab-section__inner">
+      <div class="dark-lab-section__left">
+        <span class="label-caps label-champagne">CÔNG NGHỆ SAN CHIẾT PHÒNG LAB</span>
+        <h2 class="dark-lab-section__title">Nghệ Thuật San Chiết Nước Hoa Đỉnh Cao</h2>
+        <p class="dark-lab-section__desc">
+          Khác biệt hoàn toàn với cách chiết thủ công ngoài không khí dễ làm biến tính tinh dầu, trạm chiết Authentic Parfumerie vận hành theo tiêu chuẩn phòng sạch y tế khắt khe.
+        </p>
+
+        <div class="lab-specs">
+          <div class="lab-specs__item">
+            <span class="lab-specs__icon">✦</span>
+            <div>
+              <h4 class="lab-specs__name">Buồng Áp Suất Âm ISO 14644</h4>
+              <p class="lab-specs__text">Ngăn ngừa bụi mịn và tạp chất từ không khí tiếp xúc với tinh chất nước hoa.</p>
+            </div>
+          </div>
+
+          <div class="lab-specs__item">
+            <span class="lab-specs__icon">✦</span>
+            <div>
+              <h4 class="lab-specs__name">Xilanh Thủy Tinh Chia Độ Y Tế Dùng 1 Lần</h4>
+              <p class="lab-specs__text">Đảm bảo định lượng chính xác 100% và triệt tiêu nguy cơ nhiễm chéo giữa các mùi hương.</p>
+            </div>
+          </div>
+
+          <div class="lab-specs__item">
+            <span class="lab-specs__icon">✦</span>
+            <div>
+              <h4 class="lab-specs__name">Khóa Ren Chống Bay Hơi &amp; Seal QR Code</h4>
+              <p class="lab-specs__text">Đệm cao su Teflon kín khí bảo toàn độ bám tỏa, tem truy xuất nguồn gốc chai gốc.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Progress purity metric -->
+        <div class="lab-purity">
+          <div class="lab-purity__header">
+            <span class="lab-purity__label">Độ Tinh Khiết &amp; Bảo Toàn Nguyên Bản</span>
+            <span class="lab-purity__value">99.8%</span>
+          </div>
+          <div class="lab-purity__track">
+            <div class="lab-purity__bar"></div>
+          </div>
+        </div>
+
+        <div class="dark-lab-section__cta">
+          <a routerLink="/decant" class="btn-primary">
+            Khám Phá Phòng Lab Chiết Hương &rarr;
+          </a>
+        </div>
+      </div>
+
+      <div class="dark-lab-section__right">
+        <div class="lab-visual-card">
+          <img
+            src="https://images.unsplash.com/photo-1547887537-6158d64c35b3?q=80&w=800&auto=format&fit=crop"
+            alt="San chiết phòng lab vô trùng"
+            class="lab-visual-card__img"
+          />
+          <div class="lab-guarantee-badge">
+            <div class="lab-guarantee-badge__title">BẢO HIỂM MÙI HƯƠNG TRỌN ĐỜI</div>
+            <p class="lab-guarantee-badge__text">
+              Nếu phát hiện mùi hương bị biến chất trong suốt quá trình sử dụng, đổi mới hoặc hoàn tiền ngay trong 24h.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================= -->
+  <!-- 5. TESTIMONIALS SECTION (3 Đánh giá khách hàng VIP) -->
+  <!-- ========================================================================= -->
+  <section class="home-reviews container">
+    <div class="section-header">
+      <span class="label-caps label-bronze">CẢM NHẬN KHÁCH HÀNG</span>
+      <h2 class="section-title">Tiếng Nói Từ Những Nhà Sưu Tầm Mùi Hương</h2>
+      <p class="section-desc">Hơn 15.000 khách hàng VIP và người yêu thích nước hoa Niche đã tin tưởng lựa chọn Authentic.</p>
+    </div>
+
+    <div class="reviews-grid">
+      @for (rev of testimonials; track rev.author) {
+        <div class="review-card">
+          <div class="review-card__stars">★★★★★</div>
+          <p class="review-card__quote">“{{ rev.quote }}”</p>
+          <div class="review-card__product">
+            <span class="review-card__product-label">Đã mua:</span> {{ rev.purchasedProduct }}
+          </div>
+          <div class="review-card__author-box">
+            <div class="review-card__avatar">{{ rev.avatarLetter }}</div>
+            <div>
+              <div class="review-card__author-name">{{ rev.author }}</div>
+              <div class="review-card__author-meta">{{ rev.tier }} &bull; {{ rev.location }}</div>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  </section>
+
+  <!-- ========================================================================= -->
+  <!-- 6. VOUCHER BANNER (Chào mừng khách hàng mới) -->
+  <!-- ========================================================================= -->
+  <section class="voucher-section container">
+    <div class="voucher-card">
+      <div class="voucher-card__content">
+        <span class="label-caps label-champagne">ƯU ĐÃI ĐỘC QUYỀN THÀNH VIÊN MỚI</span>
+        <h2 class="voucher-card__title">Nhận Ngay Voucher 100.000đ Cho Đơn Hàng Đầu Tiên</h2>
+        <p class="voucher-card__desc">
+          Đăng ký nhận mã giảm giá và cập nhật sớm nhất những mẻ san chiết giới hạn từ các nhà hương lừng danh thế giới.
+        </p>
+
+        @if (newsletterSubscribed()) {
+          <div class="voucher-success">
+            <div class="voucher-success__icon">✓</div>
+            <div>
+              <strong>Đăng ký thành công!</strong>
+              <p>Mã voucher <strong>AUTHENTIC100</strong> đã được gửi về hòm thư của bạn. Vui lòng kiểm tra hộp thư đến.</p>
+            </div>
+          </div>
+        } @else {
+          <form class="voucher-form" (submit)="onSubscribeVoucher(); $event.preventDefault()">
+            <input
+              type="email"
+              [(ngModel)]="emailInput"
+              name="email"
+              placeholder="Nhập địa chỉ email của bạn..."
+              required
+              class="voucher-form__input"
+            />
+            <button type="submit" class="voucher-form__submit btn-primary">
+              Nhận Mã Ngay
+            </button>
+          </form>
+        }
+      </div>
     </div>
   </section>
 </div>
