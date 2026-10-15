@@ -273,6 +273,7 @@ export class ApiService {
       packageSpec:
         'Chai Borosilicate vô trùng, Hộp sơn mài lót nhung, Túi gel giữ lạnh bảo ôn & Niêm phong sáp đỏ',
       vatInvoice: dto.vatInvoice,
+      giftPackaging: dto.giftPackaging,
     };
 
     this.orders.update((list) => [newOrder, ...list]);

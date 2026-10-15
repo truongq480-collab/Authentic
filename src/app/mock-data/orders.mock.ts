@@ -191,6 +191,18 @@ export const MOCK_ORDERS: Order[] = [
       companyAddress: 'Tầng 8 Tòa nhà Capital Tower, 109 Trần Hưng Đạo, P. Cửa Nam, Q. Hoàn Kiếm, Hà Nội',
       invoiceEmail: 'hoangyen.le@outlook.com',
     },
+    giftPackaging: {
+      boxType: 'bespoke_lacquer',
+      boxName: 'Hộp Sơn Mài Thủ Công Khắc Laser & Dát Kim Authentic',
+      boxFee: 0,
+      hasWaxSeal: true,
+      hasHandwrittenCard: true,
+      cardOccasion: 'ANNIVERSARY',
+      cardRecipientName: 'Hoàng Yến',
+      cardSenderName: 'Minh Trí',
+      cardMessage: 'Chúc em mãi luôn rạng rỡ, kiêu sa và ngát hương như tình yêu đôi ta!',
+      cardCalligraphyStyle: 'royal_gold',
+    },
   },
 ];
 

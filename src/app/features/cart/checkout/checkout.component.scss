@@ -647,6 +647,744 @@
 }
 
 // ------------------------------------------------------------------------------
+// DỊCH VỤ QUÀ TẶNG BESPOKE & THIỆP NIÊM PHONG SÁP ĐỎ (FT-05)
+// ------------------------------------------------------------------------------
+.checkout-gift-bespoke {
+  &__vip-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    background: linear-gradient(135deg, rgba(197, 153, 72, 0.15), rgba(140, 94, 40, 0.12));
+    border: 1px solid rgba(197, 153, 72, 0.4);
+    color: $color-primary-dark;
+    padding: 4px 10px;
+    border-radius: 2px;
+
+    .material-symbols-outlined {
+      font-size: 14px;
+      color: $color-gold-accent;
+    }
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: $space-md;
+  }
+
+  &__boxes-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: $space-md;
+
+    @media (max-width: 768px) {
+      grid-template-columns: 1fr;
+    }
+  }
+}
+
+// Thẻ chọn loại Hộp Quà Tặng
+.checkout-gift-box-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 16px 18px;
+  background-color: $color-surface-lowest;
+  border: 1px solid rgba(20, 18, 16, 0.12);
+  border-radius: 2px;
+  cursor: pointer;
+  transition: all $transition-base;
+  position: relative;
+
+  &:hover {
+    border-color: $color-primary-light;
+    background-color: rgba(140, 94, 40, 0.02);
+  }
+
+  &--selected {
+    border-color: $color-primary;
+    background-color: rgba(140, 94, 40, 0.04);
+    box-shadow: 0 4px 16px rgba(140, 94, 40, 0.12);
+  }
+
+  &--bespoke {
+    &.checkout-gift-box-card--selected {
+      border-color: $color-gold-accent;
+      background: linear-gradient(135deg, rgba(197, 153, 72, 0.06) 0%, rgba(140, 94, 40, 0.03) 100%);
+      box-shadow: 0 4px 18px rgba(197, 153, 72, 0.2);
+    }
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  &__icon-wrap {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background-color: rgba(20, 18, 16, 0.06);
+    color: $text-primary;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    .material-symbols-outlined {
+      font-size: 18px;
+    }
+
+    &--gold {
+      background: linear-gradient(135deg, $color-gold-accent, $color-primary);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(197, 153, 72, 0.35);
+    }
+  }
+
+  &__badge {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 3px 8px;
+    border-radius: 2px;
+
+    &--standard {
+      background-color: rgba(20, 18, 16, 0.06);
+      color: $text-secondary;
+    }
+
+    &--gold {
+      background: linear-gradient(135deg, rgba(197, 153, 72, 0.2), rgba(140, 94, 40, 0.15));
+      border: 1px solid rgba(197, 153, 72, 0.4);
+      color: $color-primary-dark;
+    }
+  }
+
+  &__title {
+    font-family: $font-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: $text-primary;
+    margin: 0 0 6px 0;
+    line-height: 1.35;
+  }
+
+  &__desc {
+    font-size: 12px;
+    color: $text-secondary;
+    line-height: 1.5;
+    margin: 0 0 16px 0;
+  }
+
+  &__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 12px;
+    border-top: 1px dashed rgba(20, 18, 16, 0.08);
+  }
+
+  &__price-box {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  &__old-price {
+    font-size: 11px;
+    text-decoration: line-through;
+    color: $text-muted;
+  }
+
+  &__price {
+    font-size: 14px;
+    font-weight: 700;
+    color: $text-primary;
+
+    &--free {
+      color: $color-success;
+    }
+  }
+
+  &__sub-hint {
+    font-size: 11px;
+    color: $color-primary;
+    font-weight: 500;
+  }
+
+  &__radio {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(20, 18, 16, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: transparent;
+    transition: all $transition-fast;
+
+    .material-symbols-outlined {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    &--active {
+      background-color: $color-primary;
+      border-color: $color-primary;
+      color: #ffffff;
+    }
+  }
+}
+
+// Banner Niêm Phong Sáp Đỏ Hoàng Gia (Wax Seal)
+.checkout-wax-seal {
+  background-color: rgba(183, 28, 28, 0.03);
+  border: 1px solid rgba(183, 28, 28, 0.2);
+  border-radius: 2px;
+  padding: 14px 18px;
+  transition: all $transition-base;
+
+  &:hover {
+    border-color: rgba(183, 28, 28, 0.4);
+    background-color: rgba(183, 28, 28, 0.05);
+  }
+
+  &--active {
+    border-color: rgba(183, 28, 28, 0.5);
+    background: linear-gradient(135deg, rgba(183, 28, 28, 0.06) 0%, rgba(140, 94, 40, 0.04) 100%);
+    box-shadow: 0 3px 14px rgba(183, 28, 28, 0.12);
+  }
+
+  &__trigger {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+  }
+
+  &__icon-wrap {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #b71c1c 0%, #880e4f 100%);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 3px 10px rgba(183, 28, 28, 0.35);
+
+    .material-symbols-outlined {
+      font-size: 20px;
+    }
+  }
+
+  &__content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  &__title-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  &__title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #8b0000;
+    margin: 0;
+  }
+
+  &__status-pill {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 2px 7px;
+    background-color: rgba(183, 28, 28, 0.1);
+    color: #b71c1c;
+    border-radius: 2px;
+  }
+
+  &__desc {
+    font-size: 12px;
+    color: $text-secondary;
+    line-height: 1.45;
+    margin: 0;
+  }
+
+  &__switch {
+    flex-shrink: 0;
+  }
+}
+
+// Toggle switch component
+.checkout-switch-track {
+  width: 44px;
+  height: 24px;
+  background-color: rgba(20, 18, 16, 0.15);
+  border-radius: 12px;
+  position: relative;
+  transition: background-color $transition-fast;
+  padding: 2px;
+  box-sizing: border-box;
+
+  &--on {
+    background: linear-gradient(135deg, #b71c1c, #880e4f);
+  }
+}
+
+.checkout-switch-thumb {
+  width: 20px;
+  height: 20px;
+  background-color: #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: transform $transition-fast;
+
+  .checkout-switch-track--on & {
+    transform: translateX(20px);
+  }
+}
+
+// Khối Accordion Thiệp Chúc Mừng Viết Tay (Calligraphy Card)
+.checkout-card-accordion {
+  border: 1px solid rgba(140, 94, 40, 0.2);
+  background-color: $color-surface-lowest;
+  border-radius: 2px;
+  overflow: hidden;
+  transition: all $transition-base;
+
+  &--open {
+    border-color: $color-primary;
+    box-shadow: 0 4px 16px rgba(140, 94, 40, 0.08);
+  }
+
+  &__trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    cursor: pointer;
+    background-color: rgba(140, 94, 40, 0.03);
+    transition: background-color $transition-fast;
+
+    &:hover {
+      background-color: rgba(140, 94, 40, 0.06);
+    }
+  }
+
+  &__left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  &__icon {
+    font-size: 22px;
+    color: $color-primary;
+  }
+
+  &__title {
+    font-size: 14px;
+    font-weight: 700;
+    color: $text-primary;
+    margin: 0;
+  }
+
+  &__desc {
+    font-size: 12px;
+    color: $text-secondary;
+    margin: 2px 0 0 0;
+
+    @media (max-width: 640px) {
+      display: none;
+    }
+  }
+
+  &__right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  &__badge {
+    font-size: 11px;
+    font-weight: 700;
+    color: $color-success;
+    background-color: rgba(46, 125, 50, 0.1);
+    padding: 3px 8px;
+    border-radius: 2px;
+  }
+
+  &__chevron {
+    font-size: 20px;
+    color: $color-primary;
+  }
+
+  &__panel {
+    padding: $space-md 18px 18px 18px;
+    border-top: 1px solid rgba(140, 94, 40, 0.12);
+    display: flex;
+    flex-direction: column;
+    gap: $space-md;
+    animation: vatExpand 0.25s ease-out;
+  }
+}
+
+// Dịp chúc mừng (Quick chips)
+.checkout-occasion-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  &__label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: $color-primary-dark;
+
+    .material-symbols-outlined {
+      font-size: 16px;
+    }
+  }
+}
+
+.checkout-occasion-chips {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.checkout-occasion-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background-color: $color-surface-dim;
+  border: 1px solid rgba(20, 18, 16, 0.1);
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  color: $text-secondary;
+  cursor: pointer;
+  transition: all $transition-fast;
+
+  &__icon {
+    font-size: 15px;
+  }
+
+  &:hover {
+    border-color: $color-primary-light;
+    color: $color-primary-dark;
+  }
+
+  &--active {
+    background-color: $color-primary;
+    border-color: $color-primary;
+    color: #ffffff;
+    box-shadow: 0 2px 8px rgba(140, 94, 40, 0.3);
+
+    .checkout-occasion-chip__icon {
+      color: #ffffff;
+    }
+  }
+}
+
+// Bộ chọn phong cách mực Calligraphy
+.checkout-calligraphy-style-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  &__label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: $color-primary-dark;
+
+    .material-symbols-outlined {
+      font-size: 16px;
+    }
+  }
+}
+
+.checkout-calligraphy-style-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+
+  @media (max-width: 640px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.checkout-calligraphy-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  background-color: $color-surface-dim;
+  border: 1px solid rgba(20, 18, 16, 0.1);
+  border-radius: 2px;
+  cursor: pointer;
+  text-align: left;
+  transition: all $transition-fast;
+
+  &__bullet {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    flex-shrink: 0;
+
+    &--gold {
+      background: linear-gradient(135deg, $color-gold-accent, #ffd700);
+      box-shadow: 0 0 6px rgba(197, 153, 72, 0.6);
+    }
+
+    &--sepia {
+      background-color: #5c3a21;
+      box-shadow: 0 0 6px rgba(92, 58, 33, 0.5);
+    }
+  }
+
+  div {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+
+    strong {
+      font-size: 12px;
+      color: $text-primary;
+    }
+
+    span {
+      font-size: 10.5px;
+      color: $text-muted;
+    }
+  }
+
+  &--active {
+    border-color: $color-primary;
+    background-color: rgba(140, 94, 40, 0.05);
+    box-shadow: 0 0 0 1px $color-primary;
+  }
+}
+
+// Bố cục form nhập và Bản xem trước thiệp 3D
+.checkout-card-preview-layout {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: $space-md;
+  align-items: stretch;
+
+  @media (max-width: 900px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.checkout-card-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.checkout-field__textarea--calligraphy {
+  font-family: $font-serif;
+  font-style: italic;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+// BẢN XEM TRƯỚC THIỆP HOÀNG GIA (Interactive Calligraphy Card Preview)
+.checkout-live-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+
+  &__frame {
+    background-color: #fbf9f4;
+    border: 1px solid #d4c5b3;
+    padding: 20px;
+    position: relative;
+    box-shadow: 0 4px 18px rgba(24, 20, 17, 0.07);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 220px;
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: 5px;
+      left: 5px;
+      right: 5px;
+      bottom: 5px;
+      border: 1px solid rgba(197, 153, 72, 0.35);
+      pointer-events: none;
+    }
+
+    &--gold {
+      .checkout-live-card__message {
+        color: #8c5e28;
+      }
+    }
+
+    &--sepia {
+      .checkout-live-card__message {
+        color: #3e2719;
+      }
+    }
+  }
+
+  &__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    position: relative;
+    z-index: 1;
+  }
+
+  &__brand {
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__brand-title {
+    font-family: $font-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: $color-primary;
+  }
+
+  &__brand-sub {
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    color: $text-muted;
+    text-transform: uppercase;
+  }
+
+  // 3D Ruby Wax Seal Graphic
+  &__wax-seal {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #d32f2f, #880e4f 70%, #4a0000 100%);
+    box-shadow: 0 4px 10px rgba(136, 14, 79, 0.4), inset 0 2px 3px rgba(255, 255, 255, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform: rotate(-5deg);
+    border: 2px dashed rgba(255, 215, 0, 0.4);
+  }
+
+  &__wax-seal-inner {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 215, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  &__wax-text {
+    font-family: $font-serif;
+    font-weight: 900;
+    font-size: 15px;
+    color: #ffd700;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  }
+
+  &__body {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 8px 0;
+  }
+
+  &__salutation {
+    font-size: 12px;
+    color: $text-secondary;
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+
+    strong {
+      color: $text-primary;
+      font-size: 13px;
+    }
+  }
+
+  &__message {
+    font-family: $font-serif;
+    font-style: italic;
+    font-size: 13.5px;
+    line-height: 1.6;
+    margin: 4px 0;
+    word-break: keep-all;
+  }
+
+  &__signature {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    margin-top: 4px;
+  }
+
+  &__sig-label {
+    font-size: 11px;
+    color: $text-muted;
+    font-style: italic;
+  }
+
+  &__sig-name {
+    font-family: $font-serif;
+    font-size: 13px;
+    color: $color-primary-dark;
+  }
+
+  &__footer {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10px;
+    color: $text-muted;
+    padding-top: 8px;
+    border-top: 1px dashed rgba(197, 153, 72, 0.3);
+    position: relative;
+    z-index: 1;
+  }
+
+  &__scent-icon {
+    font-size: 13px;
+    color: $color-gold-accent;
+  }
+}
+
+// ------------------------------------------------------------------------------
 // SHIPPING METHOD CARDS
 // ------------------------------------------------------------------------------
 .checkout-shipping-list {
@@ -1328,6 +2066,30 @@
 
       strong {
         color: $color-gold-accent;
+      }
+    }
+
+    &--gift-pkg {
+      color: $color-primary-dark;
+
+      strong {
+        color: $color-primary-dark;
+      }
+    }
+
+    &--wax {
+      color: #b71c1c;
+
+      strong {
+        color: $color-success;
+      }
+    }
+
+    &--card {
+      color: $color-primary;
+
+      strong {
+        color: $color-success;
       }
     }
   }
@@ -2067,6 +2829,19 @@
     .material-symbols-outlined {
       font-size: 14px;
       color: $color-primary;
+    }
+  }
+
+  &__note-meta {
+    font-size: 11px;
+    font-weight: 500;
+    color: $text-secondary;
+    text-transform: none;
+    letter-spacing: normal;
+    margin-left: 8px;
+
+    strong {
+      color: $text-primary;
     }
   }
 

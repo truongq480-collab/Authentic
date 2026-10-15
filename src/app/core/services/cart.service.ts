@@ -8,6 +8,7 @@ import { Injectable, inject, signal, computed } from '@angular/core';
 import { StorageService, STORAGE_KEYS } from './storage.service';
 import { CartItem } from '../models/cart.model';
 import { Product, PerfumeVariant } from '../models/product.model';
+import { GiftBoxType, CalligraphyStyle } from '../models/order.model';
 import { MOCK_PERFUMES } from '../../mock-data/perfumes.mock';
 
 const INITIAL_CART_SAMPLE: CartItem[] = [
@@ -63,13 +64,60 @@ export class CartService {
     this.storage.getItem<string>(STORAGE_KEYS.CLIENT_CART + '_sample', 'elysium')
   );
 
+  // --- DỊCH VỤ GÓI QUÀ BESPOKE & THIỆP NIÊM PHONG SÁP ĐỎ (FT-05) ---
+  /** Loại hộp quà tặng được chọn: 'bespoke_lacquer' (mặc định) hoặc 'standard_velvet' */
+  readonly selectedGiftBox = signal<GiftBoxType>(
+    this.storage.getItem<GiftBoxType>(STORAGE_KEYS.CLIENT_CART + '_gift_box', 'bespoke_lacquer')
+  );
+
+  /** Tùy chọn niêm phong con dấu sáp đỏ thủ công Authentic */
+  readonly hasWaxSeal = signal<boolean>(
+    this.storage.getItem<boolean>(STORAGE_KEYS.CLIENT_CART + '_wax_seal', true)
+  );
+
+  /** Tùy chọn gửi kèm thiệp chúc mừng viết tay */
+  readonly hasHandwrittenCard = signal<boolean>(
+    this.storage.getItem<boolean>(STORAGE_KEYS.CLIENT_CART + '_handwritten_card', true)
+  );
+
+  /** Dịp chúc mừng của thiệp */
+  readonly cardOccasion = signal<string>(
+    this.storage.getItem<string>(STORAGE_KEYS.CLIENT_CART + '_card_occasion', 'BIRTHDAY')
+  );
+
+  /** Tên người nhận trên thiệp */
+  readonly cardRecipientName = signal<string>(
+    this.storage.getItem<string>(STORAGE_KEYS.CLIENT_CART + '_card_recipient', 'Ngọc Trâm')
+  );
+
+  /** Tên người gửi / người tặng */
+  readonly cardSenderName = signal<string>(
+    this.storage.getItem<string>(STORAGE_KEYS.CLIENT_CART + '_card_sender', 'Hoàng Nam')
+  );
+
+  /** Phong cách nét chữ Calligraphy: Nhũ vàng hoàng gia hoặc Mực nâu cổ điển */
+  readonly cardCalligraphyStyle = signal<CalligraphyStyle>(
+    this.storage.getItem<CalligraphyStyle>(STORAGE_KEYS.CLIENT_CART + '_calligraphy_style', 'royal_gold')
+  );
+
   /** Lời chúc thiệp viết tay theo yêu cầu */
   readonly giftNote = signal<string>(
     this.storage.getItem<string>(
       STORAGE_KEYS.CLIENT_CART + '_gift_note',
-      'Lời chúc thiệp: Happy Birthday Ngọc Trâm - Chúc bạn tuổi mới luôn rực rỡ và quyến rũ như hương sắc Baccarat Rouge! Gói nơ vàng giúp mình nhé.'
+      'Chúc Ngọc Trâm tuổi mới luôn kiêu sa, tỏa sáng rực rỡ và đắm chìm trong hương thơm quyến rũ bất tận!'
     )
   );
+
+  /**
+   * Phụ phí dịch vụ hộp quà tặng Bespoke:
+   * Hộp sơn mài thủ công trị giá 150.000₫ nhưng TẶNG 0₫ cho đơn hàng từ 1.500.000₫.
+   */
+  readonly giftPackagingFee = computed<number>(() => {
+    if (this.selectedGiftBox() === 'bespoke_lacquer') {
+      return this.subtotal() >= 1500000 ? 0 : 150000;
+    }
+    return 0;
+  });
 
   /** Tỷ lệ chiết khấu VIP Gold (5%) */
   readonly vipDiscountRate = signal<number>(0.05);
@@ -99,15 +147,16 @@ export class CartService {
   /** Tổng số tiền thanh toán cuối cùng */
   readonly finalTotal = computed<number>(() => {
     const discounted = this.subtotal() - this.vipDiscountAmount() - this.voucherDiscountAmount();
-    return Math.max(0, discounted) + this.shippingFee();
+    return Math.max(0, discounted) + this.shippingFee() + this.giftPackagingFee();
   });
 
   /** Tổng số tiền tiết kiệm được */
   readonly totalSavings = computed<number>(() => {
     const originalDiscounts = this.vipDiscountAmount() + this.voucherDiscountAmount();
-    // Tiết kiệm thêm 160.000đ giá gốc MFK + 35.000đ freeship nếu có
+    // Tiết kiệm thêm 160.000đ giá gốc MFK + 35.000đ freeship nếu có + 150.000đ hộp quà tặng nếu được tặng free
     const shippingSaving = this.subtotal() >= 1000000 ? 35000 : 0;
-    return originalDiscounts + 160000 + shippingSaving;
+    const boxGiftSaving = (this.selectedGiftBox() === 'bespoke_lacquer' && this.subtotal() >= 1500000) ? 150000 : 0;
+    return originalDiscounts + 160000 + shippingSaving + boxGiftSaving;
   });
 
   /** Mốc thăng hạng quà tặng: 1.950.000đ */
@@ -297,6 +346,71 @@ export class CartService {
   setGiftNote(note: string): void {
     this.giftNote.set(note);
     this.storage.setItem(STORAGE_KEYS.CLIENT_CART + '_gift_note', note);
+  }
+
+  /**
+   * Cập nhật loại hộp quà tặng (standard_velvet hoặc bespoke_lacquer)
+   */
+  setGiftBox(box: GiftBoxType): void {
+    this.selectedGiftBox.set(box);
+    this.storage.setItem(STORAGE_KEYS.CLIENT_CART + '_gift_box', box);
+  }
+
+  /**
+   * Bật / tắt con dấu sáp đỏ thủ công
+   */
+  toggleWaxSeal(): void {
+    const next = !this.hasWaxSeal();
+    this.hasWaxSeal.set(next);
+    this.storage.setItem(STORAGE_KEYS.CLIENT_CART + '_wax_seal', next);
+  }
+
+  setWaxSeal(enabled: boolean): void {
+    this.hasWaxSeal.set(enabled);
+    this.storage.setItem(STORAGE_KEYS.CLIENT_CART + '_wax_seal', enabled);
+  }
+
+  /**
+   * Bật / tắt thiệp chúc mừng viết tay
+   */
+  toggleHandwrittenCard(): void {
+    const next = !this.hasHandwrittenCard();
+    this.hasHandwrittenCard.set(next);
+    this.storage.setItem(STORAGE_KEYS.CLIENT_CART + '_handwritten_card', next);
+  }
+
+  setHandwrittenCard(enabled: boolean): void {
+    this.hasHandwrittenCard.set(enabled);
+    this.storage.setItem(STORAGE_KEYS.CLIENT_CART + '_handwritten_card', enabled);
+  }
+
+  /**
+   * Cập nhật dịp chúc mừng
+   */
+  setCardOccasion(occ: string): void {
+    this.cardOccasion.set(occ);
+    this.storage.setItem(STORAGE_KEYS.CLIENT_CART + '_card_occasion', occ);
+  }
+
+  /**
+   * Cập nhật người nhận và người gửi trên thiệp
+   */
+  setCardRecipient(name: string): void {
+    this.cardRecipientName.set(name);
+    this.storage.setItem(STORAGE_KEYS.CLIENT_CART + '_card_recipient', name);
+  }
+
+  setCardSender(name: string): void {
+    this.cardSenderName.set(name);
+    this.storage.setItem(STORAGE_KEYS.CLIENT_CART + '_card_sender', name);
+  }
+
+  /**
+   * Cập nhật kiểu mực / phong cách Calligraphy
+   */
+  setCardCalligraphyStyle(style: CalligraphyStyle): void {
+    this.cardCalligraphyStyle.set(style);
+    this.storage.setItem(STORAGE_KEYS.CLIENT_CART + '_calligraphy_style', style);
   }
 
   private saveToStorage(): void {

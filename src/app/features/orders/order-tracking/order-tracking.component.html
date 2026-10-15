@@ -110,6 +110,38 @@
               </p>
             </div>
           </div>
+
+          <!-- Thanh Chỉ Dẫn Bưu Tá / Dặn Dò Giao Hàng & Thiệp Viết Tay -->
+          @if (order.customer.customerNote) {
+            <div class="checkout-waybill-card__notes-bar">
+              <div class="checkout-waybill-card__note-col">
+                <span class="checkout-waybill-card__note-label">
+                  <span class="material-symbols-outlined">directions_bike</span>
+                  <span>Chỉ Dẫn Shipper / Dặn Dò Giao Hàng:</span>
+                </span>
+                <p class="checkout-waybill-card__note-val">
+                  {{ order.customer.customerNote }}
+                </p>
+              </div>
+
+              @if (order.giftPackaging?.hasHandwrittenCard && order.giftPackaging?.cardMessage) {
+                <div class="checkout-waybill-card__note-col checkout-waybill-card__note-col--gift">
+                  <span class="checkout-waybill-card__note-label">
+                    <span class="material-symbols-outlined">stylus_note</span>
+                    <span>
+                      Thiệp Viết Tay (Nét {{ order.giftPackaging?.cardCalligraphyStyle === 'royal_gold' ? 'Nhũ Vàng' : 'Mực Nâu' }}):
+                    </span>
+                    <span class="checkout-waybill-card__note-meta">
+                      Gửi: <strong>{{ order.giftPackaging?.cardRecipientName }}</strong> &bull; Từ: <strong>{{ order.giftPackaging?.cardSenderName }}</strong>
+                    </span>
+                  </span>
+                  <p class="checkout-waybill-card__note-val checkout-waybill-card__note-val--quote">
+                    &ldquo;{{ order.giftPackaging?.cardMessage }}&rdquo;
+                  </p>
+                </div>
+              }
+            </div>
+          }
         </section>
 
         <!-- 2. Thanh Tiến Trình San Chiết & Vận Đơn 5 Bước 2 Tầng -->
@@ -258,6 +290,71 @@
                 </div>
               </div>
             }
+
+            <!-- Dịch vụ Gói Quà Bespoke & Thiệp Calligraphy (FT-05) -->
+            @if (order.giftPackaging; as pkg) {
+              <div class="checkout-receipt-item checkout-receipt-item--gift">
+                <div class="checkout-receipt-item__left">
+                  <span class="material-symbols-outlined checkout-receipt-item__icon">
+                    {{ pkg.boxType === 'bespoke_lacquer' ? 'hotel_class' : 'inventory_2' }}
+                  </span>
+                  <div class="checkout-receipt-item__info">
+                    <strong class="checkout-receipt-item__name">
+                      {{ pkg.boxType === 'bespoke_lacquer'
+                          ? '[Gói Quà Bespoke] Hộp Sơn Mài Khắc Laser & Dát Kim'
+                          : '[Đóng Gói Tiêu Chuẩn] Hộp Nhung Đen & Túi Giấy Quai Lụa' }}
+                    </strong>
+                    <span class="checkout-receipt-item__desc">
+                      {{ pkg.boxType === 'bespoke_lacquer'
+                          ? 'Sơn mài bóng gương thủ công, lót lụa tơ tằm vàng champagne, ruy băng hoàng gia'
+                          : 'Lót nhung đen chống sốc, kèm túi giấy quai lụa cao cấp' }}
+                    </span>
+                  </div>
+                </div>
+                <div class="checkout-receipt-item__right">
+                  @if (pkg.boxFee === 0) {
+                    <span class="checkout-receipt-item__free-tag">Đặc Quyền 0₫</span>
+                  } @else {
+                    <strong class="checkout-receipt-item__price">+{{ pkg.boxFee | currencyVnd }}</strong>
+                  }
+                </div>
+              </div>
+
+              @if (pkg.hasWaxSeal) {
+                <div class="checkout-receipt-item checkout-receipt-item--gift">
+                  <div class="checkout-receipt-item__left">
+                    <span class="material-symbols-outlined checkout-receipt-item__icon">stamp</span>
+                    <div class="checkout-receipt-item__info">
+                      <strong class="checkout-receipt-item__name">[Niêm Phong Thủ Công] Con Dấu Sáp Đỏ Authentic Ruby</strong>
+                      <span class="checkout-receipt-item__desc">Dập nổi thủ công bằng con dấu đồng gia huy Authentic tại phòng Lab</span>
+                    </div>
+                  </div>
+                  <div class="checkout-receipt-item__right">
+                    <span class="checkout-receipt-item__free-tag">Tặng Miễn Phí 0₫</span>
+                  </div>
+                </div>
+              }
+
+              @if (pkg.hasHandwrittenCard && pkg.cardMessage) {
+                <div class="checkout-receipt-item checkout-receipt-item--gift">
+                  <div class="checkout-receipt-item__left">
+                    <span class="material-symbols-outlined checkout-receipt-item__icon">stylus_note</span>
+                    <div class="checkout-receipt-item__info">
+                      <strong class="checkout-receipt-item__name">
+                        [Thiệp Viết Tay Hoàng Gia] Nét {{ pkg.cardCalligraphyStyle === 'royal_gold' ? 'Nhũ Vàng' : 'Mực Nâu' }}
+                      </strong>
+                      <span class="checkout-receipt-item__desc">
+                        Gửi: <strong>{{ pkg.cardRecipientName }}</strong> &bull; Từ: <strong>{{ pkg.cardSenderName }}</strong><br/>
+                        &ldquo;{{ pkg.cardMessage }}&rdquo;
+                      </span>
+                    </div>
+                  </div>
+                  <div class="checkout-receipt-item__right">
+                    <span class="checkout-receipt-item__free-tag">Tặng Miễn Phí 0₫</span>
+                  </div>
+                </div>
+              }
+            }
           </div>
 
           <!-- Thông Tin Hóa Đơn Điện Tử VAT (nếu đơn có yêu cầu) -->
@@ -306,6 +403,12 @@
               <span>Phí vận chuyển chuyên dụng:</span>
               <strong>{{ order.shippingFee | currencyVnd }}</strong>
             </div>
+            @if ((order.giftPackaging?.boxFee || 0) > 0) {
+              <div class="checkout-receipt-row">
+                <span>Phụ phí Hộp Sơn Mài Bespoke:</span>
+                <strong>+{{ (order.giftPackaging?.boxFee || 0) | currencyVnd }}</strong>
+              </div>
+            }
             <div class="checkout-receipt-row checkout-receipt-row--total">
               <span>Tổng Tiền Thanh Toán:</span>
               <strong class="checkout-receipt-row__final-price">{{ order.finalTotal | currencyVnd }}</strong>

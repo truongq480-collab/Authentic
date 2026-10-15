@@ -11,11 +11,63 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { CartService } from '../../../core/services/cart.service';
 import { ApiService } from '../../../core/services/api.service';
-import { DecantOrderItem, Order, VatInvoiceInfo } from '../../../core/models/order.model';
+import { DecantOrderItem, Order, VatInvoiceInfo, GiftBoxType, CalligraphyStyle, GiftPackagingSelection } from '../../../core/models/order.model';
 import { AdministrativeProvince, AdministrativeDistrict, AdministrativeWard } from '../../../core/models/location.model';
 import { POST_MERGER_VIETNAM_LOCATIONS } from '../../../mock-data/locations.mock';
 import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
 import { PerfumeVolumePipe } from '../../../shared/pipes/perfume-volume.pipe';
+
+export interface CardOccasionPreset {
+  id: string;
+  name: string;
+  icon: string;
+  defaultRecipient: string;
+  defaultSender: string;
+  defaultMessage: string;
+}
+
+export const CARD_OCCASION_PRESETS: CardOccasionPreset[] = [
+  {
+    id: 'BIRTHDAY',
+    name: 'Sinh Nhật',
+    icon: 'cake',
+    defaultRecipient: 'Ngọc Trâm',
+    defaultSender: 'Hoàng Nam',
+    defaultMessage: 'Chúc Ngọc Trâm tuổi mới luôn kiêu sa, tỏa sáng rực rỡ và đắm chìm trong hương thơm quyến rũ bất tận!',
+  },
+  {
+    id: 'ANNIVERSARY',
+    name: 'Kỷ Niệm Tình Yêu',
+    icon: 'favorite',
+    defaultRecipient: 'Em Yêu',
+    defaultSender: 'Anh',
+    defaultMessage: 'Kỷ niệm ngày bên nhau. Mong từng nốt hương nồng nàn này sẽ lưu giữ những khoảnh khắc ngọt ngào nhất của đôi mình!',
+  },
+  {
+    id: 'PARTNER_THANKS',
+    name: 'Tri Ân Đối Tác',
+    icon: 'handshake',
+    defaultRecipient: 'Quý Đối Tác',
+    defaultSender: 'Ban Giám Đốc',
+    defaultMessage: 'Kính chúc Quý Đối Tác luôn thịnh vượng, hanh thông và gặt hái nhiều thành công rực rỡ!',
+  },
+  {
+    id: 'ROMANCE_VALENTINE',
+    name: 'Lãng Mạn & Hẹn Hò',
+    icon: 'loyalty',
+    defaultRecipient: 'Nàng Thơ',
+    defaultSender: 'Người Thương',
+    defaultMessage: 'Gửi tặng nàng hương thơm tinh tế nhất, tựa như vẻ đẹp kiêu hãnh và dịu dàng trong mắt anh.',
+  },
+  {
+    id: 'CUSTOM',
+    name: 'Lời Chúc Riêng',
+    icon: 'edit_note',
+    defaultRecipient: 'Bạn Thân',
+    defaultSender: 'Mình',
+    defaultMessage: 'Món quà đặc biệt dành riêng cho bạn. Chúc bạn luôn rạng rỡ và tràn đầy cảm hứng mỗi ngày!',
+  },
+];
 
 @Component({
   selector: 'app-checkout',
@@ -39,6 +91,17 @@ export class CheckoutComponent implements OnDestroy {
   readonly totalSavings = this.cartService.totalSavings;
   readonly selectedComplimentaryVial = this.cartService.selectedComplimentaryVial;
   readonly giftNote = this.cartService.giftNote;
+
+  // --- DỊCH VỤ GÓI QUÀ BESPOKE & THIỆP NIÊM PHONG SÁP ĐỎ (FT-05) ---
+  readonly selectedGiftBox = this.cartService.selectedGiftBox;
+  readonly hasWaxSeal = this.cartService.hasWaxSeal;
+  readonly hasHandwrittenCard = this.cartService.hasHandwrittenCard;
+  readonly cardOccasion = this.cartService.cardOccasion;
+  readonly cardRecipientName = this.cartService.cardRecipientName;
+  readonly cardSenderName = this.cartService.cardSenderName;
+  readonly cardCalligraphyStyle = this.cartService.cardCalligraphyStyle;
+  readonly giftPackagingFee = this.cartService.giftPackagingFee;
+  readonly occasionPresets = signal<CardOccasionPreset[]>(CARD_OCCASION_PRESETS);
 
   // --- THÔNG TIN GIAO NHẬN HÀNG (SECTION 1) ---
   readonly fullName = signal<string>('Nguyễn Ngọc Trâm');
@@ -312,6 +375,81 @@ export class CheckoutComponent implements OnDestroy {
   }
 
   /**
+   * Chọn loại hộp quà tặng (standard_velvet hoặc bespoke_lacquer)
+   */
+  selectGiftBox(box: GiftBoxType): void {
+    this.cartService.setGiftBox(box);
+    this.showToast(
+      box === 'bespoke_lacquer'
+        ? 'Đã chọn Hộp Sơn Mài Thủ Công Khắc Laser & Dát Kim Authentic'
+        : 'Đã chọn Hộp Nhung Đen & Túi Giấy Quai Lụa Tiêu Chuẩn'
+    );
+  }
+
+  /**
+   * Bật/Tắt con dấu niêm phong sáp đỏ hoàng gia
+   */
+  toggleWaxSeal(): void {
+    this.cartService.toggleWaxSeal();
+    this.showToast(
+      this.hasWaxSeal()
+        ? 'Đã kích hoạt Niêm Phong Con Dấu Sáp Đỏ Thủ Công Authentic'
+        : 'Đã tắt niêm phong sáp đỏ'
+    );
+  }
+
+  /**
+   * Bật/Tắt gửi kèm thiệp viết tay
+   */
+  toggleHandwrittenCard(): void {
+    this.cartService.toggleHandwrittenCard();
+    this.showToast(
+      this.hasHandwrittenCard()
+        ? 'Đã mở bảng tùy chỉnh Thiệp Viết Tay Chữ Nghệ Thuật'
+        : 'Đã tắt thiệp viết tay'
+    );
+  }
+
+  /**
+   * Chọn dịp chúc mừng nhanh và nạp văn bản mẫu cao cấp
+   */
+  selectOccasion(preset: CardOccasionPreset): void {
+    this.cartService.setCardOccasion(preset.id);
+    if (!this.cardRecipientName() || this.cardRecipientName() === 'Ngọc Trâm') {
+      this.cartService.setCardRecipient(preset.defaultRecipient);
+    }
+    if (!this.cardSenderName() || this.cardSenderName() === 'Hoàng Nam') {
+      this.cartService.setCardSender(preset.defaultSender);
+    }
+    this.cartService.setGiftNote(preset.defaultMessage);
+    this.showToast(`Đã áp dụng mẫu thiệp: ${preset.name}`);
+  }
+
+  /**
+   * Chọn kiểu chữ Calligraphy
+   */
+  selectCalligraphyStyle(style: CalligraphyStyle): void {
+    this.cartService.setCardCalligraphyStyle(style);
+    this.showToast(
+      style === 'royal_gold'
+        ? 'Đã chọn Nét Chữ Mực Nhũ Vàng Hoàng Gia (Royal Gold)'
+        : 'Đã chọn Nét Bút Máy Mực Nâu Cổ Điển (Classic Sepia)'
+    );
+  }
+
+  onRecipientChange(val: string): void {
+    this.cartService.setCardRecipient(val);
+  }
+
+  onSenderChange(val: string): void {
+    this.cartService.setCardSender(val);
+  }
+
+  onGiftNoteInput(val: string): void {
+    this.cartService.setGiftNote(val);
+  }
+
+  /**
    * Xác nhận đặt hàng & tạo đơn chuyển sang Phòng Lab San Chiết
    */
   placeOrder(): void {
@@ -359,10 +497,21 @@ export class CheckoutComponent implements OnDestroy {
         ? '[HỎA TỐC 2H BẢO ÔN 20-22°C]'
         : '[GIAO NHANH NIÊM PHONG SÁP ĐỎ]';
 
+    const giftBoxTitle =
+      this.selectedGiftBox() === 'bespoke_lacquer'
+        ? `[GÓI QUÀ BESPOKE SƠN MÀI${this.hasWaxSeal() ? ' + NIÊM PHONG SÁP ĐỎ' : ''}]`
+        : '[GÓI QUÀ HỘP NHUNG TIÊU CHUẨN]';
+
+    const cardSummary =
+      this.hasHandwrittenCard() && this.giftNote()
+        ? `Thiệp (${this.cardCalligraphyStyle() === 'royal_gold' ? 'Nhũ Vàng' : 'Mực Nâu'}): Gửi ${this.cardRecipientName()} - Từ ${this.cardSenderName()}: "${this.giftNote()}"`
+        : '';
+
     const fullCustomerNote = [
       shippingDesc,
+      giftBoxTitle,
+      cardSummary,
       this.deliveryNotes() ? `Dặn dò: ${this.deliveryNotes()}` : '',
-      this.giftNote() ? `Thiệp viết tay: ${this.giftNote()}` : '',
       `Mẫu thử 2ml: ${this.selectedComplimentaryVial()}`,
     ]
       .filter(Boolean)
@@ -376,6 +525,22 @@ export class CheckoutComponent implements OnDestroy {
           invoiceEmail: this.vatEmail().trim(),
         }
       : undefined;
+
+    const giftPackagingData: GiftPackagingSelection = {
+      boxType: this.selectedGiftBox(),
+      boxName:
+        this.selectedGiftBox() === 'bespoke_lacquer'
+          ? 'Hộp Sơn Mài Thủ Công Khắc Laser & Dát Kim Authentic'
+          : 'Hộp Nhung Đen & Túi Giấy Quai Lụa Tiêu Chuẩn',
+      boxFee: this.giftPackagingFee(),
+      hasWaxSeal: this.hasWaxSeal(),
+      hasHandwrittenCard: this.hasHandwrittenCard(),
+      cardOccasion: this.cardOccasion(),
+      cardRecipientName: this.cardRecipientName(),
+      cardSenderName: this.cardSenderName(),
+      cardMessage: this.giftNote(),
+      cardCalligraphyStyle: this.cardCalligraphyStyle(),
+    };
 
     const order = this.apiService.createOrder({
       orderChannel: 'ONLINE',
@@ -394,6 +559,7 @@ export class CheckoutComponent implements OnDestroy {
       paymentStatus: this.selectedPayment() === 'cod' ? 'UNPAID' : 'PAID',
       shippingMethod: this.shippingMethod(),
       vatInvoice: vatData,
+      giftPackaging: giftPackagingData,
     });
 
     this.orderCode.set(order.id);

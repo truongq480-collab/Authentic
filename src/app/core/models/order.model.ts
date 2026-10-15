@@ -114,6 +114,10 @@ export interface Order {
   // --- THÔNG TIN HÓA ĐƠN ĐIỆN TỬ VAT (FT-03) ---
   /** Thông tin xuất hóa đơn VAT nếu khách hàng yêu cầu */
   vatInvoice?: VatInvoiceInfo;
+
+  // --- DỊCH VỤ GÓI QUÀ BESPOKE & THIỆP NIÊM PHONG SÁP ĐỎ (FT-05) ---
+  /** Lựa chọn dịch vụ đóng gói quà tặng cao cấp & thiệp viết tay */
+  giftPackaging?: GiftPackagingSelection;
 }
 
 /**
@@ -128,4 +132,36 @@ export interface VatInvoiceInfo {
   companyAddress: string;
   /** Địa chỉ email nhận hóa đơn điện tử (.xml / .pdf) */
   invoiceEmail: string;
+}
+
+/** Loại hộp quà tặng */
+export type GiftBoxType = 'standard_velvet' | 'bespoke_lacquer';
+
+/** Phong cách nét chữ thiệp chúc mừng */
+export type CalligraphyStyle = 'royal_gold' | 'classic_sepia';
+
+/**
+ * Dịch vụ Đóng Gói Quà Tặng Bespoke & Thiệp Viết Tay Niêm Phong Sáp Đỏ (FT-05)
+ */
+export interface GiftPackagingSelection {
+  /** Phân loại hộp quà: Tiêu chuẩn nhung đen hoặc Hộp sơn mài thủ công khắc laser */
+  boxType: GiftBoxType;
+  /** Tên hiển thị của hộp quà */
+  boxName: string;
+  /** Phụ phí gói quà (VNĐ) */
+  boxFee: number;
+  /** Có đóng dấu sáp đỏ thủ công Authentic hay không */
+  hasWaxSeal: boolean;
+  /** Có gửi kèm thiệp chúc mừng viết tay hay không */
+  hasHandwrittenCard: boolean;
+  /** Dịp chúc mừng (Sinh nhật, Kỷ niệm, Tri ân, Valentine, ...) */
+  cardOccasion?: string;
+  /** Tên người nhận trên thiệp */
+  cardRecipientName?: string;
+  /** Tên người gửi / người tặng */
+  cardSenderName?: string;
+  /** Nội dung lời chúc viết tay nghệ thuật */
+  cardMessage?: string;
+  /** Phong cách mực viết: Nhũ vàng hoàng gia hoặc Mực nâu cổ điển */
+  cardCalligraphyStyle?: CalligraphyStyle;
 }

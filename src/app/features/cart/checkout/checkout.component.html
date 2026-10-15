@@ -383,11 +383,292 @@
             </div>
           </section>
 
-          <!-- 2. PHƯƠNG THỨC GIAO HÀNG CAO CẤP -->
-          <section class="checkout-card">
+          <!-- 2. DỊCH VỤ QUÀ TẶNG BESPOKE & THIỆP NIÊM PHONG SÁP ĐỎ (FT-05) -->
+          <section class="checkout-card checkout-gift-bespoke">
             <header class="checkout-card__header">
               <div class="checkout-card__title-box">
                 <span class="checkout-card__badge-num">2</span>
+                <div>
+                  <h2 class="checkout-card__title">Dịch Vụ Quà Tặng Bespoke &amp; Thiệp Niêm Phong Sáp Đỏ</h2>
+                  <p class="checkout-card__subtitle">Đặc quyền nghệ thuật quà tặng thượng lưu độc bản từ Authentic Haute Parfumerie</p>
+                </div>
+              </div>
+              <span class="checkout-gift-bespoke__vip-badge">
+                <span class="material-symbols-outlined">workspace_premium</span>
+                <span>Haute Gifting Ritual</span>
+              </span>
+            </header>
+
+            <div class="checkout-gift-bespoke__body">
+              <!-- BỘ CHỌN HỘP QUÀ TẶNG (2 LỰA CHỌN) -->
+              <div class="checkout-gift-bespoke__boxes-grid">
+                <!-- Option 1: Hộp Nhung Đen Tiêu Chuẩn -->
+                <div
+                  class="checkout-gift-box-card"
+                  [class.checkout-gift-box-card--selected]="selectedGiftBox() === 'standard_velvet'"
+                  (click)="selectGiftBox('standard_velvet')"
+                >
+                  <div class="checkout-gift-box-card__header">
+                    <div class="checkout-gift-box-card__icon-wrap">
+                      <span class="material-symbols-outlined">inventory_2</span>
+                    </div>
+                    <div class="checkout-gift-box-card__badge checkout-gift-box-card__badge--standard">
+                      <span>Tiêu Chuẩn Haute Couture</span>
+                    </div>
+                  </div>
+                  <h3 class="checkout-gift-box-card__title">Hộp Nhung Đen &amp; Túi Giấy Quai Lụa</h3>
+                  <p class="checkout-gift-box-card__desc">
+                    Hộp giấy mỹ thuật phủ nhung đen tuyền, dập chìm gia huy vàng kim, kèm túi giấy quai lụa tơ tằm và lớp mút định hình bảo vệ ống chiết.
+                  </p>
+                  <div class="checkout-gift-box-card__footer">
+                    <span class="checkout-gift-box-card__price">Miễn Phí 0₫</span>
+                    <span class="checkout-gift-box-card__radio" [class.checkout-gift-box-card__radio--active]="selectedGiftBox() === 'standard_velvet'">
+                      <span class="material-symbols-outlined">check</span>
+                    </span>
+                  </div>
+                </div>
+
+                <!-- Option 2: Hộp Sơn Mài Thủ Công Bespoke Khắc Laser & Dát Kim (VIP) -->
+                <div
+                  class="checkout-gift-box-card checkout-gift-box-card--bespoke"
+                  [class.checkout-gift-box-card--selected]="selectedGiftBox() === 'bespoke_lacquer'"
+                  (click)="selectGiftBox('bespoke_lacquer')"
+                >
+                  <div class="checkout-gift-box-card__header">
+                    <div class="checkout-gift-box-card__icon-wrap checkout-gift-box-card__icon-wrap--gold">
+                      <span class="material-symbols-outlined">hotel_class</span>
+                    </div>
+                    <div class="checkout-gift-box-card__badge checkout-gift-box-card__badge--gold">
+                      <span>{{ subtotal() >= 1500000 ? 'Đặc Quyền VIP Tặng 0₫' : 'Bespoke Hoàng Gia' }}</span>
+                    </div>
+                  </div>
+                  <h3 class="checkout-gift-box-card__title">Hộp Sơn Mài Khắc Laser &amp; Dát Kim</h3>
+                  <p class="checkout-gift-box-card__desc">
+                    Gỗ sơn mài thủ công đánh bóng gương, khắc laser hoa văn cung đình, lót lụa tơ tằm vàng champagne và thắt nơ ruy băng thủ công.
+                  </p>
+                  <div class="checkout-gift-box-card__footer">
+                    <div class="checkout-gift-box-card__price-box">
+                      @if (subtotal() >= 1500000) {
+                        <span class="checkout-gift-box-card__old-price">150.000₫</span>
+                        <strong class="checkout-gift-box-card__price checkout-gift-box-card__price--free">Tặng 0₫</strong>
+                      } @else {
+                        <strong class="checkout-gift-box-card__price">+150.000₫</strong>
+                        <span class="checkout-gift-box-card__sub-hint">(Miễn phí cho đơn ≥ 1.5tr)</span>
+                      }
+                    </div>
+                    <span class="checkout-gift-box-card__radio" [class.checkout-gift-box-card__radio--active]="selectedGiftBox() === 'bespoke_lacquer'">
+                      <span class="material-symbols-outlined">check</span>
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- NIÊM PHONG CON DẤU SÁP ĐỎ THỦ CÔNG (WAX SEAL STAMP) -->
+              <div class="checkout-wax-seal" [class.checkout-wax-seal--active]="hasWaxSeal()">
+                <div class="checkout-wax-seal__trigger" (click)="toggleWaxSeal()">
+                  <div class="checkout-wax-seal__icon-wrap">
+                    <span class="material-symbols-outlined">stamp</span>
+                  </div>
+                  <div class="checkout-wax-seal__content">
+                    <div class="checkout-wax-seal__title-line">
+                      <h4 class="checkout-wax-seal__title">Niêm Phong Con Dấu Sáp Đỏ Hoàng Gia (Wax Seal)</h4>
+                      <span class="checkout-wax-seal__status-pill">
+                        {{ hasWaxSeal() ? 'Đang Kích Hoạt' : 'Chưa Chọn' }}
+                      </span>
+                    </div>
+                    <p class="checkout-wax-seal__desc">
+                      Từng bưu kiện được nghệ nhân nung sáp đỏ ruby thượng hạng và dập nổi con dấu gia huy đồng Authentic thủ công, đảm bảo tính nguyên bản và bảo mật tuyệt đối khi trao tay.
+                    </p>
+                  </div>
+                  <div class="checkout-wax-seal__switch">
+                    <div class="checkout-switch-track" [class.checkout-switch-track--on]="hasWaxSeal()">
+                      <div class="checkout-switch-thumb"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- THIỆP CHÚC MỪNG VIẾT TAY NGHỆ THUẬT (CALLIGRAPHY CARD ACCORDION) -->
+              <div class="checkout-card-accordion" [class.checkout-card-accordion--open]="hasHandwrittenCard()">
+                <div class="checkout-card-accordion__trigger" (click)="toggleHandwrittenCard()">
+                  <div class="checkout-card-accordion__left">
+                    <span class="material-symbols-outlined checkout-card-accordion__icon">stylus_note</span>
+                    <div>
+                      <h4 class="checkout-card-accordion__title">Thiệp Chúc Mừng Viết Tay Chữ Nghệ Thuật (Calligraphy)</h4>
+                      <p class="checkout-card-accordion__desc">
+                        Nghệ nhân viết thiệp calligraphy trên giấy mỹ thuật vân nén kèm sáp thơm khuếch tán tinh dầu
+                      </p>
+                    </div>
+                  </div>
+                  <div class="checkout-card-accordion__right">
+                    <span class="checkout-card-accordion__badge">Miễn Phí 0₫</span>
+                    <span class="material-symbols-outlined checkout-card-accordion__chevron">
+                      {{ hasHandwrittenCard() ? 'expand_less' : 'expand_more' }}
+                    </span>
+                  </div>
+                </div>
+
+                @if (hasHandwrittenCard()) {
+                  <div class="checkout-card-accordion__panel">
+                    <!-- 1. BỘ CHỌN NHANH DỊP CHÚC MỪNG -->
+                    <div class="checkout-occasion-row">
+                      <label class="checkout-occasion-row__label">
+                        <span class="material-symbols-outlined">category</span>
+                        <span>Chọn Dịp Quà Tặng (Tự động gợi ý lời chúc):</span>
+                      </label>
+                      <div class="checkout-occasion-chips">
+                        @for (preset of occasionPresets(); track preset.id) {
+                          <button
+                            type="button"
+                            class="checkout-occasion-chip"
+                            [class.checkout-occasion-chip--active]="cardOccasion() === preset.id"
+                            (click)="selectOccasion(preset)"
+                          >
+                            <span class="material-symbols-outlined checkout-occasion-chip__icon">{{ preset.icon }}</span>
+                            <span>{{ preset.name }}</span>
+                          </button>
+                        }
+                      </div>
+                    </div>
+
+                    <!-- 2. BỘ CHỌN PHONG CÁCH NÉT CHỮ CALLIGRAPHY -->
+                    <div class="checkout-calligraphy-style-row">
+                      <label class="checkout-calligraphy-style-row__label">
+                        <span class="material-symbols-outlined">draw</span>
+                        <span>Phong Cách Mực Viết Calligraphy:</span>
+                      </label>
+                      <div class="checkout-calligraphy-style-options">
+                        <button
+                          type="button"
+                          class="checkout-calligraphy-btn"
+                          [class.checkout-calligraphy-btn--active]="cardCalligraphyStyle() === 'royal_gold'"
+                          (click)="selectCalligraphyStyle('royal_gold')"
+                        >
+                          <span class="checkout-calligraphy-btn__bullet checkout-calligraphy-btn__bullet--gold"></span>
+                          <div>
+                            <strong>Mực Nhũ Vàng Hoàng Gia (Royal Gold)</strong>
+                            <span>Ánh nhũ vàng lấp lánh trên nền thiệp kem cao cấp</span>
+                          </div>
+                        </button>
+
+                        <button
+                          type="button"
+                          class="checkout-calligraphy-btn"
+                          [class.checkout-calligraphy-btn--active]="cardCalligraphyStyle() === 'classic_sepia'"
+                          (click)="selectCalligraphyStyle('classic_sepia')"
+                        >
+                          <span class="checkout-calligraphy-btn__bullet checkout-calligraphy-btn__bullet--sepia"></span>
+                          <div>
+                            <strong>Nét Bút Máy Mực Nâu Cổ Điển (Classic Sepia)</strong>
+                            <span>Nét thanh đậm hoài niệm phong cách Paris thập niên 1920</span>
+                          </div>
+                        </button>
+                      </div>
+                    </div>
+
+                    <!-- 3. HAI CỘT: FORM NHẬP THÔNG TIN (TRÁI) & BẢN XEM TRƯỚC THIỆP 3D (PHẢI) -->
+                    <div class="checkout-card-preview-layout">
+                      <!-- Cột Trái: Các trường nhập -->
+                      <div class="checkout-card-form">
+                        <div class="checkout-form-grid__row-2">
+                          <div class="checkout-field">
+                            <label class="checkout-field__label">Gửi Đến (To / Người Nhận) *</label>
+                            <input
+                              type="text"
+                              class="checkout-field__input"
+                              [ngModel]="cardRecipientName()"
+                              (ngModelChange)="onRecipientChange($event)"
+                              placeholder="Ví dụ: Ngọc Trâm, Anh Tuấn..."
+                              maxlength="50"
+                            />
+                          </div>
+
+                          <div class="checkout-field">
+                            <label class="checkout-field__label">Người Gửi (From / Ký Tên) *</label>
+                            <input
+                              type="text"
+                              class="checkout-field__input"
+                              [ngModel]="cardSenderName()"
+                              (ngModelChange)="onSenderChange($event)"
+                              placeholder="Ví dụ: Hoàng Nam, Ban Giám Đốc..."
+                              maxlength="50"
+                            />
+                          </div>
+                        </div>
+
+                        <div class="checkout-field">
+                          <div class="checkout-field__header-line">
+                            <label class="checkout-field__label">Nội Dung Lời Chúc Viết Tay *</label>
+                            <span class="checkout-field__char-count">{{ giftNote().length }}/300 ký tự</span>
+                          </div>
+                          <textarea
+                            class="checkout-field__textarea checkout-field__textarea--calligraphy"
+                            rows="4"
+                            [ngModel]="giftNote()"
+                            (ngModelChange)="onGiftNoteInput($event)"
+                            placeholder="Nhập thông điệp yêu thương hoặc chọn dịp ở trên để tự động gợi ý..."
+                            maxlength="300"
+                          ></textarea>
+                        </div>
+                      </div>
+
+                      <!-- Cột Phải: Bản Xem Trước Trực Quan Thiệp Hoàng Gia (Interactive Calligraphy Card Preview) -->
+                      <div class="checkout-live-card">
+                        <div
+                          class="checkout-live-card__frame"
+                          [class.checkout-live-card__frame--gold]="cardCalligraphyStyle() === 'royal_gold'"
+                          [class.checkout-live-card__frame--sepia]="cardCalligraphyStyle() === 'classic_sepia'"
+                        >
+                          <div class="checkout-live-card__header">
+                            <div class="checkout-live-card__brand">
+                              <span class="checkout-live-card__brand-title">AUTHENTIC HAUTE PARFUMERIE</span>
+                              <span class="checkout-live-card__brand-sub">ATELIER PRIVÉ DE GRASSE</span>
+                            </div>
+
+                            <!-- Con Dấu Sáp Đỏ Ruby Dập Nổi 3D -->
+                            @if (hasWaxSeal()) {
+                              <div class="checkout-live-card__wax-seal" title="Niêm phong sáp đỏ hoàng gia Authentic">
+                                <div class="checkout-live-card__wax-seal-inner">
+                                  <span class="checkout-live-card__wax-text">A</span>
+                                </div>
+                              </div>
+                            }
+                          </div>
+
+                          <div class="checkout-live-card__body">
+                            <div class="checkout-live-card__salutation">
+                              <span>Kính gửi:</span>
+                              <strong>{{ cardRecipientName() || 'Người Nhận' }}</strong>
+                            </div>
+
+                            <p class="checkout-live-card__message">
+                              &ldquo;{{ giftNote() || 'Chúc bạn luôn tỏa sáng và hạnh phúc bên những nốt hương ngào ngạt!' }}&rdquo;
+                            </p>
+
+                            <div class="checkout-live-card__signature">
+                              <span class="checkout-live-card__sig-label">Thân tặng,</span>
+                              <strong class="checkout-live-card__sig-name">{{ cardSenderName() || 'Người Tặng' }}</strong>
+                            </div>
+                          </div>
+
+                          <div class="checkout-live-card__footer">
+                            <span class="material-symbols-outlined checkout-live-card__scent-icon">spa</span>
+                            <span>Đã tẩm hương thơm nước hoa &amp; niêm phong thủ công</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+          </section>
+
+          <!-- 3. PHƯƠNG THỨC GIAO HÀNG CAO CẤP -->
+          <section class="checkout-card">
+            <header class="checkout-card__header">
+              <div class="checkout-card__title-box">
+                <span class="checkout-card__badge-num">3</span>
                 <h2 class="checkout-card__title">Phương Thức Giao Hàng Cao Cấp</h2>
               </div>
             </header>
@@ -465,11 +746,11 @@
             </div>
           </section>
 
-          <!-- 3. PHƯƠNG THỨC THANH TOÁN BẢO MẬT -->
+          <!-- 4. PHƯƠNG THỨC THANH TOÁN BẢO MẬT -->
           <section class="checkout-card">
             <header class="checkout-card__header">
               <div class="checkout-card__title-box">
-                <span class="checkout-card__badge-num">3</span>
+                <span class="checkout-card__badge-num">4</span>
                 <h2 class="checkout-card__title">Phương Thức Thanh Toán Bảo Mật</h2>
               </div>
               <span class="checkout-card__auto-badge">Tự động xử lý</span>
@@ -703,6 +984,45 @@
                 <span>Phí vận chuyển hỏa tốc 2H</span>
                 <strong class="checkout-breakdown__free-ship">Miễn phí (0₫)</strong>
               </div>
+
+              <!-- Dịch vụ Hộp Quà Bespoke & Niêm Phong (FT-05) -->
+              <div class="checkout-breakdown__row checkout-breakdown__row--gift-pkg">
+                <span class="checkout-breakdown__lbl-with-icon">
+                  <span class="material-symbols-outlined">
+                    {{ selectedGiftBox() === 'bespoke_lacquer' ? 'hotel_class' : 'inventory_2' }}
+                  </span>
+                  <span>{{ selectedGiftBox() === 'bespoke_lacquer' ? 'Hộp Sơn Mài Dát Kim Bespoke' : 'Hộp Nhung Đen Tiêu Chuẩn' }}</span>
+                </span>
+                @if (selectedGiftBox() === 'bespoke_lacquer') {
+                  @if (giftPackagingFee() === 0) {
+                    <strong class="checkout-breakdown__free-ship">Tặng VIP 0₫</strong>
+                  } @else {
+                    <strong>+{{ giftPackagingFee() | currencyVnd }}</strong>
+                  }
+                } @else {
+                  <strong class="checkout-breakdown__free-ship">0₫</strong>
+                }
+              </div>
+
+              @if (hasWaxSeal()) {
+                <div class="checkout-breakdown__row checkout-breakdown__row--wax">
+                  <span class="checkout-breakdown__lbl-with-icon">
+                    <span class="material-symbols-outlined">stamp</span>
+                    <span>Niêm phong con dấu sáp đỏ</span>
+                  </span>
+                  <strong class="checkout-breakdown__free-ship">Tặng 0₫</strong>
+                </div>
+              }
+
+              @if (hasHandwrittenCard()) {
+                <div class="checkout-breakdown__row checkout-breakdown__row--card">
+                  <span class="checkout-breakdown__lbl-with-icon">
+                    <span class="material-symbols-outlined">draw</span>
+                    <span>Thiệp viết tay {{ cardCalligraphyStyle() === 'royal_gold' ? 'Nhũ Vàng' : 'Mực Nâu' }}</span>
+                  </span>
+                  <strong class="checkout-breakdown__free-ship">Tặng 0₫</strong>
+                </div>
+              }
             </div>
 
             <!-- Grand Total Bar -->
@@ -900,11 +1220,16 @@
                 <span>Quy Cách Kiện Hàng</span>
               </span>
               <p class="checkout-waybill-card__cell-val">
-                <strong>{{ placedOrder()?.packageWeightGrams || 440 }}g</strong> &bull; Hộp sơn mài &amp; Borosilicate
+                <strong>{{ placedOrder()?.packageWeightGrams || 440 }}g</strong> &bull;
+                {{ (placedOrder()?.giftPackaging?.boxType || selectedGiftBox()) === 'bespoke_lacquer' ? 'Hộp Sơn Mài & Borosilicate' : 'Hộp Nhung Tiêu Chuẩn & Borosilicate' }}
               </p>
               <span class="checkout-waybill-card__val-sub-badge">
-                <span class="material-symbols-outlined">lock</span>
-                <span>Túi Gel Lạnh &amp; Sáp Đỏ</span>
+                <span class="material-symbols-outlined">
+                  {{ (placedOrder()?.giftPackaging?.hasWaxSeal ?? hasWaxSeal()) ? 'stamp' : 'lock' }}
+                </span>
+                <span>
+                  {{ (placedOrder()?.giftPackaging?.hasWaxSeal ?? hasWaxSeal()) ? 'Niêm Phong Sáp Đỏ Ruby & Túi Gel Lạnh' : 'Túi Gel Lạnh Bảo Ôn' }}
+                </span>
               </span>
             </div>
 
@@ -940,14 +1265,19 @@
                 </p>
               </div>
 
-              @if (giftNote()) {
+              @if ((placedOrder()?.giftPackaging?.hasHandwrittenCard ?? hasHandwrittenCard()) && (placedOrder()?.giftPackaging?.cardMessage || giftNote())) {
                 <div class="checkout-waybill-card__note-col checkout-waybill-card__note-col--gift">
                   <span class="checkout-waybill-card__note-label">
-                    <span class="material-symbols-outlined">featured_seasonal_and_gifts</span>
-                    <span>Lời Chúc Thiệp Viết Tay Sáp Thơm:</span>
+                    <span class="material-symbols-outlined">stylus_note</span>
+                    <span>
+                      Thiệp Viết Tay (Nét {{ (placedOrder()?.giftPackaging?.cardCalligraphyStyle || cardCalligraphyStyle()) === 'royal_gold' ? 'Nhũ Vàng' : 'Mực Nâu' }}):
+                    </span>
+                    <span class="checkout-waybill-card__note-meta">
+                      Gửi: <strong>{{ placedOrder()?.giftPackaging?.cardRecipientName || cardRecipientName() }}</strong> &bull; Từ: <strong>{{ placedOrder()?.giftPackaging?.cardSenderName || cardSenderName() }}</strong>
+                    </span>
                   </span>
                   <p class="checkout-waybill-card__note-val checkout-waybill-card__note-val--quote">
-                    &ldquo;{{ giftNote() }}&rdquo;
+                    &ldquo;{{ placedOrder()?.giftPackaging?.cardMessage || giftNote() }}&rdquo;
                   </p>
                 </div>
               }
@@ -1137,17 +1467,67 @@
               </div>
             }
 
-            @if (giftNote()) {
+            <!-- Dịch vụ Gói Quà Tặng Bespoke Hộp Sơn Mài -->
+            <div class="checkout-receipt-item checkout-receipt-item--gift">
+              <div class="checkout-receipt-item__left">
+                <span class="material-symbols-outlined checkout-receipt-item__icon">
+                  {{ (placedOrder()?.giftPackaging?.boxType || selectedGiftBox()) === 'bespoke_lacquer' ? 'hotel_class' : 'inventory_2' }}
+                </span>
+                <div class="checkout-receipt-item__info">
+                  <strong class="checkout-receipt-item__name">
+                    {{ (placedOrder()?.giftPackaging?.boxType || selectedGiftBox()) === 'bespoke_lacquer'
+                        ? '[Gói Quà Bespoke] Hộp Sơn Mài Khắc Laser & Dát Kim'
+                        : '[Đóng Gói Tiêu Chuẩn] Hộp Nhung Đen & Túi Giấy Quai Lụa' }}
+                  </strong>
+                  <span class="checkout-receipt-item__desc">
+                    {{ (placedOrder()?.giftPackaging?.boxType || selectedGiftBox()) === 'bespoke_lacquer'
+                        ? 'Sơn mài bóng gương thủ công, lót lụa tơ tằm vàng champagne, ruy băng hoàng gia'
+                        : 'Lót nhung đen chống sốc, kèm túi giấy quai lụa cao cấp' }}
+                  </span>
+                </div>
+              </div>
+              <div class="checkout-receipt-item__right">
+                @if ((placedOrder()?.giftPackaging?.boxFee || giftPackagingFee()) === 0) {
+                  <span class="checkout-receipt-item__free-tag">Đặc Quyền 0₫</span>
+                } @else {
+                  <strong class="checkout-receipt-item__price">+{{ (placedOrder()?.giftPackaging?.boxFee || giftPackagingFee()) | currencyVnd }}</strong>
+                }
+              </div>
+            </div>
+
+            <!-- Niêm Phong Con Dấu Sáp Đỏ (Nếu có) -->
+            @if (placedOrder()?.giftPackaging?.hasWaxSeal ?? hasWaxSeal()) {
               <div class="checkout-receipt-item checkout-receipt-item--gift">
                 <div class="checkout-receipt-item__left">
-                  <span class="material-symbols-outlined checkout-receipt-item__icon">featured_seasonal_and_gifts</span>
+                  <span class="material-symbols-outlined checkout-receipt-item__icon">stamp</span>
                   <div class="checkout-receipt-item__info">
-                    <strong class="checkout-receipt-item__name">[Đặc Quyền VIP] Thiệp Viết Tay Kèm Sáp Thơm</strong>
-                    <span class="checkout-receipt-item__desc">&ldquo;{{ giftNote() }}&rdquo;</span>
+                    <strong class="checkout-receipt-item__name">[Niêm Phong Thủ Công] Con Dấu Sáp Đỏ Authentic Ruby</strong>
+                    <span class="checkout-receipt-item__desc">Dập nổi thủ công bằng con dấu đồng gia huy Authentic tại phòng Lab</span>
                   </div>
                 </div>
                 <div class="checkout-receipt-item__right">
-                  <span class="checkout-receipt-item__free-tag">Miễn Phí 0₫</span>
+                  <span class="checkout-receipt-item__free-tag">Tặng Miễn Phí 0₫</span>
+                </div>
+              </div>
+            }
+
+            <!-- Thiệp Viết Tay Calligraphy (Nếu có) -->
+            @if ((placedOrder()?.giftPackaging?.hasHandwrittenCard ?? hasHandwrittenCard()) && (placedOrder()?.giftPackaging?.cardMessage || giftNote())) {
+              <div class="checkout-receipt-item checkout-receipt-item--gift">
+                <div class="checkout-receipt-item__left">
+                  <span class="material-symbols-outlined checkout-receipt-item__icon">stylus_note</span>
+                  <div class="checkout-receipt-item__info">
+                    <strong class="checkout-receipt-item__name">
+                      [Thiệp Viết Tay Hoàng Gia] Nét {{ (placedOrder()?.giftPackaging?.cardCalligraphyStyle || cardCalligraphyStyle()) === 'royal_gold' ? 'Nhũ Vàng' : 'Mực Nâu' }}
+                    </strong>
+                    <span class="checkout-receipt-item__desc">
+                      Gửi: <strong>{{ placedOrder()?.giftPackaging?.cardRecipientName || cardRecipientName() }}</strong> &bull; Từ: <strong>{{ placedOrder()?.giftPackaging?.cardSenderName || cardSenderName() }}</strong><br/>
+                      &ldquo;{{ placedOrder()?.giftPackaging?.cardMessage || giftNote() }}&rdquo;
+                    </span>
+                  </div>
+                </div>
+                <div class="checkout-receipt-item__right">
+                  <span class="checkout-receipt-item__free-tag">Tặng Miễn Phí 0₫</span>
                 </div>
               </div>
             }
@@ -1220,6 +1600,12 @@
               <span>Phí vận chuyển chuyên dụng:</span>
               <strong>{{ placedOrder()?.shippingFee || shippingFee() | currencyVnd }}</strong>
             </div>
+            @if ((placedOrder()?.giftPackaging?.boxFee || 0) > 0) {
+              <div class="checkout-receipt-row">
+                <span>Phụ phí Hộp Sơn Mài Bespoke:</span>
+                <strong>+{{ (placedOrder()?.giftPackaging?.boxFee || 0) | currencyVnd }}</strong>
+              </div>
+            }
             <div class="checkout-receipt-row checkout-receipt-row--total">
               <span>Tổng Tiền Thanh Toán:</span>
               <strong class="checkout-receipt-row__final-price">{{ paidAmount() | currencyVnd }}</strong>
