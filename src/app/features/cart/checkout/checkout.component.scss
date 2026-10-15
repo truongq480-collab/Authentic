@@ -1895,6 +1895,125 @@
     color: $text-secondary;
     font-weight: 500;
   }
+
+  &__payment-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-md;
+    padding: $space-md $space-lg;
+    border-top: 1px solid rgba(20, 18, 16, 0.08);
+    background-color: $color-surface-container-low;
+    transition: all $transition-base;
+
+    @media (max-width: 680px) {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: $space-sm;
+    }
+
+    &--paid {
+      background-color: rgba(46, 125, 50, 0.05);
+      border-top-color: rgba(46, 125, 50, 0.2);
+    }
+
+    &--cod {
+      background-color: rgba(197, 153, 72, 0.08);
+      border-top-color: rgba(197, 153, 72, 0.3);
+    }
+  }
+
+  &__payment-left {
+    display: flex;
+    align-items: center;
+    gap: $space-md;
+  }
+
+  &__payment-icon {
+    font-size: 26px;
+    color: $color-primary;
+    flex-shrink: 0;
+
+    .checkout-waybill-card__payment-bar--paid & {
+      color: $color-success;
+    }
+
+    .checkout-waybill-card__payment-bar--cod & {
+      color: $color-primary-dark;
+    }
+  }
+
+  &__payment-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  &__payment-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: $color-obsidian;
+    display: block;
+  }
+
+  &__payment-sub {
+    font-size: 11.5px;
+    color: $text-secondary;
+    margin: 0;
+    line-height: 1.4;
+  }
+
+  &__payment-right {
+    flex-shrink: 0;
+  }
+
+  &__payment-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 14px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+
+    &--paid {
+      background-color: rgba(46, 125, 50, 0.12);
+      color: $color-success;
+      border: 1px solid rgba(46, 125, 50, 0.3);
+
+      .material-symbols-outlined {
+        font-size: 16px;
+      }
+    }
+  }
+
+  &__cod-box {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    white-space: nowrap;
+
+    @media (max-width: 680px) {
+      align-items: flex-start;
+    }
+  }
+
+  &__cod-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: $text-muted;
+  }
+
+  &__cod-amount {
+    font-size: 16px;
+    font-weight: 800;
+    color: $color-primary-dark;
+  }
 }
 
 // ------------------------------------------------------------------------------
@@ -2357,6 +2476,78 @@
       font-size: 18px;
       color: $color-primary-dark;
       font-weight: 800;
+    }
+  }
+
+  &__tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 4px;
+
+    .material-symbols-outlined {
+      font-size: 14px;
+    }
+
+    &--paid {
+      background-color: rgba(46, 125, 50, 0.1);
+      color: $color-success;
+      border: 1px solid rgba(46, 125, 50, 0.25);
+    }
+
+    &--cod {
+      background-color: rgba(197, 153, 72, 0.15);
+      color: $color-primary-dark;
+      border: 1px solid rgba(197, 153, 72, 0.35);
+    }
+  }
+
+  &__payment-method {
+    color: $color-obsidian !important;
+  }
+}
+
+.checkout-receipt-card__payment-note {
+  margin-top: $space-xs;
+  font-size: 12px;
+  line-height: 1.4;
+
+  &-paid {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background-color: rgba(46, 125, 50, 0.07);
+    border: 1px solid rgba(46, 125, 50, 0.2);
+    color: $color-success;
+    border-radius: 2px;
+
+    .material-symbols-outlined {
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+  }
+
+  &-cod {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background-color: rgba(197, 153, 72, 0.1);
+    border: 1px solid rgba(197, 153, 72, 0.3);
+    color: $color-primary-dark;
+    border-radius: 2px;
+
+    .material-symbols-outlined {
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    strong {
+      color: $color-obsidian;
     }
   }
 }

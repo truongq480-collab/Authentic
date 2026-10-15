@@ -872,6 +872,44 @@
               </p>
             </div>
           </div>
+
+          <!-- Thanh Trạng Thái & Phương Thức Thanh Toán (VietQR hoặc COD) -->
+          <div
+            class="checkout-waybill-card__payment-bar"
+            [class.checkout-waybill-card__payment-bar--paid]="selectedPayment() === 'vietqr'"
+            [class.checkout-waybill-card__payment-bar--cod]="selectedPayment() === 'cod'"
+          >
+            <div class="checkout-waybill-card__payment-left">
+              <span class="material-symbols-outlined checkout-waybill-card__payment-icon">
+                {{ selectedPayment() === 'vietqr' ? 'verified_user' : 'payments' }}
+              </span>
+              <div class="checkout-waybill-card__payment-meta">
+                <strong class="checkout-waybill-card__payment-title">
+                  {{ selectedPayment() === 'vietqr' ? 'Chuyển Khoản VietQR 24/7' : 'Thanh Toán Tiền Mặt Khi Nhận Hàng (COD)' }}
+                </strong>
+                <p class="checkout-waybill-card__payment-sub">
+                  {{
+                    selectedPayment() === 'vietqr'
+                      ? 'Hệ thống đã xác thực giao dịch chuyển khoản trực tuyến. Đơn hàng không phát sinh bất kỳ khoản phí nào khi nhận.'
+                      : 'Quý khách vui lòng chuẩn bị đúng số tiền mặt khi nhận hàng. Quý khách được quyền mở hộp đồng kiểm ngoại quan trước khi trả tiền.'
+                  }}
+                </p>
+              </div>
+            </div>
+            <div class="checkout-waybill-card__payment-right">
+              @if (selectedPayment() === 'vietqr') {
+                <span class="checkout-waybill-card__payment-tag checkout-waybill-card__payment-tag--paid">
+                  <span class="material-symbols-outlined">check_circle</span>
+                  <span>ĐÃ THANH TOÁN 100%</span>
+                </span>
+              } @else {
+                <div class="checkout-waybill-card__cod-box">
+                  <span class="checkout-waybill-card__cod-label">Tiền mặt cần thu khi giao:</span>
+                  <strong class="checkout-waybill-card__cod-amount">{{ paidAmount() | currencyVnd }}</strong>
+                </div>
+              }
+            </div>
+          </div>
         </div>
 
         <!-- 3. Thanh Tiến Trình San Chiết & Vận Đơn 5 Bước 2 Tầng (Dual-Tier Timeline) -->
@@ -1053,6 +1091,26 @@
           <!-- Tóm tắt chi phí -->
           <footer class="checkout-receipt-card__footer">
             <div class="checkout-receipt-row">
+              <span>Phương thức thanh toán:</span>
+              <strong class="checkout-receipt-row__payment-method">
+                {{ selectedPayment() === 'vietqr' ? 'Chuyển khoản VietQR 24/7' : 'COD - Tiền mặt khi nhận hàng' }}
+              </strong>
+            </div>
+            <div class="checkout-receipt-row">
+              <span>Trạng thái thanh toán:</span>
+              @if (selectedPayment() === 'vietqr') {
+                <span class="checkout-receipt-row__tag checkout-receipt-row__tag--paid">
+                  <span class="material-symbols-outlined">check_circle</span>
+                  <span>Đã thanh toán 100% qua VietQR</span>
+                </span>
+              } @else {
+                <span class="checkout-receipt-row__tag checkout-receipt-row__tag--cod">
+                  <span class="material-symbols-outlined">pending_actions</span>
+                  <span>Thu hộ tiền mặt tận nơi (COD)</span>
+                </span>
+              }
+            </div>
+            <div class="checkout-receipt-row">
               <span>Tạm tính giỏ hàng:</span>
               <strong>{{ placedOrder()?.subtotal || subtotal() | currencyVnd }}</strong>
             </div>
@@ -1069,6 +1127,21 @@
             <div class="checkout-receipt-row checkout-receipt-row--total">
               <span>Tổng Tiền Thanh Toán:</span>
               <strong class="checkout-receipt-row__final-price">{{ paidAmount() | currencyVnd }}</strong>
+            </div>
+
+            <!-- Ghi chú thanh toán chi tiết -->
+            <div class="checkout-receipt-card__payment-note">
+              @if (selectedPayment() === 'vietqr') {
+                <div class="checkout-receipt-card__payment-note-paid">
+                  <span class="material-symbols-outlined">verified</span>
+                  <span>Đơn hàng đã được thanh toán đầy đủ 100%. Quý khách không phải trả thêm bất kỳ chi phí nào khi nhận hàng.</span>
+                </div>
+              } @else {
+                <div class="checkout-receipt-card__payment-note-cod">
+                  <span class="material-symbols-outlined">info</span>
+                  <span>Số tiền bưu tá sẽ thu khi giao hàng: <strong>{{ paidAmount() | currencyVnd }}</strong> (Quý khách được quyền mở hộp đồng kiểm ngoại quan).</span>
+                </div>
+              }
             </div>
           </footer>
         </div>
