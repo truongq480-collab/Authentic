@@ -1,6 +1,7 @@
 // ==============================================================================
 // AUTHENTIC HAUTE PARFUMERIE - TYPOGRAPHY STYLES
 // File: src/styles/_typography.scss
+// Source: Stitch Project (DESIGN.md Section 3)
 // ==============================================================================
 
 @use 'variables' as *;
@@ -13,75 +14,109 @@
   font-family: $font-sans;
 }
 
-// Display & Headline Classes
+// ------------------------------------------------------------------------------
+// 1. DISPLAY & HEADINGS (Playfair Display)
+// ------------------------------------------------------------------------------
+.headline-display,
 .heading-display {
   font-family: $font-serif;
   font-size: 3.5rem; // 56px
   font-weight: 500;
-  line-height: 1.15;
+  line-height: 4rem; // 64px
   letter-spacing: -0.02em;
+  word-break: keep-all;
 
   @media (max-width: 767px) {
     font-size: 2.25rem; // 36px
+    line-height: 2.75rem; // 44px
+    letter-spacing: -0.01em;
   }
 }
 
+.headline-lg,
 .heading-lg {
   font-family: $font-serif;
   font-size: 2.5rem; // 40px
-  font-weight: 500;
-  line-height: 1.2;
-  letter-spacing: -0.015em;
+  font-weight: 400;
+  line-height: 3rem; // 48px
+  letter-spacing: -0.01em;
+  word-break: keep-all;
 
   @media (max-width: 767px) {
     font-size: 1.75rem; // 28px
+    line-height: 2.25rem; // 36px
   }
 }
 
+.headline-md,
 .heading-md {
   font-family: $font-serif;
   font-size: 1.75rem; // 28px
   font-weight: 500;
-  line-height: 1.3;
+  line-height: 2.25rem; // 36px
+  word-break: keep-all;
 }
 
+.headline-sm,
 .heading-sm {
   font-family: $font-serif;
   font-size: 1.25rem; // 20px
   font-weight: 600;
-  line-height: 1.4;
+  line-height: 1.75rem; // 28px
+  word-break: keep-all;
 }
 
-// Body Typography
-.text-body-lg {
+// ------------------------------------------------------------------------------
+// 2. BODY & TITLES (Plus Jakarta Sans)
+// ------------------------------------------------------------------------------
+.title-lg {
   font-family: $font-sans;
   font-size: 1.125rem; // 18px
-  line-height: 1.6;
+  font-weight: 600;
+  line-height: 1.625rem; // 26px
+  letter-spacing: 0.01em;
 }
 
-.text-body {
+.body-lg,
+.text-body-lg {
   font-family: $font-sans;
   font-size: 1rem; // 16px
-  line-height: 1.6;
+  font-weight: 400;
+  line-height: 1.625rem; // 26px
 }
 
+.body-md,
+.text-body,
 .text-body-sm {
   font-family: $font-sans;
   font-size: 0.875rem; // 14px
-  line-height: 1.5;
+  font-weight: 400;
+  line-height: 1.375rem; // 22px
 }
 
+.label-md {
+  font-family: $font-sans;
+  font-size: 0.8125rem; // 13px
+  font-weight: 500;
+  line-height: 1.125rem; // 18px
+}
+
+.label-sm,
 .text-caption {
   font-family: $font-sans;
-  font-size: 0.75rem; // 12px
-  line-height: 1.4;
+  font-size: 0.6875rem; // 11px
+  font-weight: 500;
+  line-height: 1rem; // 16px
 }
 
-// Luxury Labels & Accents
+// ------------------------------------------------------------------------------
+// 3. LUXURY EYEBROWS & LABELS (Strict label-caps)
+// ------------------------------------------------------------------------------
 .label-caps {
   font-family: $font-sans;
   font-size: 0.6875rem; // 11px
-  font-weight: 700;
+  font-weight: 600;
+  line-height: 1rem; // 16px
   letter-spacing: 0.15em;
   text-transform: uppercase;
 }
@@ -90,6 +125,11 @@
   color: $color-gold-accent;
 }
 
-.label-bronze {
+.label-champagne {
+  color: $color-gold-champagne;
+}
+
+.label-bronze,
+.label-amber {
   color: $color-primary;
 }
