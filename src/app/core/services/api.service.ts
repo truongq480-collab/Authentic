@@ -65,7 +65,22 @@ export class ApiService {
    * Danh sách đơn hàng toàn hệ thống (Online + POS + Trạm Chiết)
    */
   readonly orders = signal<Order[]>(
-    this.storage.getItem<Order[]>(STORAGE_KEYS.ORDERS_HISTORY, MOCK_ORDERS)
+    (() => {
+      const stored = this.storage.getItem<Order[]>(STORAGE_KEYS.ORDERS_HISTORY, MOCK_ORDERS);
+      const hasInitialMock = stored.some((o) => o.id === 'ORD-ONL-20261016-88392');
+      if (!hasInitialMock) {
+        const combined = [
+          MOCK_ORDERS[0],
+          MOCK_ORDERS[1],
+          ...stored.filter(
+            (o) => o.id !== MOCK_ORDERS[0].id && o.id !== MOCK_ORDERS[1].id
+          ),
+        ];
+        this.storage.setItem(STORAGE_KEYS.ORDERS_HISTORY, combined);
+        return combined;
+      }
+      return stored;
+    })()
   );
 
   /** Cờ trạng thái đang tải dữ liệu */

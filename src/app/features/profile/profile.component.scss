@@ -746,30 +746,18 @@
   }
 }
 
-// 2. Active Order Card
-.profile-order-card {
-  background-color: #ffffff;
-  border: 1px solid rgba(20, 18, 16, 0.08);
-  border-radius: 4px;
-  padding: $space-lg;
-  box-shadow: $shadow-sm;
+// 2. Active Order & Waybill Section (Đồng bộ chuẩn Hoàn Tất & Vận Đơn)
+.profile-waybill-section {
   display: flex;
   flex-direction: column;
   gap: $space-lg;
 
-  &--standalone {
-    margin-top: $space-md;
-  }
-
   &__header {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: $space-md;
-
-    @media (max-width: 640px) {
-      flex-direction: column;
-    }
+    background-color: #ffffff;
+    border: 1px solid rgba(20, 18, 16, 0.08);
+    border-radius: 4px;
+    padding: $space-md $space-lg;
+    box-shadow: $shadow-sm;
   }
 
   &__badge-live {
@@ -781,7 +769,7 @@
     text-transform: uppercase;
     letter-spacing: 0.1em;
     color: $color-primary;
-    margin-bottom: 4px;
+    margin-bottom: 6px;
 
     .material-symbols-outlined {
       font-size: 16px;
@@ -789,17 +777,25 @@
     }
   }
 
+  &__title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-md;
+    flex-wrap: wrap;
+  }
+
   &__title {
     font-family: $font-serif;
     font-size: 20px;
     font-weight: 700;
     color: $color-obsidian;
-    margin: 0 0 4px;
+    margin: 0 0 2px;
   }
 
   &__meta {
     font-size: 12px;
-    color: $text-muted;
+    color: $text-secondary;
     margin: 0;
   }
 
@@ -827,50 +823,29 @@
     animation: etaPulseAnim 1.5s infinite;
   }
 
-  &__items-section {
-    display: flex;
-    flex-direction: column;
-    gap: $space-sm;
-  }
-
-  &__section-label {
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: $text-muted;
-    font-weight: 600;
-  }
-
-  &__items-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: $space-md;
-
-    @media (max-width: 640px) {
-      grid-template-columns: 1fr;
-    }
-  }
-
   &__footer {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: $space-md;
     flex-wrap: wrap;
-    border-top: 1px solid rgba(20, 18, 16, 0.06);
-    padding-top: $space-md;
+    background-color: #ffffff;
+    border: 1px solid rgba(20, 18, 16, 0.08);
+    border-radius: 4px;
+    padding: $space-md $space-lg;
+    box-shadow: $shadow-sm;
   }
 
   &__guarantee {
     display: flex;
     align-items: center;
     gap: 6px;
-    font-size: 11px;
+    font-size: 11.5px;
     color: $text-secondary;
 
     .material-symbols-outlined {
       color: $color-gold-accent;
-      font-size: 16px;
+      font-size: 18px;
     }
   }
 
@@ -882,41 +857,773 @@
   }
 }
 
-@keyframes pulseIcon {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.5; }
+// ------------------------------------------------------------------------------
+// DIGITAL WAYBILL CARD (THẺ VẬN ĐƠN BƯU CHÍNH)
+// ------------------------------------------------------------------------------
+.checkout-waybill-card {
+  background-color: #ffffff;
+  border: 1px solid rgba(197, 153, 72, 0.4);
+  box-shadow: 0 4px 20px rgba(20, 18, 16, 0.04);
+  border-radius: 4px;
+  overflow: hidden;
+  text-align: left;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-md;
+    padding: 14px 20px;
+    background-color: $color-surface-container-low;
+    border-bottom: 1px solid rgba(20, 18, 16, 0.08);
+
+    @media (max-width: 860px) {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 14px;
+    }
+  }
+
+  &__header-left {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: nowrap;
+
+    @media (max-width: 860px) {
+      flex-wrap: wrap;
+      gap: $space-md;
+      width: 100%;
+    }
+  }
+
+  &__code-block {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  &__code-divider {
+    width: 1px;
+    height: 32px;
+    background-color: rgba(20, 18, 16, 0.12);
+    flex-shrink: 0;
+
+    @media (max-width: 640px) {
+      display: none;
+    }
+  }
+
+  &__code-meta {
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__code-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+
+  &__btn-mini-copy {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border-radius: 4px;
+    background-color: #ffffff;
+    border: 1px solid rgba(20, 18, 16, 0.18);
+    color: $text-secondary;
+    cursor: pointer;
+    transition: all $transition-fast;
+
+    .material-symbols-outlined {
+      font-size: 13px;
+    }
+
+    &:hover {
+      background-color: $color-primary;
+      color: #ffffff;
+      border-color: $color-primary;
+      transform: translateY(-1px);
+    }
+  }
+
+  &__icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background-color: $color-primary-dim;
+    color: $color-primary;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+
+    &--order {
+      background-color: rgba(140, 94, 40, 0.1);
+      color: $color-primary-dark;
+    }
+  }
+
+  &__label {
+    display: block;
+    font-size: 9.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: $text-muted;
+    margin-bottom: 2px;
+    white-space: nowrap;
+  }
+
+  &__code {
+    font-family: monospace;
+    font-size: 14.5px;
+    font-weight: 700;
+    color: $color-primary-dark;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+
+  &__header-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: nowrap;
+  }
+
+  &__btn-track {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    background-color: rgba(140, 94, 40, 0.08);
+    color: $color-primary-dark;
+    border: 1px solid rgba(197, 153, 72, 0.35);
+    border-radius: 2px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    text-decoration: none;
+    transition: all $transition-fast;
+    white-space: nowrap;
+
+    .material-symbols-outlined {
+      font-size: 14px;
+      color: $color-primary;
+    }
+
+    &:hover {
+      background-color: $color-primary;
+      color: #ffffff;
+      border-color: $color-primary;
+
+      .material-symbols-outlined {
+        color: #ffffff;
+      }
+    }
+  }
+
+  &__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    background-color: rgba(46, 125, 50, 0.1);
+    color: $color-success;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  &__badge-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: $color-success;
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.15fr 1.25fr;
+    gap: $space-lg;
+    padding: 16px 20px;
+
+    @media (max-width: 860px) {
+      grid-template-columns: repeat(2, 1fr);
+      gap: $space-md;
+    }
+
+    @media (max-width: 520px) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &__cell {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  &__cell-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: $text-muted;
+    white-space: nowrap;
+
+    .material-symbols-outlined {
+      font-size: 14px;
+      color: $color-primary;
+    }
+  }
+
+  &__cell-val {
+    font-size: 13px;
+    font-weight: 600;
+    color: $text-primary;
+    margin: 0;
+    line-height: 1.4;
+
+    &--eta {
+      color: $color-primary-dark;
+      font-weight: 700;
+    }
+  }
+
+  &__val-sub-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 5px;
+    padding: 2px 7px;
+    border-radius: 3px;
+    background-color: rgba(140, 94, 40, 0.08);
+    color: $color-primary-dark;
+    font-size: 10.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    align-self: flex-start;
+
+    .material-symbols-outlined {
+      font-size: 13px;
+      color: $color-primary;
+    }
+
+    &--eta {
+      background-color: rgba(46, 125, 50, 0.08);
+      color: $color-success;
+
+      .material-symbols-outlined {
+        color: $color-success;
+      }
+    }
+  }
+
+  &__address {
+    font-size: 12px;
+    color: $text-secondary;
+    font-weight: 500;
+  }
+
+  &__notes-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: $space-md;
+    padding: 12px 20px;
+    background-color: #fdfbf7;
+    border-top: 1px dashed rgba(197, 153, 72, 0.35);
+
+    @media (max-width: 680px) {
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+  }
+
+  &__note-col {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+
+    &--gift {
+      border-left: 1px solid rgba(20, 18, 16, 0.08);
+      padding-left: $space-md;
+
+      @media (max-width: 680px) {
+        border-left: none;
+        border-top: 1px dashed rgba(20, 18, 16, 0.08);
+        padding-left: 0;
+        padding-top: 8px;
+      }
+    }
+  }
+
+  &__note-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: $color-primary-dark;
+
+    .material-symbols-outlined {
+      font-size: 14px;
+      color: $color-primary;
+    }
+  }
+
+  &__note-meta {
+    font-size: 11px;
+    font-weight: 500;
+    color: $text-secondary;
+    text-transform: none;
+    letter-spacing: normal;
+    margin-left: 8px;
+
+    strong {
+      color: $text-primary;
+    }
+  }
+
+  &__note-val {
+    font-size: 12px;
+    color: $text-secondary;
+    line-height: 1.45;
+    margin: 0;
+    font-weight: 500;
+
+    &--quote {
+      font-style: italic;
+      color: $color-primary-dark;
+    }
+  }
+
+  &__payment-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-md;
+    padding: $space-md $space-lg;
+    border-top: 1px solid rgba(20, 18, 16, 0.08);
+    background-color: $color-surface-container-low;
+
+    @media (max-width: 680px) {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: $space-sm;
+    }
+
+    &--paid {
+      background-color: rgba(46, 125, 50, 0.05);
+      border-top-color: rgba(46, 125, 50, 0.2);
+    }
+
+    &--cod {
+      background-color: rgba(197, 153, 72, 0.08);
+      border-top-color: rgba(197, 153, 72, 0.3);
+    }
+  }
+
+  &__payment-left {
+    display: flex;
+    align-items: center;
+    gap: $space-md;
+  }
+
+  &__payment-icon {
+    font-size: 26px;
+    color: $color-primary;
+    flex-shrink: 0;
+
+    .checkout-waybill-card__payment-bar--paid & {
+      color: $color-success;
+    }
+
+    .checkout-waybill-card__payment-bar--cod & {
+      color: $color-primary-dark;
+    }
+  }
+
+  &__payment-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  &__payment-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: $color-obsidian;
+    display: block;
+  }
+
+  &__payment-sub {
+    font-size: 11.5px;
+    color: $text-secondary;
+    margin: 0;
+    line-height: 1.4;
+  }
+
+  &__payment-right {
+    flex-shrink: 0;
+  }
+
+  &__payment-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 14px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+
+    &--paid {
+      background-color: rgba(46, 125, 50, 0.12);
+      color: $color-success;
+      border: 1px solid rgba(46, 125, 50, 0.3);
+
+      .material-symbols-outlined {
+        font-size: 16px;
+      }
+    }
+  }
+
+  &__cod-box {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    white-space: nowrap;
+
+    @media (max-width: 680px) {
+      align-items: flex-start;
+    }
+  }
+
+  &__cod-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: $text-muted;
+  }
+
+  &__cod-amount {
+    font-size: 16px;
+    font-weight: 800;
+    color: $color-primary-dark;
+  }
 }
 
-@keyframes etaPulseAnim {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.3); }
+// ------------------------------------------------------------------------------
+// DUAL-TIER ORDER TIMELINE (THANH TIẾN TRÌNH 5 BƯỚC 2 TẦNG)
+// ------------------------------------------------------------------------------
+.checkout-timeline-block {
+  background-color: #ffffff;
+  border: 1px solid rgba(20, 18, 16, 0.08);
+  border-radius: 4px;
+  padding: $space-xl $space-lg;
+  box-shadow: $shadow-sm;
+  text-align: left;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: $space-md;
+    margin-bottom: $space-xl;
+    padding-bottom: $space-md;
+    border-bottom: 1px solid rgba(20, 18, 16, 0.06);
+  }
+
+  &__icon {
+    font-size: 28px;
+    color: $color-primary;
+  }
+
+  &__title {
+    font-family: $font-serif;
+    font-size: 17px;
+    font-weight: 700;
+    color: $color-obsidian;
+    margin: 0 0 2px;
+    letter-spacing: 0.02em;
+  }
+
+  &__subtitle {
+    font-size: 12px;
+    color: $text-secondary;
+    margin: 0;
+  }
 }
 
-// Order Item Mini
+.checkout-stepper {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+
+  @media (max-width: 768px) {
+    flex-direction: column;
+    gap: $space-lg;
+  }
+}
+
+.checkout-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  flex: 1;
+  min-width: 0;
+  position: relative;
+
+  @media (max-width: 768px) {
+    flex-direction: row;
+    align-items: flex-start;
+    text-align: left;
+    gap: $space-md;
+    width: 100%;
+  }
+
+  &__marker {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background-color: $color-surface-container-high;
+    border: 2px solid $color-surface-dim;
+    color: $text-muted;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    flex-shrink: 0;
+    transition: all $transition-base;
+
+    .material-symbols-outlined {
+      font-size: 20px;
+    }
+  }
+
+  &--completed &__marker {
+    background-color: $color-primary;
+    border-color: $color-gold-accent;
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(140, 94, 40, 0.3);
+  }
+
+  &--active &__marker {
+    background: linear-gradient(135deg, $color-obsidian, $color-primary-dark);
+    border-color: $color-gold-accent;
+    color: $color-gold-accent;
+    box-shadow: 0 0 16px rgba(197, 153, 72, 0.5);
+  }
+
+  &__pulse-ring {
+    position: absolute;
+    top: -4px;
+    left: -4px;
+    right: -4px;
+    bottom: -4px;
+    border-radius: 50%;
+    border: 2px solid $color-gold-accent;
+    animation: pulseRing 1.8s infinite;
+  }
+
+  &__content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 10px;
+
+    @media (max-width: 768px) {
+      align-items: flex-start;
+      margin-top: 0;
+    }
+  }
+
+  &__title {
+    font-size: 13px;
+    font-weight: 700;
+    color: $color-obsidian;
+    margin: 0 0 6px;
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+
+  &__badge {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 3px 8px;
+    border-radius: 10px;
+    background-color: $color-surface-container-highest;
+    color: $text-secondary;
+    margin-bottom: 6px;
+    white-space: nowrap;
+
+    &--success {
+      background-color: rgba(46, 125, 50, 0.12);
+      color: $color-success;
+    }
+
+    &--active {
+      background-color: rgba(197, 153, 72, 0.2);
+      color: $color-primary-dark;
+      font-weight: 800;
+    }
+  }
+
+  &__desc {
+    font-size: 11px;
+    color: $text-secondary;
+    line-height: 1.45;
+    margin: 0 0 4px;
+    max-width: 100%;
+    text-wrap: balance;
+
+    @media (max-width: 768px) {
+      max-width: none;
+    }
+  }
+
+  &__time {
+    font-size: 10px;
+    font-weight: 600;
+    color: $text-muted;
+    white-space: nowrap;
+
+    &--active {
+      color: $color-primary;
+      font-weight: 700;
+    }
+  }
+}
+
+.checkout-step-connector {
+  flex: 0 0 32px;
+  height: 2px;
+  background-color: $color-surface-dim;
+  margin-top: 20px;
+  align-self: flex-start;
+
+  @media (max-width: 768px) {
+    display: none;
+  }
+
+  &--active {
+    background: linear-gradient(90deg, $color-primary, $color-gold-accent);
+  }
+}
+
+// ------------------------------------------------------------------------------
+// CHI TIẾT CHAI CHIẾT TRONG KIỆN & QUÀ TẶNG
+// ------------------------------------------------------------------------------
+.profile-order-items-box {
+  background-color: #ffffff;
+  border: 1px solid rgba(20, 18, 16, 0.08);
+  border-radius: 4px;
+  padding: $space-lg;
+  box-shadow: $shadow-sm;
+
+  &__label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: $color-primary;
+    font-weight: 700;
+    margin-bottom: $space-md;
+
+    .material-symbols-outlined {
+      font-size: 16px;
+    }
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: $space-md;
+
+    @media (max-width: 768px) {
+      grid-template-columns: 1fr;
+    }
+  }
+}
+
 .profile-order-item {
   display: flex;
   align-items: center;
   gap: $space-md;
   background-color: $color-surface-container-low;
+  border: 1px solid rgba(20, 18, 16, 0.06);
   border-radius: 4px;
-  padding: $space-sm;
+  padding: 10px 14px;
+  transition: all $transition-fast;
+
+  &:hover {
+    background-color: $color-surface-container;
+  }
+
+  &--gift {
+    background-color: #fcf9f2;
+    border-color: rgba(197, 153, 72, 0.3);
+  }
 
   &__thumb {
-    width: 64px;
-    height: 64px;
+    width: 60px;
+    height: 60px;
     object-fit: cover;
     border-radius: 2px;
     box-shadow: $shadow-sm;
+    flex-shrink: 0;
+  }
+
+  &__gift-icon-box {
+    width: 60px;
+    height: 60px;
+    border-radius: 2px;
+    background: linear-gradient(135deg, $color-obsidian, $color-primary-dark);
+    color: $color-gold-accent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    .material-symbols-outlined {
+      font-size: 26px;
+    }
   }
 
   &__info {
     display: flex;
     flex-direction: column;
     min-width: 0;
+    flex: 1;
   }
 
   &__brand {
-    font-size: 10px;
+    font-size: 9.5px;
     text-transform: uppercase;
     letter-spacing: 0.08em;
     color: $color-primary;
@@ -930,6 +1637,7 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    margin: 1px 0;
   }
 
   &__meta-row {
@@ -937,143 +1645,488 @@
     align-items: center;
     gap: 6px;
     margin: 2px 0;
+    flex-wrap: wrap;
   }
 
   &__tag {
-    font-size: 9px;
-    text-transform: uppercase;
-    background-color: $color-obsidian;
-    color: #ffffff;
+    font-size: 9.5px;
+    font-weight: 600;
+    background-color: $color-surface-container-highest;
+    color: $text-secondary;
     padding: 2px 6px;
+    border-radius: 2px;
+
+    &--ruby {
+      background-color: rgba(186, 26, 26, 0.12);
+      color: $color-error;
+      font-weight: 700;
+    }
+  }
+
+  &__batch {
+    font-size: 9.5px;
+    font-family: monospace;
+    color: $color-primary-dark;
+    background-color: rgba(140, 94, 40, 0.08);
+    padding: 1px 5px;
     border-radius: 2px;
   }
 
   &__qty {
     font-size: 11px;
     color: $text-muted;
+    font-weight: 600;
   }
 
   &__price {
     font-size: 13px;
     font-weight: 700;
-    color: $color-primary;
+    color: $color-primary-dark;
+    margin-top: 2px;
   }
 }
 
-// Stepper
-.profile-stepper {
-  position: relative;
+// ------------------------------------------------------------------------------
+// TAB 2: ORDER FILTERS & SELECTOR CHIPS
+// ------------------------------------------------------------------------------
+.profile-order-filters {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  background-color: $color-surface-container-low;
-  padding: $space-md $space-lg;
-  border-radius: 4px;
-
-  @media (max-width: 600px) {
-    padding: 12px 8px;
-  }
-
-  &__track {
-    position: absolute;
-    left: 40px;
-    right: 40px;
-    top: 34px;
-    height: 3px;
-    background-color: $color-surface-container-highest;
-    z-index: 0;
-
-    @media (max-width: 600px) {
-      left: 20px;
-      right: 20px;
-      top: 26px;
-    }
-  }
-
-  &__progress {
-    height: 100%;
-    background-color: $color-primary;
-    transition: width 0.5s ease;
-  }
+  gap: 10px;
+  margin-bottom: $space-lg;
+  flex-wrap: wrap;
 }
 
-.profile-step {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
+.profile-order-filter-btn {
+  display: inline-flex;
   align-items: center;
-  gap: 4px;
-  text-align: center;
+  gap: 6px;
+  padding: 8px 16px;
+  background-color: #ffffff;
+  border: 1px solid rgba(20, 18, 16, 0.12);
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  color: $text-secondary;
+  cursor: pointer;
+  transition: all $transition-fast;
 
-  &__marker {
-    width: 36px;
-    height: 36px;
+  &__count {
+    font-size: 11px;
+    color: $text-muted;
+  }
+
+  &__dot {
+    width: 7px;
+    height: 7px;
     border-radius: 50%;
     background-color: $color-primary;
+    box-shadow: 0 0 6px rgba(140, 94, 40, 0.6);
+  }
+
+  &:hover {
+    background-color: $color-surface-container;
+    color: $color-obsidian;
+  }
+
+  &--active {
+    background-color: $color-obsidian;
+    border-color: $color-obsidian;
     color: #ffffff;
+
+    .profile-order-filter-btn__count {
+      color: $color-gold-accent;
+    }
+
+    .profile-order-filter-btn__dot {
+      background-color: $color-gold-accent;
+    }
+  }
+}
+
+.profile-orders-selector-bar {
+  display: flex;
+  flex-direction: column;
+  gap: $space-xs;
+  margin-bottom: $space-lg;
+
+  &__label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: $text-muted;
+  }
+
+  &__list {
     display: flex;
     align-items: center;
-    justify-content: center;
-    box-shadow: $shadow-sm;
+    gap: 12px;
+    overflow-x: auto;
+    padding-bottom: 6px;
 
-    @media (max-width: 600px) {
-      width: 28px;
-      height: 28px;
+    &::-webkit-scrollbar {
+      height: 4px;
+    }
+    &::-webkit-scrollbar-thumb {
+      background-color: rgba(20, 18, 16, 0.15);
+      border-radius: 4px;
+    }
+  }
+}
+
+.profile-order-chip {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 14px;
+  background-color: #ffffff;
+  border: 1px solid rgba(20, 18, 16, 0.1);
+  border-radius: 4px;
+  cursor: pointer;
+  text-align: left;
+  min-width: 200px;
+  flex-shrink: 0;
+  box-shadow: $shadow-sm;
+  transition: all $transition-fast;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  &__id {
+    font-family: monospace;
+    font-size: 12px;
+    font-weight: 700;
+    color: $color-obsidian;
+  }
+
+  &__status {
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 2px;
+    background-color: $color-surface-container-highest;
+    color: $text-secondary;
+    white-space: nowrap;
+
+    &--shipping {
+      background-color: rgba(140, 94, 40, 0.12);
+      color: $color-primary-dark;
     }
 
-    .material-symbols-outlined {
-      font-size: 18px;
-
-      @media (max-width: 600px) {
-        font-size: 14px;
-      }
+    &--completed {
+      background-color: rgba(46, 125, 50, 0.12);
+      color: $color-success;
     }
+  }
 
-    &--pulse {
-      background-color: $color-primary-dark;
-      box-shadow: 0 0 0 4px $color-primary-container;
-    }
+  &__meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: $text-muted;
+  }
 
-    &--idle {
-      background-color: $color-surface-container-highest;
-      color: $text-muted;
+  &__price {
+    color: $color-primary-dark;
+    font-weight: 700;
+  }
+
+  &:hover {
+    border-color: $color-primary;
+    transform: translateY(-1px);
+    box-shadow: $shadow-md;
+  }
+
+  &--selected {
+    border-color: $color-gold-accent;
+    background: linear-gradient(to right, #fffdfa, #ffffff);
+    box-shadow: 0 4px 14px rgba(197, 153, 72, 0.25);
+
+    .profile-order-chip__id {
+      color: $color-primary-dark;
     }
+  }
+}
+
+// ------------------------------------------------------------------------------
+// ITEMIZED ORDER RECEIPT (BIÊN NHẬN CHI TIẾT SẢN PHẨM)
+// ------------------------------------------------------------------------------
+.checkout-receipt-card {
+  background-color: #ffffff;
+  border: 1px solid rgba(20, 18, 16, 0.08);
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: $shadow-sm;
+  text-align: left;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: $space-md;
+    padding: $space-md $space-lg;
+    background-color: $color-surface-container-low;
+    border-bottom: 1px solid rgba(20, 18, 16, 0.08);
+  }
+
+  &__icon {
+    font-size: 24px;
+    color: $color-primary;
   }
 
   &__title {
-    font-size: 10px;
+    font-family: $font-serif;
+    font-size: 16px;
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
     color: $color-obsidian;
+    margin: 0 0 2px;
+  }
 
-    @media (max-width: 600px) {
-      font-size: 8px;
-      letter-spacing: 0.02em;
-    }
+  &__subtitle {
+    font-size: 12px;
+    color: $text-secondary;
+    margin: 0;
 
-    &--active {
-      color: $color-primary;
-    }
-
-    &--idle {
-      color: $text-muted;
+    strong {
+      color: $text-primary;
     }
   }
 
-  &__time {
-    font-size: 10px;
+  &__items {
+    display: flex;
+    flex-direction: column;
+    padding: $space-md $space-lg;
+    gap: 12px;
+  }
+
+  &__summary {
+    background-color: $color-surface-container-low;
+    border-top: 1px solid rgba(20, 18, 16, 0.08);
+    padding: $space-md $space-lg;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  &__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12.5px;
+    color: $text-secondary;
+
+    strong {
+      color: $text-primary;
+    }
+
+    &--discount {
+      color: $color-success;
+      strong {
+        color: $color-success;
+      }
+    }
+
+    &--total {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: $color-obsidian;
+    }
+  }
+
+  &__total-divider {
+    height: 1px;
+    background-color: rgba(20, 18, 16, 0.1);
+    margin: 4px 0;
+  }
+
+  &__grand-total {
+    font-size: 18px;
+    font-weight: 800;
+    color: $color-primary-dark;
+  }
+}
+
+.checkout-receipt-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-md;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(20, 18, 16, 0.06);
+
+  &:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  &--gift {
+    background-color: #faf7f0;
+    padding: 8px 12px;
+    border-radius: 4px;
+    border: 1px dashed rgba(197, 153, 72, 0.35);
+  }
+
+  &__left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  &__thumb {
+    width: 48px;
+    height: 48px;
+    object-fit: cover;
+    border-radius: 2px;
+    box-shadow: $shadow-sm;
+    flex-shrink: 0;
+  }
+
+  &__icon {
+    font-size: 22px;
+    color: $color-primary;
+    flex-shrink: 0;
+  }
+
+  &__info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &__name {
+    font-size: 13px;
+    font-weight: 600;
+    color: $color-obsidian;
+  }
+
+  &__meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
     color: $text-muted;
+    flex-wrap: wrap;
+  }
 
-    @media (max-width: 600px) {
-      font-size: 8px;
-    }
+  &__brand {
+    color: $color-primary;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
 
-    &--active {
-      color: $color-primary;
-      font-weight: 600;
-    }
+  &__dot {
+    color: $text-muted;
+  }
+
+  &__vol {
+    color: $text-primary;
+    font-weight: 500;
+  }
+
+  &__batch {
+    font-family: monospace;
+    color: $color-primary-dark;
+  }
+
+  &__desc {
+    font-size: 11px;
+    color: $text-secondary;
+  }
+
+  &__right {
+    display: flex;
+    align-items: center;
+    gap: $space-md;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  &__qty {
+    font-size: 12px;
+    color: $text-muted;
+  }
+
+  &__price {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: $color-obsidian;
+  }
+
+  &__free-tag {
+    font-size: 11px;
+    font-weight: 700;
+    color: $color-success;
+    background-color: rgba(46, 125, 50, 0.1);
+    padding: 3px 8px;
+    border-radius: 3px;
+  }
+}
+
+// ------------------------------------------------------------------------------
+// EMPTY ORDERS STATE
+// ------------------------------------------------------------------------------
+.profile-empty-orders {
+  background-color: #ffffff;
+  border: 1px dashed rgba(197, 153, 72, 0.4);
+  border-radius: 4px;
+  padding: $space-3xl $space-xl;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space-sm;
+
+  &__icon {
+    font-size: 48px;
+    color: $color-gold-accent;
+    margin-bottom: $space-xs;
+  }
+
+  &__title {
+    font-family: $font-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: $color-obsidian;
+    margin: 0;
+  }
+
+  &__desc {
+    font-size: 13px;
+    color: $text-secondary;
+    max-width: 440px;
+    margin: 0 0 $space-md;
+    line-height: 1.5;
+  }
+}
+
+@keyframes pulseIcon {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+@keyframes etaPulseAnim {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.3); }
+}
+
+@keyframes pulseRing {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.8;
+  }
+  50% {
+    transform: scale(1.25);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(0.95);
+    opacity: 0;
   }
 }
 

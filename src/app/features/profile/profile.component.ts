@@ -12,7 +12,10 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService, UserProfile } from '../../core/services/auth.service';
 import { CartService } from '../../core/services/cart.service';
+import { ApiService } from '../../core/services/api.service';
+import { Order, OrderDecantStatus } from '../../core/models/order.model';
 import { CurrencyVndPipe } from '../../shared/pipes/currency-vnd.pipe';
+import { PerfumeVolumePipe } from '../../shared/pipes/perfume-volume.pipe';
 import { MOCK_PERFUMES } from '../../mock-data/perfumes.mock';
 
 export type ProfileTab =
@@ -45,7 +48,7 @@ export interface ActiveDevice {
 
 @Component({
   selector: 'app-profile',
-  imports: [CommonModule, RouterLink, ReactiveFormsModule, CurrencyVndPipe],
+  imports: [CommonModule, RouterLink, ReactiveFormsModule, CurrencyVndPipe, PerfumeVolumePipe],
   templateUrl: './profile.component.html',
   styleUrl: './profile.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -57,6 +60,7 @@ export class ProfileComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   readonly authService = inject(AuthService);
   readonly cartService = inject(CartService);
+  readonly apiService = inject(ApiService);
 
   /** Tab đang kích hoạt trên Dashboard */
   readonly activeTab = signal<ProfileTab>('overview');
@@ -86,6 +90,97 @@ export class ProfileComponent implements OnInit {
   /** Trạng thái bật/tắt xác thực 2 lớp (2FA) */
   readonly twoFactorEnabled = signal<boolean>(true);
 
+  /** Bộ lọc danh sách đơn hàng trong Tab Lịch Sử: ALL, ACTIVE, COMPLETED */
+  readonly orderFilter = signal<'ALL' | 'ACTIVE' | 'COMPLETED'>('ALL');
+
+  /** ID của đơn hàng đang được chọn để xem chi tiết / vận đơn */
+  readonly selectedOrderId = signal<string | null>(null);
+
+  /** Danh sách tất cả đơn hàng thuộc về thượng khách hiện tại (đồng bộ từ ApiService) */
+  readonly userOrders = computed<Order[]>(() => {
+    const all = this.apiService.orders();
+    const user = this.currentUser();
+    if (!user) return all;
+
+    const custNameNorm = user.name?.toLowerCase().trim();
+    const custPhoneNorm = user.phone?.replace(/\s+/g, '');
+
+    const matched = all.filter((o) => {
+      const oName = o.customer.name?.toLowerCase().trim();
+      const oPhone = o.customer.phone?.replace(/\s+/g, '');
+      const oEmail = o.customer.email?.toLowerCase().trim();
+      const matchName =
+        custNameNorm && oName && (oName === custNameNorm || oName.includes('trâm'));
+      const matchPhone = custPhoneNorm && oPhone && oPhone === custPhoneNorm;
+      const matchEmail = user.email && oEmail && oEmail === user.email.toLowerCase().trim();
+      return matchName || matchPhone || matchEmail;
+    });
+
+    return matched.length > 0 ? matched : all.filter((o) => o.orderChannel === 'ONLINE');
+  });
+
+  /** Danh sách đơn hàng sau khi lọc theo tab con */
+  readonly filteredOrders = computed<Order[]>(() => {
+    const orders = this.userOrders();
+    const filter = this.orderFilter();
+    switch (filter) {
+      case 'ACTIVE':
+        return orders.filter(
+          (o) => o.status !== 'COMPLETED' && o.status !== 'CANCELLED'
+        );
+      case 'COMPLETED':
+        return orders.filter((o) => o.status === 'COMPLETED');
+      default:
+        return orders;
+    }
+  });
+
+  /** Số lượng đơn đang xử lý / đang giao vận */
+  readonly activeOrdersCount = computed<number>(() => {
+    return this.userOrders().filter(
+      (o) => o.status !== 'COMPLETED' && o.status !== 'CANCELLED'
+    ).length;
+  });
+
+  /** Số lượng đơn đã hoàn tất */
+  readonly completedOrdersCount = computed<number>(() => {
+    return this.userOrders().filter((o) => o.status === 'COMPLETED').length;
+  });
+
+  /** Đơn hàng đang được xem theo dõi chi tiết (Active Order / Waybill) */
+  readonly activeOrder = computed<Order | null>(() => {
+    const orders = this.userOrders();
+    if (orders.length === 0) return null;
+    const selectedId = this.selectedOrderId();
+    if (selectedId) {
+      const found = orders.find((o) => o.id === selectedId);
+      if (found) return found;
+    }
+    // Mặc định chọn đơn hàng đầu tiên (mới nhất)
+    return orders[0];
+  });
+
+  /** % Tiến độ đơn hàng theo timelineStep (1 đến 5 chuẩn Boutique) */
+  readonly orderProgressPercent = computed<number>(() => {
+    const order = this.activeOrder();
+    if (!order) return 0;
+    const step = order.timelineStep ?? 1;
+    switch (step) {
+      case 1:
+        return 15;
+      case 2:
+        return 40;
+      case 3:
+        return 65;
+      case 4:
+        return 90;
+      case 5:
+        return 100;
+      default:
+        return 50;
+    }
+  });
+
   /** Danh sách thiết bị đăng nhập */
   readonly devices = signal<ActiveDevice[]>([
     {
@@ -103,37 +198,6 @@ export class ProfileComponent implements OnInit {
       isCurrent: false,
     },
   ]);
-
-  /** Đơn hàng đang giao thời gian thực mẫu */
-  readonly activeOrder = signal({
-    orderNumber: '#LX-2025-88392',
-    date: '24/10/2025',
-    paymentMethod: 'VNPAY QR (Đã thanh toán)',
-    eta: '45 phút',
-    statusStep: 3, // 1: Confirmed, 2: Decanting, 3: Shipping, 4: Delivered
-    shipperName: 'Lê Văn Tú',
-    shipperPhone: '0902.128.899',
-    items: [
-      {
-        name: 'Baccarat Rouge 540 Extrait',
-        brand: 'Maison Francis Kurkdjian',
-        volume: 'Chiết 10ml',
-        quantity: 1,
-        price: 980000,
-        image:
-          'https://lh3.googleusercontent.com/aida-public/AB6AXuDeKV6dmELKF9Hh4tCKgDh75yrrEbK8zzx4yRTOkRQm9iDQMzdBMvTOOX2vxe_Gklxkg1ce2r-d_ay833bDBJjyGQKqh1_Dvn3c0pwCGSauQCOinDUTKX4uoSoJk1Vwl6ghMaafsbcEKH4As0bJwqWu_WvgxJO-eXnTjO2YTB8lqTSvenOYPu-X0YPbMufSDXJ3q3OYmFXBdtT_t4nn3QIZefFi50BVith46h1gxMl8yM-t11oaLlR2jQ',
-      },
-      {
-        name: 'Santal 33 Eau de Parfum',
-        brand: 'Le Labo',
-        volume: 'Chiết 10ml',
-        quantity: 1,
-        price: 870000,
-        image:
-          'https://lh3.googleusercontent.com/aida-public/AB6AXuC6L3sjmlPXz8zNZiJxXBlHWySKsai23gGYII3CFwtHJFyCmRZmYgWL3MEBDnAQ-dwtvcHt27LrPX5iSuTFCW8mMqwR1svhdM7SWJYFUF1WkdelUTuU-PnfJBPWk0z-rgKgQGq8n56vM8mAm8DwOq88lOfcAmYAwUI1EMG2GPl-Hz9uNasZ8-YSZVst0MopahBJCbLI14oCazVg15tgGRihnf4KU4IWTqiU3C_8rPPLvRyTSwTpkxOyyQ',
-      },
-    ],
-  });
 
   /** Danh sách nước hoa yêu thích (Wishlist) */
   readonly wishlistItems = signal<WishlistItem[]>([
@@ -201,22 +265,89 @@ export class ProfileComponent implements OnInit {
     primaryAddress: [''],
   });
 
-  /** % Tiến độ đơn hàng theo statusStep */
-  readonly orderProgressPercent = computed<number>(() => {
-    const step = this.activeOrder().statusStep;
-    switch (step) {
-      case 1:
-        return 15;
-      case 2:
-        return 45;
-      case 3:
-        return 75;
-      case 4:
-        return 100;
-      default:
-        return 75;
+  /**
+   * Chọn đơn hàng cụ thể để xem chi tiết vận đơn
+   */
+  selectOrder(orderId: string): void {
+    this.selectedOrderId.set(orderId);
+  }
+
+  /**
+   * Đặt bộ lọc danh mục đơn hàng (Tất cả, Đang giao, Đã xong)
+   */
+  setOrderFilter(filter: 'ALL' | 'ACTIVE' | 'COMPLETED'): void {
+    this.orderFilter.set(filter);
+  }
+
+  /**
+   * Sao chép thông tin (mã đơn hàng, mã vận đơn) vào clipboard 1-chạm
+   */
+  copyCode(code: string, label: string = 'Mã'): void {
+    if (!code) return;
+    if (navigator?.clipboard?.writeText) {
+      navigator.clipboard
+        .writeText(code)
+        .then(() => {
+          this.showToast(`Đã sao chép ${label}: ${code}`);
+        })
+        .catch(() => {
+          this.fallbackCopy(code, label);
+        });
+    } else {
+      this.fallbackCopy(code, label);
     }
-  });
+  }
+
+  private fallbackCopy(code: string, label: string): void {
+    try {
+      const textarea = document.createElement('textarea');
+      textarea.value = code;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+      this.showToast(`Đã sao chép ${label}: ${code}`);
+    } catch {
+      this.showToast(`${label}: ${code}`);
+    }
+  }
+
+  /**
+   * Lấy ảnh chai nước hoa tương ứng từ Product Catalog
+   */
+  getItemImage(productId: string): string {
+    const prod = this.apiService.products().find((p) => p.id === productId);
+    return (
+      prod?.thumbnail ||
+      prod?.images?.[0] ||
+      'https://lh3.googleusercontent.com/aida-public/AB6AXuB47a_WpPMSbAnE_6T4jARn9z_b7-IJ-L4SjhYWViJQJLbTdBad0T7Ed5UBQzM90EwSM5K9PxNL_hAXWfmLOX8j3dudDzV7Z0paQX_zslsOx1Emr7oqKLN2CnBfPlmpbulzvA6kAfyjmxItbxCVlYuCjjx7ehq93y9mwBNTAV9yFRSZFOeHkuoaBQfLqbLsK6P5B-bM3w0szWwN0riqQ0T6DNf4Ax7lDlVlK9AllxV8b7cSgXoi0Fhl-g'
+    );
+  }
+
+  /**
+   * Lấy tên tiếng Việt trang trọng của trạng thái đơn hàng
+   */
+  getStatusLabel(status?: OrderDecantStatus): string {
+    switch (status) {
+      case 'PENDING_DECANT':
+        return 'Tiếp nhận & Chờ Lab';
+      case 'DECANTING':
+        return 'Đang chiết vô trùng';
+      case 'DECANTED_COMPLETED':
+        return 'Đã niêm phong sáp đỏ';
+      case 'SHIPPING':
+        return 'Đang giao hỏa tốc 2H';
+      case 'COMPLETED':
+        return 'Đã hoàn tất & Bảo hành';
+      case 'CANCELLED':
+        return 'Đã hủy';
+      default:
+        return 'Đang xử lý';
+    }
+  }
 
   constructor() {
     // Tự động đồng bộ form khi thông tin user thay đổi mà form chưa bị chỉnh sửa bẩn (pristine)
