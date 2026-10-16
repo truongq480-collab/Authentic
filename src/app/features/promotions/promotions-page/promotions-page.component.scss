@@ -952,222 +952,231 @@
   }
 
   // ---------------------------------------------------------------------------
-  // 6. TIERED GIFT REWARDS MATRIX (OBSIDIAN DARK)
+  // 6. TIERED GIFT REWARDS MATRIX (OBSIDIAN DARK - STITCH ALIGNED)
   // ---------------------------------------------------------------------------
   &__tiers {
     position: relative;
-    background-color: $color-obsidian-variant;
-    color: $text-light;
-    padding: 80px 0;
+    background-color: #31302d; // bg-inverse-surface Stitch chuẩn
+    color: #f3f0eb; // text-inverse-on-surface
+    padding: 80px 0; // py-20
     overflow: hidden;
 
     &-glow {
       position: absolute;
-      width: 400px;
-      height: 400px;
+      width: 384px; // w-96
+      height: 384px; // h-96
       border-radius: 50%;
       pointer-events: none;
-      filter: blur(100px);
+      filter: blur(64px); // blur-3xl
 
       &--top {
-        top: -150px;
-        left: -150px;
-        background: radial-gradient(circle, rgba(140, 94, 40, 0.25) 0%, transparent 70%);
+        top: -128px; // -top-32
+        left: -128px; // -left-32
+        background-color: rgba(112, 70, 18, 0.2); // bg-primary/20
       }
 
       &--bottom {
-        bottom: -150px;
-        right: -150px;
-        background: radial-gradient(circle, rgba(204, 167, 48, 0.2) 0%, transparent 70%);
+        bottom: -128px; // -bottom-32
+        right: -128px; // -right-32
+        background-color: rgba(115, 92, 0, 0.2); // bg-tertiary/20
       }
     }
 
     &-inner {
       position: relative;
-      z-index: 2;
+      z-index: 10;
       max-width: $container-max-width;
       margin: 0 auto;
       padding: 0 $container-padding;
     }
 
     &-header {
-      max-width: 760px;
+      max-width: 768px; // max-w-3xl
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      margin-bottom: 48px;
+      gap: 12px; // gap-3
+      margin-bottom: 56px; // mb-14
     }
 
     &-eyebrow {
       font-family: $font-sans;
       font-size: 10px;
-      font-weight: 700;
+      font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.25em;
-      color: $color-gold-accent;
+      color: #ffe088; // text-tertiary-fixed
     }
 
     &-title {
       font-family: $font-serif;
-      font-size: clamp(1.6rem, 2.8vw, 2.3rem);
+      font-size: clamp(1.875rem, 3.2vw, 2.25rem); // text-3xl sm:text-4xl
       font-weight: 500;
       line-height: 1.25;
-      color: #ffffff;
+      color: #f3f0eb; // text-inverse-on-surface
       margin: 0;
     }
 
     &-desc {
       font-family: $font-sans;
-      font-size: 13px;
-      line-height: 1.65;
-      color: rgba(243, 240, 235, 0.7);
+      font-size: 14px; // text-xs sm:text-sm
+      line-height: 1.625; // leading-relaxed
+      color: #d5c4b5; // text-outline-variant
       margin: 0;
     }
 
     &-grid {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 20px;
+      gap: 24px; // gap-6
 
-      @media (min-width: 600px) {
-        grid-template-columns: repeat(2, 1fr);
+      @media (min-width: 768px) {
+        grid-template-columns: repeat(2, 1fr); // md:grid-cols-2
       }
 
-      @media (min-width: 1100px) {
-        grid-template-columns: repeat(4, 1fr);
+      @media (min-width: 1024px) {
+        grid-template-columns: repeat(4, 1fr); // lg:grid-cols-4
       }
     }
 
     &-card {
-      background-color: rgba(255, 255, 255, 0.05);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      padding: 24px;
+      background-color: rgba(255, 255, 255, 0.05); // bg-surface-container-lowest/5
+      backdrop-filter: blur(4px); // backdrop-blur-sm
+      padding: 24px; // p-6
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       position: relative;
-      transition: background-color 0.25s ease;
+      border: none;
+      transition: background-color 0.2s ease, box-shadow 0.2s ease;
 
       &:hover {
-        background-color: rgba(255, 255, 255, 0.09);
+        background-color: rgba(255, 255, 255, 0.1); // hover:bg-surface-container-lowest/10
       }
 
       &--highest {
-        background-color: rgba(255, 255, 255, 0.08);
-        border-color: rgba(204, 167, 48, 0.4);
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        background-color: rgba(255, 255, 255, 0.1); // bg-surface-container-lowest/10
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.25), 0 4px 6px -4px rgba(0, 0, 0, 0.2); // shadow-lg
+        border: none;
 
-        .promotions__tier-threshold-value {
-          color: $color-gold-accent;
-        }
-
-        .promotions__tier-note {
-          color: $color-gold-accent;
-          font-weight: 600;
+        &:hover {
+          background-color: rgba(255, 255, 255, 0.15); // hover:bg-surface-container-lowest/15
         }
       }
     }
 
     &-highlight-ribbon {
       position: absolute;
-      top: -10px;
-      right: -10px;
-      background-color: $color-gold-accent;
-      color: #1a1600;
+      top: -8px; // -top-2
+      right: -8px; // -right-2
+      background-color: #ffe088; // bg-tertiary-fixed
+      color: #241a00; // text-on-tertiary-fixed
       font-family: $font-sans;
       font-size: 9px;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.1em;
-      padding: 4px 8px;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+      letter-spacing: 0.08em;
+      padding: 2px 8px;
+      border-radius: 2px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
     }
 
     &-top {
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 16px; // gap-4
     }
 
     &-step-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding-bottom: 12px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding-bottom: 12px; // pb-3
+      border-bottom: none;
     }
 
     &-step {
       font-family: $font-sans;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.16em;
-      color: #ffe088;
+      letter-spacing: 0.15em; // tracking-widest
+      color: #ffdcbc; // text-primary-fixed
+
+      &--highest {
+        color: #f6bb7c; // text-primary-fixed-dim
+      }
     }
 
     &-icon {
-      color: $color-gold-accent;
-      font-size: 20px;
+      color: #ffe088; // text-tertiary-fixed
+      font-size: 18px; // text-lg
     }
 
     &-threshold {
       &-label {
         font-family: $font-sans;
-        font-size: 11px;
-        color: rgba(243, 240, 235, 0.6);
+        font-size: 12px; // text-xs
+        color: #d5c4b5; // text-outline-variant
         display: block;
       }
 
       &-value {
         font-family: $font-serif;
-        font-size: 24px;
+        font-size: 24px; // text-2xl
         font-weight: 700;
-        color: #ffffff;
+        color: #f3f0eb; // text-inverse-on-surface
+        letter-spacing: -0.01em;
+
+        &--highest {
+          color: #ffe088; // text-tertiary-fixed
+        }
       }
     }
 
     &-benefits {
       list-style: none;
-      padding: 0;
+      padding: 12px 0 0 0; // pt-3
       margin: 0;
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      padding-top: 10px;
+      gap: 10px; // gap-2.5
     }
 
     &-benefit-item {
       display: flex;
       align-items: flex-start;
-      gap: 8px;
+      gap: 8px; // gap-2
       font-family: $font-sans;
-      font-size: 12px;
+      font-size: 12px; // text-xs
       line-height: 1.45;
-      color: rgba(243, 240, 235, 0.9);
+      color: rgba(243, 240, 235, 0.9); // text-inverse-on-surface/90
     }
 
     &-check {
-      color: $color-gold-accent;
-      font-size: 16px;
+      color: #ffe088; // text-tertiary-fixed
+      font-size: 14px; // text-sm
       flex-shrink: 0;
       margin-top: 2px;
     }
 
     &-footer {
-      padding-top: 20px;
-      margin-top: 20px;
-      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding-top: 24px; // pt-6
+      margin-top: 24px; // mt-6
+      border-top: none;
     }
 
     &-note {
       font-family: $font-sans;
-      font-size: 11px;
+      font-size: 11px; // text-[11px]
       text-transform: uppercase;
-      letter-spacing: 0.1em;
-      color: rgba(255, 224, 136, 0.8);
+      letter-spacing: 0.08em; // tracking-wider
+      color: rgba(255, 224, 136, 0.8); // text-tertiary-fixed/80
       display: block;
+
+      &--highest {
+        color: #ffe088; // text-tertiary-fixed
+        font-weight: 600;
+      }
     }
   }
 

@@ -321,13 +321,23 @@
 
             <div class="promotions__tier-top">
               <div class="promotions__tier-step-row">
-                <span class="promotions__tier-step">{{ tier.step }}</span>
+                <span
+                  class="promotions__tier-step"
+                  [class.promotions__tier-step--highest]="tier.isHighestTier"
+                >
+                  {{ tier.step }}
+                </span>
                 <span class="material-symbols-outlined promotions__tier-icon">{{ tier.icon }}</span>
               </div>
 
               <div class="promotions__tier-threshold">
                 <span class="promotions__tier-threshold-label">Đơn từ</span>
-                <div class="promotions__tier-threshold-value">{{ tier.minOrderValue | currencyVnd }}</div>
+                <div
+                  class="promotions__tier-threshold-value"
+                  [class.promotions__tier-threshold-value--highest]="tier.isHighestTier"
+                >
+                  {{ tier.minOrderValue | currencyVnd }}
+                </div>
               </div>
 
               <ul class="promotions__tier-benefits">
@@ -341,7 +351,12 @@
             </div>
 
             <div class="promotions__tier-footer">
-              <span class="promotions__tier-note">{{ tier.footerNote }}</span>
+              <span
+                class="promotions__tier-note"
+                [class.promotions__tier-note--highest]="tier.isHighestTier"
+              >
+                {{ tier.footerNote }}
+              </span>
             </div>
           </div>
         }
