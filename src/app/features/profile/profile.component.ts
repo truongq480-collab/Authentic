@@ -9,10 +9,10 @@ import { Component, ChangeDetectionStrategy, inject, signal, computed, OnInit } 
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink, ActivatedRoute } from '@angular/router';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { AuthService, UserProfile } from '../../../core/services/auth.service';
-import { CartService } from '../../../core/services/cart.service';
-import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
-import { MOCK_PERFUMES } from '../../../mock-data/perfumes.mock';
+import { AuthService, UserProfile } from '../../core/services/auth.service';
+import { CartService } from '../../core/services/cart.service';
+import { CurrencyVndPipe } from '../../shared/pipes/currency-vnd.pipe';
+import { MOCK_PERFUMES } from '../../mock-data/perfumes.mock';
 
 export type ProfileTab =
   | 'overview'
