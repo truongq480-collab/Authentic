@@ -72,7 +72,7 @@
     }
 
     &-content {
-      max-width: 780px;
+      max-width: 960px;
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -99,12 +99,13 @@
 
     &-title {
       font-family: $font-serif;
-      font-size: clamp(1.85rem, 3.5vw, 2.75rem);
+      font-size: clamp(1.75rem, 3.2vw, 2.5rem);
       font-weight: 500;
-      line-height: 1.2;
+      line-height: 1.25;
       color: $text-primary;
       margin: 0;
       letter-spacing: -0.01em;
+      text-wrap: balance;
     }
 
     &-desc {
@@ -113,7 +114,7 @@
       line-height: 1.65;
       color: $text-secondary;
       margin: 0;
-      max-width: 680px;
+      max-width: 760px;
     }
 
     &-badges {
@@ -480,11 +481,32 @@
     }
 
     &--center {
+      display: flex;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
       text-align: center;
-      align-items: center;
-      max-width: 680px;
+      max-width: 760px;
       margin-left: auto;
       margin-right: auto;
+
+      @media (min-width: 768px) {
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+      }
+
+      .promotions__section-title {
+        width: 100%;
+        text-align: center;
+        text-wrap: balance;
+      }
+
+      .promotions__section-desc {
+        max-width: 620px;
+        margin: 0 auto;
+        text-align: center;
+      }
     }
   }
 
@@ -509,6 +531,7 @@
     font-weight: 500;
     color: $text-primary;
     margin: 0;
+    text-wrap: balance;
   }
 
   &__section-desc {
