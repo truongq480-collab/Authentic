@@ -5,9 +5,10 @@
  * phân tích bản đồ khứu giác Olfactory DNA, danh sách yêu thích và cài đặt bảo mật.
  */
 
-import { Component, ChangeDetectionStrategy, inject, signal, computed, OnInit } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject, signal, computed, OnInit, DestroyRef, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink, ActivatedRoute } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService, UserProfile } from '../../core/services/auth.service';
 import { CartService } from '../../core/services/cart.service';
@@ -53,6 +54,7 @@ export class ProfileComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly destroyRef = inject(DestroyRef);
   readonly authService = inject(AuthService);
   readonly cartService = inject(CartService);
 
@@ -199,26 +201,47 @@ export class ProfileComponent implements OnInit {
     primaryAddress: [''],
   });
 
+  /** % Tiến độ đơn hàng theo statusStep */
+  readonly orderProgressPercent = computed<number>(() => {
+    const step = this.activeOrder().statusStep;
+    switch (step) {
+      case 1:
+        return 15;
+      case 2:
+        return 45;
+      case 3:
+        return 75;
+      case 4:
+        return 100;
+      default:
+        return 75;
+    }
+  });
+
+  constructor() {
+    // Tự động đồng bộ form khi thông tin user thay đổi mà form chưa bị chỉnh sửa bẩn (pristine)
+    effect(() => {
+      const user = this.currentUser();
+      if (user && this.profileForm.pristine) {
+        this.profileForm.patchValue({
+          name: user.name,
+          email: user.email,
+          phone: user.phone,
+          gender: user.gender || 'female',
+          birthday: user.birthday || '1994-11-28',
+          primaryAddress: user.primaryAddress || '',
+        });
+      }
+    });
+  }
+
   ngOnInit(): void {
-    // Đọc query param ?tab= nếu có
-    this.route.queryParams.subscribe((params) => {
+    // Đọc query param ?tab= nếu có, tự động hủy khi component destroy
+    this.route.queryParams.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       if (params['tab'] && this.isValidTab(params['tab'])) {
         this.activeTab.set(params['tab'] as ProfileTab);
       }
     });
-
-    // Điền dữ liệu từ currentUser vào form
-    const user = this.currentUser();
-    if (user) {
-      this.profileForm.patchValue({
-        name: user.name,
-        email: user.email,
-        phone: user.phone,
-        gender: user.gender || 'female',
-        birthday: user.birthday || '1994-11-28',
-        primaryAddress: user.primaryAddress || '',
-      });
-    }
   }
 
   /**
@@ -227,6 +250,24 @@ export class ProfileComponent implements OnInit {
   setTab(tab: ProfileTab): void {
     this.activeTab.set(tab);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /**
+   * Gửi yêu cầu đổi / đặt lại mật khẩu an toàn
+   */
+  requestPasswordChange(): void {
+    const email = this.profileForm.get('email')?.value || this.currentUser()?.email || 'email của quý khách';
+    this.showToast(`Đã gửi liên kết thay đổi mật khẩu an toàn tới ${email}. Vui lòng kiểm tra hộp thư!`);
+  }
+
+  /**
+   * Đăng ký nhận mẫu thử nếm hương Sommelier VIP
+   */
+  requestTasting(): void {
+    const perfume = this.olfactoryDna.recommendedPerfume;
+    this.showToast(
+      `Đã tiếp nhận yêu cầu gửi mẫu thử 2ml "${perfume.name}". Chuyên viên Sommelier sẽ liên hệ quý khách trong vòng 30 phút!`
+    );
   }
 
   /**

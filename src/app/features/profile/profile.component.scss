@@ -1,4 +1,4 @@
-@use 'src/styles/variables' as *;
+@use 'styles/variables' as *;
 
 // ==============================================================================
 // AUTHENTIC HAUTE PARFUMERIE - SALON PRIVÉ PROFILE STYLES
@@ -970,14 +970,24 @@
   padding: $space-md $space-lg;
   border-radius: 4px;
 
+  @media (max-width: 600px) {
+    padding: 12px 8px;
+  }
+
   &__track {
     position: absolute;
     left: 40px;
     right: 40px;
-    top: 36px;
+    top: 34px;
     height: 3px;
     background-color: $color-surface-container-highest;
     z-index: 0;
+
+    @media (max-width: 600px) {
+      left: 20px;
+      right: 20px;
+      top: 26px;
+    }
   }
 
   &__progress {
@@ -1007,8 +1017,17 @@
     justify-content: center;
     box-shadow: $shadow-sm;
 
+    @media (max-width: 600px) {
+      width: 28px;
+      height: 28px;
+    }
+
     .material-symbols-outlined {
       font-size: 18px;
+
+      @media (max-width: 600px) {
+        font-size: 14px;
+      }
     }
 
     &--pulse {
@@ -1029,6 +1048,11 @@
     letter-spacing: 0.05em;
     color: $color-obsidian;
 
+    @media (max-width: 600px) {
+      font-size: 8px;
+      letter-spacing: 0.02em;
+    }
+
     &--active {
       color: $color-primary;
     }
@@ -1041,6 +1065,10 @@
   &__time {
     font-size: 10px;
     color: $text-muted;
+
+    @media (max-width: 600px) {
+      font-size: 8px;
+    }
 
     &--active {
       color: $color-primary;

@@ -210,6 +210,19 @@
             <span class="profile-nav__badge profile-nav__badge--gold">4 mã</span>
           </button>
 
+          <button
+            type="button"
+            class="profile-nav__item"
+            [class.profile-nav__item--active]="activeTab() === 'security'"
+            (click)="setTab('security')"
+          >
+            <div class="profile-nav__item-left">
+              <span class="material-symbols-outlined profile-nav__icon">security</span>
+              <span>Bảo mật &amp; Mật khẩu</span>
+            </div>
+            <span class="material-symbols-outlined profile-nav__chevron">chevron_right</span>
+          </button>
+
           <div class="profile-nav__divider"></div>
 
           <button
@@ -238,7 +251,7 @@
             <a href="tel:19008899" class="profile-concierge-card__btn-msg">
               Nhắn Tin Chuyên Viên
             </a>
-            <a href="tel:19008899" class="profile-concierge-card__btn-call" title="Gọi Hotline VIP">
+            <a href="tel:19008899" class="profile-concierge-card__btn-call" title="Gọi Hotline VIP" aria-label="Gọi Hotline VIP">
               <span class="material-symbols-outlined">call</span>
             </a>
           </div>
@@ -310,43 +323,43 @@
             <!-- Order Status Stepper -->
             <div class="profile-stepper">
               <div class="profile-stepper__track">
-                <div class="profile-stepper__progress" style="width: 70%;"></div>
+                <div class="profile-stepper__progress" [style.width.%]="orderProgressPercent()"></div>
               </div>
 
               <!-- Bước 1: Đã xác nhận -->
-              <div class="profile-step profile-step--completed">
-                <div class="profile-step__marker">
-                  <span class="material-symbols-outlined">check</span>
+              <div class="profile-step" [class.profile-step--completed]="activeOrder().statusStep > 1" [class.profile-step--active]="activeOrder().statusStep === 1">
+                <div class="profile-step__marker" [class.profile-step__marker--pulse]="activeOrder().statusStep === 1" [class.profile-step__marker--idle]="activeOrder().statusStep < 1">
+                  <span class="material-symbols-outlined">{{ activeOrder().statusStep > 1 ? 'check' : 'receipt_long' }}</span>
                 </div>
-                <span class="profile-step__title">Đã xác nhận</span>
-                <span class="profile-step__time">09:15</span>
+                <span class="profile-step__title" [class.profile-step__title--active]="activeOrder().statusStep === 1" [class.profile-step__title--idle]="activeOrder().statusStep < 1">Đã xác nhận</span>
+                <span class="profile-step__time" [class.profile-step__time--active]="activeOrder().statusStep === 1">09:15</span>
               </div>
 
               <!-- Bước 2: Chiết vô trùng -->
-              <div class="profile-step profile-step--completed">
-                <div class="profile-step__marker">
-                  <span class="material-symbols-outlined">clean_hands</span>
+              <div class="profile-step" [class.profile-step--completed]="activeOrder().statusStep > 2" [class.profile-step--active]="activeOrder().statusStep === 2">
+                <div class="profile-step__marker" [class.profile-step__marker--pulse]="activeOrder().statusStep === 2" [class.profile-step__marker--idle]="activeOrder().statusStep < 2">
+                  <span class="material-symbols-outlined">{{ activeOrder().statusStep > 2 ? 'check' : 'clean_hands' }}</span>
                 </div>
-                <span class="profile-step__title">Chiết vô trùng</span>
-                <span class="profile-step__time">10:30</span>
+                <span class="profile-step__title" [class.profile-step__title--active]="activeOrder().statusStep === 2" [class.profile-step__title--idle]="activeOrder().statusStep < 2">Chiết vô trùng</span>
+                <span class="profile-step__time" [class.profile-step__time--active]="activeOrder().statusStep === 2">10:30</span>
               </div>
 
-              <!-- Bước 3: Đang hỏa tốc (Active) -->
-              <div class="profile-step profile-step--active">
-                <div class="profile-step__marker profile-step__marker--pulse">
-                  <span class="material-symbols-outlined">two_wheeler</span>
+              <!-- Bước 3: Đang hỏa tốc -->
+              <div class="profile-step" [class.profile-step--completed]="activeOrder().statusStep > 3" [class.profile-step--active]="activeOrder().statusStep === 3">
+                <div class="profile-step__marker" [class.profile-step__marker--pulse]="activeOrder().statusStep === 3" [class.profile-step__marker--idle]="activeOrder().statusStep < 3">
+                  <span class="material-symbols-outlined">{{ activeOrder().statusStep > 3 ? 'check' : 'two_wheeler' }}</span>
                 </div>
-                <span class="profile-step__title profile-step__title--active">Đang hỏa tốc</span>
-                <span class="profile-step__time profile-step__time--active">Bưu tá: {{ activeOrder().shipperName }}</span>
+                <span class="profile-step__title" [class.profile-step__title--active]="activeOrder().statusStep === 3" [class.profile-step__title--idle]="activeOrder().statusStep < 3">Đang hỏa tốc</span>
+                <span class="profile-step__time" [class.profile-step__time--active]="activeOrder().statusStep === 3">Bưu tá: {{ activeOrder().shipperName }}</span>
               </div>
 
               <!-- Bước 4: Hoàn tất -->
-              <div class="profile-step">
-                <div class="profile-step__marker profile-step__marker--idle">
+              <div class="profile-step" [class.profile-step--completed]="activeOrder().statusStep >= 4" [class.profile-step--active]="activeOrder().statusStep === 4">
+                <div class="profile-step__marker" [class.profile-step__marker--pulse]="activeOrder().statusStep === 4" [class.profile-step__marker--idle]="activeOrder().statusStep < 4">
                   <span class="material-symbols-outlined">home</span>
                 </div>
-                <span class="profile-step__title profile-step__title--idle">Hoàn tất</span>
-                <span class="profile-step__time">--:--</span>
+                <span class="profile-step__title" [class.profile-step__title--active]="activeOrder().statusStep === 4" [class.profile-step__title--idle]="activeOrder().statusStep < 4">Hoàn tất</span>
+                <span class="profile-step__time" [class.profile-step__time--active]="activeOrder().statusStep === 4">{{ activeOrder().statusStep === 4 ? '11:45' : '--:--' }}</span>
               </div>
             </div>
 
@@ -492,7 +505,7 @@
                       <strong class="profile-security-box__title">Mật khẩu đăng nhập</strong>
                       <span class="profile-security-box__sub">Cập nhật lần cuối: 3 tháng trước</span>
                     </div>
-                    <button type="button" class="profile-btn profile-btn--secondary" (click)="saveProfile()">
+                    <button type="button" class="profile-btn profile-btn--secondary" (click)="requestPasswordChange()">
                       Đổi Mật Khẩu
                     </button>
                   </div>
@@ -566,6 +579,7 @@
                       class="profile-wishlist-card__btn-fav"
                       (click)="removeFromWishlist(item.id)"
                       title="Bỏ yêu thích"
+                      aria-label="Bỏ yêu thích sản phẩm"
                     >
                       <span class="material-symbols-outlined">favorite</span>
                     </button>
@@ -691,7 +705,7 @@
                   <button
                     type="button"
                     class="profile-btn profile-btn--primary"
-                    (click)="saveProfile()"
+                    (click)="requestTasting()"
                   >
                     Yêu Cầu Nếm Hương
                   </button>
@@ -767,6 +781,7 @@
                       class="profile-wishlist-card__btn-fav"
                       (click)="removeFromWishlist(item.id)"
                       title="Bỏ yêu thích"
+                      aria-label="Bỏ yêu thích sản phẩm"
                     >
                       <span class="material-symbols-outlined">favorite</span>
                     </button>
@@ -911,7 +926,7 @@
                 <strong class="profile-security-box__title">Mật khẩu đăng nhập</strong>
                 <span class="profile-security-box__sub">Khuyến nghị mật khẩu từ 8 ký tự bao gồm chữ hoa, chữ thường và số</span>
               </div>
-              <button type="button" class="profile-btn profile-btn--secondary" (click)="saveProfile()">
+              <button type="button" class="profile-btn profile-btn--secondary" (click)="requestPasswordChange()">
                 Đổi Mật Khẩu
               </button>
             </div>
