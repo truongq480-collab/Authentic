@@ -1037,149 +1037,165 @@
         grid-template-columns: repeat(4, 1fr); // lg:grid-cols-4
       }
     }
+  }
 
-    &-card {
-      background-color: rgba(255, 255, 255, 0.05); // bg-surface-container-lowest/5
-      backdrop-filter: blur(4px); // backdrop-blur-sm
-      border: 1px solid rgba(255, 255, 255, 0.12); // Đóng khung kính mờ sắc nét
-      border-radius: 4px; // rounded (0.25rem)
-      padding: 24px; // p-6
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      position: relative;
-      transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  // ---------------------------------------------------------------------------
+  // 6.1 TIER CARDS (BEM: .promotions__tier-*)
+  // ---------------------------------------------------------------------------
+  &__tier-card,
+  &__tiers-card {
+    background-color: rgba(255, 255, 255, 0.05); // bg-surface-container-lowest/5
+    backdrop-filter: blur(4px); // backdrop-blur-sm
+    border: 1px solid rgba(255, 255, 255, 0.15); // Khung viền rõ nét
+    border-radius: 4px; // rounded (0.25rem)
+    padding: 24px; // p-6
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+
+    &:hover {
+      background-color: rgba(255, 255, 255, 0.1); // hover:bg-surface-container-lowest/10
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    &--highest {
+      background-color: rgba(255, 255, 255, 0.1); // bg-surface-container-lowest/10
+      border: 1px solid rgba(255, 224, 136, 0.55); // Khung viền mạ vàng đặc quyền cao cấp
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.25), 0 4px 6px -4px rgba(0, 0, 0, 0.2); // shadow-lg
 
       &:hover {
-        background-color: rgba(255, 255, 255, 0.1); // hover:bg-surface-container-lowest/10
-        border-color: rgba(255, 255, 255, 0.25);
-      }
-
-      &--highest {
-        background-color: rgba(255, 255, 255, 0.1); // bg-surface-container-lowest/10
-        border: 1px solid rgba(255, 224, 136, 0.45); // Khung viền mạ vàng đặc quyền cao cấp
-        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.25), 0 4px 6px -4px rgba(0, 0, 0, 0.2); // shadow-lg
-
-        &:hover {
-          background-color: rgba(255, 255, 255, 0.15); // hover:bg-surface-container-lowest/15
-          border-color: rgba(255, 224, 136, 0.75);
-        }
+        background-color: rgba(255, 255, 255, 0.15); // hover:bg-surface-container-lowest/15
+        border-color: rgba(255, 224, 136, 0.85);
       }
     }
+  }
 
-    &-highlight-ribbon {
-      position: absolute;
-      top: -8px; // -top-2
-      right: -8px; // -right-2
-      background-color: #ffe088; // bg-tertiary-fixed
-      color: #241a00; // text-on-tertiary-fixed
-      font-family: $font-sans;
-      font-size: 9px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      padding: 2px 8px;
-      border-radius: 2px;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  &__tier-highlight-ribbon,
+  &__tiers-highlight-ribbon {
+    position: absolute;
+    top: -8px; // -top-2
+    right: -8px; // -right-2
+    background-color: #ffe088; // bg-tertiary-fixed
+    color: #241a00; // text-on-tertiary-fixed
+    font-family: $font-sans;
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 2px 8px;
+    border-radius: 2px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    z-index: 2;
+  }
+
+  &__tier-top,
+  &__tiers-top {
+    display: flex;
+    flex-direction: column;
+    gap: 16px; // gap-4
+  }
+
+  &__tier-step-row,
+  &__tiers-step-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 12px; // pb-3
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12); // Đường kẻ ngang rõ nét dưới Mốc
+  }
+
+  &__tier-step,
+  &__tiers-step {
+    font-family: $font-sans;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.15em; // tracking-widest
+    color: #ffdcbc; // text-primary-fixed
+
+    &--highest {
+      color: #f6bb7c; // text-primary-fixed-dim
     }
+  }
 
-    &-top {
-      display: flex;
-      flex-direction: column;
-      gap: 16px; // gap-4
-    }
+  &__tier-icon,
+  &__tiers-icon {
+    color: #ffe088; // text-tertiary-fixed
+    font-size: 18px; // text-lg
+  }
 
-    &-step-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding-bottom: 12px; // pb-3
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08); // Phân chia tiêu đề mốc
-    }
-
-    &-step {
-      font-family: $font-sans;
-      font-size: 10px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.15em; // tracking-widest
-      color: #ffdcbc; // text-primary-fixed
-
-      &--highest {
-        color: #f6bb7c; // text-primary-fixed-dim
-      }
-    }
-
-    &-icon {
-      color: #ffe088; // text-tertiary-fixed
-      font-size: 18px; // text-lg
-    }
-
-    &-threshold {
-      &-label {
-        font-family: $font-sans;
-        font-size: 12px; // text-xs
-        color: #d5c4b5; // text-outline-variant
-        display: block;
-      }
-
-      &-value {
-        font-family: $font-serif;
-        font-size: 24px; // text-2xl
-        font-weight: 700;
-        color: #f3f0eb; // text-inverse-on-surface
-        letter-spacing: -0.01em;
-
-        &--highest {
-          color: #ffe088; // text-tertiary-fixed
-        }
-      }
-    }
-
-    &-benefits {
-      list-style: none;
-      padding: 12px 0 0 0; // pt-3
-      margin: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 10px; // gap-2.5
-    }
-
-    &-benefit-item {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px; // gap-2
+  &__tier-threshold,
+  &__tiers-threshold {
+    &-label {
       font-family: $font-sans;
       font-size: 12px; // text-xs
-      line-height: 1.45;
-      color: rgba(243, 240, 235, 0.9); // text-inverse-on-surface/90
-    }
-
-    &-check {
-      color: #ffe088; // text-tertiary-fixed
-      font-size: 14px; // text-sm
-      flex-shrink: 0;
-      margin-top: 2px;
-    }
-
-    &-footer {
-      padding-top: 24px; // pt-6
-      margin-top: 24px; // mt-6
-      border-top: 1px solid rgba(255, 255, 255, 0.08); // Phân chia ghi chú chân thẻ
-    }
-
-    &-note {
-      font-family: $font-sans;
-      font-size: 11px; // text-[11px]
-      text-transform: uppercase;
-      letter-spacing: 0.08em; // tracking-wider
-      color: rgba(255, 224, 136, 0.8); // text-tertiary-fixed/80
+      color: #d5c4b5; // text-outline-variant
       display: block;
+    }
+
+    &-value {
+      font-family: $font-serif;
+      font-size: 24px; // text-2xl
+      font-weight: 700;
+      color: #f3f0eb; // text-inverse-on-surface
+      letter-spacing: -0.01em;
 
       &--highest {
         color: #ffe088; // text-tertiary-fixed
-        font-weight: 600;
       }
+    }
+  }
+
+  &__tier-benefits,
+  &__tiers-benefits {
+    list-style: none;
+    padding: 12px 0 0 0; // pt-3
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px; // gap-2.5
+  }
+
+  &__tier-benefit-item,
+  &__tiers-benefit-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px; // gap-2
+    font-family: $font-sans;
+    font-size: 12px; // text-xs
+    line-height: 1.45;
+    color: rgba(243, 240, 235, 0.9); // text-inverse-on-surface/90
+  }
+
+  &__tier-check,
+  &__tiers-check {
+    color: #ffe088; // text-tertiary-fixed
+    font-size: 14px; // text-sm
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  &__tier-footer,
+  &__tiers-footer {
+    padding-top: 24px; // pt-6
+    margin-top: 24px; // mt-6
+    border-top: 1px solid rgba(255, 255, 255, 0.12); // Đường kẻ ngang rõ nét trên Quà tặng
+  }
+
+  &__tier-note,
+  &__tiers-note {
+    font-family: $font-sans;
+    font-size: 11px; // text-[11px]
+    text-transform: uppercase;
+    letter-spacing: 0.08em; // tracking-wider
+    color: rgba(255, 224, 136, 0.8); // text-tertiary-fixed/80
+    display: block;
+
+    &--highest {
+      color: #ffe088; // text-tertiary-fixed
+      font-weight: 600;
     }
   }
 
