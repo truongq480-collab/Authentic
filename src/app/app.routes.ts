@@ -60,6 +60,12 @@ export const routes: Routes = [
           import('./features/cart/checkout/checkout.component').then((m) => m.CheckoutComponent),
       },
       {
+        path: 'profile',
+        title: 'Hồ Sơ Cá Nhân & Không Gian Thượng Khách | AUTHENTIC Haute Parfumerie',
+        loadComponent: () =>
+          import('./features/profile/profile.component').then((m) => m.ProfileComponent),
+      },
+      {
         path: 'order-tracking',
         loadComponent: () =>
           import('./features/orders/order-tracking/order-tracking.component').then(

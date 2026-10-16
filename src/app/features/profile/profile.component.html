@@ -1,0 +1,962 @@
+<div class="profile-page">
+  <!-- Toast Notification -->
+  @if (toastMessage()) {
+    <div class="profile-toast" role="alert" aria-live="polite">
+      <span class="material-symbols-outlined profile-toast__icon">check_circle</span>
+      <span class="profile-toast__text">{{ toastMessage() }}</span>
+    </div>
+  }
+
+  <!-- Breadcrumb Navigation -->
+  <nav class="profile-breadcrumb" aria-label="Breadcrumb">
+    <div class="profile-breadcrumb__container">
+      <ol class="profile-breadcrumb__list">
+        <li class="profile-breadcrumb__item">
+          <a routerLink="/" class="profile-breadcrumb__link">Trang Chủ</a>
+        </li>
+        <li class="profile-breadcrumb__separator" aria-hidden="true">&rsaquo;</li>
+        <li class="profile-breadcrumb__item profile-breadcrumb__item--active" aria-current="page">
+          Hồ Sơ Cá Nhân &amp; Salon Privé
+        </li>
+      </ol>
+    </div>
+  </nav>
+
+  <div class="profile-page__container">
+    <!-- Top Editorial Welcome Banner -->
+    <header class="profile-hero">
+      <div class="profile-hero__glow" aria-hidden="true"></div>
+      <div class="profile-hero__content">
+        <div class="profile-hero__meta">
+          <div class="profile-hero__badge">
+            <span class="material-symbols-outlined profile-hero__badge-icon">stars</span>
+            <span>Salon Privé &bull; Không Gian Thượng Khách</span>
+          </div>
+          <h1 class="profile-hero__title">Kính chào, {{ currentUser()?.name || 'Nguyễn Ngọc Trâm' }}</h1>
+          <p class="profile-hero__desc">
+            Tận hưởng đặc quyền chiết hương thủ công trong phòng vô trùng, tích lũy điểm thưởng và nhận các gợi ý khứu giác dành riêng cho phong vị của quý cô.
+          </p>
+        </div>
+
+        <div class="profile-hero__member-card">
+          <div class="profile-hero__card-icon">
+            <span class="material-symbols-outlined">diamond</span>
+          </div>
+          <div class="profile-hero__card-info">
+            <span class="profile-hero__card-label">Thẻ Định Danh VIP</span>
+            <strong class="profile-hero__card-code">{{ currentUser()?.memberCode || 'VIP-GOLD-8829' }}</strong>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main 12-Column Grid Layout (Sidebar + Content) -->
+    <div class="profile-grid">
+      <!-- Left Sidebar (4 Columns) -->
+      <aside class="profile-sidebar">
+        <!-- Profile Tier Card -->
+        <div class="profile-tier-card">
+          <div class="profile-tier-card__header">
+            <div class="profile-tier-card__avatar-wrap">
+              <img
+                [src]="currentUser()?.avatarUrl || 'https://lh3.googleusercontent.com/aida-public/AB6AXuBt8EEOOjgvjbDpK9CKaQvcji3VUGYtuoYKPw5BMLnbz5VE8Bz7oND4g1k0nEw-GrTRolfjztoINyFlvh67soRZfENqeih7_-qjC45CNvMGGpK72bNd6G04dWvSTjtwe8GNGg1gHt1MM6Y0kmFj_9GlUBiBLiLZuTzjZoW6JQd_BqInukIsI5HmBh_eHzqI46HwRnr43-7o27a3yxgF8Ts6Dh5KO-X21uYENyhYHXXhterGZAGhdBq9XQ'"
+                [alt]="currentUser()?.name || 'Avatar'"
+                class="profile-tier-card__avatar"
+              />
+              <span class="profile-tier-card__crown" title="Hội viên VIP Gold">
+                <span class="material-symbols-outlined">workspace_premium</span>
+              </span>
+            </div>
+
+            <div class="profile-tier-card__user-info">
+              <strong class="profile-tier-card__user-name">{{ currentUser()?.name || 'Nguyễn Ngọc Trâm' }}</strong>
+              <span class="profile-tier-card__user-email">{{ currentUser()?.email || 'tram.nguyen@hauteparfum.vn' }}</span>
+              <div class="profile-tier-card__badge-pill">
+                <span class="material-symbols-outlined">verified</span>
+                <span>{{ currentUser()?.tierLabel || 'Hội Viên VIP Gold' }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tier Progress Bar -->
+          <div class="profile-tier-progress">
+            <div class="profile-tier-progress__label-row">
+              <span class="profile-tier-progress__label">Tiến độ thăng hạng Platinum</span>
+              <strong class="profile-tier-progress__points">{{ currentUser()?.points || 4850 }} / 5.000 pts</strong>
+            </div>
+
+            <div class="profile-tier-progress__track" role="progressbar" [attr.aria-valuenow]="tierProgressPercent()" aria-valuemin="0" aria-valuemax="100">
+              <div class="profile-tier-progress__fill" [style.width.%]="tierProgressPercent()"></div>
+            </div>
+
+            <div class="profile-tier-progress__sub-row">
+              <span>Đã tích {{ currentUser()?.points || 4850 }} điểm</span>
+              <span class="profile-tier-progress__highlight">Cần thêm {{ pointsNeededForNextTier() }} pts (-8% trọn đời)</span>
+            </div>
+          </div>
+
+          <!-- Meta Info -->
+          <div class="profile-tier-card__meta-row">
+            <span class="profile-tier-card__meta-item">
+              <span class="material-symbols-outlined">calendar_month</span>
+              <span>Thành viên từ {{ currentUser()?.joinedDate || '10/2023' }}</span>
+            </span>
+            <span class="profile-tier-card__meta-item">
+              <span class="material-symbols-outlined">pin_drop</span>
+              <span>{{ currentUser()?.city || 'TP. Hồ Chí Minh' }}</span>
+            </span>
+          </div>
+
+          <!-- Quick Action Buttons -->
+          <div class="profile-tier-card__quick-actions">
+            <button
+              type="button"
+              class="profile-tier-card__btn-quick"
+              (click)="setTab('overview')"
+              title="Chỉnh sửa hồ sơ"
+            >
+              <span class="material-symbols-outlined">edit</span>
+              <span>Chỉnh sửa hồ sơ</span>
+            </button>
+            <button
+              type="button"
+              class="profile-tier-card__btn-quick"
+              (click)="setTab('security')"
+              title="Bảo mật &amp; Mật khẩu"
+            >
+              <span class="material-symbols-outlined">lock_reset</span>
+              <span>Bảo mật &amp; Mật khẩu</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Dashboard Navigation Menu -->
+        <nav class="profile-nav" aria-label="Menu cá nhân">
+          <button
+            type="button"
+            class="profile-nav__item"
+            [class.profile-nav__item--active]="activeTab() === 'overview'"
+            (click)="setTab('overview')"
+          >
+            <div class="profile-nav__item-left">
+              <span class="material-symbols-outlined profile-nav__icon">dashboard</span>
+              <span>Tổng quan tài khoản</span>
+            </div>
+            <span class="material-symbols-outlined profile-nav__chevron">chevron_right</span>
+          </button>
+
+          <button
+            type="button"
+            class="profile-nav__item"
+            [class.profile-nav__item--active]="activeTab() === 'orders'"
+            (click)="setTab('orders')"
+          >
+            <div class="profile-nav__item-left">
+              <span class="material-symbols-outlined profile-nav__icon">local_shipping</span>
+              <span>Lịch sử &amp; Theo dõi đơn hàng</span>
+            </div>
+            <span class="profile-nav__badge profile-nav__badge--amber">1 đang giao</span>
+          </button>
+
+          <button
+            type="button"
+            class="profile-nav__item"
+            [class.profile-nav__item--active]="activeTab() === 'wishlist'"
+            (click)="setTab('wishlist')"
+          >
+            <div class="profile-nav__item-left">
+              <span class="material-symbols-outlined profile-nav__icon">favorite</span>
+              <span>Danh sách yêu thích</span>
+            </div>
+            <span class="profile-nav__badge">{{ wishlistItems().length }} mục</span>
+          </button>
+
+          <button
+            type="button"
+            class="profile-nav__item"
+            [class.profile-nav__item--active]="activeTab() === 'wardrobe'"
+            (click)="setTab('wardrobe')"
+          >
+            <div class="profile-nav__item-left">
+              <span class="material-symbols-outlined profile-nav__icon">science</span>
+              <span>Tủ hương cá nhân (Wardrobe)</span>
+            </div>
+            <span class="material-symbols-outlined profile-nav__chevron">chevron_right</span>
+          </button>
+
+          <button
+            type="button"
+            class="profile-nav__item"
+            [class.profile-nav__item--active]="activeTab() === 'addresses'"
+            (click)="setTab('addresses')"
+          >
+            <div class="profile-nav__item-left">
+              <span class="material-symbols-outlined profile-nav__icon">location_on</span>
+              <span>Sổ địa chỉ nhận hàng</span>
+            </div>
+            <span class="material-symbols-outlined profile-nav__chevron">chevron_right</span>
+          </button>
+
+          <button
+            type="button"
+            class="profile-nav__item"
+            [class.profile-nav__item--active]="activeTab() === 'vouchers'"
+            (click)="setTab('vouchers')"
+          >
+            <div class="profile-nav__item-left">
+              <span class="material-symbols-outlined profile-nav__icon">confirmation_number</span>
+              <span>Ưu đãi &amp; Voucher của tôi</span>
+            </div>
+            <span class="profile-nav__badge profile-nav__badge--gold">4 mã</span>
+          </button>
+
+          <div class="profile-nav__divider"></div>
+
+          <button
+            type="button"
+            class="profile-nav__item profile-nav__item--logout"
+            (click)="logout()"
+          >
+            <div class="profile-nav__item-left">
+              <span class="material-symbols-outlined profile-nav__icon">logout</span>
+              <span>Đăng xuất tài khoản</span>
+            </div>
+          </button>
+        </nav>
+
+        <!-- Dedicated Sommelier Assistance Card -->
+        <div class="profile-concierge-card">
+          <div class="profile-concierge-card__badge">
+            <span class="material-symbols-outlined">support_agent</span>
+            <span>Chuyên Viên Mùi Hương Riêng</span>
+          </div>
+          <h4 class="profile-concierge-card__title">Cố Vấn Hương Thơm VIP</h4>
+          <p class="profile-concierge-card__desc">
+            Quý khách muốn thử mùi hương hiếm trước khi chiết? Liên hệ ngay cố vấn riêng phụ trách tài khoản để nhận mẫu thử 2ml miễn phí tại boutique.
+          </p>
+          <div class="profile-concierge-card__actions">
+            <a href="tel:19008899" class="profile-concierge-card__btn-msg">
+              Nhắn Tin Chuyên Viên
+            </a>
+            <a href="tel:19008899" class="profile-concierge-card__btn-call" title="Gọi Hotline VIP">
+              <span class="material-symbols-outlined">call</span>
+            </a>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Dashboard Area (8 Columns) -->
+      <section class="profile-main">
+        <!-- ================================================================= -->
+        <!-- TAB 1: TỔNG QUAN TÀI KHOẢN (OVERVIEW)                            -->
+        <!-- ================================================================= -->
+        @if (activeTab() === 'overview') {
+          <!-- 1. Quick Stats Cards -->
+          <div class="profile-stats-grid">
+            <div class="profile-stat-card">
+              <div class="profile-stat-card__header">
+                <span class="profile-stat-card__label">Điểm Thưởng</span>
+                <span class="material-symbols-outlined profile-stat-card__icon profile-stat-card__icon--primary">toll</span>
+              </div>
+              <strong class="profile-stat-card__value">{{ currentUser()?.points || 4850 | number }}</strong>
+              <span class="profile-stat-card__sub">Quy đổi 240.000₫</span>
+            </div>
+
+            <div class="profile-stat-card">
+              <div class="profile-stat-card__header">
+                <span class="profile-stat-card__label">Đã Mua Thành Công</span>
+                <span class="material-symbols-outlined profile-stat-card__icon">package_2</span>
+              </div>
+              <strong class="profile-stat-card__value">{{ currentUser()?.totalOrdersCount || 12 }} đơn</strong>
+              <span class="profile-stat-card__sub profile-stat-card__sub--muted">100% chính hãng</span>
+            </div>
+
+            <div class="profile-stat-card">
+              <div class="profile-stat-card__header">
+                <span class="profile-stat-card__label">Tủ Hương Sở Hữu</span>
+                <span class="material-symbols-outlined profile-stat-card__icon profile-stat-card__icon--primary">auto_stories</span>
+              </div>
+              <strong class="profile-stat-card__value">{{ currentUser()?.perfumeWardrobeCount || 8 }} chai</strong>
+              <span class="profile-stat-card__sub profile-stat-card__sub--muted">5 Niche &bull; 3 Designer</span>
+            </div>
+
+            <div class="profile-stat-card">
+              <div class="profile-stat-card__header">
+                <span class="profile-stat-card__label">Hạng Hội Viên</span>
+                <span class="material-symbols-outlined profile-stat-card__icon profile-stat-card__icon--gold">shield_with_heart</span>
+              </div>
+              <strong class="profile-stat-card__value">{{ currentUser()?.tierLabel || 'VIP Gold' }}</strong>
+              <span class="profile-stat-card__sub">-{{ currentUser()?.lifetimeDiscount || 5 }}% Mọi hóa đơn</span>
+            </div>
+          </div>
+
+          <!-- 2. Active Order Tracking Box -->
+          <div class="profile-order-card">
+            <div class="profile-order-card__header">
+              <div>
+                <div class="profile-order-card__badge-live">
+                  <span class="material-symbols-outlined">local_shipping</span>
+                  <span>Theo Dõi Đơn Hàng Thời Gian Thực</span>
+                </div>
+                <h2 class="profile-order-card__title">Đơn hàng {{ activeOrder().orderNumber }}</h2>
+                <p class="profile-order-card__meta">Khởi tạo ngày: {{ activeOrder().date }} &bull; Thanh toán: {{ activeOrder().paymentMethod }}</p>
+              </div>
+              <div class="profile-order-card__eta-badge">
+                <span class="profile-order-card__eta-pulse"></span>
+                <span>Dự kiến giao: {{ activeOrder().eta }}</span>
+              </div>
+            </div>
+
+            <!-- Order Status Stepper -->
+            <div class="profile-stepper">
+              <div class="profile-stepper__track">
+                <div class="profile-stepper__progress" style="width: 70%;"></div>
+              </div>
+
+              <!-- Bước 1: Đã xác nhận -->
+              <div class="profile-step profile-step--completed">
+                <div class="profile-step__marker">
+                  <span class="material-symbols-outlined">check</span>
+                </div>
+                <span class="profile-step__title">Đã xác nhận</span>
+                <span class="profile-step__time">09:15</span>
+              </div>
+
+              <!-- Bước 2: Chiết vô trùng -->
+              <div class="profile-step profile-step--completed">
+                <div class="profile-step__marker">
+                  <span class="material-symbols-outlined">clean_hands</span>
+                </div>
+                <span class="profile-step__title">Chiết vô trùng</span>
+                <span class="profile-step__time">10:30</span>
+              </div>
+
+              <!-- Bước 3: Đang hỏa tốc (Active) -->
+              <div class="profile-step profile-step--active">
+                <div class="profile-step__marker profile-step__marker--pulse">
+                  <span class="material-symbols-outlined">two_wheeler</span>
+                </div>
+                <span class="profile-step__title profile-step__title--active">Đang hỏa tốc</span>
+                <span class="profile-step__time profile-step__time--active">Bưu tá: {{ activeOrder().shipperName }}</span>
+              </div>
+
+              <!-- Bước 4: Hoàn tất -->
+              <div class="profile-step">
+                <div class="profile-step__marker profile-step__marker--idle">
+                  <span class="material-symbols-outlined">home</span>
+                </div>
+                <span class="profile-step__title profile-step__title--idle">Hoàn tất</span>
+                <span class="profile-step__time">--:--</span>
+              </div>
+            </div>
+
+            <!-- Items inside package -->
+            <div class="profile-order-card__items-section">
+              <span class="profile-order-card__section-label">Chi tiết chai chiết trong kiện:</span>
+              <div class="profile-order-card__items-grid">
+                @for (item of activeOrder().items; track item.name) {
+                  <div class="profile-order-item">
+                    <img [src]="item.image" [alt]="item.name" class="profile-order-item__thumb" />
+                    <div class="profile-order-item__info">
+                      <span class="profile-order-item__brand">{{ item.brand }}</span>
+                      <strong class="profile-order-item__name">{{ item.name }}</strong>
+                      <div class="profile-order-item__meta-row">
+                        <span class="profile-order-item__tag">{{ item.volume }}</span>
+                        <span class="profile-order-item__qty">&times; {{ item.quantity }}</span>
+                      </div>
+                      <span class="profile-order-item__price">{{ item.price | currencyVnd }}</span>
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+
+            <!-- Order Card Footer Actions -->
+            <div class="profile-order-card__footer">
+              <div class="profile-order-card__guarantee">
+                <span class="material-symbols-outlined">verified</span>
+                <span>Bảo hành chính hãng trọn đời cho từng giọt hương chiết</span>
+              </div>
+              <div class="profile-order-card__actions">
+                <a routerLink="/order-tracking" class="profile-btn profile-btn--outline">
+                  Hỗ Trợ Bảo Hành
+                </a>
+                <a href="tel:0902128899" class="profile-btn profile-btn--secondary">
+                  <span class="material-symbols-outlined">call</span>
+                  <span>Bưu Tá ({{ activeOrder().shipperPhone }})</span>
+                </a>
+                <a routerLink="/order-tracking" class="profile-btn profile-btn--primary">
+                  Xem Chi Tiết Đơn Hàng
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. Hồ Sơ Cá Nhân & Cài Đặt Bảo Mật -->
+          <div class="profile-form-card">
+            <header class="profile-form-card__header">
+              <div>
+                <div class="profile-form-card__badge">
+                  <span class="material-symbols-outlined">manage_accounts</span>
+                  <span>Salon Privé &bull; Thông Tin Thượng Khách</span>
+                </div>
+                <h3 class="profile-form-card__title">Hồ Sơ Cá Nhân &amp; Cài Đặt Bảo Mật</h3>
+              </div>
+              <button type="button" class="profile-btn profile-btn--primary" (click)="saveProfile()">
+                <span class="material-symbols-outlined">save</span>
+                <span>Lưu Thay Đổi</span>
+              </button>
+            </header>
+
+            <form [formGroup]="profileForm" class="profile-form-card__body">
+              <div class="profile-form-card__columns">
+                <!-- Cột Trái: Thông tin cá nhân -->
+                <div class="profile-form-col">
+                  <div class="profile-form-col__title">
+                    <span class="material-symbols-outlined">badge</span>
+                    <span>Thông Tin Cá Nhân</span>
+                  </div>
+
+                  <div class="profile-form-group">
+                    <label class="profile-form-label" for="profileName">Họ và tên</label>
+                    <div class="profile-input-wrap">
+                      <input id="profileName" type="text" formControlName="name" class="profile-input" placeholder="Nguyễn Ngọc Trâm" />
+                    </div>
+                  </div>
+
+                  <div class="profile-form-group">
+                    <label class="profile-form-label" for="profileEmail">Email đăng ký</label>
+                    <div class="profile-input-wrap">
+                      <input id="profileEmail" type="email" formControlName="email" class="profile-input" placeholder="tram.nguyen@hauteparfum.vn" />
+                      <span class="material-symbols-outlined profile-input-wrap__icon profile-input-wrap__icon--verified" title="Đã xác thực">verified</span>
+                    </div>
+                  </div>
+
+                  <div class="profile-form-row">
+                    <div class="profile-form-group">
+                      <label class="profile-form-label" for="profilePhone">Số điện thoại</label>
+                      <div class="profile-input-wrap">
+                        <input id="profilePhone" type="text" formControlName="phone" class="profile-input" placeholder="0988 345 392" />
+                        <span class="profile-input-wrap__pill">OTP Ok</span>
+                      </div>
+                    </div>
+
+                    <div class="profile-form-group">
+                      <label class="profile-form-label" for="profileGender">Giới tính</label>
+                      <div class="profile-input-wrap">
+                        <select id="profileGender" formControlName="gender" class="profile-input profile-select">
+                          <option value="female">Nữ (Quý cô)</option>
+                          <option value="male">Nam (Quý ông)</option>
+                          <option value="other">Khác</option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="profile-form-group">
+                    <div class="profile-form-label-row">
+                      <label class="profile-form-label" for="profileBirthday">Ngày sinh</label>
+                      <span class="profile-form-privilege">
+                        <span class="material-symbols-outlined">card_giftcard</span>
+                        <span>Quà tặng Flacon 10ml</span>
+                      </span>
+                    </div>
+                    <div class="profile-input-wrap">
+                      <input id="profileBirthday" type="text" formControlName="birthday" class="profile-input" placeholder="28 / 11 / 1994" />
+                      <span class="material-symbols-outlined profile-input-wrap__icon">cake</span>
+                    </div>
+                    <p class="profile-form-note">
+                      Đặc quyền VIP: Tặng Flacon 10ml nước hoa Niche tự chọn &amp; Voucher thường niên 500.000₫ trong tháng sinh nhật.
+                    </p>
+                  </div>
+
+                  <div class="profile-form-group">
+                    <label class="profile-form-label" for="profileAddress">Địa chỉ liên hệ chính</label>
+                    <div class="profile-input-wrap">
+                      <input id="profileAddress" type="text" formControlName="primaryAddress" class="profile-input" placeholder="Villa 18, Khu Đô Thị Sala, Phường An Lợi Đông, TP. Thủ Đức, TP. HCM" />
+                      <span class="material-symbols-outlined profile-input-wrap__icon">pin_drop</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Cột Phải: Bảo mật tài khoản -->
+                <div class="profile-form-col profile-form-col--security">
+                  <div class="profile-form-col__title">
+                    <span class="material-symbols-outlined">security</span>
+                    <span>Bảo Mật Tài Khoản</span>
+                  </div>
+
+                  <!-- Mật khẩu đăng nhập -->
+                  <div class="profile-security-box">
+                    <div class="profile-security-box__info">
+                      <strong class="profile-security-box__title">Mật khẩu đăng nhập</strong>
+                      <span class="profile-security-box__sub">Cập nhật lần cuối: 3 tháng trước</span>
+                    </div>
+                    <button type="button" class="profile-btn profile-btn--secondary" (click)="saveProfile()">
+                      Đổi Mật Khẩu
+                    </button>
+                  </div>
+
+                  <!-- Xác thực 2 bước (2FA) -->
+                  <div class="profile-security-box">
+                    <div class="profile-security-box__info">
+                      <div class="profile-security-box__title-row">
+                        <strong class="profile-security-box__title">Xác thực hai yếu tố (2FA)</strong>
+                        <span class="profile-security-box__pill" [class.profile-security-box__pill--off]="!twoFactorEnabled()">
+                          {{ twoFactorEnabled() ? 'Đang bật' : 'Đang tắt' }}
+                        </span>
+                      </div>
+                      <span class="profile-security-box__sub">Bảo vệ bằng mã OTP SMS khi đăng nhập trên thiết bị lạ</span>
+                    </div>
+                    <button type="button" class="profile-btn profile-btn--secondary" (click)="toggleTwoFactor()">
+                      {{ twoFactorEnabled() ? 'Tắt' : 'Kích hoạt' }}
+                    </button>
+                  </div>
+
+                  <!-- Thiết bị đang đăng nhập -->
+                  <div class="profile-security-box profile-security-box--column">
+                    <div class="profile-security-box__header-row">
+                      <div class="profile-security-box__info">
+                        <strong class="profile-security-box__title">Thiết bị đang đăng nhập</strong>
+                        <span class="profile-security-box__sub">{{ devices().length }} thiết bị nhận diện tại TP. Hồ Chí Minh</span>
+                      </div>
+                      <span class="material-symbols-outlined profile-security-box__icon">devices</span>
+                    </div>
+
+                    <div class="profile-device-list">
+                      @for (dev of devices(); track dev.id) {
+                        <div class="profile-device-item">
+                          <span>{{ dev.name }}</span>
+                          <strong class="profile-device-item__status">{{ dev.isCurrent ? 'Hoạt động' : 'Đã kết nối' }}</strong>
+                        </div>
+                      }
+                    </div>
+
+                    <button type="button" class="profile-btn profile-btn--danger" (click)="logoutOtherDevices()">
+                      <span class="material-symbols-outlined">power_settings_new</span>
+                      <span>Đăng xuất thiết bị khác</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <!-- 4. Danh Sách Yêu Thích (Wishlist Preview) -->
+          <div class="profile-wishlist-section">
+            <header class="profile-section-header">
+              <div>
+                <span class="profile-section-header__tag">Bộ sưu tập đang cân nhắc</span>
+                <h3 class="profile-section-header__title">Danh Sách Yêu Thích (Wishlist)</h3>
+              </div>
+              <button type="button" class="profile-section-header__link" (click)="setTab('wishlist')">
+                <span>Xem tất cả ({{ wishlistItems().length }})</span>
+                <span class="material-symbols-outlined">arrow_forward</span>
+              </button>
+            </header>
+
+            <div class="profile-wishlist-grid">
+              @for (item of wishlistItems(); track item.id) {
+                <div class="profile-wishlist-card">
+                  <div class="profile-wishlist-card__image-box">
+                    <img [src]="item.image" [alt]="item.name" class="profile-wishlist-card__image" />
+                    <span class="profile-wishlist-card__tag">{{ item.tag }}</span>
+                    <button
+                      type="button"
+                      class="profile-wishlist-card__btn-fav"
+                      (click)="removeFromWishlist(item.id)"
+                      title="Bỏ yêu thích"
+                    >
+                      <span class="material-symbols-outlined">favorite</span>
+                    </button>
+                  </div>
+
+                  <div class="profile-wishlist-card__body">
+                    <span class="profile-wishlist-card__brand">{{ item.brand }}</span>
+                    <h4 class="profile-wishlist-card__name">{{ item.name }}</h4>
+                    <p class="profile-wishlist-card__notes">{{ item.notes }}</p>
+
+                    <div class="profile-wishlist-card__footer">
+                      <div class="profile-wishlist-card__price-row">
+                        <span class="profile-wishlist-card__price-label">Chiết 10ml:</span>
+                        <strong class="profile-wishlist-card__price">{{ item.decantPrice | currencyVnd }}</strong>
+                      </div>
+                      <button
+                        type="button"
+                        class="profile-btn profile-btn--add-cart"
+                        (click)="addToCartFromWishlist(item)"
+                      >
+                        <span class="material-symbols-outlined">local_mall</span>
+                        <span>Thêm Vào Giỏ</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+
+          <!-- 5. Bản Đồ Khứu Giác Cá Nhân (Olfactory DNA) -->
+          <div class="profile-dna-card">
+            <header class="profile-dna-card__header">
+              <span class="profile-dna-card__tag">Phân Tích Thói Quen Mùi Hương (Olfactory DNA)</span>
+              <h3 class="profile-dna-card__title">Bản Đồ Khứu Giác Cá Nhân</h3>
+              <p class="profile-dna-card__desc">Dựa trên 12 đơn hàng và lịch sử mùi hương đã lưu tại AUTHENTIC Haute Parfumerie.</p>
+            </header>
+
+            <div class="profile-dna-card__body">
+              <!-- Visual Chart: Olfactory Donut Breakdown -->
+              <div class="profile-dna-chart-box">
+                <div class="profile-dna-donut">
+                  <svg class="profile-dna-donut__svg" viewBox="0 0 36 36">
+                    <!-- Background Circle -->
+                    <path
+                      class="profile-dna-donut__bg"
+                      d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                      fill="none"
+                      stroke-width="4.5"
+                    />
+                    <!-- 45% Woody (Primary #8c5e28) -->
+                    <path
+                      class="profile-dna-donut__segment profile-dna-donut__segment--woody"
+                      d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                      fill="none"
+                      stroke-dasharray="45, 100"
+                      stroke-width="4.5"
+                    />
+                    <!-- 30% Amber/Vanilla (Tertiary Gold #c59948) offset 45 -->
+                    <path
+                      class="profile-dna-donut__segment profile-dna-donut__segment--amber"
+                      d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                      fill="none"
+                      stroke-dasharray="30, 100"
+                      stroke-dashoffset="-45"
+                      stroke-width="4.5"
+                    />
+                    <!-- 25% White Floral (Muted #837568) offset 75 -->
+                    <path
+                      class="profile-dna-donut__segment profile-dna-donut__segment--floral"
+                      d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                      fill="none"
+                      stroke-dasharray="25, 100"
+                      stroke-dashoffset="-75"
+                      stroke-width="4.5"
+                    />
+                  </svg>
+                  <div class="profile-dna-donut__center">
+                    <span class="profile-dna-donut__center-name">Woody</span>
+                    <span class="profile-dna-donut__center-sub">Chủ đạo</span>
+                  </div>
+                </div>
+
+                <!-- Legend Details -->
+                <div class="profile-dna-legend">
+                  @for (item of olfactoryDna.breakdown; track item.name) {
+                    <div class="profile-dna-legend__row">
+                      <div class="profile-dna-legend__left">
+                        <span class="profile-dna-legend__dot" [class]="item.colorClass"></span>
+                        <span class="profile-dna-legend__label">{{ item.name }}</span>
+                      </div>
+                      <strong class="profile-dna-legend__val">{{ item.percent }}%</strong>
+                    </div>
+                  }
+                </div>
+              </div>
+
+              <!-- Sommelier Recommendation Box -->
+              <div class="profile-dna-rec-box">
+                <div class="profile-dna-rec-box__badge">
+                  <span class="material-symbols-outlined">psychology</span>
+                  <span>Gợi Ý Độc Quyền Từ Sommelier</span>
+                </div>
+
+                <div class="profile-dna-rec-box__product">
+                  <img
+                    [src]="olfactoryDna.recommendedPerfume.image"
+                    [alt]="olfactoryDna.recommendedPerfume.name"
+                    class="profile-dna-rec-box__img"
+                  />
+                  <div class="profile-dna-rec-box__info">
+                    <span class="profile-dna-rec-box__brand">{{ olfactoryDna.recommendedPerfume.brand }}</span>
+                    <h4 class="profile-dna-rec-box__name">{{ olfactoryDna.recommendedPerfume.name }}</h4>
+                    <p class="profile-dna-rec-box__desc">{{ olfactoryDna.recommendedPerfume.description }}</p>
+                  </div>
+                </div>
+
+                <div class="profile-dna-rec-box__footer">
+                  <div>
+                    <span class="profile-dna-rec-box__privilege-label">Đặc quyền VIP Gold:</span>
+                    <strong class="profile-dna-rec-box__privilege-val">{{ olfactoryDna.recommendedPerfume.privilege }}</strong>
+                  </div>
+                  <button
+                    type="button"
+                    class="profile-btn profile-btn--primary"
+                    (click)="saveProfile()"
+                  >
+                    Yêu Cầu Nếm Hương
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        }
+
+        <!-- ================================================================= -->
+        <!-- TAB 2: LỊCH SỬ ĐƠN HÀNG (ORDERS)                                  -->
+        <!-- ================================================================= -->
+        @if (activeTab() === 'orders') {
+          <div class="profile-tab-pane">
+            <header class="profile-tab-pane__header">
+              <h2 class="profile-tab-pane__title">Lịch Sử &amp; Theo Dõi Đơn Hàng</h2>
+              <p class="profile-tab-pane__subtitle">Quản lý và tra cứu toàn bộ đơn hàng trực tuyến và tại Boutique</p>
+            </header>
+
+            <div class="profile-order-card profile-order-card--standalone">
+              <div class="profile-order-card__header">
+                <div>
+                  <div class="profile-order-card__badge-live">
+                    <span class="material-symbols-outlined">local_shipping</span>
+                    <span>Đang Giao Hàng Hỏa Tốc</span>
+                  </div>
+                  <h3 class="profile-order-card__title">Đơn hàng {{ activeOrder().orderNumber }}</h3>
+                  <p class="profile-order-card__meta">Ngày đặt: {{ activeOrder().date }} &bull; Thanh toán: {{ activeOrder().paymentMethod }}</p>
+                </div>
+                <a routerLink="/order-tracking" class="profile-btn profile-btn--primary">
+                  Cổng Tra Cứu Vận Đơn Chi Tiết
+                </a>
+              </div>
+
+              <div class="profile-order-card__items-section">
+                @for (item of activeOrder().items; track item.name) {
+                  <div class="profile-order-item">
+                    <img [src]="item.image" [alt]="item.name" class="profile-order-item__thumb" />
+                    <div class="profile-order-item__info">
+                      <span class="profile-order-item__brand">{{ item.brand }}</span>
+                      <strong class="profile-order-item__name">{{ item.name }}</strong>
+                      <div class="profile-order-item__meta-row">
+                        <span class="profile-order-item__tag">{{ item.volume }}</span>
+                        <span class="profile-order-item__qty">&times; {{ item.quantity }}</span>
+                      </div>
+                      <span class="profile-order-item__price">{{ item.price | currencyVnd }}</span>
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+        }
+
+        <!-- ================================================================= -->
+        <!-- TAB 3: DANH SÁCH YÊU THÍCH (WISHLIST)                             -->
+        <!-- ================================================================= -->
+        @if (activeTab() === 'wishlist') {
+          <div class="profile-tab-pane">
+            <header class="profile-tab-pane__header">
+              <h2 class="profile-tab-pane__title">Danh Sách Yêu Thích (Wishlist)</h2>
+              <p class="profile-tab-pane__subtitle">Những hương thơm cao cấp bạn đã lưu lại để cân nhắc</p>
+            </header>
+
+            <div class="profile-wishlist-grid">
+              @for (item of wishlistItems(); track item.id) {
+                <div class="profile-wishlist-card">
+                  <div class="profile-wishlist-card__image-box">
+                    <img [src]="item.image" [alt]="item.name" class="profile-wishlist-card__image" />
+                    <span class="profile-wishlist-card__tag">{{ item.tag }}</span>
+                    <button
+                      type="button"
+                      class="profile-wishlist-card__btn-fav"
+                      (click)="removeFromWishlist(item.id)"
+                      title="Bỏ yêu thích"
+                    >
+                      <span class="material-symbols-outlined">favorite</span>
+                    </button>
+                  </div>
+
+                  <div class="profile-wishlist-card__body">
+                    <span class="profile-wishlist-card__brand">{{ item.brand }}</span>
+                    <h4 class="profile-wishlist-card__name">{{ item.name }}</h4>
+                    <p class="profile-wishlist-card__notes">{{ item.notes }}</p>
+
+                    <div class="profile-wishlist-card__footer">
+                      <div class="profile-wishlist-card__price-row">
+                        <span class="profile-wishlist-card__price-label">Chiết 10ml:</span>
+                        <strong class="profile-wishlist-card__price">{{ item.decantPrice | currencyVnd }}</strong>
+                      </div>
+                      <button
+                        type="button"
+                        class="profile-btn profile-btn--add-cart"
+                        (click)="addToCartFromWishlist(item)"
+                      >
+                        <span class="material-symbols-outlined">local_mall</span>
+                        <span>Thêm Vào Giỏ</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        }
+
+        <!-- ================================================================= -->
+        <!-- TAB 4: TỦ HƯƠNG CÁ NHÂN (WARDROBE)                                -->
+        <!-- ================================================================= -->
+        @if (activeTab() === 'wardrobe') {
+          <div class="profile-tab-pane">
+            <header class="profile-tab-pane__header">
+              <h2 class="profile-tab-pane__title">Tủ Hương Cá Nhân (Fragrance Wardrobe)</h2>
+              <p class="profile-tab-pane__subtitle">Bộ sưu tập 8 kiệt tác mùi hương bạn đã sở hữu tại AUTHENTIC</p>
+            </header>
+
+            <div class="profile-wardrobe-grid">
+              <div class="profile-wardrobe-card">
+                <span class="material-symbols-outlined profile-wardrobe-card__icon">science</span>
+                <strong class="profile-wardrobe-card__name">Baccarat Rouge 540 Extrait</strong>
+                <span class="profile-wardrobe-card__brand">Maison Francis Kurkdjian &bull; 10ml</span>
+                <span class="profile-wardrobe-card__date">Sở hữu từ 10/2024</span>
+              </div>
+              <div class="profile-wardrobe-card">
+                <span class="material-symbols-outlined profile-wardrobe-card__icon">science</span>
+                <strong class="profile-wardrobe-card__name">Santal 33 Eau de Parfum</strong>
+                <span class="profile-wardrobe-card__brand">Le Labo &bull; 10ml</span>
+                <span class="profile-wardrobe-card__date">Sở hữu từ 08/2024</span>
+              </div>
+              <div class="profile-wardrobe-card">
+                <span class="material-symbols-outlined profile-wardrobe-card__icon">science</span>
+                <strong class="profile-wardrobe-card__name">Aventus Eau de Parfum</strong>
+                <span class="profile-wardrobe-card__brand">Creed &bull; 100ml Fullbox</span>
+                <span class="profile-wardrobe-card__date">Sở hữu từ 05/2024</span>
+              </div>
+            </div>
+          </div>
+        }
+
+        <!-- ================================================================= -->
+        <!-- TAB 5: SỔ ĐỊA CHỈ NHẬN HÀNG (ADDRESSES)                           -->
+        <!-- ================================================================= -->
+        @if (activeTab() === 'addresses') {
+          <div class="profile-tab-pane">
+            <header class="profile-tab-pane__header">
+              <h2 class="profile-tab-pane__title">Sổ Địa Chỉ Nhận Hàng</h2>
+              <p class="profile-tab-pane__subtitle">Quản lý các địa chỉ giao hàng ưu tiên của bạn</p>
+            </header>
+
+            <div class="profile-address-card">
+              <div class="profile-address-card__header">
+                <span class="profile-address-card__tag">Mặc định</span>
+                <strong class="profile-address-card__name">{{ currentUser()?.name }} ({{ currentUser()?.phone }})</strong>
+              </div>
+              <p class="profile-address-card__detail">
+                {{ currentUser()?.primaryAddress || 'Villa 18, Khu Đô Thị Sala, Phường An Lợi Đông, TP. Thủ Đức, TP. HCM' }}
+              </p>
+              <div class="profile-address-card__actions">
+                <button type="button" class="profile-btn profile-btn--secondary" (click)="setTab('overview')">
+                  Chỉnh Sửa
+                </button>
+              </div>
+            </div>
+          </div>
+        }
+
+        <!-- ================================================================= -->
+        <!-- TAB 6: ƯU ĐÃI & VOUCHER CỦA TÔI (VOUCHERS)                        -->
+        <!-- ================================================================= -->
+        @if (activeTab() === 'vouchers') {
+          <div class="profile-tab-pane">
+            <header class="profile-tab-pane__header">
+              <h2 class="profile-tab-pane__title">Ưu Đãi &amp; Voucher Hội Viên VIP</h2>
+              <p class="profile-tab-pane__subtitle">Các mã giảm giá độc quyền dành riêng cho hạng VIP Gold của bạn</p>
+            </header>
+
+            <div class="profile-vouchers-grid">
+              <div class="profile-voucher-item">
+                <div class="profile-voucher-item__left">
+                  <span class="profile-voucher-item__discount">-200.000₫</span>
+                  <span class="profile-voucher-item__type">Voucher Chào Mừng</span>
+                </div>
+                <div class="profile-voucher-item__right">
+                  <strong class="profile-voucher-item__code">PRIVE200K</strong>
+                  <span class="profile-voucher-item__desc">Áp dụng cho mọi đơn từ 1.000.000₫</span>
+                  <a routerLink="/cart" class="profile-voucher-item__btn">Dùng Ngay</a>
+                </div>
+              </div>
+
+              <div class="profile-voucher-item">
+                <div class="profile-voucher-item__left profile-voucher-item__left--gold">
+                  <span class="profile-voucher-item__discount">-500.000₫</span>
+                  <span class="profile-voucher-item__type">Đặc Quyền Sinh Nhật</span>
+                </div>
+                <div class="profile-voucher-item__right">
+                  <strong class="profile-voucher-item__code">BIRTHDAY500K</strong>
+                  <span class="profile-voucher-item__desc">Áp dụng trong tháng sinh nhật của bạn</span>
+                  <a routerLink="/cart" class="profile-voucher-item__btn">Dùng Ngay</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        }
+
+        <!-- ================================================================= -->
+        <!-- TAB 7: CÀI ĐẶT BẢO MẬT (SECURITY)                                 -->
+        <!-- ================================================================= -->
+        @if (activeTab() === 'security') {
+          <div class="profile-tab-pane">
+            <header class="profile-tab-pane__header">
+              <h2 class="profile-tab-pane__title">Cài Đặt Bảo Mật &amp; Mật Khẩu</h2>
+              <p class="profile-tab-pane__subtitle">Quản lý bảo vệ 2 lớp và giám sát thiết bị truy cập tài khoản</p>
+            </header>
+
+            <div class="profile-security-box">
+              <div class="profile-security-box__info">
+                <strong class="profile-security-box__title">Mật khẩu đăng nhập</strong>
+                <span class="profile-security-box__sub">Khuyến nghị mật khẩu từ 8 ký tự bao gồm chữ hoa, chữ thường và số</span>
+              </div>
+              <button type="button" class="profile-btn profile-btn--secondary" (click)="saveProfile()">
+                Đổi Mật Khẩu
+              </button>
+            </div>
+
+            <div class="profile-security-box">
+              <div class="profile-security-box__info">
+                <div class="profile-security-box__title-row">
+                  <strong class="profile-security-box__title">Xác thực hai yếu tố (2FA)</strong>
+                  <span class="profile-security-box__pill" [class.profile-security-box__pill--off]="!twoFactorEnabled()">
+                    {{ twoFactorEnabled() ? 'Đang bật' : 'Đang tắt' }}
+                  </span>
+                </div>
+                <span class="profile-security-box__sub">Yêu cầu mã xác thực OTP gửi qua SMS khi đăng nhập thiết bị mới</span>
+              </div>
+              <button type="button" class="profile-btn profile-btn--secondary" (click)="toggleTwoFactor()">
+                {{ twoFactorEnabled() ? 'Tắt 2FA' : 'Kích Hoạt 2FA' }}
+              </button>
+            </div>
+
+            <div class="profile-security-box profile-security-box--column">
+              <div class="profile-security-box__header-row">
+                <div class="profile-security-box__info">
+                  <strong class="profile-security-box__title">Thiết bị đang đăng nhập</strong>
+                  <span class="profile-security-box__sub">{{ devices().length }} thiết bị đã nhận diện</span>
+                </div>
+                <span class="material-symbols-outlined profile-security-box__icon">devices</span>
+              </div>
+
+              <div class="profile-device-list">
+                @for (dev of devices(); track dev.id) {
+                  <div class="profile-device-item">
+                    <span>{{ dev.name }}</span>
+                    <strong class="profile-device-item__status">{{ dev.isCurrent ? 'Phiên hiện tại' : 'Đã kết nối' }}</strong>
+                  </div>
+                }
+              </div>
+
+              <button type="button" class="profile-btn profile-btn--danger" (click)="logoutOtherDevices()">
+                <span class="material-symbols-outlined">power_settings_new</span>
+                <span>Đăng xuất tất cả thiết bị khác</span>
+              </button>
+            </div>
+          </div>
+        }
+      </section>
+    </div>
+  </div>
+</div>

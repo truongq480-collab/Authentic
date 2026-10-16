@@ -15,11 +15,21 @@ export interface UserProfile {
   email: string;
   phone: string;
   birthday?: string;
+  gender?: 'female' | 'male' | 'other';
   tier: 'GUEST' | 'SILVER' | 'GOLD' | 'DIAMOND';
   tierLabel: string;
   avatarUrl?: string;
   points: number;
   joinedDate: string;
+  memberCode?: string;
+  primaryAddress?: string;
+  city?: string;
+  twoFactorEnabled?: boolean;
+  tierTargetPoints?: number;
+  nextTierName?: string;
+  lifetimeDiscount?: number;
+  totalOrdersCount?: number;
+  perfumeWardrobeCount?: number;
 }
 
 /** Dữ liệu đăng ký tài khoản hội viên mới */
@@ -39,19 +49,29 @@ export interface LoginDto {
   rememberMe?: boolean;
 }
 
-/** Thông tin hội viên VIP mẫu mặc định (Ngọc Trâm - VIP Gold) */
+/** Thông tin hội viên VIP mẫu mặc định (Nguyễn Ngọc Trâm - VIP Gold) */
 export const MOCK_USER_NGOC_TRAM: UserProfile = {
   id: 'USR-VIP-8899',
-  name: 'Ngọc Trâm',
-  email: 'tram.nguyen@hautefragrance.vn',
-  phone: '0918 345 678',
-  birthday: '1995-10-24',
+  memberCode: 'VIP-GOLD-8829',
+  name: 'Nguyễn Ngọc Trâm',
+  email: 'tram.nguyen@hauteparfum.vn',
+  phone: '0988 345 392',
+  birthday: '1994-11-28',
+  gender: 'female',
   tier: 'GOLD',
   tierLabel: 'VIP Gold',
   avatarUrl:
-    'https://lh3.googleusercontent.com/aida/AEtjO1UnugjPHcoeNpmOGHUBPEuIFSR1-_QdDM--N8BV1d9DASJ32Syr1Dwcjaw7iQlvfkKlSmI4Rb_FwQgTgD7VnbYa3SniipagAfMJlWckz20ZR75VQyNwTlmBVVbqTQtWj5JKbMQWE8C0c6XtCQ1lW_ewvAtRCm_Av_RaNEs25zJK1TUykl3bF-iUFS68c7U_n58lhPuJksDU_hGqqvq-8E3REcZso5xe53thflBg0EkijeA24NEDY-QPXffS',
-  points: 1850,
-  joinedDate: '2024-03-15',
+    'https://lh3.googleusercontent.com/aida-public/AB6AXuBt8EEOOjgvjbDpK9CKaQvcji3VUGYtuoYKPw5BMLnbz5VE8Bz7oND4g1k0nEw-GrTRolfjztoINyFlvh67soRZfENqeih7_-qjC45CNvMGGpK72bNd6G04dWvSTjtwe8GNGg1gHt1MM6Y0kmFj_9GlUBiBLiLZuTzjZoW6JQd_BqInukIsI5HmBh_eHzqI46HwRnr43-7o27a3yxgF8Ts6Dh5KO-X21uYENyhYHXXhterGZAGhdBq9XQ',
+  points: 4850,
+  tierTargetPoints: 5000,
+  nextTierName: 'Platinum',
+  lifetimeDiscount: 5,
+  joinedDate: '10/2023',
+  city: 'TP. Hồ Chí Minh',
+  primaryAddress: 'Villa 18, Khu Đô Thị Sala, Phường An Lợi Đông, TP. Thủ Đức, TP. HCM',
+  twoFactorEnabled: true,
+  totalOrdersCount: 12,
+  perfumeWardrobeCount: 8,
 };
 
 @Injectable({
@@ -219,6 +239,21 @@ export class AuthService {
     this.currentUser.set(null);
     this.storage.removeItem(STORAGE_KEYS.USER_SESSION);
     this.showToast('Đã đăng xuất khỏi AUTHENTIC Privé.', 'info');
+  }
+
+  /**
+   * Cập nhật thông tin hồ sơ người dùng
+   */
+  updateProfile(updated: Partial<UserProfile>): void {
+    const current = this.currentUser();
+    if (!current) return;
+    const merged: UserProfile = {
+      ...current,
+      ...updated,
+    };
+    this.currentUser.set(merged);
+    this.storage.setItem(STORAGE_KEYS.USER_SESSION, merged);
+    this.showToast('Đã lưu thay đổi hồ sơ thành công!', 'success');
   }
 
   /**
