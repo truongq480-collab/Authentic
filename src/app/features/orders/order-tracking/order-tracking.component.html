@@ -77,26 +77,38 @@
                 <span>Đơn Vị Vận Chuyển</span>
               </span>
               <p class="checkout-waybill-card__cell-val">{{ order.carrierName || 'Giao Hàng Hỏa Tốc Bảo Ôn 2H' }}</p>
+              <span class="checkout-waybill-card__val-sub-badge">
+                <span class="material-symbols-outlined">ac_unit</span>
+                <span>Thùng Lạnh 20°C</span>
+              </span>
             </div>
 
             <div class="checkout-waybill-card__cell">
               <span class="checkout-waybill-card__cell-title">
                 <span class="material-symbols-outlined">schedule</span>
-                <span>Thời Gian Dự Kiến Giao</span>
+                <span>Thời Gian Dự Kiến</span>
               </span>
               <p class="checkout-waybill-card__cell-val checkout-waybill-card__cell-val--eta">
-                {{ order.estimatedDelivery || 'Hôm nay trước 15:30 (120 phút)' }}
+                {{ order.estimatedDelivery || 'Hôm nay trước 16:30' }}
               </p>
+              <span class="checkout-waybill-card__val-sub-badge checkout-waybill-card__val-sub-badge--eta">
+                <span class="material-symbols-outlined">bolt</span>
+                <span>Hỏa Tốc 120 Phút</span>
+              </span>
             </div>
 
             <div class="checkout-waybill-card__cell">
               <span class="checkout-waybill-card__cell-title">
                 <span class="material-symbols-outlined">inventory_2</span>
-                <span>Quy Cách Kiện Hàng</span>
+                <span>Quy Cách Đóng Gói</span>
               </span>
               <p class="checkout-waybill-card__cell-val">
-                {{ order.packageWeightGrams || 350 }}g &bull; {{ order.packageSpec || 'Chai Borosilicate vô trùng, Hộp sơn mài lót nhung & Túi gel lạnh' }}
+                {{ order.giftPackaging?.boxType === 'bespoke_lacquer' ? 'Hộp Sơn Mài Dát Kim Bespoke' : 'Hộp Nhung Đen Tiêu Chuẩn' }}
               </p>
+              <span class="checkout-waybill-card__val-sub-badge">
+                <span class="material-symbols-outlined">{{ order.giftPackaging?.hasWaxSeal ? 'stamp' : 'lock' }}</span>
+                <span>{{ order.giftPackaging?.hasWaxSeal ? 'Niêm Phong Sáp Đỏ Ruby' : 'Chuẩn Haute Couture' }}</span>
+              </span>
             </div>
 
             <div class="checkout-waybill-card__cell">

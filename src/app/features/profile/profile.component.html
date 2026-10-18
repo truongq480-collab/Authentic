@@ -974,40 +974,35 @@
                       </p>
                       <span class="checkout-waybill-card__val-sub-badge">
                         <span class="material-symbols-outlined">{{ order.shippingMethod === 'express_2h' ? 'ac_unit' : 'verified' }}</span>
-                        <span>{{ order.shippingMethod === 'express_2h' ? 'Thùng Lạnh 20°C' : 'Niêm Phong Sáp Đỏ' }}</span>
+                        <span>{{ order.shippingMethod === 'express_2h' ? 'Thùng Lạnh 20°C' : 'Tuyến Nhanh 24H' }}</span>
                       </span>
                     </div>
 
                     <div class="checkout-waybill-card__cell">
                       <span class="checkout-waybill-card__cell-title">
                         <span class="material-symbols-outlined">schedule</span>
-                        <span>Thời Gian Dự Kiến Giao</span>
+                        <span>Thời Gian Dự Kiến</span>
                       </span>
                       <p class="checkout-waybill-card__cell-val checkout-waybill-card__cell-val--eta">
                         {{ order.estimatedDelivery || 'Hôm nay trước 16:30' }}
                       </p>
                       <span class="checkout-waybill-card__val-sub-badge checkout-waybill-card__val-sub-badge--eta">
                         <span class="material-symbols-outlined">bolt</span>
-                        <span>{{ order.shippingMethod === 'express_2h' ? 'Hỏa Tốc 120 Phút' : 'Toàn Quốc' }}</span>
+                        <span>{{ order.shippingMethod === 'express_2h' ? 'Hỏa Tốc 120 Phút' : 'Tiêu Chuẩn' }}</span>
                       </span>
                     </div>
 
                     <div class="checkout-waybill-card__cell">
                       <span class="checkout-waybill-card__cell-title">
                         <span class="material-symbols-outlined">inventory_2</span>
-                        <span>Quy Cách Kiện Hàng</span>
+                        <span>Quy Cách Đóng Gói</span>
                       </span>
                       <p class="checkout-waybill-card__cell-val">
-                        <strong>{{ order.packageWeightGrams || 440 }}g</strong> &bull;
-                        {{ order.giftPackaging?.boxType === 'bespoke_lacquer' ? 'Hộp Sơn Mài & Borosilicate' : 'Hộp Nhung Tiêu Chuẩn & Borosilicate' }}
+                        {{ order.giftPackaging?.boxType === 'bespoke_lacquer' ? 'Hộp Sơn Mài Dát Kim Bespoke' : 'Hộp Nhung Đen Tiêu Chuẩn' }}
                       </p>
                       <span class="checkout-waybill-card__val-sub-badge">
-                        <span class="material-symbols-outlined">
-                          {{ order.giftPackaging?.hasWaxSeal ? 'stamp' : 'lock' }}
-                        </span>
-                        <span>
-                          {{ order.giftPackaging?.hasWaxSeal ? 'Niêm Phong Sáp Đỏ Ruby & Túi Gel Lạnh' : 'Túi Gel Lạnh Bảo Ôn' }}
-                        </span>
+                        <span class="material-symbols-outlined">{{ order.giftPackaging?.hasWaxSeal ? 'stamp' : 'lock' }}</span>
+                        <span>{{ order.giftPackaging?.hasWaxSeal ? 'Niêm Phong Sáp Đỏ Ruby' : 'Chuẩn Haute Couture' }}</span>
                       </span>
                     </div>
 

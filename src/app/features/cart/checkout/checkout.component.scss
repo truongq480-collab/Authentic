@@ -2695,16 +2695,16 @@
 
   &__grid {
     display: grid;
-    grid-template-columns: 1fr 1fr 1.15fr 1.25fr;
-    gap: $space-lg;
-    padding: 16px 20px;
+    grid-template-columns: 1fr 1fr 1.05fr 1.25fr;
+    gap: 0;
+    padding: 0;
+    background-color: #ffffff;
 
-    @media (max-width: 860px) {
+    @media (max-width: 960px) {
       grid-template-columns: repeat(2, 1fr);
-      gap: $space-md;
     }
 
-    @media (max-width: 520px) {
+    @media (max-width: 560px) {
       grid-template-columns: 1fr;
     }
   }
@@ -2712,8 +2712,39 @@
   &__cell {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 5px;
     min-width: 0;
+    padding: 18px 20px;
+    border-right: 1px solid rgba(197, 153, 72, 0.25);
+    background-color: #ffffff;
+    transition: background-color $transition-fast;
+
+    &:last-child {
+      border-right: none;
+    }
+
+    &:hover {
+      background-color: rgba(248, 245, 240, 0.45);
+    }
+
+    @media (max-width: 960px) {
+      &:nth-child(2n) {
+        border-right: none;
+      }
+
+      &:nth-child(-n + 2) {
+        border-bottom: 1px solid rgba(197, 153, 72, 0.25);
+      }
+    }
+
+    @media (max-width: 560px) {
+      border-right: none !important;
+      border-bottom: 1px solid rgba(197, 153, 72, 0.25);
+
+      &:last-child {
+        border-bottom: none;
+      }
+    }
   }
 
   &__cell-title {
