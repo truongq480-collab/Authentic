@@ -351,10 +351,10 @@
                     <div class="checkout-step__content">
                       <h4 class="checkout-step__title">Tiếp Nhận Đơn<br />& Ghi Sổ Boutique</h4>
                       <div class="checkout-step__badge" [class.checkout-step__badge--success]="(order.timelineStep || 1) > 1" [class.checkout-step__badge--active]="(order.timelineStep || 1) === 1">
-                        <span>{{ (order.timelineStep || 1) > 1 ? 'Đã Tiếp Nhận' : 'Chờ Tiếp Nhận' }}</span>
+                        <span>{{ (order.timelineStep || 1) > 1 ? 'Đã Tiếp Nhận Đơn' : 'Chờ Tiếp Nhận' }}</span>
                       </div>
                       <p class="checkout-step__desc">Hệ thống đã ghi nhận đơn và khóa tồn kho ml Flacon gốc</p>
-                      <span class="checkout-step__time" [class.checkout-step__time--active]="(order.timelineStep || 1) === 1">Hoàn tất &bull; Đã ghi sổ</span>
+                      <span class="checkout-step__time" [class.checkout-step__time--active]="(order.timelineStep || 1) === 1">Vừa xong &bull; Hoàn tất</span>
                     </div>
                   </div>
 
@@ -405,7 +405,7 @@
                       </div>
                       <p class="checkout-step__desc">Bàn giao Shipper hỏa tốc vận chuyển bằng thùng giữ lạnh</p>
                       <span class="checkout-step__time" [class.checkout-step__time--active]="(order.timelineStep || 1) === 3">
-                        {{ (order.timelineStep || 1) === 3 ? 'Đang trên đường giao...' : (order.timelineStep || 1) > 3 ? 'Đã đến điểm hẹn' : 'Dự kiến theo lịch' }}
+                        {{ (order.timelineStep || 1) === 3 ? 'Đang trên đường giao...' : (order.timelineStep || 1) > 3 ? 'Đã đến điểm hẹn' : 'Dự kiến theo lịch trình' }}
                       </span>
                     </div>
                   </div>
@@ -449,10 +449,10 @@
                     <div class="checkout-step__content">
                       <h4 class="checkout-step__title">Khai Mở Mùi Hương<br />& Kích Hoạt Bảo Hành</h4>
                       <div class="checkout-step__badge" [class.checkout-step__badge--success]="(order.timelineStep || 1) >= 5">
-                        <span>{{ (order.timelineStep || 1) >= 5 ? 'Đã Kích Hoạt' : 'Bảo Hành VIP' }}</span>
+                        <span>{{ (order.timelineStep || 1) >= 5 ? 'Đơn Hàng Hoàn Tất' : 'Bảo Hành VIP' }}</span>
                       </div>
-                      <p class="checkout-step__desc">Khui hộp thưởng thức & kích hoạt bảo hành 1 đổi 1</p>
-                      <span class="checkout-step__time">Đặc quyền trọn đời</span>
+                      <p class="checkout-step__desc">Khui hộp thưởng thức &amp; kích hoạt bảo hành 1 đổi 1</p>
+                      <span class="checkout-step__time">Đặc quyền VIP</span>
                     </div>
                   </div>
                 </div>
@@ -1150,10 +1150,10 @@
                       <div class="checkout-step__content">
                         <h4 class="checkout-step__title">Tiếp Nhận Đơn<br />& Ghi Sổ Boutique</h4>
                         <div class="checkout-step__badge" [class.checkout-step__badge--success]="(order.timelineStep || 1) > 1" [class.checkout-step__badge--active]="(order.timelineStep || 1) === 1">
-                          <span>{{ (order.timelineStep || 1) > 1 ? 'Đã Tiếp Nhận' : 'Chờ Tiếp Nhận' }}</span>
+                          <span>{{ (order.timelineStep || 1) > 1 ? 'Đã Tiếp Nhận Đơn' : 'Chờ Tiếp Nhận' }}</span>
                         </div>
                         <p class="checkout-step__desc">Hệ thống đã ghi nhận đơn và khóa tồn kho ml Flacon gốc</p>
-                        <span class="checkout-step__time" [class.checkout-step__time--active]="(order.timelineStep || 1) === 1">Hoàn tất &bull; Đã ghi sổ</span>
+                        <span class="checkout-step__time" [class.checkout-step__time--active]="(order.timelineStep || 1) === 1">Vừa xong &bull; Hoàn tất</span>
                       </div>
                     </div>
 
@@ -1204,7 +1204,7 @@
                         </div>
                         <p class="checkout-step__desc">Bàn giao Shipper hỏa tốc vận chuyển bằng thùng giữ lạnh</p>
                         <span class="checkout-step__time" [class.checkout-step__time--active]="(order.timelineStep || 1) === 3">
-                          {{ (order.timelineStep || 1) === 3 ? 'Đang trên đường giao...' : (order.timelineStep || 1) > 3 ? 'Đã đến điểm hẹn' : 'Dự kiến theo lịch' }}
+                          {{ (order.timelineStep || 1) === 3 ? 'Đang trên đường giao...' : (order.timelineStep || 1) > 3 ? 'Đã đến điểm hẹn' : 'Dự kiến theo lịch trình' }}
                         </span>
                       </div>
                     </div>
@@ -1248,10 +1248,10 @@
                       <div class="checkout-step__content">
                         <h4 class="checkout-step__title">Khai Mở Mùi Hương<br />& Kích Hoạt Bảo Hành</h4>
                         <div class="checkout-step__badge" [class.checkout-step__badge--success]="(order.timelineStep || 1) >= 5">
-                          <span>{{ (order.timelineStep || 1) >= 5 ? 'Đã Kích Hoạt' : 'Bảo Hành VIP' }}</span>
+                          <span>{{ (order.timelineStep || 1) >= 5 ? 'Đơn Hàng Hoàn Tất' : 'Bảo Hành VIP' }}</span>
                         </div>
-                        <p class="checkout-step__desc">Khui hộp thưởng thức & kích hoạt bảo hành 1 đổi 1</p>
-                        <span class="checkout-step__time">Đặc quyền trọn đời</span>
+                        <p class="checkout-step__desc">Khui hộp thưởng thức &amp; kích hoạt bảo hành 1 đổi 1</p>
+                        <span class="checkout-step__time">Đặc quyền VIP</span>
                       </div>
                     </div>
                   </div>
