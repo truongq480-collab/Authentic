@@ -122,9 +122,6 @@
               [class.checkout-step__badge--active]="s.badgeType === 'active'">
               <span>{{ s.badge }}</span>
             </div>
-            @if (s.desc) {
-            <p class="checkout-step__desc">{{ s.desc }}</p>
-            }
             <span class="checkout-step__time"
               [class.checkout-step__time--active]="s.status === 'active'">
               {{ s.time }}

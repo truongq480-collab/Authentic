@@ -27,7 +27,6 @@ export interface OrderTrackingStep {
   time: string;
   icon: string;
   status: 'completed' | 'active' | 'pending';
-  desc?: string;
 }
 
 export interface ActiveShipmentItem {
@@ -94,7 +93,6 @@ export class OrdersComponent {
         time: '09:15 • Hoàn tất',
         icon: 'check',
         status: 'completed',
-        desc: 'Hệ thống đã ghi nhận đơn và khóa tồn kho ml Flacon gốc',
       },
       {
         step: 2,
@@ -104,7 +102,6 @@ export class OrdersComponent {
         time: '10:30 • Khử trùng UV',
         icon: 'science',
         status: 'completed',
-        desc: 'Đã hoàn tất chiết vô trùng trong tủ hút & niêm phong Argon',
       },
       {
         step: 3,
@@ -114,7 +111,6 @@ export class OrdersComponent {
         time: '11:15 • Thùng xe 19.5°C',
         icon: 'ac_unit',
         status: 'active',
-        desc: 'Bưu tá chuyên dụng đang vận chuyển bằng thùng giữ lạnh 19.5°C',
       },
       {
         step: 4,
@@ -124,7 +120,6 @@ export class OrdersComponent {
         time: 'Dự kiến 12:00',
         icon: 'home_pin',
         status: 'pending',
-        desc: 'Bưu kiện sơn mài được trao tận tay và đồng kiểm niêm phong',
       },
       {
         step: 5,
@@ -134,7 +129,6 @@ export class OrdersComponent {
         time: 'Đặc quyền VIP',
         icon: 'verified',
         status: 'pending',
-        desc: 'Kích hoạt thẻ bảo hành điện tử chính hãng và tích điểm VIP',
       },
     ] as OrderTrackingStep[],
     shipper: {
