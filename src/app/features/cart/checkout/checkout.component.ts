@@ -5,7 +5,7 @@
  * 5 cổng thanh toán bảo mật, tóm tắt giỏ hàng sticky và tạo đơn hàng thực tế vào hệ thống Lab San Chiết.
  */
 
-import { Component, ChangeDetectionStrategy, inject, signal, computed, OnDestroy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject, signal, computed, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -76,9 +76,24 @@ export const CARD_OCCASION_PRESETS: CardOccasionPreset[] = [
   styleUrl: './checkout.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class CheckoutComponent implements OnDestroy {
+export class CheckoutComponent implements OnInit, OnDestroy {
   private readonly cartService = inject(CartService);
   private readonly apiService = inject(ApiService);
+
+  ngOnInit(): void {
+    // Nếu giỏ hàng đang rỗng và hệ thống đã có đơn hàng (sau khi đặt hàng hoặc refresh trang),
+    // duy trì hiển thị màn hình Hoàn Tất & Vận Đơn với đơn hàng mới nhất
+    if (this.cartItems().length === 0) {
+      const orders = this.apiService.orders();
+      if (orders.length > 0) {
+        const latest = orders[0];
+        this.placedOrder.set(latest);
+        this.orderCode.set(latest.id);
+        this.paidAmount.set(latest.finalTotal);
+        this.isOrderPlaced.set(true);
+      }
+    }
+  }
 
   // --- DỮ LIỆU TỪ CART SERVICE ---
   readonly cartItems = this.cartService.items;
