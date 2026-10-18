@@ -189,6 +189,7 @@ export class CheckoutComponent implements OnDestroy {
   readonly paidAmount = signal<number>(0);
   readonly placedOrder = signal<Order | null>(null);
   readonly toastMessage = signal<string | null>(null);
+  readonly isWaybillExpanded = signal<boolean>(false);
   readonly printDate = signal<string>(
     new Date().toLocaleDateString('vi-VN', {
       day: '2-digit',
@@ -198,6 +199,13 @@ export class CheckoutComponent implements OnDestroy {
       minute: '2-digit',
     })
   );
+
+  /**
+   * Bật / tắt mở rộng Thẻ Vận Đơn (4 khối giao nhận + 2 thanh ghi chú & thanh toán)
+   */
+  toggleWaybill(): void {
+    this.isWaybillExpanded.update((v) => !v);
+  }
 
   // --- QUẢN LÝ VOUCHER TẠI CHECKOUT (FT-01) ---
   readonly voucherCodeInput = signal<string>('');

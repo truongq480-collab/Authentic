@@ -2509,6 +2509,59 @@
     }
   }
 
+  &__btn-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    background: linear-gradient(135deg, rgba(197, 153, 72, 0.12), rgba(140, 94, 40, 0.08));
+    border: 1px solid rgba(197, 153, 72, 0.45);
+    border-radius: 3px;
+    color: $color-primary-dark;
+    cursor: pointer;
+    font-family: $font-sans;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    transition: all $transition-fast;
+    user-select: none;
+    flex-shrink: 0;
+
+    &:hover {
+      background: linear-gradient(135deg, rgba(197, 153, 72, 0.22), rgba(140, 94, 40, 0.16));
+      border-color: $color-primary;
+      color: $color-obsidian;
+      transform: translateY(-1px);
+      box-shadow: 0 2px 8px rgba(197, 153, 72, 0.2);
+    }
+
+    &:active {
+      transform: translateY(0);
+    }
+
+    &:focus-visible {
+      outline: 2px solid $color-primary;
+      outline-offset: 2px;
+    }
+  }
+
+  &__toggle-chevron {
+    font-size: 18px;
+    color: $color-primary;
+    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    display: inline-block;
+
+    &--open {
+      transform: rotate(180deg);
+    }
+  }
+
+  &__toggle-text {
+    line-height: 1;
+    white-space: nowrap;
+  }
+
   &__code-block {
     display: flex;
     align-items: center;

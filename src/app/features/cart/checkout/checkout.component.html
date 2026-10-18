@@ -968,6 +968,28 @@
       <div class="checkout-waybill-card">
         <header class="checkout-waybill-card__header">
           <div class="checkout-waybill-card__header-left">
+            <!-- Nút Sổ Xuống / Thu Gọn Vận Đơn Chi Tiết (Accordion Toggle) -->
+            <button
+              type="button"
+              class="checkout-waybill-card__btn-toggle"
+              (click)="toggleWaybill()"
+              [attr.aria-expanded]="isWaybillExpanded()"
+              [title]="isWaybillExpanded() ? 'Thu gọn chi tiết vận đơn' : 'Bấm để xem chi tiết giao nhận'"
+            >
+              <span
+                class="material-symbols-outlined checkout-waybill-card__toggle-chevron"
+                [class.checkout-waybill-card__toggle-chevron--open]="isWaybillExpanded()"
+              >
+                expand_more
+              </span>
+              <span class="checkout-waybill-card__toggle-text">
+                {{ isWaybillExpanded() ? 'Thu Gọn' : 'Chi Tiết' }}
+              </span>
+            </button>
+
+            <!-- Đường phân cách giữa nút toggle và mã đơn hàng -->
+            <div class="checkout-waybill-card__code-divider" aria-hidden="true"></div>
+
             <!-- 1. Mã Đơn Hàng (Order ID) -->
             <div class="checkout-waybill-card__code-block">
               <span
@@ -1017,6 +1039,7 @@
           </div>
         </header>
 
+        @if (isWaybillExpanded()) {
         <div class="checkout-waybill-card__grid">
           <!-- Ô 1: Đơn Vị Vận Chuyển -->
           <div class="checkout-waybill-card__cell">
@@ -1153,6 +1176,7 @@
             }
           </div>
         </div>
+        }
       </div>
 
       <!-- 3. Thanh Tiến Trình San Chiết & Vận Đơn 5 Bước 2 Tầng (Dual-Tier Timeline) -->
@@ -1247,264 +1271,7 @@
           </div>
         </div>
       </div>
-      <!-- 4. Bảng Kê Chi Tiết Sản Phẩm & Minh Bạch Chi Phí (Itemized Receipt) -->
-      <div class="checkout-receipt-card">
-        <!-- Print-Only Header: Thông tin Cửa Hàng & Khách Hàng khi in biên nhận chi tiết -->
-        <div class="checkout-receipt-print-header">
-          <div class="checkout-receipt-print-header__top">
-            <div class="checkout-receipt-print-header__brand-box">
-              <h2 class="checkout-receipt-print-header__brand">AUTHENTIC HAUTE PARFUMERIE</h2>
-              <p class="checkout-receipt-print-header__tagline">Nước Hoa Chính Hãng &bull; Chiết Thủ Công Borosilicate
-                &bull; Quà Tặng Bespoke</p>
-              <p class="checkout-receipt-print-header__contact">Hotline: 1900 8899 &bull; Boutique Salon: 68 Đồng Khởi,
-                Bến Nghé, Quận 1, TP.HCM</p>
-            </div>
-            <div class="checkout-receipt-print-header__doc-info">
-              <span class="checkout-receipt-print-header__doc-type">HÓA ĐƠN BÁN LẺ / BIÊN NHẬN CHI TIẾT</span>
-              <span class="checkout-receipt-print-header__order-id">Mã đơn: <strong>{{ orderCode() }}</strong></span>
-              <span class="checkout-receipt-print-header__date">Thời gian in: {{ printDate() }}</span>
-            </div>
-          </div>
 
-          <div class="checkout-receipt-print-header__customer-grid">
-            <div class="checkout-receipt-print-header__customer-col">
-              <span class="checkout-receipt-print-header__lbl">Khách hàng / Người nhận:</span>
-              <strong class="checkout-receipt-print-header__val">{{ placedOrder()?.customer?.name || fullName()
-                }}</strong>
-              <span class="checkout-receipt-print-header__sub">Số điện thoại: {{ placedOrder()?.customer?.phone ||
-                phone() }}</span>
-              <span class="checkout-receipt-print-header__sub">Email: {{ placedOrder()?.customer?.email || email()
-                }}</span>
-            </div>
-            <div class="checkout-receipt-print-header__customer-col">
-              <span class="checkout-receipt-print-header__lbl">Địa chỉ nhận hàng:</span>
-              <span class="checkout-receipt-print-header__val">{{ placedOrder()?.customer?.shippingAddress ||
-                detailedAddress() }}</span>
-              <span class="checkout-receipt-print-header__sub">
-                Phương thức: {{ shippingMethod() === 'express_2h' ? 'Giao Hỏa Tốc 2H Bằng Thùng Giữ Lạnh' : 'Chuyển Phát
-                Nhanh Tiêu Chuẩn 24H' }}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <header class="checkout-receipt-card__header">
-          <span class="material-symbols-outlined checkout-receipt-card__icon">receipt_long</span>
-          <div>
-            <h3 class="checkout-receipt-card__title">Biên Nhận Đơn Hàng Chi Tiết</h3>
-            <p class="checkout-receipt-card__subtitle">Mã đơn: <strong>{{ orderCode() }}</strong> &bull; Kênh: Trực
-              tuyến (Online Boutique)</p>
-          </div>
-        </header>
-
-        <div class="checkout-receipt-card__items">
-          @for (item of placedOrder()?.items || []; track item.itemId) {
-          <div class="checkout-receipt-item">
-            <div class="checkout-receipt-item__left">
-              <span class="material-symbols-outlined checkout-receipt-item__icon">science</span>
-              <div class="checkout-receipt-item__info">
-                <strong class="checkout-receipt-item__name">{{ item.productName }}</strong>
-                <div class="checkout-receipt-item__meta">
-                  <span class="checkout-receipt-item__brand">{{ item.brand }}</span>
-                  <span class="checkout-receipt-item__dot">&bull;</span>
-                  <span class="checkout-receipt-item__vol">{{ item.volumeMl | perfumeVolume }}</span>
-                  <span class="checkout-receipt-item__dot">&bull;</span>
-                  <span class="checkout-receipt-item__type">{{ item.isDecant ? 'Ống chiết Lab' : 'Chai gốc seal'
-                    }}</span>
-                </div>
-              </div>
-            </div>
-            <div class="checkout-receipt-item__right">
-              <span class="checkout-receipt-item__qty">&times; {{ item.quantity }}</span>
-              <strong class="checkout-receipt-item__price">{{ item.totalPrice | currencyVnd }}</strong>
-            </div>
-          </div>
-          }
-
-          @if (selectedComplimentaryVial()) {
-          <div class="checkout-receipt-item checkout-receipt-item--gift">
-            <div class="checkout-receipt-item__left">
-              <span class="material-symbols-outlined checkout-receipt-item__icon">redeem</span>
-              <div class="checkout-receipt-item__info">
-                <strong class="checkout-receipt-item__name">[Quà Tặng Thượng Lưu] Ống Thử Niche 2ml</strong>
-                <span class="checkout-receipt-item__desc">Mẫu thử: {{ selectedComplimentaryVial() }}</span>
-              </div>
-            </div>
-            <div class="checkout-receipt-item__right">
-              <span class="checkout-receipt-item__free-tag">Miễn Phí 0₫</span>
-            </div>
-          </div>
-          }
-
-          <!-- Dịch vụ Gói Quà Tặng Bespoke Hộp Sơn Mài -->
-          <div class="checkout-receipt-item checkout-receipt-item--gift">
-            <div class="checkout-receipt-item__left">
-              <span class="material-symbols-outlined checkout-receipt-item__icon">
-                {{ (placedOrder()?.giftPackaging?.boxType || selectedGiftBox()) === 'bespoke_lacquer' ? 'hotel_class' :
-                'inventory_2' }}
-              </span>
-              <div class="checkout-receipt-item__info">
-                <strong class="checkout-receipt-item__name">
-                  {{ (placedOrder()?.giftPackaging?.boxType || selectedGiftBox()) === 'bespoke_lacquer'
-                  ? '[Gói Quà Bespoke] Hộp Sơn Mài Khắc Laser & Dát Kim'
-                  : '[Đóng Gói Tiêu Chuẩn] Hộp Nhung Đen & Túi Giấy Quai Lụa' }}
-                </strong>
-                <span class="checkout-receipt-item__desc">
-                  {{ (placedOrder()?.giftPackaging?.boxType || selectedGiftBox()) === 'bespoke_lacquer'
-                  ? 'Sơn mài bóng gương thủ công, lót lụa tơ tằm vàng champagne, ruy băng hoàng gia'
-                  : 'Lót nhung đen chống sốc, kèm túi giấy quai lụa cao cấp' }}
-                </span>
-              </div>
-            </div>
-            <div class="checkout-receipt-item__right">
-              @if ((placedOrder()?.giftPackaging?.boxFee || giftPackagingFee()) === 0) {
-              <span class="checkout-receipt-item__free-tag">Đặc Quyền 0₫</span>
-              } @else {
-              <strong class="checkout-receipt-item__price">+{{ (placedOrder()?.giftPackaging?.boxFee ||
-                giftPackagingFee()) | currencyVnd }}</strong>
-              }
-            </div>
-          </div>
-
-          <!-- Niêm Phong Con Dấu Sáp Đỏ (Nếu có) -->
-          @if (placedOrder()?.giftPackaging?.hasWaxSeal ?? hasWaxSeal()) {
-          <div class="checkout-receipt-item checkout-receipt-item--gift">
-            <div class="checkout-receipt-item__left">
-              <span class="material-symbols-outlined checkout-receipt-item__icon">stamp</span>
-              <div class="checkout-receipt-item__info">
-                <strong class="checkout-receipt-item__name">[Niêm Phong Thủ Công] Con Dấu Sáp Đỏ Authentic Ruby</strong>
-                <span class="checkout-receipt-item__desc">Dập nổi thủ công bằng con dấu đồng gia huy Authentic tại phòng
-                  Lab</span>
-              </div>
-            </div>
-            <div class="checkout-receipt-item__right">
-              <span class="checkout-receipt-item__free-tag">Tặng Miễn Phí 0₫</span>
-            </div>
-          </div>
-          }
-
-          <!-- Thiệp Viết Tay Calligraphy (Nếu có) -->
-          @if ((placedOrder()?.giftPackaging?.hasHandwrittenCard ?? hasHandwrittenCard()) &&
-          (placedOrder()?.giftPackaging?.cardMessage || giftNote())) {
-          <div class="checkout-receipt-item checkout-receipt-item--gift">
-            <div class="checkout-receipt-item__left">
-              <span class="material-symbols-outlined checkout-receipt-item__icon">stylus_note</span>
-              <div class="checkout-receipt-item__info">
-                <strong class="checkout-receipt-item__name">
-                  [Thiệp Viết Tay Hoàng Gia] Nét {{ (placedOrder()?.giftPackaging?.cardCalligraphyStyle ||
-                  cardCalligraphyStyle()) === 'royal_gold' ? 'Nhũ Vàng' : 'Mực Nâu' }}
-                </strong>
-                <span class="checkout-receipt-item__desc">
-                  Gửi: <strong>{{ placedOrder()?.giftPackaging?.cardRecipientName || cardRecipientName() }}</strong>
-                  &bull; Từ: <strong>{{ placedOrder()?.giftPackaging?.cardSenderName || cardSenderName()
-                    }}</strong><br />
-                  &ldquo;{{ placedOrder()?.giftPackaging?.cardMessage || giftNote() }}&rdquo;
-                </span>
-              </div>
-            </div>
-            <div class="checkout-receipt-item__right">
-              <span class="checkout-receipt-item__free-tag">Tặng Miễn Phí 0₫</span>
-            </div>
-          </div>
-          }
-        </div>
-
-        <!-- Thông Tin Hóa Đơn VAT Điện Tử (Nếu khách yêu cầu) -->
-        @if (placedOrder()?.vatInvoice; as vat) {
-        <div class="checkout-receipt-vat">
-          <div class="checkout-receipt-vat__header">
-            <div class="checkout-receipt-vat__title-wrap">
-              <span class="material-symbols-outlined checkout-receipt-vat__icon">receipt</span>
-              <strong class="checkout-receipt-vat__title">Hóa Đơn Điện Tử Giá Trị Gia Tăng (VAT)</strong>
-            </div>
-            <span class="checkout-receipt-vat__badge">Đã Tiếp Nhận Xuất HĐĐT</span>
-          </div>
-          <div class="checkout-receipt-vat__grid">
-            <div class="checkout-receipt-vat__cell">
-              <span class="checkout-receipt-vat__label">Đơn Vị Mua Hàng:</span>
-              <strong class="checkout-receipt-vat__val">{{ vat.companyName }}</strong>
-            </div>
-            <div class="checkout-receipt-vat__cell">
-              <span class="checkout-receipt-vat__label">Mã Số Thuế (MST):</span>
-              <strong class="checkout-receipt-vat__val checkout-receipt-vat__val--tax">{{ vat.taxCode }}</strong>
-            </div>
-            <div class="checkout-receipt-vat__cell checkout-receipt-vat__cell--full">
-              <span class="checkout-receipt-vat__label">Địa Chỉ Trụ Sở:</span>
-              <span class="checkout-receipt-vat__val">{{ vat.companyAddress }}</span>
-            </div>
-            <div class="checkout-receipt-vat__cell checkout-receipt-vat__cell--full">
-              <span class="checkout-receipt-vat__label">Email Nhận Hóa Đơn:</span>
-              <span class="checkout-receipt-vat__val">{{ vat.invoiceEmail }} (File .xml &amp; .pdf gốc)</span>
-            </div>
-          </div>
-        </div>
-        }
-
-        <!-- Tóm tắt chi phí -->
-        <footer class="checkout-receipt-card__footer">
-          <div class="checkout-receipt-row">
-            <span>Phương thức thanh toán:</span>
-            <strong class="checkout-receipt-row__payment-method">
-              {{ selectedPayment() === 'vietqr' ? 'Chuyển khoản VietQR 24/7' : 'COD - Tiền mặt khi nhận hàng' }}
-            </strong>
-          </div>
-          <div class="checkout-receipt-row">
-            <span>Trạng thái thanh toán:</span>
-            @if (selectedPayment() === 'vietqr') {
-            <span class="checkout-receipt-row__tag checkout-receipt-row__tag--paid">
-              <span class="material-symbols-outlined">check_circle</span>
-              <span>Đã thanh toán 100% qua VietQR</span>
-            </span>
-            } @else {
-            <span class="checkout-receipt-row__tag checkout-receipt-row__tag--cod">
-              <span class="material-symbols-outlined">pending_actions</span>
-              <span>Thu hộ tiền mặt tận nơi (COD)</span>
-            </span>
-            }
-          </div>
-          <div class="checkout-receipt-row">
-            <span>Tạm tính giỏ hàng:</span>
-            <strong>{{ placedOrder()?.subtotal || subtotal() | currencyVnd }}</strong>
-          </div>
-          @if ((placedOrder()?.discountAmount || 0) > 0) {
-          <div class="checkout-receipt-row checkout-receipt-row--discount">
-            <span>Ưu đãi VIP & Voucher:</span>
-            <strong>-{{ (placedOrder()?.discountAmount || 0) | currencyVnd }}</strong>
-          </div>
-          }
-          <div class="checkout-receipt-row">
-            <span>Phí vận chuyển chuyên dụng:</span>
-            <strong>{{ placedOrder()?.shippingFee || shippingFee() | currencyVnd }}</strong>
-          </div>
-          @if ((placedOrder()?.giftPackaging?.boxFee || 0) > 0) {
-          <div class="checkout-receipt-row">
-            <span>Phụ phí Hộp Sơn Mài Bespoke:</span>
-            <strong>+{{ (placedOrder()?.giftPackaging?.boxFee || 0) | currencyVnd }}</strong>
-          </div>
-          }
-          <div class="checkout-receipt-row checkout-receipt-row--total">
-            <span>Tổng Tiền Thanh Toán:</span>
-            <strong class="checkout-receipt-row__final-price">{{ paidAmount() | currencyVnd }}</strong>
-          </div>
-
-          <!-- Ghi chú thanh toán chi tiết -->
-          <div class="checkout-receipt-card__payment-note">
-            @if (selectedPayment() === 'vietqr') {
-            <div class="checkout-receipt-card__payment-note-paid">
-              <span class="material-symbols-outlined">verified</span>
-              <span>Đơn hàng đã được thanh toán đầy đủ 100%. Quý khách không phải trả thêm bất kỳ chi phí nào khi nhận
-                hàng.</span>
-            </div>
-            } @else {
-            <div class="checkout-receipt-card__payment-note-cod">
-              <span class="material-symbols-outlined">info</span>
-              <span>Số tiền bưu tá sẽ thu khi giao hàng: <strong>{{ paidAmount() | currencyVnd }}</strong> (Quý khách
-                được quyền mở hộp đồng kiểm ngoại quan).</span>
-            </div>
-            }
-          </div>
-        </footer>
-      </div>
 
       <!-- 6. Bộ Công Cụ Tiện Ích Hành Trình & Hỗ Trợ -->
       <div class="checkout-success__actions">
