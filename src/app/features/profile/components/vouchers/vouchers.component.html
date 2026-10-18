@@ -1,0 +1,22 @@
+<div class="profile-tab-pane">
+  <header class="profile-tab-pane__header">
+    <h2 class="profile-tab-pane__title">Ưu Đãi &amp; Voucher Hội Viên VIP</h2>
+    <p class="profile-tab-pane__subtitle">Các mã giảm giá độc quyền dành riêng cho hạng VIP của bạn</p>
+  </header>
+
+  <div class="profile-vouchers-grid">
+    @for (voucher of vouchers(); track voucher.code) {
+    <div class="profile-voucher-item">
+      <div class="profile-voucher-item__left" [class.profile-voucher-item__left--gold]="voucher.isGold">
+        <span class="profile-voucher-item__discount">{{ voucher.discountLabel }}</span>
+        <span class="profile-voucher-item__type">{{ voucher.typeLabel }}</span>
+      </div>
+      <div class="profile-voucher-item__right">
+        <strong class="profile-voucher-item__code">{{ voucher.code }}</strong>
+        <span class="profile-voucher-item__desc">{{ voucher.description }}</span>
+        <a routerLink="/cart" class="profile-voucher-item__btn">Dùng Ngay</a>
+      </div>
+    </div>
+    }
+  </div>
+</div>

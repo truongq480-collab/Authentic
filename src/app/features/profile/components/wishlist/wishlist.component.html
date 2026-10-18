@@ -1,0 +1,46 @@
+<div class="profile-tab-pane">
+  <header class="profile-tab-pane__header">
+    <h2 class="profile-tab-pane__title">Danh Sách Yêu Thích (Wishlist)</h2>
+    <p class="profile-tab-pane__subtitle">Những hương thơm cao cấp bạn đã lưu lại để cân nhắc</p>
+  </header>
+
+  @if (items().length > 0) {
+  <div class="profile-wishlist-grid">
+    @for (item of items(); track item.id) {
+    <div class="profile-wishlist-card">
+      <div class="profile-wishlist-card__image-box">
+        <img [src]="item.image" [alt]="item.name" class="profile-wishlist-card__image" />
+        <span class="profile-wishlist-card__tag">{{ item.tag }}</span>
+        <button type="button" class="profile-wishlist-card__btn-fav" (click)="onRemove(item.id)"
+          title="Bỏ yêu thích" aria-label="Bỏ yêu thích sản phẩm">
+          <span class="material-symbols-outlined">favorite</span>
+        </button>
+      </div>
+
+      <div class="profile-wishlist-card__body">
+        <span class="profile-wishlist-card__brand">{{ item.brand }}</span>
+        <h4 class="profile-wishlist-card__name">{{ item.name }}</h4>
+        <p class="profile-wishlist-card__notes">{{ item.notes }}</p>
+
+        <div class="profile-wishlist-card__footer">
+          <div class="profile-wishlist-card__price-row">
+            <span class="profile-wishlist-card__price-label">Chiết 10ml:</span>
+            <strong class="profile-wishlist-card__price">{{ item.decantPrice | currencyVnd }}</strong>
+          </div>
+          <button type="button" class="profile-btn profile-btn--add-cart" (click)="onAddToCart(item)">
+            <span class="material-symbols-outlined">local_mall</span>
+            <span>Thêm Vào Giỏ</span>
+          </button>
+        </div>
+      </div>
+    </div>
+    }
+  </div>
+  } @else {
+  <div class="profile-wishlist-empty">
+    <span class="material-symbols-outlined profile-wishlist-empty__icon">favorite_border</span>
+    <h3 class="profile-wishlist-empty__title">Danh sách yêu thích đang trống</h3>
+    <p class="profile-wishlist-empty__desc">Khám phá các nốt hương Niche thượng phẩm và lưu lại kiệt tác bạn ưng ý.</p>
+  </div>
+  }
+</div>

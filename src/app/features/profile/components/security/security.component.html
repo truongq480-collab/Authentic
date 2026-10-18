@@ -1,0 +1,55 @@
+<div class="profile-tab-pane">
+  <header class="profile-tab-pane__header">
+    <h2 class="profile-tab-pane__title">Cài Đặt Bảo Mật &amp; Mật Khẩu</h2>
+    <p class="profile-tab-pane__subtitle">Quản lý bảo vệ 2 lớp và giám sát thiết bị truy cập tài khoản</p>
+  </header>
+
+  <div class="profile-security-box">
+    <div class="profile-security-box__info">
+      <strong class="profile-security-box__title">Mật khẩu đăng nhập</strong>
+      <span class="profile-security-box__sub">Khuyến nghị mật khẩu từ 8 ký tự bao gồm chữ hoa, chữ thường và số</span>
+    </div>
+    <button type="button" class="profile-btn profile-btn--secondary" (click)="onRequestPasswordChange()">
+      Đổi Mật Khẩu
+    </button>
+  </div>
+
+  <div class="profile-security-box">
+    <div class="profile-security-box__info">
+      <div class="profile-security-box__title-row">
+        <strong class="profile-security-box__title">Xác thực hai yếu tố (2FA)</strong>
+        <span class="profile-security-box__pill" [class.profile-security-box__pill--off]="!twoFactorEnabled()">
+          {{ twoFactorEnabled() ? 'Đang bật' : 'Đang tắt' }}
+        </span>
+      </div>
+      <span class="profile-security-box__sub">Yêu cầu mã xác thực OTP gửi qua SMS khi đăng nhập thiết bị mới</span>
+    </div>
+    <button type="button" class="profile-btn profile-btn--secondary" (click)="onToggleTwoFactor()">
+      {{ twoFactorEnabled() ? 'Tắt 2FA' : 'Kích Hoạt 2FA' }}
+    </button>
+  </div>
+
+  <div class="profile-security-box profile-security-box--column">
+    <div class="profile-security-box__header-row">
+      <div class="profile-security-box__info">
+        <strong class="profile-security-box__title">Thiết bị đang đăng nhập</strong>
+        <span class="profile-security-box__sub">{{ devices().length }} thiết bị đã nhận diện</span>
+      </div>
+      <span class="material-symbols-outlined profile-security-box__icon">devices</span>
+    </div>
+
+    <div class="profile-device-list">
+      @for (dev of devices(); track dev.id) {
+      <div class="profile-device-item">
+        <span>{{ dev.name }}</span>
+        <strong class="profile-device-item__status">{{ dev.isCurrent ? 'Phiên hiện tại' : 'Đã kết nối' }}</strong>
+      </div>
+      }
+    </div>
+
+    <button type="button" class="profile-btn profile-btn--danger" (click)="onLogoutOtherDevices()">
+      <span class="material-symbols-outlined">power_settings_new</span>
+      <span>Đăng xuất tất cả thiết bị khác</span>
+    </button>
+  </div>
+</div>

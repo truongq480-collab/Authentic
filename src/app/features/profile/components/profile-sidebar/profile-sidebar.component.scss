@@ -1,0 +1,393 @@
+@use 'styles/variables' as *;
+
+// 1. Profile Tier Card
+.profile-tier-card {
+  background-color: #ffffff;
+  border: 1px solid rgba(20, 18, 16, 0.08);
+  border-radius: 4px;
+  padding: $space-lg;
+  box-shadow: $shadow-sm;
+  margin-bottom: $space-lg;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: $space-md;
+    margin-bottom: $space-md;
+  }
+
+  &__avatar-wrap {
+    position: relative;
+    width: 72px;
+    height: 72px;
+    flex-shrink: 0;
+  }
+
+  &__avatar {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid $color-gold-accent;
+  }
+
+  &__crown {
+    position: absolute;
+    bottom: -2px;
+    right: -2px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background-color: $color-primary;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+
+    .material-symbols-outlined {
+      font-size: 13px;
+    }
+  }
+
+  &__user-info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &__user-name {
+    font-family: $font-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: $color-obsidian;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__user-email {
+    font-size: 12px;
+    color: $text-muted;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 6px;
+  }
+
+  &__badge-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    width: fit-content;
+    padding: 2px 8px;
+    background-color: $color-primary-container;
+    color: $color-primary-dark;
+    border-radius: 2px;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+
+    .material-symbols-outlined {
+      font-size: 12px;
+    }
+  }
+
+  &__meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: $space-sm 0;
+    font-size: 11px;
+    color: $text-muted;
+    border-bottom: 1px solid rgba(20, 18, 16, 0.06);
+  }
+
+  &__meta-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+
+    .material-symbols-outlined {
+      font-size: 15px;
+      color: $color-primary;
+    }
+  }
+
+  &__quick-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding-top: $space-sm;
+  }
+
+  &__btn-quick {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 8px;
+    background-color: $color-surface-container;
+    color: $color-obsidian;
+    border: 1px solid transparent;
+    border-radius: 2px;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    transition: all $transition-fast;
+
+    .material-symbols-outlined {
+      font-size: 14px;
+      color: $color-primary;
+    }
+
+    &:hover {
+      background-color: $color-surface-high;
+      border-color: rgba(20, 18, 16, 0.1);
+    }
+  }
+}
+
+// Tier Progress
+.profile-tier-progress {
+  background-color: $color-surface-container-low;
+  border-radius: 4px;
+  padding: $space-md;
+  margin-bottom: $space-sm;
+
+  &__label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+
+  &__label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: $text-muted;
+  }
+
+  &__points {
+    font-size: 12px;
+    font-weight: 700;
+    color: $color-primary;
+  }
+
+  &__track {
+    width: 100%;
+    height: 6px;
+    background-color: $color-surface-container-highest;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 6px;
+  }
+
+  &__fill {
+    height: 100%;
+    background: linear-gradient(90deg, $color-primary 0%, $color-gold-accent 100%);
+    border-radius: 999px;
+    transition: width 0.6s ease;
+  }
+
+  &__sub-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    color: $text-secondary;
+  }
+
+  &__highlight {
+    color: $color-primary;
+    font-weight: 700;
+  }
+}
+
+// 2. Navigation Menu
+.profile-nav {
+  background-color: #ffffff;
+  border: 1px solid rgba(20, 18, 16, 0.08);
+  border-radius: 4px;
+  padding: $space-xs;
+  box-shadow: $shadow-sm;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: $space-lg;
+
+  &__item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 12px 14px;
+    background: none;
+    border: none;
+    border-radius: 4px;
+    color: $text-secondary;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    text-align: left;
+    transition: all $transition-fast;
+
+    &:hover {
+      background-color: $color-surface-container-low;
+      color: $color-obsidian;
+    }
+
+    &--active {
+      background-color: $color-surface-container-high;
+      color: $color-obsidian;
+      font-weight: 700;
+
+      .profile-nav__icon {
+        color: $color-primary;
+      }
+    }
+
+    &--logout {
+      color: $color-error;
+
+      .profile-nav__icon {
+        color: $color-error;
+      }
+
+      &:hover {
+        background-color: $color-error-container;
+        color: $color-error;
+      }
+    }
+  }
+
+  &__item-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  &__icon {
+    font-size: 20px;
+    color: $text-muted;
+  }
+
+  &__chevron {
+    font-size: 18px;
+    color: $text-muted;
+  }
+
+  &__badge {
+    padding: 2px 7px;
+    background-color: $color-surface-highest;
+    color: $text-secondary;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 600;
+
+    &--amber {
+      background-color: $color-primary-container;
+      color: $color-primary-dark;
+    }
+
+    &--gold {
+      background-color: rgba(197, 153, 72, 0.2);
+      color: $color-primary-dark;
+    }
+  }
+
+  &__divider {
+    height: 1px;
+    background-color: rgba(20, 18, 16, 0.08);
+    margin: 6px 0;
+  }
+}
+
+// 3. Sommelier Concierge Card
+.profile-concierge-card {
+  background-color: $color-surface-container-low;
+  border: 1px solid rgba(20, 18, 16, 0.06);
+  border-radius: 4px;
+  padding: $space-lg;
+
+  &__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: $color-primary;
+    margin-bottom: 6px;
+
+    .material-symbols-outlined {
+      font-size: 16px;
+    }
+  }
+
+  &__title {
+    font-family: $font-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: $color-obsidian;
+    margin: 0 0 8px;
+  }
+
+  &__desc {
+    font-size: 12px;
+    line-height: 1.6;
+    color: $text-secondary;
+    margin: 0 0 $space-md;
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  &__btn-msg {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+    background-color: $color-obsidian;
+    color: #ffffff;
+    border-radius: 2px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    text-decoration: none;
+    transition: all $transition-fast;
+
+    &:hover {
+      background-color: $color-primary;
+    }
+  }
+
+  &__btn-call {
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #ffffff;
+    border: 1px solid rgba(20, 18, 16, 0.1);
+    border-radius: 2px;
+    color: $color-primary;
+    text-decoration: none;
+    box-shadow: $shadow-sm;
+    transition: all $transition-fast;
+
+    &:hover {
+      background-color: $color-surface-container;
+    }
+  }
+}

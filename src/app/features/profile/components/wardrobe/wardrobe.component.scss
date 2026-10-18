@@ -1,0 +1,92 @@
+@use 'styles/variables' as *;
+
+.profile-tab-pane {
+  background-color: #ffffff;
+  border: 1px solid rgba(20, 18, 16, 0.08);
+  border-radius: 4px;
+  padding: $space-xl;
+  box-shadow: $shadow-sm;
+  display: flex;
+  flex-direction: column;
+  gap: $space-lg;
+
+  &__header {
+    border-bottom: 1px solid rgba(20, 18, 16, 0.08);
+    padding-bottom: $space-md;
+  }
+
+  &__title {
+    font-family: $font-serif;
+    font-size: 24px;
+    font-weight: 700;
+    color: $color-obsidian;
+    margin: 0 0 4px;
+  }
+
+  &__subtitle {
+    font-size: 13px;
+    color: $text-muted;
+    margin: 0;
+  }
+}
+
+.profile-wardrobe-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: $space-md;
+
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.profile-wardrobe-card {
+  background-color: $color-surface-container-low;
+  border: 1px solid rgba(20, 18, 16, 0.06);
+  border-radius: 4px;
+  padding: $space-lg;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: all $transition-fast;
+
+  &:hover {
+    background-color: #ffffff;
+    box-shadow: $shadow-sm;
+    border-color: $color-gold-accent;
+  }
+
+  &__icon-wrap {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background-color: $color-surface-container;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 6px;
+  }
+
+  &__icon {
+    font-size: 22px;
+    color: $color-primary;
+  }
+
+  &__name {
+    font-family: $font-serif;
+    font-size: 15px;
+    color: $color-obsidian;
+  }
+
+  &__brand {
+    font-size: 12px;
+    color: $text-muted;
+  }
+
+  &__date {
+    font-size: 11px;
+    color: $color-primary;
+    font-weight: 600;
+    margin-top: 4px;
+  }
+}

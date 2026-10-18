@@ -1,0 +1,24 @@
+<div class="profile-tab-pane">
+  <header class="profile-tab-pane__header">
+    <div class="profile-tab-pane__title-wrap">
+      <h2 class="profile-tab-pane__title">Sổ Địa Chỉ Nhận Hàng</h2>
+      <p class="profile-tab-pane__subtitle">Quản lý các địa chỉ giao hàng ưu tiên của bạn</p>
+    </div>
+  </header>
+
+  <div class="profile-address-card">
+    <div class="profile-address-card__header">
+      <span class="profile-address-card__tag">Mặc định</span>
+      <strong class="profile-address-card__name">{{ currentUser()?.name }} ({{ currentUser()?.phone }})</strong>
+    </div>
+    <p class="profile-address-card__detail">
+      {{ currentUser()?.primaryAddress || 'Villa 18, Khu Đô Thị Sala, Phường An Lợi Đông, TP. Thủ Đức, TP. HCM' }}
+    </p>
+    <div class="profile-address-card__actions">
+      <button type="button" class="profile-btn profile-btn--secondary" (click)="onEdit()">
+        <span class="material-symbols-outlined">edit_location</span>
+        <span>Chỉnh Sửa Địa Chỉ</span>
+      </button>
+    </div>
+  </div>
+</div>

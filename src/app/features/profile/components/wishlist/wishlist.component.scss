@@ -1,0 +1,231 @@
+@use 'styles/variables' as *;
+
+.profile-tab-pane {
+  background-color: #ffffff;
+  border: 1px solid rgba(20, 18, 16, 0.08);
+  border-radius: 4px;
+  padding: $space-xl;
+  box-shadow: $shadow-sm;
+  display: flex;
+  flex-direction: column;
+  gap: $space-lg;
+
+  &__header {
+    border-bottom: 1px solid rgba(20, 18, 16, 0.08);
+    padding-bottom: $space-md;
+  }
+
+  &__title {
+    font-family: $font-serif;
+    font-size: 24px;
+    font-weight: 700;
+    color: $color-obsidian;
+    margin: 0 0 4px;
+  }
+
+  &__subtitle {
+    font-size: 13px;
+    color: $text-muted;
+    margin: 0;
+  }
+}
+
+.profile-wishlist-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: $space-md;
+
+  @media (max-width: 900px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @media (max-width: 600px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.profile-wishlist-card {
+  background-color: #ffffff;
+  border: 1px solid rgba(20, 18, 16, 0.08);
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: $shadow-sm;
+  display: flex;
+  flex-direction: column;
+  transition: transform $transition-fast, box-shadow $transition-fast;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: $shadow-md;
+  }
+
+  &__image-box {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    background-color: $color-surface-container-low;
+  }
+
+  &__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+
+    .profile-wishlist-card:hover & {
+      transform: scale(1.05);
+    }
+  }
+
+  &__tag {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    padding: 2px 6px;
+    background-color: $color-obsidian;
+    color: #ffffff;
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-radius: 2px;
+  }
+
+  &__btn-fav {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(4px);
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: $color-error;
+    cursor: pointer;
+    transition: transform $transition-fast;
+
+    .material-symbols-outlined {
+      font-size: 16px;
+      font-variation-settings: 'FILL' 1;
+    }
+
+    &:hover {
+      transform: scale(1.15);
+    }
+  }
+
+  &__body {
+    padding: $space-md;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+
+  &__brand {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: $text-muted;
+    font-weight: 600;
+  }
+
+  &__name {
+    font-family: $font-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: $color-obsidian;
+    margin: 2px 0 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__notes {
+    font-size: 11px;
+    color: $text-secondary;
+    margin: 0 0 $space-md;
+    line-height: 1.4;
+  }
+
+  &__footer {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    border-top: 1px solid rgba(20, 18, 16, 0.06);
+    padding-top: $space-sm;
+  }
+
+  &__price-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+
+  &__price-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    color: $text-muted;
+  }
+
+  &__price {
+    font-size: 14px;
+    font-weight: 700;
+    color: $color-primary;
+  }
+}
+
+.profile-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 14px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  border-radius: 2px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all $transition-fast;
+
+  &--add-cart {
+    background-color: $color-obsidian;
+    color: #ffffff;
+    width: 100%;
+
+    &:hover {
+      background-color: $color-primary;
+    }
+  }
+}
+
+.profile-wishlist-empty {
+  padding: $space-2xl $space-md;
+  text-align: center;
+  color: $text-muted;
+
+  &__icon {
+    font-size: 48px;
+    color: $color-primary;
+    margin-bottom: $space-sm;
+  }
+
+  &__title {
+    font-family: $font-serif;
+    font-size: 18px;
+    color: $color-obsidian;
+    margin: 0 0 8px;
+  }
+
+  &__desc {
+    font-size: 13px;
+    margin: 0;
+  }
+}

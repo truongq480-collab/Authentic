@@ -1,0 +1,19 @@
+<div class="profile-tab-pane">
+  <header class="profile-tab-pane__header">
+    <h2 class="profile-tab-pane__title">Tủ Hương Cá Nhân (Fragrance Wardrobe)</h2>
+    <p class="profile-tab-pane__subtitle">Bộ sưu tập kiệt tác mùi hương bạn đã sở hữu tại L'Élixir</p>
+  </header>
+
+  <div class="profile-wardrobe-grid">
+    @for (item of items(); track item.id) {
+    <div class="profile-wardrobe-card">
+      <div class="profile-wardrobe-card__icon-wrap">
+        <span class="material-symbols-outlined profile-wardrobe-card__icon">science</span>
+      </div>
+      <strong class="profile-wardrobe-card__name">{{ item.name }}</strong>
+      <span class="profile-wardrobe-card__brand">{{ item.brand }}</span>
+      <span class="profile-wardrobe-card__date">{{ item.acquiredDate }}</span>
+    </div>
+    }
+  </div>
+</div>

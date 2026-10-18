@@ -1,0 +1,105 @@
+@use 'styles/variables' as *;
+
+.profile-tab-pane {
+  background-color: #ffffff;
+  border: 1px solid rgba(20, 18, 16, 0.08);
+  border-radius: 4px;
+  padding: $space-xl;
+  box-shadow: $shadow-sm;
+  display: flex;
+  flex-direction: column;
+  gap: $space-lg;
+
+  &__header {
+    border-bottom: 1px solid rgba(20, 18, 16, 0.08);
+    padding-bottom: $space-md;
+  }
+
+  &__title {
+    font-family: $font-serif;
+    font-size: 24px;
+    font-weight: 700;
+    color: $color-obsidian;
+    margin: 0 0 4px;
+  }
+
+  &__subtitle {
+    font-size: 13px;
+    color: $text-muted;
+    margin: 0;
+  }
+}
+
+.profile-address-card {
+  background-color: $color-surface-container-low;
+  border: 1px solid rgba(20, 18, 16, 0.08);
+  border-radius: 4px;
+  padding: $space-lg;
+  display: flex;
+  flex-direction: column;
+  gap: $space-sm;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  &__tag {
+    padding: 2px 6px;
+    background-color: $color-primary;
+    color: #ffffff;
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    border-radius: 2px;
+  }
+
+  &__name {
+    font-size: 14px;
+    color: $color-obsidian;
+  }
+
+  &__detail {
+    font-size: 13px;
+    color: $text-secondary;
+    line-height: 1.5;
+    margin: 0;
+  }
+
+  &__actions {
+    margin-top: $space-sm;
+  }
+}
+
+.profile-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 16px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  border-radius: 2px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all $transition-fast;
+
+  &--secondary {
+    background-color: $color-surface-container;
+    color: $color-obsidian;
+    border-color: rgba(20, 18, 16, 0.1);
+
+    &:hover {
+      background-color: $color-surface-high;
+      border-color: $color-primary;
+    }
+  }
+
+  .material-symbols-outlined {
+    font-size: 16px;
+    color: $color-primary;
+  }
+}

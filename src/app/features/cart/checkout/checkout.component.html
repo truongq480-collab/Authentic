@@ -969,17 +969,11 @@
         <header class="checkout-waybill-card__header">
           <div class="checkout-waybill-card__header-left">
             <!-- Nút Sổ Xuống / Thu Gọn Vận Đơn Chi Tiết (Accordion Toggle) -->
-            <button
-              type="button"
-              class="checkout-waybill-card__btn-toggle"
-              (click)="toggleWaybill()"
+            <button type="button" class="checkout-waybill-card__btn-toggle" (click)="toggleWaybill()"
               [attr.aria-expanded]="isWaybillExpanded()"
-              [title]="isWaybillExpanded() ? 'Thu gọn chi tiết vận đơn' : 'Bấm để xem chi tiết giao nhận'"
-            >
-              <span
-                class="material-symbols-outlined checkout-waybill-card__toggle-chevron"
-                [class.checkout-waybill-card__toggle-chevron--open]="isWaybillExpanded()"
-              >
+              [title]="isWaybillExpanded() ? 'Thu gọn chi tiết vận đơn' : 'Bấm để xem chi tiết giao nhận'">
+              <span class="material-symbols-outlined checkout-waybill-card__toggle-chevron"
+                [class.checkout-waybill-card__toggle-chevron--open]="isWaybillExpanded()">
                 expand_more
               </span>
               <span class="checkout-waybill-card__toggle-text">
@@ -1051,7 +1045,8 @@
               {{ shippingMethod() === 'express_2h' ? 'Hỏa Tốc Bảo Ôn 2H' : 'Giao Hàng Nhanh Toàn Quốc' }}
             </p>
             <span class="checkout-waybill-card__val-sub-badge">
-              <span class="material-symbols-outlined">{{ shippingMethod() === 'express_2h' ? 'ac_unit' : 'verified' }}</span>
+              <span class="material-symbols-outlined">{{ shippingMethod() === 'express_2h' ? 'ac_unit' : 'verified'
+                }}</span>
               <span>{{ shippingMethod() === 'express_2h' ? 'Thùng Lạnh 20°C' : 'Tuyến Nhanh 24H' }}</span>
             </span>
           </div>
@@ -1078,14 +1073,16 @@
               <span>Quy Cách Đóng Gói</span>
             </span>
             <p class="checkout-waybill-card__cell-val">
-              {{ (placedOrder()?.giftPackaging?.boxType || selectedGiftBox()) === 'bespoke_lacquer' ? 'Hộp Sơn Mài Dát Kim' : 'Hộp Nhung Đen Tiêu Chuẩn' }}
+              {{ (placedOrder()?.giftPackaging?.boxType || selectedGiftBox()) === 'bespoke_lacquer' ? 'Hộp Sơn Mài Dát
+              Kim' : 'Hộp Nhung Đen Tiêu Chuẩn' }}
             </p>
             <span class="checkout-waybill-card__val-sub-badge">
               <span class="material-symbols-outlined">
                 {{ (placedOrder()?.giftPackaging?.hasWaxSeal ?? hasWaxSeal()) ? 'stamp' : 'lock' }}
               </span>
               <span>
-                {{ (placedOrder()?.giftPackaging?.hasWaxSeal ?? hasWaxSeal()) ? 'Niêm Phong Sáp Đỏ Ruby' : 'Chuẩn Haute Couture' }}
+                {{ (placedOrder()?.giftPackaging?.hasWaxSeal ?? hasWaxSeal()) ? 'Niêm Phong Sáp Đỏ Ruby' : 'Chuẩn Haute
+                Couture' }}
               </span>
             </span>
           </div>
@@ -1097,8 +1094,10 @@
               <span>Địa Chỉ Người Nhận</span>
             </span>
             <p class="checkout-waybill-card__cell-val">
-              <strong>{{ placedOrder()?.customer?.name || fullName() }}</strong> ({{ placedOrder()?.customer?.phone || phone() }})<br />
-              <span class="checkout-waybill-card__address">{{ placedOrder()?.customer?.shippingAddress || detailedAddress() }}</span>
+              <strong>{{ placedOrder()?.customer?.name || fullName() }}</strong> ({{ placedOrder()?.customer?.phone ||
+              phone() }})<br />
+              <span class="checkout-waybill-card__address">{{ placedOrder()?.customer?.shippingAddress ||
+                detailedAddress() }}</span>
             </p>
           </div>
         </div>
@@ -1181,14 +1180,14 @@
 
       <!-- 3. Thanh Tiến Trình San Chiết & Vận Đơn 5 Bước 2 Tầng (Dual-Tier Timeline) -->
       <div class="checkout-timeline-block">
-        <div class="checkout-timeline-block__header">
+        <!-- <div class="checkout-timeline-block__header">
           <span class="material-symbols-outlined checkout-timeline-block__icon">timeline</span>
           <div>
             <h3 class="checkout-timeline-block__title">Hành Trình Chế Tác & Giao Vận Thượng Lưu</h3>
             <p class="checkout-timeline-block__subtitle">Theo dõi thời gian thực tiến trình san chiết vô trùng và bàn
               giao bưu kiện</p>
           </div>
-        </div>
+        </div> -->
 
         <div class="checkout-stepper">
           <!-- Bước 1: Tiếp Nhận & Ghi Sổ Boutique -->
