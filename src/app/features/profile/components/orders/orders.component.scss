@@ -357,120 +357,184 @@
   }
 }
 
-// Stepper Progress
-.profile-order-stepper-wrap {
-  position: relative;
-  padding: 10px 0;
-}
+// ------------------------------------------------------------------------------
+// DUAL-TIER ORDER TIMELINE (THANH TIẾN TRÌNH 5 BƯỚC 2 TẦNG ĐỒNG BỘ CHECKOUT)
+// ------------------------------------------------------------------------------
+.checkout-stepper {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
 
-.profile-order-stepper-line {
-  position: absolute;
-  top: 30px;
-  left: 40px;
-  right: 40px;
-  height: 2px;
-  background-color: $color-surface-container-highest;
-  z-index: 1;
-
-  @media (max-width: 640px) {
-    display: none;
-  }
-
-  &__fill {
-    height: 100%;
-    background-color: $color-primary;
-    transition: width 0.6s ease;
+  @media (max-width: 768px) {
+    flex-direction: column;
+    gap: $space-lg;
   }
 }
 
-.profile-order-stepper-grid {
-  position: relative;
-  z-index: 2;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
-
-  @media (max-width: 640px) {
-    grid-template-columns: 1fr;
-    gap: $space-md;
-  }
-}
-
-.profile-order-step {
+.checkout-step {
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  position: relative;
 
-  @media (max-width: 640px) {
+  @media (max-width: 768px) {
     flex-direction: row;
+    align-items: flex-start;
     text-align: left;
-    align-items: center;
-    gap: 12px;
+    gap: $space-md;
+    width: 100%;
   }
 
   &__marker {
     width: 42px;
     height: 42px;
     border-radius: 50%;
-    background-color: $color-surface-container-highest;
+    background-color: $color-surface-container-high;
+    border: 2px solid $color-surface-dim;
     color: $text-muted;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 20px;
-    transition: all $transition-fast;
+    position: relative;
     flex-shrink: 0;
+    transition: all $transition-base;
+
+    .material-symbols-outlined {
+      font-size: 20px;
+    }
   }
 
   &--completed &__marker {
     background-color: $color-primary;
+    border-color: $color-gold-accent;
     color: #ffffff;
+    box-shadow: 0 4px 12px rgba(140, 94, 40, 0.3);
   }
 
   &--active &__marker {
-    background-color: $color-gold-accent;
-    color: $color-obsidian;
-    box-shadow: 0 0 0 5px rgba(204, 167, 48, 0.25);
+    background: linear-gradient(135deg, $color-obsidian, $color-primary-dark);
+    border-color: $color-gold-accent;
+    color: $color-gold-accent;
+    box-shadow: 0 0 16px rgba(197, 153, 72, 0.5);
+  }
 
-    .material-symbols-outlined {
-      animation: vehicleBounce 1.5s infinite;
-      font-variation-settings: 'FILL' 1;
+  &__pulse-ring {
+    position: absolute;
+    top: -4px;
+    left: -4px;
+    right: -4px;
+    bottom: -4px;
+    border-radius: 50%;
+    border: 2px solid $color-gold-accent;
+    animation: pulseRing 1.8s infinite;
+  }
+
+  &__content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 10px;
+
+    @media (max-width: 768px) {
+      align-items: flex-start;
+      margin-top: 0;
     }
   }
 
-  &--pending {
-    opacity: 0.45;
-  }
-
   &__title {
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 700;
     color: $color-obsidian;
-    margin: 0;
+    margin: 0 0 6px;
+    line-height: 1.35;
+    text-wrap: balance;
   }
 
-  &--active &__title {
-    color: $color-primary;
+  &__badge {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 3px 8px;
+    border-radius: 10px;
+    background-color: $color-surface-container-highest;
+    color: $text-secondary;
+    margin-bottom: 6px;
+    white-space: nowrap;
+
+    &--success {
+      background-color: rgba(46, 125, 50, 0.12);
+      color: $color-success;
+    }
+
+    &--active {
+      background-color: rgba(197, 153, 72, 0.2);
+      color: $color-primary-dark;
+      font-weight: 800;
+    }
+  }
+
+  &__desc {
+    font-size: 11px;
+    color: $text-secondary;
+    line-height: 1.45;
+    margin: 0 0 4px;
+    max-width: 100%;
+    text-wrap: balance;
+
+    @media (max-width: 768px) {
+      max-width: none;
+    }
   }
 
   &__time {
-    font-size: 11px;
-    color: $text-muted;
-    font-family: $font-mono;
-    margin: 2px 0 0;
-  }
-
-  &--active &__time {
-    color: $color-primary-dark;
+    font-size: 10px;
     font-weight: 600;
+    color: $text-muted;
+    white-space: nowrap;
+
+    &--active {
+      color: $color-primary;
+      font-weight: 700;
+    }
   }
 }
 
-@keyframes vehicleBounce {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-4px); }
+.checkout-step-connector {
+  flex: 0 0 32px;
+  height: 2px;
+  background-color: $color-surface-dim;
+  margin-top: 20px;
+  align-self: flex-start;
+
+  @media (max-width: 768px) {
+    display: none;
+  }
+
+  &--active {
+    background: linear-gradient(90deg, $color-primary, $color-gold-accent);
+  }
+}
+
+@keyframes pulseRing {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.8;
+  }
+  50% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(0.95);
+    opacity: 0;
+  }
 }
 
 // Shipper Status Banner

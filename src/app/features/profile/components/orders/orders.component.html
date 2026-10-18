@@ -100,30 +100,43 @@
       </div>
     </header>
 
-    <!-- Stepper Visualization -->
+    <!-- Stepper Visualization (Đồng bộ chuẩn 5 bước 2 tầng với Checkout) -->
     <div class="profile-order-live-card__body">
-      <div class="profile-order-stepper-wrap">
-        <!-- Connecting Lines -->
-        <div class="profile-order-stepper-line" aria-hidden="true">
-          <div class="profile-order-stepper-line__fill" style="width: 66%;"></div>
+      <div class="checkout-stepper">
+        @for (s of liveOrder.stepper; track s.step; let last = $last) {
+        <div class="checkout-step"
+          [class.checkout-step--completed]="s.status === 'completed'"
+          [class.checkout-step--active]="s.status === 'active'">
+          <div class="checkout-step__marker">
+            <span class="material-symbols-outlined">{{ s.icon }}</span>
+            @if (s.status === 'active') {
+            <span class="checkout-step__pulse-ring"></span>
+            }
+          </div>
+          <div class="checkout-step__content">
+            <h4 class="checkout-step__title">
+              {{ s.titleLines[0] }}<br />{{ s.titleLines[1] }}
+            </h4>
+            <div class="checkout-step__badge"
+              [class.checkout-step__badge--success]="s.badgeType === 'success'"
+              [class.checkout-step__badge--active]="s.badgeType === 'active'">
+              <span>{{ s.badge }}</span>
+            </div>
+            @if (s.desc) {
+            <p class="checkout-step__desc">{{ s.desc }}</p>
+            }
+            <span class="checkout-step__time"
+              [class.checkout-step__time--active]="s.status === 'active'">
+              {{ s.time }}
+            </span>
+          </div>
         </div>
 
-        <div class="profile-order-stepper-grid">
-          @for (s of liveOrder.stepper; track s.step) {
-          <div class="profile-order-step"
-            [class.profile-order-step--completed]="s.status === 'completed'"
-            [class.profile-order-step--active]="s.status === 'active'"
-            [class.profile-order-step--pending]="s.status === 'pending'">
-            <div class="profile-order-step__marker">
-              <span class="material-symbols-outlined">{{ s.icon }}</span>
-            </div>
-            <div class="profile-order-step__info">
-              <h4 class="profile-order-step__title">{{ s.label }}</h4>
-              <p class="profile-order-step__time">{{ s.time }}</p>
-            </div>
-          </div>
-          }
-        </div>
+        @if (!last) {
+        <div class="checkout-step-connector"
+          [class.checkout-step-connector--active]="s.status === 'completed'"></div>
+        }
+        }
       </div>
 
       <!-- Shipper Status Banner -->

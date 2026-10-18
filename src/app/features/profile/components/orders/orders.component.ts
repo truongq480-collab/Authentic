@@ -19,6 +19,17 @@ import { MOCK_PERFUMES } from '../../../../mock-data/perfumes.mock';
 
 export type OrderStatusFilter = 'all' | 'pending' | 'lab' | 'shipping' | 'completed' | 'cancelled';
 
+export interface OrderTrackingStep {
+  step: number;
+  titleLines: [string, string];
+  badge: string;
+  badgeType: 'success' | 'active' | 'default';
+  time: string;
+  icon: string;
+  status: 'completed' | 'active' | 'pending';
+  desc?: string;
+}
+
 export interface ActiveShipmentItem {
   brand: string;
   name: string;
@@ -75,11 +86,57 @@ export class OrdersComponent {
     shippingType: 'Hỏa tốc xe lạnh 2H',
     etaNotice: 'Dự kiến giao: Trong 45 phút',
     stepper: [
-      { step: 1, label: '1. Đã xác nhận', time: '09:15 - Hệ thống VIP', icon: 'check', status: 'completed' },
-      { step: 2, label: '2. Chiết Lab ISO', time: '10:30 - Khử trùng UV', icon: 'science', status: 'completed' },
-      { step: 3, label: '3. Đang giao xe lạnh', time: '11:15 - Đang di chuyển', icon: 'local_shipping', status: 'active' },
-      { step: 4, label: '4. Ký nhận & Thẩm định', time: 'Dự kiến 12:00', icon: 'draw', status: 'pending' },
-    ],
+      {
+        step: 1,
+        titleLines: ['Tiếp Nhận Đơn', '& Ghi Sổ Boutique'],
+        badge: 'Đã Tiếp Nhận Đơn',
+        badgeType: 'success',
+        time: '09:15 • Hoàn tất',
+        icon: 'check',
+        status: 'completed',
+        desc: 'Hệ thống đã ghi nhận đơn và khóa tồn kho ml Flacon gốc',
+      },
+      {
+        step: 2,
+        titleLines: ['Nghệ Thuật Chiết', '& Niêm Phong Khí Trơ'],
+        badge: 'Đã Chiết Lab Vô Trùng',
+        badgeType: 'success',
+        time: '10:30 • Khử trùng UV',
+        icon: 'science',
+        status: 'completed',
+        desc: 'Đã hoàn tất chiết vô trùng trong tủ hút & niêm phong Argon',
+      },
+      {
+        step: 3,
+        titleLines: ['Hành Trình Bảo Ôn', 'Tiêu Chuẩn 20°C'],
+        badge: 'Đang Giao Hỏa Tốc',
+        badgeType: 'active',
+        time: '11:15 • Thùng xe 19.5°C',
+        icon: 'ac_unit',
+        status: 'active',
+        desc: 'Bưu tá chuyên dụng đang vận chuyển bằng thùng giữ lạnh 19.5°C',
+      },
+      {
+        step: 4,
+        titleLines: ['Bàn Giao Bưu Kiện', 'Tận Tay Quý Khách'],
+        badge: 'Chờ Bàn Giao',
+        badgeType: 'default',
+        time: 'Dự kiến 12:00',
+        icon: 'home_pin',
+        status: 'pending',
+        desc: 'Bưu kiện sơn mài được trao tận tay và đồng kiểm niêm phong',
+      },
+      {
+        step: 5,
+        titleLines: ['Khai Mở Mùi Hương', '& Kích Hoạt Bảo Hành'],
+        badge: 'Đơn Hàng Hoàn Tất',
+        badgeType: 'default',
+        time: 'Đặc quyền VIP',
+        icon: 'verified',
+        status: 'pending',
+        desc: 'Kích hoạt thẻ bảo hành điện tử chính hãng và tích điểm VIP',
+      },
+    ] as OrderTrackingStep[],
     shipper: {
       name: 'Lê Văn Tú',
       division: 'Đội xe chuyên dụng L\'Élixir',
