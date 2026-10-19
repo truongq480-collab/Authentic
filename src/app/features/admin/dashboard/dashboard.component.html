@@ -53,7 +53,10 @@
 
       <!-- Quick Action Buttons -->
       <div class="admin-dashboard__btn-group">
-        <button type="button" class="admin-dashboard__btn admin-dashboard__btn--secondary">
+        <button
+          type="button"
+          class="admin-dashboard__btn admin-dashboard__btn--secondary"
+          (click)="exportReport()">
           <span class="material-symbols-outlined text-[16px]">file_download</span>
           <span>Xuất báo cáo</span>
         </button>
@@ -474,7 +477,10 @@
                   (click)="confirmQuickDecant('Đơn #LX-9428')">
                   Xác nhận đã chiết
                 </button>
-                <button type="button" class="admin-dashboard__task-btn admin-dashboard__task-btn--secondary">
+                <button
+                  type="button"
+                  class="admin-dashboard__task-btn admin-dashboard__task-btn--secondary"
+                  (click)="printLabels('Đơn #LX-9428')">
                   In tem nhãn
                 </button>
               </div>
