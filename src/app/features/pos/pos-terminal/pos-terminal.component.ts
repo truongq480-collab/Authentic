@@ -13,13 +13,14 @@ import {
   inject,
   OnInit,
   OnDestroy,
+  DestroyRef,
   ElementRef,
   viewChild,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { Subscription } from 'rxjs';
 import { ApiService } from '../../../core/services/api.service';
 import { PosCartService } from '../../../core/services/pos-cart.service';
 import { BarcodeService } from '../../../core/services/barcode.service';
@@ -91,8 +92,7 @@ export class PosTerminalComponent implements OnInit, OnDestroy {
   private readonly posCartService = inject(PosCartService);
   private readonly barcodeService = inject(BarcodeService);
   private readonly printService = inject(PrintService);
-
-  private barcodeSubscription?: Subscription;
+  private readonly destroyRef = inject(DestroyRef);
 
   // ViewChild for search input focus (F2)
   readonly searchInputRef = viewChild<ElementRef<HTMLInputElement>>('searchInput');
@@ -536,13 +536,15 @@ export class PosTerminalComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.barcodeService.setGlobalActive(true);
-    this.barcodeSubscription = this.barcodeService.barcodeScanned$.subscribe((scannedCode) => {
-      this.handleBarcodeScan(scannedCode);
-    });
+    this.barcodeService.barcodeScanned$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((scannedCode) => {
+        this.handleBarcodeScan(scannedCode);
+      });
   }
 
   ngOnDestroy(): void {
-    this.barcodeSubscription?.unsubscribe();
+    this.barcodeService.setGlobalActive(false);
   }
 
   // 1-Touch Thêm dung tích chiết vào giỏ POS

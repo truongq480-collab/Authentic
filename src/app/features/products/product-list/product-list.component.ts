@@ -1,4 +1,5 @@
-import { Component, ChangeDetectionStrategy, signal, computed, inject, OnInit } from '@angular/core';
+import { Component, ChangeDetectionStrategy, signal, computed, inject, OnInit, DestroyRef } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, ActivatedRoute, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { DecimalPipe } from '@angular/common';
@@ -26,6 +27,7 @@ export class ProductListComponent implements OnInit {
   private readonly cartService = inject(CartService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly allProducts = this.apiService.products;
   readonly brands = this.apiService.brands;
@@ -74,22 +76,24 @@ export class ProductListComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    // Đồng bộ URL query params với state Signals
-    this.route.queryParams.subscribe((params) => {
-      if (params['brand']) this.selectedBrand.set(params['brand']);
-      if (params['gender']) {
-        const g = params['gender'].toLowerCase();
-        if (g === 'nam' || g === 'men') this.selectedGender.set('Men');
-        else if (g === 'nu' || g === 'nữ' || g === 'women') this.selectedGender.set('Women');
-        else this.selectedGender.set('Unisex');
-      }
-      if (params['concentration']) this.selectedConcentration.set(params['concentration']);
-      if (params['size']) this.selectedSize.set(params['size']);
-      if (params['type']) {
-        const t = params['type'];
-        if (t === 'decant' || t === 'fullbox' || t === 'discovery') this.selectedProductType.set(t);
-      }
-    });
+    // Đồng bộ URL query params với state Signals (bảo vệ bộ nhớ qua takeUntilDestroyed)
+    this.route.queryParams
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((params) => {
+        if (params['brand']) this.selectedBrand.set(params['brand']);
+        if (params['gender']) {
+          const g = params['gender'].toLowerCase();
+          if (g === 'nam' || g === 'men') this.selectedGender.set('Men');
+          else if (g === 'nu' || g === 'nữ' || g === 'women') this.selectedGender.set('Women');
+          else this.selectedGender.set('Unisex');
+        }
+        if (params['concentration']) this.selectedConcentration.set(params['concentration']);
+        if (params['size']) this.selectedSize.set(params['size']);
+        if (params['type']) {
+          const t = params['type'];
+          if (t === 'decant' || t === 'fullbox' || t === 'discovery') this.selectedProductType.set(t);
+        }
+      });
   }
 
   // Active filter chips list

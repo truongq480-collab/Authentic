@@ -1,4 +1,5 @@
 import { Component, ChangeDetectionStrategy, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ApiService } from '../../../core/services/api.service';
 import { PrintService } from '../../../core/services/print.service';
@@ -21,11 +22,13 @@ export class ReceiptPreviewComponent {
   readonly order = signal<Order | null>(null);
 
   constructor() {
-    this.route.paramMap.subscribe((params) => {
-      const orderId = params.get('orderId');
-      const found = (orderId ? this.apiService.getOrderById(orderId) : undefined) ?? this.apiService.orders()[0];
-      this.order.set(found);
-    });
+    this.route.paramMap
+      .pipe(takeUntilDestroyed())
+      .subscribe((params) => {
+        const orderId = params.get('orderId');
+        const found = (orderId ? this.apiService.getOrderById(orderId) : undefined) ?? this.apiService.orders()[0];
+        this.order.set(found);
+      });
   }
 
   printReceipt(): void {
