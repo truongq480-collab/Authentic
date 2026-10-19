@@ -69,6 +69,7 @@ export class OrdersComponent {
   readonly statusFilter = signal<OrderStatusFilter>('shipping');
   readonly searchQuery = signal<string>('');
   readonly selectedYear = signal<string>('2025');
+  readonly filterDecantOnly = signal<boolean>(false);
 
   /** Modal trạng thái định vị GPS và Chứng thư */
   readonly isGpsModalOpen = signal<boolean>(false);
@@ -206,10 +207,26 @@ export class OrdersComponent {
     },
   ]);
 
-  /** Đơn hàng lọc theo từ khóa & tab trạng thái */
+  /** Đơn hàng lọc theo từ khóa, năm & dòng chiết */
   readonly filteredCompletedOrders = computed<CompletedArchiveOrder[]>(() => {
     const q = this.searchQuery().trim().toLowerCase();
-    const orders = this.completedOrders();
+    const year = this.selectedYear();
+    const decantOnly = this.filterDecantOnly();
+    let orders = this.completedOrders();
+
+    // Lọc theo năm
+    if (year !== 'Tất cả') {
+      orders = orders.filter((o) => o.completedDate.includes(year) || o.id.includes(year));
+    }
+
+    // Lọc chỉ xem dòng chiết
+    if (decantOnly) {
+      orders = orders.filter((o) =>
+        o.items.some((i) => !i.isFullbox || i.details.toLowerCase().includes('chiết'))
+      );
+    }
+
+    // Lọc theo từ khóa tìm kiếm
     if (!q) return orders;
     return orders.filter(
       (o) =>
@@ -219,6 +236,25 @@ export class OrdersComponent {
         )
     );
   });
+
+  /** Chuyển đổi bộ lọc năm (2025 -> 2024 -> Tất cả) */
+  cycleYear(): void {
+    const years = ['2025', '2024', 'Tất cả'];
+    const nextIdx = (years.indexOf(this.selectedYear()) + 1) % years.length;
+    const newYear = years[nextIdx];
+    this.selectedYear.set(newYear);
+    this.toastNotify.emit(`Đang lọc đơn hàng: Năm ${newYear}`);
+  }
+
+  /** Bật/tắt bộ lọc chỉ xem đơn hàng có dòng chiết */
+  toggleDecantFilter(): void {
+    this.filterDecantOnly.update((v) => !v);
+    this.toastNotify.emit(
+      this.filterDecantOnly()
+        ? 'Đã bật bộ lọc: Chỉ hiển thị đơn có sản phẩm san chiết'
+        : 'Đã hiển thị tất cả các loại đơn hàng'
+    );
+  }
 
   setStatusFilter(filter: OrderStatusFilter): void {
     this.statusFilter.set(filter);

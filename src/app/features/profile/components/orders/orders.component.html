@@ -72,13 +72,23 @@
       </div>
 
       <div class="profile-orders-quick-filters">
-        <button type="button" class="profile-orders-filter-btn">
+        <button
+          type="button"
+          class="profile-orders-filter-btn"
+          [class.profile-orders-filter-btn--active]="selectedYear() !== 'Tất cả'"
+          (click)="cycleYear()"
+          title="Bấm để đổi năm lọc đơn hàng (2025 -> 2024 -> Tất cả)">
           <span class="material-symbols-outlined">calendar_today</span>
-          <span>Năm {{ selectedYear() }}</span>
+          <span>{{ selectedYear() === 'Tất cả' ? 'Tất cả năm' : 'Năm ' + selectedYear() }}</span>
         </button>
-        <button type="button" class="profile-orders-filter-btn">
+        <button
+          type="button"
+          class="profile-orders-filter-btn"
+          [class.profile-orders-filter-btn--active]="filterDecantOnly()"
+          (click)="toggleDecantFilter()"
+          title="Bấm để bật/tắt lọc đơn hàng chiết">
           <span class="material-symbols-outlined">filter_list</span>
-          <span>Lọc dòng chiết</span>
+          <span>{{ filterDecantOnly() ? 'Đang lọc: Đơn chiết' : 'Lọc dòng chiết' }}</span>
         </button>
       </div>
     </div>
