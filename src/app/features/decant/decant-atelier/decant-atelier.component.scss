@@ -47,6 +47,17 @@
   }
 }
 
+// Section anchor scroll offsets (accounting for fixed header ~120px)
+#coffret-sets,
+#refill-station,
+#skin-tester,
+#fullbox-offset,
+#quy-chuan-y-khoa,
+#reviews,
+#gift-signup {
+  scroll-margin-top: 130px;
+}
+
 // ------------------------------------------------------------------------------
 // 1. HERO SECTION: ATELIER STUDIO BAR (STITCH SPEC)
 // ------------------------------------------------------------------------------

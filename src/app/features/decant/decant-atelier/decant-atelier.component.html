@@ -59,7 +59,11 @@
         </button>
 
         <!-- Card 2: Refill Station -->
-        <a href="#refill-station" class="atelier-nav-card">
+        <button
+          type="button"
+          class="atelier-nav-card"
+          (click)="scrollToSection('refill-station')"
+        >
           <div class="atelier-nav-card__top">
             <div class="atelier-nav-card__icon-wrap">
               <span class="material-symbols-outlined">autorenew</span>
@@ -76,10 +80,14 @@
             <span class="atelier-nav-card__action-text">Refill Nhanh Ngay</span>
             <span class="material-symbols-outlined atelier-nav-card__arrow">arrow_forward</span>
           </div>
-        </a>
+        </button>
 
         <!-- Card 3: Skin Tester -->
-        <a href="#skin-tester" class="atelier-nav-card">
+        <button
+          type="button"
+          class="atelier-nav-card"
+          (click)="scrollToSection('skin-tester')"
+        >
           <div class="atelier-nav-card__top">
             <div class="atelier-nav-card__icon-wrap">
               <span class="material-symbols-outlined">science</span>
@@ -96,7 +104,7 @@
             <span class="atelier-nav-card__action-text">Trải Nghiệm Vial 2ml</span>
             <span class="material-symbols-outlined atelier-nav-card__arrow">arrow_forward</span>
           </div>
-        </a>
+        </button>
       </div>
 
       <!-- 4 Trust Pills Grid -->

@@ -88,6 +88,17 @@ export class DecantAtelierComponent {
   readonly toastMessage = signal<string | null>(null);
 
   /**
+   * Cuộn mượt đến phân đoạn nội dung trên trang Decant mà không làm đổi route
+   */
+  scrollToSection(sectionId: string): void {
+    if (typeof document === 'undefined') return;
+    const target = document.getElementById(sectionId);
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  /**
    * Chuyển đổi dung tích Refill 10ml <-> 20ml
    */
   setRefillSize(refillId: string, size: '10ml' | '20ml'): void {
