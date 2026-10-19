@@ -370,10 +370,12 @@
               </div>
 
               <div class="pos-cart-item__price-wrap font-body text-right">
-                <span class="pos-cart-item__unit-price font-body block">
-                  Đơn giá: {{ item.unitPrice | currencyVnd }}
-                </span>
-                <span class="pos-cart-item__line-price font-mono font-bold text-primary">
+                @if (item.quantity > 1) {
+                  <span class="pos-cart-item__unit-price font-body block">
+                    {{ item.unitPrice | currencyVnd }} &times; {{ item.quantity }}
+                  </span>
+                }
+                <span class="pos-cart-item__line-price font-mono font-bold text-primary block">
                   {{ (item.unitPrice * item.quantity) | currencyVnd }}
                 </span>
               </div>

@@ -1153,10 +1153,12 @@
   &__unit-price {
     font-size: 10px;
     color: $text-muted;
+    white-space: nowrap;
   }
 
   &__line-price {
     font-size: 12px;
+    white-space: nowrap;
   }
 }
 
