@@ -1,92 +1,1748 @@
 @use 'styles/variables' as *;
 
-.profile-tab-pane {
-  background-color: #ffffff;
-  border: 1px solid rgba(20, 18, 16, 0.08);
-  border-radius: 4px;
-  padding: $space-xl;
+// ==============================================================================
+// 1. WARDROBE ROOT PANE
+// ==============================================================================
+.profile-wardrobe-pane {
+  display: flex;
+  flex-direction: column;
+  gap: $space-xl;
+  width: 100%;
+  color: $text-primary;
+}
+
+// ==============================================================================
+// 2. HEADER BANNER
+// ==============================================================================
+.profile-wardrobe-header {
+  background-color: $color-surface-lowest;
+  padding: $space-lg $space-xl;
+  box-shadow: $shadow-sm;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: $space-lg;
+  border-left: 3px solid $color-primary;
+
+  @media (min-width: 768px) {
+    flex-direction: row;
+    align-items: flex-end;
+  }
+
+  &__info {
+    max-width: 620px;
+  }
+
+  &__badge-row {
+    display: flex;
+    align-items: center;
+    gap: $space-xs;
+    margin-bottom: $space-xs;
+  }
+
+  &__badge {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: $color-primary;
+    font-family: $font-sans;
+  }
+
+  &__dot {
+    color: $text-muted;
+  }
+
+  &__code {
+    font-size: 11px;
+    color: $text-secondary;
+    font-family: $font-mono;
+  }
+
+  &__title {
+    font-family: $font-serif;
+    font-size: 24px;
+    font-weight: 600;
+    color: $text-primary;
+    line-height: 1.25;
+    margin: 4px 0 8px;
+
+    @media (min-width: 640px) {
+      font-size: 28px;
+    }
+
+    @media (min-width: 1024px) {
+      font-size: 32px;
+    }
+  }
+
+  &__desc {
+    font-size: 13px;
+    line-height: 1.6;
+    color: $text-secondary;
+    margin: 0;
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: $space-sm;
+    flex-shrink: 0;
+  }
+}
+
+// Buttons
+.profile-wardrobe-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: $space-sm;
+  padding: 10px 18px;
+  font-family: $font-sans;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+  text-decoration: none;
+
+  &:focus-visible {
+    outline: 2px solid $color-primary;
+    outline-offset: 2px;
+  }
+
+  &__icon {
+    font-size: 16px;
+  }
+
+  &--primary {
+    background-color: $color-primary;
+    color: #ffffff;
+    box-shadow: $shadow-sm;
+
+    &:hover {
+      background-color: $color-primary-dark;
+      color: #ffffff;
+    }
+  }
+
+  &--secondary {
+    background-color: $color-surface-container;
+    color: $text-primary;
+    border-color: rgba(20, 18, 16, 0.08);
+
+    &:hover {
+      background-color: $color-surface-high;
+      color: $color-primary;
+    }
+  }
+}
+
+// ==============================================================================
+// 3. QUICK METRIC CARDS
+// ==============================================================================
+.profile-wardrobe-metrics {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: $space-md;
+
+  @media (min-width: 640px) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.profile-wardrobe-metric-card {
+  background-color: $color-surface-lowest;
+  padding: $space-md $space-lg;
+  box-shadow: $shadow-sm;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 110px;
+  border: 1px solid rgba(20, 18, 16, 0.06);
+
+  &__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-sm;
+  }
+
+  &__label {
+    font-size: 11px;
+    font-family: $font-sans;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: $text-secondary;
+    font-weight: 600;
+  }
+
+  &__icon {
+    font-size: 20px;
+
+    &--primary {
+      color: $color-primary;
+    }
+
+    &--gold {
+      color: $color-gold-champagne;
+    }
+  }
+
+  &__bottom {
+    margin-top: $space-sm;
+  }
+
+  &__value-wrap {
+    display: flex;
+    align-items: baseline;
+    gap: $space-xs;
+  }
+
+  &__val {
+    font-family: $font-serif;
+    font-size: 24px;
+    font-weight: 600;
+    color: $text-primary;
+    line-height: 1.1;
+
+    &--primary {
+      color: $color-primary;
+      font-size: 22px;
+
+      @media (min-width: 640px) {
+        font-size: 24px;
+      }
+    }
+
+    &--truncate {
+      font-size: 15px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+
+  &__unit {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: $text-muted;
+    font-weight: 600;
+  }
+
+  &__subtext {
+    font-size: 11px;
+    color: $text-secondary;
+    margin: 4px 0 0;
+
+    &--gold {
+      color: $color-gold-accent;
+      font-weight: 600;
+    }
+  }
+}
+
+// ==============================================================================
+// 4. CONFIRMED APPOINTMENT BANNER
+// ==============================================================================
+.profile-wardrobe-appointment {
+  background-color: $color-surface-lowest;
+  padding: $space-lg $space-xl;
+  box-shadow: $shadow-sm;
+  border-left: 4px solid $color-gold-champagne;
+  display: flex;
+  flex-direction: column;
+  gap: $space-lg;
+
+  &__header {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: $space-md;
+    padding-bottom: $space-md;
+    border-bottom: 1px solid rgba(20, 18, 16, 0.08);
+
+    @media (min-width: 768px) {
+      flex-direction: row;
+      align-items: center;
+    }
+  }
+
+  &__header-left {
+    display: flex;
+    align-items: center;
+    gap: $space-md;
+  }
+
+  &__icon-box {
+    width: 44px;
+    height: 44px;
+    background-color: $color-primary-dim;
+    color: $color-primary;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    span {
+      font-size: 24px;
+    }
+  }
+
+  &__badge-row {
+    display: flex;
+    align-items: center;
+    gap: $space-sm;
+    margin-bottom: 2px;
+  }
+
+  &__badge-title {
+    font-size: 10px;
+    font-family: $font-sans;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: $color-primary;
+  }
+
+  &__badge-pill {
+    padding: 2px 8px;
+    background-color: #ffe088;
+    color: #241a00;
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  &__title {
+    font-family: $font-serif;
+    font-size: 20px;
+    font-weight: 600;
+    color: $text-primary;
+    margin: 0;
+  }
+
+  // Grid
+  &__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: $space-lg;
+
+    @media (min-width: 960px) {
+      grid-template-columns: 8fr 4fr;
+    }
+  }
+
+  &__left {
+    background-color: $color-surface-low;
+    padding: $space-md $space-lg;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: $space-md;
+  }
+
+  &__specs {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: $space-md;
+
+    @media (min-width: 600px) {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  &__spec-col {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  &__spec-label {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-family: $font-sans;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: $color-primary;
+
+    span.material-symbols-outlined {
+      font-size: 15px;
+    }
+  }
+
+  &__spec-val {
+    font-size: 13px;
+    font-weight: 600;
+    color: $text-primary;
+  }
+
+  &__spec-hint {
+    font-size: 11px;
+    color: $text-muted;
+  }
+
+  &__note-box {
+    padding: $space-md;
+    background-color: $color-surface-lowest;
+    display: flex;
+    align-items: flex-start;
+    gap: $space-sm;
+    font-size: 12px;
+    border: 1px solid rgba(20, 18, 16, 0.06);
+  }
+
+  &__note-icon {
+    font-size: 18px;
+    color: $color-gold-champagne;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  &__note-title {
+    color: $text-primary;
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  &__note-desc {
+    color: $text-secondary;
+    line-height: 1.5;
+    margin: 0;
+  }
+
+  &__actions-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-sm;
+    padding-top: $space-xs;
+  }
+
+  &__action-group {
+    display: flex;
+    align-items: center;
+    gap: $space-xs;
+  }
+
+  // Right Sommelier Card
+  &__sommelier {
+    background-color: $color-surface-low;
+    padding: $space-md $space-lg;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: $space-md;
+  }
+
+  &__sommelier-info {
+    display: flex;
+    flex-direction: column;
+    gap: $space-sm;
+  }
+
+  &__sommelier-label {
+    font-size: 10px;
+    font-family: $font-sans;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: $color-primary;
+  }
+
+  &__sommelier-profile {
+    display: flex;
+    align-items: center;
+    gap: $space-sm;
+  }
+
+  &__sommelier-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: $radius-full;
+    background-color: rgba(140, 94, 40, 0.2);
+    color: $color-primary;
+    font-family: $font-serif;
+    font-weight: 700;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: $shadow-sm;
+    border: 2px solid rgba(212, 175, 55, 0.4);
+  }
+
+  &__sommelier-name {
+    font-family: $font-serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: $text-primary;
+    margin: 0;
+  }
+
+  &__sommelier-role {
+    font-size: 11px;
+    color: $text-muted;
+    display: block;
+  }
+
+  &__sommelier-diploma {
+    font-size: 10px;
+    color: $color-gold-accent;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    display: block;
+  }
+
+  &__sommelier-desc {
+    font-size: 12px;
+    color: $text-secondary;
+    line-height: 1.5;
+    margin: 0;
+  }
+}
+
+// Sub buttons in appointment card
+.profile-wardrobe-btn-sub {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px;
+  background-color: $color-surface-high;
+  color: $text-primary;
+  font-size: 11px;
+  font-family: $font-sans;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+
+  span.material-symbols-outlined {
+    font-size: 14px;
+  }
+
+  &:hover {
+    background-color: $color-surface-highest;
+  }
+}
+
+.profile-wardrobe-btn-cancel {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+  background: transparent;
+  color: $color-error;
+  font-size: 11px;
+  font-family: $font-sans;
+  font-weight: 600;
+  text-transform: uppercase;
+  border: none;
+  cursor: pointer;
+
+  span.material-symbols-outlined {
+    font-size: 14px;
+  }
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.profile-wardrobe-btn-message {
+  width: 100%;
+  padding: 8px 12px;
+  background-color: $color-surface-lowest;
+  color: $color-primary;
+  border: 1px solid rgba(20, 18, 16, 0.15);
+  font-family: $font-sans;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+
+  span.material-symbols-outlined {
+    font-size: 15px;
+  }
+
+  &:hover {
+    background-color: $color-surface-high;
+  }
+}
+
+// ==============================================================================
+// 5. OLFACTORY DNA RADAR SECTION
+// ==============================================================================
+.profile-wardrobe-dna {
+  background-color: $color-surface-lowest;
+  padding: $space-lg $space-xl;
   box-shadow: $shadow-sm;
   display: flex;
   flex-direction: column;
   gap: $space-lg;
 
   &__header {
-    border-bottom: 1px solid rgba(20, 18, 16, 0.08);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: $space-sm;
     padding-bottom: $space-md;
+    background-color: rgba(246, 243, 238, 0.5);
+    padding: $space-md $space-lg;
+
+    @media (min-width: 640px) {
+      flex-direction: row;
+      align-items: center;
+    }
+  }
+
+  &__subhead {
+    font-size: 10px;
+    font-family: $font-sans;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: $color-primary;
   }
 
   &__title {
     font-family: $font-serif;
-    font-size: 24px;
-    font-weight: 700;
-    color: $color-obsidian;
-    margin: 0 0 4px;
+    font-size: 22px;
+    font-weight: 600;
+    color: $text-primary;
+    margin: 2px 0 0;
   }
 
-  &__subtitle {
-    font-size: 13px;
-    color: $text-muted;
-    margin: 0;
+  &__pill {
+    padding: 4px 10px;
+    background-color: $color-surface-high;
+    font-size: 11px;
+    font-family: $font-sans;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: $text-primary;
+    font-weight: 600;
+    align-self: flex-start;
+
+    @media (min-width: 640px) {
+      align-self: auto;
+    }
   }
-}
 
-.profile-wardrobe-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: $space-md;
-
-  @media (max-width: 768px) {
+  // Content Grid
+  &__content {
+    display: grid;
     grid-template-columns: 1fr;
-  }
-}
+    gap: $space-xl;
+    align-items: center;
 
-.profile-wardrobe-card {
-  background-color: $color-surface-container-low;
-  border: 1px solid rgba(20, 18, 16, 0.06);
-  border-radius: 4px;
-  padding: $space-lg;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  transition: all $transition-fast;
-
-  &:hover {
-    background-color: #ffffff;
-    box-shadow: $shadow-sm;
-    border-color: $color-gold-accent;
+    @media (min-width: 960px) {
+      grid-template-columns: 1fr 1fr;
+    }
   }
 
-  &__icon-wrap {
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    background-color: $color-surface-container;
+  // Left Radar
+  &__chart-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: $space-md;
+    background-color: $color-surface-low;
+  }
+
+  &__chart-wrap {
+    width: 100%;
+    max-width: 280px;
+    aspect-ratio: 1 / 1;
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-bottom: 6px;
   }
 
-  &__icon {
-    font-size: 22px;
+  &__svg {
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+  }
+
+  &__radar-grid {
+    fill: none;
+    stroke: $color-surface-highest;
+    stroke-width: 1;
+  }
+
+  &__radar-axis {
+    stroke: $color-surface-highest;
+    stroke-dasharray: 3 3;
+    stroke-width: 1;
+  }
+
+  &__radar-fill {
+    fill: rgba(255, 227, 201, 0.35);
+    stroke: $color-primary;
+    stroke-width: 2.5;
+  }
+
+  &__hotspot {
+    &--amber {
+      fill: $color-primary;
+    }
+
+    &--gold {
+      fill: $color-gold-champagne;
+    }
+
+    &--noir {
+      fill: $color-obsidian;
+    }
+
+    &--cream {
+      fill: $text-muted;
+    }
+  }
+
+  &__center-badge {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  &__center-sub {
+    font-size: 9px;
+    font-family: $font-sans;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: $text-muted;
+  }
+
+  &__center-val {
+    font-family: $font-serif;
+    font-size: 18px;
+    font-weight: 700;
     color: $color-primary;
+  }
+
+  &__radar-legend {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: $space-xs $space-sm;
+    margin-top: $space-md;
+    font-size: 11px;
+    font-family: $font-sans;
+  }
+
+  &__legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  &__legend-dot {
+    width: 8px;
+    height: 8px;
+    display: inline-block;
+
+    &--amber {
+      background-color: $color-primary;
+    }
+
+    &--gold {
+      background-color: $color-gold-champagne;
+    }
+
+    &--cream {
+      background-color: $text-muted;
+    }
+
+    &--noir {
+      background-color: $color-obsidian;
+    }
+  }
+
+  &__legend-name {
+    color: $text-secondary;
+    font-size: 11px;
+  }
+
+  &__legend-val {
+    margin-left: auto;
+    font-weight: 700;
+    color: $color-primary;
+  }
+
+  // Right Breakdown
+  &__breakdown {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: $space-lg;
+  }
+
+  &__bars {
+    display: flex;
+    flex-direction: column;
+    gap: $space-md;
+  }
+
+  &__bar-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  &__bar-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+  }
+
+  &__bar-name {
+    font-weight: 500;
+    color: $text-primary;
+  }
+
+  &__bar-percent {
+    font-weight: 700;
+    color: $color-primary;
+  }
+
+  &__bar-track {
+    width: 100%;
+    height: 8px;
+    background-color: $color-surface-high;
+    overflow: hidden;
+  }
+
+  &__bar-fill {
+    height: 100%;
+
+    &--amber {
+      background-color: $color-primary;
+    }
+
+    &--gold {
+      background-color: $color-gold-champagne;
+    }
+
+    &--cream {
+      background-color: $text-muted;
+    }
+
+    &--noir {
+      background-color: $color-obsidian;
+    }
+  }
+
+  &__quote-card {
+    background-color: $color-surface-low;
+    padding: $space-md $space-lg;
+    position: relative;
+    border-left: 2px solid $color-primary;
+  }
+
+  &__quote-icon {
+    font-size: 28px;
+    color: rgba(212, 175, 55, 0.4);
+    position: absolute;
+    top: 10px;
+    right: 12px;
+  }
+
+  &__quote-text {
+    font-family: $font-serif;
+    font-style: italic;
+    font-size: 13px;
+    line-height: 1.6;
+    color: $text-primary;
+    margin: 0;
+  }
+
+  &__quote-author {
+    margin-top: $space-sm;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+  }
+
+  &__author-name {
+    font-weight: 600;
+    color: $text-primary;
+    display: block;
+  }
+
+  &__author-role {
+    font-size: 11px;
+    color: $text-muted;
+  }
+
+  &__author-tag {
+    font-size: 10px;
+    font-family: $font-sans;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    background-color: $color-surface-highest;
+    color: $text-secondary;
+  }
+}
+
+// ==============================================================================
+// 6. VIRTUAL SHELF & PRODUCT CARDS
+// ==============================================================================
+.profile-wardrobe-shelf {
+  background-color: $color-surface-lowest;
+  padding: $space-lg $space-xl;
+  box-shadow: $shadow-sm;
+  display: flex;
+  flex-direction: column;
+  gap: $space-lg;
+
+  &__header {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: $space-md;
+    padding-bottom: $space-md;
+    border-bottom: 1px solid rgba(20, 18, 16, 0.08);
+
+    @media (min-width: 768px) {
+      flex-direction: row;
+      align-items: center;
+    }
+  }
+
+  &__subhead {
+    font-size: 10px;
+    font-family: $font-sans;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: $color-primary;
+  }
+
+  &__title {
+    font-family: $font-serif;
+    font-size: 22px;
+    font-weight: 600;
+    color: $text-primary;
+    margin: 2px 0 0;
+  }
+
+  &__tabs {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 4px;
+    background-color: $color-surface-low;
+  }
+
+  &__tab {
+    padding: 6px 12px;
+    font-size: 11px;
+    font-family: $font-sans;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    background: transparent;
+    color: $text-secondary;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    &:hover {
+      color: $text-primary;
+    }
+
+    &--active {
+      background-color: $color-obsidian;
+      color: #ffffff;
+
+      &:hover {
+        color: #ffffff;
+      }
+    }
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: $space-lg;
+
+    @media (min-width: 860px) {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  &__more-box {
+    text-align: center;
+    padding-top: $space-sm;
+  }
+
+  &__more-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 24px;
+    background-color: $color-surface-container;
+    color: $text-primary;
+    font-family: $font-sans;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+
+    &:hover {
+      background-color: $color-surface-high;
+    }
+  }
+
+  &__more-icon {
+    font-size: 16px;
+    transition: transform 0.3s ease;
+
+    &--rotate {
+      transform: rotate(180deg);
+    }
+  }
+}
+
+// Single Wardrobe Shelf Card
+.profile-wardrobe-card {
+  background-color: $color-surface-low;
+  padding: $space-md $space-lg;
+  box-shadow: $shadow-sm;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border: 1px solid rgba(20, 18, 16, 0.06);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: $shadow-md;
+  }
+
+  &__content {
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: $space-xs;
+  }
+
+  &__badges {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  &__badge-vol {
+    padding: 2px 7px;
+    background-color: $color-obsidian;
+    color: #ffffff;
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  &__badge-tag {
+    padding: 2px 7px;
+    background-color: rgba(204, 167, 48, 0.25);
+    color: #4e3d00;
+    font-size: 9px;
+    font-weight: 600;
+  }
+
+  &__rating {
+    font-size: 12px;
+    font-weight: 700;
+    color: $color-primary;
+  }
+
+  &__middle {
+    margin-top: $space-md;
+    display: flex;
+    gap: $space-md;
+  }
+
+  // Flask / Bottle Silhouette Simulation
+  &__silhouette-box {
+    width: 72px;
+    height: 104px;
+    background-color: rgba(229, 226, 221, 0.6);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px;
+    position: relative;
+    border: 1px solid rgba(20, 18, 16, 0.08);
+  }
+
+  &__flask {
+    width: 44px;
+    height: 80px;
+    background-color: rgba(255, 227, 201, 0.3);
+    border: 1px solid rgba(140, 94, 40, 0.3);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    position: relative;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.05);
+
+    &--decant {
+      width: 24px;
+      height: 84px;
+    }
+  }
+
+  &__liquid {
+    width: 100%;
+    transition: height 0.6s ease;
+
+    &--primary {
+      background: linear-gradient(to top, $color-primary, #f6bb7c);
+    }
+
+    &--secondary {
+      background: linear-gradient(to top, $color-obsidian, #837568);
+    }
+
+    &--error {
+      background: linear-gradient(to top, $color-error, #8c5e28);
+    }
+
+    &--tertiary {
+      background: linear-gradient(to top, $color-primary, $color-gold-champagne);
+    }
+  }
+
+  &__liquid-text {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 700;
+    color: $color-obsidian;
+    text-shadow: 0 1px 2px rgba(255, 255, 255, 0.8);
+    pointer-events: none;
+  }
+
+  &__details {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  &__brand {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: $text-muted;
+    font-weight: 600;
   }
 
   &__name {
     font-family: $font-serif;
-    font-size: 15px;
-    color: $color-obsidian;
+    font-size: 17px;
+    font-weight: 600;
+    color: $text-primary;
+    margin: 2px 0 0;
   }
 
-  &__brand {
-    font-size: 12px;
-    color: $text-muted;
+  &__notes {
+    font-size: 11px;
+    color: $text-secondary;
+    font-style: italic;
+    line-height: 1.4;
+    margin: 4px 0 0;
+  }
+
+  // Volume Remaining Meter
+  &__volume-meter {
+    margin-top: $space-md;
+  }
+
+  &__meter-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    margin-bottom: 4px;
+  }
+
+  &__meter-label {
+    color: $text-secondary;
+  }
+
+  &__meter-val {
+    color: $text-primary;
+  }
+
+  &__meter-track {
+    width: 100%;
+    height: 6px;
+    background-color: $color-surface-highest;
+    overflow: hidden;
+  }
+
+  &__meter-fill {
+    height: 100%;
+
+    &--primary {
+      background-color: $color-primary;
+    }
+
+    &--secondary {
+      background-color: $color-obsidian;
+    }
+
+    &--error {
+      background-color: $color-error;
+    }
+
+    &--tertiary {
+      background-color: $color-gold-champagne;
+    }
+  }
+
+  // Personal Memo
+  &__memo-box {
+    margin-top: $space-sm;
+    padding: 10px;
+    background-color: $color-surface-lowest;
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    font-size: 11px;
+    border: 1px solid rgba(20, 18, 16, 0.06);
+  }
+
+  &__memo-icon {
+    font-size: 15px;
+    color: $color-primary;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  &__memo-text {
+    color: $text-secondary;
+    line-height: 1.4;
+    margin: 0;
+
+    strong {
+      color: $text-primary;
+    }
+  }
+
+  // Card Footer
+  &__footer {
+    margin-top: $space-md;
+    padding-top: $space-sm;
+    border-top: 1px solid rgba(20, 18, 16, 0.06);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
   }
 
   &__date {
-    font-size: 11px;
+    color: $text-muted;
+  }
+
+  &__action-btn {
+    background: transparent;
+    border: none;
     color: $color-primary;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+
+    span.material-symbols-outlined {
+      font-size: 14px;
+    }
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+// ==============================================================================
+// 7. SCENT LAYERING GUIDE
+// ==============================================================================
+.profile-wardrobe-layering {
+  background-color: $color-surface-lowest;
+  padding: $space-lg $space-xl;
+  box-shadow: $shadow-sm;
+  display: flex;
+  flex-direction: column;
+  gap: $space-lg;
+
+  &__header {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: $space-sm;
+    padding-bottom: $space-sm;
+
+    @media (min-width: 640px) {
+      flex-direction: row;
+      align-items: center;
+    }
+  }
+
+  &__subhead {
+    font-size: 10px;
+    font-family: $font-sans;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: $color-primary;
+  }
+
+  &__title {
+    font-family: $font-serif;
+    font-size: 22px;
     font-weight: 600;
-    margin-top: 4px;
+    color: $text-primary;
+    margin: 2px 0 0;
+  }
+
+  &__badge {
+    padding: 4px 10px;
+    background-color: #ffe088;
+    color: #241a00;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    align-self: flex-start;
+
+    @media (min-width: 640px) {
+      align-self: auto;
+    }
+  }
+
+  &__recipe {
+    background-color: $color-surface-low;
+    padding: $space-lg;
+    display: flex;
+    flex-direction: column;
+    gap: $space-md;
+  }
+
+  &__recipe-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-sm;
+    padding-bottom: $space-sm;
+  }
+
+  &__code {
+    font-family: $font-mono;
+    font-size: 10px;
+    font-weight: 700;
+    color: $color-primary;
+    letter-spacing: 0.15em;
+  }
+
+  &__recipe-title {
+    font-family: $font-serif;
+    font-size: 20px;
+    font-weight: 600;
+    color: $text-primary;
+    margin: 2px 0 0;
+  }
+
+  &__occasion {
+    font-size: 11px;
+    font-family: $font-sans;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 4px 10px;
+    background-color: $color-surface-highest;
+    color: $text-secondary;
+  }
+
+  // Steps Grid
+  &__steps-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: $space-md;
+    align-items: center;
+
+    @media (min-width: 768px) {
+      grid-template-columns: 5fr 2fr 5fr;
+    }
+  }
+
+  &__step-card {
+    background-color: $color-surface-lowest;
+    padding: $space-md $space-lg;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+    border: 1px solid rgba(20, 18, 16, 0.06);
+  }
+
+  &__step-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-xs;
+  }
+
+  &__step-num {
+    font-size: 10px;
+    font-family: $font-sans;
+    font-weight: 700;
+    text-transform: uppercase;
+
+    &--amber {
+      color: $color-primary;
+    }
+
+    &--error {
+      color: $color-error;
+    }
+  }
+
+  &__step-shots {
+    padding: 2px 8px;
+    background-color: $color-surface-container;
+    color: $text-primary;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  &__fragrance-name {
+    font-family: $font-serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: $text-primary;
+    margin: 6px 0 2px;
+  }
+
+  &__fragrance-desc {
+    font-size: 12px;
+    color: $text-secondary;
+    line-height: 1.5;
+    margin: 0;
+  }
+
+  &__step-timing {
+    margin-top: $space-md;
+    padding-top: $space-xs;
+    font-size: 10px;
+    font-family: $font-sans;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: $text-muted;
+  }
+
+  &__plus-box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  &__plus-circle {
+    width: 38px;
+    height: 38px;
+    border-radius: $radius-full;
+    background-color: #ffe3c9;
+    color: #2c1700;
+    font-weight: 700;
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: $shadow-sm;
+  }
+
+  &__result {
+    padding: $space-md;
+    background-color: rgba(229, 226, 221, 0.6);
+    display: flex;
+    align-items: center;
+    gap: $space-md;
+  }
+
+  &__result-icon {
+    font-size: 24px;
+    color: $color-primary;
+    flex-shrink: 0;
+  }
+
+  &__result-desc {
+    font-size: 12px;
+    color: $text-primary;
+    line-height: 1.6;
+    margin: 0;
+
+    strong {
+      color: $text-primary;
+    }
+  }
+}
+
+// ==============================================================================
+// 8. VIP SALON PRIVÉ CTA BANNER
+// ==============================================================================
+.profile-wardrobe-cta {
+  background: linear-gradient(135deg, $color-obsidian, #2a221b, #8c5e28);
+  color: #ffffff;
+  padding: $space-xl $space-2xl;
+  box-shadow: $shadow-lg;
+  position: relative;
+  overflow: hidden;
+
+  &__content {
+    max-width: 660px;
+    display: flex;
+    flex-direction: column;
+    gap: $space-sm;
+    position: relative;
+    z-index: 2;
+  }
+
+  &__badge {
+    display: inline-block;
+    padding: 3px 10px;
+    background-color: $color-gold-champagne;
+    color: #2c1700;
+    font-size: 10px;
+    font-family: $font-sans;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    align-self: flex-start;
+  }
+
+  &__title {
+    font-family: $font-serif;
+    font-size: 26px;
+    font-weight: 500;
+    line-height: 1.3;
+    margin: 4px 0 0;
+    color: #ffffff;
+
+    @media (min-width: 640px) {
+      font-size: 30px;
+    }
+  }
+
+  &__desc {
+    font-size: 13px;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.88);
+    margin: 0;
+  }
+
+  &__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-sm;
+    padding-top: $space-sm;
+  }
+
+  &__btn-gold {
+    padding: 12px 22px;
+    background-color: #ffe088;
+    color: #241a00;
+    font-family: $font-sans;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    border: none;
+    cursor: pointer;
+    box-shadow: $shadow-md;
+    transition: all 0.2s ease;
+
+    &:hover {
+      background-color: #ffffff;
+      color: $color-obsidian;
+    }
+  }
+
+  &__btn-glass {
+    padding: 12px 22px;
+    background-color: rgba(255, 255, 255, 0.15);
+    color: #ffffff;
+    font-family: $font-sans;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    &:hover {
+      background-color: rgba(255, 255, 255, 0.25);
+    }
+  }
+}
+
+// ==============================================================================
+// 9. MODALS (Add External Perfume & Notes)
+// ==============================================================================
+.profile-wardrobe-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(20, 18, 16, 0.6);
+  backdrop-filter: blur(4px);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: $space-md;
+}
+
+.profile-wardrobe-modal {
+  background-color: $color-surface-lowest;
+  width: 100%;
+  max-width: 520px;
+  box-shadow: $shadow-drawer;
+  border-top: 3px solid $color-primary;
+  display: flex;
+  flex-direction: column;
+
+  &__header {
+    padding: $space-md $space-lg;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(20, 18, 16, 0.08);
+  }
+
+  &__title {
+    font-family: $font-serif;
+    font-size: 18px;
+    font-weight: 600;
+    color: $text-primary;
+    margin: 0;
+  }
+
+  &__close-btn {
+    background: transparent;
+    border: none;
+    color: $text-muted;
+    cursor: pointer;
+    padding: 4px;
+
+    &:hover {
+      color: $text-primary;
+    }
+
+    span {
+      font-size: 20px;
+    }
+  }
+
+  &__body {
+    padding: $space-lg;
+    display: flex;
+    flex-direction: column;
+    gap: $space-md;
+  }
+
+  &__subtext {
+    font-size: 12px;
+    color: $text-secondary;
+    line-height: 1.5;
+    margin: 0;
+  }
+
+  &__form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  &__form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: $space-md;
+  }
+
+  &__label {
+    font-size: 11px;
+    font-family: $font-sans;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: $text-primary;
+  }
+
+  &__input,
+  &__select,
+  &__textarea {
+    width: 100%;
+    padding: 8px 12px;
+    background-color: $color-surface-low;
+    border: 1px solid rgba(20, 18, 16, 0.12);
+    font-size: 13px;
+    font-family: $font-sans;
+    color: $text-primary;
+    box-sizing: border-box;
+
+    &:focus {
+      outline: 2px solid $color-primary;
+      outline-offset: 1px;
+      background-color: #ffffff;
+    }
+  }
+
+  &__footer {
+    padding: $space-md $space-lg;
+    background-color: $color-surface-low;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: $space-sm;
   }
 }

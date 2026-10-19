@@ -101,7 +101,8 @@
               (shareList)="shareWishlist()" />
           }
           @case ('wardrobe') {
-            <app-profile-wardrobe />
+            <app-profile-wardrobe
+              (toastNotify)="showToast($event)" />
           }
           @case ('addresses') {
             <app-profile-addresses

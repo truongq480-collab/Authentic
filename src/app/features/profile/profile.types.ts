@@ -48,14 +48,26 @@ export interface ActiveDevice {
   isCurrent: boolean;
 }
 
+export type WardrobeCategoryKey = 'all' | 'day_office' | 'evening_dating' | 'summer_fresh';
+
 export interface WardrobeItem {
   id: string;
   name: string;
   brand: string;
-  spec: string;
+  notes?: string;
+  badge?: string;
+  tag?: string;
+  category?: WardrobeCategoryKey;
+  rating?: number;
+  volumeMl: number;
+  remainingMl: number;
+  percentRemaining: number;
+  liquidColor?: 'primary' | 'secondary' | 'error' | 'tertiary';
+  personalNote?: string;
   acquiredDate: string;
-  volumeMl?: number;
-  isDecant?: boolean;
+  batchCode?: string;
+  isDecant: boolean;
+  actionLabel?: string;
 }
 
 export interface VoucherItem {
