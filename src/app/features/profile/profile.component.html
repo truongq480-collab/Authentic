@@ -89,6 +89,8 @@
           }
           @case ('orders') {
             <app-profile-orders
+              [activeOrder]="activeOrder()"
+              [userOrders]="userOrders()"
               (toastNotify)="showToast($event)" />
           }
           @case ('wishlist') {

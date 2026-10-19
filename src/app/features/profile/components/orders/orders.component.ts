@@ -15,6 +15,7 @@ import { FormsModule } from '@angular/forms';
 import { CartService } from '../../../../core/services/cart.service';
 import { CurrencyVndPipe } from '../../../../shared/pipes/currency-vnd.pipe';
 import { MOCK_PERFUMES } from '../../../../mock-data/perfumes.mock';
+import { Order } from '../../../../core/models/order.model';
 
 export type OrderStatusFilter = 'all' | 'pending' | 'lab' | 'shipping' | 'completed' | 'cancelled';
 
@@ -74,6 +75,10 @@ export interface CertificateData {
 export class OrdersComponent {
   private readonly cartService = inject(CartService);
 
+  /** Nhận đơn hàng thực tế đang hoạt động và toàn bộ đơn của khách từ Profile/Checkout */
+  readonly activeOrder = input<Order | null>(null);
+  readonly userOrders = input<Order[]>([]);
+
   readonly statusFilter = signal<OrderStatusFilter>('shipping');
   readonly searchQuery = signal<string>('');
   readonly selectedYear = signal<string>('2025');
@@ -87,8 +92,8 @@ export class OrdersComponent {
   /** Sự kiện sao chép mã hoặc thông báo cho component cha */
   readonly toastNotify = output<string>();
 
-  /** Dữ liệu Đơn Hàng Đang Giao Thời Gian Thực */
-  readonly liveOrder = {
+  /** Đơn hàng mẫu mặc định khi chưa có đơn thực tế */
+  private readonly fallbackOrder = {
     id: 'LX-2025-88392',
     orderTime: '08:45, Hôm nay (14/05/2025)',
     shippingType: 'Hỏa tốc xe lạnh 2H',
@@ -167,13 +172,217 @@ export class OrdersComponent {
         price: 870000,
         quantity: 1,
       },
-    ],
+    ] as ActiveShipmentItem[],
     totalPrice: 1850000,
     paymentMethod: 'Đã thanh toán qua Thẻ VIP Visa Signature',
   };
 
-  /** Danh sách Đơn Hàng Đã Giao Thành Công */
-  readonly completedOrders = signal<CompletedArchiveOrder[]>([
+  /**
+   * Dữ liệu Đơn Hàng Đang Giao Thời Gian Thực:
+   * Tự động đồng bộ với đơn hàng thực tế vừa đặt từ Checkout hoặc fallback về mẫu cao cấp
+   */
+  get liveOrder() {
+    const active = this.activeOrder();
+    if (active) {
+      const isExpress = active.shippingMethod === 'express_2h';
+      const orderDateStr = active.createdAt
+        ? new Date(active.createdAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) +
+          ', Hôm nay'
+        : '08:45, Hôm nay';
+
+      // Tạo stepper 5 bước 2 tầng chuẩn xác theo tiến trình đơn hàng
+      const status = active.status;
+      let stepper: OrderTrackingStep[];
+
+      if (status === 'PENDING_DECANT') {
+        stepper = [
+          {
+            step: 1,
+            titleLines: ['Tiếp Nhận Đơn', '& Ghi Sổ Boutique'],
+            badge: 'Đã Tiếp Nhận Đơn',
+            badgeType: 'success',
+            time: 'Vừa xong • Hoàn tất',
+            icon: 'check',
+            status: 'completed',
+          },
+          {
+            step: 2,
+            titleLines: ['Nghệ Thuật Chiết', '& Niêm Phong Khí Trơ'],
+            badge: 'Đang Chuẩn Bị Hàng',
+            badgeType: 'active',
+            time: 'Đang xử lý tại Lab...',
+            icon: 'science',
+            status: 'active',
+          },
+          {
+            step: 3,
+            titleLines: ['Hành Trình Bảo Ôn', 'Tiêu Chuẩn 20°C'],
+            badge: 'Đang Giao Hàng',
+            badgeType: 'default',
+            time: 'Dự kiến theo lịch trình',
+            icon: 'ac_unit',
+            status: 'pending',
+          },
+          {
+            step: 4,
+            titleLines: ['Bàn Giao Bưu Kiện', 'Tận Tay Quý Khách'],
+            badge: 'Giao Hàng Xong',
+            badgeType: 'default',
+            time: 'Chờ giao đến',
+            icon: 'home_pin',
+            status: 'pending',
+          },
+          {
+            step: 5,
+            titleLines: ['Khai Mở Mùi Hương', '& Kích Hoạt Bảo Hành'],
+            badge: 'Đơn Hàng Hoàn Tất',
+            badgeType: 'default',
+            time: 'Đặc quyền VIP',
+            icon: 'verified',
+            status: 'pending',
+          },
+        ];
+      } else if (status === 'DECANTING') {
+        stepper = [
+          {
+            step: 1,
+            titleLines: ['Tiếp Nhận Đơn', '& Ghi Sổ Boutique'],
+            badge: 'Đã Tiếp Nhận Đơn',
+            badgeType: 'success',
+            time: 'Đã duyệt sổ',
+            icon: 'check',
+            status: 'completed',
+          },
+          {
+            step: 2,
+            titleLines: ['Nghệ Thuật Chiết', '& Niêm Phong Khí Trơ'],
+            badge: 'Đang Chiết Lab Vô Trùng',
+            badgeType: 'active',
+            time: 'Khử trùng UV & Rút tinh dầu',
+            icon: 'science',
+            status: 'active',
+          },
+          {
+            step: 3,
+            titleLines: ['Hành Trình Bảo Ôn', 'Tiêu Chuẩn 20°C'],
+            badge: 'Chờ Xuất Kho Xe Lạnh',
+            badgeType: 'default',
+            time: 'Dự kiến 11:30',
+            icon: 'ac_unit',
+            status: 'pending',
+          },
+          {
+            step: 4,
+            titleLines: ['Bàn Giao Bưu Kiện', 'Tận Tay Quý Khách'],
+            badge: 'Chờ Bàn Giao',
+            badgeType: 'default',
+            time: 'Chờ giao đến',
+            icon: 'home_pin',
+            status: 'pending',
+          },
+          {
+            step: 5,
+            titleLines: ['Khai Mở Mùi Hương', '& Kích Hoạt Bảo Hành'],
+            badge: 'Đơn Hàng Hoàn Tất',
+            badgeType: 'default',
+            time: 'Đặc quyền VIP',
+            icon: 'verified',
+            status: 'pending',
+          },
+        ];
+      } else {
+        // Mặc định hoặc SHIPPING: Đã chiết xong, xe lạnh đang giao
+        stepper = [
+          {
+            step: 1,
+            titleLines: ['Tiếp Nhận Đơn', '& Ghi Sổ Boutique'],
+            badge: 'Đã Tiếp Nhận Đơn',
+            badgeType: 'success',
+            time: '09:15 • Hoàn tất',
+            icon: 'check',
+            status: 'completed',
+          },
+          {
+            step: 2,
+            titleLines: ['Nghệ Thuật Chiết', '& Niêm Phong Khí Trơ'],
+            badge: 'Đã Chiết Lab Vô Trùng',
+            badgeType: 'success',
+            time: '10:30 • Khử trùng UV',
+            icon: 'science',
+            status: 'completed',
+          },
+          {
+            step: 3,
+            titleLines: ['Hành Trình Bảo Ôn', 'Tiêu Chuẩn 20°C'],
+            badge: 'Đang Giao Hỏa Tốc',
+            badgeType: 'active',
+            time: '11:15 • Thùng xe 19.5°C',
+            icon: 'ac_unit',
+            status: 'active',
+          },
+          {
+            step: 4,
+            titleLines: ['Bàn Giao Bưu Kiện', 'Tận Tay Quý Khách'],
+            badge: 'Chờ Bàn Giao',
+            badgeType: 'default',
+            time: 'Dự kiến 12:00',
+            icon: 'home_pin',
+            status: 'pending',
+          },
+          {
+            step: 5,
+            titleLines: ['Khai Mở Mùi Hương', '& Kích Hoạt Bảo Hành'],
+            badge: 'Đơn Hàng Hoàn Tất',
+            badgeType: 'default',
+            time: 'Đặc quyền VIP',
+            icon: 'verified',
+            status: 'pending',
+          },
+        ];
+      }
+
+      const items: ActiveShipmentItem[] = active.items.map((i) => ({
+        brand: i.brand,
+        name: i.productName,
+        volume: `${i.volumeMl}ml`,
+        batchCode: i.sourceBatchCode ? `Batch #${i.sourceBatchCode}` : 'Batch #24B01',
+        specs: i.isDecant
+          ? `Vỏ chai chiết Borosilicate ${i.volumeMl}ml • Khắc laser tem bảo hộ • Vòi xịt vi hạt Pháp`
+          : 'Chai gốc nguyên seal Fullbox 100% chính hãng',
+        price: i.totalPrice,
+        quantity: i.quantity,
+      }));
+
+      return {
+        id: active.trackingNumber || active.id,
+        orderTime: orderDateStr,
+        shippingType: isExpress ? 'Hỏa tốc xe lạnh 2H' : 'Giao nhanh tiêu chuẩn',
+        etaNotice: active.estimatedDelivery ? `Dự kiến giao: ${active.estimatedDelivery}` : 'Dự kiến giao: Trong 45 phút',
+        stepper,
+        shipper: {
+          name: active.carrierName || 'Lê Văn Tú',
+          division: 'Đội xe chuyên dụng L\'Élixir',
+          tempCelsius: '19.5°C',
+          tempStandard: 'Chuẩn tinh dầu 18-22°C',
+          licensePlate: '59-P1 839.22',
+          phone: '0908 839 221',
+        },
+        items: items.length > 0 ? items : this.fallbackOrder.items,
+        totalPrice: active.finalTotal,
+        paymentMethod:
+          active.paymentMethod === 'VIETQR'
+            ? 'Đã thanh toán qua Chuyển Khoản VietQR 24/7'
+            : active.paymentMethod === 'CARD'
+            ? 'Đã thanh toán qua Thẻ VIP Visa Signature'
+            : 'Thanh toán tiền mặt khi nhận hàng (COD)',
+      };
+    }
+
+    return this.fallbackOrder;
+  }
+
+  /** Dữ liệu lưu trữ đơn cũ mặc định */
+  private readonly initialCompletedOrders: CompletedArchiveOrder[] = [
     {
       id: 'LX-2025-81204',
       completedDate: 'Hoàn tất ngày 22/03/2025',
@@ -213,7 +422,35 @@ export class OrdersComponent {
         },
       ],
     },
-  ]);
+  ];
+
+  /** Danh sách Đơn Hàng Đã Giao Thành Công: ghép đơn đã hoàn tất từ userOrders */
+  readonly completedOrders = computed<CompletedArchiveOrder[]>(() => {
+    const list: CompletedArchiveOrder[] = [];
+    const orders = this.userOrders();
+    const completed = orders.filter((o) => o.status === 'COMPLETED');
+    for (const o of completed) {
+      list.push({
+        id: o.id,
+        completedDate: o.createdAt
+          ? `Hoàn tất ngày ${new Date(o.createdAt).toLocaleDateString('vi-VN')}`
+          : 'Hoàn tất gần đây',
+        verifiedLabel: 'Đã thẩm định Salon Tràng Tiền',
+        totalPrice: o.finalTotal,
+        itemCount: o.items.length,
+        bonusPoints: Math.round(o.finalTotal / 20000),
+        items: o.items.map((i) => ({
+          brand: i.brand,
+          name: i.productName,
+          details: `Chiết ${i.volumeMl}ml flacon • ${i.isDecant ? 'San chiết vô trùng' : 'Nguyên seal'}`,
+          price: i.totalPrice,
+          isFullbox: !i.isDecant,
+          batchCode: i.sourceBatchCode,
+        })),
+      });
+    }
+    return [...list, ...this.initialCompletedOrders];
+  });
 
   /** Đơn hàng lọc theo từ khóa, năm & dòng chiết */
   readonly filteredCompletedOrders = computed<CompletedArchiveOrder[]>(() => {
