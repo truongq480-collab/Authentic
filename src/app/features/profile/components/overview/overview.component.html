@@ -70,81 +70,125 @@
 
     <div class="checkout-stepper">
       <!-- Bước 1: Tiếp Nhận & Ghi Sổ Boutique -->
-      <div class="checkout-step checkout-step--completed">
+      <div class="checkout-step"
+        [class.checkout-step--completed]="isStepCompleted(1)"
+        [class.checkout-step--active]="isStepActive(1)">
         <div class="checkout-step__marker">
           <span class="material-symbols-outlined">check</span>
+          @if (isStepActive(1)) {
+          <span class="checkout-step__pulse-ring"></span>
+          }
         </div>
         <div class="checkout-step__content">
           <h4 class="checkout-step__title">Tiếp Nhận Đơn<br />& Ghi Sổ Boutique</h4>
-          <div class="checkout-step__badge checkout-step__badge--success">
+          <div class="checkout-step__badge"
+            [class.checkout-step__badge--success]="isStepCompleted(1)"
+            [class.checkout-step__badge--active]="isStepActive(1)">
             <span>Đã Tiếp Nhận Đơn</span>
           </div>
-          <span class="checkout-step__time">Vừa xong &bull; Hoàn tất</span>
+          <span class="checkout-step__time" [class.checkout-step__time--active]="isStepActive(1)">
+            Vừa xong &bull; Hoàn tất
+          </span>
         </div>
       </div>
 
-      <div class="checkout-step-connector checkout-step-connector--active"></div>
+      <div class="checkout-step-connector" [class.checkout-step-connector--active]="isStepCompleted(1)"></div>
 
       <!-- Bước 2: Nghệ Thuật Chiết & Niêm Phong -->
-      <div class="checkout-step checkout-step--active">
+      <div class="checkout-step"
+        [class.checkout-step--completed]="isStepCompleted(2)"
+        [class.checkout-step--active]="isStepActive(2)">
         <div class="checkout-step__marker">
           <span class="material-symbols-outlined">science</span>
+          @if (isStepActive(2)) {
           <span class="checkout-step__pulse-ring"></span>
+          }
         </div>
         <div class="checkout-step__content">
           <h4 class="checkout-step__title">Nghệ Thuật Chiết<br />& Niêm Phong Khí Trơ</h4>
-          <div class="checkout-step__badge checkout-step__badge--active">
-            <span>Đang Chuẩn Bị Hàng</span>
+          <div class="checkout-step__badge"
+            [class.checkout-step__badge--success]="isStepCompleted(2)"
+            [class.checkout-step__badge--active]="isStepActive(2)">
+            <span>{{ isStepCompleted(2) ? 'Đã Chiết Lab Vô Trùng' : (isStepActive(2) ? 'Đang Chiết Lab Vô Trùng' : 'Chờ Chiết Lab') }}</span>
           </div>
-          <span class="checkout-step__time checkout-step__time--active">Đang xử lý tại Lab...</span>
+          <span class="checkout-step__time" [class.checkout-step__time--active]="isStepActive(2)">
+            {{ isStepCompleted(2) ? '10:30 • Khử trùng UV' : (isStepActive(2) ? 'Đang xử lý tại Lab...' : 'Chờ khử trùng UV') }}
+          </span>
         </div>
       </div>
 
-      <div class="checkout-step-connector"></div>
+      <div class="checkout-step-connector" [class.checkout-step-connector--active]="isStepCompleted(2)"></div>
 
       <!-- Bước 3: Hành Trình Bảo Ôn 20°C -->
-      <div class="checkout-step">
+      <div class="checkout-step"
+        [class.checkout-step--completed]="isStepCompleted(3)"
+        [class.checkout-step--active]="isStepActive(3)">
         <div class="checkout-step__marker">
           <span class="material-symbols-outlined">ac_unit</span>
+          @if (isStepActive(3)) {
+          <span class="checkout-step__pulse-ring"></span>
+          }
         </div>
         <div class="checkout-step__content">
           <h4 class="checkout-step__title">Hành Trình Bảo Ôn<br />Tiêu Chuẩn 20°C</h4>
-          <div class="checkout-step__badge">
-            <span>Đang Giao Hàng</span>
+          <div class="checkout-step__badge"
+            [class.checkout-step__badge--success]="isStepCompleted(3)"
+            [class.checkout-step__badge--active]="isStepActive(3)">
+            <span>{{ isStepCompleted(3) ? 'Đã Giao Bưu Tá' : (isStepActive(3) ? 'Đang Giao Hỏa Tốc' : 'Chờ Giao Xe Lạnh 20°C') }}</span>
           </div>
-          <span class="checkout-step__time">Dự kiến theo lịch trình</span>
+          <span class="checkout-step__time" [class.checkout-step__time--active]="isStepActive(3)">
+            {{ isStepCompleted(3) ? 'Bảo ôn hoàn tất' : (isStepActive(3) ? '11:15 • Thùng xe 19.5°C' : 'Dự kiến theo lịch trình') }}
+          </span>
         </div>
       </div>
 
-      <div class="checkout-step-connector"></div>
+      <div class="checkout-step-connector" [class.checkout-step-connector--active]="isStepCompleted(3)"></div>
 
       <!-- Bước 4: Bàn Giao Tận Tay Quý Khách -->
-      <div class="checkout-step">
+      <div class="checkout-step"
+        [class.checkout-step--completed]="isStepCompleted(4)"
+        [class.checkout-step--active]="isStepActive(4)">
         <div class="checkout-step__marker">
           <span class="material-symbols-outlined">home_pin</span>
+          @if (isStepActive(4)) {
+          <span class="checkout-step__pulse-ring"></span>
+          }
         </div>
         <div class="checkout-step__content">
           <h4 class="checkout-step__title">Bàn Giao Bưu Kiện<br />Tận Tay Quý Khách</h4>
-          <div class="checkout-step__badge">
-            <span>Giao Hàng Xong</span>
+          <div class="checkout-step__badge"
+            [class.checkout-step__badge--success]="isStepCompleted(4)"
+            [class.checkout-step__badge--active]="isStepActive(4)">
+            <span>{{ isStepCompleted(4) ? 'Đã Bàn Giao' : (isStepActive(4) ? 'Đang Bàn Giao' : 'Chờ Bàn Giao') }}</span>
           </div>
-          <span class="checkout-step__time">Chờ giao đến</span>
+          <span class="checkout-step__time" [class.checkout-step__time--active]="isStepActive(4)">
+            {{ isStepCompleted(4) ? 'Khách đã nhận' : (isStepActive(4) ? 'Bưu tá đang tới' : 'Dự kiến 12:00') }}
+          </span>
         </div>
       </div>
 
-      <div class="checkout-step-connector"></div>
+      <div class="checkout-step-connector" [class.checkout-step-connector--active]="isStepCompleted(4)"></div>
 
       <!-- Bước 5: Khai Mở Hương & Bảo Hành -->
-      <div class="checkout-step">
+      <div class="checkout-step"
+        [class.checkout-step--completed]="isStepCompleted(5)"
+        [class.checkout-step--active]="isStepActive(5)">
         <div class="checkout-step__marker">
           <span class="material-symbols-outlined">verified</span>
+          @if (isStepActive(5)) {
+          <span class="checkout-step__pulse-ring"></span>
+          }
         </div>
         <div class="checkout-step__content">
           <h4 class="checkout-step__title">Khai Mở Mùi Hương<br />& Kích Hoạt Bảo Hành</h4>
-          <div class="checkout-step__badge">
+          <div class="checkout-step__badge"
+            [class.checkout-step__badge--success]="isStepCompleted(5)"
+            [class.checkout-step__badge--active]="isStepActive(5)">
             <span>Đơn Hàng Hoàn Tất</span>
           </div>
-          <span class="checkout-step__time">Đặc quyền VIP</span>
+          <span class="checkout-step__time" [class.checkout-step__time--active]="isStepActive(5)">
+            Đặc quyền VIP
+          </span>
         </div>
       </div>
     </div>

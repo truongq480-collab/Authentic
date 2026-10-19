@@ -106,4 +106,27 @@ export class OverviewComponent {
   onCopyCode(code: string, label: string): void {
     this.copyCode.emit({ code, label });
   }
+
+  /**
+   * Kiểm tra bước trong Stepper 5 bước đã hoàn tất hay chưa dựa theo trạng thái đơn hàng thực tế
+   */
+  isStepCompleted(stepNum: number): boolean {
+    const status = this.activeOrder()?.status || 'SHIPPING';
+    if (status === 'COMPLETED') return true;
+    if (status === 'SHIPPING' || status === 'DECANTED_COMPLETED') return stepNum <= 2;
+    if (status === 'DECANTING' || status === 'PENDING_DECANT') return stepNum <= 1;
+    return stepNum <= 1;
+  }
+
+  /**
+   * Kiểm tra bước trong Stepper 5 bước đang chạy (active) hay chưa
+   */
+  isStepActive(stepNum: number): boolean {
+    const status = this.activeOrder()?.status || 'SHIPPING';
+    if (status === 'COMPLETED') return false;
+    if (status === 'SHIPPING' || status === 'DECANTED_COMPLETED') return stepNum === 3;
+    if (status === 'DECANTING') return stepNum === 2;
+    if (status === 'PENDING_DECANT') return stepNum === 2;
+    return stepNum === 2;
+  }
 }

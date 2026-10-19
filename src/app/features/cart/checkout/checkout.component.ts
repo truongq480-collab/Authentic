@@ -683,6 +683,26 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     this.showToast('Đang mở ảnh QR độ phân giải cao để lưu về máy!');
   }
 
+  /**
+   * Kiểm tra bước trong Stepper 5 bước đã hoàn tất hay chưa dựa theo trạng thái đơn hàng thực tế
+   */
+  isStepCompleted(stepNum: number): boolean {
+    const status = this.placedOrder()?.status || 'PENDING_DECANT';
+    if (status === 'COMPLETED') return true;
+    if (status === 'SHIPPING' || status === 'DECANTED_COMPLETED') return stepNum <= 2;
+    return stepNum <= 1;
+  }
+
+  /**
+   * Kiểm tra bước trong Stepper 5 bước đang chạy (active) hay chưa
+   */
+  isStepActive(stepNum: number): boolean {
+    const status = this.placedOrder()?.status || 'PENDING_DECANT';
+    if (status === 'COMPLETED') return false;
+    if (status === 'SHIPPING' || status === 'DECANTED_COMPLETED') return stepNum === 3;
+    return stepNum === 2;
+  }
+
   ngOnDestroy(): void {
     if (this.countdownTimer) {
       clearInterval(this.countdownTimer);
