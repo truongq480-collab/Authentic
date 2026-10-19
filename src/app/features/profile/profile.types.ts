@@ -77,3 +77,24 @@ export interface VoucherItem {
   description: string;
   isGold?: boolean;
 }
+
+export type AddressType = 'home' | 'office' | 'salon';
+
+export interface UserAddressItem {
+  id: string;
+  recipientName: string;
+  phone: string;
+  province: string;
+  district: string;
+  ward: string;
+  streetAddress: string;
+  fullAddress: string;
+  addressType: AddressType;
+  isDefault: boolean;
+  isVerified?: boolean;
+  officeHours?: string;
+  handlingInstructions?: string;
+  isSalonPickup?: boolean;
+  salonOpenHours?: string;
+  salonExclusiveNote?: string;
+}

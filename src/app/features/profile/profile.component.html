@@ -107,7 +107,8 @@
           @case ('addresses') {
             <app-profile-addresses
               [currentUser]="currentUser()"
-              (editAddress)="setTab('overview')" />
+              (editAddress)="setTab('overview')"
+              (toastNotify)="showToast($event)" />
           }
           @case ('vouchers') {
             <app-profile-vouchers />

@@ -1,24 +1,538 @@
-<div class="profile-tab-pane">
-  <header class="profile-tab-pane__header">
-    <div class="profile-tab-pane__title-wrap">
-      <h2 class="profile-tab-pane__title">Sổ Địa Chỉ Nhận Hàng</h2>
-      <p class="profile-tab-pane__subtitle">Quản lý các địa chỉ giao hàng ưu tiên của bạn</p>
+<div class="profile-addresses">
+  <!-- Top Breadcrumb & Status Ribbon -->
+  <div class="profile-addresses__status-ribbon">
+    <div class="profile-addresses__breadcrumb">
+      <span class="profile-addresses__breadcrumb-link">Tài Khoản VIP</span>
+      <span class="profile-addresses__breadcrumb-divider">/</span>
+      <span class="profile-addresses__breadcrumb-current">Sổ Địa Chỉ & Điểm Hẹn Salon Privé</span>
     </div>
-  </header>
-
-  <div class="profile-address-card">
-    <div class="profile-address-card__header">
-      <span class="profile-address-card__tag">Mặc định</span>
-      <strong class="profile-address-card__name">{{ currentUser()?.name }} ({{ currentUser()?.phone }})</strong>
-    </div>
-    <p class="profile-address-card__detail">
-      {{ currentUser()?.primaryAddress || 'Villa 18, Khu Đô Thị Sala, Phường An Lợi Đông, TP. Thủ Đức, TP. HCM' }}
-    </p>
-    <div class="profile-address-card__actions">
-      <button type="button" class="profile-btn profile-btn--secondary" (click)="onEdit()">
-        <span class="material-symbols-outlined">edit_location</span>
-        <span>Chỉnh Sửa Địa Chỉ</span>
-      </button>
+    <div class="profile-addresses__live-network">
+      <span class="profile-addresses__pulse-dot" aria-hidden="true"></span>
+      <span class="profile-addresses__network-text">
+        Hệ Thống Phân Phối Trực Tiếp: 
+        <strong class="profile-addresses__network-highlight">{{ activeDeliveryCount() }} Điểm Nhận Hoạt Động</strong>
+      </span>
     </div>
   </div>
+
+  <!-- Header Section with Title & Primary Add Action -->
+  <header class="profile-addresses__header">
+    <div class="profile-addresses__title-group">
+      <div class="profile-addresses__eyebrow">
+        <span class="material-symbols-outlined profile-addresses__eyebrow-icon">distance</span>
+        <span>DANH MỤC GIAO NHẬN THƯỢNG KHÁCH</span>
+      </div>
+      <h1 class="profile-addresses__title">
+        Sổ Địa Chỉ Giao Hàng & Điểm Hẹn Salon Privé
+      </h1>
+      <p class="profile-addresses__subtitle">
+        Quản lý các địa chỉ giao tận nhà, văn phòng và đặc quyền ghé chiết hương trực tiếp vô trùng tại hệ thống Salon L'Élixir toàn quốc.
+      </p>
+    </div>
+
+    <button
+      type="button"
+      class="profile-addresses__btn-add"
+      (click)="openAddAddressForm()">
+      <span class="material-symbols-outlined">add_location_alt</span>
+      <span>+ Thêm địa chỉ mới</span>
+    </button>
+  </header>
+
+  <!-- Saved Addresses Grid/List -->
+  <div class="profile-addresses__list">
+    @for (addr of addresses(); track addr.id) {
+      <article
+        class="profile-addresses__card"
+        [class.profile-addresses__card--default]="addr.isDefault"
+        [class.profile-addresses__card--office]="addr.addressType === 'office'"
+        [class.profile-addresses__card--salon]="addr.isSalonPickup">
+        
+        @if (addr.isDefault) {
+          <div class="profile-addresses__gold-bar" aria-hidden="true"></div>
+        }
+
+        <!-- Card Top Bar: Recipient info & Tags & Actions -->
+        <div class="profile-addresses__card-top">
+          <div class="profile-addresses__card-meta">
+            <div class="profile-addresses__name-row">
+              <h2 class="profile-addresses__recipient-name">{{ addr.recipientName }}</h2>
+              @if (addr.phone) {
+                <span class="profile-addresses__phone font-mono">{{ addr.phone }}</span>
+              }
+              @if (addr.isVerified) {
+                <span class="profile-addresses__badge-verified">
+                  <span class="material-symbols-outlined text-[13px]">verified</span>
+                  <span>Đã xác minh</span>
+                </span>
+              }
+            </div>
+
+            <div class="profile-addresses__tags-row">
+              @if (addr.isDefault) {
+                <span class="profile-addresses__tag profile-addresses__tag--primary">
+                  Địa chỉ mặc định
+                </span>
+              }
+              @if (addr.addressType === 'home') {
+                <span class="profile-addresses__tag profile-addresses__tag--neutral">
+                  Nhà riêng
+                </span>
+              }
+              @if (addr.addressType === 'office') {
+                <span class="profile-addresses__tag profile-addresses__tag--neutral">
+                  Văn phòng làm việc
+                </span>
+                @if (addr.officeHours) {
+                  <span class="profile-addresses__office-hours">{{ addr.officeHours }}</span>
+                }
+              }
+              @if (addr.isSalonPickup) {
+                <span class="profile-addresses__tag profile-addresses__tag--gold">
+                  Đặc Quyền Hội Viên Gold
+                </span>
+                <span class="profile-addresses__salon-tag">
+                  <span class="material-symbols-outlined text-[14px]">storefront</span>
+                  <span>Trải Nghiệm Chiết Hương Vô Trùng Tận Mắt</span>
+                </span>
+              }
+            </div>
+          </div>
+
+          <!-- Card Top Actions -->
+          <div class="profile-addresses__card-actions">
+            @if (addr.isSalonPickup) {
+              <button
+                type="button"
+                class="profile-addresses__action-btn profile-addresses__action-btn--booking"
+                (click)="openSalonBookingModal(addr)">
+                <span class="material-symbols-outlined text-[16px]">event</span>
+                <span>Đặt Lịch Thử Mùi & Lấy Hàng</span>
+              </button>
+            } @else {
+              @if (!addr.isDefault) {
+                <button
+                  type="button"
+                  class="profile-addresses__action-btn profile-addresses__action-btn--default"
+                  (click)="setDefaultAddress(addr.id)">
+                  <span class="material-symbols-outlined text-[15px]">check_circle</span>
+                  <span>Đặt làm mặc định</span>
+                </button>
+              }
+              <button
+                type="button"
+                class="profile-addresses__action-btn profile-addresses__action-btn--edit"
+                (click)="openEditAddressForm(addr)">
+                <span class="material-symbols-outlined text-[15px]">edit</span>
+                <span>Chỉnh sửa</span>
+              </button>
+              @if (!addr.isDefault) {
+                <button
+                  type="button"
+                  class="profile-addresses__action-btn profile-addresses__action-btn--delete"
+                  (click)="deleteAddress(addr.id, addr.recipientName)">
+                  <span class="material-symbols-outlined text-[15px]">delete</span>
+                  <span>Xóa</span>
+                </button>
+              }
+            }
+          </div>
+        </div>
+
+        <!-- Address Text Content -->
+        <div class="profile-addresses__card-body">
+          <div class="profile-addresses__detail-row">
+            <span class="material-symbols-outlined profile-addresses__detail-icon">
+              @if (addr.isSalonPickup) {
+                local_convenience_store
+              } @else if (addr.addressType === 'office') {
+                apartment
+              } @else {
+                home_pin
+              }
+            </span>
+            <div class="profile-addresses__detail-content">
+              <p class="profile-addresses__street-text">{{ addr.fullAddress }}</p>
+              @if (addr.salonOpenHours) {
+                <p class="profile-addresses__open-hours">{{ addr.salonOpenHours }}</p>
+              }
+            </div>
+          </div>
+
+          <!-- Logistics Special Instructions Box -->
+          @if (addr.handlingInstructions) {
+            <div class="profile-addresses__logistics-note">
+              <span class="material-symbols-outlined profile-addresses__logistics-icon">ac_unit</span>
+              <div class="profile-addresses__logistics-text">
+                <strong class="profile-addresses__logistics-title">Chỉ dẫn chuyên viên giao nhận L'Élixir Express:</strong>
+                "{{ addr.handlingInstructions }}"
+              </div>
+            </div>
+          }
+
+          <!-- Salon Privé Exclusive Ceremony Note -->
+          @if (addr.salonExclusiveNote) {
+            <div class="profile-addresses__salon-ceremony">
+              <span class="material-symbols-outlined profile-addresses__ceremony-icon">award_star</span>
+              <div class="profile-addresses__ceremony-text">
+                <strong class="profile-addresses__ceremony-title">Quy trình bàn giao độc quyền tại Salon:</strong>
+                {{ addr.salonExclusiveNote }}
+              </div>
+            </div>
+          }
+        </div>
+      </article>
+    }
+  </div>
+
+  <!-- Add / Edit Address Form Section -->
+  <section
+    #formSectionRef
+    class="profile-addresses__form-section"
+    [class.profile-addresses__form-section--open]="isFormOpen()">
+    <div class="profile-addresses__form-header">
+      <div>
+        <span class="profile-addresses__form-eyebrow">Biểu Mẫu Thông Tin Nhận Hàng</span>
+        <h2 class="profile-addresses__form-title">
+          @if (editingAddressId()) {
+            Cập Nhật Địa Chỉ Nhận Hàng
+          } @else {
+            + Thêm Địa Chỉ Nhận Hàng Mới
+          }
+        </h2>
+      </div>
+      <button
+        type="button"
+        class="profile-addresses__form-close"
+        (click)="cancelForm()"
+        aria-label="Đóng biểu mẫu">
+        <span class="material-symbols-outlined text-[18px]">close</span>
+        <span class="profile-addresses__close-text">Đóng</span>
+      </button>
+    </div>
+
+    <form [formGroup]="addressForm" (ngSubmit)="saveAddress()" class="profile-addresses__form">
+      <!-- Row 1: Full Name & Phone -->
+      <div class="profile-addresses__form-row profile-addresses__form-row--2cols">
+        <div class="profile-addresses__form-group">
+          <label class="profile-addresses__label" for="recipientName">
+            Họ tên người nhận <span class="profile-addresses__required">*</span>
+          </label>
+          <input
+            id="recipientName"
+            type="text"
+            class="profile-addresses__input"
+            placeholder="Nhập tên người nhận nước hoa"
+            formControlName="recipientName" />
+          @if (addressForm.get('recipientName')?.invalid && addressForm.get('recipientName')?.touched) {
+            <span class="profile-addresses__error-text">Vui lòng nhập tên người nhận (tối thiểu 2 ký tự).</span>
+          }
+        </div>
+
+        <div class="profile-addresses__form-group">
+          <label class="profile-addresses__label" for="phone">
+            Số điện thoại liên lạc <span class="profile-addresses__required">*</span>
+          </label>
+          <div class="profile-addresses__input-wrap">
+            <span class="material-symbols-outlined profile-addresses__input-icon">call</span>
+            <input
+              id="phone"
+              type="tel"
+              class="profile-addresses__input profile-addresses__input--with-icon font-mono"
+              placeholder="Ví dụ: 0908123999"
+              formControlName="phone" />
+          </div>
+          @if (addressForm.get('phone')?.invalid && addressForm.get('phone')?.touched) {
+            <span class="profile-addresses__error-text">Số điện thoại liên lạc không hợp lệ.</span>
+          }
+        </div>
+      </div>
+
+      <!-- Row 2: Location Dropdowns (Province, District, Ward) -->
+      <div class="profile-addresses__form-row profile-addresses__form-row--3cols">
+        <div class="profile-addresses__form-group">
+          <label class="profile-addresses__label" for="province">
+            Tỉnh / Thành phố <span class="profile-addresses__required">*</span>
+          </label>
+          <div class="profile-addresses__select-wrap">
+            <select
+              id="province"
+              class="profile-addresses__select"
+              formControlName="province"
+              (change)="onProvinceChange($event)">
+              @for (prov of provinces; track prov) {
+                <option [value]="prov">{{ prov }}</option>
+              }
+            </select>
+            <span class="material-symbols-outlined profile-addresses__select-icon">expand_more</span>
+          </div>
+        </div>
+
+        <div class="profile-addresses__form-group">
+          <label class="profile-addresses__label" for="district">
+            Quận / Huyện <span class="profile-addresses__required">*</span>
+          </label>
+          <div class="profile-addresses__select-wrap">
+            <select
+              id="district"
+              class="profile-addresses__select"
+              formControlName="district"
+              (change)="onDistrictChange($event)">
+              @for (dist of currentDistricts(); track dist) {
+                <option [value]="dist">{{ dist }}</option>
+              }
+            </select>
+            <span class="material-symbols-outlined profile-addresses__select-icon">expand_more</span>
+          </div>
+        </div>
+
+        <div class="profile-addresses__form-group">
+          <label class="profile-addresses__label" for="ward">
+            Phường / Xã <span class="profile-addresses__required">*</span>
+          </label>
+          <div class="profile-addresses__select-wrap">
+            <select
+              id="ward"
+              class="profile-addresses__select"
+              formControlName="ward">
+              @for (w of currentWards(); track w) {
+                <option [value]="w">{{ w }}</option>
+              }
+            </select>
+            <span class="material-symbols-outlined profile-addresses__select-icon">expand_more</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 3: Street Address Detail -->
+      <div class="profile-addresses__form-group">
+        <label class="profile-addresses__label" for="streetAddress">
+          Địa chỉ cụ thể, số nhà, tên tòa nhà <span class="profile-addresses__required">*</span>
+        </label>
+        <input
+          id="streetAddress"
+          type="text"
+          class="profile-addresses__input"
+          placeholder="Ví dụ: Căn hộ A12-08, Tòa Sapphire 2, Số 2 Tôn Đức Thắng..."
+          formControlName="streetAddress" />
+        @if (addressForm.get('streetAddress')?.invalid && addressForm.get('streetAddress')?.touched) {
+          <span class="profile-addresses__error-text">Vui lòng nhập địa chỉ cụ thể chi tiết.</span>
+        }
+      </div>
+
+      <!-- Row 4: Conservation & Shipper Instructions -->
+      <div class="profile-addresses__form-group">
+        <div class="profile-addresses__label-row">
+          <label class="profile-addresses__label" for="handlingInstructions">
+            Ghi chú điều kiện bảo quản cho Shipper L'Élixir Express
+          </label>
+          <span class="profile-addresses__optional-badge">Không bắt buộc</span>
+        </div>
+        <textarea
+          id="handlingInstructions"
+          rows="2"
+          class="profile-addresses__textarea"
+          placeholder="Ví dụ: Gọi trước 20 phút để tôi sắp xếp lễ tân đón nhận kiện hàng bằng khay nhung, giữ nhiệt độ 20°C..."
+          formControlName="handlingInstructions"></textarea>
+      </div>
+
+      <!-- Row 5: Address Type Radio & Default Checkbox -->
+      <div class="profile-addresses__form-row profile-addresses__form-row--settings">
+        <div class="profile-addresses__radio-group">
+          <span class="profile-addresses__label mb-0">Loại địa chỉ:</span>
+          <label class="profile-addresses__radio-label">
+            <input
+              type="radio"
+              value="home"
+              formControlName="addressType"
+              class="profile-addresses__radio" />
+            <span>Nhà riêng</span>
+          </label>
+          <label class="profile-addresses__radio-label">
+            <input
+              type="radio"
+              value="office"
+              formControlName="addressType"
+              class="profile-addresses__radio" />
+            <span>Văn phòng</span>
+          </label>
+        </div>
+
+        <label class="profile-addresses__checkbox-label">
+          <input
+            type="checkbox"
+            formControlName="isDefault"
+            class="profile-addresses__checkbox" />
+          <span>Đặt làm địa chỉ nhận hàng mặc định cho các đơn tiếp theo</span>
+        </label>
+      </div>
+
+      <!-- Form Action Buttons -->
+      <div class="profile-addresses__form-actions">
+        <button
+          type="button"
+          class="profile-addresses__btn-cancel"
+          (click)="cancelForm()">
+          Hủy bỏ
+        </button>
+        <button
+          type="submit"
+          class="profile-addresses__btn-submit">
+          <span class="material-symbols-outlined text-[16px]">save</span>
+          <span>{{ editingAddressId() ? 'Cập nhật địa chỉ' : 'Lưu địa chỉ này' }}</span>
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <!-- SHIPPING STANDARDS INFO BANNER -->
+  <section class="profile-addresses__standards">
+    <div class="profile-addresses__standards-header">
+      <span class="material-symbols-outlined profile-addresses__standards-icon">security</span>
+      <div>
+        <span class="profile-addresses__standards-eyebrow">Cam Kết Thượng Khách</span>
+        <h3 class="profile-addresses__standards-title">Quy Chuẩn Vận Chuyển Hương Thơm L'Élixir Logistics</h3>
+      </div>
+    </div>
+
+    <div class="profile-addresses__standards-grid">
+      <!-- Standard 1 -->
+      <div class="profile-addresses__standard-card">
+        <div class="profile-addresses__standard-content">
+          <div class="profile-addresses__standard-badge-icon">
+            <span class="material-symbols-outlined">layers</span>
+          </div>
+          <h4 class="profile-addresses__standard-name">Đóng Gói Chống Rung 3 Lớp</h4>
+          <p class="profile-addresses__standard-desc">
+            Flacon thủy tinh được cố định trong foam đúc mật độ cao, bảo vệ triệt để liên kết phân tử tinh dầu nước hoa quý giá.
+          </p>
+        </div>
+        <span class="profile-addresses__standard-tag font-mono">• Chuẩn Anti-Shock IFRA</span>
+      </div>
+
+      <!-- Standard 2 -->
+      <div class="profile-addresses__standard-card">
+        <div class="profile-addresses__standard-content">
+          <div class="profile-addresses__standard-badge-icon">
+            <span class="material-symbols-outlined">thermostat</span>
+          </div>
+          <h4 class="profile-addresses__standard-name">Kiểm Định Nhiệt Độ 20°C - 22°C</h4>
+          <p class="profile-addresses__standard-desc">
+            Toàn bộ kiện hàng được vận chuyển bằng xe chuyên dụng có kiểm soát nhiệt độ, ngăn cản hiện tượng gãy nốt hương do sốc nhiệt.
+          </p>
+        </div>
+        <span class="profile-addresses__standard-tag font-mono">• Sensor Nhiệt Gắn Kèm</span>
+      </div>
+
+      <!-- Standard 3 -->
+      <div class="profile-addresses__standard-card">
+        <div class="profile-addresses__standard-content">
+          <div class="profile-addresses__standard-badge-icon">
+            <span class="material-symbols-outlined">fingerprint</span>
+          </div>
+          <h4 class="profile-addresses__standard-name">Niêm Phong Seal Sáp Thủ Công</h4>
+          <p class="profile-addresses__standard-desc">
+            Mỗi kiện hàng được chiết và niêm phong sáp ong khắc huy hiệu L'Élixir, kèm thẻ chứng thư có chữ ký chuyên gia thẩm hương.
+          </p>
+        </div>
+        <span class="profile-addresses__standard-tag font-mono">• Chữ Ký Sommelier</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Salon Privé Direct Pickup Booking Modal -->
+  @if (isSalonBookingModalOpen()) {
+    <div
+      class="profile-addresses__modal-backdrop"
+      (click)="closeSalonBookingModal()"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="salonBookingTitle">
+      <div
+        class="profile-addresses__modal"
+        (click)="$event.stopPropagation()">
+        
+        <header class="profile-addresses__modal-header">
+          <div>
+            <span class="profile-addresses__modal-eyebrow">ĐẶC QUYỀN HỘI VIÊN VIP GOLD</span>
+            <h3 id="salonBookingTitle" class="profile-addresses__modal-title">
+              Đặt Lịch Thử Mùi & Lấy Hàng Tại Salon Privé
+            </h3>
+            <p class="profile-addresses__modal-subtitle">
+              Chi nhánh: {{ selectedSalon()?.recipientName }} - {{ selectedSalon()?.streetAddress }}
+            </p>
+          </div>
+          <button
+            type="button"
+            class="profile-addresses__modal-close"
+            (click)="closeSalonBookingModal()"
+            aria-label="Đóng modal">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </header>
+
+        <form [formGroup]="bookingForm" (ngSubmit)="confirmSalonBooking()" class="profile-addresses__modal-form">
+          <div class="profile-addresses__form-row profile-addresses__form-row--2cols">
+            <div class="profile-addresses__form-group">
+              <label class="profile-addresses__label" for="bookingDate">Ngày trải nghiệm *</label>
+              <input
+                id="bookingDate"
+                type="date"
+                class="profile-addresses__input"
+                formControlName="appointmentDate" />
+            </div>
+
+            <div class="profile-addresses__form-group">
+              <label class="profile-addresses__label" for="bookingTime">Khung giờ tiếp đón *</label>
+              <div class="profile-addresses__select-wrap">
+                <select id="bookingTime" class="profile-addresses__select" formControlName="timeSlot">
+                  <option value="10:00">10:00 - 11:30 (Sáng tĩnh lặng)</option>
+                  <option value="14:00">14:00 - 15:30 (Trà chiều Atelier)</option>
+                  <option value="15:30">15:30 - 17:00 (Thử mẻ Extrait mới)</option>
+                  <option value="18:30">18:30 - 20:00 (Dạ tiệc Champagne)</option>
+                </select>
+                <span class="material-symbols-outlined profile-addresses__select-icon">expand_more</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="profile-addresses__form-group">
+            <label class="profile-addresses__label" for="bookingSommelier">Nose Sommelier phụ trách *</label>
+            <div class="profile-addresses__select-wrap">
+              <select id="bookingSommelier" class="profile-addresses__select" formControlName="sommelierPreference">
+                <option value="Jean-Paul Vũ (Master Grasse)">Jean-Paul Vũ (Master Grasse Diploma • Hương Gỗ & Hổ Phách)</option>
+                <option value="Clara Nguyễn (Givaudan Paris)">Clara Nguyễn (Chuyên gia Nốt Hoa Trắng & Gourmand)</option>
+              </select>
+              <span class="material-symbols-outlined profile-addresses__select-icon">expand_more</span>
+            </div>
+          </div>
+
+          <div class="profile-addresses__form-group">
+            <label class="profile-addresses__label" for="bookingNote">Lời nhắn trước cho Sommelier</label>
+            <textarea
+              id="bookingNote"
+              rows="3"
+              class="profile-addresses__textarea"
+              placeholder="Yêu cầu nốt hương đối sánh, rượu vang kèm theo hoặc chuẩn bị mẫu thử đặc biệt..."
+              formControlName="customerNote"></textarea>
+          </div>
+
+          <div class="profile-addresses__modal-actions">
+            <button
+              type="button"
+              class="profile-addresses__btn-cancel"
+              (click)="closeSalonBookingModal()">
+              Đóng
+            </button>
+            <button
+              type="submit"
+              class="profile-addresses__btn-submit">
+              <span class="material-symbols-outlined text-[16px]">verified</span>
+              <span>Xác Nhận Đặt Lịch Hẹn VIP</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
 </div>
