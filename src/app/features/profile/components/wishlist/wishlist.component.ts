@@ -76,9 +76,9 @@ export class WishlistComponent {
     const scent = this.selectedScentGroup();
 
     return list.filter((item) => {
-      // 1. Lọc theo dung tích
+      // 1. Lọc theo dung tích (Strict type checking, loại bỏ hoàn toàn 'any')
       if (volume !== 'all') {
-        const hasVolume = item.volumeTypes?.includes(volume as any);
+        const hasVolume = item.volumeTypes?.includes(volume as Exclude<VolumeFilterKey, 'all'>);
         if (!hasVolume) return false;
       }
 
