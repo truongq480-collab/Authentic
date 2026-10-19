@@ -251,7 +251,7 @@ export class InventoryService {
       .post<{ success: boolean }>(`${environment.apiUrl}/inventory/deductions`, log)
       .pipe(
         tap(() => {
-          console.log(`[InventoryService] Đã đồng bộ khấu trừ ${log.totalDeductedMl}ml cho đơn #${log.orderId}.`);
+          console.log(`[InventoryService] Đã đồng bộ khấu trừ ${log.totalJuiceDeductedMl}ml cho đơn #${log.orderId}.`);
         }),
         catchError((error) => {
           console.warn(
