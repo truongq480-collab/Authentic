@@ -1,4 +1,5 @@
 <div class="admin-vouchers">
+  <!-- Toast Notification -->
   @if (toastMessage()) {
     <div class="admin-vouchers__toast" role="status" aria-live="polite">
       <span class="material-symbols-outlined text-[18px]">verified</span>
@@ -6,90 +7,661 @@
     </div>
   }
 
-  <!-- Header -->
+  <!-- 1. BREADCRUMB & TOP HEADER ACTION BAR -->
   <header class="admin-vouchers__header">
-    <div class="admin-vouchers__title-group">
-      <div class="admin-vouchers__eyebrow">
-        <span class="material-symbols-outlined text-[16px]">local_offer</span>
-        <span>KHUYẾN MÃI & CHIẾN DỊCH ATELIER</span>
+    <div class="admin-vouchers__header-left">
+      <div class="admin-vouchers__eyebrow font-label">
+        <span>Marketing &amp; Campaign</span>
+        <span class="admin-vouchers__eyebrow-bullet">•</span>
+        <span class="admin-vouchers__eyebrow-strong">Đặc Quyền Mùi Hương</span>
+        <span class="admin-vouchers__eyebrow-sep">/</span>
+        <span class="admin-vouchers__eyebrow-sub">Quản Lý Khuyến Mãi &amp; Mã Giảm Giá</span>
       </div>
-      <h1 class="admin-vouchers__title font-headline">Quản Lý Mã Giảm Giá & Đặc Quyền VIP</h1>
-      <p class="admin-vouchers__subtitle">
-        Cấu hình mã voucher, chính sách miễn phí vận chuyển bảo ôn và mã quà tặng sinh nhật dành riêng cho khách hàng thượng lưu.
+
+      <div class="admin-vouchers__title-row">
+        <h1 class="admin-vouchers__title font-headline">Chiến Dịch Khuyến Mãi</h1>
+        <span class="admin-vouchers__title-badge font-label">Haute Parfumerie Privilege</span>
+      </div>
+
+      <p class="admin-vouchers__subtitle font-body">
+        Thiết lập các ưu đãi đặc quyền, quản lý hạn mức voucher chiết rót tinh chất và theo dõi tỷ suất sinh lời trên mỗi chiến dịch tặng phẩm nghệ thuật.
       </p>
     </div>
 
-    <button
-      type="button"
-      class="admin-vouchers__btn-primary"
-      (click)="showToast('Mở trình tạo mã khuyến mãi mới')">
-      <span class="material-symbols-outlined text-[16px]">add_circle</span>
-      <span>+ Tạo Mã Mới</span>
-    </button>
+    <!-- Actions -->
+    <div class="admin-vouchers__header-actions font-label">
+      <button
+        type="button"
+        class="admin-vouchers__btn-secondary"
+        (click)="viewApplicationHistory()">
+        <span class="material-symbols-outlined text-[16px] text-primary">history</span>
+        <span>Lịch sử áp dụng</span>
+      </button>
+
+      <button
+        type="button"
+        class="admin-vouchers__btn-secondary"
+        (click)="exportCampaignReport()">
+        <span class="material-symbols-outlined text-[16px] text-primary">download</span>
+        <span>Xuất báo cáo chiến dịch</span>
+      </button>
+
+      <button
+        type="button"
+        class="admin-vouchers__btn-primary font-semibold"
+        (click)="scrollToCreate()">
+        <span class="material-symbols-outlined text-[18px]">add_circle</span>
+        <span>Tạo Mã Khuyến Mãi Mới</span>
+      </button>
+    </div>
   </header>
 
-  <!-- Table Card -->
-  <section class="admin-vouchers__table-card">
+  <!-- 2. 4 STAT METRIC KPI CARDS -->
+  <section class="admin-vouchers__kpi-grid" aria-label="Chỉ số hiệu quả chiến dịch">
+    <!-- Card 1 -->
+    <div class="admin-vouchers__kpi-card">
+      <div class="admin-vouchers__kpi-top">
+        <span class="admin-vouchers__kpi-label font-label">Quy Mô Khởi Chạy</span>
+        <div class="admin-vouchers__kpi-icon-box">
+          <span class="material-symbols-outlined text-[18px]">loyalty</span>
+        </div>
+      </div>
+      <div class="admin-vouchers__kpi-middle">
+        <div class="admin-vouchers__kpi-val font-headline">
+          8 <span class="admin-vouchers__kpi-unit font-body">chiến dịch</span>
+        </div>
+        <div class="admin-vouchers__kpi-live font-label">
+          <span class="admin-vouchers__pulse-dot"></span>
+          <span>Tổng mã đang vận hành trực tiếp</span>
+        </div>
+      </div>
+      <div class="admin-vouchers__kpi-bottom font-label">
+        <span>Tự động kết thúc trong 7 ngày</span>
+        <strong class="text-on-surface">3 mã</strong>
+      </div>
+    </div>
+
+    <!-- Card 2 -->
+    <div class="admin-vouchers__kpi-card">
+      <div class="admin-vouchers__kpi-top">
+        <span class="admin-vouchers__kpi-label font-label">Doanh Thu Từ Coupon</span>
+        <div class="admin-vouchers__kpi-icon-box">
+          <span class="material-symbols-outlined text-[18px]">payments</span>
+        </div>
+      </div>
+      <div class="admin-vouchers__kpi-middle">
+        <div class="admin-vouchers__kpi-val font-headline">
+          68.450.000<span class="admin-vouchers__kpi-curr font-body">đ</span>
+        </div>
+        <div class="admin-vouchers__kpi-trend font-label text-primary font-semibold">
+          <span class="material-symbols-outlined text-[14px]">trending_up</span>
+          <span>Chiếm 28% tổng doanh thu ròng</span>
+        </div>
+      </div>
+      <div class="admin-vouchers__kpi-bottom font-label">
+        <span>Kỳ trước</span>
+        <strong class="text-on-surface">+14.2% so với tháng 4</strong>
+      </div>
+    </div>
+
+    <!-- Card 3 -->
+    <div class="admin-vouchers__kpi-card">
+      <div class="admin-vouchers__kpi-top">
+        <span class="admin-vouchers__kpi-label font-label">Lượt Voucher Đã Đổi</span>
+        <div class="admin-vouchers__kpi-icon-box">
+          <span class="material-symbols-outlined text-[18px]">confirmation_number</span>
+        </div>
+      </div>
+      <div class="admin-vouchers__kpi-middle">
+        <div class="admin-vouchers__kpi-val font-headline">
+          412 <span class="admin-vouchers__kpi-unit font-body">lượt</span>
+        </div>
+        <div class="admin-vouchers__kpi-rate font-label">
+          <strong class="text-primary">74%</strong>
+          <span>tỷ lệ kích hoạt giỏ hàng thành công</span>
+        </div>
+      </div>
+      <div class="admin-vouchers__kpi-bar-track">
+        <div class="admin-vouchers__kpi-bar-fill" [style.width.%]="74"></div>
+      </div>
+    </div>
+
+    <!-- Card 4 -->
+    <div class="admin-vouchers__kpi-card">
+      <div class="admin-vouchers__kpi-top">
+        <span class="admin-vouchers__kpi-label font-label">Chi Phí &amp; Hiệu Suất</span>
+        <div class="admin-vouchers__kpi-icon-box">
+          <span class="material-symbols-outlined text-[18px]">auto_graph</span>
+        </div>
+      </div>
+      <div class="admin-vouchers__kpi-middle">
+        <div class="admin-vouchers__kpi-val font-headline">
+          9.850.000<span class="admin-vouchers__kpi-curr font-body">đ</span>
+        </div>
+        <div class="admin-vouchers__kpi-roi font-label">
+          <span class="admin-vouchers__roi-tag">ROI 6.9x</span>
+          <span class="admin-vouchers__roi-desc">Chi phí giảm giá thực tế</span>
+        </div>
+      </div>
+      <div class="admin-vouchers__kpi-bottom font-label">
+        <span>Tối ưu chi phí</span>
+        <strong class="text-on-surface">Tiết kiệm 8.4% ngân sách</strong>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. FORM TẠO & CẤU HÌNH NHANH MÃ GIẢM GIÁ (INLINE CARD) -->
+  <section class="admin-vouchers__create-card" id="quick-create-section" aria-label="Biểu mẫu tạo mã khuyến mãi">
+    <!-- Card Head -->
+    <header class="admin-vouchers__create-head">
+      <div class="admin-vouchers__create-head-left">
+        <div class="admin-vouchers__create-icon-wrap">
+          <span class="material-symbols-outlined text-[20px]">stylus_note</span>
+        </div>
+        <div>
+          <h2 class="admin-vouchers__create-title font-headline">Khởi Tạo &amp; Điều Phối Voucher Mới</h2>
+          <p class="admin-vouchers__create-desc font-body">
+            Phát hành mã chiết khấu định danh, giới hạn số lượng và phân bổ danh mục mùi hương tương thích.
+          </p>
+        </div>
+      </div>
+
+      <div class="admin-vouchers__create-head-badges font-label">
+        <span class="admin-vouchers__pill-rule">Quy Chuẩn Salon Privé</span>
+        <span class="admin-vouchers__pill-auto">Tự Động Xác Thực</span>
+      </div>
+    </header>
+
+    <form class="admin-vouchers__form" (submit)="$event.preventDefault(); createVoucher()">
+      <!-- Row 1: Code & Type & Value -->
+      <div class="admin-vouchers__form-row-1">
+        <!-- Voucher Code -->
+        <div class="admin-vouchers__form-col admin-vouchers__form-col--code">
+          <label class="admin-vouchers__field-label font-label">
+            Mã Voucher <span class="text-primary">*</span>
+          </label>
+          <div class="admin-vouchers__input-affix-wrap">
+            <input
+              type="text"
+              class="admin-vouchers__input admin-vouchers__input--code font-label uppercase font-semibold"
+              placeholder="VD: ELIXIR200, DISCOVERY15"
+              required
+              [ngModel]="newCode()"
+              (ngModelChange)="newCode.set($event)"
+              name="voucherCode" />
+            <span class="material-symbols-outlined admin-vouchers__affix-icon text-primary">pin</span>
+          </div>
+          <span class="admin-vouchers__help-text">Chữ in hoa, số không dấu. Không dùng khoảng trắng.</span>
+        </div>
+
+        <!-- Discount Type -->
+        <div class="admin-vouchers__form-col admin-vouchers__form-col--type">
+          <label class="admin-vouchers__field-label font-label">
+            Loại Ưu Đãi Giảm Giá <span class="text-primary">*</span>
+          </label>
+          <div class="admin-vouchers__radio-pills font-label">
+            <button
+              type="button"
+              class="admin-vouchers__radio-btn"
+              [class.admin-vouchers__radio-btn--selected]="newDiscountType() === 'percent'"
+              (click)="newDiscountType.set('percent')">
+              <span class="material-symbols-outlined text-[14px]">percent</span>
+              <span>Theo Phần Trăm (%)</span>
+            </button>
+            <button
+              type="button"
+              class="admin-vouchers__radio-btn"
+              [class.admin-vouchers__radio-btn--selected]="newDiscountType() === 'fixed'"
+              (click)="newDiscountType.set('fixed')">
+              <span class="material-symbols-outlined text-[14px]">attach_money</span>
+              <span>Số Tiền Cố Định</span>
+            </button>
+          </div>
+          <span class="admin-vouchers__help-text">Chiết khấu linh hoạt trên tổng giá trị rổ hàng.</span>
+        </div>
+
+        <!-- Discount Value & Max Value -->
+        <div class="admin-vouchers__form-col admin-vouchers__form-col--vals">
+          <div class="admin-vouchers__val-subcol">
+            <label class="admin-vouchers__field-label font-label">
+              Mức Giảm <span class="text-primary">*</span>
+            </label>
+            <div class="admin-vouchers__input-affix-wrap">
+              <input
+                type="text"
+                class="admin-vouchers__input font-semibold"
+                required
+                [ngModel]="newDiscountValue()"
+                (ngModelChange)="newDiscountValue.set($event)"
+                name="discountValue" />
+              <span class="admin-vouchers__affix-text font-label">{{ newDiscountType() === 'percent' ? '%' : '₫' }}</span>
+            </div>
+            <span class="admin-vouchers__help-text">Tỉ lệ khấu trừ</span>
+          </div>
+
+          <div class="admin-vouchers__val-subcol">
+            <label class="admin-vouchers__field-label font-label">Mức Giảm Tối Đa</label>
+            <div class="admin-vouchers__input-affix-wrap">
+              <input
+                type="text"
+                class="admin-vouchers__input font-semibold"
+                [ngModel]="newMaxDiscount()"
+                (ngModelChange)="newMaxDiscount.set($event)"
+                name="maxDiscount" />
+              <span class="admin-vouchers__affix-text font-label">₫</span>
+            </div>
+            <span class="admin-vouchers__help-text">Chặn trần chi phí</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 2: Condition, Limit, Dates -->
+      <div class="admin-vouchers__form-row-2">
+        <!-- Min Order Spend -->
+        <div class="admin-vouchers__form-col admin-vouchers__form-col--min">
+          <label class="admin-vouchers__field-label font-label">Đơn Hàng Tối Thiểu</label>
+          <div class="admin-vouchers__input-affix-wrap">
+            <input
+              type="text"
+              class="admin-vouchers__input font-semibold"
+              placeholder="0"
+              [ngModel]="newMinSpend()"
+              (ngModelChange)="newMinSpend.set($event)"
+              name="minSpend" />
+            <span class="admin-vouchers__affix-text font-label">VND</span>
+          </div>
+          <span class="admin-vouchers__help-text">Áp dụng cho giỏ hàng đạt mốc</span>
+        </div>
+
+        <!-- Limit Quota -->
+        <div class="admin-vouchers__form-col admin-vouchers__form-col--limit">
+          <label class="admin-vouchers__field-label font-label">Giới Hạn Lượt Dùng</label>
+          <div class="admin-vouchers__limit-input-wrap">
+            <input
+              type="number"
+              class="admin-vouchers__input font-semibold"
+              placeholder="Tổng suất"
+              [ngModel]="newLimitQuota()"
+              (ngModelChange)="newLimitQuota.set($event)"
+              name="limitQuota" />
+            <div class="admin-vouchers__limit-note font-label">1 lượt / khách hàng</div>
+          </div>
+          <span class="admin-vouchers__help-text">Tự khóa khi cạn ngân ngạch</span>
+        </div>
+
+        <!-- Date Range -->
+        <div class="admin-vouchers__form-col admin-vouchers__form-col--dates">
+          <label class="admin-vouchers__field-label font-label">
+            Thời Hạn Hiệu Lực (Giờ &amp; Ngày) <span class="text-primary">*</span>
+          </label>
+          <div class="admin-vouchers__dates-pair">
+            <div class="admin-vouchers__input-affix-wrap">
+              <input
+                type="text"
+                class="admin-vouchers__input admin-vouchers__input--sm font-label"
+                [ngModel]="newStartDate()"
+                (ngModelChange)="newStartDate.set($event)"
+                name="startDate" />
+              <span class="material-symbols-outlined admin-vouchers__affix-icon">calendar_today</span>
+            </div>
+            <div class="admin-vouchers__input-affix-wrap">
+              <input
+                type="text"
+                class="admin-vouchers__input admin-vouchers__input--sm font-label"
+                [ngModel]="newEndDate()"
+                (ngModelChange)="newEndDate.set($event)"
+                name="endDate" />
+              <span class="material-symbols-outlined admin-vouchers__affix-icon">event_busy</span>
+            </div>
+          </div>
+          <span class="admin-vouchers__help-text">Áp dụng múi giờ chuẩn Salon (GMT+7)</span>
+        </div>
+      </div>
+
+      <!-- Row 3: Category Assignment -->
+      <div class="admin-vouchers__category-assignment-box">
+        <label class="admin-vouchers__field-label font-label">
+          Áp Dụng Cho Danh Mục Sản Phẩm Cụ Thể
+        </label>
+        <div class="admin-vouchers__categories-grid font-body">
+          <label class="admin-vouchers__cat-card">
+            <input
+              type="checkbox"
+              class="admin-vouchers__checkbox"
+              [ngModel]="applyDecant()"
+              (ngModelChange)="applyDecant.set($event)"
+              name="catDecant" />
+            <div class="admin-vouchers__cat-info">
+              <span class="admin-vouchers__cat-title font-semibold">Nước hoa chiết (2ml - 10ml)</span>
+              <span class="admin-vouchers__cat-sub">Vial &amp; Flacon Décanté Privé</span>
+            </div>
+          </label>
+
+          <label class="admin-vouchers__cat-card">
+            <input
+              type="checkbox"
+              class="admin-vouchers__checkbox"
+              [ngModel]="applyFullbox()"
+              (ngModelChange)="applyFullbox.set($event)"
+              name="catFullbox" />
+            <div class="admin-vouchers__cat-info">
+              <span class="admin-vouchers__cat-title font-semibold">Fullbox Nguyên Seal (50ml - 100ml)</span>
+              <span class="admin-vouchers__cat-sub">Nguyên bản từ Maison Paris</span>
+            </div>
+          </label>
+
+          <label class="admin-vouchers__cat-card">
+            <input
+              type="checkbox"
+              class="admin-vouchers__checkbox"
+              [ngModel]="applyDiscovery()"
+              (ngModelChange)="applyDiscovery.set($event)"
+              name="catDiscovery" />
+            <div class="admin-vouchers__cat-info">
+              <span class="admin-vouchers__cat-title font-semibold">Discovery Coffret Quà Tặng</span>
+              <span class="admin-vouchers__cat-sub">Hộp quà tuyển chọn giới hạn</span>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <!-- Action Footer -->
+      <div class="admin-vouchers__form-footer">
+        <div class="admin-vouchers__footer-notice font-body">
+          <span class="material-symbols-outlined text-[16px] text-primary">verified</span>
+          <span>Hệ thống tự động thông báo đến tệp khách VIP qua SMS &amp; Email</span>
+        </div>
+        <div class="admin-vouchers__footer-actions font-label">
+          <button
+            type="button"
+            class="admin-vouchers__btn-cancel"
+            (click)="showToast('Đã hủy thay đổi biểu mẫu')">
+            Hủy Bỏ
+          </button>
+          <button
+            type="submit"
+            class="admin-vouchers__btn-submit font-semibold">
+            <span class="material-symbols-outlined text-[18px]">save</span>
+            <span>Kích Hoạt Mã Chiến Dịch</span>
+          </button>
+        </div>
+      </div>
+    </form>
+  </section>
+
+  <!-- 4. BẢNG QUẢN LÝ DANH SÁCH KHUYẾN MÃI ĐANG CHẠY -->
+  <section class="admin-vouchers__table-card" aria-label="Bảng danh sách chiến dịch đang chạy">
+    <!-- Filter bar -->
+    <header class="admin-vouchers__table-head">
+      <div>
+        <h2 class="admin-vouchers__table-title font-headline">Chiến Dịch Khuyến Mãi Đang Quản Trị</h2>
+        <p class="admin-vouchers__table-sub font-body">Danh mục giám sát hiệu năng thực thi của các mã voucher đã thiết lập.</p>
+      </div>
+
+      <!-- Filter Controls -->
+      <div class="admin-vouchers__table-filters font-label">
+        <div class="admin-vouchers__filter-pill">
+          <span class="material-symbols-outlined text-[16px] text-outline">filter_alt</span>
+          <span class="admin-vouchers__filter-prefix">Trạng thái:</span>
+          <select
+            class="admin-vouchers__filter-select"
+            [ngModel]="statusFilter()"
+            (ngModelChange)="statusFilter.set($event)">
+            <option value="all">Tất cả ({{ campaigns().length }})</option>
+            <option value="active">Đang kích hoạt</option>
+            <option value="upcoming">Sắp diễn ra</option>
+            <option value="paused">Tạm dừng</option>
+          </select>
+        </div>
+
+        <div class="admin-vouchers__filter-pill">
+          <span class="material-symbols-outlined text-[16px] text-outline">category</span>
+          <select
+            class="admin-vouchers__filter-select"
+            [ngModel]="categoryFilter()"
+            (ngModelChange)="categoryFilter.set($event)">
+            <option value="all">Tất cả phân loại</option>
+            <option value="percent">Giảm % theo giá trị</option>
+            <option value="fixed">Số tiền trực tiếp</option>
+            <option value="shipping">Vận chuyển hỏa tốc</option>
+            <option value="gift">Tặng phẩm Olfactory</option>
+          </select>
+        </div>
+
+        <button
+          type="button"
+          class="admin-vouchers__btn-refresh"
+          title="Làm mới bảng"
+          (click)="showToast('Đã làm mới dữ liệu chiến dịch!')">
+          <span class="material-symbols-outlined text-[16px]">refresh</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Table Container -->
     <div class="admin-vouchers__table-wrap">
       <table class="admin-vouchers__table">
         <thead>
-          <tr>
-            <th>Mã Ưu Đãi</th>
-            <th>Tên Chiến Dịch</th>
-            <th class="text-center">Loại Giảm</th>
-            <th class="text-right">Giá Trị</th>
-            <th class="text-right">Đơn Tối Thiểu</th>
-            <th class="text-center">Thời Hạn</th>
-            <th class="text-center">Đã Dùng / Tổng</th>
-            <th class="text-center">Trạng Thái</th>
-            <th class="text-right">Thao Tác</th>
+          <tr class="font-label font-semibold">
+            <th scope="col" class="py-3 px-4">Mã Voucher &amp; Tên Chương Trình</th>
+            <th scope="col" class="py-3 px-4">Loại Ưu Đãi</th>
+            <th scope="col" class="py-3 px-4">Điều Kiện Áp Dụng</th>
+            <th scope="col" class="py-3 px-4">Thời Hạn &amp; Hiệu Lực</th>
+            <th scope="col" class="py-3 px-4">Tiến Độ Sử Dụng</th>
+            <th scope="col" class="py-3 px-4 text-center">Trạng Thái</th>
+            <th scope="col" class="py-3 px-4 text-right">Thao Tác</th>
           </tr>
         </thead>
         <tbody>
-          @for (v of vouchers(); track v.code) {
-            <tr class="admin-vouchers__table-row">
-              <td>
-                <strong class="font-mono text-primary text-sm">{{ v.code }}</strong>
+          @for (c of filteredCampaigns(); track c.id) {
+            <tr class="admin-vouchers__tr">
+              <!-- Cột 1: Mã & Tên -->
+              <td class="py-4 px-4">
+                <div class="admin-vouchers__code-cell">
+                  <div
+                    class="admin-vouchers__code-avatar font-headline"
+                    [class.admin-vouchers__code-avatar--gold]="c.iconType === 'gift'">
+                    @if (c.materialIcon) {
+                      <span class="material-symbols-outlined text-[16px]">{{ c.materialIcon }}</span>
+                    } @else {
+                      <span>{{ c.iconText }}</span>
+                    }
+                  </div>
+
+                  <div class="admin-vouchers__code-info">
+                    <div class="admin-vouchers__code-line">
+                      <span class="admin-vouchers__code-text font-label font-bold">{{ c.code }}</span>
+                      <button
+                        type="button"
+                        class="admin-vouchers__btn-copy"
+                        title="Sao chép mã"
+                        (click)="copyCode(c.code)">
+                        <span class="material-symbols-outlined text-[13px]">content_copy</span>
+                      </button>
+                    </div>
+                    <span class="admin-vouchers__name-text font-body">{{ c.name }}</span>
+                  </div>
+                </div>
               </td>
-              <td>
-                <span class="font-medium text-on-surface">{{ v.name }}</span>
-              </td>
-              <td class="text-center">
-                <span class="admin-vouchers__badge">
-                  {{ v.type === 'fixed' ? 'Tiền mặt' : v.type === 'percent' ? 'Phần trăm' : 'Freeship 20°C' }}
-                </span>
-              </td>
-              <td class="text-right font-mono font-bold">
-                {{ v.type === 'fixed' ? (v.value | currencyVnd) : v.type === 'percent' ? (v.value + '%') : '0₫' }}
-              </td>
-              <td class="text-right font-mono">{{ v.minOrderValue | currencyVnd }}</td>
-              <td class="text-center text-xs text-secondary font-mono">{{ v.endDate }}</td>
-              <td class="text-center font-mono">
-                <strong>{{ v.usedCount }}</strong> / {{ v.totalLimit }}
-              </td>
-              <td class="text-center">
+
+              <!-- Cột 2: Loại Ưu Đãi -->
+              <td class="py-4 px-4 font-medium">
                 <span
-                  class="admin-vouchers__status"
-                  [class.admin-vouchers__status--active]="v.status === 'active'"
-                  [class.admin-vouchers__status--expired]="v.status === 'expired'">
-                  {{ v.status === 'active' ? 'Đang chạy' : 'Tạm dừng' }}
+                  class="admin-vouchers__disc-title font-semibold"
+                  [class.text-tertiary]="c.discountType === 'gift'">
+                  {{ c.discountTitle }}
                 </span>
+                <span class="admin-vouchers__disc-sub font-label">{{ c.discountSub }}</span>
               </td>
-              <td class="text-right">
-                <button
-                  type="button"
-                  class="admin-vouchers__btn-icon"
-                  [title]="v.status === 'active' ? 'Tạm dừng mã' : 'Kích hoạt lại'"
-                  (click)="toggleVoucherStatus(v)">
-                  <span class="material-symbols-outlined text-[16px]">
-                    {{ v.status === 'active' ? 'pause_circle' : 'play_circle' }}
+
+              <!-- Cột 3: Điều Kiện -->
+              <td class="py-4 px-4">
+                <div class="admin-vouchers__cond-title font-medium">{{ c.conditionTitle }}</div>
+                <div class="admin-vouchers__cond-sub font-label">{{ c.conditionSub }}</div>
+              </td>
+
+              <!-- Cột 4: Thời Hạn -->
+              <td class="py-4 px-4">
+                <div
+                  class="admin-vouchers__expire-line"
+                  [class.text-error]="c.isExpiringSoon"
+                  [class.text-on-surface]="!c.isExpiringSoon && !c.isPermanent"
+                  [class.text-secondary]="c.isPermanent">
+                  <span class="material-symbols-outlined text-[13px]">
+                    {{ c.isExpiringSoon ? 'hourglass_bottom' : c.isPermanent ? 'schedule' : c.isUpcoming ? 'calendar_month' : 'timer' }}
                   </span>
-                </button>
+                  <span class="font-medium">{{ c.expireTitle }}</span>
+                </div>
+                <span class="admin-vouchers__expire-sub font-label">{{ c.expireSub }}</span>
+              </td>
+
+              <!-- Cột 5: Tiến Độ -->
+              <td class="py-4 px-4 min-w-[140px]">
+                <div class="admin-vouchers__progress-header font-label">
+                  <span class="font-semibold text-on-surface">{{ c.usedCount }}/{{ c.totalLimit }}</span>
+                  <span
+                    class="font-bold"
+                    [class.text-primary]="c.status === 'active'"
+                    [class.text-error]="c.status === 'almost_full'"
+                    [class.text-outline]="c.status === 'upcoming'">
+                    {{ ((c.usedCount / c.totalLimit) * 100).toFixed(c.usedCount > 0 && c.usedCount < 100 ? 1 : 0) }}%
+                  </span>
+                </div>
+                <div class="admin-vouchers__progress-track">
+                  <div
+                    class="admin-vouchers__progress-fill"
+                    [class.admin-vouchers__progress-fill--primary]="c.status === 'active'"
+                    [class.admin-vouchers__progress-fill--error]="c.status === 'almost_full'"
+                    [class.admin-vouchers__progress-fill--upcoming]="c.status === 'upcoming'"
+                    [style.width.%]="(c.usedCount / c.totalLimit) * 100">
+                  </div>
+                </div>
+              </td>
+
+              <!-- Cột 6: Trạng Thái -->
+              <td class="py-4 px-4 text-center">
+                @if (c.status === 'active') {
+                  <span class="admin-vouchers__status-pill admin-vouchers__status-pill--active font-label">
+                    <span class="admin-vouchers__pill-dot admin-vouchers__pill-dot--pulse"></span>
+                    <span>{{ c.statusLabel }}</span>
+                  </span>
+                } @else if (c.status === 'almost_full') {
+                  <span class="admin-vouchers__status-pill admin-vouchers__status-pill--almost font-label">
+                    <span>{{ c.statusLabel }}</span>
+                  </span>
+                } @else if (c.status === 'upcoming') {
+                  <span class="admin-vouchers__status-pill admin-vouchers__status-pill--upcoming font-label">
+                    <span>{{ c.statusLabel }}</span>
+                  </span>
+                } @else {
+                  <span class="admin-vouchers__status-pill admin-vouchers__status-pill--paused font-label">
+                    <span>{{ c.statusLabel }}</span>
+                  </span>
+                }
+              </td>
+
+              <!-- Cột 7: Thao Tác -->
+              <td class="py-4 px-4 text-right">
+                <div class="admin-vouchers__row-actions">
+                  <button
+                    type="button"
+                    class="admin-vouchers__action-icon"
+                    title="Chỉnh sửa mã"
+                    (click)="showToast('Mở cửa sổ tinh chỉnh điều kiện mã ' + c.code)">
+                    <span class="material-symbols-outlined text-[16px]">edit</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    class="admin-vouchers__action-icon"
+                    [title]="c.status === 'active' || c.status === 'almost_full' ? 'Tạm dừng' : 'Kích hoạt sớm'"
+                    (click)="toggleCampaignStatus(c)">
+                    <span class="material-symbols-outlined text-[16px]">
+                      {{ c.status === 'active' || c.status === 'almost_full' ? 'pause_circle' : 'play_arrow' }}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    class="admin-vouchers__action-icon admin-vouchers__action-icon--delete"
+                    title="Xóa mã chiến dịch"
+                    (click)="deleteCampaign(c)">
+                    <span class="material-symbols-outlined text-[16px]">delete</span>
+                  </button>
+                </div>
               </td>
             </tr>
           }
         </tbody>
       </table>
+    </div>
+
+    <!-- Table Pagination -->
+    <footer class="admin-vouchers__pagination-bar font-body">
+      <div class="admin-vouchers__pagination-info">
+        <span>Hiển thị</span>
+        <strong class="text-on-surface">{{ filteredCampaigns().length }} / {{ campaigns().length }}</strong>
+        <span>mã chiến dịch đang quản lý</span>
+      </div>
+      <div class="admin-vouchers__p-controls font-label">
+        <button type="button" class="admin-vouchers__p-nav-btn" disabled>
+          <span class="material-symbols-outlined text-[16px]">chevron_left</span>
+        </button>
+        <span class="admin-vouchers__p-page-btn admin-vouchers__p-page-btn--active">1</span>
+        <button type="button" class="admin-vouchers__p-page-btn">2</button>
+        <button type="button" class="admin-vouchers__p-nav-btn">
+          <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+        </button>
+      </div>
+    </footer>
+  </section>
+
+  <!-- 5. OLFACTORY INSIGHT & CAMPAIGN NOTICE -->
+  <section class="admin-vouchers__insights-grid" aria-label="Gợi ý chiến lược & chính sách bảo mật">
+    <!-- Left Insight Card -->
+    <div class="admin-vouchers__insight-card">
+      <div class="admin-vouchers__insight-thumb-wrap">
+        <img
+          src="https://lh3.googleusercontent.com/aida-public/AB6AXuAWcGwKWdbOq5ARGSTSqPWzeLUZJg1mg_z4Dd5uCtLjuWmxk8GnG_okhpUNH0xol0GlUcbSK-ftI5tVX9jyN7uYdvkZ05-CDeI7gwNJhcPxUt0M0HZTTcM-wWSEzo-P1vcVhPAmLm4hrnGhG8lJwOySdZpj7fM8M2UtQGVPxJ-EsJAEpdn9gLJ0sRYlIXEREKi29IhylKiWflOq9A76YjjSl3V-3mDoy2Fx-QDd_I81cPgkLRO7e5nMdQ"
+          alt="Pipette chiết rót tinh dầu nước hoa màu hổ phách vào chai thủy tinh pha lê"
+          class="admin-vouchers__insight-thumb" />
+      </div>
+      <div class="admin-vouchers__insight-content">
+        <div class="admin-vouchers__insight-eyebrow font-label">Gợi Ý Chiến Lược Mùi Hương</div>
+        <h3 class="admin-vouchers__insight-title font-headline">Tối Ưu Hóa Tỷ Lệ Đổi Thưởng Mùa Nắng Hạ</h3>
+        <p class="admin-vouchers__insight-desc font-body">
+          Số liệu 14 ngày qua cho thấy dòng <strong class="text-on-surface">Aquatic &amp; Citrus Niche</strong> tăng 46% lượt tìm kiếm. Khuyến nghị tạo mã ưu đãi độc quyền tặng kèm vial chiết 2ml dòng cam Bergamot cho mọi hóa đơn Fullbox trên 3 triệu.
+        </p>
+        <button
+          type="button"
+          class="admin-vouchers__btn-apply-suggestion font-label font-bold"
+          (click)="applyOlfactorySuggestion()">
+          <span>Áp dụng gợi ý vào mã mới</span>
+          <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Right Policy Card -->
+    <div class="admin-vouchers__policy-card">
+      <div class="admin-vouchers__policy-top">
+        <div class="admin-vouchers__policy-header font-label">
+          <span class="material-symbols-outlined text-[18px]">shield</span>
+          <span>Chính Sách Chống Lạm Dụng</span>
+        </div>
+        <p class="admin-vouchers__policy-desc font-body">
+          Tất cả các voucher từ 20% trở lên bắt buộc xác thực 2 bước qua OTP nhân viên salon trước khi kích hoạt tại quầy thu ngân.
+        </p>
+      </div>
+      <div class="admin-vouchers__policy-footer font-label">
+        <span>Cập nhật chính sách: 01/05/2025</span>
+        <button
+          type="button"
+          class="admin-vouchers__policy-link"
+          (click)="showToast('Mở quy chuẩn vận hành bảo mật voucher nội bộ Salon')">
+          Quy chuẩn nội bộ
+        </button>
+      </div>
     </div>
   </section>
 </div>
