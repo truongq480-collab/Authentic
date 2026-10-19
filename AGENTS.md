@@ -61,6 +61,15 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 - **CSS / SCSS Styling**: Strictly follow the BEM (Block Element Modifier) naming convention for class names (`.block__element--modifier`).
 - **Comprehensive Documentation**: Provide detailed JSDoc comments for all complex business logic (e.g. decant ml deduction, barcode scan buffer handling, offline sync, K80 receipt printing).
 
+## Quy Chuẩn Vị Trí Thư Mục (Angular Folder Structure & Convention)
+
+- **Models/Interfaces (`*.model.ts`, `*.interface.ts`):** 
+  + Nếu là model dùng chung toàn cục (Global): Bắt buộc nằm trong `src/app/core/models/` hoặc `src/app/shared/models/`.
+  + Nếu là model dùng riêng cho một feature: Bắt buộc nằm trong thư mục con `models/` của chính feature đó (Ví dụ: `src/app/features/products/models/product.model.ts`).
+  + Nghiêm cấm: Để file model nằm lộ thiên ở thư mục gốc của component hoặc sai feature.
+- **Services (`*.service.ts`):** Bắt buộc nằm trong thư mục `services/` hoặc `core/services/`. Không để chung với thư mục chứa UI Component trừ khi component đó cô lập hoàn toàn.
+- **Components (`*.component.ts`):** Phải nằm trong thư mục mang tên của chính component đó (Ví dụ: `product-detail.component.ts` phải nằm trong thư mục `product-detail/`).
+
 ## Security & Memory Safety (Strict)
 
 - **XSS Prevention**: Cấm tuyệt đối sử dụng `ElementRef.nativeElement.innerHTML` hoặc các hàm `bypassSecurityTrust*` của `DomSanitizer` khi chưa có cơ chế kiểm duyệt dữ liệu an toàn.

@@ -27,3 +27,12 @@ Với mỗi vấn đề phát hiện được khi review hoặc trước khi s�
 - **Vị trí:** Đường dẫn file và số dòng code vi phạm (dưới dạng link clickable `file:///path/to/file#L1-L10`).
 - **Nguyên nhân:** Giải thích vì sao đây là vi phạm kiến trúc, memory leak hoặc lỗ hổng bảo mật.
 - **Giải pháp:** Đoạn code đề xuất sửa đổi cụ thể (đặt trong khối code markdown đầy đủ để có thể áp dụng ngay).
+
+## 4. Quy Chuẩn Vị Trí Thư Mục (Angular Folder Structure & Convention)
+- **Models/Interfaces (`*.model.ts`, `*.interface.ts`):** 
+  + Nếu là model dùng chung toàn cục (Global): Bắt buộc nằm trong `src/app/core/models/` hoặc `src/app/shared/models/`.
+  + Nếu là model dùng riêng cho một feature: Bắt buộc nằm trong thư mục con `models/` của chính feature đó (Ví dụ: `src/app/features/products/models/product.model.ts`).
+  + Nghiêm cấm: Để file model nằm lộ thiên ở thư mục gốc của component hoặc sai feature.
+- **Services (`*.service.ts`):** Bắt buộc nằm trong thư mục `services/` hoặc `core/services/`. Không để chung với thư mục chứa UI Component trừ khi component đó cô lập hoàn toàn.
+- **Components (`*.component.ts`):** Phải nằm trong thư mục mang tên của chính component đó (Ví dụ: `product-detail.component.ts` phải nằm trong thư mục `product-detail/`).
+
