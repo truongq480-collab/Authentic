@@ -8,6 +8,7 @@
 import { Component, ChangeDetectionStrategy, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { ApiService } from '../../../core/services/api.service';
 import { InventoryService } from '../../../core/services/inventory.service';
 import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
@@ -57,7 +58,7 @@ export interface AdminOrderQueueItem {
 
 @Component({
   selector: 'app-admin-orders',
-  imports: [CommonModule, FormsModule, CurrencyVndPipe, PaginationComponent],
+  imports: [CommonModule, FormsModule, RouterLink, CurrencyVndPipe, PaginationComponent],
   templateUrl: './orders.component.html',
   styleUrl: './orders.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

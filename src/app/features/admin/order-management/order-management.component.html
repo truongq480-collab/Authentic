@@ -89,7 +89,10 @@
                 </div>
 
                 <div class="decant-item-box__actions">
-                  <button type="button" class="btn-gold-outline decant-item-box__print-btn">
+                  <button
+                    type="button"
+                    class="btn-gold-outline decant-item-box__print-btn"
+                    (click)="printDecantLabel(item.productName, item.volumeMl)">
                     🏷️ In Tem Borosilicate
                   </button>
                 </div>

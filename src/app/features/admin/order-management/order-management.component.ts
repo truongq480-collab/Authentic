@@ -62,4 +62,14 @@ export class OrderManagementComponent {
     );
     setTimeout(() => this.successMessage.set(null), 5000);
   }
+
+  /**
+   * In tem nhãn Borosilicate chống mờ cồn cho lọ chiết
+   */
+  printDecantLabel(productName: string, volumeMl: number): void {
+    this.successMessage.set(
+      `Đã in tem nhãn Borosilicate chống mờ cồn cho lọ "${productName} ${volumeMl}ml"!`
+    );
+    setTimeout(() => this.successMessage.set(null), 4000);
+  }
 }

@@ -44,18 +44,21 @@
   <!-- Operational Metric Tiles -->
   <section class="admin-orders__metrics-grid" aria-label="Chỉ số vận hành ca trực">
     <!-- Tile 1 -->
-    <div class="admin-orders__metric-tile">
+    <a
+      routerLink="/admin/lab-station"
+      class="admin-orders__metric-tile block hover:opacity-90 transition-opacity cursor-pointer text-inherit no-underline"
+      title="Chuyển đến Trạm San Chiết Vật Lý Lab">
       <div>
         <p class="admin-orders__tile-label font-label">Đơn chờ san chiết</p>
         <p class="admin-orders__tile-value font-headline text-primary">
           18 <span class="admin-orders__tile-unit">đơn cần rút</span>
         </p>
-        <span class="admin-orders__tile-sub text-tertiary font-label">Ưu tiên 4 đơn Hỏa tốc</span>
+        <span class="admin-orders__tile-sub text-tertiary font-label">Ưu tiên 4 đơn Hỏa tốc · Mở trạm Lab ➔</span>
       </div>
       <div class="admin-orders__tile-icon-box admin-orders__tile-icon-box--primary">
         <span class="material-symbols-outlined text-[24px]">science</span>
       </div>
-    </div>
+    </a>
 
     <!-- Tile 2 -->
     <div class="admin-orders__metric-tile">

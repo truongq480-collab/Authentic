@@ -38,6 +38,14 @@ export const ADMIN_ROUTES: Routes = [
       import('./orders/orders.component').then((m) => m.OrdersComponent),
   },
   {
+    path: 'lab-station',
+    title: 'Trạm San Chiết Vật Lý & Điều Phối Đơn Hàng | AUTHENTIC Admin',
+    loadComponent: () =>
+      import('./order-management/order-management.component').then(
+        (m) => m.OrderManagementComponent
+      ),
+  },
+  {
     path: 'inventory',
     loadComponent: () =>
       import('./inventory-management/inventory-management.component').then(
