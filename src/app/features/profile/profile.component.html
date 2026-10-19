@@ -111,7 +111,8 @@
               (toastNotify)="showToast($event)" />
           }
           @case ('vouchers') {
-            <app-profile-vouchers />
+            <app-profile-vouchers
+              (toastNotify)="showToast($event)" />
           }
           @case ('security') {
             <app-profile-security
