@@ -374,6 +374,82 @@
     color: $text-secondary;
     font-weight: 500;
   }
+
+  &__notes-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: $space-md;
+    padding: 14px 20px;
+    background-color: #fdfbf7;
+    border-top: 1px dashed rgba(197, 153, 72, 0.35);
+
+    @media (max-width: 680px) {
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+  }
+
+  &__note-col {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+
+    &--gift {
+      border-left: 1px solid rgba(20, 18, 16, 0.08);
+      padding-left: $space-md;
+
+      @media (max-width: 680px) {
+        border-left: none;
+        border-top: 1px dashed rgba(20, 18, 16, 0.08);
+        padding-left: 0;
+        padding-top: 8px;
+      }
+    }
+  }
+
+  &__note-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: $color-primary-dark;
+
+    .material-symbols-outlined {
+      font-size: 16px;
+      color: $color-primary;
+    }
+  }
+
+  &__note-meta {
+    font-size: 11px;
+    font-weight: 500;
+    color: $text-secondary;
+    text-transform: none;
+    letter-spacing: normal;
+    margin-left: 8px;
+
+    strong {
+      color: $text-primary;
+      font-weight: 600;
+    }
+  }
+
+  &__note-val {
+    font-size: 13px;
+    color: $text-primary;
+    margin: 0;
+    line-height: 1.5;
+
+    &--quote {
+      font-style: italic;
+      color: $color-primary-dark;
+      font-weight: 500;
+    }
+  }
 }
 
 // ------------------------------------------------------------------------------

@@ -3,9 +3,9 @@
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
-    "start": "cross-env NG_BUILD_MAX_WORKERS=1 ng serve",
-    "dev": "cross-env NG_BUILD_MAX_WORKERS=1 ng serve",
-    "build": "cross-env NG_BUILD_MAX_WORKERS=1 ng build",
+    "start": "cross-env NG_BUILD_MAX_WORKERS=1 NODE_OPTIONS=--max-old-space-size=4096 ng serve",
+    "dev": "cross-env NG_BUILD_MAX_WORKERS=1 NODE_OPTIONS=--max-old-space-size=4096 ng serve",
+    "build": "cross-env NG_BUILD_MAX_WORKERS=1 NODE_OPTIONS=--max-old-space-size=4096 ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "serve:ssr:Authentic": "node dist/Authentic/server/server.mjs"
