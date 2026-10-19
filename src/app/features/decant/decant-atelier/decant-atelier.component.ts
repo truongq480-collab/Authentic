@@ -30,7 +30,7 @@ import {
   DiscoveryCoffretSet,
   RefillProduct,
   FragranceFamilySample,
-} from '../../../core/models/decant.model';
+} from '../models/decant.model';
 import { Product, PerfumeVariant } from '../../../core/models/product.model';
 
 @Component({

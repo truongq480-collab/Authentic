@@ -2,7 +2,7 @@ import { Component, ChangeDetectionStrategy, signal, computed } from '@angular/c
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { BrandOrigin, BrandSpotlight, BrandDirectoryItem } from '../../../core/models/brand.model';
+import { BrandOrigin, BrandSpotlight, BrandDirectoryItem } from '../models/brand.model';
 import { MOCK_SPOTLIGHT_BRANDS, MOCK_DIRECTORY_BRANDS } from '../../../mock-data/brands.mock';
 
 export interface OriginFilterOption {

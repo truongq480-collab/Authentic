@@ -10,7 +10,7 @@ import {
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
-import { PromoCategory, PromoProductDeal } from '../../../core/models/promotion.model';
+import { PromoCategory, PromoProductDeal } from '../models/promotion.model';
 import {
   MOCK_PROMO_CATEGORIES,
   MOCK_PROMO_VOUCHERS,

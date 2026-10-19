@@ -11,7 +11,7 @@ import {
   SkinTesterOption,
   FragranceFamilySample,
   DecantReview,
-} from '../core/models/decant.model';
+} from '../features/decant/models/decant.model';
 
 export const MOCK_COFFRET_SETS: DiscoveryCoffretSet[] = [
   {

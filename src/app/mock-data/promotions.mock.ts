@@ -4,7 +4,7 @@ import {
   PromoProductDeal,
   RewardTier,
   PromoFaq,
-} from '../core/models/promotion.model';
+} from '../features/promotions/models/promotion.model';
 
 export const MOCK_PROMO_CATEGORIES: PromoCategoryOption[] = [
   { id: 'all', label: 'Tất Cả Khuyến Mãi (18)' },

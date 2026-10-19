@@ -106,7 +106,7 @@ export const MOCK_BRANDS: BrandInfo[] = [
   },
 ];
 
-import { BrandSpotlight, BrandDirectoryItem } from '../core/models/brand.model';
+import { BrandSpotlight, BrandDirectoryItem } from '../features/brands/models/brand.model';
 
 export const MOCK_SPOTLIGHT_BRANDS: BrandSpotlight[] = [
   {
