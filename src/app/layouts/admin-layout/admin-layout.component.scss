@@ -40,6 +40,8 @@
     background-color: $color-surface-lowest;
     border-bottom: 1px solid rgba($color-obsidian, 0.05);
     flex-shrink: 0;
+    text-decoration: none;
+    cursor: pointer;
   }
 
   &__logo-img {
