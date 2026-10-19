@@ -140,24 +140,36 @@ $stitch-surface-container-highest: #e5e2dd;
 
   &__title {
     font-family: $font-serif;
-    font-size: 32px;
-    line-height: 42px;
+    font-size: 28px;
+    line-height: 38px;
     letter-spacing: -0.01em;
     font-weight: 500;
     color: $stitch-on-surface;
-    max-width: 68rem;
+    max-width: 100%;
     margin: 0;
     text-wrap: balance;
 
-    @media (min-width: 768px) {
-      font-size: 48px;
-      line-height: 58px;
-      letter-spacing: -0.02em;
+    @media (min-width: 640px) {
+      font-size: 34px;
+      line-height: 44px;
     }
 
-    @media (min-width: 1200px) {
-      font-size: 52px;
-      line-height: 62px;
+    @media (min-width: 768px) {
+      font-size: 38px;
+      line-height: 48px;
+    }
+
+    @media (min-width: 1024px) {
+      font-size: 44px;
+      line-height: 56px;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    @media (min-width: 1280px) {
+      font-size: 48px;
+      line-height: 60px;
+      white-space: nowrap;
     }
   }
 
