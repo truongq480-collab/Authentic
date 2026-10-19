@@ -153,7 +153,7 @@ export const HOME_BESTSELLERS: BestsellerProduct[] = [
     rating: 5.0,
     reviewCount: 612,
     image:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuA2koD7iEyNnWsRsN0x_7UNlBltXmt3jGebAOUvco3a4RQr-RqOz_hQTE1KaBpxwZmw0i55I78B3sHN07kH68XY_YDxR3mHNkBXHtg6DRXX8U7Sd7-AhJux_viLrYKRHZZq8_YBEDUrrWmn14ObqdmnuYuyl8Rb3ONqolZRc7uiVIWl0Wd588B6Ho33zSGSL2HrloxbVR2BkWHs0vnzYkgA8EAcyXv0XYZ7gHHoBQQexigVBLbd9RmV9Q',
+      'https://lh3.googleusercontent.com/aida-public/AB6AXuClqyd0My9XYb9-BfVP1fwd5Rlre48YzJhztlAiXysfwLJ3MPSTQNpKTlMDYoI4YzHbNYN9vNhacanS1lGI7gOB4o0JjCCdjA0mxWTdXDMwuRv4-LxDtnn9iS3lH4vX4zDrynpRbWYKWAe-5EHicNwqxGnSpqP5Zsd0a3Kp3vwjg3qOIf7plgBExxassZYbPbBV2UY06_a-iXKHoEBT4Y94UAbHVIWhiFMyuxnGz94F3Y6Zdg9H0Ze2qA',
     badges: ['Vua Khen Ngợi', 'Batch Mới 2024'],
     scentFamily: 'woody',
     decantLabel: 'Chiết 10ml chuẩn',
@@ -178,20 +178,20 @@ export const HOME_BESTSELLERS: BestsellerProduct[] = [
     fullboxPrice: 6850000,
   },
   {
-    id: 'tom-ford-lost-cherry',
-    name: 'Lost Cherry Eau de Parfum',
-    brand: 'Tom Ford Private Blend',
-    notes: 'Anh đào đen, Rượu mùi Griotte, Hạnh nhân, Đậu Tonka',
+    id: 'kilian-angels-share',
+    name: "Angels' Share Eau de Parfum",
+    brand: 'Kilian Paris',
+    notes: 'Rượu Cognac thượng hạng, Quế Ceylon, Đậu Tonka, Gỗ sồi',
     rating: 4.9,
-    reviewCount: 344,
+    reviewCount: 384,
     image:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuBQsM2c_9KUQk9I6pobVTpW5ewSNEZKJxkJUfvA2G2_J5Yk7urP8xB4WsrY82lRttzHI11u9hKUdt4xcnQrPbEQSOrof1Xb81CBw3JTbk5rcffJk4JLzsabgv5_rBK9rux_7Unl8UYww6xONstkQlh0QnrZOqyYgljkz2DR6cHs-wsyYANEsvlgplWrCV2Vnsz1d3RtRs1a0m3ynyrXPDg5QpuMvkL2ztw93WpgD2fUfIPiwH5bY7IE4g',
-    badges: ['Gợi Cảm Tinh Tế', 'Chính Hãng 100%'],
+      'https://lh3.googleusercontent.com/aida-public/AB6AXuCRRrPZZ87-bcEp81Xfqe0UrXRYPFnartF9mi0lJo3Wwtmggte0uW4394WGi0JyLUsnyH8_ZlPsBU6E8TOgKqMDFDcJ5t-vK7RYps8s3HFsYNNMVJz2wIzENKQnf1ArNUDk5LADMEee9kwXnXY2HDBW1eQ4gFv3CoAgPZTVThNx3QCoeUHMJ23V1lyA0NqO8-J_CuJ5kjug_FWx9F3afko-TliO15tDFsPPEhakWbmAwCu2MsAEpYuaTw',
+    badges: ['Gợi Cảm Quý Tộc', 'Chính Hãng 100%'],
     scentFamily: 'amber',
     decantLabel: 'Chiết 10ml chuẩn',
-    decantPrice: 780000,
+    decantPrice: 790000,
     fullboxLabel: 'Fullbox 50ml',
-    fullboxPrice: 8450000,
+    fullboxPrice: 5600000,
   },
 ];
 

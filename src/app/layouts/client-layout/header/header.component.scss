@@ -22,6 +22,10 @@
 
     &-inner {
       @include flex-between;
+
+      @include mobile {
+        justify-content: center;
+      }
     }
 
     &-left,
@@ -29,6 +33,12 @@
       display: flex;
       align-items: center;
       gap: 14px;
+    }
+
+    &-right {
+      @include mobile {
+        display: none;
+      }
     }
 
     &-item {
@@ -56,6 +66,10 @@
     &-hotline {
       cursor: pointer;
       transition: color 0.2s;
+
+      @include mobile {
+        display: none;
+      }
 
       &:hover {
         color: $color-gold-light;
@@ -169,7 +183,7 @@
     flex: 1;
     max-width: 540px;
 
-    @include tablet {
+    @include below-desktop {
       display: none;
     }
   }
@@ -580,9 +594,15 @@
     border: none;
     color: $text-primary;
     cursor: pointer;
-    padding: 4px;
+    padding: 8px;
+    border-radius: 4px;
+    transition: background-color 0.2s ease;
 
-    @include tablet {
+    &:hover {
+      background-color: rgba(20, 18, 16, 0.05);
+    }
+
+    @include below-desktop {
       display: flex;
       align-items: center;
       justify-content: center;
@@ -590,8 +610,8 @@
   }
 
   &__mobile-icon {
-    width: 22px;
-    height: 22px;
+    width: 24px;
+    height: 24px;
   }
 
   // ----------------------------------------------------------------------------
@@ -602,19 +622,28 @@
     border-bottom: 1px solid #e7e0d4;
     padding: 10px 0;
 
-    @include tablet {
+    @include below-desktop {
       display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      width: 100%;
+      background-color: #ffffff;
+      box-shadow: 0 16px 32px rgba(20, 18, 16, 0.12);
+      border-bottom: 2px solid $color-primary;
+      z-index: 1000;
+      padding: 20px 24px;
 
       &--open {
         display: block;
-        padding: 16px 0;
       }
     }
 
     &-inner {
       @include flex-between;
 
-      @include tablet {
+      @include below-desktop {
         flex-direction: column;
         align-items: flex-start;
         gap: 16px;
@@ -631,16 +660,20 @@
     margin: 0 auto;
     padding: 0;
 
-    @include tablet {
+    @include below-desktop {
       flex-direction: column;
       align-items: flex-start;
-      gap: 12px;
+      gap: 14px;
       width: 100%;
     }
   }
 
   &__menu-item {
     display: inline-block;
+
+    @include below-desktop {
+      width: 100%;
+    }
   }
 
   &__menu-link {
@@ -653,6 +686,12 @@
     padding-bottom: 4px;
     border-bottom: 2px solid transparent;
     transition: all 0.2s ease;
+
+    @include below-desktop {
+      font-size: 13px;
+      display: block;
+      padding: 6px 0;
+    }
 
     &:hover {
       color: $color-primary;
@@ -691,7 +730,7 @@
     align-items: center;
     gap: 8px;
 
-    @include tablet {
+    @include below-desktop {
       width: 100%;
       padding-top: 12px;
       border-top: 1px solid #e7e0d4;

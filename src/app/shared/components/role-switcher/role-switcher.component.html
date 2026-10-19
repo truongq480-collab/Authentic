@@ -1,4 +1,4 @@
-<aside class="role-switcher" [class.role-switcher--collapsed]="isCollapsed()" aria-label="Bộ chuyển đổi vai trò hệ thống">
+<aside class="role-switcher" [class.role-switcher--collapsed]="isCollapsed()" [class.role-switcher--pos-mode]="currentRole() === 'pos'" aria-label="Bộ chuyển đổi vai trò hệ thống">
   <div class="role-switcher__header">
     <div class="role-switcher__indicator">
       <span class="role-switcher__dot"></span>

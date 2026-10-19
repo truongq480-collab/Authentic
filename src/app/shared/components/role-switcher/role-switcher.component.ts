@@ -16,7 +16,7 @@ export class RoleSwitcherComponent {
   private readonly router = inject(Router);
 
   readonly currentRole = signal<UserRoleMode>('client');
-  readonly isCollapsed = signal<boolean>(false);
+  readonly isCollapsed = signal<boolean>(true);
 
   constructor() {
     this.updateRoleFromUrl(this.router.url);

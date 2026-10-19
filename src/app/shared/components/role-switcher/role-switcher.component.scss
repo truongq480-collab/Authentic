@@ -21,15 +21,27 @@
   max-width: 440px;
 
   @include mobile {
-    bottom: 12px;
-    right: 12px;
-    left: 12px;
-    max-width: none;
+    bottom: 16px;
+    right: 16px;
+    left: auto;
+    max-width: 300px;
   }
 
   &--collapsed {
     padding: 6px 12px;
     border-radius: $radius-full;
+    max-width: fit-content;
+  }
+
+  &--pos-mode {
+    right: auto;
+    left: 24px;
+    bottom: 20px;
+
+    @include mobile {
+      left: 16px;
+      right: auto;
+    }
   }
 
   &__header {

@@ -565,21 +565,31 @@
 }
 
 .custom-checkbox {
-  width: 16px;
-  height: 16px;
-  background-color: $color-surface-high;
+  width: 18px;
+  height: 18px;
+  background-color: #ffffff;
+  border: 1.5px solid #b8b0a5;
+  border-radius: 2px;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: $text-light;
+  color: #ffffff;
   flex-shrink: 0;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+
+  &:hover {
+    border-color: $color-primary;
+  }
 
   &--checked {
     background-color: $color-obsidian;
+    border-color: $color-obsidian;
+    color: $color-gold-accent;
   }
 
   .material-symbols-outlined {
-    font-size: 13px;
+    font-size: 14px;
+    font-weight: 700;
   }
 }
 
