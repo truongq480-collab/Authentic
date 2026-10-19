@@ -1,192 +1,491 @@
 <div class="admin-orders">
-  @if (toastMessage()) {
-    <div class="admin-orders__toast" role="status" aria-live="polite">
-      <span class="material-symbols-outlined text-[18px]">verified</span>
-      <span>{{ toastMessage() }}</span>
-    </div>
-  }
-
-  <!-- Header -->
+  <!-- Top Bar: Action Command Center -->
   <header class="admin-orders__header">
-    <div class="admin-orders__title-group">
-      <div class="admin-orders__eyebrow">
-        <span class="material-symbols-outlined text-[16px]">shopping_bag</span>
-        <span>VẬN HÀNH & TRẠM SAN CHIẾT</span>
+    <div class="admin-orders__header-left">
+      <div class="admin-orders__eyebrow font-label">
+        <span>Atelier Fulfillment · Bàn Điều Phối Trung Tâm</span>
       </div>
-      <h1 class="admin-orders__title font-headline">Quản Lý Đơn Hàng & Phòng Lab Vô Trùng</h1>
+      <h1 class="admin-orders__title font-headline">
+        Quản Lý Đơn Hàng &amp; Điều Phối San Chiết
+      </h1>
       <p class="admin-orders__subtitle">
-        Theo dõi tiến trình từ khâu chuẩn bị vial, hút chân không, đóng triện sáp gia huy đến xuất kho xe lạnh.
+        Giám sát chu trình đóng gói vô trùng, trừ kho dung tích thực và phát hành vận đơn thời gian thực.
       </p>
+    </div>
+
+    <!-- Quick Operational Actions -->
+    <div class="admin-orders__header-actions font-label">
+      <button
+        type="button"
+        class="admin-orders__btn-secondary"
+        (click)="printBatchSlips()">
+        <span class="material-symbols-outlined text-[18px] text-primary">print</span>
+        <span>In Phiếu Chiết Loạt</span>
+      </button>
+
+      <button
+        type="button"
+        class="admin-orders__btn-secondary"
+        (click)="exportWaybillsCsv()">
+        <span class="material-symbols-outlined text-[18px] text-primary">download</span>
+        <span>Xuất Vận Đơn (CSV)</span>
+      </button>
+
+      <button
+        type="button"
+        class="admin-orders__btn-primary font-semibold"
+        (click)="openCreateOrderModal()">
+        <span class="material-symbols-outlined text-[18px]">add</span>
+        <span>Tạo Đơn Quầy / Hotline</span>
+      </button>
     </div>
   </header>
 
-  <!-- Filter Toolbar -->
-  <div class="admin-orders__toolbar">
-    <div class="admin-orders__search-wrap">
-      <span class="material-symbols-outlined admin-orders__search-icon">search</span>
-      <input
-        type="text"
-        class="admin-orders__search-input"
-        placeholder="Tìm theo mã đơn (#LX-...), tên Thượng Khách, địa chỉ..."
-        [ngModel]="searchQuery()"
-        (ngModelChange)="searchQuery.set($event)" />
-    </div>
-
-    <div class="admin-orders__status-pills">
-      <button
-        type="button"
-        class="admin-orders__pill"
-        [class.admin-orders__pill--active]="statusFilter() === 'all'"
-        (click)="statusFilter.set('all')">
-        Tất cả ({{ orders().length }})
-      </button>
-      <button
-        type="button"
-        class="admin-orders__pill"
-        [class.admin-orders__pill--active]="statusFilter() === 'PENDING_DECANT'"
-        (click)="statusFilter.set('PENDING_DECANT')">
-        Chờ chiết
-      </button>
-      <button
-        type="button"
-        class="admin-orders__pill"
-        [class.admin-orders__pill--active]="statusFilter() === 'DECANTING'"
-        (click)="statusFilter.set('DECANTING')">
-        Đang chiết
-      </button>
-      <button
-        type="button"
-        class="admin-orders__pill"
-        [class.admin-orders__pill--active]="statusFilter() === 'DECANTED_COMPLETED'"
-        (click)="statusFilter.set('DECANTED_COMPLETED')">
-        Đã chiết xong
-      </button>
-    </div>
-  </div>
-
-  <!-- Master-Detail Split Grid -->
-  <div class="admin-orders__split">
-    <!-- Left: Orders List -->
-    <section class="admin-orders__list-card">
-      <div class="admin-orders__list">
-        @for (ord of filteredOrders(); track ord.id) {
-          <article
-            class="admin-orders__item"
-            [class.admin-orders__item--selected]="selectedOrder()?.id === ord.id"
-            (click)="selectOrder(ord)">
-            <div class="admin-orders__item-top">
-              <strong class="admin-orders__order-code font-mono">{{ ord.id }}</strong>
-              <span
-                class="admin-orders__status-tag"
-                [class.admin-orders__status-tag--pending]="ord.status === 'PENDING_DECANT'"
-                [class.admin-orders__status-tag--decanting]="ord.status === 'DECANTING'"
-                [class.admin-orders__status-tag--done]="ord.status === 'DECANTED_COMPLETED'">
-                {{ ord.status === 'PENDING_DECANT' ? 'Chờ chiết rót' : ord.status === 'DECANTING' ? 'Đang san chiết' : 'Chiết hoàn tất' }}
-              </span>
-            </div>
-
-            <div class="admin-orders__item-customer">
-              <span class="admin-orders__cust-name font-headline">{{ ord.customer.name }}</span>
-              <span class="admin-orders__order-price">{{ ord.finalTotal | currencyVnd }}</span>
-            </div>
-
-            <p class="admin-orders__item-summary">
-              {{ ord.items.length }} sản phẩm &bull; {{ ord.items[0].productName }} ({{ ord.items[0].volumeMl | perfumeVolume }})
-            </p>
-          </article>
-        }
+  <!-- Operational Metric Tiles -->
+  <section class="admin-orders__metrics-grid" aria-label="Chỉ số vận hành ca trực">
+    <!-- Tile 1 -->
+    <div class="admin-orders__metric-tile">
+      <div>
+        <p class="admin-orders__tile-label font-label">Đơn chờ san chiết</p>
+        <p class="admin-orders__tile-value font-headline text-primary">
+          18 <span class="admin-orders__tile-unit">đơn cần rút</span>
+        </p>
+        <span class="admin-orders__tile-sub text-tertiary font-label">Ưu tiên 4 đơn Hỏa tốc</span>
       </div>
+      <div class="admin-orders__tile-icon-box admin-orders__tile-icon-box--primary">
+        <span class="material-symbols-outlined text-[24px]">science</span>
+      </div>
+    </div>
+
+    <!-- Tile 2 -->
+    <div class="admin-orders__metric-tile">
+      <div>
+        <p class="admin-orders__tile-label font-label">Dung tích chiết trong ca</p>
+        <p class="admin-orders__tile-value font-headline">
+          345 <span class="admin-orders__tile-unit">ml</span>
+        </p>
+        <span class="admin-orders__tile-sub font-label">28 lượt rút xi-lanh</span>
+      </div>
+      <div class="admin-orders__tile-icon-box">
+        <span class="material-symbols-outlined text-[24px]">water_drop</span>
+      </div>
+    </div>
+
+    <!-- Tile 3 -->
+    <div class="admin-orders__metric-tile">
+      <div>
+        <p class="admin-orders__tile-label font-label">Mức độ chuẩn xác lô</p>
+        <p class="admin-orders__tile-value font-headline">99.8%</p>
+        <span class="admin-orders__tile-sub text-primary font-label">100% Khắc Laser QR</span>
+      </div>
+      <div class="admin-orders__tile-icon-box">
+        <span class="material-symbols-outlined text-[24px]">verified</span>
+      </div>
+    </div>
+
+    <!-- Tile 4 -->
+    <div class="admin-orders__metric-tile">
+      <div>
+        <p class="admin-orders__tile-label font-label">Doanh số đơn chiết hôm nay</p>
+        <p class="admin-orders__tile-value font-headline text-primary">
+          42.850.000 <span class="admin-orders__tile-unit">₫</span>
+        </p>
+        <span class="admin-orders__tile-sub font-label">68 sản phẩm chiết</span>
+      </div>
+      <div class="admin-orders__tile-icon-box admin-orders__tile-icon-box--tertiary">
+        <span class="material-symbols-outlined text-[24px]">payments</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Lifecycle Tabs -->
+  <nav class="admin-orders__lifecycle-bar font-label" aria-label="Trạng thái chu trình đơn hàng">
+    <div class="admin-orders__lifecycle-tabs">
+      <button
+        type="button"
+        class="admin-orders__tab-pill"
+        [class.admin-orders__tab-pill--active]="lifecycleTab() === 'all'"
+        (click)="setLifecycleTab('all')">
+        Tất cả đơn <span class="admin-orders__tab-count">156</span>
+      </button>
+
+      <button
+        type="button"
+        class="admin-orders__tab-pill"
+        [class.admin-orders__tab-pill--active]="lifecycleTab() === 'pending'"
+        (click)="setLifecycleTab('pending')">
+        Chờ xác nhận <span class="admin-orders__tab-count">12</span>
+      </button>
+
+      <button
+        type="button"
+        class="admin-orders__tab-pill admin-orders__tab-pill--highlight"
+        [class.admin-orders__tab-pill--active]="lifecycleTab() === 'decanting'"
+        (click)="setLifecycleTab('decanting')">
+        <span class="material-symbols-outlined text-[16px] animate-spin">autorenew</span>
+        <span>Đang chuẩn bị &amp; San chiết</span>
+        <span class="admin-orders__tab-count admin-orders__tab-count--highlight">18</span>
+      </button>
+
+      <button
+        type="button"
+        class="admin-orders__tab-pill"
+        [class.admin-orders__tab-pill--active]="lifecycleTab() === 'shipping'"
+        (click)="setLifecycleTab('shipping')">
+        Đang giao hàng <span class="admin-orders__tab-count">45</span>
+      </button>
+
+      <button
+        type="button"
+        class="admin-orders__tab-pill"
+        [class.admin-orders__tab-pill--active]="lifecycleTab() === 'completed'"
+        (click)="setLifecycleTab('completed')">
+        Đã hoàn thành <span class="admin-orders__tab-count">76</span>
+      </button>
+
+      <button
+        type="button"
+        class="admin-orders__tab-pill"
+        [class.admin-orders__tab-pill--active]="lifecycleTab() === 'cancelled'"
+        (click)="setLifecycleTab('cancelled')">
+        Đã hủy / Hoàn trả <span class="admin-orders__tab-count admin-orders__tab-count--error">5</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Search & Filter Controls -->
+  <section class="admin-orders__filter-card" aria-label="Bộ lọc tìm kiếm đơn hàng">
+    <div class="admin-orders__filter-grid">
+      <div class="admin-orders__search-field">
+        <span class="material-symbols-outlined admin-orders__search-icon">search</span>
+        <input
+          type="text"
+          class="admin-orders__search-input"
+          placeholder="Tìm mã đơn (#LX-...), tên, số điện thoại khách hàng..."
+          [ngModel]="searchQuery()"
+          (ngModelChange)="searchQuery.set($event)" />
+      </div>
+
+      <div class="admin-orders__filter-select-wrap">
+        <select
+          class="admin-orders__filter-select"
+          [ngModel]="paymentFilter()"
+          (ngModelChange)="paymentFilter.set($event)">
+          <option value="all">Phương thức: Tất cả (COD, VietQR, Chuyển khoản VIP)</option>
+          <option value="vip_transfer">Chuyển khoản VIP (Đã đối soát)</option>
+          <option value="vietqr">VietQR MoMo / VNPAY</option>
+          <option value="cod">COD Thu tiền khi giao</option>
+        </select>
+      </div>
+
+      <div class="admin-orders__filter-select-wrap">
+        <select
+          class="admin-orders__filter-select"
+          [ngModel]="orderTypeFilter()"
+          (ngModelChange)="orderTypeFilter.set($event)">
+          <option value="all">Loại đơn: Tất cả kiểu mùi &amp; mẫu</option>
+          <option value="decant_only">Chỉ mua chiết (Decant Flacon)</option>
+          <option value="with_fullbox">Mua kèm Fullbox nguyên seal</option>
+          <option value="discovery_set">Discovery Gift Set (Hộp quà cao cấp)</option>
+        </select>
+      </div>
+
+      <div>
+        <button
+          type="button"
+          class="admin-orders__btn-reset font-label"
+          (click)="resetFilters()">
+          Thiết Lập Lại
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Split Layout: Orders List Table + Decanting Workstation Panel -->
+  <div class="admin-orders__split-layout">
+    <!-- Left Area: Order Table (7 Columns) -->
+    <section class="admin-orders__table-panel" aria-label="Danh sách đơn hàng chờ chiết">
+      <header class="admin-orders__table-panel-head">
+        <div class="admin-orders__table-title-group">
+          <span class="material-symbols-outlined text-primary text-[20px]">view_list</span>
+          <h2 class="admin-orders__table-title font-headline">Danh Sách Đơn San Chiết Đang Chờ</h2>
+        </div>
+        <span class="admin-orders__table-counter font-label">Hiển thị {{ filteredOrders().length }} đơn ưu tiên</span>
+      </header>
+
+      <div class="admin-orders__table-wrap">
+        <table class="admin-orders__table">
+          <thead>
+            <tr class="font-label font-semibold">
+              <th scope="col" class="py-3 px-3">Mã Đơn</th>
+              <th scope="col" class="py-3 px-3">Khách Hàng</th>
+              <th scope="col" class="py-3 px-3">Chi Tiết Mùi &amp; Dung Tích</th>
+              <th scope="col" class="py-3 px-3">Tổng Tiền</th>
+              <th scope="col" class="py-3 px-3 text-center">Trạng Thái</th>
+              <th scope="col" class="py-3 px-2 text-right">Chi Tiết</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (o of filteredOrders(); track o.id) {
+              <tr
+                class="admin-orders__tr"
+                [class.admin-orders__tr--selected]="o.id === selectedOrderId()"
+                (click)="selectOrder(o.id)">
+                <!-- Mã Đơn -->
+                <td class="py-3 px-3">
+                  <div class="admin-orders__code-row">
+                    @if (o.id === selectedOrderId()) {
+                      <span class="admin-orders__pulse-dot"></span>
+                    }
+                    <span class="admin-orders__order-code font-mono" [class.text-primary]="o.id === selectedOrderId()">
+                      {{ o.code }}
+                    </span>
+                  </div>
+                  <span class="admin-orders__time-label">{{ o.timeString }}</span>
+                </td>
+
+                <!-- Khách Hàng -->
+                <td class="py-3 px-3">
+                  <p class="admin-orders__cust-name font-semibold">{{ o.customerName }}</p>
+                  <span
+                    class="admin-orders__rank-badge font-label"
+                    [class.admin-orders__rank-badge--diamond]="o.customerRank === 'VIP Diamond'"
+                    [class.admin-orders__rank-badge--gold]="o.customerRank === 'Gold Member'">
+                    {{ o.customerRank }}
+                  </span>
+                </td>
+
+                <!-- Chi Tiết Mùi & Dung Tích -->
+                <td class="py-3 px-3">
+                  <p class="admin-orders__item-summary">{{ o.itemsSummary }}</p>
+                  @if (o.isUrgent) {
+                    <span class="admin-orders__urgent-tag font-label">Hỏa tốc</span>
+                  }
+                </td>
+
+                <!-- Tổng Tiền -->
+                <td class="py-3 px-3">
+                  <p class="admin-orders__price font-semibold">{{ o.totalAmount | currencyVnd }}</p>
+                  <span class="admin-orders__payment-badge font-label" [class.text-primary]="o.paymentType === 'vip_transfer'">
+                    {{ o.paymentMethodLabel }}
+                  </span>
+                </td>
+
+                <!-- Trạng Thái -->
+                <td class="py-3 px-3 text-center">
+                  @if (o.status === 'decanting') {
+                    <span class="admin-orders__status-pill admin-orders__status-pill--decanting font-label font-semibold">
+                      <span class="material-symbols-outlined text-[13px] animate-spin">sync</span>
+                      <span>{{ o.statusLabel }}</span>
+                    </span>
+                  } @else if (o.status === 'completed') {
+                    <span class="admin-orders__status-pill admin-orders__status-pill--completed font-label font-semibold">
+                      <span>{{ o.statusLabel }}</span>
+                    </span>
+                  } @else {
+                    <span class="admin-orders__status-pill admin-orders__status-pill--pending font-label font-semibold">
+                      <span>{{ o.statusLabel }}</span>
+                    </span>
+                  }
+                </td>
+
+                <!-- Mũi tên -->
+                <td class="py-3 px-2 text-right">
+                  <span
+                    class="material-symbols-outlined text-[20px]"
+                    [class.text-primary]="o.id === selectedOrderId()"
+                    [class.text-secondary]="o.id !== selectedOrderId()">
+                    {{ o.id === selectedOrderId() ? 'arrow_forward' : 'chevron_right' }}
+                  </span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Quick Pagination and Batch select notice -->
+      <footer class="admin-orders__table-footer">
+        <span>Đang chọn đơn hàng ưu tiên để chiết rót</span>
+        <div class="admin-orders__pagination-btns font-label">
+          <button type="button" class="admin-orders__page-btn">«</button>
+          <span class="admin-orders__page-btn admin-orders__page-btn--active">1</span>
+          <button type="button" class="admin-orders__page-btn">2</button>
+          <button type="button" class="admin-orders__page-btn">3</button>
+          <button type="button" class="admin-orders__page-btn">»</button>
+        </div>
+      </footer>
     </section>
 
-    <!-- Right: Order Details & Lab Action Panel -->
-    @if (selectedOrder(); as cur) {
-      <section class="admin-orders__detail-card">
-        <header class="admin-orders__detail-header">
-          <div>
-            <div class="admin-orders__detail-code-row">
-              <h2 class="admin-orders__detail-code font-headline">{{ cur.id }}</h2>
-              <span class="admin-orders__detail-date font-mono">{{ cur.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
+    <!-- Right Area: Decanting & Fulfillment Workstation Panel (5 Columns) -->
+    <aside class="admin-orders__workstation-panel" aria-label="Bàn thao tác san chiết vô trùng">
+      <!-- Workstation Card -->
+      <div class="admin-orders__workstation-card">
+        <!-- Header: Decant Dispatch Slip -->
+        <header class="admin-orders__slip-header">
+          <div class="admin-orders__slip-header-left">
+            <span class="material-symbols-outlined text-[22px]">science</span>
+            <div>
+              <p class="admin-orders__slip-eyebrow font-label">Phiếu Hướng Dẫn San Chiết · Atelier Slip</p>
+              <h3 class="admin-orders__slip-title font-headline">Đơn Hàng {{ selectedOrder().code }}</h3>
             </div>
-            <p class="admin-orders__detail-cust">
-              Thượng Khách: <strong>{{ cur.customer.name }}</strong> &bull; ĐT: {{ cur.customer.phone }}
-            </p>
-            @if (cur.customer.shippingAddress) {
-              <p class="admin-orders__detail-addr">Địa chỉ giao: {{ cur.customer.shippingAddress }}</p>
-            }
           </div>
-
-          <div class="admin-orders__detail-actions">
-            @if (cur.status === 'PENDING_DECANT') {
-              <button
-                type="button"
-                class="admin-orders__btn-lab admin-orders__btn-lab--primary"
-                (click)="startDecanting(cur.id)">
-                <span class="material-symbols-outlined text-[16px]">science</span>
-                <span>Bắt Đầu Chiết Rót</span>
-              </button>
-            } @else if (cur.status === 'DECANTING') {
-              <button
-                type="button"
-                class="admin-orders__btn-lab admin-orders__btn-lab--success"
-                (click)="completeDecanting(cur.id)">
-                <span class="material-symbols-outlined text-[16px]">verified</span>
-                <span>Hoàn Tất Chiết & Trừ Tồn Kho</span>
-              </button>
-            }
-
-            <button
-              type="button"
-              class="admin-orders__btn-lab admin-orders__btn-lab--secondary"
-              (click)="printVialLabel(cur.id)">
-              <span class="material-symbols-outlined text-[16px]">print</span>
-              <span>In Tem K80</span>
-            </button>
-          </div>
+          <span class="admin-orders__slip-room-badge font-label">Phòng Chiết #02</span>
         </header>
 
-        <!-- Order Items Breakdown -->
-        <div class="admin-orders__items-table-wrap">
-          <table class="admin-orders__items-table">
-            <thead>
-              <tr>
-                <th>Hương Thơm Chỉ Định</th>
-                <th class="text-center">Quy Cách</th>
-                <th class="text-center">Số Lượng</th>
-                <th class="text-right">Đơn Giá</th>
-                <th class="text-right">Thành Tiền</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (item of cur.items; track item.itemId) {
-                <tr>
-                  <td>
-                    <strong class="font-headline text-on-surface block">{{ item.productName }}</strong>
-                    <span class="text-xs text-secondary font-mono">ID: {{ item.productId }}</span>
-                  </td>
-                  <td class="text-center">
-                    <span class="admin-orders__vol-badge">{{ item.volumeMl | perfumeVolume }}</span>
-                  </td>
-                  <td class="text-center font-mono font-medium">{{ item.quantity }}</td>
-                  <td class="text-right font-mono">{{ item.unitPrice | currencyVnd }}</td>
-                  <td class="text-right font-mono font-bold">{{ item.totalPrice | currencyVnd }}</td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
+        <div class="admin-orders__slip-body">
+          <!-- Client & Order Info -->
+          <div class="admin-orders__client-info-box">
+            <div>
+              <span class="admin-orders__client-sub font-label">Khách hàng nhận chiết</span>
+              <p class="admin-orders__client-name font-headline">{{ selectedOrder().customerName }}</p>
+              <p class="admin-orders__client-contact">SĐT: {{ selectedOrder().customerPhone }} · {{ selectedOrder().customerAddress }}</p>
+            </div>
+            <div class="text-right">
+              <span class="admin-orders__rank-badge admin-orders__rank-badge--diamond font-label">
+                {{ selectedOrder().customerRank }}
+              </span>
+              <p class="admin-orders__client-req font-label">Yêu cầu bao bì khắc tên riêng</p>
+            </div>
+          </div>
 
-        <!-- Order Totals -->
-        <footer class="admin-orders__detail-footer">
-          <div class="admin-orders__footer-notes">
-            <span class="text-xs text-secondary">Phương thức: <strong>{{ cur.paymentMethod }}</strong></span>
-            <span class="text-xs text-secondary">Trạng thái thanh toán: <strong>{{ cur.paymentStatus }}</strong></span>
+          <!-- Product Technical Dispatch Items -->
+          @for (item of selectedOrder().decantItems; track item.id; let idx = $index) {
+            <div class="admin-orders__dispatch-item">
+              <div class="admin-orders__dispatch-top">
+                <div class="admin-orders__flacon-thumb-wrap">
+                  <img [src]="item.image" [alt]="item.productName" class="admin-orders__flacon-thumb" />
+                  <span class="admin-orders__flacon-batch-tag font-mono">{{ item.batchCode }}</span>
+                </div>
+
+                <div class="admin-orders__dispatch-info">
+                  <div class="admin-orders__dispatch-meta-row">
+                    <span class="admin-orders__source-label font-label">Chai nguồn (Flacon Mẹ)</span>
+                    <span class="admin-orders__batch-badge font-mono">Batch: {{ item.batchCode }}</span>
+                  </div>
+                  <h4 class="admin-orders__dispatch-name font-headline">{{ item.productName }}</h4>
+                  <p class="admin-orders__dispatch-brand italic">{{ item.brand }} · Dung tích chiết: {{ item.volumeMl }}.0 ml</p>
+
+                  <!-- Technical Instruction Checklist -->
+                  <div class="admin-orders__instructions-list">
+                    @for (inst of item.instructions; track inst) {
+                      <div class="admin-orders__instruction-row">
+                        <span class="material-symbols-outlined text-primary text-[16px]">check_circle</span>
+                        <span>{{ inst }}</span>
+                      </div>
+                    }
+                  </div>
+                </div>
+              </div>
+
+              <!-- Auto Inventory Real-time Deduct Visualization -->
+              <div class="admin-orders__deduct-visual-box">
+                <div class="admin-orders__deduct-header font-label">
+                  <span class="admin-orders__deduct-title">Khấu trừ dung tích kho thực (Live Deduct)</span>
+                  <span class="admin-orders__deduct-values font-mono font-bold text-primary">
+                    {{ item.currentJuiceMl }}ml → {{ item.remainingAfterDeductMl }}ml
+                  </span>
+                </div>
+
+                <div class="admin-orders__deduct-track">
+                  <div
+                    class="admin-orders__deduct-fill-current"
+                    [style.width.%]="(item.remainingAfterDeductMl / item.maxFlaconMl) * 100">
+                  </div>
+                  <div
+                    class="admin-orders__deduct-fill-delta"
+                    [style.width.%]="(item.volumeMl / item.maxFlaconMl) * 100">
+                  </div>
+                </div>
+
+                <div class="admin-orders__deduct-footer font-mono">
+                  <span>Hiện còn: {{ item.currentJuiceMl }}ml</span>
+                  <span class="text-error font-semibold">-{{ item.volumeMl }}ml đơn này</span>
+                  <span>Tồn kho mới: {{ item.remainingAfterDeductMl }}ml / {{ item.maxFlaconMl }}ml Flacon</span>
+                </div>
+              </div>
+            </div>
+          }
+
+          <!-- Sommelier / Operator Verification Signature -->
+          <div class="admin-orders__sommelier-badge">
+            <div class="admin-orders__sommelier-left">
+              <span class="material-symbols-outlined text-primary text-[20px]">badge</span>
+              <div>
+                <p class="admin-orders__sommelier-name font-semibold">Kỹ thuật viên chiết: Ngọc Trâm</p>
+                <p class="admin-orders__sommelier-sub">Chứng chỉ thẩm hương Sommelier Lv.2</p>
+              </div>
+            </div>
+            <span class="admin-orders__table-bench font-mono font-semibold">
+              Bàn thao tác: #04
+            </span>
           </div>
-          <div class="admin-orders__footer-total">
-            <span class="text-xs text-secondary uppercase tracking-wider font-semibold">Tổng đơn:</span>
-            <strong class="text-xl font-headline text-primary">{{ cur.finalTotal | currencyVnd }}</strong>
+
+          <!-- Fulfillment Action Control Group -->
+          <div class="admin-orders__fulfillment-actions">
+            <div class="admin-orders__btn-pair-grid font-label">
+              <button
+                type="button"
+                class="admin-orders__btn-secondary-pair"
+                (click)="printReceipt()">
+                <span class="material-symbols-outlined text-[18px] text-primary">receipt_long</span>
+                <span>In Hóa Đơn &amp; Phiếu</span>
+              </button>
+              <button
+                type="button"
+                class="admin-orders__btn-secondary-pair"
+                (click)="printShippingLabel()">
+                <span class="material-symbols-outlined text-[18px] text-primary">qr_code_scanner</span>
+                <span>In Tem ViettelPost / GHTK</span>
+              </button>
+            </div>
+
+            <!-- Complete Action Button -->
+            <button
+              type="button"
+              class="admin-orders__btn-complete-fulfillment font-label"
+              [class.admin-orders__btn-complete-fulfillment--done]="isCompletedDone()"
+              [disabled]="isCompleting()"
+              (click)="completeOrderDecanting()">
+              @if (isCompleting()) {
+                <span class="material-symbols-outlined text-[18px] animate-spin">autorenew</span>
+                <span>Đang cập nhật kho &amp; Vận đơn...</span>
+              } @else if (isCompletedDone()) {
+                <span class="material-symbols-outlined text-[18px]">done_all</span>
+                <span>Đã Hoàn Tất Chiết &amp; Đã Giao Vận Chuyển!</span>
+              } @else {
+                <span class="material-symbols-outlined text-[18px]">verified</span>
+                <span>Xác Nhận Đã Chiết Xong → Bàn Giao Shipper</span>
+              }
+            </button>
+
+            <div class="text-center">
+              <span class="admin-orders__action-footnote font-body italic">
+                Hệ thống sẽ lập tức cập nhật trạng thái đơn sang 'Đang giao hàng' và gửi tin nhắn Zalo ZNS cho khách.
+              </span>
+            </div>
           </div>
-        </footer>
-      </section>
-    }
+        </div>
+      </div>
+
+      <!-- Atelier Packaging Standards Quick Box -->
+      <div class="admin-orders__standards-box">
+        <div class="admin-orders__standards-head font-label">
+          <span class="material-symbols-outlined text-[16px]">sanitizer</span>
+          <span>Quy Chuẩn San Chiết Vô Trùng L'Élixir</span>
+        </div>
+        <p class="admin-orders__standards-body">
+          1. Sử dụng găng tay nitrile không bột. 2. Làm sạch miệng flacon bằng cồn khử khuẩn 90 độ chuyên dụng. 3. Không tạo bọt khí khi đẩy dung dịch vào ống borosilicate. 4. Dán tem hologram che khớp xoáy vòi xịt.
+        </p>
+      </div>
+    </aside>
   </div>
+
+  <!-- Toast Notification -->
+  @if (toastMessage()) {
+    <div class="admin-orders__toast-portal" role="status" aria-live="polite">
+      <span class="material-symbols-outlined text-[20px] text-tertiary">check_circle</span>
+      <span>{{ toastMessage() }}</span>
+    </div>
+  }
 </div>

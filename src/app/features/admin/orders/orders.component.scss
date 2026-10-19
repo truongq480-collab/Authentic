@@ -8,79 +8,274 @@
   width: 100%;
   color: $text-primary;
 
-  &__toast {
-    position: fixed;
-    top: 90px;
-    right: 24px;
-    z-index: 100;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 12px 20px;
-    background-color: $color-obsidian;
-    color: $color-surface-lowest;
-    border-left: 4px solid $color-primary;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
-    font-family: $font-sans;
-    font-size: 13px;
-    animation: fadeInToast 0.3s ease-out forwards;
-  }
-
-  @keyframes fadeInToast {
-    from { opacity: 0; transform: translateY(-8px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
+  // 1. TOP BAR: ACTION COMMAND CENTER
   &__header {
     display: flex;
     flex-direction: column;
+    justify-content: space-between;
+    gap: $space-md;
+
+    @media (min-width: 1024px) {
+      flex-direction: row;
+      align-items: center;
+    }
+  }
+
+  &__header-left {
+    display: flex;
+    flex-direction: column;
     gap: 4px;
-    padding: $space-lg;
-    background-color: $color-surface-lowest;
-    box-shadow: $shadow-sm;
   }
 
   &__eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-family: $font-sans;
     font-size: 11px;
     font-weight: 700;
-    letter-spacing: 0.15em;
     text-transform: uppercase;
+    letter-spacing: 0.2em;
     color: $color-primary;
   }
 
   &__title {
-    font-size: 24px;
-    font-weight: 600;
+    font-size: 28px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
     color: $color-obsidian;
     margin: 2px 0 0 0;
-  }
-
-  &__subtitle {
-    font-size: 13px;
-    color: $text-secondary;
-    margin: 0;
-  }
-
-  &__toolbar {
-    display: flex;
-    flex-direction: column;
-    gap: $space-sm;
 
     @media (min-width: $breakpoint-tablet) {
-      flex-direction: row;
-      align-items: center;
-      justify-content: space-between;
+      font-size: 34px;
     }
   }
 
-  &__search-wrap {
+  &__subtitle {
+    font-size: 12px;
+    color: $text-secondary;
+    margin: 0;
+    max-width: 750px;
+  }
+
+  &__header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  &__btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    background-color: $color-surface-container;
+    color: $color-obsidian;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    border: none;
+    cursor: pointer;
+    box-shadow: $shadow-sm;
+    transition: background-color 0.2s ease;
+
+    &:hover {
+      background-color: $color-surface-high;
+    }
+  }
+
+  &__btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    background-color: $color-primary;
+    color: $color-surface-lowest;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    border: none;
+    box-shadow: 0 4px 12px rgba(140, 94, 40, 0.25);
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    &:hover {
+      background-color: $color-primary-dark;
+      transform: translateY(-1px);
+    }
+  }
+
+  // 2. OPERATIONAL METRIC TILES
+  &__metrics-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: $space-md;
+
+    @media (min-width: $breakpoint-mobile) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    @media (min-width: 1024px) {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  &__metric-tile {
+    background-color: $color-surface-lowest;
+    padding: 18px 20px;
+    box-shadow: $shadow-sm;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border: 1px solid rgba($color-obsidian, 0.04);
+  }
+
+  &__tile-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: $color-secondary;
+    margin: 0;
+  }
+
+  &__tile-value {
+    font-size: 26px;
+    font-weight: 600;
+    margin: 4px 0 2px 0;
+    line-height: 1.1;
+  }
+
+  &__tile-unit {
+    font-size: 12px;
+    font-weight: 400;
+    font-family: $font-sans;
+    color: $text-secondary;
+  }
+
+  &__tile-sub {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    display: block;
+  }
+
+  &__tile-icon-box {
+    width: 44px;
+    height: 44px;
+    background-color: $color-surface-container;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: $color-secondary;
+
+    &--primary {
+      background-color: rgba(140, 94, 40, 0.15);
+      color: $color-primary;
+    }
+
+    &--tertiary {
+      background-color: rgba(204, 167, 48, 0.2);
+      color: #574500;
+    }
+  }
+
+  // 3. LIFECYCLE TABS
+  &__lifecycle-bar {
+    background-color: $color-surface-lowest;
+    padding: 6px;
+    box-shadow: $shadow-sm;
+    border: 1px solid rgba($color-obsidian, 0.04);
+    overflow-x: auto;
+  }
+
+  &__lifecycle-tabs {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: max-content;
+  }
+
+  &__tab-pill {
+    padding: 8px 16px;
+    background: none;
+    border: none;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: $color-secondary;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s ease;
+
+    &:hover {
+      background-color: $color-surface-container;
+      color: $color-obsidian;
+    }
+
+    &--active {
+      background-color: $color-obsidian;
+      color: $color-surface-lowest;
+
+      &:hover {
+        background-color: $color-obsidian;
+        color: $color-surface-lowest;
+      }
+    }
+
+    &--highlight {
+      &.admin-orders__tab-pill--active {
+        background-color: $color-primary;
+        color: $color-surface-lowest;
+
+        &:hover {
+          background-color: $color-primary;
+        }
+      }
+    }
+  }
+
+  &__tab-count {
+    padding: 1px 6px;
+    font-size: 10px;
+    background-color: $color-surface-container;
+    color: $color-secondary;
+
+    &--highlight {
+      background-color: $color-primary-dark;
+      color: $color-surface-lowest;
+    }
+
+    &--error {
+      background-color: rgba(186, 26, 26, 0.15);
+      color: $color-error;
+    }
+  }
+
+  // 4. SEARCH & FILTER CONTROLS
+  &__filter-card {
+    background-color: $color-surface-lowest;
+    padding: 18px 20px;
+    box-shadow: $shadow-sm;
+    border: 1px solid rgba($color-obsidian, 0.04);
+  }
+
+  &__filter-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    align-items: center;
+
+    @media (min-width: 1024px) {
+      grid-template-columns: 4fr 3fr 3fr 2fr;
+    }
+  }
+
+  &__search-field {
     position: relative;
-    flex: 1;
-    max-width: 480px;
+    width: 100%;
   }
 
   &__search-icon {
@@ -88,285 +283,750 @@
     left: 10px;
     top: 50%;
     transform: translateY(-50%);
+    color: $color-secondary;
     font-size: 18px;
-    color: $text-secondary;
     pointer-events: none;
   }
 
   &__search-input {
     width: 100%;
     padding: 9px 12px 9px 36px;
-    background-color: $color-surface-lowest;
-    border: 1px solid rgba($color-obsidian, 0.12);
+    background-color: $color-surface-low;
+    border: 1px solid transparent;
     font-family: $font-sans;
     font-size: 12px;
+    color: $color-obsidian;
 
     &:focus {
       outline: none;
-      border-color: $color-primary;
+      background-color: $color-surface-container;
+      border-color: rgba($color-primary, 0.3);
     }
   }
 
-  &__status-pills {
-    display: flex;
-    align-items: center;
+  &__filter-select-wrap {
+    width: 100%;
+  }
+
+  &__filter-select {
+    width: 100%;
+    padding: 9px 12px;
     background-color: $color-surface-low;
-    padding: 3px;
-    gap: 2px;
-  }
-
-  &__pill {
-    padding: 6px 12px;
-    background: none;
-    border: none;
+    border: 1px solid transparent;
     font-family: $font-sans;
-    font-size: 11px;
-    font-weight: 500;
-    color: $text-secondary;
+    font-size: 12px;
+    color: $color-obsidian;
     cursor: pointer;
-    transition: all 0.2s ease;
 
-    &:hover { color: $color-obsidian; }
-
-    &--active {
-      background-color: $color-surface-lowest;
-      color: $color-primary;
-      font-weight: 600;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    &:focus {
+      outline: none;
+      background-color: $color-surface-container;
     }
   }
 
-  // Split view
-  &__split {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: $space-md;
-
-    @media (min-width: $breakpoint-desktop) {
-      grid-template-columns: 5fr 7fr;
-    }
-  }
-
-  &__list-card {
-    background-color: $color-surface-lowest;
-    box-shadow: $shadow-sm;
-    border: 1px solid rgba($color-obsidian, 0.05);
-    max-height: 750px;
-    overflow-y: auto;
-  }
-
-  &__list {
-    display: flex;
-    flex-direction: column;
-  }
-
-  &__item {
-    padding: $space-md;
-    border-bottom: 1px solid rgba($color-obsidian, 0.05);
+  &__btn-reset {
+    width: 100%;
+    padding: 9px 14px;
+    background-color: $color-surface-container;
+    color: $color-obsidian;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    border: none;
     cursor: pointer;
     transition: background-color 0.2s ease;
 
-    &:hover { background-color: rgba($color-surface-low, 0.6); }
-
-    &--selected {
-      background-color: $color-surface-low;
-      border-left: 4px solid $color-primary;
+    &:hover {
+      background-color: $color-surface-high;
     }
   }
 
-  &__item-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 4px;
-  }
+  // 5. SPLIT LAYOUT (7 cols : 5 cols)
+  &__split-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 24px;
+    align-items: flex-start;
 
-  &__order-code {
-    font-size: 13px;
-    color: $color-obsidian;
-  }
-
-  &__status-tag {
-    padding: 2px 6px;
-    font-size: 10px;
-    font-weight: 700;
-    text-transform: uppercase;
-
-    &--pending {
-      background-color: rgba(186, 26, 26, 0.12);
-      color: $color-error;
-    }
-    &--decanting {
-      background-color: rgba(204, 167, 48, 0.15);
-      color: #735c00;
-    }
-    &--done {
-      background-color: rgba(46, 125, 50, 0.12);
-      color: #2e7d32;
+    @media (min-width: 1280px) {
+      grid-template-columns: 7fr 5fr;
     }
   }
 
-  &__item-customer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  &__cust-name {
-    font-size: 14px;
-    font-weight: 600;
-    color: $color-obsidian;
-  }
-
-  &__order-price {
-    font-family: $font-mono;
-    font-weight: 600;
-    color: $color-primary;
-  }
-
-  &__item-summary {
-    font-size: 11px;
-    color: $text-secondary;
-    margin: 4px 0 0 0;
-  }
-
-  // Detail card
-  &__detail-card {
+  // Left Area: Order Table
+  &__table-panel {
     background-color: $color-surface-lowest;
     box-shadow: $shadow-sm;
-    border: 1px solid rgba($color-obsidian, 0.05);
-    padding: $space-lg;
-    display: flex;
-    flex-direction: column;
-    gap: $space-md;
+    border: 1px solid rgba($color-obsidian, 0.04);
+    overflow: hidden;
   }
 
-  &__detail-header {
+  &__table-panel-head {
+    padding: 14px 18px;
+    background-color: $color-surface-low;
     display: flex;
-    flex-direction: column;
+    align-items: center;
     justify-content: space-between;
-    gap: $space-md;
-    padding-bottom: $space-md;
-    border-bottom: 1px solid rgba($color-obsidian, 0.06);
-
-    @media (min-width: $breakpoint-tablet) {
-      flex-direction: row;
-      align-items: flex-start;
-    }
+    border-bottom: 1px solid rgba($color-obsidian, 0.04);
   }
 
-  &__detail-code-row {
+  &__table-title-group {
     display: flex;
-    align-items: baseline;
-    gap: $space-sm;
+    align-items: center;
+    gap: 8px;
   }
 
-  &__detail-code {
-    font-size: 22px;
+  &__table-title {
+    font-size: 15px;
     font-weight: 600;
     color: $color-obsidian;
     margin: 0;
   }
 
-  &__detail-date {
-    font-size: 12px;
-    color: $text-secondary;
-  }
-
-  &__detail-cust, &__detail-addr {
-    font-size: 12px;
-    color: $text-secondary;
-    margin: 3px 0 0 0;
-  }
-
-  &__detail-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-  }
-
-  &__btn-lab {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 8px 14px;
-    border: none;
-    font-family: $font-sans;
+  &__table-counter {
     font-size: 11px;
-    font-weight: 600;
     text-transform: uppercase;
-    cursor: pointer;
-    transition: all 0.2s ease;
-
-    &--primary {
-      background-color: $color-primary;
-      color: $color-surface-lowest;
-      &:hover { background-color: $color-primary-hover; }
-    }
-
-    &--success {
-      background-color: #2e7d32;
-      color: #ffffff;
-      &:hover { opacity: 0.9; }
-    }
-
-    &--secondary {
-      background-color: $color-surface-container;
-      color: $color-obsidian;
-      &:hover { background-color: $color-surface-high; }
-    }
+    letter-spacing: 0.08em;
+    color: $color-secondary;
   }
 
-  &__items-table-wrap {
+  &__table-wrap {
     overflow-x: auto;
   }
 
-  &__items-table {
+  &__table {
     width: 100%;
     border-collapse: collapse;
     font-size: 12px;
+    text-align: left;
 
     thead tr {
-      background-color: $color-surface-low;
-      color: $text-secondary;
-      font-size: 10px;
+      background-color: $color-surface-container;
+      color: $color-secondary;
+      font-size: 11px;
       text-transform: uppercase;
       letter-spacing: 0.08em;
     }
 
-    th, td {
-      padding: 10px 12px;
-      text-align: left;
+    th,
+    td {
+      padding: 12px 14px;
     }
   }
 
-  &__vol-badge {
-    padding: 2px 6px;
-    background-color: $color-surface-low;
-    font-family: $font-mono;
-    font-size: 10px;
-    font-weight: 600;
-    color: $color-primary;
+  &__tr {
+    border-bottom: 1px solid rgba($color-obsidian, 0.04);
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+
+    &:hover {
+      background-color: $color-surface-low;
+    }
+
+    &--selected {
+      background-color: rgba(140, 94, 40, 0.06);
+
+      &:hover {
+        background-color: rgba(140, 94, 40, 0.1);
+      }
+    }
   }
 
-  &__detail-footer {
+  &__code-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  &__pulse-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: $color-primary;
+    animation: orderPulse 1.2s infinite;
+  }
+
+  @keyframes orderPulse {
+    0% {
+      transform: scale(0.9);
+      opacity: 0.5;
+    }
+    50% {
+      transform: scale(1.1);
+      opacity: 1;
+    }
+    100% {
+      transform: scale(0.9);
+      opacity: 0.5;
+    }
+  }
+
+  &__order-code {
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  &__time-label {
+    display: block;
+    font-size: 10px;
+    color: $color-secondary;
+    margin-top: 2px;
+  }
+
+  &__cust-name {
+    margin: 0;
+    color: $color-obsidian;
+    font-size: 13px;
+  }
+
+  &__rank-badge {
+    display: inline-block;
+    padding: 2px 6px;
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    background-color: $color-surface-container;
+    color: $color-secondary;
+    margin-top: 2px;
+
+    &--diamond {
+      background-color: #ffe088;
+      color: #241a00;
+    }
+
+    &--gold {
+      background-color: $color-surface-high;
+      color: $color-obsidian;
+    }
+  }
+
+  &__item-summary {
+    font-size: 12px;
+    line-height: 1.4;
+    margin: 0;
+    color: $color-obsidian;
+  }
+
+  &__urgent-tag {
+    display: inline-block;
+    padding: 1px 6px;
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    background-color: rgba(186, 26, 26, 0.1);
+    color: $color-error;
+    margin-top: 2px;
+  }
+
+  &__price {
+    font-size: 13px;
+    color: $color-obsidian;
+    margin: 0;
+  }
+
+  &__payment-badge {
+    font-size: 10px;
+    text-transform: uppercase;
+    color: $color-secondary;
+  }
+
+  &__status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+
+    &--decanting {
+      background-color: rgba(204, 167, 48, 0.25);
+      color: #4e3d00;
+    }
+
+    &--completed {
+      background-color: $color-primary;
+      color: $color-surface-lowest;
+    }
+
+    &--pending {
+      background-color: $color-surface-container;
+      color: $color-secondary;
+    }
+  }
+
+  &__table-footer {
+    padding: 12px 18px;
+    background-color: $color-surface-low;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding-top: $space-md;
-    border-top: 1px solid rgba($color-obsidian, 0.06);
+    font-size: 12px;
+    color: $color-secondary;
   }
 
-  &__footer-notes {
+  &__pagination-btns {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  &__page-btn {
+    padding: 3px 8px;
+    background-color: $color-surface-container;
+    color: $color-obsidian;
+    border: none;
+    font-size: 11px;
+    cursor: pointer;
+
+    &:hover {
+      background-color: $color-surface-high;
+    }
+
+    &--active {
+      background-color: $color-primary;
+      color: $color-surface-lowest;
+      font-weight: 700;
+
+      &:hover {
+        background-color: $color-primary;
+      }
+    }
+  }
+
+  // Right Area: Decanting & Fulfillment Workstation Panel
+  &__workstation-panel {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 16px;
   }
 
-  &__footer-total {
+  &__workstation-card {
+    background-color: $color-surface-lowest;
+    box-shadow: $shadow-md;
+    border: 1px solid rgba($color-obsidian, 0.06);
+    overflow: hidden;
+  }
+
+  &__slip-header {
+    padding: 16px 20px;
+    background-color: $color-primary;
+    color: $color-surface-lowest;
     display: flex;
-    align-items: baseline;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  &__slip-header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  &__slip-eyebrow {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: #ffe3c9;
+    margin: 0;
+  }
+
+  &__slip-title {
+    font-size: 18px;
+    font-weight: 600;
+    margin: 2px 0 0 0;
+    color: $color-surface-lowest;
+  }
+
+  &__slip-room-badge {
+    padding: 4px 10px;
+    background-color: #ffe3c9;
+    color: $color-primary-dark;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  &__slip-body {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  &__client-info-box {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    background-color: $color-surface-low;
+    padding: 14px 16px;
+  }
+
+  &__client-sub {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: $color-secondary;
+  }
+
+  &__client-name {
+    font-size: 16px;
+    font-weight: 600;
+    color: $color-obsidian;
+    margin: 2px 0 0 0;
+  }
+
+  &__client-contact {
+    font-size: 12px;
+    color: $color-secondary;
+    margin: 2px 0 0 0;
+  }
+
+  &__client-req {
+    font-size: 11px;
+    color: $color-primary;
+    font-weight: 600;
+    margin: 4px 0 0 0;
+  }
+
+  // Dispatch item
+  &__dispatch-item {
+    background-color: $color-surface;
+    padding: 16px;
+    box-shadow: $shadow-sm;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  &__dispatch-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  &__flacon-thumb-wrap {
+    width: 64px;
+    height: 80px;
+    background-color: $color-surface-container;
+    position: relative;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+
+  &__flacon-thumb {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  &__flacon-batch-tag {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background-color: rgba($color-primary, 0.9);
+    color: $color-surface-lowest;
+    font-size: 9px;
+    text-align: center;
+    padding: 2px 0;
+  }
+
+  &__dispatch-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__dispatch-meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  &__source-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: $color-primary;
+    font-weight: 600;
+  }
+
+  &__batch-badge {
+    font-size: 11px;
+    font-weight: 700;
+    background-color: $color-surface-container;
+    padding: 2px 6px;
+  }
+
+  &__dispatch-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: $color-obsidian;
+    margin: 2px 0 0 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__dispatch-brand {
+    font-size: 12px;
+    color: $text-secondary;
+    margin: 2px 0 0 0;
+  }
+
+  &__instructions-list {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
     gap: 6px;
+    font-size: 12px;
+  }
+
+  &__instruction-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: $color-obsidian;
+  }
+
+  // Deduct visualization
+  &__deduct-visual-box {
+    padding: 12px;
+    background-color: $color-surface-low;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  &__deduct-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+  }
+
+  &__deduct-title {
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: $color-secondary;
+    font-size: 10px;
+    font-weight: 600;
+  }
+
+  &__deduct-values {
+    letter-spacing: 0.05em;
+  }
+
+  &__deduct-track {
+    width: 100%;
+    height: 8px;
+    background-color: $color-surface-container;
+    display: flex;
+    overflow: hidden;
+  }
+
+  &__deduct-fill-current {
+    height: 100%;
+    background-color: $color-primary;
+  }
+
+  &__deduct-fill-delta {
+    height: 100%;
+    background-color: $color-error;
+    animation: deltaPulse 1.2s infinite;
+  }
+
+  @keyframes deltaPulse {
+    0% {
+      opacity: 0.6;
+    }
+    50% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0.6;
+    }
+  }
+
+  &__deduct-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10px;
+    color: $color-secondary;
+  }
+
+  // Sommelier badge
+  &__sommelier-badge {
+    background-color: $color-surface-low;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  &__sommelier-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  &__sommelier-name {
+    font-size: 12px;
+    color: $color-obsidian;
+    margin: 0;
+  }
+
+  &__sommelier-sub {
+    font-size: 10px;
+    color: $color-secondary;
+    margin: 2px 0 0 0;
+  }
+
+  &__table-bench {
+    font-size: 11px;
+    color: $color-primary;
+    background-color: $color-surface-lowest;
+    padding: 4px 8px;
+    border: 1px solid rgba($color-primary, 0.2);
+  }
+
+  // Fulfillment actions
+  &__fulfillment-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 4px;
+  }
+
+  &__btn-pair-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  &__btn-secondary-pair {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 12px;
+    background-color: $color-surface-container;
+    color: $color-obsidian;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+
+    &:hover {
+      background-color: $color-surface-high;
+    }
+  }
+
+  &__btn-complete-fulfillment {
+    width: 100%;
+    padding: 14px 20px;
+    background-color: $color-primary;
+    color: $color-surface-lowest;
+    border: none;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(140, 94, 40, 0.25);
+    transition: all 0.25s ease;
+
+    &:hover:not(:disabled) {
+      background-color: $color-primary-dark;
+      transform: translateY(-1px);
+    }
+
+    &:disabled {
+      opacity: 0.8;
+      cursor: wait;
+    }
+
+    &--done {
+      background-color: #cca730;
+      color: #241a00;
+
+      &:hover {
+        background-color: #cca730;
+      }
+    }
+  }
+
+  &__action-footnote {
+    font-size: 10px;
+    color: $color-secondary;
+  }
+
+  // Packaging standards
+  &__standards-box {
+    background-color: $color-surface-container;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  &__standards-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: $color-primary;
+  }
+
+  &__standards-body {
+    font-size: 11px;
+    color: $color-secondary;
+    line-height: 1.5;
+    margin: 0;
+  }
+
+  // Toast
+  &__toast-portal {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 120;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 22px;
+    background-color: $color-obsidian;
+    color: $color-surface-lowest;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+    border-left: 4px solid $color-primary;
+    font-family: $font-sans;
+    font-size: 12px;
+    font-weight: 500;
+    animation: toastSlideUp 0.3s ease-out forwards;
+  }
+
+  @keyframes toastSlideUp {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
 }
