@@ -5,6 +5,9 @@
  */
 
 import { Injectable, inject, signal, computed } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable, of, catchError, tap } from 'rxjs';
+import { environment } from '../../../environments/environment';
 import { StorageService, STORAGE_KEYS } from './storage.service';
 import { CartService } from './cart.service';
 
@@ -78,6 +81,7 @@ export const MOCK_USER_NGOC_TRAM: UserProfile = {
   providedIn: 'root',
 })
 export class AuthService {
+  private readonly http = inject(HttpClient);
   private readonly storage = inject(StorageService);
   private readonly cartService = inject(CartService);
 
@@ -268,5 +272,47 @@ export class AuthService {
 
   clearToast(): void {
     this.authToast.set(null);
+  }
+
+  // ==========================================
+  // REST API ASYNCHRONOUS AUTH INTEGRATION
+  // ==========================================
+
+  /**
+   * Đăng nhập qua REST API Backend với fallback ngoại tuyến
+   */
+  loginViaApi(
+    dto: LoginDto
+  ): Observable<{ success: boolean; user?: UserProfile; token?: string; message?: string }> {
+    return this.http
+      .post<{ success: boolean; user: UserProfile; token: string; message?: string }>(
+        `${environment.apiUrl}/auth/login`,
+        dto
+      )
+      .pipe(
+        tap((res) => {
+          if (res && res.user) {
+            const userWithToken = { ...res.user, token: res.token };
+            this.currentUser.set(userWithToken);
+            if (dto.rememberMe !== false) {
+              this.storage.setItem(STORAGE_KEYS.USER_SESSION, userWithToken);
+            }
+            this.closeModal();
+            this.showToast(`Chào mừng ${res.user.name} trở lại AUTHENTIC Privé!`, 'success');
+          }
+        }),
+        catchError((err) => {
+          console.warn(
+            '[AuthService] Không thể kết nối API Đăng nhập, chuyển sang xác thực cục bộ:',
+            err.message
+          );
+          const fallback = this.login(dto);
+          return of({
+            success: fallback.success,
+            user: this.currentUser() ?? undefined,
+            message: fallback.message,
+          });
+        })
+      );
   }
 }

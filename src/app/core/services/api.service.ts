@@ -6,6 +6,9 @@
  */
 
 import { Injectable, inject, signal, computed } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable, of, catchError, tap } from 'rxjs';
+import { environment } from '../../../environments/environment';
 import { Product } from '../models/product.model';
 import { BrandInfo, MOCK_BRANDS } from '../../mock-data/brands.mock';
 import { MOCK_PERFUMES } from '../../mock-data/perfumes.mock';
@@ -48,7 +51,18 @@ export interface CreateOrderDto {
   providedIn: 'root',
 })
 export class ApiService {
+  private readonly http = inject(HttpClient);
   private readonly storage = inject(StorageService);
+
+  constructor() {
+    if (typeof window !== 'undefined') {
+      window.addEventListener('online', () => {
+        this.syncPendingOrders();
+      });
+      // Tự động kiểm tra và đồng bộ đơn hàng tồn đọng sau 3 giây
+      setTimeout(() => this.syncPendingOrders(), 3000);
+    }
+  }
 
   /**
    * Kho sản phẩm nước hoa chính (Signal)
@@ -296,6 +310,9 @@ export class ApiService {
     this.orders.update((list) => [newOrder, ...list]);
     this.storage.setItem(STORAGE_KEYS.ORDERS_HISTORY, this.orders());
 
+    // Kích hoạt đồng bộ đơn hàng lên REST API Backend (asynchronous background sync)
+    this.syncOrderToApi(newOrder).subscribe();
+
     return newOrder;
   }
 
@@ -320,6 +337,7 @@ export class ApiService {
 
     if (success) {
       this.storage.setItem(STORAGE_KEYS.ORDERS_HISTORY, this.orders());
+      this.syncOrderStatusToApi(orderId, status).subscribe();
     }
     return success;
   }
@@ -388,5 +406,122 @@ export class ApiService {
       })
     );
     this.storage.setItem(STORAGE_KEYS.ORDERS_HISTORY, this.orders());
+  }
+
+  // ==========================================
+  // REST API ASYNCHRONOUS BACKEND INTEGRATION
+  // ==========================================
+
+  /**
+   * Tải danh mục sản phẩm từ Backend REST API (với fallback cache cục bộ)
+   */
+  fetchProducts(): Observable<Product[]> {
+    this.isLoading.set(true);
+    return this.http.get<Product[]>(`${environment.apiUrl}/products`).pipe(
+      tap((data) => {
+        if (Array.isArray(data) && data.length > 0) {
+          this.products.set(data);
+          this.storage.setItem(STORAGE_KEYS.PRODUCTS_CATALOG, data);
+        }
+        this.isLoading.set(false);
+      }),
+      catchError((error) => {
+        console.warn(
+          '[ApiService] Không thể kết nối API Sản phẩm, sử dụng kho dữ liệu cache nội bộ:',
+          error.message
+        );
+        this.isLoading.set(false);
+        return of(this.products());
+      })
+    );
+  }
+
+  /**
+   * Tải danh sách đơn hàng từ Backend REST API (với fallback cache cục bộ)
+   */
+  fetchOrders(): Observable<Order[]> {
+    this.isLoading.set(true);
+    return this.http.get<Order[]>(`${environment.apiUrl}/orders`).pipe(
+      tap((data) => {
+        if (Array.isArray(data) && data.length > 0) {
+          this.orders.set(data);
+          this.storage.setItem(STORAGE_KEYS.ORDERS_HISTORY, data);
+        }
+        this.isLoading.set(false);
+      }),
+      catchError((error) => {
+        console.warn(
+          '[ApiService] Không thể kết nối API Đơn hàng, sử dụng dữ liệu cục bộ:',
+          error.message
+        );
+        this.isLoading.set(false);
+        return of(this.orders());
+      })
+    );
+  }
+
+  /**
+   * Gửi đồng bộ đơn hàng lên REST API Backend
+   */
+  syncOrderToApi(order: Order): Observable<Order> {
+    return this.http.post<Order>(`${environment.apiUrl}/orders`, order).pipe(
+      tap((saved) => {
+        console.log(`[ApiService] Đã đồng bộ đơn hàng #${saved.id} lên máy chủ thành công.`);
+      }),
+      catchError((error) => {
+        console.warn(
+          `[ApiService] Không thể gửi đơn #${order.id} lên API (Lưu tạm vào hàng đợi ngoại tuyến):`,
+          error.message
+        );
+        const queue = this.storage.getItem<Order[]>(STORAGE_KEYS.PENDING_ORDERS_SYNC, []);
+        if (!queue.some((o) => o.id === order.id)) {
+          this.storage.setItem(STORAGE_KEYS.PENDING_ORDERS_SYNC, [...queue, order]);
+        }
+        return of(order);
+      })
+    );
+  }
+
+  /**
+   * Cập nhật trạng thái đơn hàng lên REST API
+   */
+  syncOrderStatusToApi(orderId: string, status: OrderDecantStatus): Observable<{ success: boolean }> {
+    return this.http
+      .patch<{ success: boolean }>(`${environment.apiUrl}/orders/${orderId}/status`, { status })
+      .pipe(
+        catchError((error) => {
+          console.warn(
+            `[ApiService] Không thể cập nhật trạng thái đơn #${orderId} lên API:`,
+            error.message
+          );
+          return of({ success: false });
+        })
+      );
+  }
+
+  /**
+   * Đồng bộ các đơn hàng tồn đọng trong hàng đợi ngoại tuyến lên máy chủ khi có mạng
+   */
+  syncPendingOrders(): void {
+    const queue = this.storage.getItem<Order[]>(STORAGE_KEYS.PENDING_ORDERS_SYNC, []);
+    if (!queue || queue.length === 0) return;
+
+    console.log(`[ApiService] Đang đồng bộ ${queue.length} đơn hàng ngoại tuyến lên máy chủ...`);
+    for (const pendingOrder of queue) {
+      this.http.post<Order>(`${environment.apiUrl}/orders`, pendingOrder).subscribe({
+        next: (saved) => {
+          const remaining = this.storage
+            .getItem<Order[]>(STORAGE_KEYS.PENDING_ORDERS_SYNC, [])
+            .filter((o) => o.id !== saved.id);
+          this.storage.setItem(STORAGE_KEYS.PENDING_ORDERS_SYNC, remaining);
+        },
+        error: (err) => {
+          console.warn(
+            `[ApiService] Đồng bộ đơn #${pendingOrder.id} thất bại, sẽ thử lại sau:`,
+            err.message
+          );
+        },
+      });
+    }
   }
 }

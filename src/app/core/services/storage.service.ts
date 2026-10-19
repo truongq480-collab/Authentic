@@ -16,6 +16,8 @@ export const STORAGE_KEYS = {
   ORDERS_HISTORY: 'authentic_orders_history',
   PRODUCTS_CATALOG: 'authentic_products_catalog',
   USER_SESSION: 'authentic_user_session',
+  PENDING_ORDERS_SYNC: 'authentic_pending_orders_sync',
+  INVENTORY_DEDUCTION_LOGS: 'authentic_inventory_deduction_logs',
 } as const;
 
 export type StorageKey = (typeof STORAGE_KEYS)[keyof typeof STORAGE_KEYS];
