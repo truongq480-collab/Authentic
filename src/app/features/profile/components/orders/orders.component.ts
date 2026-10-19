@@ -12,7 +12,6 @@
 import { Component, ChangeDetectionStrategy, input, output, signal, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
 import { CartService } from '../../../../core/services/cart.service';
 import { CurrencyVndPipe } from '../../../../shared/pipes/currency-vnd.pipe';
 import { MOCK_PERFUMES } from '../../../../mock-data/perfumes.mock';
@@ -56,6 +55,15 @@ export interface CompletedArchiveOrder {
   }[];
 }
 
+export interface CertificateData {
+  orderId: string;
+  sealCode: string;
+  inspector: string;
+  location: string;
+  purity: string;
+  date: string;
+}
+
 @Component({
   selector: 'app-profile-orders',
   imports: [CommonModule, FormsModule, CurrencyVndPipe],
@@ -74,7 +82,7 @@ export class OrdersComponent {
   /** Modal trạng thái định vị GPS và Chứng thư */
   readonly isGpsModalOpen = signal<boolean>(false);
   readonly isCertModalOpen = signal<boolean>(false);
-  readonly currentCertData = signal<any | null>(null);
+  readonly currentCertData = signal<CertificateData | null>(null);
 
   /** Sự kiện sao chép mã hoặc thông báo cho component cha */
   readonly toastNotify = output<string>();

@@ -5,7 +5,7 @@
       <span class="profile-stat-card__label">Điểm Thưởng</span>
       <span class="material-symbols-outlined profile-stat-card__icon profile-stat-card__icon--primary">toll</span>
     </div>
-    <strong class="profile-stat-card__value">{{ currentUser()?.points || 4850 | number }}</strong>
+    <strong class="profile-stat-card__value">{{ (currentUser()?.points ?? 4850) | number }}</strong>
     <span class="profile-stat-card__sub">Quy đổi 240.000₫</span>
   </div>
 
@@ -229,7 +229,7 @@
   <p class="profile-empty-orders__desc">
     Khám phá kho tàng nước hoa Niche thượng hạng và trải nghiệm nghệ thuật san chiết vô trùng ngay hôm nay.
   </p>
-  <a routerLink="/perfumes" class="profile-btn profile-btn--primary">
+  <a routerLink="/products" class="profile-btn profile-btn--primary">
     Khám Phá Bộ Sưu Tập Hương Thơm
   </a>
 </div>

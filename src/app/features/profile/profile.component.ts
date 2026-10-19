@@ -105,12 +105,14 @@ export class ProfileComponent implements OnInit {
     const all = this.apiService.orders();
     const user = this.currentUser();
     if (!user) return all;
-    return all.filter(
+    const userFiltered = all.filter(
       (o) =>
         o.customer.email === user.email ||
         o.customer.phone === user.phone ||
-        !o.customer.phone
+        o.customer.name.toLowerCase() === user.name.toLowerCase()
     );
+    // Nếu là tài khoản hội viên chưa phát sinh đơn riêng, fallback về danh sách đơn hệ thống để đảm bảo trải nghiệm Live Stepper & Tra cứu
+    return userFiltered.length > 0 ? userFiltered : all;
   });
 
   /** Danh sách đơn hàng sau khi lọc theo tab con */
