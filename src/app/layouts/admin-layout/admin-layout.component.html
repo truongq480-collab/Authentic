@@ -51,6 +51,17 @@
               <span class="material-symbols-outlined text-[20px]">category</span>
               <span>Danh mục & Note hương</span>
             </a>
+            <a
+              routerLink="/admin/inventory"
+              routerLinkActive="admin-layout__link--active"
+              class="admin-layout__link"
+              data-path="inventory">
+              <span class="material-symbols-outlined text-[20px]">science</span>
+              <span>Kho Flacon & San Chiết</span>
+              @if (flaconAlertCount() > 0) {
+                <span class="admin-layout__badge-alert">{{ flaconAlertCount() }}</span>
+              }
+            </a>
           </div>
         </div>
 
@@ -121,7 +132,10 @@
     </div>
 
     <!-- Bottom Atelier Room Status Pill -->
-    <div class="admin-layout__lab-box">
+    <a
+      routerLink="/admin/inventory"
+      class="admin-layout__lab-box"
+      title="Đi tới Phòng Chiết Atelier & Quản Lý Flacon">
       <div class="admin-layout__lab-content">
         <span class="material-symbols-outlined text-primary text-[22px]">science</span>
         <div class="admin-layout__lab-info">
@@ -130,7 +144,7 @@
         </div>
         <span class="admin-layout__lab-pulse"></span>
       </div>
-    </div>
+    </a>
   </aside>
 
   <!-- Main View Area (pl-72 equivalent) -->
@@ -156,10 +170,10 @@
         </div>
 
         <!-- Notification Bell with Ping Dot -->
-        <button
-          type="button"
+        <a
+          routerLink="/admin/inventory"
           class="admin-layout__icon-btn"
-          title="Cảnh báo kho chiết"
+          title="Xem cảnh báo Flacon kho chiết"
           aria-label="Cảnh báo kho chiết">
           <span class="material-symbols-outlined text-[22px]">notifications</span>
           @if (flaconAlertCount() > 0) {
@@ -168,7 +182,7 @@
               <span class="admin-layout__ping-center"></span>
             </span>
           }
-        </button>
+        </a>
 
         <!-- Dark Mode Toggle -->
         <button
