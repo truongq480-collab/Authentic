@@ -8,7 +8,7 @@ import { Component, ChangeDetectionStrategy, inject, signal, computed, input, ou
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { UserProfile } from '../../../../core/services/auth.service';
-import { UserAddressItem, AddressType } from '../../profile.types';
+import { UserAddressItem, AddressType } from '../../models/profile.model';
 
 export interface SalonPickupBooking {
   salonName: string;

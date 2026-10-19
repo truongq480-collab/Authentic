@@ -10,7 +10,7 @@ import { RouterLink } from '@angular/router';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { UserProfile } from '../../../../core/services/auth.service';
 import { Order } from '../../../../core/models/order.model';
-import { WishlistItem, ActiveDevice, ProfileTab } from '../../profile.types';
+import { WishlistItem, ActiveDevice, ProfileTab } from '../../models/profile.model';
 import { CurrencyVndPipe } from '../../../../shared/pipes/currency-vnd.pipe';
 import { PerfumeVolumePipe } from '../../../../shared/pipes/perfume-volume.pipe';
 import { ApiService } from '../../../../core/services/api.service';

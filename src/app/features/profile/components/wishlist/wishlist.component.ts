@@ -28,7 +28,7 @@ import {
   VolumeFilterKey,
   StockStatusKey,
   ScentGroupKey,
-} from '../../profile.types';
+} from '../../models/profile.model';
 import { CurrencyVndPipe } from '../../../../shared/pipes/currency-vnd.pipe';
 
 @Component({

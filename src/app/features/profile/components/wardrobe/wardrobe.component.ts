@@ -23,7 +23,7 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { WardrobeItem, WardrobeCategoryKey } from '../../profile.types';
+import { WardrobeItem, WardrobeCategoryKey } from '../../models/profile.model';
 import { CartService } from '../../../../core/services/cart.service';
 import { MOCK_PERFUMES } from '../../../../mock-data/perfumes.mock';
 

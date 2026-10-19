@@ -7,7 +7,7 @@
 import { Component, ChangeDetectionStrategy, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { UserProfile } from '../../../../core/services/auth.service';
-import { ProfileTab } from '../../profile.types';
+import { ProfileTab } from '../../models/profile.model';
 
 @Component({
   selector: 'app-profile-sidebar',

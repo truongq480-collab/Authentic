@@ -5,7 +5,7 @@
 
 import { Component, ChangeDetectionStrategy, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ActiveDevice } from '../../profile.types';
+import { ActiveDevice } from '../../models/profile.model';
 
 @Component({
   selector: 'app-profile-security',

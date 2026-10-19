@@ -23,7 +23,7 @@ import { ApiService } from '../../core/services/api.service';
 import { Order, OrderDecantStatus } from '../../core/models/order.model';
 import { CurrencyVndPipe } from '../../shared/pipes/currency-vnd.pipe';
 import { PerfumeVolumePipe } from '../../shared/pipes/perfume-volume.pipe';
-import { ProfileTab, WishlistItem, ActiveDevice } from './profile.types';
+import { ProfileTab, WishlistItem, ActiveDevice } from './models/profile.model';
 import { MOCK_PERFUMES } from '../../mock-data/perfumes.mock';
 
 // Child components

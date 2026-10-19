@@ -1,5 +1,5 @@
 /**
- * @file profile.types.ts
+ * @file profile.model.ts
  * @description Định nghĩa các kiểu dữ liệu và giao diện sử dụng trong không gian Hội Viên Thượng Khách (Salon Privé).
  */
 
