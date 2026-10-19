@@ -210,7 +210,7 @@
     <div class="container header__nav-inner">
       <ul class="header__menu">
         <li class="header__menu-item">
-          <a routerLink="/home" routerLinkActive="header__menu-link--active" class="header__menu-link"
+          <a routerLink="/" routerLinkActive="header__menu-link--active" [routerLinkActiveOptions]="{ exact: true }" class="header__menu-link"
             (click)="closeMobileMenu()">
             TRANG CHỦ
           </a>
