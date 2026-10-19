@@ -1,0 +1,60 @@
+<nav class="pagination" aria-label="Điều hướng phân trang">
+  @if (showSummary()) {
+    <div class="pagination__summary">
+      Hiển thị
+      <span class="pagination__summary-highlight">{{ startIndex() }}</span>
+      -
+      <span class="pagination__summary-highlight">{{ endIndex() }}</span>
+      trên
+      <span class="pagination__summary-highlight">{{ totalItems() }}</span>
+      kết quả
+    </div>
+  }
+
+  <div class="pagination__controls">
+    <!-- Nút Trang Trước -->
+    <button
+      type="button"
+      class="pagination__btn pagination__btn--nav"
+      [disabled]="currentPage() <= 1"
+      (click)="prevPage()"
+      aria-label="Trang trước"
+      title="Trang trước"
+    >
+      <span class="material-symbols-outlined pagination__icon">chevron_left</span>
+      <span class="pagination__label pagination__label--nav">Trước</span>
+    </button>
+
+    <!-- Danh sách số trang -->
+    <div class="pagination__pages">
+      @for (page of visiblePages(); track $index) {
+        @if (page === '...') {
+          <span class="pagination__ellipsis">...</span>
+        } @else {
+          <button
+            type="button"
+            class="pagination__btn pagination__btn--page"
+            [class.pagination__btn--active]="page === currentPage()"
+            [attr.aria-current]="page === currentPage() ? 'page' : null"
+            (click)="goToPage(page)"
+          >
+            {{ page }}
+          </button>
+        }
+      }
+    </div>
+
+    <!-- Nút Trang Sau -->
+    <button
+      type="button"
+      class="pagination__btn pagination__btn--nav"
+      [disabled]="currentPage() >= totalPages()"
+      (click)="nextPage()"
+      aria-label="Trang sau"
+      title="Trang sau"
+    >
+      <span class="pagination__label pagination__label--nav">Sau</span>
+      <span class="material-symbols-outlined pagination__icon">chevron_right</span>
+    </button>
+  </div>
+</nav>
