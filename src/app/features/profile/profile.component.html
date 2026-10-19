@@ -95,7 +95,10 @@
             <app-profile-wishlist
               [items]="wishlistItems()"
               (removeItem)="removeFromWishlist($event)"
-              (addToCart)="addToCartFromWishlist($event)" />
+              (addToCart)="addToCartFromWishlist($event)"
+              (addAllToCart)="addAllWishlistToCart($event)"
+              (addRecommendation)="addWishlistRecommendationToCart()"
+              (shareList)="shareWishlist()" />
           }
           @case ('wardrobe') {
             <app-profile-wardrobe />

@@ -1,46 +1,348 @@
-<div class="profile-tab-pane">
-  <header class="profile-tab-pane__header">
-    <h2 class="profile-tab-pane__title">Danh Sách Yêu Thích (Wishlist)</h2>
-    <p class="profile-tab-pane__subtitle">Những hương thơm cao cấp bạn đã lưu lại để cân nhắc</p>
+<div class="profile-wishlist-pane" role="region" aria-label="Danh sách mùi hương yêu thích">
+  <!-- 1. Header Section -->
+  <header class="profile-wishlist-header">
+    <div class="profile-wishlist-header__info">
+      <div class="profile-wishlist-header__badge-row">
+        <span class="profile-wishlist-header__badge">Olfactory Archive</span>
+        <span class="profile-wishlist-header__count">&bull; {{ items().length }} tuyệt tác đang lưu giữ</span>
+      </div>
+      <h2 class="profile-wishlist-header__title">Danh Sách Mùi Hương Yêu Thích</h2>
+      <p class="profile-wishlist-header__desc">
+        Các sáng tạo hương quý hiếm bạn đang quan tâm và chờ chiết xuất phòng Lab. Từng ống chiết được kiểm tra áp suất
+        và tiệt trùng tuyệt đối trước khi đóng gói nhung.
+      </p>
+    </div>
+
+    <div class="profile-wishlist-header__actions">
+      <button
+        type="button"
+        class="profile-wishlist-btn profile-wishlist-btn--secondary"
+        (click)="onShare()"
+        aria-label="Chia sẻ danh sách yêu thích">
+        <span class="material-symbols-outlined profile-wishlist-btn__icon">share</span>
+        <span>Chia sẻ danh sách</span>
+      </button>
+
+      <button
+        type="button"
+        class="profile-wishlist-btn profile-wishlist-btn--primary"
+        (click)="onAddAllToCart()"
+        aria-label="Thêm tất cả sản phẩm vào giỏ hàng">
+        <span class="material-symbols-outlined profile-wishlist-btn__icon">add_shopping_cart</span>
+        <span>Thêm tất cả vào giỏ</span>
+      </button>
+    </div>
   </header>
 
-  @if (items().length > 0) {
-  <div class="profile-wishlist-grid">
-    @for (item of items(); track item.id) {
-    <div class="profile-wishlist-card">
-      <div class="profile-wishlist-card__image-box">
-        <img [src]="item.image" [alt]="item.name" class="profile-wishlist-card__image" />
-        <span class="profile-wishlist-card__tag">{{ item.tag }}</span>
-        <button type="button" class="profile-wishlist-card__btn-fav" (click)="onRemove(item.id)"
-          title="Bỏ yêu thích" aria-label="Bỏ yêu thích sản phẩm">
-          <span class="material-symbols-outlined">favorite</span>
-        </button>
-      </div>
-
-      <div class="profile-wishlist-card__body">
-        <span class="profile-wishlist-card__brand">{{ item.brand }}</span>
-        <h4 class="profile-wishlist-card__name">{{ item.name }}</h4>
-        <p class="profile-wishlist-card__notes">{{ item.notes }}</p>
-
-        <div class="profile-wishlist-card__footer">
-          <div class="profile-wishlist-card__price-row">
-            <span class="profile-wishlist-card__price-label">Chiết 10ml:</span>
-            <strong class="profile-wishlist-card__price">{{ item.decantPrice | currencyVnd }}</strong>
-          </div>
-          <button type="button" class="profile-btn profile-btn--add-cart" (click)="onAddToCart(item)">
-            <span class="material-symbols-outlined">local_mall</span>
-            <span>Thêm Vào Giỏ</span>
+  <!-- 2. Filter & Curation Bar -->
+  <section class="profile-wishlist-filter" aria-label="Bộ lọc mùi hương yêu thích">
+    <div class="profile-wishlist-filter__top-row">
+      <!-- Volume Pills -->
+      <div class="profile-wishlist-filter__group">
+        <span class="profile-wishlist-filter__label">Dung tích:</span>
+        <div class="profile-wishlist-filter__pills" role="tablist">
+          <button
+            type="button"
+            class="profile-wishlist-filter__pill"
+            [class.profile-wishlist-filter__pill--active]="selectedVolume() === 'all'"
+            (click)="setVolumeFilter('all')">
+            Tất cả
+          </button>
+          <button
+            type="button"
+            class="profile-wishlist-filter__pill"
+            [class.profile-wishlist-filter__pill--active]="selectedVolume() === 'discovery_2ml'"
+            (click)="setVolumeFilter('discovery_2ml')">
+            Chiết 2ml (Discovery)
+          </button>
+          <button
+            type="button"
+            class="profile-wishlist-filter__pill"
+            [class.profile-wishlist-filter__pill--active]="selectedVolume() === 'decant_10ml'"
+            (click)="setVolumeFilter('decant_10ml')">
+            Chiết 10ml (Decant)
+          </button>
+          <button
+            type="button"
+            class="profile-wishlist-filter__pill"
+            [class.profile-wishlist-filter__pill--active]="selectedVolume() === 'fullbox'"
+            (click)="setVolumeFilter('fullbox')">
+            Fullbox Flacon
           </button>
         </div>
       </div>
+
+      <!-- Lab Stock Status Select -->
+      <div class="profile-wishlist-filter__status-box">
+        <span class="material-symbols-outlined profile-wishlist-filter__status-icon">filter_list</span>
+        <label for="wishlist-status-select" class="profile-wishlist-filter__label">Trạng thái:</label>
+        <div class="profile-wishlist-filter__select-wrap">
+          <select
+            id="wishlist-status-select"
+            class="profile-wishlist-filter__select"
+            [ngModel]="selectedStatus()"
+            (ngModelChange)="setStatusFilter($event)"
+            aria-label="Lọc theo trạng thái chiết rót tại Lab">
+            <option value="all">Tất cả trạng thái</option>
+            <option value="in_stock">Sẵn sàng chiết ngay</option>
+            <option value="lab_aging">Đang ủ hương tại Lab</option>
+          </select>
+          <span class="material-symbols-outlined profile-wishlist-filter__select-arrow" aria-hidden="true">expand_more</span>
+        </div>
+      </div>
     </div>
+
+    <!-- Scent Family Sensory Filter -->
+    <div class="profile-wishlist-filter__sensory-row">
+      <span class="profile-wishlist-filter__sensory-label">Nốt hương chủ đạo:</span>
+      <div class="profile-wishlist-filter__sensory-tags">
+        <button
+          type="button"
+          class="profile-wishlist-filter__sensory-tag"
+          [class.profile-wishlist-filter__sensory-tag--active]="selectedScentGroup() === 'woody_smoke'"
+          (click)="setScentGroupFilter('woody_smoke')">
+          <span class="profile-wishlist-filter__dot profile-wishlist-filter__dot--amber"></span>
+          <span>Gỗ quý &amp; Khói</span>
+        </button>
+
+        <button
+          type="button"
+          class="profile-wishlist-filter__sensory-tag"
+          [class.profile-wishlist-filter__sensory-tag--active]="selectedScentGroup() === 'amber_vanilla'"
+          (click)="setScentGroupFilter('amber_vanilla')">
+          <span class="profile-wishlist-filter__dot profile-wishlist-filter__dot--gold"></span>
+          <span>Hổ phách &amp; Vani</span>
+        </button>
+
+        <button
+          type="button"
+          class="profile-wishlist-filter__sensory-tag"
+          [class.profile-wishlist-filter__sensory-tag--active]="selectedScentGroup() === 'liquor_cognac'"
+          (click)="setScentGroupFilter('liquor_cognac')">
+          <span class="profile-wishlist-filter__dot profile-wishlist-filter__dot--noir"></span>
+          <span>Rượu Liqueur / Cognac</span>
+        </button>
+
+        <button
+          type="button"
+          class="profile-wishlist-filter__sensory-tag"
+          [class.profile-wishlist-filter__sensory-tag--active]="selectedScentGroup() === 'white_floral'"
+          (click)="setScentGroupFilter('white_floral')">
+          <span class="profile-wishlist-filter__dot profile-wishlist-filter__dot--cream"></span>
+          <span>Hoa trắng &amp; Xạ hương</span>
+        </button>
+
+        @if (selectedVolume() !== 'all' || selectedStatus() !== 'all' || selectedScentGroup() !== 'all') {
+        <button
+          type="button"
+          class="profile-wishlist-filter__reset"
+          (click)="resetFilters()"
+          aria-label="Đặt lại các bộ lọc">
+          <span class="material-symbols-outlined">restart_alt</span>
+          <span>Đặt lại bộ lọc</span>
+        </button>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Wishlist Cards Grid -->
+  @if (filteredItems().length > 0) {
+  <section class="profile-wishlist-grid" aria-label="Danh sách các chai nước hoa yêu thích">
+    @for (item of filteredItems(); track item.id) {
+    <article class="profile-wishlist-card">
+      <div class="profile-wishlist-card__visual">
+        <!-- Top Badges & Remove Button -->
+        <div class="profile-wishlist-card__meta-bar">
+          <div class="profile-wishlist-card__badges">
+            @if (item.tag) {
+            <span class="profile-wishlist-card__badge-tag">{{ item.tag }}</span>
+            }
+            @if (item.collectionBadge) {
+            <span class="profile-wishlist-card__badge-collection">{{ item.collectionBadge }}</span>
+            }
+          </div>
+
+          <button
+            type="button"
+            class="profile-wishlist-card__remove-btn"
+            (click)="onRemove(item.id)"
+            title="Xóa khỏi yêu thích"
+            aria-label="Xóa khỏi danh sách yêu thích">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+
+        <!-- Bottle Imagery Container -->
+        <div class="profile-wishlist-card__image-box">
+          <img
+            [src]="item.image"
+            [alt]="item.imageAlt || item.name"
+            class="profile-wishlist-card__image"
+            loading="lazy" />
+          <span class="profile-wishlist-card__image-pill">
+            {{ item.decantLabel || 'Ống Decant Thủy Tinh Khắc Logo' }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Product Details Body -->
+      <div class="profile-wishlist-card__body">
+        <div class="profile-wishlist-card__info">
+          <span class="profile-wishlist-card__brand">{{ item.brand }}</span>
+          <h3 class="profile-wishlist-card__name">{{ item.name }}</h3>
+          @if (item.subtitle) {
+          <p class="profile-wishlist-card__subtitle">{{ item.subtitle }}</p>
+          }
+
+          <!-- Fragrance Pyramid Microcopy -->
+          <div class="profile-wishlist-card__pyramid">
+            <div class="profile-wishlist-card__pyramid-notes">
+              <strong class="profile-wishlist-card__pyramid-lead">Nốt hương:</strong>
+              <span class="profile-wishlist-card__pyramid-text">{{ item.notes }}</span>
+            </div>
+            @if (item.performanceNote) {
+            <div class="profile-wishlist-card__performance">
+              <span class="material-symbols-outlined profile-wishlist-card__performance-icon">
+                {{ item.performanceIcon || 'schedule' }}
+              </span>
+              <span>{{ item.performanceNote }}</span>
+            </div>
+            }
+          </div>
+        </div>
+
+        <!-- Pricing & Action Row -->
+        <div class="profile-wishlist-card__bottom">
+          <div class="profile-wishlist-card__pricing-row">
+            <div class="profile-wishlist-card__decant-price-wrap">
+              <span class="profile-wishlist-card__price-sublabel">Ống Chiết 10ml</span>
+              <div class="profile-wishlist-card__price-flex">
+                <strong class="profile-wishlist-card__price-main">{{ item.decantPrice | currencyVnd }}</strong>
+                @if (item.originalPrice) {
+                <span class="profile-wishlist-card__price-strike">{{ item.originalPrice | currencyVnd }}</span>
+                }
+              </div>
+            </div>
+
+            @if (item.fullboxPrice) {
+            <div class="profile-wishlist-card__fullbox-wrap">
+              <span class="profile-wishlist-card__fullbox-label">{{ item.fullboxVolume || 'Fullbox' }}</span>
+              <span class="profile-wishlist-card__fullbox-price">{{ item.fullboxPrice | currencyVnd }}</span>
+            </div>
+            } @else if (item.stockNote) {
+            <div class="profile-wishlist-card__stock-wrap">
+              <span class="profile-wishlist-card__stock-label">Kho Lab</span>
+              <span class="profile-wishlist-card__stock-note">{{ item.stockNote }}</span>
+            </div>
+            }
+          </div>
+
+          <button
+            type="button"
+            class="profile-wishlist-card__cart-btn"
+            (click)="onAddToCart(item)"
+            aria-label="Thêm ống chiết 10ml vào giỏ hàng">
+            <span class="material-symbols-outlined">local_mall</span>
+            <span>Thêm ống 10ml vào giỏ</span>
+          </button>
+        </div>
+      </div>
+    </article>
     }
-  </div>
+  </section>
   } @else {
-  <div class="profile-wishlist-empty">
-    <span class="material-symbols-outlined profile-wishlist-empty__icon">favorite_border</span>
-    <h3 class="profile-wishlist-empty__title">Danh sách yêu thích đang trống</h3>
-    <p class="profile-wishlist-empty__desc">Khám phá các nốt hương Niche thượng phẩm và lưu lại kiệt tác bạn ưng ý.</p>
+  <!-- Empty State -->
+  <div class="profile-wishlist-empty" role="status">
+    <div class="profile-wishlist-empty__icon-wrap">
+      <span class="material-symbols-outlined profile-wishlist-empty__icon">favorite_border</span>
+    </div>
+    <h3 class="profile-wishlist-empty__title">Không tìm thấy kiệt tác phù hợp</h3>
+    <p class="profile-wishlist-empty__desc">
+      Không có sản phẩm nào khớp với bộ lọc hiện tại của quý khách. Hãy thử đặt lại tiêu chí lọc để xem trọn vẹn bộ sưu
+      tập yêu thích.
+    </p>
+    <button type="button" class="profile-wishlist-btn profile-wishlist-btn--primary" (click)="resetFilters()">
+      <span class="material-symbols-outlined">restart_alt</span>
+      <span>Xem tất cả mùi hương lưu trữ</span>
+    </button>
   </div>
   }
+
+  <!-- 4. AI Olfactory Sommelier Recommendation Banner -->
+  <aside class="profile-wishlist-ai-banner" aria-label="Gợi ý mùi hương từ AI Sommelier">
+    <div class="profile-wishlist-ai-banner__left">
+      <div class="profile-wishlist-ai-banner__avatar">
+        <span class="material-symbols-outlined">auto_awesome</span>
+      </div>
+      <div class="profile-wishlist-ai-banner__text">
+        <div class="profile-wishlist-ai-banner__header-meta">
+          <span class="profile-wishlist-ai-banner__subhead">AI Olfactory Sommelier</span>
+          <span class="profile-wishlist-ai-banner__dot" aria-hidden="true">&bull;</span>
+          <span class="profile-wishlist-ai-banner__desc-meta">Phân tích hồ sơ mùi hương của Trâm</span>
+        </div>
+        <h3 class="profile-wishlist-ai-banner__title">Khám Phá Hương Thơm Tiếp Theo Của Bạn</h3>
+        <p class="profile-wishlist-ai-banner__content">
+          Dựa trên sở thích nhóm <strong class="profile-wishlist-ai-banner__highlight">Gỗ Quý &amp; Rượu Sồi</strong>
+          trong danh sách yêu thích, chuyên gia gợi ý
+          <strong class="profile-wishlist-ai-banner__brand-highlight">BDK Gris Charnel Extrait</strong> &mdash; Sự hòa
+          quyện tuyệt tác giữa Trà đen, Quả sung và Đàn hương Bourbon.
+        </p>
+      </div>
+    </div>
+
+    <div class="profile-wishlist-ai-banner__right">
+      <div class="profile-wishlist-ai-banner__pricing">
+        <span class="profile-wishlist-ai-banner__pricing-label">Ưu đãi thử nghiệm VIP</span>
+        <strong class="profile-wishlist-ai-banner__pricing-val">Ống 2ml chỉ 160.000₫</strong>
+      </div>
+      <button
+        type="button"
+        class="profile-wishlist-btn profile-wishlist-btn--primary"
+        (click)="onAddRecommendation()"
+        aria-label="Thêm mẫu thử Discovery 2ml BDK Gris Charnel vào giỏ hàng">
+        <span class="material-symbols-outlined">science</span>
+        <span>Thêm mẫu thử 2ml vào giỏ</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- 5. Guarantee & Assurance Badges -->
+  <section class="profile-wishlist-guarantees" aria-label="Cam kết chất lượng thượng khách">
+    <div class="profile-wishlist-guarantee-card">
+      <div class="profile-wishlist-guarantee-card__icon-box">
+        <span class="material-symbols-outlined">sanitizer</span>
+      </div>
+      <div class="profile-wishlist-guarantee-card__content">
+        <h4 class="profile-wishlist-guarantee-card__title">Chiết Khép Kín Chuẩn ISO</h4>
+        <p class="profile-wishlist-guarantee-card__desc">
+          Áp suất chân không bảo toàn 100% nốt hương gốc.
+        </p>
+      </div>
+    </div>
+
+    <div class="profile-wishlist-guarantee-card">
+      <div class="profile-wishlist-guarantee-card__icon-box">
+        <span class="material-symbols-outlined">verified_user</span>
+      </div>
+      <div class="profile-wishlist-guarantee-card__content">
+        <h4 class="profile-wishlist-guarantee-card__title">Cam Kết 100% Authentic</h4>
+        <p class="profile-wishlist-guarantee-card__desc">
+          Bảo hành giọt cuối cùng, đền 200% nếu phát hiện giả.
+        </p>
+      </div>
+    </div>
+
+    <div class="profile-wishlist-guarantee-card">
+      <div class="profile-wishlist-guarantee-card__icon-box">
+        <span class="material-symbols-outlined">package</span>
+      </div>
+      <div class="profile-wishlist-guarantee-card__content">
+        <h4 class="profile-wishlist-guarantee-card__title">Hộp Lót Nhung Chống Sốc</h4>
+        <p class="profile-wishlist-guarantee-card__desc">
+          Bảo vệ cấu trúc phân tử tinh dầu trước nhiệt độ vận chuyển.
+        </p>
+      </div>
+    </div>
+  </section>
 </div>

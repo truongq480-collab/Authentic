@@ -1,231 +1,904 @@
 @use 'styles/variables' as *;
 
-.profile-tab-pane {
-  background-color: #ffffff;
-  border: 1px solid rgba(20, 18, 16, 0.08);
-  border-radius: 4px;
-  padding: $space-xl;
-  box-shadow: $shadow-sm;
+// ==============================================================================
+// 1. WISHLIST ROOT PANE CONTAINER
+// ==============================================================================
+.profile-wishlist-pane {
   display: flex;
   flex-direction: column;
   gap: $space-lg;
+  width: 100%;
+  color: $text-primary;
+}
 
-  &__header {
-    border-bottom: 1px solid rgba(20, 18, 16, 0.08);
-    padding-bottom: $space-md;
+// ==============================================================================
+// 2. HEADER SECTION
+// ==============================================================================
+.profile-wishlist-header {
+  background-color: $color-surface-lowest;
+  padding: $space-lg $space-xl;
+  box-shadow: $shadow-sm;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: $space-lg;
+  border-left: 3px solid $color-primary;
+
+  @media (min-width: 768px) {
+    flex-direction: row;
+    align-items: flex-end;
+  }
+
+  &__info {
+    max-width: 620px;
+  }
+
+  &__badge-row {
+    display: flex;
+    align-items: center;
+    gap: $space-sm;
+    margin-bottom: $space-xs;
+  }
+
+  &__badge {
+    padding: 2px 10px;
+    background-color: $color-primary-dim;
+    color: $color-primary;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    font-family: $font-sans;
+  }
+
+  &__count {
+    font-size: 12px;
+    color: $text-secondary;
   }
 
   &__title {
     font-family: $font-serif;
     font-size: 24px;
-    font-weight: 700;
-    color: $color-obsidian;
-    margin: 0 0 4px;
+    font-weight: 600;
+    line-height: 1.25;
+    color: $text-primary;
+    margin: 4px 0 8px;
+
+    @media (min-width: 640px) {
+      font-size: 28px;
+    }
+
+    @media (min-width: 1024px) {
+      font-size: 32px;
+    }
   }
 
-  &__subtitle {
+  &__desc {
     font-size: 13px;
-    color: $text-muted;
+    line-height: 1.6;
+    color: $text-secondary;
     margin: 0;
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: $space-sm;
+    flex-shrink: 0;
   }
 }
 
+// Reusable Wishlist Buttons
+.profile-wishlist-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: $space-sm;
+  padding: 10px 18px;
+  font-family: $font-sans;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+  text-decoration: none;
+
+  &:focus-visible {
+    outline: 2px solid $color-primary;
+    outline-offset: 2px;
+  }
+
+  &__icon {
+    font-size: 16px;
+  }
+
+  &--primary {
+    background-color: $color-primary;
+    color: #ffffff;
+    box-shadow: $shadow-sm;
+
+    &:hover {
+      background-color: $color-primary-dark;
+      color: #ffffff;
+    }
+  }
+
+  &--secondary {
+    background-color: $color-surface-container;
+    color: $text-primary;
+    border-color: rgba(20, 18, 16, 0.08);
+
+    &:hover {
+      background-color: $color-surface-high;
+      color: $color-primary;
+    }
+  }
+}
+
+// ==============================================================================
+// 3. FILTER & CURATION BAR
+// ==============================================================================
+.profile-wishlist-filter {
+  background-color: $color-surface-low;
+  padding: $space-md $space-lg;
+  display: flex;
+  flex-direction: column;
+  gap: $space-md;
+  box-shadow: $shadow-sm;
+
+  &__top-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-md;
+  }
+
+  &__group {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: $space-sm;
+  }
+
+  &__label {
+    font-size: 11px;
+    font-family: $font-sans;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: $text-secondary;
+    font-weight: 600;
+  }
+
+  &__pills {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: $space-xs;
+  }
+
+  &__pill {
+    padding: 6px 12px;
+    font-size: 11px;
+    font-family: $font-sans;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    background-color: $color-surface-container;
+    color: $text-secondary;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+
+    &:hover {
+      background-color: $color-surface-high;
+      color: $text-primary;
+    }
+
+    &--active {
+      background-color: $color-obsidian;
+      color: #ffffff;
+
+      &:hover {
+        background-color: $color-obsidian-variant;
+        color: #ffffff;
+      }
+    }
+  }
+
+  &__status-box {
+    display: flex;
+    align-items: center;
+    gap: $space-xs;
+  }
+
+  &__status-icon {
+    font-size: 18px;
+    color: $color-primary;
+  }
+
+  &__select-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  &__select {
+    padding: 6px 28px 6px 10px;
+    font-size: 12px;
+    color: $text-primary;
+    background-color: $color-surface-lowest;
+    border: 1px solid rgba(20, 18, 16, 0.12);
+    appearance: none;
+    cursor: pointer;
+    font-family: $font-sans;
+
+    &:focus {
+      outline: 2px solid $color-primary;
+      outline-offset: 1px;
+    }
+  }
+
+  &__select-arrow {
+    position: absolute;
+    right: 6px;
+    pointer-events: none;
+    font-size: 16px;
+    color: $text-muted;
+  }
+
+  // Sensory Scent Row
+  &__sensory-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: $space-sm;
+    padding: $space-sm;
+    background-color: rgba(229, 226, 221, 0.45);
+  }
+
+  &__sensory-label {
+    font-size: 10px;
+    font-family: $font-sans;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: $text-secondary;
+    font-weight: 600;
+  }
+
+  &__sensory-tags {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: $space-xs;
+  }
+
+  &__sensory-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    font-size: 11px;
+    font-family: $font-sans;
+    background-color: $color-surface-lowest;
+    color: $text-secondary;
+    border: 1px solid rgba(20, 18, 16, 0.06);
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+
+    &:hover {
+      color: $text-primary;
+      border-color: rgba(20, 18, 16, 0.2);
+    }
+
+    &--active {
+      color: $color-primary;
+      font-weight: 600;
+      border-color: $color-primary;
+      box-shadow: $shadow-sm;
+      background-color: #ffffff;
+    }
+  }
+
+  &__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: $radius-full;
+    display: inline-block;
+
+    &--amber {
+      background-color: $color-primary;
+    }
+
+    &--gold {
+      background-color: $color-gold-champagne;
+    }
+
+    &--noir {
+      background-color: $color-obsidian;
+    }
+
+    &--cream {
+      background-color: $text-muted;
+    }
+  }
+
+  &__reset {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 8px;
+    background: transparent;
+    border: none;
+    color: $color-error;
+    font-size: 11px;
+    cursor: pointer;
+    text-decoration: underline;
+
+    span.material-symbols-outlined {
+      font-size: 14px;
+    }
+
+    &:hover {
+      opacity: 0.8;
+    }
+  }
+}
+
+// ==============================================================================
+// 4. WISHLIST CARDS GRID
+// ==============================================================================
 .profile-wishlist-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: $space-md;
+  grid-template-columns: 1fr;
+  gap: $space-lg;
 
-  @media (max-width: 900px) {
+  @media (min-width: 680px) {
     grid-template-columns: repeat(2, 1fr);
   }
 
-  @media (max-width: 600px) {
-    grid-template-columns: 1fr;
+  @media (min-width: 1180px) {
+    grid-template-columns: repeat(3, 1fr);
   }
 }
 
 .profile-wishlist-card {
-  background-color: #ffffff;
-  border: 1px solid rgba(20, 18, 16, 0.08);
-  border-radius: 4px;
-  overflow: hidden;
+  background-color: $color-surface-lowest;
   box-shadow: $shadow-sm;
   display: flex;
   flex-direction: column;
-  transition: transform $transition-fast, box-shadow $transition-fast;
+  justify-content: space-between;
+  border: 1px solid rgba(20, 18, 16, 0.06);
+  position: relative;
+  transition: box-shadow 0.3s ease, border-color 0.3s ease;
 
   &:hover {
-    transform: translateY(-2px);
     box-shadow: $shadow-md;
-  }
+    border-color: rgba(140, 94, 40, 0.25);
 
-  &__image-box {
-    position: relative;
-    width: 100%;
-    aspect-ratio: 3 / 4;
-    overflow: hidden;
-    background-color: $color-surface-container-low;
-  }
-
-  &__image {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 0.5s ease;
-
-    .profile-wishlist-card:hover & {
+    .profile-wishlist-card__image {
       transform: scale(1.05);
+    }
+
+    .profile-wishlist-card__name {
+      color: $color-primary;
     }
   }
 
-  &__tag {
-    position: absolute;
-    top: 8px;
-    left: 8px;
-    padding: 2px 6px;
+  &__visual {
+    padding: $space-md $space-md 0;
+  }
+
+  &__meta-bar {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: $space-xs;
+    margin-bottom: $space-sm;
+  }
+
+  &__badges {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  &__badge-tag {
     background-color: $color-obsidian;
     color: #ffffff;
     font-size: 9px;
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
-    border-radius: 2px;
+    letter-spacing: 0.1em;
+    padding: 2px 7px;
   }
 
-  &__btn-fav {
-    position: absolute;
-    top: 8px;
-    right: 8px;
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    background-color: rgba(255, 255, 255, 0.85);
-    backdrop-filter: blur(4px);
+  &__badge-collection {
+    background-color: $color-primary-dim;
+    color: $color-primary;
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 2px 6px;
+  }
+
+  &__remove-btn {
+    background: transparent;
     border: none;
+    padding: 4px;
+    color: $text-muted;
+    cursor: pointer;
+    line-height: 1;
+    transition: color 0.2s ease;
+
+    &:hover {
+      color: $color-error;
+    }
+
+    span {
+      font-size: 18px;
+    }
+  }
+
+  &__image-box {
+    width: 100%;
+    height: 224px;
+    background-color: $color-surface-low;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: $color-error;
-    cursor: pointer;
-    transition: transform $transition-fast;
-
-    .material-symbols-outlined {
-      font-size: 16px;
-      font-variation-settings: 'FILL' 1;
-    }
-
-    &:hover {
-      transform: scale(1.15);
-    }
+    position: relative;
+    overflow: hidden;
   }
 
+  &__image {
+    max-height: 185px;
+    width: auto;
+    object-fit: contain;
+    transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  &__image-pill {
+    position: absolute;
+    bottom: 8px;
+    left: 8px;
+    padding: 2px 8px;
+    background: rgba(252, 249, 244, 0.92);
+    backdrop-filter: blur(4px);
+    font-size: 9px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: $text-primary;
+    border: 1px solid rgba(20, 18, 16, 0.08);
+  }
+
+  // Card Body
   &__body {
     padding: $space-md;
     display: flex;
     flex-direction: column;
     flex: 1;
+    justify-content: space-between;
+  }
+
+  &__info {
+    display: flex;
+    flex-direction: column;
   }
 
   &__brand {
     font-size: 10px;
     text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: $text-muted;
-    font-weight: 600;
+    letter-spacing: 0.15em;
+    color: $color-primary;
+    font-weight: 700;
+    margin-bottom: 2px;
   }
 
   &__name {
     font-family: $font-serif;
-    font-size: 14px;
-    font-weight: 700;
-    color: $color-obsidian;
-    margin: 2px 0 4px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: $text-primary;
+    margin: 0;
+    transition: color 0.2s ease;
   }
 
-  &__notes {
-    font-size: 11px;
+  &__subtitle {
+    font-family: $font-serif;
+    font-style: italic;
+    font-size: 12px;
     color: $text-secondary;
-    margin: 0 0 $space-md;
+    margin: 4px 0 0;
+  }
+
+  &__pyramid {
+    margin-top: $space-md;
+    padding: 10px;
+    background-color: $color-surface-low;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 11px;
+    border-left: 2px solid $color-primary;
+  }
+
+  &__pyramid-lead {
+    color: $text-primary;
+    font-weight: 600;
+    margin-right: 4px;
+  }
+
+  &__pyramid-text {
+    color: $text-secondary;
     line-height: 1.4;
   }
 
-  &__footer {
-    margin-top: auto;
+  &__performance {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    color: $color-primary;
+    font-weight: 600;
+  }
+
+  &__performance-icon {
+    font-size: 13px;
+  }
+
+  // Card Bottom Row
+  &__bottom {
+    margin-top: $space-md;
+    padding-top: $space-sm;
+    border-top: 1px solid rgba(20, 18, 16, 0.06);
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    border-top: 1px solid rgba(20, 18, 16, 0.06);
-    padding-top: $space-sm;
+    gap: $space-sm;
   }
 
-  &__price-row {
+  &__pricing-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: $space-sm;
+  }
+
+  &__decant-price-wrap {
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__price-sublabel {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: $text-muted;
+    font-weight: 600;
+  }
+
+  &__price-flex {
     display: flex;
     align-items: baseline;
-    justify-content: space-between;
+    gap: 6px;
   }
 
-  &__price-label {
+  &__price-main {
+    font-family: $font-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: $color-primary;
+    line-height: 1.1;
+  }
+
+  &__price-strike {
+    font-size: 12px;
+    color: $text-muted;
+    text-decoration: line-through;
+  }
+
+  &__fullbox-wrap,
+  &__stock-wrap {
+    text-align: right;
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__fullbox-label,
+  &__stock-label {
     font-size: 10px;
     text-transform: uppercase;
     color: $text-muted;
+    font-weight: 600;
   }
 
-  &__price {
-    font-size: 14px;
-    font-weight: 700;
+  &__fullbox-price {
+    font-size: 12px;
+    color: $text-secondary;
+    line-height: 1.2;
+  }
+
+  &__stock-note {
+    font-size: 11px;
     color: $color-primary;
+    font-weight: 600;
   }
-}
 
-.profile-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 8px 14px;
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  border-radius: 2px;
-  cursor: pointer;
-  border: 1px solid transparent;
-  transition: all $transition-fast;
-
-  &--add-cart {
+  &__cart-btn {
+    width: 100%;
+    padding: 10px 14px;
     background-color: $color-obsidian;
     color: #ffffff;
-    width: 100%;
+    font-family: $font-sans;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: background-color 0.25s ease, transform 0.15s ease;
+
+    span.material-symbols-outlined {
+      font-size: 16px;
+    }
 
     &:hover {
       background-color: $color-primary;
+      color: #ffffff;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $color-primary;
+      outline-offset: 2px;
     }
   }
 }
 
+// ==============================================================================
+// 5. EMPTY STATE
+// ==============================================================================
 .profile-wishlist-empty {
-  padding: $space-2xl $space-md;
+  background-color: $color-surface-lowest;
+  padding: $space-2xl $space-xl;
   text-align: center;
-  color: $text-muted;
+  box-shadow: $shadow-sm;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space-md;
+
+  &__icon-wrap {
+    width: 64px;
+    height: 64px;
+    background-color: $color-surface-low;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
 
   &__icon {
-    font-size: 48px;
+    font-size: 32px;
     color: $color-primary;
-    margin-bottom: $space-sm;
   }
 
   &__title {
     font-family: $font-serif;
-    font-size: 18px;
-    color: $color-obsidian;
-    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 600;
+    margin: 0;
+    color: $text-primary;
   }
 
   &__desc {
     font-size: 13px;
+    line-height: 1.6;
+    color: $text-secondary;
+    max-width: 480px;
     margin: 0;
+  }
+}
+
+// ==============================================================================
+// 6. AI OLFACTORY RECOMMENDATION BANNER
+// ==============================================================================
+.profile-wishlist-ai-banner {
+  background-color: $color-surface-container;
+  padding: $space-lg $space-xl;
+  box-shadow: $shadow-sm;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: $space-lg;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(140, 94, 40, 0.2);
+
+  @media (min-width: 960px) {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  &__left {
+    display: flex;
+    align-items: flex-start;
+    gap: $space-md;
+  }
+
+  &__avatar {
+    width: 52px;
+    height: 52px;
+    background-color: $color-primary;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: $shadow-sm;
+
+    span {
+      font-size: 26px;
+    }
+  }
+
+  &__text {
+    display: flex;
+    flex-direction: column;
+    max-width: 620px;
+  }
+
+  &__header-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+
+  &__subhead {
+    font-size: 10px;
+    font-family: $font-sans;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: $color-primary;
+  }
+
+  &__dot {
+    color: $color-gold-champagne;
+  }
+
+  &__desc-meta {
+    font-size: 11px;
+    color: $text-secondary;
+  }
+
+  &__title {
+    font-family: $font-serif;
+    font-size: 20px;
+    font-weight: 600;
+    color: $text-primary;
+    margin: 0 0 6px;
+  }
+
+  &__content {
+    font-size: 13px;
+    line-height: 1.6;
+    color: $text-secondary;
+    margin: 0;
+  }
+
+  &__highlight {
+    color: $text-primary;
+  }
+
+  &__brand-highlight {
+    font-family: $font-serif;
+    color: $color-primary;
+  }
+
+  &__right {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: $space-sm;
+    flex-shrink: 0;
+
+    @media (min-width: 640px) {
+      align-items: flex-end;
+    }
+  }
+
+  &__pricing {
+    text-align: right;
+    display: none;
+
+    @media (min-width: 640px) {
+      display: flex;
+      flex-direction: column;
+    }
+  }
+
+  &__pricing-label {
+    font-size: 10px;
+    font-family: $font-sans;
+    text-transform: uppercase;
+    color: $text-muted;
+  }
+
+  &__pricing-val {
+    font-family: $font-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: $color-primary;
+  }
+}
+
+// ==============================================================================
+// 7. GUARANTEE & ASSURANCE BADGES
+// ==============================================================================
+.profile-wishlist-guarantees {
+  background-color: $color-surface-low;
+  padding: $space-lg;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: $space-lg;
+  box-shadow: $shadow-sm;
+
+  @media (min-width: 640px) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.profile-wishlist-guarantee-card {
+  display: flex;
+  align-items: center;
+  gap: $space-md;
+
+  &__icon-box {
+    width: 44px;
+    height: 44px;
+    background-color: $color-surface-lowest;
+    color: $color-primary;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: $shadow-sm;
+
+    span {
+      font-size: 20px;
+    }
+  }
+
+  &__content {
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__title {
+    font-size: 11px;
+    font-family: $font-sans;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: $text-primary;
+    margin: 0;
+  }
+
+  &__desc {
+    font-size: 11px;
+    color: $text-secondary;
+    line-height: 1.4;
+    margin: 2px 0 0;
   }
 }
