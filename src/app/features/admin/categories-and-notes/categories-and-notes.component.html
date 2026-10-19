@@ -1,155 +1,991 @@
 <div class="admin-categories">
-  @if (toastMessage()) {
-    <div class="admin-categories__toast" role="status" aria-live="polite">
-      <span class="material-symbols-outlined text-[18px]">verified</span>
-      <span>{{ toastMessage() }}</span>
-    </div>
-  }
-
-  <!-- Header -->
+  <!-- Top Context & Editorial Action Header -->
   <header class="admin-categories__header">
-    <div class="admin-categories__title-group">
-      <div class="admin-categories__eyebrow">
-        <span class="material-symbols-outlined text-[16px]">category</span>
-        <span>DANH MỤC & NOTE HƯƠNG</span>
+    <div class="admin-categories__header-left">
+      <div class="admin-categories__eyebrow-wrap">
+        <span class="admin-categories__eyebrow font-label">Atelier Olfactif • Haute Parfumerie</span>
+        <span class="admin-categories__eyebrow-dot"></span>
+        <span class="admin-categories__eyebrow-sub font-label">Hệ thống phân cấp &amp; ma trận cảm thụ mùi hương</span>
       </div>
-      <h1 class="admin-categories__title font-headline">Hệ Thống Phân Loại Khứu Giác & Kim Tự Tháp Nốt Hương</h1>
+      <h1 class="admin-categories__title font-headline">
+        Quản Lý Thuộc Tính &amp; Danh Mục Mùi Hương
+      </h1>
       <p class="admin-categories__subtitle">
-        Quản lý các nhóm hương gia truyền, từ điển phân tử mùi hương và tiêu chuẩn nồng độ tinh dầu quốc tế IFRA.
+        Chuẩn hóa siêu dữ liệu khứu giác: Điều phối danh sách 34 nhà chế tác Niche, 6 trường phái hương cốt lõi và thư viện hơn 120 nốt hương vi mô phục vụ công cụ gợi ý khách hàng.
       </p>
     </div>
 
-    <!-- Navigation Tabs -->
-    <div class="admin-categories__tab-pills">
+    <!-- Actions Toolbar -->
+    <div class="admin-categories__header-actions">
       <button
         type="button"
-        class="admin-categories__tab-btn"
-        [class.admin-categories__tab-btn--active]="activeTab() === 'families'"
-        (click)="setTab('families')">
-        Nhóm Hương (Families)
+        class="admin-categories__btn-secondary font-label"
+        (click)="openModal('matrix')">
+        <span class="material-symbols-outlined text-[18px] text-tertiary">hub</span>
+        <span>Ma Trận Khứu Giác</span>
       </button>
+
       <button
         type="button"
-        class="admin-categories__tab-btn"
-        [class.admin-categories__tab-btn--active]="activeTab() === 'pyramid'"
-        (click)="setTab('pyramid')">
-        Từ Điển Nốt Hương (Pyramid)
+        class="admin-categories__btn-secondary font-label"
+        (click)="openModal('note')">
+        <span class="material-symbols-outlined text-[18px] text-primary">grain</span>
+        <span>Thêm Note Hương</span>
       </button>
+
       <button
         type="button"
-        class="admin-categories__tab-btn"
-        [class.admin-categories__tab-btn--active]="activeTab() === 'concentrations'"
-        (click)="setTab('concentrations')">
-        Tiêu Chuẩn Nồng Độ (IFRA)
+        class="admin-categories__btn-primary font-label"
+        (click)="openModal('brand')">
+        <span class="material-symbols-outlined text-[18px]">add</span>
+        <span>Thêm Thương Hiệu</span>
       </button>
     </div>
   </header>
 
-  <!-- TAB 1: Olfactory Families -->
-  @if (activeTab() === 'families') {
-    <section class="admin-categories__families-grid">
-      @for (fam of scentFamilies(); track fam.id) {
-        <article class="admin-categories__family-card">
-          <div class="admin-categories__family-header">
+  <!-- Performance Metric Ticker / Micro Stats -->
+  <section class="admin-categories__metrics-grid" aria-label="Thống kê thuộc tính khứu giác">
+    <!-- Card 1: Nhà Hương Độc Quyền -->
+    <div class="admin-categories__metric-card">
+      <div class="admin-categories__metric-head">
+        <span class="admin-categories__metric-label font-label">Nhà Hương Độc Quyền</span>
+        <span class="material-symbols-outlined text-primary text-[20px]">apartment</span>
+      </div>
+      <div class="admin-categories__metric-value-wrap">
+        <span class="admin-categories__metric-value font-headline">{{ exclusiveBrandsCount() }}</span>
+        <span class="admin-categories__metric-change font-label text-primary">+2 tháng này</span>
+      </div>
+      <div class="admin-categories__metric-progress-track">
+        <div class="admin-categories__metric-progress-bar admin-categories__metric-progress-bar--primary" style="width: 78%"></div>
+      </div>
+    </div>
+
+    <!-- Card 2: Hương Cốt Lõi -->
+    <div class="admin-categories__metric-card">
+      <div class="admin-categories__metric-head">
+        <span class="admin-categories__metric-label font-label">Hương Cốt Lõi (Families)</span>
+        <span class="material-symbols-outlined text-tertiary text-[20px]">filter_vintage</span>
+      </div>
+      <div class="admin-categories__metric-value-wrap">
+        <span class="admin-categories__metric-value font-headline">0{{ coreFamiliesCount() }}</span>
+        <span class="admin-categories__metric-change font-label text-secondary">Toàn diện 100%</span>
+      </div>
+      <div class="admin-categories__metric-progress-track">
+        <div class="admin-categories__metric-progress-bar admin-categories__metric-progress-bar--tertiary" style="width: 100%"></div>
+      </div>
+    </div>
+
+    <!-- Card 3: Thư Viện Note Mùi -->
+    <div class="admin-categories__metric-card">
+      <div class="admin-categories__metric-head">
+        <span class="admin-categories__metric-label font-label">Thư Viện Note Mùi</span>
+        <span class="material-symbols-outlined text-primary text-[20px]">bubble_chart</span>
+      </div>
+      <div class="admin-categories__metric-value-wrap">
+        <span class="admin-categories__metric-value font-headline">{{ notesLibraryCount() }}</span>
+        <span class="admin-categories__metric-change font-label text-primary">{{ standardizedNotesCount() }} Note chuẩn hóa</span>
+      </div>
+      <div class="admin-categories__metric-progress-track">
+        <div class="admin-categories__metric-progress-bar admin-categories__metric-progress-bar--primary" style="width: 85%"></div>
+      </div>
+    </div>
+
+    <!-- Card 4: Dung Tích Flacon Gốc -->
+    <div class="admin-categories__metric-card">
+      <div class="admin-categories__metric-head">
+        <span class="admin-categories__metric-label font-label">Dung Tích Flacon Gốc</span>
+        <span class="material-symbols-outlined text-secondary text-[20px]">science</span>
+      </div>
+      <div class="admin-categories__metric-value-wrap">
+        <span class="admin-categories__metric-value font-headline">{{ totalFlaconJuiceMl() | number }}</span>
+        <span class="admin-categories__metric-change font-label text-secondary">ml sẵn sàng chiết</span>
+      </div>
+      <div class="admin-categories__metric-progress-track">
+        <div class="admin-categories__metric-progress-bar admin-categories__metric-progress-bar--secondary" style="width: 64%"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Navigation Tabs -->
+  <nav class="admin-categories__nav-bar" aria-label="Điều hướng phân mục">
+    <div class="admin-categories__tab-btn-group">
+      <button
+        type="button"
+        class="admin-categories__tab-btn font-label"
+        [class.admin-categories__tab-btn--active]="activeTab() === 'brands'"
+        (click)="switchTab('brands')">
+        <span class="material-symbols-outlined text-[18px]">verified</span>
+        <span>Thương Hiệu (Brands)</span>
+        <span class="admin-categories__tab-badge">{{ exclusiveBrandsCount() }}</span>
+      </button>
+
+      <button
+        type="button"
+        class="admin-categories__tab-btn font-label"
+        [class.admin-categories__tab-btn--active]="activeTab() === 'families'"
+        (click)="switchTab('families')">
+        <span class="material-symbols-outlined text-[18px]">palette</span>
+        <span>Nhóm Hương (Fragrance Families)</span>
+        <span class="admin-categories__tab-badge">{{ coreFamiliesCount() }}</span>
+      </button>
+
+      <button
+        type="button"
+        class="admin-categories__tab-btn font-label"
+        [class.admin-categories__tab-btn--active]="activeTab() === 'notes'"
+        (click)="switchTab('notes')">
+        <span class="material-symbols-outlined text-[18px]">spa</span>
+        <span>Thư Viện Note Hương (Scent Notes)</span>
+        <span class="admin-categories__tab-badge">50+ Master</span>
+      </button>
+    </div>
+
+    <!-- Global Filter Mini Actions -->
+    <div class="admin-categories__filter-quick-links font-label">
+      <span class="admin-categories__filter-label">Hiển thị:</span>
+      <button
+        type="button"
+        class="admin-categories__filter-chip"
+        [class.admin-categories__filter-chip--active]="brandDisplayFilter() === 'all'"
+        (click)="brandDisplayFilter.set('all')">
+        Tất cả
+      </button>
+      <button
+        type="button"
+        class="admin-categories__filter-chip"
+        [class.admin-categories__filter-chip--active]="brandDisplayFilter() === 'priority'"
+        (click)="brandDisplayFilter.set('priority')">
+        Đang ưu tiên
+      </button>
+      <button
+        type="button"
+        class="admin-categories__filter-chip"
+        [class.admin-categories__filter-chip--active]="brandDisplayFilter() === 'abundant'"
+        (click)="brandDisplayFilter.set('abundant')">
+        Kho chiết dồi dào
+      </button>
+    </div>
+  </nav>
+
+  <!-- TAB 1: THƯƠNG HIỆU (BRANDS) -->
+  @if (activeTab() === 'brands') {
+    <section class="admin-categories__tab-pane" aria-label="Danh sách thương hiệu đối tác">
+      <!-- Search & Bulk Brand Actions -->
+      <div class="admin-categories__toolbar">
+        <div class="admin-categories__search-wrap">
+          <span class="material-symbols-outlined admin-categories__search-icon">search</span>
+          <input
+            type="text"
+            class="admin-categories__search-input"
+            placeholder="Tìm theo nhà hương, quốc gia, mã thương hiệu..."
+            [ngModel]="brandSearchQuery()"
+            (ngModelChange)="brandSearchQuery.set($event)" />
+        </div>
+
+        <div class="admin-categories__toolbar-right">
+          <select
+            class="admin-categories__select font-label"
+            [ngModel]="brandCountryFilter()"
+            (ngModelChange)="brandCountryFilter.set($event)">
+            <option value="all">Lọc: Tất cả quốc gia</option>
+            <option value="Pháp">Pháp (France)</option>
+            <option value="Anh Quốc">Vương quốc Anh (UK)</option>
+            <option value="Ý">Ý (Italy)</option>
+            <option value="Hoa Kỳ">Hoa Kỳ (USA)</option>
+          </select>
+
+          <select
+            class="admin-categories__select font-label"
+            [ngModel]="brandSortOption()"
+            (ngModelChange)="brandSortOption.set($event)">
+            <option value="atelier">Sắp xếp: Ưu tiên Atelier</option>
+            <option value="most">Sản phẩm nhiều nhất</option>
+            <option value="volume">Dung tích chiết sẵn cao nhất</option>
+            <option value="alpha">Tên A - Z</option>
+          </select>
+
+          <button
+            type="button"
+            class="admin-categories__icon-btn"
+            title="Xuất dữ liệu Excel"
+            (click)="exportExcel()">
+            <span class="material-symbols-outlined text-[18px]">download</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Featured Highlight Mosaic Card (Maison Francis Kurkdjian) -->
+      <div class="admin-categories__spotlight-card">
+        <div class="admin-categories__spotlight-left">
+          <div>
+            <div class="admin-categories__spotlight-badges">
+              <span class="admin-categories__badge-top font-label">Top Spotlight Brand</span>
+              <span class="admin-categories__badge-country font-label">Paris, France</span>
+            </div>
+            <h3 class="admin-categories__spotlight-title font-headline">Maison Francis Kurkdjian</h3>
+            <p class="admin-categories__spotlight-desc">
+              Đại diện tinh hoa Haute Parfumerie đương đại. Nổi bật với Baccarat Rouge 540 &amp; Grand Soir.
+            </p>
+          </div>
+
+          <div class="admin-categories__spotlight-stats">
             <div>
-              <span class="admin-categories__family-french">{{ fam.frenchName }}</span>
-              <h2 class="admin-categories__family-name font-headline">{{ fam.name }}</h2>
+              <p class="admin-categories__stat-sub font-label">Flacons gốc</p>
+              <p class="admin-categories__stat-highlight font-headline text-primary">18 Chai</p>
             </div>
-            <span class="admin-categories__family-count">{{ fam.productCount }} Tác phẩm</span>
-          </div>
-
-          <p class="admin-categories__family-desc">{{ fam.description }}</p>
-
-          <div class="admin-categories__notes-preview">
-            <span class="admin-categories__notes-title">Nốt hương đặc trưng:</span>
-            <div class="admin-categories__notes-tags">
-              @for (note of fam.prominentNotes; track note) {
-                <span class="admin-categories__note-pill">{{ note }}</span>
-              }
+            <div>
+              <p class="admin-categories__stat-sub font-label">Sẵn chiết</p>
+              <p class="admin-categories__stat-highlight font-headline">2,450 ml</p>
+            </div>
+            <div>
+              <p class="admin-categories__stat-sub font-label">Thứ hạng</p>
+              <p class="admin-categories__stat-highlight font-headline text-tertiary">#01 VIP</p>
             </div>
           </div>
 
-          <div class="admin-categories__family-footer">
-            <div class="admin-categories__color-preview" [style.backgroundColor]="fam.colorCode"></div>
+          <div class="admin-categories__spotlight-actions">
             <button
               type="button"
-              class="admin-categories__btn-action"
-              (click)="showToast('Đang mở trình chỉnh sửa nhóm hương ' + fam.name)">
-              Chỉnh sửa nhóm
+              class="admin-categories__btn-spotlight-primary font-label"
+              (click)="showToast('Mở trình chỉnh sửa thông tin Maison Francis Kurkdjian...')">
+              Sửa thông tin hãng
+            </button>
+            <button
+              type="button"
+              class="admin-categories__btn-spotlight-secondary font-label"
+              (click)="showToast('Xem 18 flacons chai gốc của Maison Francis Kurkdjian...')">
+              Xem 18 Flacon
             </button>
           </div>
-        </article>
-      }
-    </section>
-  }
+        </div>
 
-  <!-- TAB 2: Fragrance Pyramid Notes Dictionary -->
-  @if (activeTab() === 'pyramid') {
-    <section class="admin-categories__pyramid-section">
-      <div class="admin-categories__table-card">
+        <div class="admin-categories__spotlight-right">
+          <div class="admin-categories__spotlight-image-tile">
+            <img
+              src="https://lh3.googleusercontent.com/aida-public/AB6AXuDxXNqig2R84lQdRGrL61LAr_9udns0u465L0r0rQCvfQZv4X3UeZQoGgetnJgIXKlc0jQXCrDIIM6CfUPmnwdrr77akFVxFsA6cwWzojPzxcNwU0sD4eMKFy4OWtN-Oet8XoH0TVuW_MNXSBwk83XjmUVimmavYL33ZgjfXrx8qVQmPBhlUDJD05ZZnQN6fH5L03v4JcAqMf8K9k_8QYIuy29WAq0T6sJM6mUC6MVLw5FPXoGl61vhCQ"
+              alt="Bộ sưu tập Chiết 10ml Atelier"
+              class="admin-categories__spotlight-img" />
+            <div class="admin-categories__spotlight-img-overlay">
+              <span class="font-label">Bộ sưu tập Chiết 10ml Atelier</span>
+            </div>
+          </div>
+
+          <div class="admin-categories__spotlight-image-tile">
+            <img
+              src="https://lh3.googleusercontent.com/aida-public/AB6AXuBkt24QTsrioHQ6exnYBhwgHbMPyMZzhF3zIzUQO_OTOphBgsh93NYW77HIVOyCBSysHADmES_9uxJthIomELzMYWluimBxw0hp2DA0KBRk0kAdjO-qTKxo72bNGAan7SlUXSrQiBNQosH3ODYAP6tjRlUauWcv31cXFgmQRQuOllhpKFwjfaCFA7lFBraHP6oSBWT7d9t4PuIZwlROtaWBEnLJRyiozkWnmh3eNVsiWgtsXpv0HRAWYA"
+              alt="Phòng Chiết Khử Trùng 24°C"
+              class="admin-categories__spotlight-img" />
+            <div class="admin-categories__spotlight-img-overlay">
+              <span class="font-label">Phòng Chiết Khử Trùng 24°C</span>
+            </div>
+          </div>
+
+          <div class="admin-categories__spotlight-donut-box">
+            <span class="admin-categories__donut-title font-label">Tỷ Trọng Mùi Hương Hãng</span>
+
+            <!-- SVG Mini Donut Chart for Olfactory Distribution -->
+            <div class="admin-categories__donut-wrap">
+              <svg class="admin-categories__donut-svg" viewBox="0 0 36 36">
+                <circle class="admin-categories__donut-track" cx="18" cy="18" r="14" stroke-width="3"></circle>
+                <circle class="admin-categories__donut-segment-1" cx="18" cy="18" r="14" stroke-dasharray="45 100" stroke-dashoffset="0" stroke-width="3.5"></circle>
+                <circle class="admin-categories__donut-segment-2" cx="18" cy="18" r="14" stroke-dasharray="30 100" stroke-dashoffset="-45" stroke-width="3.5"></circle>
+                <circle class="admin-categories__donut-segment-3" cx="18" cy="18" r="14" stroke-dasharray="25 100" stroke-dashoffset="-75" stroke-width="3.5"></circle>
+              </svg>
+              <div class="admin-categories__donut-center">
+                <span class="admin-categories__donut-center-num font-headline">540</span>
+                <span class="admin-categories__donut-center-label font-label">Signature</span>
+              </div>
+            </div>
+
+            <div class="admin-categories__donut-legend font-label">
+              <div class="admin-categories__legend-item">
+                <span class="admin-categories__legend-dot admin-categories__legend-dot--primary"></span>
+                <span>Amber Floral</span>
+                <span class="admin-categories__legend-val">45%</span>
+              </div>
+              <div class="admin-categories__legend-item">
+                <span class="admin-categories__legend-dot admin-categories__legend-dot--tertiary"></span>
+                <span>Woody Oriental</span>
+                <span class="admin-categories__legend-val">30%</span>
+              </div>
+              <div class="admin-categories__legend-item">
+                <span class="admin-categories__legend-dot admin-categories__legend-dot--outline"></span>
+                <span>Fresh Citrus</span>
+                <span class="admin-categories__legend-val">25%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Brands Luxury Data Table -->
+      <div class="admin-categories__table-wrap">
         <table class="admin-categories__table">
           <thead>
             <tr>
-              <th>Tên Nốt Hương</th>
-              <th>Tên Tiếng Việt</th>
-              <th class="text-center">Tầng Kim Tự Tháp</th>
-              <th>Nhóm Hương Trực Thuộc</th>
-              <th class="text-center">Số Chai Sử Dụng</th>
-              <th class="text-right">Thao Tác</th>
+              <th scope="col" class="font-label">Thương Hiệu &amp; Logo</th>
+              <th scope="col" class="font-label">Xuất Xứ</th>
+              <th scope="col" class="font-label">Sản Phẩm Flacon</th>
+              <th scope="col" class="font-label">Kho Chiết Sẵn (ml)</th>
+              <th scope="col" class="font-label">Ưu Tiên Trưng Bày</th>
+              <th scope="col" class="font-label">Trạng Thái Kho</th>
+              <th scope="col" class="font-label text-right">Thao Tác</th>
             </tr>
           </thead>
           <tbody>
-            @for (item of notesList(); track item.id) {
-              <tr class="admin-categories__table-row">
-                <td><strong class="font-headline text-on-surface">{{ item.name }}</strong></td>
-                <td>{{ item.vietnameseName }}</td>
-                <td class="text-center">
-                  <span
-                    class="admin-categories__tier-badge"
-                    [class.admin-categories__tier-badge--top]="item.pyramidTier === 'top'"
-                    [class.admin-categories__tier-badge--heart]="item.pyramidTier === 'heart'"
-                    [class.admin-categories__tier-badge--base]="item.pyramidTier === 'base'">
-                    {{ item.pyramidTier === 'top' ? 'Hương Đầu (Top)' : item.pyramidTier === 'heart' ? 'Hương Giữa (Heart)' : 'Hương Đáy (Base)' }}
+            @for (b of filteredBrands(); track b.id) {
+              <tr class="admin-categories__tr">
+                <td>
+                  <div class="admin-categories__brand-cell">
+                    <div class="admin-categories__brand-logo-initials font-headline">
+                      {{ b.initials }}
+                    </div>
+                    <div>
+                      <span class="admin-categories__brand-name font-headline">{{ b.name }}</span>
+                      <span class="admin-categories__brand-code font-label">Mã: {{ b.code }}</span>
+                    </div>
+                  </div>
+                </td>
+
+                <td>
+                  <span class="admin-categories__country-tag font-label">
+                    <span class="admin-categories__country-dot" [style.background-color]="b.countryColor"></span>
+                    <span>{{ b.country }}</span>
                   </span>
                 </td>
-                <td>{{ item.scentFamily }}</td>
-                <td class="text-center font-mono font-medium">{{ item.usageCount }} chai</td>
+
+                <td class="font-label font-medium">{{ b.flaconCount }} Flacons</td>
+
+                <td>
+                  <div class="admin-categories__volume-cell">
+                    <span class="admin-categories__volume-number font-headline text-primary">
+                      {{ b.availableJuiceMl | number }} ml
+                    </span>
+                    <span class="admin-categories__volume-sub">({{ b.topSellers }})</span>
+                  </div>
+                </td>
+
+                <td>
+                  <div class="admin-categories__rank-stars text-tertiary">
+                    @for (star of [1, 2, 3]; track star) {
+                      <span
+                        class="material-symbols-outlined text-[16px]"
+                        [class.text-outline-variant]="star > b.rank"
+                        style="font-variation-settings: 'FILL' 1;">
+                        star
+                      </span>
+                    }
+                    <span class="admin-categories__rank-text font-label">Rank {{ b.rank }}</span>
+                  </div>
+                </td>
+
+                <td>
+                  <span
+                    class="admin-categories__stock-badge font-label"
+                    [class.admin-categories__stock-badge--low]="b.stockStatus === 'low'">
+                    {{ b.stockLabel }}
+                  </span>
+                </td>
+
                 <td class="text-right">
-                  <button type="button" class="admin-categories__btn-icon" (click)="showToast('Chỉnh sửa nốt ' + item.name)">
-                    <span class="material-symbols-outlined text-[16px]">edit</span>
-                  </button>
+                  <div class="admin-categories__row-actions">
+                    <button
+                      type="button"
+                      class="admin-categories__action-btn"
+                      title="Tải logo hãng"
+                      (click)="showToast('Tải lên biểu trưng mới cho ' + b.name)">
+                      <span class="material-symbols-outlined text-[18px]">image</span>
+                    </button>
+                    <button
+                      type="button"
+                      class="admin-categories__action-btn"
+                      title="Chỉnh sửa"
+                      (click)="showToast('Mở cấu hình thương hiệu ' + b.name)">
+                      <span class="material-symbols-outlined text-[18px]">edit</span>
+                    </button>
+                    <button
+                      type="button"
+                      class="admin-categories__action-btn"
+                      title="Gỡ khỏi danh mục"
+                      (click)="showToast('Tùy chọn nâng cao cho ' + b.name)">
+                      <span class="material-symbols-outlined text-[18px]">more_vert</span>
+                    </button>
+                  </div>
                 </td>
               </tr>
             }
           </tbody>
         </table>
+
+        <!-- Table Pagination Footer -->
+        <footer class="admin-categories__table-footer font-label">
+          <span>Hiển thị {{ filteredBrands().length }} / {{ exclusiveBrandsCount() }} thương hiệu nhà hương đối tác</span>
+          <div class="admin-categories__pagination-group">
+            <button type="button" class="admin-categories__pagination-btn admin-categories__pagination-btn--active">1</button>
+            <button type="button" class="admin-categories__pagination-btn">2</button>
+            <button type="button" class="admin-categories__pagination-btn">3</button>
+            <button type="button" class="admin-categories__pagination-btn">
+              <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+            </button>
+          </div>
+        </footer>
       </div>
     </section>
   }
 
-  <!-- TAB 3: Concentrations Standards (IFRA) -->
-  @if (activeTab() === 'concentrations') {
-    <section class="admin-categories__concentration-grid">
-      <div class="admin-categories__conc-card">
-        <span class="admin-categories__conc-badge">Đậm Đặc Nhất</span>
-        <h3 class="admin-categories__conc-name font-headline">Extrait de Parfum</h3>
-        <p class="admin-categories__conc-rate">Tỷ lệ tinh dầu: <strong>20% - 40%</strong></p>
-        <p class="admin-categories__conc-desc">Độ lưu hương trên 12h - 24h. Tinh chất đậm đặc tối đa, bám tỏa quý phái, dùng phương pháp rút chân không tránh oxy hóa.</p>
+  <!-- TAB 2: NHÓM HƯƠNG (FRAGRANCE FAMILIES) -->
+  @if (activeTab() === 'families') {
+    <section class="admin-categories__tab-pane" aria-label="Sáu nhóm hương cốt lõi">
+      <div class="admin-categories__family-header-card">
+        <div>
+          <h2 class="admin-categories__family-title font-headline">6 Nhóm Hương Cốt Lõi (Core Olfactory Wheel)</h2>
+          <p class="admin-categories__family-desc">
+            Quy định mã màu nhận diện thương hiệu, biểu tượng cảm thụ và quy tắc xếp tầng hương trên website L'Élixir Client.
+          </p>
+        </div>
+        <button
+          type="button"
+          class="admin-categories__btn-order font-label"
+          (click)="showToast('Đã lưu thứ tự hiển thị bánh xe nhóm hương!')">
+          Sắp Xếp Thứ Tự Hiển Thị
+        </button>
       </div>
 
-      <div class="admin-categories__conc-card">
-        <span class="admin-categories__conc-badge admin-categories__conc-badge--gold">Tiêu Chuẩn Niche</span>
-        <h3 class="admin-categories__conc-name font-headline">Eau de Parfum (EDP)</h3>
-        <p class="admin-categories__conc-rate">Tỷ lệ tinh dầu: <strong>15% - 20%</strong></p>
-        <p class="admin-categories__conc-desc">Độ lưu hương từ 8h - 12h. Nồng độ phổ biến nhất cho các sáng tạo nghệ thuật Haute Parfumerie đương đại.</p>
-      </div>
+      <!-- Bento Grid: 6 Fragrance Families -->
+      <div class="admin-categories__bento-grid">
+        @for (fam of fragranceFamilies(); track fam.id) {
+          <div class="admin-categories__bento-card">
+            <div class="admin-categories__bento-content">
+              <div class="admin-categories__bento-top">
+                <div class="admin-categories__bento-icon-box" [style.color]="fam.hexCode">
+                  <span class="material-symbols-outlined text-[26px]">{{ fam.icon }}</span>
+                </div>
+                <span class="admin-categories__bento-code font-label">{{ fam.code }}</span>
+              </div>
 
-      <div class="admin-categories__conc-card">
-        <span class="admin-categories__conc-badge admin-categories__conc-badge--neutral">Thanh Thoát</span>
-        <h3 class="admin-categories__conc-name font-headline">Eau de Toilette (EDT)</h3>
-        <p class="admin-categories__conc-rate">Tỷ lệ tinh dầu: <strong>8% - 15%</strong></p>
-        <p class="admin-categories__conc-desc">Độ lưu hương từ 4h - 6h. Tươi mát, nốt hương đầu bung tỏa rực rỡ, thích hợp ban ngày và khí hậu nhiệt đới.</p>
+              <div>
+                <h3 class="admin-categories__bento-title font-headline">{{ fam.name }}</h3>
+                <p class="admin-categories__bento-sub font-label italic" [style.color]="fam.hexCode">
+                  {{ fam.englishName }}
+                </p>
+                <p class="admin-categories__bento-desc">{{ fam.description }}</p>
+              </div>
+
+              <!-- Identity Palette Capsule -->
+              <div class="admin-categories__palette-box">
+                <div class="admin-categories__palette-meta font-label">
+                  <span class="text-secondary">Tone màu Hex:</span>
+                  <span class="font-mono font-semibold">{{ fam.hexCode }} / {{ fam.hexName }}</span>
+                </div>
+                <div class="admin-categories__palette-swatches">
+                  @for (c of fam.colorSamples; track c) {
+                    <span class="admin-categories__swatch-pill" [style.background-color]="c"></span>
+                  }
+                  <span class="admin-categories__swatch-count font-label">{{ fam.productCount }} Sản Phẩm</span>
+                </div>
+              </div>
+            </div>
+
+            <footer class="admin-categories__bento-footer">
+              <span class="admin-categories__icon-name font-label">
+                Icon: <code>{{ fam.icon }}</code>
+              </span>
+              <button
+                type="button"
+                class="admin-categories__btn-edit-fam font-label"
+                (click)="showToast('Chỉnh sửa nhóm hương ' + fam.name)">
+                <span>Chỉnh Sửa</span>
+                <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+              </button>
+            </footer>
+          </div>
+        }
       </div>
     </section>
+  }
+
+  <!-- TAB 3: THƯ VIỆN NOTE HƯƠNG (SCENT NOTES LIBRARY) -->
+  @if (activeTab() === 'notes') {
+    <section class="admin-categories__tab-pane" aria-label="Thư viện nốt hương">
+      <div class="admin-categories__notes-filter-card">
+        <div class="admin-categories__notes-filter-row">
+          <div class="admin-categories__search-wrap admin-categories__search-wrap--wide">
+            <span class="material-symbols-outlined admin-categories__search-icon">search</span>
+            <input
+              type="text"
+              class="admin-categories__search-input"
+              placeholder="Tìm theo tên nốt hương (Saffron, Bergamot, Ambergris...)"
+              [ngModel]="noteSearchQuery()"
+              (ngModelChange)="noteSearchQuery.set($event)" />
+          </div>
+
+          <!-- Pyramid Stage Toggles -->
+          <div class="admin-categories__stage-btn-group font-label">
+            <span class="admin-categories__stage-label">Tầng Hương:</span>
+            <button
+              type="button"
+              class="admin-categories__stage-btn"
+              [class.admin-categories__stage-btn--active]="noteStageFilter() === 'all'"
+              (click)="noteStageFilter.set('all')">
+              Tất Cả ({{ notes().length }})
+            </button>
+            <button
+              type="button"
+              class="admin-categories__stage-btn"
+              [class.admin-categories__stage-btn--active]="noteStageFilter() === 'top'"
+              (click)="noteStageFilter.set('top')">
+              <span class="admin-categories__stage-dot admin-categories__stage-dot--tertiary"></span>
+              <span>Note Đầu ({{ filteredTopNotes().length }})</span>
+            </button>
+            <button
+              type="button"
+              class="admin-categories__stage-btn"
+              [class.admin-categories__stage-btn--active]="noteStageFilter() === 'heart'"
+              (click)="noteStageFilter.set('heart')">
+              <span class="admin-categories__stage-dot admin-categories__stage-dot--error"></span>
+              <span>Note Giữa ({{ filteredHeartNotes().length }})</span>
+            </button>
+            <button
+              type="button"
+              class="admin-categories__stage-btn"
+              [class.admin-categories__stage-btn--active]="noteStageFilter() === 'base'"
+              (click)="noteStageFilter.set('base')">
+              <span class="admin-categories__stage-dot admin-categories__stage-dot--primary"></span>
+              <span>Note Đáy ({{ filteredBaseNotes().length }})</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="admin-categories__quick-tags-row font-label">
+          <span class="admin-categories__tags-title font-bold">Thẻ tìm kiếm nhanh khách hàng:</span>
+          <span class="admin-categories__quick-tag" (click)="noteSearchQuery.set('Sang trọng')">#SangTrọng</span>
+          <span class="admin-categories__quick-tag" (click)="noteSearchQuery.set('Quyến rũ')">#QuyếnRũ</span>
+          <span class="admin-categories__quick-tag" (click)="noteSearchQuery.set('Văn phòng')">#VănPhòng</span>
+          <span class="admin-categories__quick-tag" (click)="noteSearchQuery.set('Hẹn hò')">#HẹnHòĐêm</span>
+          <span class="admin-categories__quick-tag" (click)="noteSearchQuery.set('Mùa thu')">#MưaThu</span>
+          <span class="admin-categories__quick-tag" (click)="noteSearchQuery.set('Mùa hè')">#MùaHè</span>
+        </div>
+      </div>
+
+      <!-- Pyramid 3-Column Visual Layout -->
+      <div class="admin-categories__pyramid-grid">
+        <!-- Column 1: Top Notes -->
+        @if (noteStageFilter() === 'all' || noteStageFilter() === 'top') {
+          <div class="admin-categories__pyramid-col">
+            <header class="admin-categories__pyramid-head admin-categories__pyramid-head--top">
+              <div class="admin-categories__pyramid-head-left">
+                <span class="material-symbols-outlined text-tertiary text-[20px]">air</span>
+                <div>
+                  <h4 class="admin-categories__pyramid-tier-title font-headline">Hương Đầu (Top Notes)</h4>
+                  <p class="admin-categories__pyramid-tier-sub font-label">Bay hơi 5 - 15 phút đầu</p>
+                </div>
+              </div>
+              <span class="admin-categories__pyramid-count font-label text-tertiary">
+                {{ filteredTopNotes().length }} Notes
+              </span>
+            </header>
+
+            <div class="admin-categories__notes-stack">
+              @for (note of filteredTopNotes(); track note.id) {
+                <div class="admin-categories__note-item">
+                  <div class="admin-categories__note-item-left">
+                    <div class="admin-categories__note-avatar admin-categories__note-avatar--top font-label">
+                      {{ note.symbol }}
+                    </div>
+                    <div>
+                      <span class="admin-categories__note-item-name">{{ note.name }}</span>
+                      <span class="admin-categories__note-item-desc font-label">{{ note.impression }}</span>
+                    </div>
+                  </div>
+                  <div class="admin-categories__note-item-right">
+                    <span class="admin-categories__note-usage font-label" title="Số flacon chứa nốt này">
+                      {{ note.flaconUsageCount }} Flacons
+                    </span>
+                    <button
+                      type="button"
+                      class="admin-categories__note-tune-btn"
+                      (click)="showToast('Cấu hình nốt ' + note.name)">
+                      <span class="material-symbols-outlined text-[16px]">tune</span>
+                    </button>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        }
+
+        <!-- Column 2: Heart Notes -->
+        @if (noteStageFilter() === 'all' || noteStageFilter() === 'heart') {
+          <div class="admin-categories__pyramid-col">
+            <header class="admin-categories__pyramid-head admin-categories__pyramid-head--heart">
+              <div class="admin-categories__pyramid-head-left">
+                <span class="material-symbols-outlined text-error text-[20px]">spa</span>
+                <div>
+                  <h4 class="admin-categories__pyramid-tier-title font-headline">Hương Giữa (Heart Notes)</h4>
+                  <p class="admin-categories__pyramid-tier-sub font-label">Trái tim hương 2 - 4 tiếng</p>
+                </div>
+              </div>
+              <span class="admin-categories__pyramid-count font-label text-error">
+                {{ filteredHeartNotes().length }} Notes
+              </span>
+            </header>
+
+            <div class="admin-categories__notes-stack">
+              @for (note of filteredHeartNotes(); track note.id) {
+                <div class="admin-categories__note-item">
+                  <div class="admin-categories__note-item-left">
+                    <div class="admin-categories__note-avatar admin-categories__note-avatar--heart font-label">
+                      {{ note.symbol }}
+                    </div>
+                    <div>
+                      <span class="admin-categories__note-item-name">{{ note.name }}</span>
+                      <span class="admin-categories__note-item-desc font-label">{{ note.impression }}</span>
+                    </div>
+                  </div>
+                  <div class="admin-categories__note-item-right">
+                    <span class="admin-categories__note-usage font-label" title="Số flacon chứa nốt này">
+                      {{ note.flaconUsageCount }} Flacons
+                    </span>
+                    <button
+                      type="button"
+                      class="admin-categories__note-tune-btn"
+                      (click)="showToast('Cấu hình nốt ' + note.name)">
+                      <span class="material-symbols-outlined text-[16px]">tune</span>
+                    </button>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        }
+
+        <!-- Column 3: Base Notes -->
+        @if (noteStageFilter() === 'all' || noteStageFilter() === 'base') {
+          <div class="admin-categories__pyramid-col">
+            <header class="admin-categories__pyramid-head admin-categories__pyramid-head--base">
+              <div class="admin-categories__pyramid-head-left">
+                <span class="material-symbols-outlined text-primary text-[20px]">layers</span>
+                <div>
+                  <h4 class="admin-categories__pyramid-tier-title font-headline">Hương Đáy (Base Notes)</h4>
+                  <p class="admin-categories__pyramid-tier-sub font-label">Lưu hương 6 - 24 tiếng</p>
+                </div>
+              </div>
+              <span class="admin-categories__pyramid-count font-label text-primary">
+                {{ filteredBaseNotes().length }} Notes
+              </span>
+            </header>
+
+            <div class="admin-categories__notes-stack">
+              @for (note of filteredBaseNotes(); track note.id) {
+                <div class="admin-categories__note-item">
+                  <div class="admin-categories__note-item-left">
+                    <div class="admin-categories__note-avatar admin-categories__note-avatar--base font-label">
+                      {{ note.symbol }}
+                    </div>
+                    <div>
+                      <span class="admin-categories__note-item-name">{{ note.name }}</span>
+                      <span class="admin-categories__note-item-desc font-label">{{ note.impression }}</span>
+                    </div>
+                  </div>
+                  <div class="admin-categories__note-item-right">
+                    <span class="admin-categories__note-usage font-label" title="Số flacon chứa nốt này">
+                      {{ note.flaconUsageCount }} Flacons
+                    </span>
+                    <button
+                      type="button"
+                      class="admin-categories__note-tune-btn"
+                      (click)="showToast('Cấu hình nốt ' + note.name)">
+                      <span class="material-symbols-outlined text-[16px]">tune</span>
+                    </button>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- Scent Note Visual Search Tag Configurator Panel -->
+      <footer class="admin-categories__recommender-card">
+        <div class="admin-categories__recommender-info">
+          <h4 class="admin-categories__recommender-title font-headline">
+            Đồng Bộ Ma Trận Tìm Kiếm Khách Hàng (Scent AI Recommender)
+          </h4>
+          <p class="admin-categories__recommender-desc">
+            Khi khách hàng chọn "Gỗ đàn hương" kết hợp "Rượu Rum", hệ thống sẽ tự động ghép nối công thức gợi ý 4 chai nước hoa phù hợp nhất.
+          </p>
+        </div>
+        <div class="admin-categories__recommender-actions">
+          <button
+            type="button"
+            class="admin-categories__btn-secondary font-label"
+            (click)="showToast('Mở bảng cấu hình trọng số gợi ý...')">
+            Cấu hình trọng số
+          </button>
+          <button
+            type="button"
+            class="admin-categories__btn-primary font-label"
+            (click)="syncAiRecommender()">
+            Tái đồng bộ ngay
+          </button>
+        </div>
+      </footer>
+    </section>
+  }
+
+  <!-- ==================== MODAL: ADD BRAND ==================== -->
+  @if (activeModal() === 'brand') {
+    <div class="admin-categories__modal-portal" role="dialog" aria-modal="true" aria-labelledby="modal-brand-title">
+      <div class="admin-categories__modal-backdrop" (click)="closeModal()"></div>
+      <div class="admin-categories__modal-card">
+        <header class="admin-categories__modal-header">
+          <div>
+            <span class="admin-categories__modal-eyebrow font-label">Thêm Danh Mục Hãng</span>
+            <h3 class="admin-categories__modal-title font-headline" id="modal-brand-title">
+              Đăng Ký Thương Hiệu Niche Mới
+            </h3>
+          </div>
+          <button type="button" class="admin-categories__modal-close-btn" (click)="closeModal()" aria-label="Đóng">
+            <span class="material-symbols-outlined text-[24px]">close</span>
+          </button>
+        </header>
+
+        <div class="admin-categories__modal-body font-label">
+          <div>
+            <label class="admin-categories__form-label">Tên Thương Hiệu (Maison Name)</label>
+            <input
+              type="text"
+              class="admin-categories__form-input"
+              placeholder="Ví dụ: Clive Christian, BDK Parfums, Xerjoff..."
+              [ngModel]="newBrandName()"
+              (ngModelChange)="newBrandName.set($event)" />
+          </div>
+
+          <div class="admin-categories__form-grid-2">
+            <div>
+              <label class="admin-categories__form-label">Quốc Gia Xuất Xứ</label>
+              <input
+                type="text"
+                class="admin-categories__form-input"
+                placeholder="Pháp, Ý, Anh Quốc, Oman..."
+                [ngModel]="newBrandCountry()"
+                (ngModelChange)="newBrandCountry.set($event)" />
+            </div>
+            <div>
+              <label class="admin-categories__form-label">Thứ Hạng Trưng Bày</label>
+              <select
+                class="admin-categories__form-select"
+                [ngModel]="newBrandRank()"
+                (ngModelChange)="newBrandRank.set($event)">
+                <option>Hạng 1 - VIP Trưng bày trung tâm</option>
+                <option>Hạng 2 - Bộ sưu tập Boutique</option>
+                <option>Hạng 3 - Thương hiệu tiêu chuẩn</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="admin-categories__form-label">Logo &amp; Flacon Đại Diện</label>
+            <div
+              class="admin-categories__upload-box"
+              (click)="showToast('Chọn tệp logo thương hiệu...')">
+              <span class="material-symbols-outlined text-primary text-[32px]">upload_file</span>
+              <p class="admin-categories__upload-main-text">Kéo thả logo định dạng SVG hoặc PNG trong suốt</p>
+              <p class="admin-categories__upload-sub-text">Tỷ lệ khuyến nghị 1:1, tối đa 2MB</p>
+            </div>
+          </div>
+
+          <div>
+            <label class="admin-categories__form-label">Mô Tả Triết Lý Hương Của Hãng</label>
+            <textarea
+              class="admin-categories__form-textarea"
+              rows="3"
+              placeholder="Tóm tắt ngắn gọn câu chuyện của Master Perfumer phục vụ hiển thị trên popup thông tin khách hàng..."
+              [ngModel]="newBrandPhilosophy()"
+              (ngModelChange)="newBrandPhilosophy.set($event)"></textarea>
+          </div>
+        </div>
+
+        <footer class="admin-categories__modal-footer">
+          <button type="button" class="admin-categories__btn-modal-cancel font-label" (click)="closeModal()">
+            Hủy bỏ
+          </button>
+          <button type="button" class="admin-categories__btn-modal-save font-label" (click)="saveBrand()">
+            Lưu Thương Hiệu
+          </button>
+        </footer>
+      </div>
+    </div>
+  }
+
+  <!-- ==================== MODAL: ADD NOTE ==================== -->
+  @if (activeModal() === 'note') {
+    <div class="admin-categories__modal-portal" role="dialog" aria-modal="true" aria-labelledby="modal-note-title">
+      <div class="admin-categories__modal-backdrop" (click)="closeModal()"></div>
+      <div class="admin-categories__modal-card admin-categories__modal-card--medium">
+        <header class="admin-categories__modal-header">
+          <div>
+            <span class="admin-categories__modal-eyebrow font-label">Thư Viện Khứu Giác</span>
+            <h3 class="admin-categories__modal-title font-headline" id="modal-note-title">
+              Thêm Note Hương Mới
+            </h3>
+          </div>
+          <button type="button" class="admin-categories__modal-close-btn" (click)="closeModal()" aria-label="Đóng">
+            <span class="material-symbols-outlined text-[24px]">close</span>
+          </button>
+        </header>
+
+        <div class="admin-categories__modal-body font-label">
+          <div>
+            <label class="admin-categories__form-label">Tên Note Hương (Tiếng Việt &amp; Quốc Tế)</label>
+            <input
+              type="text"
+              class="admin-categories__form-input"
+              placeholder="Ví dụ: Rêu sồi (Oakmoss), Gỗ Guaiac..."
+              [ngModel]="newNoteName()"
+              (ngModelChange)="newNoteName.set($event)" />
+          </div>
+
+          <div class="admin-categories__form-grid-2">
+            <div>
+              <label class="admin-categories__form-label">Vị Trí Kim Tự Tháp</label>
+              <select
+                class="admin-categories__form-select"
+                [ngModel]="newNoteTier()"
+                (ngModelChange)="newNoteTier.set($event)">
+                <option value="top">Note Đầu (Top Note)</option>
+                <option value="heart">Note Giữa (Heart Note)</option>
+                <option value="base">Note Đáy (Base Note)</option>
+              </select>
+            </div>
+            <div>
+              <label class="admin-categories__form-label">Thuộc Nhóm Hương Cốt Lõi</label>
+              <select
+                class="admin-categories__form-select"
+                [ngModel]="newNoteFamily()"
+                (ngModelChange)="newNoteFamily.set($event)">
+                <option>Gỗ &amp; Trầm Hương</option>
+                <option>Cam Chanh Tươi Mát</option>
+                <option>Hoa Cỏ Grasse</option>
+                <option>Hổ Phách &amp; Vani</option>
+                <option>Da Thuộc &amp; Thuốc Lá</option>
+                <option>Hương Biển (Aquatic)</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="admin-categories__form-label">Mô Tả Cảm Giác Hương (Scent Impression)</label>
+            <input
+              type="text"
+              class="admin-categories__form-input"
+              placeholder="Gợi ý: Mịn màng, phấn nhẹ, thơm lừng khói, ấm áp..."
+              [ngModel]="newNoteImpression()"
+              (ngModelChange)="newNoteImpression.set($event)" />
+          </div>
+        </div>
+
+        <footer class="admin-categories__modal-footer">
+          <button type="button" class="admin-categories__btn-modal-cancel font-label" (click)="closeModal()">
+            Đóng
+          </button>
+          <button type="button" class="admin-categories__btn-modal-save font-label" (click)="saveNote()">
+            Tạo Note Hương
+          </button>
+        </footer>
+      </div>
+    </div>
+  }
+
+  <!-- ==================== MODAL: OLFACTORY VECTOR MATRIX ==================== -->
+  @if (activeModal() === 'matrix') {
+    <div class="admin-categories__modal-portal" role="dialog" aria-modal="true" aria-labelledby="modal-matrix-title">
+      <div class="admin-categories__modal-backdrop" (click)="closeModal()"></div>
+      <div class="admin-categories__modal-card admin-categories__modal-card--wide">
+        <header class="admin-categories__modal-header">
+          <div>
+            <span class="admin-categories__modal-eyebrow font-label text-tertiary">Thuật Toán Trọng Số</span>
+            <h3 class="admin-categories__modal-title font-headline" id="modal-matrix-title">
+              Ma Trận Tương Thích Khứu Giác (Olfactory Vector Matrix)
+            </h3>
+          </div>
+          <button type="button" class="admin-categories__modal-close-btn" (click)="closeModal()" aria-label="Đóng">
+            <span class="material-symbols-outlined text-[24px]">close</span>
+          </button>
+        </header>
+
+        <p class="admin-categories__modal-desc">
+          Ma trận xác định tỷ lệ gợi ý chéo giữa các tầng nốt hương khi khách hàng thực hiện bài kiểm tra mùi hương cá nhân (Scent Personality Quiz) tại Salon hoặc Website.
+        </p>
+
+        <!-- Matrix Heatmap Table -->
+        <div class="admin-categories__matrix-table-wrap">
+          <table class="admin-categories__matrix-table font-label">
+            <thead>
+              <tr>
+                <th scope="col" class="text-left">Nhóm Trọng Yếu</th>
+                <th scope="col">Woody</th>
+                <th scope="col">Citrus</th>
+                <th scope="col">Floral</th>
+                <th scope="col">Amber</th>
+                <th scope="col">Leather</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="admin-categories__matrix-header-cell">Woody / Oud</td>
+                <td class="admin-categories__heat admin-categories__heat--high font-bold">1.0</td>
+                <td class="admin-categories__heat admin-categories__heat--low">0.4</td>
+                <td class="admin-categories__heat admin-categories__heat--med">0.7</td>
+                <td class="admin-categories__heat admin-categories__heat--high font-bold">0.9</td>
+                <td class="admin-categories__heat admin-categories__heat--high font-bold">0.95</td>
+              </tr>
+              <tr>
+                <td class="admin-categories__matrix-header-cell">Citrus Fresh</td>
+                <td class="admin-categories__heat admin-categories__heat--low">0.4</td>
+                <td class="admin-categories__heat admin-categories__heat--high font-bold">1.0</td>
+                <td class="admin-categories__heat admin-categories__heat--med">0.8</td>
+                <td class="admin-categories__heat admin-categories__heat--vlow">0.2</td>
+                <td class="admin-categories__heat admin-categories__heat--vlow">0.1</td>
+              </tr>
+              <tr>
+                <td class="admin-categories__matrix-header-cell">Floral Grasse</td>
+                <td class="admin-categories__heat admin-categories__heat--med">0.7</td>
+                <td class="admin-categories__heat admin-categories__heat--med">0.8</td>
+                <td class="admin-categories__heat admin-categories__heat--high font-bold">1.0</td>
+                <td class="admin-categories__heat admin-categories__heat--med">0.75</td>
+                <td class="admin-categories__heat admin-categories__heat--low">0.3</td>
+              </tr>
+              <tr>
+                <td class="admin-categories__matrix-header-cell">Amber Vanilla</td>
+                <td class="admin-categories__heat admin-categories__heat--high font-bold">0.9</td>
+                <td class="admin-categories__heat admin-categories__heat--vlow">0.2</td>
+                <td class="admin-categories__heat admin-categories__heat--med">0.75</td>
+                <td class="admin-categories__heat admin-categories__heat--high font-bold">1.0</td>
+                <td class="admin-categories__heat admin-categories__heat--med font-bold">0.85</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <footer class="admin-categories__matrix-footer font-label">
+          <span class="admin-categories__matrix-status">
+            <span class="admin-categories__matrix-dot"></span>
+            <span>Thuật toán tự học dựa trên 12,400 lượt thử mùi thực tế</span>
+          </span>
+          <button type="button" class="admin-categories__btn-primary font-label" (click)="closeModal()">
+            Đã Hiểu
+          </button>
+        </footer>
+      </div>
+    </div>
+  }
+
+  <!-- Toast Notification -->
+  @if (toastMessage()) {
+    <div class="admin-categories__toast-portal" role="status" aria-live="polite">
+      <span class="material-symbols-outlined text-[20px] text-tertiary">check_circle</span>
+      <span>{{ toastMessage() }}</span>
+    </div>
   }
 </div>
