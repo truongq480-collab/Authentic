@@ -5,7 +5,7 @@
  * Skin Chemistry Tester Vials và The 100% Decant Offset Protocol.
  */
 
-import { Product } from './product.model';
+import { Product } from '../../../core/models/product.model';
 
 /**
  * Bộ Tủ Hương Bỏ Túi (Curated Discovery Coffret Sets - Hộp 3 hoặc 5 ống chiết)
