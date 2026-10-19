@@ -92,7 +92,7 @@ export class OrdersComponent {
   /** Sự kiện sao chép mã hoặc thông báo cho component cha */
   readonly toastNotify = output<string>();
 
-  /** Đơn hàng mẫu mặc định khi chưa có đơn thực tế */
+  /** Đơn hàng mẫu mặc định khi chưa có đơn thực tế (Đồng bộ nguyên bản Checkout) */
   private readonly fallbackOrder = {
     id: 'LX-2025-88392',
     orderTime: '08:45, Hôm nay (14/05/2025)',
@@ -104,34 +104,34 @@ export class OrdersComponent {
         titleLines: ['Tiếp Nhận Đơn', '& Ghi Sổ Boutique'],
         badge: 'Đã Tiếp Nhận Đơn',
         badgeType: 'success',
-        time: '09:15 • Hoàn tất',
+        time: 'Vừa xong • Hoàn tất',
         icon: 'check',
         status: 'completed',
       },
       {
         step: 2,
         titleLines: ['Nghệ Thuật Chiết', '& Niêm Phong Khí Trơ'],
-        badge: 'Đã Chiết Lab Vô Trùng',
-        badgeType: 'success',
-        time: '10:30 • Khử trùng UV',
+        badge: 'Đang Chuẩn Bị Hàng',
+        badgeType: 'active',
+        time: 'Đang xử lý tại Lab...',
         icon: 'science',
-        status: 'completed',
+        status: 'active',
       },
       {
         step: 3,
         titleLines: ['Hành Trình Bảo Ôn', 'Tiêu Chuẩn 20°C'],
-        badge: 'Đang Giao Hỏa Tốc',
-        badgeType: 'active',
-        time: '11:15 • Thùng xe 19.5°C',
+        badge: 'Đang Giao Hàng',
+        badgeType: 'default',
+        time: 'Dự kiến theo lịch trình',
         icon: 'ac_unit',
-        status: 'active',
+        status: 'pending',
       },
       {
         step: 4,
         titleLines: ['Bàn Giao Bưu Kiện', 'Tận Tay Quý Khách'],
-        badge: 'Chờ Bàn Giao',
+        badge: 'Giao Hàng Xong',
         badgeType: 'default',
-        time: 'Dự kiến 12:00',
+        time: 'Chờ giao đến',
         icon: 'home_pin',
         status: 'pending',
       },
@@ -179,7 +179,7 @@ export class OrdersComponent {
 
   /**
    * Dữ liệu Đơn Hàng Đang Giao Thời Gian Thực:
-   * Tự động đồng bộ với đơn hàng thực tế vừa đặt từ Checkout hoặc fallback về mẫu cao cấp
+   * Tự động đồng bộ với đơn hàng thực tế vừa đặt từ Checkout theo đúng bộ nhãn nguyên bản của Checkout
    */
   get liveOrder() {
     const active = this.activeOrder();
@@ -190,11 +190,108 @@ export class OrdersComponent {
           ', Hôm nay'
         : '08:45, Hôm nay';
 
-      // Tạo stepper 5 bước 2 tầng chuẩn xác theo tiến trình đơn hàng
+      // Tạo stepper 5 bước 2 tầng chuẩn xác theo bộ nhãn nguyên bản của Checkout
       const status = active.status;
       let stepper: OrderTrackingStep[];
 
-      if (status === 'PENDING_DECANT') {
+      if (status === 'SHIPPING' || status === 'DECANTED_COMPLETED') {
+        stepper = [
+          {
+            step: 1,
+            titleLines: ['Tiếp Nhận Đơn', '& Ghi Sổ Boutique'],
+            badge: 'Đã Tiếp Nhận Đơn',
+            badgeType: 'success',
+            time: 'Vừa xong • Hoàn tất',
+            icon: 'check',
+            status: 'completed',
+          },
+          {
+            step: 2,
+            titleLines: ['Nghệ Thuật Chiết', '& Niêm Phong Khí Trơ'],
+            badge: 'Đang Chuẩn Bị Hàng',
+            badgeType: 'success',
+            time: '10:30 • Hoàn tất',
+            icon: 'science',
+            status: 'completed',
+          },
+          {
+            step: 3,
+            titleLines: ['Hành Trình Bảo Ôn', 'Tiêu Chuẩn 20°C'],
+            badge: 'Đang Giao Hàng',
+            badgeType: 'active',
+            time: '11:15 • Thùng xe 19.5°C',
+            icon: 'ac_unit',
+            status: 'active',
+          },
+          {
+            step: 4,
+            titleLines: ['Bàn Giao Bưu Kiện', 'Tận Tay Quý Khách'],
+            badge: 'Giao Hàng Xong',
+            badgeType: 'default',
+            time: 'Chờ giao đến',
+            icon: 'home_pin',
+            status: 'pending',
+          },
+          {
+            step: 5,
+            titleLines: ['Khai Mở Mùi Hương', '& Kích Hoạt Bảo Hành'],
+            badge: 'Đơn Hàng Hoàn Tất',
+            badgeType: 'default',
+            time: 'Đặc quyền VIP',
+            icon: 'verified',
+            status: 'pending',
+          },
+        ];
+      } else if (status === 'COMPLETED') {
+        stepper = [
+          {
+            step: 1,
+            titleLines: ['Tiếp Nhận Đơn', '& Ghi Sổ Boutique'],
+            badge: 'Đã Tiếp Nhận Đơn',
+            badgeType: 'success',
+            time: 'Vừa xong • Hoàn tất',
+            icon: 'check',
+            status: 'completed',
+          },
+          {
+            step: 2,
+            titleLines: ['Nghệ Thuật Chiết', '& Niêm Phong Khí Trơ'],
+            badge: 'Đang Chuẩn Bị Hàng',
+            badgeType: 'success',
+            time: 'Đã hoàn tất',
+            icon: 'science',
+            status: 'completed',
+          },
+          {
+            step: 3,
+            titleLines: ['Hành Trình Bảo Ôn', 'Tiêu Chuẩn 20°C'],
+            badge: 'Đang Giao Hàng',
+            badgeType: 'success',
+            time: 'Đã hoàn tất',
+            icon: 'ac_unit',
+            status: 'completed',
+          },
+          {
+            step: 4,
+            titleLines: ['Bàn Giao Bưu Kiện', 'Tận Tay Quý Khách'],
+            badge: 'Giao Hàng Xong',
+            badgeType: 'success',
+            time: 'Đã nhận hàng',
+            icon: 'home_pin',
+            status: 'completed',
+          },
+          {
+            step: 5,
+            titleLines: ['Khai Mở Mùi Hương', '& Kích Hoạt Bảo Hành'],
+            badge: 'Đơn Hàng Hoàn Tất',
+            badgeType: 'active',
+            time: 'Đặc quyền VIP',
+            icon: 'verified',
+            status: 'active',
+          },
+        ];
+      } else {
+        // Mặc định hoặc PENDING_DECANT: Bước 2 active y hệt ảnh Checkout của quý khách!
         stepper = [
           {
             step: 1,
@@ -229,103 +326,6 @@ export class OrdersComponent {
             badge: 'Giao Hàng Xong',
             badgeType: 'default',
             time: 'Chờ giao đến',
-            icon: 'home_pin',
-            status: 'pending',
-          },
-          {
-            step: 5,
-            titleLines: ['Khai Mở Mùi Hương', '& Kích Hoạt Bảo Hành'],
-            badge: 'Đơn Hàng Hoàn Tất',
-            badgeType: 'default',
-            time: 'Đặc quyền VIP',
-            icon: 'verified',
-            status: 'pending',
-          },
-        ];
-      } else if (status === 'DECANTING') {
-        stepper = [
-          {
-            step: 1,
-            titleLines: ['Tiếp Nhận Đơn', '& Ghi Sổ Boutique'],
-            badge: 'Đã Tiếp Nhận Đơn',
-            badgeType: 'success',
-            time: 'Đã duyệt sổ',
-            icon: 'check',
-            status: 'completed',
-          },
-          {
-            step: 2,
-            titleLines: ['Nghệ Thuật Chiết', '& Niêm Phong Khí Trơ'],
-            badge: 'Đang Chiết Lab Vô Trùng',
-            badgeType: 'active',
-            time: 'Khử trùng UV & Rút tinh dầu',
-            icon: 'science',
-            status: 'active',
-          },
-          {
-            step: 3,
-            titleLines: ['Hành Trình Bảo Ôn', 'Tiêu Chuẩn 20°C'],
-            badge: 'Chờ Xuất Kho Xe Lạnh',
-            badgeType: 'default',
-            time: 'Dự kiến 11:30',
-            icon: 'ac_unit',
-            status: 'pending',
-          },
-          {
-            step: 4,
-            titleLines: ['Bàn Giao Bưu Kiện', 'Tận Tay Quý Khách'],
-            badge: 'Chờ Bàn Giao',
-            badgeType: 'default',
-            time: 'Chờ giao đến',
-            icon: 'home_pin',
-            status: 'pending',
-          },
-          {
-            step: 5,
-            titleLines: ['Khai Mở Mùi Hương', '& Kích Hoạt Bảo Hành'],
-            badge: 'Đơn Hàng Hoàn Tất',
-            badgeType: 'default',
-            time: 'Đặc quyền VIP',
-            icon: 'verified',
-            status: 'pending',
-          },
-        ];
-      } else {
-        // Mặc định hoặc SHIPPING: Đã chiết xong, xe lạnh đang giao
-        stepper = [
-          {
-            step: 1,
-            titleLines: ['Tiếp Nhận Đơn', '& Ghi Sổ Boutique'],
-            badge: 'Đã Tiếp Nhận Đơn',
-            badgeType: 'success',
-            time: '09:15 • Hoàn tất',
-            icon: 'check',
-            status: 'completed',
-          },
-          {
-            step: 2,
-            titleLines: ['Nghệ Thuật Chiết', '& Niêm Phong Khí Trơ'],
-            badge: 'Đã Chiết Lab Vô Trùng',
-            badgeType: 'success',
-            time: '10:30 • Khử trùng UV',
-            icon: 'science',
-            status: 'completed',
-          },
-          {
-            step: 3,
-            titleLines: ['Hành Trình Bảo Ôn', 'Tiêu Chuẩn 20°C'],
-            badge: 'Đang Giao Hỏa Tốc',
-            badgeType: 'active',
-            time: '11:15 • Thùng xe 19.5°C',
-            icon: 'ac_unit',
-            status: 'active',
-          },
-          {
-            step: 4,
-            titleLines: ['Bàn Giao Bưu Kiện', 'Tận Tay Quý Khách'],
-            badge: 'Chờ Bàn Giao',
-            badgeType: 'default',
-            time: 'Dự kiến 12:00',
             icon: 'home_pin',
             status: 'pending',
           },
