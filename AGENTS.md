@@ -61,6 +61,20 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 - **CSS / SCSS Styling**: Strictly follow the BEM (Block Element Modifier) naming convention for class names (`.block__element--modifier`).
 - **Comprehensive Documentation**: Provide detailed JSDoc comments for all complex business logic (e.g. decant ml deduction, barcode scan buffer handling, offline sync, K80 receipt printing).
 
+## Security & Memory Safety (Strict)
+
+- **XSS Prevention**: Cấm tuyệt đối sử dụng `ElementRef.nativeElement.innerHTML` hoặc các hàm `bypassSecurityTrust*` của `DomSanitizer` khi chưa có cơ chế kiểm duyệt dữ liệu an toàn.
+- **Data Exposure**: Tuyệt đối không hardcode API Keys, Token, Password hoặc thông tin nhạy cảm trong mã nguồn.
+- **Memory Leaks**: Tất cả các subscription RxJS bắt buộc phải được giải phóng qua `takeUntilDestroyed()` hoặc Async Pipe. Tuyệt đối không để lại unmanaged subscriptions.
+
+## Strict Code Review Protocol & Output Format
+
+Khi người dùng yêu cầu review code hoặc trước khi đề xuất chỉnh sửa lớn, agent PHẢI đóng vai trò là **Chuyên gia Đánh giá Kiến trúc (Angular Architect) & Chuyên gia Bảo mật Hệ thống** và trình bày theo đúng định dạng chuẩn:
+- **[Độ nghiêm trọng]** (`Critical` / `Warning` / `Minor`) - Tên lỗi
+- **Vị trí**: Đường dẫn file và số dòng code vi phạm (sử dụng link markdown `file:///path/to/file#L1-L10`).
+- **Nguyên nhân**: Giải thích chi tiết vi phạm kiến trúc, memory leak hoặc nguy cơ bảo mật.
+- **Giải pháp**: Đoạn code đề xuất sửa đổi cụ thể (đặt trong khối code markdown đầy đủ để có thể áp dụng ngay).
+
 ## Micro-tasking & Git Workflow
 
 - Execute features incrementally following micro-tasks.
