@@ -229,6 +229,9 @@
   flex-direction: column;
   justify-content: space-between;
   text-decoration: none;
+  text-align: left;
+  width: 100%;
+  font-family: inherit;
   box-shadow: $shadow-sm;
   transition: all $transition-base;
   cursor: pointer;

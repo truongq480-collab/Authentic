@@ -34,8 +34,12 @@
 
       <!-- 3 Action Quick-Nav Cards -->
       <div class="atelier-studio-bar__cards-grid">
-        <!-- Card 1: Coffret Sets -->
-        <a href="#coffret-sets" class="atelier-nav-card">
+        <!-- Card 1: Coffret Sets / Tự Phối Bespoke Box -->
+        <button
+          type="button"
+          class="atelier-nav-card"
+          (click)="openBespokeModal(3)"
+        >
           <div class="atelier-nav-card__top">
             <div class="atelier-nav-card__icon-wrap">
               <span class="material-symbols-outlined">inventory_2</span>
@@ -49,10 +53,10 @@
             </p>
           </div>
           <div class="atelier-nav-card__footer">
-            <span class="atelier-nav-card__action-text">Khám Phá Coffret Sets</span>
+            <span class="atelier-nav-card__action-text">Tự Phối Ngay (Set 3-5 Mùi)</span>
             <span class="material-symbols-outlined atelier-nav-card__arrow">arrow_forward</span>
           </div>
-        </a>
+        </button>
 
         <!-- Card 2: Refill Station -->
         <a href="#refill-station" class="atelier-nav-card">
