@@ -1,0 +1,155 @@
+<div class="admin-categories">
+  @if (toastMessage()) {
+    <div class="admin-categories__toast" role="status" aria-live="polite">
+      <span class="material-symbols-outlined text-[18px]">verified</span>
+      <span>{{ toastMessage() }}</span>
+    </div>
+  }
+
+  <!-- Header -->
+  <header class="admin-categories__header">
+    <div class="admin-categories__title-group">
+      <div class="admin-categories__eyebrow">
+        <span class="material-symbols-outlined text-[16px]">category</span>
+        <span>DANH MỤC & NOTE HƯƠNG</span>
+      </div>
+      <h1 class="admin-categories__title font-headline">Hệ Thống Phân Loại Khứu Giác & Kim Tự Tháp Nốt Hương</h1>
+      <p class="admin-categories__subtitle">
+        Quản lý các nhóm hương gia truyền, từ điển phân tử mùi hương và tiêu chuẩn nồng độ tinh dầu quốc tế IFRA.
+      </p>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="admin-categories__tab-pills">
+      <button
+        type="button"
+        class="admin-categories__tab-btn"
+        [class.admin-categories__tab-btn--active]="activeTab() === 'families'"
+        (click)="setTab('families')">
+        Nhóm Hương (Families)
+      </button>
+      <button
+        type="button"
+        class="admin-categories__tab-btn"
+        [class.admin-categories__tab-btn--active]="activeTab() === 'pyramid'"
+        (click)="setTab('pyramid')">
+        Từ Điển Nốt Hương (Pyramid)
+      </button>
+      <button
+        type="button"
+        class="admin-categories__tab-btn"
+        [class.admin-categories__tab-btn--active]="activeTab() === 'concentrations'"
+        (click)="setTab('concentrations')">
+        Tiêu Chuẩn Nồng Độ (IFRA)
+      </button>
+    </div>
+  </header>
+
+  <!-- TAB 1: Olfactory Families -->
+  @if (activeTab() === 'families') {
+    <section class="admin-categories__families-grid">
+      @for (fam of scentFamilies(); track fam.id) {
+        <article class="admin-categories__family-card">
+          <div class="admin-categories__family-header">
+            <div>
+              <span class="admin-categories__family-french">{{ fam.frenchName }}</span>
+              <h2 class="admin-categories__family-name font-headline">{{ fam.name }}</h2>
+            </div>
+            <span class="admin-categories__family-count">{{ fam.productCount }} Tác phẩm</span>
+          </div>
+
+          <p class="admin-categories__family-desc">{{ fam.description }}</p>
+
+          <div class="admin-categories__notes-preview">
+            <span class="admin-categories__notes-title">Nốt hương đặc trưng:</span>
+            <div class="admin-categories__notes-tags">
+              @for (note of fam.prominentNotes; track note) {
+                <span class="admin-categories__note-pill">{{ note }}</span>
+              }
+            </div>
+          </div>
+
+          <div class="admin-categories__family-footer">
+            <div class="admin-categories__color-preview" [style.backgroundColor]="fam.colorCode"></div>
+            <button
+              type="button"
+              class="admin-categories__btn-action"
+              (click)="showToast('Đang mở trình chỉnh sửa nhóm hương ' + fam.name)">
+              Chỉnh sửa nhóm
+            </button>
+          </div>
+        </article>
+      }
+    </section>
+  }
+
+  <!-- TAB 2: Fragrance Pyramid Notes Dictionary -->
+  @if (activeTab() === 'pyramid') {
+    <section class="admin-categories__pyramid-section">
+      <div class="admin-categories__table-card">
+        <table class="admin-categories__table">
+          <thead>
+            <tr>
+              <th>Tên Nốt Hương</th>
+              <th>Tên Tiếng Việt</th>
+              <th class="text-center">Tầng Kim Tự Tháp</th>
+              <th>Nhóm Hương Trực Thuộc</th>
+              <th class="text-center">Số Chai Sử Dụng</th>
+              <th class="text-right">Thao Tác</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of notesList(); track item.id) {
+              <tr class="admin-categories__table-row">
+                <td><strong class="font-headline text-on-surface">{{ item.name }}</strong></td>
+                <td>{{ item.vietnameseName }}</td>
+                <td class="text-center">
+                  <span
+                    class="admin-categories__tier-badge"
+                    [class.admin-categories__tier-badge--top]="item.pyramidTier === 'top'"
+                    [class.admin-categories__tier-badge--heart]="item.pyramidTier === 'heart'"
+                    [class.admin-categories__tier-badge--base]="item.pyramidTier === 'base'">
+                    {{ item.pyramidTier === 'top' ? 'Hương Đầu (Top)' : item.pyramidTier === 'heart' ? 'Hương Giữa (Heart)' : 'Hương Đáy (Base)' }}
+                  </span>
+                </td>
+                <td>{{ item.scentFamily }}</td>
+                <td class="text-center font-mono font-medium">{{ item.usageCount }} chai</td>
+                <td class="text-right">
+                  <button type="button" class="admin-categories__btn-icon" (click)="showToast('Chỉnh sửa nốt ' + item.name)">
+                    <span class="material-symbols-outlined text-[16px]">edit</span>
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+
+  <!-- TAB 3: Concentrations Standards (IFRA) -->
+  @if (activeTab() === 'concentrations') {
+    <section class="admin-categories__concentration-grid">
+      <div class="admin-categories__conc-card">
+        <span class="admin-categories__conc-badge">Đậm Đặc Nhất</span>
+        <h3 class="admin-categories__conc-name font-headline">Extrait de Parfum</h3>
+        <p class="admin-categories__conc-rate">Tỷ lệ tinh dầu: <strong>20% - 40%</strong></p>
+        <p class="admin-categories__conc-desc">Độ lưu hương trên 12h - 24h. Tinh chất đậm đặc tối đa, bám tỏa quý phái, dùng phương pháp rút chân không tránh oxy hóa.</p>
+      </div>
+
+      <div class="admin-categories__conc-card">
+        <span class="admin-categories__conc-badge admin-categories__conc-badge--gold">Tiêu Chuẩn Niche</span>
+        <h3 class="admin-categories__conc-name font-headline">Eau de Parfum (EDP)</h3>
+        <p class="admin-categories__conc-rate">Tỷ lệ tinh dầu: <strong>15% - 20%</strong></p>
+        <p class="admin-categories__conc-desc">Độ lưu hương từ 8h - 12h. Nồng độ phổ biến nhất cho các sáng tạo nghệ thuật Haute Parfumerie đương đại.</p>
+      </div>
+
+      <div class="admin-categories__conc-card">
+        <span class="admin-categories__conc-badge admin-categories__conc-badge--neutral">Thanh Thoát</span>
+        <h3 class="admin-categories__conc-name font-headline">Eau de Toilette (EDT)</h3>
+        <p class="admin-categories__conc-rate">Tỷ lệ tinh dầu: <strong>8% - 15%</strong></p>
+        <p class="admin-categories__conc-desc">Độ lưu hương từ 4h - 6h. Tươi mát, nốt hương đầu bung tỏa rực rỡ, thích hợp ban ngày và khí hậu nhiệt đới.</p>
+      </div>
+    </section>
+  }
+</div>

@@ -1,0 +1,135 @@
+<div class="admin-settings">
+  @if (toastMessage()) {
+    <div class="admin-settings__toast" role="status" aria-live="polite">
+      <span class="material-symbols-outlined text-[18px]">verified</span>
+      <span>{{ toastMessage() }}</span>
+    </div>
+  }
+
+  <!-- Header -->
+  <header class="admin-settings__header">
+    <div class="admin-settings__title-group">
+      <div class="admin-settings__eyebrow">
+        <span class="material-symbols-outlined text-[16px]">settings</span>
+        <span>HỆ THỐNG & CẤU HÌNH PHÒNG LAB</span>
+      </div>
+      <h1 class="admin-settings__title font-headline">Cài Đặt Hệ Thống & Kiểm Chuẩn Vận Hành</h1>
+      <p class="admin-settings__subtitle">
+        Quản lý thông số kỹ thuật buồng chiết vô trùng ISO, cấu hình chuỗi Salon Privé và cổng kết nối giao nhận bảo ôn.
+      </p>
+    </div>
+
+    <button type="button" class="admin-settings__btn-primary" (click)="saveSettings()">
+      <span class="material-symbols-outlined text-[16px]">save</span>
+      <span>Lưu Cấu Hình</span>
+    </button>
+  </header>
+
+  <div class="admin-settings__grid">
+    <!-- Lab Temperature & ISO Calibration -->
+    <section class="admin-settings__card">
+      <div class="admin-settings__card-header">
+        <span class="material-symbols-outlined text-primary text-[22px]">thermostat</span>
+        <h2 class="admin-settings__card-title font-headline">Tiêu Chuẩn Phòng Lab San Chiết</h2>
+      </div>
+
+      <div class="admin-settings__form-group">
+        <label class="admin-settings__label">Nhiệt độ mục tiêu buồng chiết (°C)</label>
+        <input
+          type="number"
+          step="0.1"
+          class="admin-settings__input"
+          [ngModel]="targetLabTemp()"
+          (ngModelChange)="targetLabTemp.set($event)" />
+        <span class="admin-settings__help">Ngưỡng chuẩn tối ưu để ngăn bốc hơi phân tử cồn tinh khiết</span>
+      </div>
+
+      <div class="admin-settings__form-row">
+        <div class="admin-settings__form-group">
+          <label class="admin-settings__label">Ngưỡng nhiệt tối thiểu (°C)</label>
+          <input
+            type="number"
+            step="0.1"
+            class="admin-settings__input"
+            [ngModel]="minTempTolerance()"
+            (ngModelChange)="minTempTolerance.set($event)" />
+        </div>
+        <div class="admin-settings__form-group">
+          <label class="admin-settings__label">Ngưỡng nhiệt tối đa cảnh báo (°C)</label>
+          <input
+            type="number"
+            step="0.1"
+            class="admin-settings__input"
+            [ngModel]="maxTempTolerance()"
+            (ngModelChange)="maxTempTolerance.set($event)" />
+        </div>
+      </div>
+
+      <div class="admin-settings__form-group">
+        <label class="admin-settings__label">Áp suất dương buồng vô trùng (mbar)</label>
+        <input
+          type="number"
+          class="admin-settings__input"
+          [ngModel]="positivePressureMbar()"
+          (ngModelChange)="positivePressureMbar.set($event)" />
+        <span class="admin-settings__help">Duy trì chênh áp dương ngăn bụi mịn xâm nhập (ISO 14644-1)</span>
+      </div>
+    </section>
+
+    <!-- General Brand & Salon Privé Boutique Info -->
+    <section class="admin-settings__card">
+      <div class="admin-settings__card-header">
+        <span class="material-symbols-outlined text-primary text-[22px]">storefront</span>
+        <h2 class="admin-settings__card-title font-headline">Thông Tin Thương Hiệu & Concierge</h2>
+      </div>
+
+      <div class="admin-settings__form-group">
+        <label class="admin-settings__label">Tên Thương Hiệu Hiển Thị</label>
+        <input
+          type="text"
+          class="admin-settings__input"
+          [ngModel]="salonName()"
+          (ngModelChange)="salonName.set($event)" />
+      </div>
+
+      <div class="admin-settings__form-group">
+        <label class="admin-settings__label">Tổng Đài Concierge Thượng Khách</label>
+        <input
+          type="text"
+          class="admin-settings__input font-mono"
+          [ngModel]="hotline()"
+          (ngModelChange)="hotline.set($event)" />
+      </div>
+
+      <div class="admin-settings__form-group">
+        <label class="admin-settings__label">Hộp Thư Tiếp Nhận Yêu Cầu Riêng</label>
+        <input
+          type="email"
+          class="admin-settings__input font-mono"
+          [ngModel]="contactEmail()"
+          (ngModelChange)="contactEmail.set($event)" />
+      </div>
+
+      <!-- Switches -->
+      <div class="admin-settings__switches">
+        <label class="admin-settings__switch-label">
+          <input
+            type="checkbox"
+            class="admin-settings__checkbox"
+            [ngModel]="autoSealWaxStamp()"
+            (ngModelChange)="autoSealWaxStamp.set($event)" />
+          <span>Bắt buộc triện sáp ong gia huy thủ công cho mọi ống decant</span>
+        </label>
+
+        <label class="admin-settings__switch-label">
+          <input
+            type="checkbox"
+            class="admin-settings__checkbox"
+            [ngModel]="refrigeratedCourierOnly()"
+            (ngModelChange)="refrigeratedCourierOnly.set($event)" />
+          <span>Chỉ sử dụng đội giao nhận xe máy thùng lạnh 20°C nội thành</span>
+        </label>
+      </div>
+    </section>
+  </div>
+</div>

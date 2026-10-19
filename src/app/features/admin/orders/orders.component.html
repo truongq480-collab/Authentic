@@ -1,0 +1,192 @@
+<div class="admin-orders">
+  @if (toastMessage()) {
+    <div class="admin-orders__toast" role="status" aria-live="polite">
+      <span class="material-symbols-outlined text-[18px]">verified</span>
+      <span>{{ toastMessage() }}</span>
+    </div>
+  }
+
+  <!-- Header -->
+  <header class="admin-orders__header">
+    <div class="admin-orders__title-group">
+      <div class="admin-orders__eyebrow">
+        <span class="material-symbols-outlined text-[16px]">shopping_bag</span>
+        <span>VẬN HÀNH & TRẠM SAN CHIẾT</span>
+      </div>
+      <h1 class="admin-orders__title font-headline">Quản Lý Đơn Hàng & Phòng Lab Vô Trùng</h1>
+      <p class="admin-orders__subtitle">
+        Theo dõi tiến trình từ khâu chuẩn bị vial, hút chân không, đóng triện sáp gia huy đến xuất kho xe lạnh.
+      </p>
+    </div>
+  </header>
+
+  <!-- Filter Toolbar -->
+  <div class="admin-orders__toolbar">
+    <div class="admin-orders__search-wrap">
+      <span class="material-symbols-outlined admin-orders__search-icon">search</span>
+      <input
+        type="text"
+        class="admin-orders__search-input"
+        placeholder="Tìm theo mã đơn (#LX-...), tên Thượng Khách, địa chỉ..."
+        [ngModel]="searchQuery()"
+        (ngModelChange)="searchQuery.set($event)" />
+    </div>
+
+    <div class="admin-orders__status-pills">
+      <button
+        type="button"
+        class="admin-orders__pill"
+        [class.admin-orders__pill--active]="statusFilter() === 'all'"
+        (click)="statusFilter.set('all')">
+        Tất cả ({{ orders().length }})
+      </button>
+      <button
+        type="button"
+        class="admin-orders__pill"
+        [class.admin-orders__pill--active]="statusFilter() === 'PENDING_DECANT'"
+        (click)="statusFilter.set('PENDING_DECANT')">
+        Chờ chiết
+      </button>
+      <button
+        type="button"
+        class="admin-orders__pill"
+        [class.admin-orders__pill--active]="statusFilter() === 'DECANTING'"
+        (click)="statusFilter.set('DECANTING')">
+        Đang chiết
+      </button>
+      <button
+        type="button"
+        class="admin-orders__pill"
+        [class.admin-orders__pill--active]="statusFilter() === 'DECANTED_COMPLETED'"
+        (click)="statusFilter.set('DECANTED_COMPLETED')">
+        Đã chiết xong
+      </button>
+    </div>
+  </div>
+
+  <!-- Master-Detail Split Grid -->
+  <div class="admin-orders__split">
+    <!-- Left: Orders List -->
+    <section class="admin-orders__list-card">
+      <div class="admin-orders__list">
+        @for (ord of filteredOrders(); track ord.id) {
+          <article
+            class="admin-orders__item"
+            [class.admin-orders__item--selected]="selectedOrder()?.id === ord.id"
+            (click)="selectOrder(ord)">
+            <div class="admin-orders__item-top">
+              <strong class="admin-orders__order-code font-mono">{{ ord.id }}</strong>
+              <span
+                class="admin-orders__status-tag"
+                [class.admin-orders__status-tag--pending]="ord.status === 'PENDING_DECANT'"
+                [class.admin-orders__status-tag--decanting]="ord.status === 'DECANTING'"
+                [class.admin-orders__status-tag--done]="ord.status === 'DECANTED_COMPLETED'">
+                {{ ord.status === 'PENDING_DECANT' ? 'Chờ chiết rót' : ord.status === 'DECANTING' ? 'Đang san chiết' : 'Chiết hoàn tất' }}
+              </span>
+            </div>
+
+            <div class="admin-orders__item-customer">
+              <span class="admin-orders__cust-name font-headline">{{ ord.customer.name }}</span>
+              <span class="admin-orders__order-price">{{ ord.finalTotal | currencyVnd }}</span>
+            </div>
+
+            <p class="admin-orders__item-summary">
+              {{ ord.items.length }} sản phẩm &bull; {{ ord.items[0].productName }} ({{ ord.items[0].volumeMl | perfumeVolume }})
+            </p>
+          </article>
+        }
+      </div>
+    </section>
+
+    <!-- Right: Order Details & Lab Action Panel -->
+    @if (selectedOrder(); as cur) {
+      <section class="admin-orders__detail-card">
+        <header class="admin-orders__detail-header">
+          <div>
+            <div class="admin-orders__detail-code-row">
+              <h2 class="admin-orders__detail-code font-headline">{{ cur.id }}</h2>
+              <span class="admin-orders__detail-date font-mono">{{ cur.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
+            </div>
+            <p class="admin-orders__detail-cust">
+              Thượng Khách: <strong>{{ cur.customer.name }}</strong> &bull; ĐT: {{ cur.customer.phone }}
+            </p>
+            @if (cur.customer.shippingAddress) {
+              <p class="admin-orders__detail-addr">Địa chỉ giao: {{ cur.customer.shippingAddress }}</p>
+            }
+          </div>
+
+          <div class="admin-orders__detail-actions">
+            @if (cur.status === 'PENDING_DECANT') {
+              <button
+                type="button"
+                class="admin-orders__btn-lab admin-orders__btn-lab--primary"
+                (click)="startDecanting(cur.id)">
+                <span class="material-symbols-outlined text-[16px]">science</span>
+                <span>Bắt Đầu Chiết Rót</span>
+              </button>
+            } @else if (cur.status === 'DECANTING') {
+              <button
+                type="button"
+                class="admin-orders__btn-lab admin-orders__btn-lab--success"
+                (click)="completeDecanting(cur.id)">
+                <span class="material-symbols-outlined text-[16px]">verified</span>
+                <span>Hoàn Tất Chiết & Trừ Tồn Kho</span>
+              </button>
+            }
+
+            <button
+              type="button"
+              class="admin-orders__btn-lab admin-orders__btn-lab--secondary"
+              (click)="printVialLabel(cur.id)">
+              <span class="material-symbols-outlined text-[16px]">print</span>
+              <span>In Tem K80</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- Order Items Breakdown -->
+        <div class="admin-orders__items-table-wrap">
+          <table class="admin-orders__items-table">
+            <thead>
+              <tr>
+                <th>Hương Thơm Chỉ Định</th>
+                <th class="text-center">Quy Cách</th>
+                <th class="text-center">Số Lượng</th>
+                <th class="text-right">Đơn Giá</th>
+                <th class="text-right">Thành Tiền</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of cur.items; track item.itemId) {
+                <tr>
+                  <td>
+                    <strong class="font-headline text-on-surface block">{{ item.productName }}</strong>
+                    <span class="text-xs text-secondary font-mono">ID: {{ item.productId }}</span>
+                  </td>
+                  <td class="text-center">
+                    <span class="admin-orders__vol-badge">{{ item.volumeMl | perfumeVolume }}</span>
+                  </td>
+                  <td class="text-center font-mono font-medium">{{ item.quantity }}</td>
+                  <td class="text-right font-mono">{{ item.unitPrice | currencyVnd }}</td>
+                  <td class="text-right font-mono font-bold">{{ item.totalPrice | currencyVnd }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Order Totals -->
+        <footer class="admin-orders__detail-footer">
+          <div class="admin-orders__footer-notes">
+            <span class="text-xs text-secondary">Phương thức: <strong>{{ cur.paymentMethod }}</strong></span>
+            <span class="text-xs text-secondary">Trạng thái thanh toán: <strong>{{ cur.paymentStatus }}</strong></span>
+          </div>
+          <div class="admin-orders__footer-total">
+            <span class="text-xs text-secondary uppercase tracking-wider font-semibold">Tổng đơn:</span>
+            <strong class="text-xl font-headline text-primary">{{ cur.finalTotal | currencyVnd }}</strong>
+          </div>
+        </footer>
+      </section>
+    }
+  </div>
+</div>

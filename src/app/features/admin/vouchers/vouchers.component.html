@@ -1,0 +1,95 @@
+<div class="admin-vouchers">
+  @if (toastMessage()) {
+    <div class="admin-vouchers__toast" role="status" aria-live="polite">
+      <span class="material-symbols-outlined text-[18px]">verified</span>
+      <span>{{ toastMessage() }}</span>
+    </div>
+  }
+
+  <!-- Header -->
+  <header class="admin-vouchers__header">
+    <div class="admin-vouchers__title-group">
+      <div class="admin-vouchers__eyebrow">
+        <span class="material-symbols-outlined text-[16px]">local_offer</span>
+        <span>KHUYẾN MÃI & CHIẾN DỊCH ATELIER</span>
+      </div>
+      <h1 class="admin-vouchers__title font-headline">Quản Lý Mã Giảm Giá & Đặc Quyền VIP</h1>
+      <p class="admin-vouchers__subtitle">
+        Cấu hình mã voucher, chính sách miễn phí vận chuyển bảo ôn và mã quà tặng sinh nhật dành riêng cho khách hàng thượng lưu.
+      </p>
+    </div>
+
+    <button
+      type="button"
+      class="admin-vouchers__btn-primary"
+      (click)="showToast('Mở trình tạo mã khuyến mãi mới')">
+      <span class="material-symbols-outlined text-[16px]">add_circle</span>
+      <span>+ Tạo Mã Mới</span>
+    </button>
+  </header>
+
+  <!-- Table Card -->
+  <section class="admin-vouchers__table-card">
+    <div class="admin-vouchers__table-wrap">
+      <table class="admin-vouchers__table">
+        <thead>
+          <tr>
+            <th>Mã Ưu Đãi</th>
+            <th>Tên Chiến Dịch</th>
+            <th class="text-center">Loại Giảm</th>
+            <th class="text-right">Giá Trị</th>
+            <th class="text-right">Đơn Tối Thiểu</th>
+            <th class="text-center">Thời Hạn</th>
+            <th class="text-center">Đã Dùng / Tổng</th>
+            <th class="text-center">Trạng Thái</th>
+            <th class="text-right">Thao Tác</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (v of vouchers(); track v.code) {
+            <tr class="admin-vouchers__table-row">
+              <td>
+                <strong class="font-mono text-primary text-sm">{{ v.code }}</strong>
+              </td>
+              <td>
+                <span class="font-medium text-on-surface">{{ v.name }}</span>
+              </td>
+              <td class="text-center">
+                <span class="admin-vouchers__badge">
+                  {{ v.type === 'fixed' ? 'Tiền mặt' : v.type === 'percent' ? 'Phần trăm' : 'Freeship 20°C' }}
+                </span>
+              </td>
+              <td class="text-right font-mono font-bold">
+                {{ v.type === 'fixed' ? (v.value | currencyVnd) : v.type === 'percent' ? (v.value + '%') : '0₫' }}
+              </td>
+              <td class="text-right font-mono">{{ v.minOrderValue | currencyVnd }}</td>
+              <td class="text-center text-xs text-secondary font-mono">{{ v.endDate }}</td>
+              <td class="text-center font-mono">
+                <strong>{{ v.usedCount }}</strong> / {{ v.totalLimit }}
+              </td>
+              <td class="text-center">
+                <span
+                  class="admin-vouchers__status"
+                  [class.admin-vouchers__status--active]="v.status === 'active'"
+                  [class.admin-vouchers__status--expired]="v.status === 'expired'">
+                  {{ v.status === 'active' ? 'Đang chạy' : 'Tạm dừng' }}
+                </span>
+              </td>
+              <td class="text-right">
+                <button
+                  type="button"
+                  class="admin-vouchers__btn-icon"
+                  [title]="v.status === 'active' ? 'Tạm dừng mã' : 'Kích hoạt lại'"
+                  (click)="toggleVoucherStatus(v)">
+                  <span class="material-symbols-outlined text-[16px]">
+                    {{ v.status === 'active' ? 'pause_circle' : 'play_circle' }}
+                  </span>
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>

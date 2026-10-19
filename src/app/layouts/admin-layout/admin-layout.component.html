@@ -1,149 +1,200 @@
 <div class="admin-layout" [class.admin-layout--collapsed]="isSidebarCollapsed()">
-  <!-- Admin Sidebar -->
+  <!-- Fixed Left Sidebar (w-72 / 288px) -->
   <aside class="admin-layout__sidebar">
+    <!-- Brand Logo & Name Header -->
     <div class="admin-layout__brand">
-      <div class="admin-layout__brand-icon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="admin-layout__brand-svg">
-          <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path>
-        </svg>
-      </div>
+      <img
+        alt="AUTHENTIC Brand Logo"
+        class="admin-layout__logo-img"
+        src="https://lh3.googleusercontent.com/aida/AEtjO1UFfTvOjGbyDy88BqipBfwwb7KES63mDeZTU7qxLg6Yv6qJ6OY6SQCucx0tytnJYL_pMmdbh7zRxY_BfvraN854LS_DNewqPS_QvmB8VOCB-KOpBYhXbtDHF32hjGDT6BlWzUCfsXRipUx_WHTaJlBpkpOxJPc4POVa4Tl2GksS3KYt0QVHLLcHAvIGP65e-3ckjRxh3yHNUGjwr7gB--qNEF05iOtcci-bI_sRZ-cdD1LjZNiQEo_hZY9C" />
       <div class="admin-layout__brand-text">
-        <span class="admin-layout__brand-title">AUTHENTIC</span>
-        <span class="admin-layout__brand-subtitle">ATELIER &bull; ADMIN</span>
+        <span class="admin-layout__brand-title font-headline">AUTHENTIC</span>
+        <span class="admin-layout__brand-subtitle">Haute Parfumerie</span>
       </div>
     </div>
 
-    <!-- Navigation Menu -->
-    <nav class="admin-layout__menu">
-      <span class="admin-layout__menu-header">QUẢN TRỊ BÁN LẺ &amp; PHÒNG LAB</span>
+    <!-- Navigation Menu (8 Phân hệ theo yêu cầu) -->
+    <div class="admin-layout__menu-wrap">
+      <nav class="admin-layout__nav">
+        <!-- 1. Tổng Quan -->
+        <div class="admin-layout__nav-group">
+          <p class="admin-layout__group-title">Tổng Quan</p>
+          <div class="admin-layout__group-items">
+            <a
+              routerLink="/admin/dashboard"
+              routerLinkActive="admin-layout__link--active"
+              class="admin-layout__link"
+              data-path="dashboard">
+              <span class="material-symbols-outlined text-[20px]">grid_view</span>
+              <span>Tổng quan</span>
+            </a>
+          </div>
+        </div>
 
-      <a
-        routerLink="/admin/dashboard"
-        routerLinkActive="admin-layout__menu-item--active"
-        class="admin-layout__menu-item"
-      >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="admin-layout__menu-icon">
-          <rect x="3" y="3" width="7" height="7"></rect>
-          <rect x="14" y="3" width="7" height="7"></rect>
-          <rect x="14" y="14" width="7" height="7"></rect>
-          <rect x="3" y="14" width="7" height="7"></rect>
-        </svg>
-        <span class="admin-layout__menu-label">Tổng Quan</span>
-      </a>
+        <!-- 2. Sản Phẩm & Kho -->
+        <div class="admin-layout__nav-group">
+          <p class="admin-layout__group-title">Sản Phẩm & Kho</p>
+          <div class="admin-layout__group-items">
+            <a
+              routerLink="/admin/products"
+              routerLinkActive="admin-layout__link--active"
+              class="admin-layout__link"
+              data-path="products">
+              <span class="material-symbols-outlined text-[20px]">liquor</span>
+              <span>Quản lý sản phẩm</span>
+            </a>
+            <a
+              routerLink="/admin/categories-and-notes"
+              routerLinkActive="admin-layout__link--active"
+              class="admin-layout__link"
+              data-path="categories-and-notes">
+              <span class="material-symbols-outlined text-[20px]">category</span>
+              <span>Danh mục & Note hương</span>
+            </a>
+          </div>
+        </div>
 
-      <a
-        routerLink="/admin/orders"
-        routerLinkActive="admin-layout__menu-item--active"
-        class="admin-layout__menu-item"
-      >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="admin-layout__menu-icon admin-layout__menu-icon--gold">
-          <path d="M6 2v6a6 6 0 0 0 12 0V2"></path>
-          <line x1="12" y1="14" x2="12" y2="22"></line>
-          <line x1="8" y1="22" x2="16" y2="22"></line>
-        </svg>
-        <span class="admin-layout__menu-label">Trạm San Chiết &amp; Đơn Hàng</span>
-        @if (pendingDecantCount() > 0) {
-          <span class="admin-layout__badge admin-layout__badge--gold">{{ pendingDecantCount() }} chờ</span>
-        }
-      </a>
+        <!-- 3. Vận Hành -->
+        <div class="admin-layout__nav-group">
+          <p class="admin-layout__group-title">Vận Hành</p>
+          <div class="admin-layout__group-items">
+            <a
+              routerLink="/admin/orders"
+              routerLinkActive="admin-layout__link--active"
+              class="admin-layout__link"
+              data-path="orders">
+              <span class="material-symbols-outlined text-[20px]">shopping_bag</span>
+              <span>Quản lý đơn hàng</span>
+              @if (pendingDecantCount() > 0) {
+                <span class="admin-layout__badge-alert">{{ pendingDecantCount() }}</span>
+              }
+            </a>
+          </div>
+        </div>
 
-      <a
-        routerLink="/admin/inventory"
-        routerLinkActive="admin-layout__menu-item--active"
-        class="admin-layout__menu-item"
-      >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="admin-layout__menu-icon">
-          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
-          <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
-          <line x1="12" y1="22.08" x2="12" y2="12"></line>
-        </svg>
-        <span class="admin-layout__menu-label">Kho Chai Gốc Flacon</span>
-        @if (flaconAlertCount() > 0) {
-          <span class="admin-layout__badge admin-layout__badge--warning">{{ flaconAlertCount() }} cảnh báo</span>
-        }
-      </a>
+        <!-- 4. Khách Hàng & Marketing -->
+        <div class="admin-layout__nav-group">
+          <p class="admin-layout__group-title">Khách Hàng & Marketing</p>
+          <div class="admin-layout__group-items">
+            <a
+              routerLink="/admin/customers"
+              routerLinkActive="admin-layout__link--active"
+              class="admin-layout__link"
+              data-path="customers">
+              <span class="material-symbols-outlined text-[20px]">group</span>
+              <span>Khách hàng (CRM)</span>
+            </a>
+            <a
+              routerLink="/admin/vouchers"
+              routerLinkActive="admin-layout__link--active"
+              class="admin-layout__link"
+              data-path="vouchers">
+              <span class="material-symbols-outlined text-[20px]">local_offer</span>
+              <span>Khuyến mãi</span>
+            </a>
+            <a
+              routerLink="/admin/blog-cms"
+              routerLinkActive="admin-layout__link--active"
+              class="admin-layout__link"
+              data-path="blog-cms">
+              <span class="material-symbols-outlined text-[20px]">auto_stories</span>
+              <span>Bài viết (Blog CMS)</span>
+            </a>
+          </div>
+        </div>
 
-      <a
-        routerLink="/admin/products"
-        routerLinkActive="admin-layout__menu-item--active"
-        class="admin-layout__menu-item"
-      >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="admin-layout__menu-icon">
-          <line x1="18" y1="20" x2="18" y2="10"></line>
-          <line x1="12" y1="20" x2="12" y2="4"></line>
-          <line x1="6" y1="20" x2="6" y2="14"></line>
-        </svg>
-        <span class="admin-layout__menu-label">Bảng Giá &amp; Tỷ Lệ Hao Hụt</span>
-      </a>
+        <!-- 5. Hệ Thống -->
+        <div class="admin-layout__nav-group">
+          <p class="admin-layout__group-title">Hệ Thống</p>
+          <div class="admin-layout__group-items">
+            <a
+              routerLink="/admin/settings"
+              routerLinkActive="admin-layout__link--active"
+              class="admin-layout__link"
+              data-path="settings">
+              <span class="material-symbols-outlined text-[20px]">settings</span>
+              <span>Cài đặt hệ thống</span>
+            </a>
+          </div>
+        </div>
+      </nav>
+    </div>
 
-      <span class="admin-layout__menu-header">LIÊN KẾT HỆ THỐNG</span>
-
-      <a routerLink="/pos" class="admin-layout__menu-item">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="admin-layout__menu-icon">
-          <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
-          <line x1="8" y1="21" x2="16" y2="21"></line>
-          <line x1="12" y1="17" x2="12" y2="21"></line>
-        </svg>
-        <span class="admin-layout__menu-label">Mở Màn Hình POS Thu Ngân</span>
-      </a>
-
-      <a routerLink="/home" class="admin-layout__menu-item">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="admin-layout__menu-icon">
-          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-          <polyline points="9 22 9 12 15 12 15 22"></polyline>
-        </svg>
-        <span class="admin-layout__menu-label">Xem Cửa Hàng Trực Tuyến</span>
-      </a>
-    </nav>
-
-    <!-- Admin User Footer -->
-    <div class="admin-layout__user">
-      <div class="admin-layout__user-avatar">
-        <span>MP</span>
-      </div>
-      <div class="admin-layout__user-info">
-        <span class="admin-layout__user-name">{{ adminUser() }}</span>
-        <span class="admin-layout__user-role">Master Perfumer &bull; Lab Lead</span>
+    <!-- Bottom Atelier Room Status Pill -->
+    <div class="admin-layout__lab-box">
+      <div class="admin-layout__lab-content">
+        <span class="material-symbols-outlined text-primary text-[22px]">science</span>
+        <div class="admin-layout__lab-info">
+          <p class="admin-layout__lab-title">Phòng Chiết Atelier</p>
+          <p class="admin-layout__lab-subtitle">Sẵn sàng phối hương</p>
+        </div>
+        <span class="admin-layout__lab-pulse"></span>
       </div>
     </div>
   </aside>
 
-  <!-- Admin Main View -->
+  <!-- Main View Area (pl-72 equivalent) -->
   <div class="admin-layout__main">
-    <!-- Topbar -->
+    <!-- Topbar (h-20, fixed) -->
     <header class="admin-layout__topbar">
-      <div class="admin-layout__topbar-left">
-        <button
-          type="button"
-          class="admin-layout__toggle"
-          (click)="toggleSidebar()"
-          aria-label="Thu gọn/mở rộng thanh bên"
-        >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="admin-layout__toggle-svg">
-            <line x1="3" y1="12" x2="21" y2="12"></line>
-            <line x1="3" y1="6" x2="21" y2="6"></line>
-            <line x1="3" y1="18" x2="21" y2="18"></line>
-          </svg>
-        </button>
-        <div class="admin-layout__lab-badge">
-          <span class="admin-layout__lab-dot"></span>
-          <span>Phòng Lab San Chiết: Chuẩn Vô Trùng ISO 14644 &bull; Áp Suất Dương Hoạt Động</span>
-        </div>
+      <!-- Search Input -->
+      <div class="admin-layout__search-box">
+        <span class="material-symbols-outlined admin-layout__search-icon">search</span>
+        <input
+          class="admin-layout__search-input"
+          placeholder="Tìm kiếm mã đơn hàng, flacon gốc, công thức, khách VIP..."
+          type="text" />
       </div>
 
+      <!-- Topbar Actions & Profile -->
       <div class="admin-layout__topbar-right">
-        <div class="admin-layout__sync-status">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="admin-layout__sync-icon">
-            <polyline points="23 4 23 10 17 10"></polyline>
-            <polyline points="1 20 1 14 7 14"></polyline>
-            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
-          </svg>
-          <span>Đồng bộ kho thời gian thực</span>
+        <!-- Active Salon Shift Badge -->
+        <div class="admin-layout__shift-badge">
+          <span class="material-symbols-outlined text-primary text-[18px]">store</span>
+          <span class="font-medium text-on-surface">Salon Q.1</span>
+          <span class="text-secondary text-[11px]">/ Ca Sáng</span>
+        </div>
+
+        <!-- Notification Bell with Ping Dot -->
+        <button
+          type="button"
+          class="admin-layout__icon-btn"
+          title="Cảnh báo kho chiết"
+          aria-label="Cảnh báo kho chiết">
+          <span class="material-symbols-outlined text-[22px]">notifications</span>
+          @if (flaconAlertCount() > 0) {
+            <span class="admin-layout__ping-badge">
+              <span class="admin-layout__ping-pulse"></span>
+              <span class="admin-layout__ping-center"></span>
+            </span>
+          }
+        </button>
+
+        <!-- Dark Mode Toggle -->
+        <button
+          type="button"
+          class="admin-layout__icon-btn"
+          title="Chế độ hiển thị"
+          aria-label="Chế độ hiển thị"
+          (click)="toggleDarkMode()">
+          <span class="material-symbols-outlined text-[22px]">dark_mode</span>
+        </button>
+
+        <!-- Profile Card -->
+        <div class="admin-layout__profile-card">
+          <img
+            alt="Admin Profile"
+            class="admin-layout__profile-img"
+            src="https://lh3.googleusercontent.com/aida/AEtjO1VEqkRgwZr9lLlOlelEn39GeKI0sDPDkadHD-brRZD4K8l0Q1zbUUxiEukWAwJakMUKjdBTzaayaeu0YNFW_DhbjtBC7y9N4-VGxqUpF0TbB6XB1MVDSkGhsnmIQCfyEpQ-BiAMvC2k3f1B9Bw-0UQkohalfa8fO8ORrtfTJ6xksX2Xg9hxjhc4mHwHJBtw4Y6b2PjDd1rl2tidaktVviKLB_9zE95A6sQu_t4GmZwWeBvGULp-6nEMgY_k" />
+          <div class="admin-layout__profile-info">
+            <span class="admin-layout__profile-name">{{ adminUser() }}</span>
+            <span class="admin-layout__profile-role font-label">{{ adminRole() }}</span>
+          </div>
         </div>
       </div>
     </header>
 
-    <!-- Content router outlet -->
+    <!-- Router Content Outlet -->
     <main class="admin-layout__content">
       <router-outlet />
     </main>

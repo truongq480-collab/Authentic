@@ -1,0 +1,83 @@
+<div class="admin-blog-cms">
+  @if (toastMessage()) {
+    <div class="admin-blog-cms__toast" role="status" aria-live="polite">
+      <span class="material-symbols-outlined text-[18px]">verified</span>
+      <span>{{ toastMessage() }}</span>
+    </div>
+  }
+
+  <!-- Header -->
+  <header class="admin-blog-cms__header">
+    <div class="admin-blog-cms__title-group">
+      <div class="admin-blog-cms__eyebrow">
+        <span class="material-symbols-outlined text-[16px]">auto_stories</span>
+        <span>MARKETING & BÀI VIẾT (BLOG CMS)</span>
+      </div>
+      <h1 class="admin-blog-cms__title font-headline">Hệ Thống Xuất Bản Kiến Thức Mùi Hương & Nhật Ký Atelier</h1>
+      <p class="admin-blog-cms__subtitle">
+        Biên tập các chuyên đề phân tích nốt hương Niche, hướng dẫn thưởng lãm cá nhân và câu chuyện thương hiệu.
+      </p>
+    </div>
+
+    <button
+      type="button"
+      class="admin-blog-cms__btn-primary"
+      (click)="showToast('Mở trình soạn thảo bài viết mới')">
+      <span class="material-symbols-outlined text-[16px]">post_add</span>
+      <span>+ Viết Bài Mới</span>
+    </button>
+  </header>
+
+  <!-- Articles Grid -->
+  <section class="admin-blog-cms__grid">
+    @for (art of articles(); track art.id) {
+      <article class="admin-blog-cms__card">
+        <div class="admin-blog-cms__thumb-wrap">
+          <img [src]="art.coverImage" [alt]="art.title" class="admin-blog-cms__thumb" />
+          <span class="admin-blog-cms__category-badge">{{ art.category }}</span>
+        </div>
+
+        <div class="admin-blog-cms__body">
+          <div class="admin-blog-cms__meta-row">
+            <span class="admin-blog-cms__date font-mono">{{ art.publishDate }}</span>
+            <span class="admin-blog-cms__views">
+              <span class="material-symbols-outlined text-[13px]">visibility</span>
+              <span>{{ art.views | number }} lượt xem</span>
+            </span>
+          </div>
+
+          <h2 class="admin-blog-cms__article-title font-headline">{{ art.title }}</h2>
+          <p class="admin-blog-cms__author">Tác giả: <strong>{{ art.author }}</strong></p>
+        </div>
+
+        <div class="admin-blog-cms__card-footer">
+          <span
+            class="admin-blog-cms__status-pill"
+            [class.admin-blog-cms__status-pill--published]="art.status === 'published'"
+            [class.admin-blog-cms__status-pill--draft]="art.status === 'draft'">
+            {{ art.status === 'published' ? 'Đã xuất bản' : 'Bản nháp' }}
+          </span>
+
+          <div class="admin-blog-cms__actions">
+            <button
+              type="button"
+              class="admin-blog-cms__btn-icon"
+              title="Ẩn/Hiện bài"
+              (click)="toggleStatus(art)">
+              <span class="material-symbols-outlined text-[16px]">
+                {{ art.status === 'published' ? 'visibility_off' : 'visibility' }}
+              </span>
+            </button>
+            <button
+              type="button"
+              class="admin-blog-cms__btn-icon"
+              title="Chỉnh sửa bài"
+              (click)="showToast('Chỉnh sửa bài ' + art.title)">
+              <span class="material-symbols-outlined text-[16px]">edit</span>
+            </button>
+          </div>
+        </div>
+      </article>
+    }
+  </section>
+</div>

@@ -1,0 +1,309 @@
+@use 'styles/variables' as *;
+@use 'styles/mixins' as *;
+
+.admin-customers {
+  display: flex;
+  flex-direction: column;
+  gap: $space-lg;
+  width: 100%;
+  color: $text-primary;
+
+  &__toast {
+    position: fixed;
+    top: 90px;
+    right: 24px;
+    z-index: 100;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 20px;
+    background-color: $color-obsidian;
+    color: $color-surface-lowest;
+    border-left: 4px solid $color-primary;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    font-family: $font-sans;
+    font-size: 13px;
+    animation: fadeInToast 0.3s ease-out forwards;
+  }
+
+  @keyframes fadeInToast {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  &__header {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: $space-lg;
+    background-color: $color-surface-lowest;
+    box-shadow: $shadow-sm;
+  }
+
+  &__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: $font-sans;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: $color-primary;
+  }
+
+  &__title {
+    font-size: 24px;
+    font-weight: 600;
+    color: $color-obsidian;
+    margin: 2px 0 0 0;
+  }
+
+  &__subtitle {
+    font-size: 13px;
+    color: $text-secondary;
+    margin: 0;
+  }
+
+  &__toolbar {
+    display: flex;
+    flex-direction: column;
+    gap: $space-sm;
+
+    @media (min-width: $breakpoint-tablet) {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+  }
+
+  &__search-wrap {
+    position: relative;
+    flex: 1;
+    max-width: 480px;
+  }
+
+  &__search-icon {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 18px;
+    color: $text-secondary;
+    pointer-events: none;
+  }
+
+  &__search-input {
+    width: 100%;
+    padding: 9px 12px 9px 36px;
+    background-color: $color-surface-lowest;
+    border: 1px solid rgba($color-obsidian, 0.12);
+    font-family: $font-sans;
+    font-size: 12px;
+
+    &:focus {
+      outline: none;
+      border-color: $color-primary;
+    }
+  }
+
+  &__select {
+    padding: 9px 14px;
+    background-color: $color-surface-lowest;
+    border: 1px solid rgba($color-obsidian, 0.12);
+    font-family: $font-sans;
+    font-size: 12px;
+    color: $color-obsidian;
+    cursor: pointer;
+
+    &:focus {
+      outline: none;
+      border-color: $color-primary;
+    }
+  }
+
+  // Grid
+  &__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: $space-md;
+
+    @media (min-width: $breakpoint-tablet) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    @media (min-width: $breakpoint-desktop) {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  &__card {
+    background-color: $color-surface-lowest;
+    padding: $space-lg;
+    box-shadow: $shadow-sm;
+    border: 1px solid rgba($color-obsidian, 0.05);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: $space-md;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: $shadow-md;
+    }
+  }
+
+  &__card-top {
+    display: flex;
+    align-items: center;
+    gap: $space-md;
+  }
+
+  &__avatar-wrap {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    overflow: hidden;
+    flex-shrink: 0;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  }
+
+  &__avatar {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  &__meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  &__tier-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  &__tier-badge {
+    display: inline-block;
+    padding: 2px 6px;
+    background-color: $color-gold-champagne;
+    color: $color-obsidian;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  &__city-tag {
+    font-size: 11px;
+    color: $text-secondary;
+  }
+
+  &__name {
+    font-size: 16px;
+    font-weight: 600;
+    color: $color-obsidian;
+    margin: 2px 0 0 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__contact {
+    font-size: 11px;
+    color: $text-secondary;
+  }
+
+  &__stats-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    padding: 10px;
+    background-color: $color-surface-low;
+    text-align: center;
+  }
+
+  &__stat {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  &__stat-label {
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: $text-secondary;
+  }
+
+  &__stat-val {
+    font-size: 12px;
+    color: $color-obsidian;
+  }
+
+  &__dna-box {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  &__dna-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: $text-secondary;
+  }
+
+  &__dna-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  &__dna-tag {
+    padding: 2px 8px;
+    background-color: $color-surface-container;
+    font-size: 10px;
+    color: $color-primary;
+    font-weight: 500;
+  }
+
+  &__card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: $space-sm;
+    border-top: 1px solid rgba($color-obsidian, 0.06);
+  }
+
+  &__concierge-note {
+    font-size: 11px;
+    color: $text-secondary;
+  }
+
+  &__btn-contact {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    background-color: $color-surface-container;
+    border: none;
+    color: $color-obsidian;
+    font-family: $font-sans;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    &:hover {
+      background-color: $color-primary;
+      color: $color-surface-lowest;
+    }
+  }
+}

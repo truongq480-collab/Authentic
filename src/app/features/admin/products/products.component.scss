@@ -1,0 +1,405 @@
+@use 'styles/variables' as *;
+@use 'styles/mixins' as *;
+
+.admin-products {
+  display: flex;
+  flex-direction: column;
+  gap: $space-lg;
+  width: 100%;
+  color: $text-primary;
+
+  &__toast {
+    position: fixed;
+    top: 90px;
+    right: 24px;
+    z-index: 100;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 20px;
+    background-color: $color-obsidian;
+    color: $color-surface-lowest;
+    border-left: 4px solid $color-primary;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    font-family: $font-sans;
+    font-size: 13px;
+    font-weight: 500;
+    animation: fadeInToast 0.3s ease-out forwards;
+  }
+
+  @keyframes fadeInToast {
+    from {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  &__header {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: $space-md;
+    padding: $space-lg;
+    background-color: $color-surface-lowest;
+    box-shadow: $shadow-sm;
+
+    @media (min-width: $breakpoint-tablet) {
+      flex-direction: row;
+      align-items: center;
+    }
+  }
+
+  &__title-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  &__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: $font-sans;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: $color-primary;
+  }
+
+  &__title {
+    font-size: 24px;
+    font-weight: 600;
+    color: $color-obsidian;
+    margin: 2px 0 0 0;
+  }
+
+  &__subtitle {
+    font-size: 13px;
+    color: $text-secondary;
+    margin: 0;
+  }
+
+  &__btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 20px;
+    background-color: $color-primary;
+    color: $color-surface-lowest;
+    border: none;
+    font-family: $font-sans;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(140, 94, 40, 0.2);
+    transition: background-color 0.2s ease;
+
+    &:hover {
+      background-color: $color-primary-hover;
+    }
+  }
+
+  // Pricing formula panel
+  &__pricing-panel {
+    background-color: $color-surface-lowest;
+    padding: $space-lg;
+    box-shadow: $shadow-sm;
+    border: 1px solid rgba($color-obsidian, 0.05);
+    display: flex;
+    flex-direction: column;
+    gap: $space-md;
+  }
+
+  &__pricing-header {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: $space-sm;
+
+    @media (min-width: $breakpoint-tablet) {
+      flex-direction: row;
+      align-items: center;
+    }
+  }
+
+  &__pricing-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  &__pricing-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: $color-obsidian;
+    margin: 0;
+  }
+
+  &__btn-save {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    background-color: $color-obsidian;
+    color: $color-surface-lowest;
+    border: none;
+    font-family: $font-sans;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+
+    &:hover {
+      background-color: $color-primary;
+    }
+  }
+
+  &__pricing-formula {
+    padding: 10px 14px;
+    background-color: $color-surface-low;
+    border-left: 3px solid $color-primary;
+    font-size: 12px;
+    color: $color-primary-dark;
+    margin: 0;
+  }
+
+  &__params-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: $space-md;
+
+    @media (min-width: $breakpoint-mobile) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    @media (min-width: $breakpoint-desktop) {
+      grid-template-columns: repeat(5, 1fr);
+    }
+  }
+
+  &__param-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  &__param-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: $color-obsidian;
+    font-family: $font-sans;
+  }
+
+  &__param-input {
+    width: 100%;
+    padding: 8px 12px;
+    background-color: $color-surface-low;
+    border: 1px solid rgba($color-obsidian, 0.12);
+    font-family: $font-mono;
+    font-size: 13px;
+    font-weight: 600;
+    color: $color-obsidian;
+
+    &:focus {
+      outline: none;
+      border-color: $color-primary;
+      background-color: $color-surface-lowest;
+    }
+  }
+
+  &__param-desc {
+    font-size: 10px;
+    color: $text-secondary;
+  }
+
+  // Filter toolbar
+  &__toolbar {
+    display: flex;
+    flex-direction: column;
+    gap: $space-sm;
+
+    @media (min-width: $breakpoint-tablet) {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+  }
+
+  &__search-wrap {
+    position: relative;
+    flex: 1;
+    max-width: 480px;
+  }
+
+  &__search-icon {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 18px;
+    color: $text-secondary;
+    pointer-events: none;
+  }
+
+  &__search-input {
+    width: 100%;
+    padding: 9px 12px 9px 36px;
+    background-color: $color-surface-lowest;
+    border: 1px solid rgba($color-obsidian, 0.12);
+    font-family: $font-sans;
+    font-size: 12px;
+
+    &:focus {
+      outline: none;
+      border-color: $color-primary;
+    }
+  }
+
+  &__filters {
+    display: flex;
+    align-items: center;
+    gap: $space-sm;
+  }
+
+  &__select {
+    padding: 9px 14px;
+    background-color: $color-surface-lowest;
+    border: 1px solid rgba($color-obsidian, 0.12);
+    font-family: $font-sans;
+    font-size: 12px;
+    color: $color-obsidian;
+    cursor: pointer;
+
+    &:focus {
+      outline: none;
+      border-color: $color-primary;
+    }
+  }
+
+  // Table
+  &__table-card {
+    background-color: $color-surface-lowest;
+    box-shadow: $shadow-sm;
+    border: 1px solid rgba($color-obsidian, 0.05);
+  }
+
+  &__table-wrap {
+    overflow-x: auto;
+  }
+
+  &__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    text-align: left;
+
+    thead tr {
+      background-color: $color-surface-low;
+      color: $text-secondary;
+      font-family: $font-sans;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    th,
+    td {
+      padding: 12px 14px;
+    }
+  }
+
+  &__table-row {
+    border-bottom: 1px solid rgba($color-obsidian, 0.04);
+    transition: background-color 0.2s ease;
+
+    &:hover {
+      background-color: rgba($color-surface-low, 0.5);
+    }
+  }
+
+  &__prod-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  &__prod-thumb {
+    width: 44px;
+    height: 44px;
+    background-color: $color-surface-high;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+
+  &__prod-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  &__prod-name {
+    display: block;
+    font-size: 13px;
+    color: $color-obsidian;
+  }
+
+  &__prod-brand {
+    font-size: 11px;
+    color: $text-secondary;
+  }
+
+  &__concentration-tag {
+    display: inline-block;
+    padding: 2px 6px;
+    background-color: $color-surface-container;
+    font-size: 10px;
+    font-weight: 600;
+    font-family: $font-sans;
+    color: $color-obsidian;
+  }
+
+  &__status-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    font-size: 10px;
+    font-weight: 700;
+    font-family: $font-sans;
+    text-transform: uppercase;
+
+    &--active {
+      background-color: rgba(46, 125, 50, 0.12);
+      color: #2e7d32;
+    }
+  }
+
+  &__row-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+  }
+
+  &__action-icon {
+    background: none;
+    border: none;
+    color: $text-secondary;
+    padding: 6px;
+    cursor: pointer;
+    transition: color 0.2s ease;
+
+    &:hover {
+      color: $color-primary;
+    }
+  }
+}

@@ -1,0 +1,193 @@
+<div class="admin-products">
+  <!-- Toast -->
+  @if (toastMessage()) {
+    <div class="admin-products__toast" role="status" aria-live="polite">
+      <span class="material-symbols-outlined text-[18px]">verified</span>
+      <span>{{ toastMessage() }}</span>
+    </div>
+  }
+
+  <!-- Header -->
+  <header class="admin-products__header">
+    <div class="admin-products__title-group">
+      <div class="admin-products__eyebrow">
+        <span class="material-symbols-outlined text-[16px]">liquor</span>
+        <span>QUẢN LÝ SẢN PHẨM & KHO CHIẾT</span>
+      </div>
+      <h1 class="admin-products__title font-headline">Danh Mục Nước Hoa & Định Giá San Chiết</h1>
+      <p class="admin-products__subtitle">
+        Cấu hình thông số hao hụt chiết rót phòng Lab, điều chỉnh hệ số thể tích và quản lý hiển thị các tác phẩm Niche.
+      </p>
+    </div>
+
+    <div class="admin-products__header-actions">
+      <button type="button" class="admin-products__btn-primary">
+        <span class="material-symbols-outlined text-[16px]">add_circle</span>
+        <span>+ Thêm Sản Phẩm Mới</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Pricing Formula Configuration Panel -->
+  <section class="admin-products__pricing-panel">
+    <div class="admin-products__pricing-header">
+      <div class="admin-products__pricing-title-wrap">
+        <span class="material-symbols-outlined text-primary text-[20px]">calculate</span>
+        <h2 class="admin-products__pricing-title font-headline">Công Thức Tự Động Định Giá Ống Chiết (Dynamic Decant Pricing)</h2>
+      </div>
+      <button type="button" class="admin-products__btn-save" (click)="saveConfig()">
+        <span class="material-symbols-outlined text-[16px]">save</span>
+        <span>Lưu Tham Số Định Giá</span>
+      </button>
+    </div>
+
+    <p class="admin-products__pricing-formula font-mono">
+      Giá chiết = (Giá Fullbox / Dung tích gốc) &times; Dung tích chiết &times; Hệ số quy mô &times; (1 + Tỷ lệ hao hụt)
+    </p>
+
+    <div class="admin-products__params-grid">
+      <div class="admin-products__param-group">
+        <label class="admin-products__param-label">Tỷ lệ hao hụt phòng Lab (%)</label>
+        <input
+          type="number"
+          step="0.1"
+          class="admin-products__param-input"
+          [ngModel]="lossRatePercent()"
+          (ngModelChange)="lossRatePercent.set($event)" />
+        <span class="admin-products__param-desc">Bù đắp tinh thể bám thành ống kim tiêm</span>
+      </div>
+
+      <div class="admin-products__param-group">
+        <label class="admin-products__param-label">Hệ số Ống 2ml (Discovery)</label>
+        <input
+          type="number"
+          step="0.05"
+          class="admin-products__param-input"
+          [ngModel]="multiplier2ml()"
+          (ngModelChange)="multiplier2ml.set($event)" />
+        <span class="admin-products__param-desc">Hệ số chi phí bao bì vial 2ml</span>
+      </div>
+
+      <div class="admin-products__param-group">
+        <label class="admin-products__param-label">Hệ số Ống 5ml (Travel)</label>
+        <input
+          type="number"
+          step="0.05"
+          class="admin-products__param-input"
+          [ngModel]="multiplier5ml()"
+          (ngModelChange)="multiplier5ml.set($event)" />
+        <span class="admin-products__param-desc">Hệ số đóng gói travel spray</span>
+      </div>
+
+      <div class="admin-products__param-group">
+        <label class="admin-products__param-label">Hệ số Ống 10ml (Decant)</label>
+        <input
+          type="number"
+          step="0.05"
+          class="admin-products__param-input"
+          [ngModel]="multiplier10ml()"
+          (ngModelChange)="multiplier10ml.set($event)" />
+        <span class="admin-products__param-desc">Quy cách phổ biến nhất tại Salon</span>
+      </div>
+
+      <div class="admin-products__param-group">
+        <label class="admin-products__param-label">Hệ số Ống 20ml (Pocket)</label>
+        <input
+          type="number"
+          step="0.05"
+          class="admin-products__param-input"
+          [ngModel]="multiplier20ml()"
+          (ngModelChange)="multiplier20ml.set($event)" />
+        <span class="admin-products__param-desc">Hệ số ưu đãi thể tích lớn</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Filter Toolbar -->
+  <div class="admin-products__toolbar">
+    <div class="admin-products__search-wrap">
+      <span class="material-symbols-outlined admin-products__search-icon">search</span>
+      <input
+        type="text"
+        class="admin-products__search-input"
+        placeholder="Tìm theo tên nước hoa, thương hiệu, mã SKU..."
+        [ngModel]="searchQuery()"
+        (ngModelChange)="searchQuery.set($event)" />
+    </div>
+
+    <div class="admin-products__filters">
+      <select
+        class="admin-products__select"
+        [ngModel]="selectedBrand()"
+        (ngModelChange)="selectedBrand.set($event)">
+        <option value="all">Tất cả thương hiệu ({{ brands().length }})</option>
+        @for (b of brands(); track b) {
+          <option [value]="b">{{ b }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  <!-- Products Table -->
+  <section class="admin-products__table-card">
+    <div class="admin-products__table-wrap">
+      <table class="admin-products__table">
+        <thead>
+          <tr>
+            <th>Tác Phẩm & Thương Hiệu</th>
+            <th>Nồng Độ</th>
+            <th class="text-right">Giá Fullbox</th>
+            <th class="text-center">Ống 2ml</th>
+            <th class="text-center">Ống 5ml</th>
+            <th class="text-center">Ống 10ml</th>
+            <th class="text-center">Ống 20ml</th>
+            <th class="text-center">Trạng Thái</th>
+            <th class="text-right">Thao Tác</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of filteredPerfumes(); track p.id) {
+            <tr class="admin-products__table-row">
+              <td>
+                <div class="admin-products__prod-info">
+                  <div class="admin-products__prod-thumb">
+                    <img [src]="p.images[0]" [alt]="p.name" class="admin-products__prod-img" />
+                  </div>
+                  <div>
+                    <strong class="admin-products__prod-name font-headline">{{ p.name }}</strong>
+                    <span class="admin-products__prod-brand">{{ p.brand }} &bull; Gốc {{ p.originalVolumeMl }}ml</span>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <span class="admin-products__concentration-tag">{{ p.concentration }}</span>
+              </td>
+              <td class="text-right font-medium font-mono">{{ p.fullboxPrice | currencyVnd }}</td>
+              <td class="text-center font-mono text-primary font-medium">{{ getCalculatedPrice(p, 2) | currencyVnd }}</td>
+              <td class="text-center font-mono text-primary font-medium">{{ getCalculatedPrice(p, 5) | currencyVnd }}</td>
+              <td class="text-center font-mono text-primary font-bold">{{ getCalculatedPrice(p, 10) | currencyVnd }}</td>
+              <td class="text-center font-mono text-primary font-medium">{{ getCalculatedPrice(p, 20) | currencyVnd }}</td>
+              <td class="text-center">
+                <span class="admin-products__status-badge admin-products__status-badge--active">Đang bán</span>
+              </td>
+              <td class="text-right">
+                <div class="admin-products__row-actions">
+                  <button
+                    type="button"
+                    class="admin-products__action-icon"
+                    title="Ẩn/Hiện sản phẩm"
+                    (click)="toggleProductVisibility(p)">
+                    <span class="material-symbols-outlined text-[16px]">visibility</span>
+                  </button>
+                  <button type="button" class="admin-products__action-icon" title="Chỉnh sửa sản phẩm">
+                    <span class="material-symbols-outlined text-[16px]">edit</span>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>

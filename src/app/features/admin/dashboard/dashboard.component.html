@@ -1,285 +1,528 @@
 <div class="admin-dashboard">
-  <!-- Toast thông báo khui chai mới thành công -->
-  @if (unsealSuccessToast()) {
-    <div class="admin-toast" role="status" aria-live="polite">
-      <div class="admin-toast__icon">✓</div>
-      <div class="admin-toast__text">{{ unsealSuccessToast() }}</div>
+  <!-- Toast Notification -->
+  @if (actionToast()) {
+    <div class="admin-dashboard__toast" role="status" aria-live="polite">
+      <span class="material-symbols-outlined text-[18px]">verified</span>
+      <span>{{ actionToast() }}</span>
     </div>
   }
 
-  <!-- Header Bảng Điều Khiển -->
-  <header class="admin-dashboard__header">
-    <div>
-      <span class="label-caps label-bronze">BÁO CÁO TỔNG HỢP &bull; HAUTE PARFUMERIE</span>
-      <h1 class="admin-dashboard__title">Bảng Điều Khiển Quản Trị &amp; Phòng Lab</h1>
+  <!-- Top Workspace Toolbar -->
+  <header class="admin-dashboard__toolbar">
+    <div class="admin-dashboard__toolbar-title-group">
+      <div class="admin-dashboard__eyebrow-row">
+        <span class="admin-dashboard__eyebrow-badge">Khu Vực Quản Trị</span>
+        <span class="admin-dashboard__eyebrow-sub">Atelier Analytics • Cập nhật thời gian thực</span>
+      </div>
+      <h1 class="admin-dashboard__main-title">Tổng Quan Hoạt Động & Sức Khỏe Cửa Hàng</h1>
     </div>
-    <div class="admin-dashboard__actions">
-      <a routerLink="/admin/orders" class="btn-primary">
-        ⚗️ Mở Trạm San Chiết Vật Lý
-      </a>
-      <a routerLink="/admin/inventory" class="btn-outline-gold">
-        📦 Quản Lý Tồn Kho Flacon
-      </a>
+
+    <div class="admin-dashboard__toolbar-actions">
+      <!-- Time Range Filter Pills -->
+      <div class="admin-dashboard__time-pills">
+        <button
+          type="button"
+          class="admin-dashboard__pill"
+          [class.admin-dashboard__pill--active]="activeTimeRange() === 'today'"
+          (click)="setTimeRange('today')">
+          Hôm nay
+        </button>
+        <button
+          type="button"
+          class="admin-dashboard__pill"
+          [class.admin-dashboard__pill--active]="activeTimeRange() === '7days'"
+          (click)="setTimeRange('7days')">
+          7 ngày qua
+        </button>
+        <button
+          type="button"
+          class="admin-dashboard__pill"
+          [class.admin-dashboard__pill--active]="activeTimeRange() === 'month'"
+          (click)="setTimeRange('month')">
+          Tháng này
+        </button>
+        <button
+          type="button"
+          class="admin-dashboard__pill admin-dashboard__pill--custom"
+          [class.admin-dashboard__pill--active]="activeTimeRange() === 'custom'"
+          (click)="setTimeRange('custom')">
+          <span>Tùy chỉnh</span>
+          <span class="material-symbols-outlined text-[14px]">calendar_month</span>
+        </button>
+      </div>
+
+      <!-- Quick Action Buttons -->
+      <div class="admin-dashboard__btn-group">
+        <button type="button" class="admin-dashboard__btn admin-dashboard__btn--secondary">
+          <span class="material-symbols-outlined text-[16px]">file_download</span>
+          <span>Xuất báo cáo</span>
+        </button>
+        <a routerLink="/admin/inventory" class="admin-dashboard__btn admin-dashboard__btn--primary">
+          <span class="material-symbols-outlined text-[16px]">inventory</span>
+          <span>Kiểm kê kho chiết</span>
+        </a>
+      </div>
     </div>
   </header>
 
-  <!-- 4 KPI Cards -->
-  <div class="admin-dashboard__kpis">
-    <div class="kpi-card">
-      <div class="kpi-card__icon kpi-card__icon--gold">💰</div>
-      <div class="kpi-card__info">
-        <span class="kpi-card__label">Doanh Thu Hôm Nay (Online + POS)</span>
-        <h3 class="kpi-card__val">{{ todayRevenue() | currencyVnd }}</h3>
-        <span class="kpi-card__growth">+14.2% so với hôm qua</span>
-      </div>
-    </div>
-
-    <div class="kpi-card">
-      <div class="kpi-card__icon kpi-card__icon--lab">⚗️</div>
-      <div class="kpi-card__info">
-        <span class="kpi-card__label">Đơn Chờ San Chiết Vô Trùng</span>
-        <h3 class="kpi-card__val">{{ pendingDecants() }} đơn</h3>
-        <span class="kpi-card__sub text-warning">Cần xử lý tại phòng Lab ISO</span>
-      </div>
-    </div>
-
-    <div class="kpi-card" [class.kpi-card--danger]="lowFlaconsCount() > 0">
-      <div class="kpi-card__icon kpi-card__icon--alert">⚠️</div>
-      <div class="kpi-card__info">
-        <span class="kpi-card__label">Chai Gốc Flacon Cận Đáy (&lt;15ml)</span>
-        <h3 class="kpi-card__val text-danger">{{ lowFlaconsCount() }} chai</h3>
-        <span class="kpi-card__sub">
-          @if (lowFlaconsCount() > 0) {
-            Cần khui chai mới ngay lập tức
-          } @else {
-            Toàn bộ flacon ở ngưỡng an toàn
-          }
-        </span>
-      </div>
-    </div>
-
-    <div class="kpi-card">
-      <div class="kpi-card__icon kpi-card__icon--success">✓</div>
-      <div class="kpi-card__info">
-        <span class="kpi-card__label">Đã Chiết Hoàn Tất Hôm Nay</span>
-        <h3 class="kpi-card__val">{{ completedToday() }} ống</h3>
-        <span class="kpi-card__sub">Bảo toàn 100% tầng hương</span>
-      </div>
-    </div>
-  </div>
-
-  <!-- ----------------------------------------------------------------------- -->
-  <!-- CRITICAL LOW-STOCK FLACON ALERT BANNER (<15ML)                          -->
-  <!-- ----------------------------------------------------------------------- -->
-  @if (nearEmptyFlacons().length > 0) {
-    <section class="critical-alert-box">
-      <div class="critical-alert-box__header">
-        <div class="critical-alert-box__title-row">
-          <span class="critical-alert-box__badge">CẢNH BÁO CẬN ĐÁY FLACON</span>
-          <h2 class="critical-alert-box__title">Phát Hiện {{ nearEmptyFlacons().length }} Chai Flacon Dưới Ngưỡng 15ml</h2>
+  <!-- 4 KPI Metrology Cards -->
+  <section class="admin-dashboard__kpis">
+    <!-- KPI 1: Total Revenue -->
+    <article class="admin-dashboard__kpi-card">
+      <div class="admin-dashboard__kpi-watermark" aria-hidden="true"></div>
+      <div>
+        <div class="admin-dashboard__kpi-top">
+          <span class="admin-dashboard__kpi-label">Tổng Doanh Thu</span>
+          <span class="admin-dashboard__kpi-trend admin-dashboard__kpi-trend--up">
+            <span class="material-symbols-outlined text-[14px]">trending_up</span>+18.4%
+          </span>
         </div>
-        <p class="critical-alert-box__desc">
-          Lượng tinh dầu còn lại sắp cạn. Hệ thống khuyến nghị kỹ thuật viên khui mở chai niêm phong dự phòng tiếp theo để đảm bảo tiến độ san chiết đơn hàng.
+        <p class="admin-dashboard__kpi-value font-headline">
+          142.850.000<span class="admin-dashboard__currency-symbol">₫</span>
         </p>
+        <p class="admin-dashboard__kpi-sub">So với tháng trước (120.650.000₫)</p>
       </div>
 
-      <div class="critical-alert-box__list">
-        @for (item of nearEmptyFlacons(); track item.productId) {
-          @if (item.activeFlacon; as flacon) {
-            <div class="flacon-alert-card">
-              <div class="flacon-alert-card__icon">🧪</div>
-              <div class="flacon-alert-card__body">
-                <div class="flacon-alert-card__name-row">
-                  <h4 class="flacon-alert-card__name">{{ item.productName }}</h4>
-                  <span class="flacon-alert-card__status">CÒN {{ flacon.currentJuiceMl }}ML</span>
-                </div>
-                <div class="flacon-alert-card__meta">
-                  <span>Mã Flacon: <strong>{{ flacon.flaconId }}</strong></span>
-                  <span>Batch: <strong>{{ flacon.batchCode }}</strong></span>
-                  <span>Dự phòng trong kho: <strong>{{ item.sealedCount }} chai nguyên seal</strong></span>
-                </div>
-
-                <!-- Progress bar mức tinh dầu -->
-                <div class="flacon-alert-card__progress-wrap">
-                  <div class="flacon-alert-card__progress-track">
-                    <div
-                      class="flacon-alert-card__progress-bar"
-                      [style.width.%]="(flacon.currentJuiceMl / flacon.originalCapacityMl) * 100"
-                    ></div>
-                  </div>
-                  <span class="flacon-alert-card__percent">
-                    {{ ((flacon.currentJuiceMl / flacon.originalCapacityMl) * 100) | number:'1.0-0' }}%
-                  </span>
-                </div>
-              </div>
-
-              <div class="flacon-alert-card__action">
-                <button
-                  type="button"
-                  class="btn-primary flacon-alert-card__btn"
-                  [disabled]="item.sealedCount === 0"
-                  (click)="onUnsealNext(item)"
-                >
-                  Khui Mở Chai Mới Ngay &rarr;
-                </button>
-              </div>
-            </div>
-          }
-        }
+      <!-- Sparkline bar representation -->
+      <div class="admin-dashboard__sparkline">
+        <div class="admin-dashboard__spark-bar" style="height: 40%;"></div>
+        <div class="admin-dashboard__spark-bar" style="height: 55%;"></div>
+        <div class="admin-dashboard__spark-bar" style="height: 35%;"></div>
+        <div class="admin-dashboard__spark-bar" style="height: 65%;"></div>
+        <div class="admin-dashboard__spark-bar" style="height: 50%;"></div>
+        <div class="admin-dashboard__spark-bar" style="height: 75%;"></div>
+        <div class="admin-dashboard__spark-bar" style="height: 60%;"></div>
+        <div class="admin-dashboard__spark-bar" style="height: 85%;"></div>
+        <div class="admin-dashboard__spark-bar" style="height: 70%;"></div>
+        <div class="admin-dashboard__spark-bar admin-dashboard__spark-bar--highlight" style="height: 95%;"></div>
       </div>
-    </section>
-  }
+    </article>
 
-  <!-- ----------------------------------------------------------------------- -->
-  <!-- REVENUE BREAKDOWN & CHARTS ANALYTICS GRID                               -->
-  <!-- ----------------------------------------------------------------------- -->
-  <section class="analytics-grid">
-    <!-- Chart 1: Doanh Thu 7 Ngày (Online vs POS) -->
-    <div class="analytics-card">
-      <div class="analytics-card__header">
+    <!-- KPI 2: New Orders & Decant Pipeline -->
+    <article class="admin-dashboard__kpi-card">
+      <div>
+        <div class="admin-dashboard__kpi-top">
+          <span class="admin-dashboard__kpi-label">Đơn Hàng Mới</span>
+          <span class="admin-dashboard__kpi-count-badge">38 Đơn</span>
+        </div>
+        <div class="admin-dashboard__kpi-metric-row">
+          <p class="admin-dashboard__kpi-value font-headline">14</p>
+          <span class="admin-dashboard__kpi-alert-tag">
+            <span class="admin-dashboard__ping-dot"></span> Chờ chiết rót
+          </span>
+        </div>
+        <p class="admin-dashboard__kpi-sub">Cần chuẩn bị vial và tem niêm phong</p>
+      </div>
+
+      <div class="admin-dashboard__pipeline-progress">
+        <div class="admin-dashboard__pipeline-bar">
+          <div class="admin-dashboard__bar-segment admin-dashboard__bar-segment--primary" style="width: 37%;"></div>
+          <div class="admin-dashboard__bar-segment admin-dashboard__bar-segment--secondary" style="width: 47%;"></div>
+          <div class="admin-dashboard__bar-segment admin-dashboard__bar-segment--tertiary" style="width: 16%;"></div>
+        </div>
+        <div class="admin-dashboard__pipeline-labels">
+          <span>14 chờ chiết</span>
+          <span>18 đang giao</span>
+          <span>6 hoàn tất</span>
+        </div>
+      </div>
+    </article>
+
+    <!-- KPI 3: New Customers (CRM) -->
+    <article class="admin-dashboard__kpi-card">
+      <div>
+        <div class="admin-dashboard__kpi-top">
+          <span class="admin-dashboard__kpi-label">Khách Hàng Mới</span>
+          <span class="admin-dashboard__kpi-trend admin-dashboard__kpi-trend--gold">+18.2%</span>
+        </div>
+        <p class="admin-dashboard__kpi-value font-headline">+124</p>
+        <p class="admin-dashboard__kpi-sub">Gia nhập cộng đồng Haute Perfume</p>
+      </div>
+
+      <div class="admin-dashboard__vip-stat-box">
+        <div class="admin-dashboard__vip-stat-left">
+          <span class="material-symbols-outlined text-[18px] text-primary">workspace_premium</span>
+          <span class="admin-dashboard__vip-count">42 Khách VIP</span>
+        </div>
+        <span class="admin-dashboard__vip-type">Đơn decant trải nghiệm</span>
+      </div>
+    </article>
+
+    <!-- KPI 4: Decanted Volume Metric -->
+    <article class="admin-dashboard__kpi-card">
+      <div>
+        <div class="admin-dashboard__kpi-top">
+          <span class="admin-dashboard__kpi-label">Dung Tích Đã San Chiết</span>
+          <span class="material-symbols-outlined text-primary text-[20px]">science</span>
+        </div>
+        <div class="admin-dashboard__kpi-metric-row">
+          <p class="admin-dashboard__kpi-value font-headline">1.850</p>
+          <span class="admin-dashboard__ml-unit">ml</span>
+        </div>
+        <p class="admin-dashboard__kpi-sub">Từ 24 chai gốc Flacon Salon</p>
+      </div>
+
+      <div class="admin-dashboard__loss-rate-box">
+        <div class="admin-dashboard__loss-rate-item">
+          <span class="admin-dashboard__loss-dot"></span>
+          <span>Độ hao hụt atelier: 1.2%</span>
+        </div>
+        <span class="admin-dashboard__loss-benchmark">98.8% định mức</span>
+      </div>
+    </article>
+  </section>
+
+  <!-- CRITICAL INVENTORY ALERT: Flacon Sắp Cạn (< 15ml) -->
+  <section class="admin-dashboard__alert-section">
+    <div class="admin-dashboard__alert-header">
+      <div class="admin-dashboard__alert-header-left">
+        <div class="admin-dashboard__alert-icon-box">
+          <span class="material-symbols-outlined text-[24px]">warning</span>
+        </div>
         <div>
-          <span class="label-caps label-bronze">XU HƯỚNG TĂNG TRƯỞNG</span>
-          <h3 class="analytics-card__title">Doanh Thu 7 Ngày Gần Nhất (Online vs POS)</h3>
-        </div>
-        <div class="chart-legend">
-          <div class="chart-legend__item">
-            <span class="chart-legend__dot chart-legend__dot--online"></span>
-            <span>Online Store</span>
+          <div class="admin-dashboard__alert-title-row">
+            <h2 class="admin-dashboard__alert-title">Cảnh Báo Tồn Kho Nguy Cấp: Flacon Gốc Sắp Cạn (&lt; 15ml)</h2>
+            <span class="admin-dashboard__alert-count-pill">{{ flaconAlerts().length }} Mùi Hương Cần Xử Lý</span>
           </div>
-          <div class="chart-legend__item">
-            <span class="chart-legend__dot chart-legend__dot--pos"></span>
-            <span>POS Thu Ngân</span>
+          <p class="admin-dashboard__alert-desc">
+            Lượng nước hoa trong chai mẹ không đủ dung lượng san chiết ống 10ml chuẩn hoặc có nguy cơ huỷ đơn.
+          </p>
+        </div>
+      </div>
+
+      <a routerLink="/admin/inventory" class="admin-dashboard__alert-link">
+        <span>Tạo phiếu nhập tổng kho</span>
+        <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+      </a>
+    </div>
+
+    <!-- Alert Items Grid -->
+    <div class="admin-dashboard__alert-grid">
+      @for (item of flaconAlerts(); track item.id) {
+        <article class="admin-dashboard__flacon-card">
+          <div class="admin-dashboard__flacon-body">
+            <div class="admin-dashboard__flacon-meta">
+              <span
+                class="admin-dashboard__flacon-urgency"
+                [class.admin-dashboard__flacon-urgency--critical]="item.urgency === 'very_critical'"
+                [class.admin-dashboard__flacon-urgency--warning]="item.urgency === 'warning'">
+                {{ item.urgencyLabel }}
+              </span>
+              <span class="admin-dashboard__flacon-sku font-mono">{{ item.sku }}</span>
+            </div>
+
+            <h3 class="admin-dashboard__flacon-name font-headline">{{ item.name }}</h3>
+            <p class="admin-dashboard__flacon-batch">{{ item.batch }}</p>
+
+            <div class="admin-dashboard__flacon-progress-box">
+              <div class="admin-dashboard__flacon-remaining-text">
+                <span>Còn lại: {{ item.remainingMl }}ml</span>
+                <span>{{ item.percentRemaining }}%</span>
+              </div>
+              <div class="admin-dashboard__flacon-progress-track">
+                <div
+                  class="admin-dashboard__flacon-progress-fill"
+                  [class.admin-dashboard__flacon-progress-fill--error]="item.urgency === 'very_critical' || item.urgency === 'critical'"
+                  [class.admin-dashboard__flacon-progress-fill--warning]="item.urgency === 'warning'"
+                  [style.width.%]="item.percentRemaining"></div>
+              </div>
+              <p class="admin-dashboard__flacon-note">{{ item.note }}</p>
+            </div>
+          </div>
+
+          <div class="admin-dashboard__flacon-actions">
+            <button
+              type="button"
+              class="admin-dashboard__flacon-btn admin-dashboard__flacon-btn--secondary"
+              (click)="hideDecantOption(item)">
+              Tạm ẩn 10ml
+            </button>
+            <button
+              type="button"
+              class="admin-dashboard__flacon-btn admin-dashboard__flacon-btn--primary"
+              (click)="createRestockOrder(item)">
+              Nhập chai mới
+            </button>
+          </div>
+        </article>
+      }
+    </div>
+  </section>
+
+  <!-- Analytics Split: Revenue Structure & Category Mix -->
+  <section class="admin-dashboard__analytics-split">
+    <!-- Revenue Evolution Chart -->
+    <div class="admin-dashboard__evolution-card">
+      <div class="admin-dashboard__card-header">
+        <div>
+          <h2 class="admin-dashboard__card-title font-headline">Xu Hướng San Chiết & Doanh Thu Tháng Này</h2>
+          <p class="admin-dashboard__card-subtitle">So sánh doanh thu chiết rót vs doanh thu nguyên seal theo tuần</p>
+        </div>
+        <div class="admin-dashboard__legend-row">
+          <div class="admin-dashboard__legend-item">
+            <span class="admin-dashboard__legend-color admin-dashboard__legend-color--primary"></span>
+            <span>Hương chiết (Decants)</span>
+          </div>
+          <div class="admin-dashboard__legend-item">
+            <span class="admin-dashboard__legend-color admin-dashboard__legend-color--secondary"></span>
+            <span>Fullbox nguyên seal</span>
           </div>
         </div>
       </div>
 
-      <!-- CSS Bar Chart -->
-      <div class="revenue-chart">
-        <div class="revenue-chart__bars">
-          @for (d of weeklyRevenue; track d.day) {
-            <div class="chart-col">
-              <div class="chart-col__bars-group">
-                <div
-                  class="chart-bar chart-bar--online"
-                  [style.height.%]="d.onlineHeightPercent"
-                  [title]="'Online: ' + (d.online | currencyVnd)"
-                ></div>
-                <div
-                  class="chart-bar chart-bar--pos"
-                  [style.height.%]="d.posHeightPercent"
-                  [title]="'POS: ' + (d.pos | currencyVnd)"
-                ></div>
-              </div>
-              <span class="chart-col__label">{{ d.day }}</span>
+      <!-- Weekly Flow Chart Graphic -->
+      <div class="admin-dashboard__weekly-chart">
+        <div class="admin-dashboard__bars-container">
+          <!-- Week 1 -->
+          <div class="admin-dashboard__week-col">
+            <div class="admin-dashboard__double-bars">
+              <div class="admin-dashboard__bar admin-dashboard__bar--primary" style="height: 55%;" title="Tuần 1 - Decant: 18.2tr"></div>
+              <div class="admin-dashboard__bar admin-dashboard__bar--secondary" style="height: 35%;" title="Tuần 1 - Fullbox: 11.5tr"></div>
             </div>
-          }
+            <span class="admin-dashboard__week-label">Tuần 1</span>
+          </div>
+          <!-- Week 2 -->
+          <div class="admin-dashboard__week-col">
+            <div class="admin-dashboard__double-bars">
+              <div class="admin-dashboard__bar admin-dashboard__bar--primary" style="height: 70%;" title="Tuần 2 - Decant: 23.4tr"></div>
+              <div class="admin-dashboard__bar admin-dashboard__bar--secondary" style="height: 40%;" title="Tuần 2 - Fullbox: 13.8tr"></div>
+            </div>
+            <span class="admin-dashboard__week-label">Tuần 2</span>
+          </div>
+          <!-- Week 3 -->
+          <div class="admin-dashboard__week-col">
+            <div class="admin-dashboard__double-bars">
+              <div class="admin-dashboard__bar admin-dashboard__bar--primary" style="height: 62%;" title="Tuần 3 - Decant: 20.8tr"></div>
+              <div class="admin-dashboard__bar admin-dashboard__bar--secondary" style="height: 45%;" title="Tuần 3 - Fullbox: 15.2tr"></div>
+            </div>
+            <span class="admin-dashboard__week-label">Tuần 3</span>
+          </div>
+          <!-- Week 4 -->
+          <div class="admin-dashboard__week-col">
+            <div class="admin-dashboard__double-bars">
+              <div class="admin-dashboard__bar admin-dashboard__bar--primary" style="height: 88%;" title="Tuần 4 - Decant: 28.6tr"></div>
+              <div class="admin-dashboard__bar admin-dashboard__bar--secondary" style="height: 52%;" title="Tuần 4 - Fullbox: 18.0tr"></div>
+            </div>
+            <span class="admin-dashboard__week-label admin-dashboard__week-label--current">Tuần 4 (Hiện tại)</span>
+          </div>
+        </div>
+
+        <div class="admin-dashboard__metric-strip">
+          <span>Trung bình giá trị mỗi đơn chiết: <strong>1.250.000₫ / đơn (2.4 ống)</strong></span>
+          <span class="admin-dashboard__reorder-stat">Tỷ lệ khách quay lại đặt fullbox: 31.6%</span>
         </div>
       </div>
     </div>
 
-    <!-- Chart 2: Tỷ Lệ Đóng Góp Doanh Thu Theo Định Lượng Chiết -->
-    <div class="analytics-card">
-      <div class="analytics-card__header">
-        <div>
-          <span class="label-caps label-bronze">CƠ CẤU DOANH SỐ</span>
-          <h3 class="analytics-card__title">Đóng Góp Doanh Thu Theo Dung Tích</h3>
+    <!-- Category Contribution (Donut Breakdown) -->
+    <div class="admin-dashboard__donut-card">
+      <div>
+        <h2 class="admin-dashboard__card-title font-headline">Tỷ Trọng Doanh Thu</h2>
+        <p class="admin-dashboard__card-subtitle">Phân bổ danh mục sản phẩm tháng này</p>
+
+        <!-- Donut Visualization (SVG) -->
+        <div class="admin-dashboard__donut-wrap">
+          <svg class="admin-dashboard__donut-svg" viewBox="0 0 100 100">
+            <!-- Background track -->
+            <circle cx="50" cy="50" fill="transparent" r="38" stroke="#f0ede9" stroke-width="12"></circle>
+            <!-- Decants: 58% -->
+            <circle cx="50" cy="50" fill="transparent" r="38" stroke="#704612" stroke-dasharray="138.48 238.76" stroke-dashoffset="0" stroke-width="12"></circle>
+            <!-- Fullbox: 32% -->
+            <circle cx="50" cy="50" fill="transparent" r="38" stroke="#837568" stroke-dasharray="76.4 238.76" stroke-dashoffset="-138.48" stroke-width="12"></circle>
+            <!-- Discovery Sets: 10% -->
+            <circle cx="50" cy="50" fill="transparent" r="38" stroke="#cca730" stroke-dasharray="23.87 238.76" stroke-dashoffset="-214.88" stroke-width="12"></circle>
+          </svg>
+          <div class="admin-dashboard__donut-center">
+            <span class="admin-dashboard__donut-center-label">Chủ lực</span>
+            <span class="admin-dashboard__donut-center-percent font-headline">58%</span>
+            <span class="admin-dashboard__donut-center-name">Nước hoa chiết</span>
+          </div>
+        </div>
+
+        <!-- Legend Details -->
+        <div class="admin-dashboard__donut-legend">
+          <div class="admin-dashboard__donut-legend-item">
+            <div class="admin-dashboard__legend-title-group">
+              <span class="admin-dashboard__legend-dot admin-dashboard__legend-dot--primary"></span>
+              <span>Nước hoa chiết (10ml, 5ml, 2ml)</span>
+            </div>
+            <div class="text-right">
+              <strong>58%</strong>
+              <span class="admin-dashboard__legend-amount">82.850.000₫</span>
+            </div>
+          </div>
+
+          <div class="admin-dashboard__donut-legend-item">
+            <div class="admin-dashboard__legend-title-group">
+              <span class="admin-dashboard__legend-dot admin-dashboard__legend-dot--secondary"></span>
+              <span>Chai Fullbox nguyên seal</span>
+            </div>
+            <div class="text-right">
+              <strong>32%</strong>
+              <span class="admin-dashboard__legend-amount">45.710.000₫</span>
+            </div>
+          </div>
+
+          <div class="admin-dashboard__donut-legend-item">
+            <div class="admin-dashboard__legend-title-group">
+              <span class="admin-dashboard__legend-dot admin-dashboard__legend-dot--tertiary"></span>
+              <span>Discovery Set & Hộp quà</span>
+            </div>
+            <div class="text-right">
+              <strong>10%</strong>
+              <span class="admin-dashboard__legend-amount">14.290.000₫</span>
+            </div>
+          </div>
         </div>
       </div>
 
-      <div class="volume-shares">
-        @for (share of volumeShares; track share.label) {
-          <div class="share-item">
-            <div class="share-item__row">
-              <span class="share-item__label">{{ share.label }}</span>
-              <span class="share-item__percent">{{ share.percent }}% ({{ share.amount }})</span>
-            </div>
-            <div class="share-item__track">
-              <div
-                class="share-item__bar"
-                [style.width.%]="share.percent"
-                [style.background-color]="share.color"
-              ></div>
-            </div>
-          </div>
-        }
-      </div>
-
-      <div class="volume-shares__insight">
-        <div class="insight-icon">💡</div>
-        <p class="insight-text">
-          <strong>Chiết 10ml Signature</strong> tiếp tục dẫn đầu với 58% doanh số toàn hệ thống, là dung tích chuyển đổi khách hàng tiềm năng thành công nhất trước khi lên Fullbox.
-        </p>
+      <div class="admin-dashboard__card-bottom-link">
+        <a routerLink="/admin/products" class="admin-dashboard__link-action">
+          <span>Xem báo cáo tỷ suất lợi nhuận</span>
+          <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+        </a>
       </div>
     </div>
   </section>
 
-  <!-- ----------------------------------------------------------------------- -->
-  <!-- RECENT ORDERS TABLE                                                     -->
-  <!-- ----------------------------------------------------------------------- -->
-  <section class="admin-dashboard__section">
-    <div class="admin-dashboard__section-header">
-      <div>
-        <span class="label-caps label-bronze">DANH SÁCH ĐƠN HÀNG</span>
-        <h2 class="admin-dashboard__section-title">Đơn Hàng Gần Đây Cần Xử Lý</h2>
+  <!-- Best Sellers & Quick Action Feed Section -->
+  <section class="admin-dashboard__bottom-split">
+    <!-- Top 5 Best Sellers Table -->
+    <div class="admin-dashboard__table-card">
+      <div class="admin-dashboard__table-header">
+        <div>
+          <h2 class="admin-dashboard__card-title font-headline">Top Nước Hoa Bán Chạy Nhất (Best Sellers)</h2>
+          <p class="admin-dashboard__card-subtitle">Xếp hạng theo sản lượng chiết và doanh số thực tế tháng này</p>
+        </div>
+        <a routerLink="/admin/products" class="admin-dashboard__table-link">
+          <span>Xem tất cả danh mục</span>
+          <span class="material-symbols-outlined text-[14px]">arrow_outward</span>
+        </a>
       </div>
-      <a routerLink="/admin/orders" class="admin-dashboard__link">Xem tất cả đơn &rarr;</a>
+
+      <div class="admin-dashboard__table-wrap">
+        <table class="admin-dashboard__table">
+          <thead>
+            <tr>
+              <th>Sản Phẩm & Nhà Hương</th>
+              <th class="text-center">Số ml Chiết</th>
+              <th class="text-center">Đơn Chiết</th>
+              <th class="text-center">Fullbox Bán</th>
+              <th class="text-right">Doanh Thu</th>
+              <th class="text-center">Tình Trạng Kho</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (bs of bestSellers(); track bs.id) {
+              <tr class="admin-dashboard__table-row">
+                <td>
+                  <div class="admin-dashboard__product-cell">
+                    <div class="admin-dashboard__product-thumb">
+                      <img [src]="bs.image" [alt]="bs.imageAlt" class="admin-dashboard__product-img" />
+                    </div>
+                    <div>
+                      <span class="admin-dashboard__product-name font-headline">{{ bs.name }}</span>
+                      <span class="admin-dashboard__product-brand">{{ bs.brand }}</span>
+                    </div>
+                  </div>
+                </td>
+                <td class="text-center font-mono font-medium text-primary">{{ bs.decantedMl }} ml</td>
+                <td class="text-center font-medium">{{ bs.decantedOrders }} đơn</td>
+                <td class="text-center font-medium">{{ bs.fullboxSold }} chai</td>
+                <td class="text-right font-semibold">{{ bs.revenue | currencyVnd }}</td>
+                <td class="text-center">
+                  <span
+                    class="admin-dashboard__status-pill"
+                    [class.admin-dashboard__status-pill--error]="bs.stockStatusTone === 'error'"
+                    [class.admin-dashboard__status-pill--warning]="bs.stockStatusTone === 'warning'">
+                    {{ bs.stockStatus }}
+                  </span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
     </div>
 
-    <div class="admin-table-wrap">
-      <table class="admin-table">
-        <thead>
-          <tr>
-            <th>Mã Đơn</th>
-            <th>Kênh Bán</th>
-            <th>Khách Hàng</th>
-            <th>Chi Tiết Chai Chiết</th>
-            <th>Tổng Tiền</th>
-            <th>Trạng Thái</th>
-            <th>Thao Tác</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (ord of recentOrders(); track ord.id) {
-            <tr>
-              <td><strong>#{{ ord.id }}</strong></td>
-              <td>
-                <span class="badge" [class.badge-gold]="ord.orderChannel === 'POS'" [class.badge-blue]="ord.orderChannel === 'ONLINE'">
-                  {{ ord.orderChannel }}
-                </span>
-              </td>
-              <td>
-                <div class="table-cust">
-                  <div class="table-cust__name">{{ ord.customer.name }}</div>
-                  <div class="table-cust__phone">{{ ord.customer.phone }}</div>
-                </div>
-              </td>
-              <td>
-                <div class="table-items">
-                  @for (it of ord.items; track it.productId) {
-                    <div class="table-item-line">
-                      {{ it.quantity }}x {{ it.productName }} ({{ it.volumeMl }}ml)
-                    </div>
-                  }
-                </div>
-              </td>
-              <td><strong class="text-gold">{{ ord.finalTotal | currencyVnd }}</strong></td>
-              <td>
-                <span
-                  class="badge-status"
-                  [class.badge-status--decanting]="ord.status === 'DECANTING'"
-                  [class.badge-status--completed]="ord.status === 'DECANTED_COMPLETED' || ord.status === 'COMPLETED'"
-                  [class.badge-status--pending]="ord.status === 'PENDING_DECANT'"
-                >
-                  {{ ord.status }}
-                </span>
-              </td>
-              <td>
-                <a routerLink="/admin/orders" class="table-action-link">Chi tiết &rarr;</a>
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
+    <!-- Quick Action / Urgent Pipeline Feed -->
+    <div class="admin-dashboard__quick-feed-card">
+      <div>
+        <div class="admin-dashboard__quick-header">
+          <div class="admin-dashboard__quick-title-group">
+            <span class="material-symbols-outlined text-primary text-[20px]">bolt</span>
+            <h2 class="admin-dashboard__card-title font-headline">Xử Lý Nhanh</h2>
+          </div>
+          <span class="admin-dashboard__quick-badge">3 việc ưu tiên</span>
+        </div>
+
+        <!-- Task List -->
+        <div class="admin-dashboard__tasks-list">
+          <!-- Item 1 -->
+          <article class="admin-dashboard__task-item">
+            <div class="admin-dashboard__task-num admin-dashboard__task-num--error">1</div>
+            <div class="admin-dashboard__task-body">
+              <div class="admin-dashboard__task-top">
+                <strong class="admin-dashboard__task-title">Đơn #LX-9428 • Chiết gấp 3 ống</strong>
+                <span class="admin-dashboard__task-time font-mono">10 phút</span>
+              </div>
+              <p class="admin-dashboard__task-desc">Khách VIP Nguyễn Thảo Vy: 10ml BR540 + 5ml Angels' Share giao hỏa tốc Q.1</p>
+              <div class="admin-dashboard__task-actions">
+                <button
+                  type="button"
+                  class="admin-dashboard__task-btn admin-dashboard__task-btn--primary"
+                  (click)="confirmQuickDecant('Đơn #LX-9428')">
+                  Xác nhận đã chiết
+                </button>
+                <button type="button" class="admin-dashboard__task-btn admin-dashboard__task-btn--secondary">
+                  In tem nhãn
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Item 2 -->
+          <article class="admin-dashboard__task-item">
+            <div class="admin-dashboard__task-num admin-dashboard__task-num--primary">2</div>
+            <div class="admin-dashboard__task-body">
+              <div class="admin-dashboard__task-top">
+                <strong class="admin-dashboard__task-title">Nhập kho lô Vial Thủy Tinh 10ml</strong>
+                <span class="admin-dashboard__task-time font-mono">35 phút</span>
+              </div>
+              <p class="admin-dashboard__task-desc">500 ống thủy tinh bọc nhôm nắp vàng mới về kho Atelier Salon</p>
+              <div class="admin-dashboard__task-actions">
+                <button
+                  type="button"
+                  class="admin-dashboard__task-btn admin-dashboard__task-btn--secondary"
+                  (click)="confirmQuickDecant('Lô 500 vial 10ml')">
+                  Đối soát & Nhập kho
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Item 3 -->
+          <article class="admin-dashboard__task-item">
+            <div class="admin-dashboard__task-num admin-dashboard__task-num--neutral">3</div>
+            <div class="admin-dashboard__task-body">
+              <div class="admin-dashboard__task-top">
+                <strong class="admin-dashboard__task-title">Hẹn lịch Thử Mùi VIP Salon</strong>
+                <span class="admin-dashboard__task-time font-mono">14:30</span>
+              </div>
+              <p class="admin-dashboard__task-desc">Tiếp đón 2 khách thẩm hương bộ sưu tập Roja Parfums & Clive Christian</p>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- Atelier Status Bar -->
+      <footer class="admin-dashboard__atelier-status-bar">
+        <div class="admin-dashboard__sommelier-status">
+          <span class="admin-dashboard__status-pulse"></span>
+          <span>Sommelier ca trực: <strong>Trần Khắc Tuấn</strong></span>
+        </div>
+        <span class="admin-dashboard__temp-indicator font-mono">Nhiệt độ phòng chiết: 21.5°C</span>
+      </footer>
     </div>
   </section>
 </div>
