@@ -1,5 +1,6 @@
-import { Component, ChangeDetectionStrategy, signal, OnInit, OnDestroy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, signal, inject, OnInit, OnDestroy } from '@angular/core';
 import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
+import { PosCartService } from '../../core/services/pos-cart.service';
 
 @Component({
   selector: 'app-pos-layout',
@@ -9,6 +10,9 @@ import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PosLayoutComponent implements OnInit, OnDestroy {
+  private readonly posCartService = inject(PosCartService);
+
+  readonly isOnline = this.posCartService.isOnline;
   readonly currentTime = signal<string>('');
   readonly cashierName = signal<string>('Lê Hoàng');
   readonly shiftCode = signal<string>('CA-SÁNG-01');

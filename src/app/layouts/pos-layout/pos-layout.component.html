@@ -63,6 +63,20 @@
 
       <div class="pos-layout__meta-divider"></div>
 
+      <!-- Network Connectivity Indicator (Online Cloud Sync / Offline Buffer) -->
+      <div
+        class="pos-layout__meta-item pos-layout__meta-item--net"
+        [class.pos-layout__meta-item--offline]="!isOnline()"
+        [title]="isOnline() ? 'Đã kết nối máy chủ Cloud - Đồng bộ Realtime' : 'Mất kết nối mạng - Đang lưu ngoại tuyến an toàn vào bộ nhớ POS'"
+      >
+        <span class="pos-layout__net-dot" [class.pos-layout__net-dot--offline]="!isOnline()"></span>
+        <span class="pos-layout__meta-val pos-layout__meta-val--net">
+          {{ isOnline() ? 'Online' : 'Offline' }}
+        </span>
+      </div>
+
+      <div class="pos-layout__meta-divider"></div>
+
       <div class="pos-layout__meta-item pos-layout__meta-item--clock">
         <span class="pos-layout__clock">{{ currentTime() }}</span>
       </div>

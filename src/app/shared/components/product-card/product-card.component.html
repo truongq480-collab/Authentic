@@ -2,10 +2,11 @@
   <!-- Khung ảnh sản phẩm -->
   <div class="perfume-card__media">
     <img
-      [src]="product().thumbnail"
+      [ngSrc]="product().thumbnail"
       [alt]="product().name"
       class="perfume-card__image"
-      loading="lazy"
+      width="300"
+      height="400"
     />
 
     <!-- Huy hiệu nồng độ tinh dầu -->
@@ -59,6 +60,7 @@
               class="perfume-card__variant-pill"
               [class.perfume-card__variant-pill--active]="selectedVariant()?.id === variant.id"
               (click)="onSelectVariant(variant, $event)"
+              [attr.aria-label]="'Chọn dung tích ' + variant.volumeMl + 'ml ' + variant.label"
               [title]="variant.label"
             >
               {{ variant.volumeMl }}ml

@@ -5,7 +5,9 @@
  * và tự sinh mã VietQR động theo chuẩn Napas247.
  */
 
-import { Injectable, inject, signal, computed } from '@angular/core';
+import { Injectable, inject, signal, computed, DestroyRef } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { fromEvent } from 'rxjs';
 import { StorageService, STORAGE_KEYS } from './storage.service';
 import { PosCartItem, PosPaymentMethod, HoldOrder, VietQrData } from '../models/pos.model';
 import { Product, PerfumeVariant } from '../models/product.model';
@@ -16,6 +18,27 @@ import { MOCK_HOLD_ORDERS } from '../../mock-data/orders.mock';
 })
 export class PosCartService {
   private readonly storage = inject(StorageService);
+  private readonly destroyRef = inject(DestroyRef);
+
+  /**
+   * Trạng thái kết nối mạng tại quầy POS (Online / Offline).
+   * Hỗ trợ lưu trữ đệm ngoại tuyến an toàn khi mạng Wi-Fi boutique bị ngắt.
+   */
+  readonly isOnline = signal<boolean>(
+    typeof navigator !== 'undefined' ? navigator.onLine : true
+  );
+
+  constructor() {
+    if (typeof window !== 'undefined') {
+      fromEvent(window, 'online')
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe(() => this.isOnline.set(true));
+
+      fromEvent(window, 'offline')
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe(() => this.isOnline.set(false));
+    }
+  }
 
   /** Danh sách món hàng trong phiên tính tiền hiện tại tại quầy */
   readonly items = signal<PosCartItem[]>(

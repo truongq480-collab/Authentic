@@ -70,7 +70,7 @@
           </svg>
           <input type="text" class="header__search-input" [(ngModel)]="searchQuery" name="search"
             placeholder="Tìm theo tên nước hoa, thương hiệu (Roja, Creed, Le Labo, Tom Ford...)" />
-          <button type="button" class="header__search-tune" (click)="onSearch()" title="Lọc chi tiết">
+          <button type="button" class="header__search-tune" (click)="onSearch()" aria-label="Lọc chi tiết tìm kiếm" title="Lọc chi tiết">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
               class="header__search-tune-icon">
               <line x1="4" y1="21" x2="4" y2="14"></line>
@@ -90,7 +90,7 @@
       <!-- Right Action Items -->
       <div class="header__actions">
         <!-- Wishlist Button -->
-        <a routerLink="/products" class="header__action-btn" title="Danh sách yêu thích">
+        <a routerLink="/products" class="header__action-btn" aria-label="Xem danh sách nước hoa yêu thích" title="Danh sách yêu thích">
           <div class="header__action-circle">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="header__action-svg">
               <path
@@ -102,7 +102,7 @@
         </a>
 
         <!-- Cart Button with realtime calculation -->
-        <a routerLink="/cart" class="header__cart-link" title="Xem giỏ hàng">
+        <a routerLink="/cart" class="header__cart-link" [attr.aria-label]="'Xem giỏ hàng với ' + cartCount() + ' sản phẩm'" title="Xem giỏ hàng">
           <div class="header__action-circle header__action-circle--cart">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="header__cart-svg">
               <circle cx="9" cy="21" r="1"></circle>
@@ -193,7 +193,8 @@
 
         <!-- Mobile Menu Toggle Button -->
         <button type="button" class="header__mobile-toggle" (click)="toggleMobileMenu()"
-          aria-label="Mở menu điều hướng">
+          [attr.aria-expanded]="isMobileMenuOpen()"
+          [attr.aria-label]="isMobileMenuOpen() ? 'Đóng menu điều hướng' : 'Mở menu điều hướng'">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="header__mobile-icon">
             <line x1="3" y1="12" x2="21" y2="12"></line>
             <line x1="3" y1="6" x2="21" y2="6"></line>

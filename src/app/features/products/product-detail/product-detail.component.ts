@@ -9,7 +9,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { DecimalPipe } from '@angular/common';
+import { DecimalPipe, NgOptimizedImage } from '@angular/common';
 import { ApiService } from '../../../core/services/api.service';
 import { CartService } from '../../../core/services/cart.service';
 import { Product, PerfumeVariant } from '../../../core/models/product.model';
@@ -40,6 +40,7 @@ export interface CustomerReview {
     PerfumeVolumePipe,
     DecimalPipe,
     ProductCardComponent,
+    NgOptimizedImage,
   ],
   templateUrl: './product-detail.component.html',
   styleUrl: './product-detail.component.scss',

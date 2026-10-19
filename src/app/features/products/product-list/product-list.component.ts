@@ -2,7 +2,7 @@ import { Component, ChangeDetectionStrategy, signal, computed, inject, OnInit, D
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, ActivatedRoute, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { DecimalPipe } from '@angular/common';
+import { DecimalPipe, NgOptimizedImage } from '@angular/common';
 import { ApiService } from '../../../core/services/api.service';
 import { CartService } from '../../../core/services/cart.service';
 import { Product, PerfumeVariant, ScentFamily } from '../../../core/models/product.model';
@@ -17,7 +17,7 @@ export interface FilterChip {
 
 @Component({
   selector: 'app-product-list',
-  imports: [RouterLink, FormsModule, CurrencyVndPipe, DecimalPipe],
+  imports: [RouterLink, FormsModule, CurrencyVndPipe, DecimalPipe, NgOptimizedImage],
   templateUrl: './product-list.component.html',
   styleUrl: './product-list.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

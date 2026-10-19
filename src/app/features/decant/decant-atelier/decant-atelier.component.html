@@ -140,7 +140,7 @@
         @for (set of coffretSets(); track set.id) {
           <article class="coffret-card">
             <div class="coffret-card__media">
-              <img [src]="set.image" [alt]="set.name" class="coffret-card__img" />
+              <img [ngSrc]="set.image" [alt]="set.name" class="coffret-card__img" width="360" height="270" />
               <span class="coffret-card__badge-tag">{{ set.tag }}</span>
               <span class="coffret-card__badge-occasion">{{ set.occasion }}</span>
             </div>
@@ -258,7 +258,7 @@
         @for (refill of refillProducts(); track refill.id) {
           <article class="refill-card">
             <div class="refill-card__media">
-              <img [src]="refill.image" [alt]="refill.name" class="refill-card__img" />
+              <img [ngSrc]="refill.image" [alt]="refill.name" class="refill-card__img" width="300" height="400" />
               <div class="refill-card__badges">
                 <span class="refill-card__badge-pill refill-card__badge-pill--dark">
                   {{ refill.badgeTag }}

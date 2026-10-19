@@ -13,7 +13,7 @@ import {
   signal,
   computed,
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { CommonModule, NgOptimizedImage } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { CartService } from '../../../core/services/cart.service';
@@ -35,7 +35,7 @@ import { Product, PerfumeVariant } from '../../../core/models/product.model';
 
 @Component({
   selector: 'app-decant-atelier',
-  imports: [CommonModule, FormsModule, RouterLink, CurrencyVndPipe],
+  imports: [CommonModule, FormsModule, RouterLink, CurrencyVndPipe, NgOptimizedImage],
   templateUrl: './decant-atelier.component.html',
   styleUrl: './decant-atelier.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

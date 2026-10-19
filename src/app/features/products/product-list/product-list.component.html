@@ -582,10 +582,11 @@
                 <!-- MEDIA & HOVER TRAY -->
                 <div class="catalog-card__media">
                   <img
-                    [src]="product.thumbnail"
+                    [ngSrc]="product.thumbnail"
                     [alt]="product.name"
                     class="catalog-card__image"
-                    loading="lazy"
+                    width="300"
+                    height="400"
                   />
 
                   <!-- Badges Top Left -->
@@ -610,7 +611,7 @@
                     class="catalog-card__wishlist-btn"
                     [class.catalog-card__wishlist-btn--active]="isFavorite(product.id)"
                     (click)="toggleFavorite(product.id, $event)"
-                    aria-label="Yêu thích"
+                    [attr.aria-label]="'Thêm ' + product.name + ' vào danh sách yêu thích'"
                   >
                     <span
                       class="material-symbols-outlined"
@@ -626,6 +627,7 @@
                       type="button"
                       class="catalog-card__action-btn catalog-card__action-btn--primary"
                       (click)="onProductCardClick(product)"
+                      [attr.aria-label]="'Chọn dung tích cho ' + product.name"
                     >
                       <span class="material-symbols-outlined">add_shopping_cart</span>
                       <span>Chọn dung tích</span>
@@ -634,6 +636,7 @@
                       type="button"
                       class="catalog-card__action-btn catalog-card__action-btn--icon"
                       (click)="onProductCardClick(product)"
+                      [attr.aria-label]="'Xem chi tiết ' + product.name"
                       title="Xem chi tiết"
                     >
                       <span class="material-symbols-outlined">visibility</span>

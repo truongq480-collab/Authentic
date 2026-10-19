@@ -141,6 +141,47 @@
       border-radius: $radius-base;
       border: 1px solid #231d17;
     }
+
+    &--net {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      background-color: rgba(76, 175, 80, 0.1);
+      border: 1px solid rgba(76, 175, 80, 0.25);
+      border-radius: $radius-base;
+    }
+
+    &--offline {
+      background-color: rgba(255, 152, 0, 0.12);
+      border-color: rgba(255, 152, 0, 0.35);
+    }
+  }
+
+  &__net-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: #4caf50;
+    box-shadow: 0 0 6px rgba(76, 175, 80, 0.6);
+
+    &--offline {
+      background-color: #ff9800;
+      box-shadow: 0 0 6px rgba(255, 152, 0, 0.8);
+      animation: pulse-offline 1.5s infinite;
+    }
+  }
+
+  @keyframes pulse-offline {
+    0%, 100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.4;
+      transform: scale(0.85);
+    }
   }
 
   &__meta-label {
@@ -157,6 +198,11 @@
 
     &--cashier {
       color: #ffffff;
+    }
+
+    &--net {
+      font-size: 0.6875rem;
+      letter-spacing: 0.04em;
     }
   }
 

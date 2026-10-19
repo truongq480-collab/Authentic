@@ -71,12 +71,15 @@
 
         <!-- Cột phải: Visual Narrative Mosaic (2 ảnh lồng ghép) -->
         <div class="editorial-hero__mosaic">
-          <!-- Ảnh chính 4:5 Baccarat 540 trên đá travertine -->
+          <!-- Ảnh chính 4:5 Baccarat 540 trên đá travertine (LCP Priority) -->
           <div class="editorial-hero__main-frame">
             <img
-              src="https://lh3.googleusercontent.com/aida-public/AB6AXuAK3PHaVZSgiBvOtlapoxL_N_0rBcnwUuegIR0ezqRlL43eZJxeJ85rjaGqfy_VAPKOCo6DhSjY6sbp0d9T13AuYCH_iv3zJQwo-iEqJYNmNuZzgOddn_i1X5fiijrsHIC7QOVhLF7ANObzC5klTpihVoQD1kI44B54ffgdo0FztHCIh9dpno5YyeZLn-6EphZGR5I2x0xnTSxe7s0p4SUNoq6puWjGmnkagkA5rBi7VPSvugSe1py4jg"
+              [ngSrc]="heroMainImage"
               alt="Baccarat Rouge 540 Extrait de Parfum trên đá Travertine"
               class="editorial-hero__main-img"
+              width="500"
+              height="625"
+              priority
             />
 
             <!-- Floating Olfactory Badge -->
@@ -102,9 +105,11 @@
           <!-- Staggered Accent Visual (Xoay 2.5 độ ở góc trên phải) -->
           <div class="editorial-hero__accent-frame">
             <img
-              src="https://lh3.googleusercontent.com/aida-public/AB6AXuAwWnIcgA6qakBOK2_Fy9ESRyU3sKVdnwbqfIdmPYiywqHoufgBsUTCHmBJ-f-uvhEmK1Vka8vcaX5QlrSZtcrklduPx9rB2JKqX0Id3SJ9yoRNln-FVxPdNCyTfCEPc-HtzKdqVZr9bK4jiQf5TVLV84ZK8hMtb82vpb4z0bxHtneXd-KMtaYExq6dBrqvlFlanI0Tz9_8rUzzDqVT84mxEnoZYTiOU0mV4QdVJPbgPfeUiq4fhy0reQ"
+              [ngSrc]="heroAccentImage"
               alt="Ống chiết thủy tinh nghệ nhân phun sương"
               class="editorial-hero__accent-img"
+              width="240"
+              height="300"
             />
           </div>
         </div>
@@ -172,7 +177,7 @@
         @for (cat of categories; track cat.id) {
           <a [routerLink]="['/products']" [queryParams]="cat.queryParam" class="cat-spotlight__card">
             <div class="cat-spotlight__media">
-              <img [src]="cat.image" [alt]="cat.name" class="cat-spotlight__img" loading="lazy" />
+              <img [ngSrc]="cat.image" [alt]="cat.name" class="cat-spotlight__img" width="380" height="475" />
               <div class="cat-spotlight__overlay"></div>
               <span class="cat-spotlight__badge">{{ cat.tag }}</span>
             </div>
@@ -252,7 +257,7 @@
           <article class="bestseller-card" (click)="navigateToProduct(item)">
             <!-- Khung ảnh sản phẩm -->
             <div class="bestseller-card__media">
-              <img [src]="item.image" [alt]="item.name" class="bestseller-card__img" loading="lazy" />
+              <img [ngSrc]="item.image" [alt]="item.name" class="bestseller-card__img" width="300" height="400" />
 
               <!-- Badges -->
               <div class="bestseller-card__badges">
@@ -268,6 +273,7 @@
                 class="bestseller-card__fav-btn"
                 [class.bestseller-card__fav-btn--active]="isFavorite(item.id)"
                 (click)="toggleFavorite(item.id, $event)"
+                [attr.aria-label]="'Thêm ' + item.name + ' vào danh sách yêu thích'"
                 title="Thêm vào yêu thích"
               >
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="bestseller-card__fav-icon">
@@ -281,6 +287,7 @@
                   type="button"
                   class="bestseller-card__add-btn"
                   (click)="onAddToCart(item, 'decant', $event)"
+                  [attr.aria-label]="'Thêm ' + item.name + ' vào giỏ hàng'"
                 >
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="bestseller-card__cart-icon">
                     <circle cx="9" cy="21" r="1"></circle>
@@ -470,7 +477,7 @@
             </div>
 
             <div class="review-box__author-row">
-              <img [src]="rev.avatar" [alt]="rev.author" class="review-box__avatar" />
+              <img [ngSrc]="rev.avatar" [alt]="rev.author" class="review-box__avatar" width="48" height="48" />
               <div class="review-box__author-meta">
                 <strong class="review-box__author-name">{{ rev.author }}</strong>
                 <span class="review-box__author-role">{{ rev.role }}</span>

@@ -142,9 +142,11 @@
                 <article class="cart-item-card">
                   <div class="cart-item-card__media">
                     <img
-                      [src]="item.product.thumbnail || item.product.images[0]"
+                      [ngSrc]="item.product.thumbnail || item.product.images[0]"
                       [alt]="item.product.name"
                       class="cart-item-card__img"
+                      width="80"
+                      height="100"
                     />
                   </div>
 
@@ -205,6 +207,7 @@
                       type="button"
                       class="cart-item-card__btn-remove"
                       (click)="removeItem(item.cartItemId)"
+                      [attr.aria-label]="'Xóa ' + item.product.name + ' khỏi giỏ hàng'"
                       title="Xóa sản phẩm"
                     >
                       <span class="material-symbols-outlined">delete</span>

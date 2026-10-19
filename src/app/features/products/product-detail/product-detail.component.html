@@ -75,9 +75,12 @@
             <!-- Khung Ảnh Chính Tỷ Lệ 4:5 Sắc Nét -->
             <div class="pdp-gallery-card__main-frame">
               <img
-                [src]="galleryImages()[selectedImageIndex()]"
+                [ngSrc]="galleryImages()[selectedImageIndex()]"
                 [alt]="item.name + ' - Góc ảnh ' + (selectedImageIndex() + 1)"
                 class="pdp-gallery-card__main-image"
+                width="600"
+                height="750"
+                priority
               />
 
               <!-- Thanh Chú Thích Kính Mờ Đáy Ảnh -->
@@ -103,9 +106,11 @@
                   [attr.aria-label]="'Xem góc ảnh thứ ' + (idx + 1)"
                 >
                   <img
-                    [src]="img"
+                    [ngSrc]="img"
                     [alt]="item.name + ' thumbnail ' + (idx + 1)"
                     class="pdp-thumb-btn__img"
+                    width="60"
+                    height="75"
                   />
                 </button>
               }
