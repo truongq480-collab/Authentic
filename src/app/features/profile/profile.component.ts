@@ -107,9 +107,9 @@ export class ProfileComponent implements OnInit {
     if (!user) return all;
     const userFiltered = all.filter(
       (o) =>
-        o.customer.email === user.email ||
-        o.customer.phone === user.phone ||
-        o.customer.name.toLowerCase() === user.name.toLowerCase()
+        (user.email && o.customer?.email === user.email) ||
+        (user.phone && o.customer?.phone === user.phone) ||
+        (user.name && o.customer?.name && o.customer.name.toLowerCase() === user.name.toLowerCase())
     );
     // Nếu là tài khoản hội viên chưa phát sinh đơn riêng, fallback về danh sách đơn hệ thống để đảm bảo trải nghiệm Live Stepper & Tra cứu
     return userFiltered.length > 0 ? userFiltered : all;
