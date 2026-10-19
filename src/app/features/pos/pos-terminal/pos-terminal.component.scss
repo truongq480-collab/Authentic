@@ -1,64 +1,235 @@
 @use 'styles/variables' as *;
 @use 'styles/mixins' as *;
 
-.pos-terminal {
-  display: flex;
-  height: calc(100vh - 56px);
-  width: 100vw;
-  background-color: $color-surface; // Haute Cream #FCF9F4
-  color: $text-primary;
-  overflow: hidden;
-  font-family: $font-sans;
-}
-
-// ------------------------------------------------------------------------------
-// 1. LEFT CATALOG (Haute Salon Boutique)
-// ------------------------------------------------------------------------------
-.pos-catalog {
-  flex: 1;
+.pos-app {
   display: flex;
   flex-direction: column;
-  overflow: hidden;
-  border-right: 1px solid $color-surface-dim;
+  width: 100vw;
+  min-height: 100vh;
   background-color: $color-surface;
+  color: $text-primary;
+  overflow-x: hidden;
 
+  // Toast Notification
+  &__toast {
+    position: fixed;
+    top: 60px;
+    right: 24px;
+    z-index: 1000;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 20px;
+    background-color: $color-obsidian;
+    color: $color-surface-lowest;
+    border-left: 4px solid $color-primary;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    font-family: $font-sans;
+    font-size: 13px;
+    animation: slideInToast 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  @keyframes slideInToast {
+    from {
+      opacity: 0;
+      transform: translateY(-12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+// Fixed Top Header
+.pos-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 48px;
+  z-index: 50;
+  background-color: rgba(252, 249, 244, 0.95);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid $color-surface-dim;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.03);
+
+  &__inner {
+    height: 100%;
+    width: 100%;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-sizing: border-box;
+  }
+
+  &__left {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  &__brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  &__logo {
+    height: 32px;
+    width: auto;
+    object-fit: contain;
+  }
+
+  &__title {
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: $color-obsidian;
+  }
+
+  &__terminal-badge {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: $text-secondary;
+  }
+
+  &__nav {
+    display: none;
+    align-items: center;
+    gap: 4px;
+
+    @media (min-width: 768px) {
+      display: flex;
+    }
+  }
+
+  &__nav-link {
+    padding: 6px 14px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: $text-secondary;
+    text-decoration: none;
+    transition: all 0.2s ease;
+
+    &:hover {
+      color: $text-primary;
+      background-color: $color-surface-container;
+    }
+
+    &--active {
+      background-color: $color-surface-high;
+      color: $color-obsidian !important;
+      font-weight: 600;
+    }
+  }
+
+  &__right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  &__sync-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: $text-secondary;
+  }
+
+  &__sync-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: #735c00;
+  }
+
+  &__user-avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background-color: $color-primary;
+    color: $color-surface-lowest;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+}
+
+// POS Workspace (Split 7:3 Grid)
+.pos-workspace {
+  margin-top: 48px;
+  display: grid;
+  grid-template-columns: 1fr;
+  width: 100vw;
+  min-height: calc(100vh - 48px);
+
+  @media (min-width: 1200px) {
+    grid-template-columns: 7fr 5fr;
+  }
+
+  @media (min-width: 1440px) {
+    grid-template-columns: 8fr 4fr;
+  }
+}
+
+// ==============================================================================
+// 1. LEFT AREA: PRODUCT CATALOG (70%)
+// ==============================================================================
+.pos-catalog {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 20px;
+  background-color: $color-surface;
+  overflow-y: auto;
+  border-right: 1px solid $color-surface-dim;
+
+  // Search Bar
   &__search-bar {
-    padding: 14px 18px;
-    background-color: $color-surface-container; // #F0EDE9
-    border-bottom: 1px solid $color-surface-dim;
     display: flex;
     flex-direction: column;
     gap: 10px;
+
+    @media (min-width: 768px) {
+      flex-direction: row;
+      align-items: center;
+    }
   }
 
-  &__input-wrap {
+  &__search-input-wrap {
     position: relative;
+    flex: 1;
     display: flex;
     align-items: center;
+    background-color: $color-surface-lowest;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    padding: 8px 14px;
   }
 
   &__search-icon {
-    position: absolute;
-    left: 14px;
-    width: 18px;
-    height: 18px;
+    font-size: 20px;
     color: $text-muted;
+    margin-right: 8px;
   }
 
-  &__input {
+  &__search-input {
     width: 100%;
-    padding: 11px 160px 11px 42px;
-    background-color: $color-surface-lowest; // White #FFFFFF
-    border: 1px solid $color-surface-dim;
-    border-radius: $radius-base; // 0px
-    color: $text-primary;
-    font-size: 0.875rem;
-    outline: none;
-    transition: $transition-fast;
+    background: transparent;
+    border: none;
+    font-size: 13px;
+    color: $color-obsidian;
 
     &:focus {
-      border-color: $color-primary;
-      box-shadow: 0 0 0 2px $color-primary-dim;
+      outline: none;
     }
 
     &::placeholder {
@@ -66,276 +237,560 @@
     }
   }
 
-  &__barcode-indicator {
-    position: absolute;
-    right: 12px;
+  &__kbd-badge {
+    display: none;
+    padding: 2px 6px;
+    background-color: $color-surface-high;
+    color: $text-muted;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+
+    @media (min-width: 768px) {
+      display: inline-flex;
+    }
+  }
+
+  &__util-buttons {
     display: flex;
     align-items: center;
-    gap: 6px;
-    font-size: 0.6875rem;
-    font-weight: 600;
-    color: $color-success;
-    background-color: rgba(46, 125, 50, 0.1);
-    padding: 4px 10px;
-    border-radius: $radius-full;
-  }
-
-  &__pulse-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background-color: $color-success;
-    box-shadow: 0 0 6px rgba(46, 125, 50, 0.6);
-  }
-
-  &__categories {
-    display: flex;
     gap: 8px;
-    flex-wrap: wrap;
   }
 
-  &__cat-btn {
-    padding: 6px 14px;
-    background-color: $color-surface-lowest;
-    border: 1px solid $color-surface-dim;
-    border-radius: $radius-base;
-    color: $text-secondary;
-    font-size: 0.75rem;
-    font-weight: 600;
+  &__btn-scan {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 14px;
+    background-color: $color-surface-highest;
+    color: $text-primary;
+    border: none;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
     cursor: pointer;
-    transition: $transition-fast;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    transition: all 0.2s ease;
+
+    .material-symbols-outlined {
+      color: $color-primary;
+    }
 
     &:hover {
-      border-color: $color-primary;
-      color: $text-primary;
-    }
-
-    &--active {
-      background-color: $color-primary;
-      border-color: $color-primary;
-      color: #ffffff;
+      background-color: $color-surface-high;
     }
   }
 
-  // Quick brand tabs
-  &__brands {
+  &__btn-icon {
+    padding: 10px;
+    background-color: $color-surface-lowest;
+    color: $text-primary;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    transition: all 0.2s ease;
+
+    &:hover {
+      background-color: $color-surface-high;
+    }
+  }
+
+  // Filter Pills
+  &__cat-tabs {
     display: flex;
-    gap: 6px;
+    align-items: center;
+    gap: 8px;
     overflow-x: auto;
-    scrollbar-width: none;
-    padding-top: 2px;
+    padding-bottom: 4px;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
   }
 
+  &__brand-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  &__brand-label {
+    font-size: 10px;
+    color: $text-muted;
+    flex-shrink: 0;
+  }
+
+  // Cards Grid
   &__grid {
-    flex: 1;
-    overflow-y: auto;
-    padding: 16px;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    grid-template-columns: 1fr;
     gap: 14px;
+    padding-top: 4px;
+
+    @media (min-width: 640px) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    @media (min-width: 1440px) {
+      grid-template-columns: repeat(4, 1fr);
+    }
   }
 }
 
-.pos-brand-tab {
-  padding: 4px 10px;
-  background-color: $color-surface-lowest;
-  border: 1px solid $color-surface-dim;
-  border-radius: $radius-base;
+// Category Pills
+.pos-cat-pill {
+  padding: 6px 14px;
+  background-color: $color-surface-low;
   color: $text-secondary;
-  font-size: 0.6875rem;
-  font-weight: 600;
+  border: none;
+  font-size: 12px;
+  letter-spacing: 0.03em;
   cursor: pointer;
   white-space: nowrap;
-  transition: $transition-fast;
+  transition: all 0.2s ease;
 
   &:hover {
-    color: $color-primary;
-    border-color: $color-primary;
+    background-color: $color-surface-high;
+    color: $text-primary;
   }
 
   &--active {
-    background-color: $color-obsidian;
-    border-color: $color-gold-accent;
-    color: #ffffff;
+    background-color: $color-primary !important;
+    color: $color-surface-lowest !important;
+    font-weight: 600;
+    box-shadow: 0 1px 4px rgba(140, 94, 40, 0.25);
   }
 }
 
-// ------------------------------------------------------------------------------
-// POS PRODUCT CARD (Haute Cream Salon Style)
-// ------------------------------------------------------------------------------
-.pos-product-card {
-  display: flex;
-  background-color: $color-surface-lowest; // White
-  border: 1px solid $color-surface-dim;
-  border-radius: $radius-base; // 0px
-  padding: 12px;
-  gap: 12px;
-  transition: $transition-fast;
-  box-shadow: $shadow-sm;
+// Brand Pills
+.pos-brand-pill {
+  padding: 4px 10px;
+  background-color: $color-surface-lowest;
+  color: $text-primary;
+  border: none;
+  font-size: 11px;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+  transition: all 0.2s ease;
 
   &:hover {
-    border-color: $color-primary;
-    box-shadow: $shadow-md;
-    transform: translateY(-1px);
+    background-color: $color-primary;
+    color: $color-surface-lowest;
   }
 
-  &__thumb {
-    width: 68px;
-    height: 68px;
-    background-color: $color-surface-low;
-    border-radius: $radius-base;
-    overflow: hidden;
-    position: relative;
-    flex-shrink: 0;
+  &--active {
+    background-color: $color-primary;
+    color: $color-surface-lowest;
+  }
+}
 
-    img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
+// Product Card
+.pos-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 14px;
+  background-color: $color-surface-lowest;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+  transition: box-shadow 0.2s ease;
+
+  &:hover {
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+  }
+
+  &__top {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  &__media {
+    position: relative;
+    width: 64px;
+    height: 80px;
+    background-color: $color-surface-container;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  &__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  &__brand-badge {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    padding: 1px 4px;
+    background-color: $color-obsidian;
+    color: $color-surface-lowest;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  &__info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+  }
+
+  &__concentration {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: $color-primary;
   }
 
   &__stock-tag {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    background: rgba(20, 18, 16, 0.85);
-    color: #ffffff;
-    font-size: 0.5625rem;
-    font-weight: 700;
     display: flex;
     align-items: center;
-    justify-content: center;
     gap: 4px;
-    padding: 2px 0;
   }
 
-  &__details {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
+  &__stock-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+
+    &--safe {
+      background-color: #059669;
+    }
+
+    &--low {
+      background-color: #f59e0b;
+      animation: pulseAnimation 2s infinite;
+    }
+
+    &--refill {
+      background-color: $color-error;
+      animation: pingAnimation 1.6s infinite;
+    }
   }
 
-  &__brand {
-    font-size: 0.625rem;
-    color: $color-primary;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+  @keyframes pulseAnimation {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
   }
 
-  &__title {
-    font-family: $font-serif;
-    font-size: 0.875rem;
-    font-weight: 700;
-    color: $text-primary;
-    margin: 2px 0 8px;
+  &__stock-val {
+    font-size: 10px;
+    color: $text-muted;
+  }
+
+  &__name {
+    margin: 2px 0 0 0;
+    font-size: 14px;
+    color: $color-obsidian;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
-  &__variants {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
+  &__notes {
+    margin: 2px 0 0 0;
+    font-size: 11px;
+    font-style: italic;
+    color: $text-secondary;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
-  &__pill {
+  &__tags-row {
     display: flex;
     align-items: center;
+    gap: 6px;
+    margin-top: 4px;
+  }
+
+  &__category-tag {
+    padding: 1px 4px;
+    background-color: #ffe088;
+    color: #4e3d00;
+    font-size: 10px;
+    text-transform: uppercase;
+  }
+
+  &__lot-code {
+    font-size: 10px;
+    color: $text-muted;
+  }
+
+  // 1-Touch Quick ML Selector
+  &__selector-box {
+    margin-top: 12px;
+    padding: 8px;
+    background-color: $color-surface-low;
+  }
+
+  &__selector-label {
+    display: block;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: $text-muted;
+    margin-bottom: 6px;
+  }
+
+  &__variants-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
     gap: 4px;
-    padding: 3px 8px;
-    background-color: $color-surface-container;
-    border: 1px solid $color-surface-dim;
-    border-radius: $radius-base;
-    cursor: pointer;
-    transition: $transition-fast;
+  }
+}
 
-    &:hover {
-      background-color: $color-primary;
-      border-color: $color-primary;
+.pos-variant-btn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 2px;
+  background-color: $color-surface-lowest;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+  transition: all 0.2s ease;
 
-      .pos-product-card__pill-vol,
-      .pos-product-card__pill-price {
-        color: #ffffff;
-      }
+  &:hover {
+    background-color: $color-primary;
+    color: $color-surface-lowest;
+
+    .pos-variant-btn__price {
+      color: rgba(255, 255, 255, 0.9);
     }
   }
 
-  &__pill-vol {
-    font-size: 0.6875rem;
+  &--hot {
+    background-color: #8c5e28;
+    color: $color-surface-lowest;
+
+    .pos-variant-btn__price {
+      color: #ffe3c9;
+    }
+
+    &:hover {
+      background-color: $color-primary-dark;
+    }
+  }
+
+  &__hot-badge {
+    position: absolute;
+    top: -5px;
+    right: -2px;
+    padding: 1px 3px;
+    background-color: #735c00;
+    color: $color-surface-lowest;
+    font-size: 7px;
     font-weight: 700;
-    color: $text-primary;
   }
 
-  &__pill-price {
-    font-size: 0.625rem;
-    color: $text-secondary;
-  }
-}
-
-.stock-dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  display: inline-block;
-
-  &--safe {
-    background-color: #4caf50;
+  &__vol {
+    font-size: 10px;
   }
 
-  &--warning {
-    background-color: #ff9800;
+  &__price {
+    font-size: 9px;
+    color: $text-muted;
   }
 }
 
-// ------------------------------------------------------------------------------
-// 2. RIGHT TICKET (Crisp Light Salon Billing Panel)
-// ------------------------------------------------------------------------------
-.pos-ticket {
-  width: 440px;
-  background-color: $color-surface-lowest; // White
-  border-left: 1px solid $color-surface-dim;
+// ==============================================================================
+// 2. RIGHT AREA: CHECKOUT & CART (30%)
+// ==============================================================================
+.pos-cart {
   display: flex;
   flex-direction: column;
+  background-color: $color-surface-lowest;
+  box-shadow: -2px 0 16px rgba(0, 0, 0, 0.04);
   overflow: hidden;
-  flex-shrink: 0;
 
-  &__header {
-    height: 54px;
-    padding: 0 18px;
-    border-bottom: 1px solid $color-surface-dim;
-    @include flex-between;
+  // Hold Bills Tabs
+  &__tabs-bar {
+    display: flex;
+    align-items: center;
+    background-color: $color-surface-high;
+    padding: 8px 8px 0 8px;
+    gap: 4px;
+    overflow-x: auto;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  &__tab-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
     background-color: $color-surface-container;
+    color: $text-secondary;
+    border: none;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    &:hover {
+      background-color: $color-surface-lowest;
+    }
+
+    &--active {
+      background-color: $color-surface-lowest !important;
+      color: $color-primary !important;
+      font-weight: 600;
+      box-shadow: 0 -1px 3px rgba(0, 0, 0, 0.04);
+    }
   }
 
-  &__title {
-    font-family: $font-serif;
-    font-size: 1rem;
-    font-weight: 800;
-    color: $text-primary;
-    margin: 0;
+  &__tab-active-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: $color-primary;
   }
 
-  &__order-no {
-    font-size: 0.6875rem;
-    font-weight: 700;
-    color: $color-primary;
-    margin-left: 8px;
-    background: $color-primary-container;
-    padding: 2px 6px;
-    border-radius: $radius-base;
+  &__tab-held-price {
+    font-size: 10px;
+    color: $text-muted;
   }
 
-  &__clear-btn {
+  &__btn-add-bill {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 6px 10px;
     background: transparent;
     border: none;
-    color: $color-error;
-    font-size: 0.75rem;
-    font-weight: 600;
+    color: $text-secondary;
+    cursor: pointer;
+
+    &:hover {
+      color: $color-obsidian;
+      background-color: $color-surface-lowest;
+    }
+  }
+
+  // VIP CRM Card
+  &__vip-card {
+    padding: 12px;
+    background-color: $color-surface-low;
+    border-bottom: 1px solid $color-surface-dim;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  &__vip-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  &__vip-input-wrap {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    background-color: $color-surface-lowest;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+  }
+
+  &__vip-input {
+    width: 100%;
+    background: transparent;
+    border: none;
+    font-size: 12px;
+    color: $color-obsidian;
+
+    &:focus {
+      outline: none;
+    }
+  }
+
+  &__btn-icon-square {
+    padding: 6px 8px;
+    background-color: $color-surface-highest;
+    color: $text-primary;
+    border: none;
+    cursor: pointer;
+
+    &:hover {
+      background-color: $color-surface-container;
+    }
+  }
+
+  &__vip-info-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px;
+    background-color: $color-surface-lowest;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+  }
+
+  &__vip-details {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  &__vip-badge {
+    width: 28px;
+    height: 28px;
+    background-color: #ffe088;
+    color: #241a00;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  &__vip-name {
+    margin: 0;
+    font-size: 12px;
+    color: $color-obsidian;
+  }
+
+  &__vip-tier {
+    font-size: 10px;
+  }
+
+  &__vip-points {
+    margin: 2px 0 0 0;
+    font-size: 10px;
+    color: $text-muted;
+  }
+
+  &__btn-change-vip {
+    background: transparent;
+    border: none;
+    font-size: 10px;
+    color: $color-primary;
     cursor: pointer;
 
     &:hover {
@@ -343,342 +798,390 @@
     }
   }
 
-  &__items {
+  // Items List
+  &__items-list {
     flex: 1;
     overflow-y: auto;
-    padding: 12px 16px;
+    padding: 12px;
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    background-color: $color-surface;
+    gap: 10px;
+    max-height: 320px;
+
+    @media (min-width: 1200px) {
+      max-height: 360px;
+    }
   }
 
-  &__empty {
-    @include flex-center;
-    flex-direction: column;
-    height: 100%;
-    color: $text-muted;
+  &__empty-state {
+    padding: 40px 16px;
     text-align: center;
-
-    &-svg {
-      width: 44px;
-      height: 44px;
-      margin-bottom: 12px;
-      stroke-opacity: 0.4;
-      color: $text-muted;
-    }
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: $text-muted;
 
     p {
-      font-size: 0.875rem;
-      font-weight: 600;
-      color: $text-secondary;
-      margin: 0 0 4px;
-    }
-
-    small {
-      font-size: 0.75rem;
-      color: $text-muted;
+      margin: 4px 0 0 0;
     }
   }
 
-  // FOOTER & CALCS
-  &__footer {
-    padding: 18px;
-    background-color: $color-surface-container;
+  &__empty-icon {
+    font-size: 32px;
+    color: $color-primary;
+    margin-bottom: 8px;
+  }
+
+  // Payment Summary Box
+  &__summary-box {
+    padding: 12px;
+    background-color: $color-surface-low;
     border-top: 1px solid $color-surface-dim;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 6px;
+    font-size: 12px;
   }
 
   &__summary-row {
-    @include flex-between;
-    font-size: 0.8125rem;
-    color: $text-secondary;
-
-    strong {
-      color: $text-primary;
-      font-weight: 700;
-    }
-  }
-
-  &__discount-tags {
     display: flex;
-    gap: 4px;
+    justify-content: space-between;
+    color: $text-secondary;
   }
 
-  &__discount-pill {
-    padding: 3px 8px;
-    font-size: 0.6875rem;
-    font-weight: 700;
-    border-radius: $radius-base;
+  &__points-input {
+    width: 52px;
+    padding: 2px 4px;
     background-color: $color-surface-lowest;
     border: 1px solid $color-surface-dim;
-    color: $text-secondary;
-    cursor: pointer;
+    font-size: 11px;
+    text-align: center;
 
-    &--active {
-      background-color: $color-primary;
-      color: #ffffff;
+    &:focus {
+      outline: none;
       border-color: $color-primary;
     }
   }
 
-  &__total-box {
-    @include flex-between;
-    padding: 12px 16px;
-    background: $color-surface-lowest;
-    border: 2px solid $color-primary;
-    border-radius: $radius-base;
-    margin: 2px 0;
+  &__grand-total-callout {
+    margin-top: 8px;
+    padding: 10px 12px;
+    background-color: $color-obsidian;
+    color: $color-surface-lowest;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
   }
 
-  &__total-label {
-    font-size: 0.8125rem;
-    font-weight: 800;
-    color: $text-primary;
-    letter-spacing: 0.05em;
+  &__grand-total-title {
+    font-size: 10px;
     text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: #ffe088;
   }
 
-  &__total-val {
-    font-family: $font-serif;
-    font-size: 1.35rem;
-    font-weight: 800;
-    color: $color-primary;
+  &__grand-total-sub {
+    font-size: 10px;
+    color: #cbc5c2;
   }
 
-  &__payment-methods {
+  &__grand-total-amount {
+    font-size: 20px;
+    letter-spacing: -0.02em;
+    color: #ffe088;
+  }
+
+  // Checkout Panel
+  &__checkout-panel {
+    padding: 12px;
+    background-color: $color-surface-lowest;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  &__methods-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 6px;
   }
 
-  &__pay-btn {
+  // Cash Box
+  &__cash-box {
+    padding: 8px;
+    background-color: $color-surface-low;
     display: flex;
     flex-direction: column;
+    gap: 8px;
+    font-size: 12px;
+  }
+
+  &__cash-input-row {
+    display: flex;
     align-items: center;
-    gap: 4px;
-    padding: 8px 4px;
-    border-radius: $radius-base;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  &__cash-field {
+    display: flex;
+    align-items: center;
     background-color: $color-surface-lowest;
-    border: 1px solid $color-surface-dim;
-    color: $text-secondary;
+    padding: 4px 8px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    max-width: 170px;
+    flex: 1;
+  }
+
+  &__cash-input {
+    width: 100%;
+    border: none;
+    background: transparent;
+    text-align: right;
+
+    &:focus {
+      outline: none;
+    }
+  }
+
+  &__denom-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+  }
+
+  &__denom-btn {
+    padding: 4px 2px;
+    background-color: $color-surface-lowest;
+    border: none;
+    font-size: 10px;
+    text-align: center;
     cursor: pointer;
-    font-size: 0.6875rem;
-    font-weight: 600;
-    transition: $transition-fast;
 
     &:hover {
-      border-color: $color-primary;
-      color: $text-primary;
-    }
-
-    &--active {
-      background-color: $color-primary;
-      border-color: $color-primary;
-      color: #ffffff;
+      background-color: $color-surface-high;
     }
   }
 
-  &__pay-icon {
-    width: 16px;
-    height: 16px;
+  &__change-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 4px;
+    font-size: 11px;
+    color: $text-secondary;
   }
 
-  &__checkout-btn {
-    width: 100%;
-    padding: 14px;
-    background: $color-primary;
-    color: #ffffff;
+  &__change-amount {
+    font-size: 14px;
+  }
+
+  &__qr-box {
+    padding: 10px;
+    background-color: $color-surface-low;
+  }
+
+  // Action Buttons
+  &__actions-grid {
+    display: grid;
+    grid-template-columns: 4fr 8fr;
+    gap: 8px;
+    padding-top: 4px;
+  }
+
+  &__btn-hold {
+    padding: 12px;
+    background-color: $color-surface-highest;
+    color: $text-primary;
     border: none;
-    border-radius: $radius-base;
-    font-size: 0.875rem;
-    font-weight: 800;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font-size: 11px;
+    letter-spacing: 0.05em;
     cursor: pointer;
-    box-shadow: $shadow-amber-halo;
-    transition: $transition-fast;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.2s ease;
 
-    &:hover:not(:disabled) {
-      background: $color-primary-dark;
-      transform: translateY(-1px);
+    &:hover {
+      background-color: $color-surface-high;
+    }
+  }
+
+  &__btn-checkout {
+    padding: 12px;
+    background-color: $color-primary;
+    color: $color-surface-lowest;
+    border: none;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 4px 12px rgba(140, 94, 40, 0.25);
+    transition: all 0.2s ease;
+
+    &:hover {
+      background-color: $color-primary-dark;
+      box-shadow: 0 6px 16px rgba(140, 94, 40, 0.35);
     }
 
-    &:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-      box-shadow: none;
+    &:active {
+      transform: scale(0.99);
     }
+  }
+
+  // Hardware Status Footer
+  &__hardware-footer {
+    margin-top: auto;
+    padding: 8px 12px;
+    background-color: $color-surface-high;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10px;
+    color: $text-secondary;
+  }
+
+  &__hw-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: #059669;
   }
 }
 
-// ------------------------------------------------------------------------------
-// TICKET ITEM ROW
-// ------------------------------------------------------------------------------
-.pos-ticket-item {
+// Line Cart Item
+.pos-cart-item {
+  padding: 10px;
+  background-color: $color-surface;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
   display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  background-color: $color-surface-lowest;
-  border: 1px solid $color-surface-dim;
-  border-radius: $radius-base;
+  flex-direction: column;
+  gap: 8px;
 
-  &__info {
-    flex: 1;
+  &__header {
     display: flex;
-    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  &__title-wrap {
+    flex: 1;
     min-width: 0;
   }
 
-  &__name {
-    font-size: 0.8125rem;
-    font-weight: 700;
-    color: $text-primary;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+  &__title {
+    margin: 0;
+    font-size: 12px;
+    color: $color-obsidian;
   }
 
-  &__sub {
-    font-size: 0.6875rem;
-    color: $text-secondary;
-  }
-
-  &__barcode {
-    font-size: 0.625rem;
+  &__spec {
+    margin: 2px 0 0 0;
+    font-size: 10px;
     color: $text-muted;
-    font-family: monospace;
+  }
+
+  &__btn-remove {
+    background: transparent;
+    border: none;
+    color: $text-muted;
+    cursor: pointer;
+    padding: 4px;
+
+    &:hover {
+      color: $color-error;
+    }
+  }
+
+  &__laser-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 6px;
+    background-color: $color-surface-low;
+    font-size: 10px;
+    color: $text-secondary;
+    cursor: pointer;
+  }
+
+  &__laser-check {
+    width: 14px;
+    height: 14px;
+    cursor: pointer;
+  }
+
+  &__qty-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 4px;
   }
 
   &__stepper {
     display: flex;
     align-items: center;
-    gap: 4px;
-    background-color: $color-surface-container;
-    border: 1px solid $color-surface-dim;
-    border-radius: $radius-base;
-    padding: 2px 4px;
+    background-color: $color-surface-lowest;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
   }
 
   &__step-btn {
+    width: 24px;
+    height: 24px;
     background: transparent;
     border: none;
-    color: $text-primary;
+    font-size: 12px;
     cursor: pointer;
-    font-size: 0.8125rem;
-    font-weight: bold;
-    width: 18px;
-    height: 18px;
-    @include flex-center;
-  }
 
-  &__qty {
-    font-size: 0.75rem;
-    font-weight: 700;
-    min-width: 16px;
-    text-align: center;
-    color: $text-primary;
-  }
-
-  &__price {
-    font-family: $font-serif;
-    font-size: 0.8125rem;
-    font-weight: 700;
-    color: $color-primary;
-    min-width: 72px;
-    text-align: right;
-  }
-}
-
-// ------------------------------------------------------------------------------
-// MODAL (VietQR Modal, Checkout Success Modal)
-// ------------------------------------------------------------------------------
-.pos-modal {
-  position: fixed;
-  inset: 0;
-  background-color: rgba(20, 18, 16, 0.65);
-  backdrop-filter: blur(8px);
-  z-index: 10000;
-  @include flex-center;
-  padding: 20px;
-
-  &__content {
-    background-color: $color-surface-lowest;
-    border: 1px solid $color-primary;
-    border-radius: $radius-base;
-    padding: 28px;
-    text-align: center;
-    max-width: 400px;
-    width: 100%;
-    box-shadow: $shadow-lg;
-  }
-
-  &__title {
-    font-family: $font-serif;
-    font-size: 1.35rem;
-    font-weight: 700;
-    color: $text-primary;
-    margin: 0 0 6px;
-  }
-
-  &__desc {
-    font-size: 0.875rem;
-    color: $text-secondary;
-    margin-bottom: 20px;
-
-    strong {
-      color: $color-primary;
+    &:hover {
+      background-color: $color-surface-container;
     }
   }
 
-  &__qr-frame {
-    background-color: $color-surface-lowest;
-    border: 1px solid $color-surface-dim;
-    padding: 12px;
-    border-radius: $radius-base;
-    display: inline-block;
-    margin-bottom: 20px;
+  &__step-val {
+    width: 28px;
+    text-align: center;
+    font-size: 12px;
   }
 
-  &__qr-img {
-    width: 200px;
-    height: 200px;
-    display: block;
+  &__unit-price {
+    font-size: 10px;
+    color: $text-muted;
   }
 
-  &__actions {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+  &__line-price {
+    font-size: 12px;
   }
 }
 
-// TOAST
-.pos-toast {
-  position: fixed;
-  top: 70px;
-  right: 24px;
-  background-color: $color-success;
-  color: #ffffff;
-  font-size: 0.8125rem;
-  font-weight: 700;
-  padding: 12px 20px;
-  border-radius: $radius-base;
-  box-shadow: $shadow-md;
-  z-index: 10001;
-  animation: slideIn 0.3s ease;
-}
+// Payment method button
+.pos-pay-btn {
+  padding: 8px 4px;
+  background-color: $color-surface-high;
+  color: $text-primary;
+  border: none;
+  font-size: 11px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+  transition: all 0.2s ease;
 
-@keyframes slideIn {
-  from {
-    transform: translateY(-20px);
-    opacity: 0;
+  &:hover {
+    background-color: $color-surface-highest;
   }
-  to {
-    transform: translateY(0);
-    opacity: 1;
+
+  &--active {
+    background-color: $color-primary !important;
+    color: $color-surface-lowest !important;
+    font-weight: 600;
   }
 }
