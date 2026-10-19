@@ -284,7 +284,7 @@
                 </tr>
               </thead>
               <tbody>
-                @for (art of filteredArticles(); track art.id) {
+                @for (art of pagedArticles(); track art.id) {
                   <tr
                     class="admin-blog-cms__tr"
                     [class.admin-blog-cms__tr--selected]="art.id === selectedArticleId()"
@@ -403,18 +403,12 @@
           </div>
 
           <!-- Pagination Footer -->
-          <footer class="admin-blog-cms__table-pagination font-body">
-            <span class="admin-blog-cms__pagination-info font-label">
-              Trang 1 / 4 (Tổng {{ articles().length }} bài viết chuyên sâu)
-            </span>
-            <div class="admin-blog-cms__pagination-btns font-label">
-              <button type="button" class="admin-blog-cms__p-btn" disabled>Trước</button>
-              <span class="admin-blog-cms__p-btn admin-blog-cms__p-btn--active">1</span>
-              <button type="button" class="admin-blog-cms__p-btn">2</button>
-              <button type="button" class="admin-blog-cms__p-btn">3</button>
-              <button type="button" class="admin-blog-cms__p-btn">Tiếp theo</button>
-            </div>
-          </footer>
+          <app-pagination
+            [currentPage]="currentPage()"
+            [totalItems]="filteredArticles().length"
+            [pageSize]="pageSize()"
+            (pageChange)="currentPage.set($event)">
+          </app-pagination>
         </div>
 
         <!-- Conversion Attribution Banner -->

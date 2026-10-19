@@ -453,7 +453,7 @@
           </tr>
         </thead>
         <tbody>
-          @for (c of filteredCampaigns(); track c.id) {
+          @for (c of pagedCampaigns(); track c.id) {
             <tr class="admin-vouchers__tr">
               <!-- Cột 1: Mã & Tên -->
               <td class="py-4 px-4">
@@ -597,23 +597,12 @@
     </div>
 
     <!-- Table Pagination -->
-    <footer class="admin-vouchers__pagination-bar font-body">
-      <div class="admin-vouchers__pagination-info">
-        <span>Hiển thị</span>
-        <strong class="text-on-surface">{{ filteredCampaigns().length }} / {{ campaigns().length }}</strong>
-        <span>mã chiến dịch đang quản lý</span>
-      </div>
-      <div class="admin-vouchers__p-controls font-label">
-        <button type="button" class="admin-vouchers__p-nav-btn" disabled>
-          <span class="material-symbols-outlined text-[16px]">chevron_left</span>
-        </button>
-        <span class="admin-vouchers__p-page-btn admin-vouchers__p-page-btn--active">1</span>
-        <button type="button" class="admin-vouchers__p-page-btn">2</button>
-        <button type="button" class="admin-vouchers__p-nav-btn">
-          <span class="material-symbols-outlined text-[16px]">chevron_right</span>
-        </button>
-      </div>
-    </footer>
+    <app-pagination
+      [currentPage]="currentPage()"
+      [totalItems]="filteredCampaigns().length"
+      [pageSize]="pageSize()"
+      (pageChange)="currentPage.set($event)">
+    </app-pagination>
   </section>
 
   <!-- 5. OLFACTORY INSIGHT & CAMPAIGN NOTICE -->

@@ -8,6 +8,7 @@
 import { Component, ChangeDetectionStrategy, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { PaginationComponent } from '../../../shared/components/pagination/pagination.component';
 
 /**
  * Thông tin nhà chế tác hương (Brand / Maison)
@@ -57,7 +58,7 @@ export interface AdminScentNote {
 
 @Component({
   selector: 'app-admin-categories-and-notes',
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, PaginationComponent],
   templateUrl: './categories-and-notes.component.html',
   styleUrl: './categories-and-notes.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -193,6 +194,16 @@ export class CategoriesAndNotesComponent {
 
       return matchQ && matchCountry && matchDisplay;
     });
+  });
+
+  // --- PHÂN TRANG BRANDS ---
+  readonly brandPage = signal<number>(1);
+  readonly brandPageSize = signal<number>(5);
+
+  /** Danh sách thương hiệu cắt theo trang */
+  readonly pagedBrands = computed<AdminBrandItem[]>(() => {
+    const start = (this.brandPage() - 1) * this.brandPageSize();
+    return this.filteredBrands().slice(start, start + this.brandPageSize());
   });
 
   // --- TAB 2: FAMILIES STATE ---

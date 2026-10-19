@@ -333,7 +333,7 @@
             </tr>
           </thead>
           <tbody>
-            @for (b of filteredBrands(); track b.id) {
+            @for (b of pagedBrands(); track b.id) {
               <tr class="admin-categories__tr">
                 <td>
                   <div class="admin-categories__brand-cell">
@@ -419,15 +419,12 @@
 
         <!-- Table Pagination Footer -->
         <footer class="admin-categories__table-footer font-label">
-          <span>Hiển thị {{ filteredBrands().length }} / {{ exclusiveBrandsCount() }} thương hiệu nhà hương đối tác</span>
-          <div class="admin-categories__pagination-group">
-            <button type="button" class="admin-categories__pagination-btn admin-categories__pagination-btn--active">1</button>
-            <button type="button" class="admin-categories__pagination-btn">2</button>
-            <button type="button" class="admin-categories__pagination-btn">3</button>
-            <button type="button" class="admin-categories__pagination-btn">
-              <span class="material-symbols-outlined text-[14px]">chevron_right</span>
-            </button>
-          </div>
+          <app-pagination
+            [currentPage]="brandPage()"
+            [totalItems]="filteredBrands().length"
+            [pageSize]="brandPageSize()"
+            (pageChange)="brandPage.set($event)"
+          ></app-pagination>
         </footer>
       </div>
     </section>

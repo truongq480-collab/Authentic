@@ -9,6 +9,7 @@ import { Component, ChangeDetectionStrategy, signal, computed } from '@angular/c
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
+import { PaginationComponent } from '../../../shared/components/pagination/pagination.component';
 
 /**
  * Phân bổ nốt hương theo thuật toán AI Atelier
@@ -68,7 +69,7 @@ export interface HauteCustomer {
 
 @Component({
   selector: 'app-admin-customers',
-  imports: [CommonModule, FormsModule, CurrencyVndPipe],
+  imports: [CommonModule, FormsModule, CurrencyVndPipe, PaginationComponent],
   templateUrl: './customers.component.html',
   styleUrl: './customers.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -424,6 +425,16 @@ export class CustomersComponent {
     });
   });
 
+  // --- PHÂN TRANG (PAGINATION) ---
+  readonly currentPage = signal<number>(1);
+  readonly pageSize = signal<number>(5);
+
+  /** Danh sách khách hàng cắt theo trang */
+  readonly pagedCustomers = computed<HauteCustomer[]>(() => {
+    const start = (this.currentPage() - 1) * this.pageSize();
+    return this.filteredCustomers().slice(start, start + this.pageSize());
+  });
+
   selectCustomer(cust: HauteCustomer): void {
     this.selectedCustomerId.set(cust.id);
   }
@@ -448,6 +459,11 @@ export class CustomersComponent {
 
   exportVipExcel(): void {
     this.showToast('Đang kết xuất danh sách Thượng Khách VIP (Excel mã hóa)... (0.3s)');
+  }
+
+  viewAllCustomerOrders(customerId?: string): void {
+    const cust = this.selectedCustomer();
+    this.showToast(`Đang tải toàn bộ lịch sử 10 đơn hàng của thượng khách ${cust.name} (#${cust.code})`);
   }
 
   sendPrivateSaleNotice(): void {

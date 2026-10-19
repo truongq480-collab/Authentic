@@ -273,7 +273,7 @@
             </tr>
           </thead>
           <tbody>
-            @for (c of filteredCustomers(); track c.id) {
+            @for (c of pagedCustomers(); track c.id) {
               <tr
                 class="admin-customers__tr"
                 [class.admin-customers__tr--selected]="c.id === selectedCustomerId()"
@@ -431,20 +431,12 @@
 
       <!-- Pagination Footer -->
       <footer class="admin-customers__pagination-footer font-body">
-        <span>Hiển thị <strong>1 - {{ filteredCustomers().length }}</strong> trong số <strong>1,842</strong> khách hàng</span>
-        <div class="admin-customers__pagination-controls font-label">
-          <button type="button" class="admin-customers__p-btn" disabled>
-            <span class="material-symbols-outlined text-[14px]">chevron_left</span>
-          </button>
-          <button type="button" class="admin-customers__p-btn admin-customers__p-btn--active">1</button>
-          <button type="button" class="admin-customers__p-btn">2</button>
-          <button type="button" class="admin-customers__p-btn">3</button>
-          <span class="admin-customers__p-dots">...</span>
-          <button type="button" class="admin-customers__p-btn">308</button>
-          <button type="button" class="admin-customers__p-btn">
-            <span class="material-symbols-outlined text-[14px]">chevron_right</span>
-          </button>
-        </div>
+        <app-pagination
+          [currentPage]="currentPage()"
+          [totalItems]="filteredCustomers().length"
+          [pageSize]="pageSize()"
+          (pageChange)="currentPage.set($event)"
+        ></app-pagination>
       </footer>
     </section>
 
@@ -567,7 +559,12 @@
             <span class="material-symbols-outlined text-[16px] text-primary">history_edu</span>
             <span>Lịch Sử Mùi Hương &amp; Chuyển Đổi Chiết</span>
           </span>
-          <button type="button" class="admin-customers__journey-all-btn font-label">Toàn bộ 10 đơn</button>
+          <button
+            type="button"
+            class="admin-customers__journey-all-btn font-label"
+            (click)="viewAllCustomerOrders(selectedCustomer().id)">
+            Toàn bộ 10 đơn
+          </button>
         </div>
 
         <div class="admin-customers__journey-list">

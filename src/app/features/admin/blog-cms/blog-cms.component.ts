@@ -9,6 +9,7 @@ import { Component, ChangeDetectionStrategy, signal, computed } from '@angular/c
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { PaginationComponent } from '../../../shared/components/pagination/pagination.component';
 
 export interface LinkedProduct {
   name: string;
@@ -41,7 +42,7 @@ export interface ArticleCmsItem {
 
 @Component({
   selector: 'app-admin-blog-cms',
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, PaginationComponent],
   templateUrl: './blog-cms.component.html',
   styleUrl: './blog-cms.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -231,6 +232,16 @@ export class BlogCmsComponent {
 
       return matchQ && matchCat && matchSt && matchAuth && matchQuick;
     });
+  });
+
+  // --- PHÂN TRANG (PAGINATION) ---
+  readonly currentPage = signal<number>(1);
+  readonly pageSize = signal<number>(4);
+
+  /** Danh sách bài viết cắt theo trang */
+  readonly pagedArticles = computed<ArticleCmsItem[]>(() => {
+    const start = (this.currentPage() - 1) * this.pageSize();
+    return this.filteredArticles().slice(start, start + this.pageSize());
   });
 
   selectArticleForSeo(art: ArticleCmsItem): void {

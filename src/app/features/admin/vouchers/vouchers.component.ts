@@ -9,6 +9,7 @@ import { Component, ChangeDetectionStrategy, signal, computed } from '@angular/c
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
+import { PaginationComponent } from '../../../shared/components/pagination/pagination.component';
 
 export type VoucherDiscountType = 'percent' | 'fixed' | 'shipping' | 'gift';
 export type VoucherStatus = 'active' | 'almost_full' | 'upcoming' | 'paused' | 'expired';
@@ -38,7 +39,7 @@ export interface VoucherCampaign {
 
 @Component({
   selector: 'app-admin-vouchers',
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, PaginationComponent],
   templateUrl: './vouchers.component.html',
   styleUrl: './vouchers.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -179,6 +180,16 @@ export class VouchersComponent {
 
       return matchStatus && matchCategory;
     });
+  });
+
+  // --- PHÂN TRANG (PAGINATION) ---
+  readonly currentPage = signal<number>(1);
+  readonly pageSize = signal<number>(4);
+
+  /** Danh sách voucher cắt theo trang */
+  readonly pagedCampaigns = computed<VoucherCampaign[]>(() => {
+    const start = (this.currentPage() - 1) * this.pageSize();
+    return this.filteredCampaigns().slice(start, start + this.pageSize());
   });
 
   copyCode(code: string): void {
