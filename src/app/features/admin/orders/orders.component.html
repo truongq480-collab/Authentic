@@ -226,7 +226,7 @@
             </tr>
           </thead>
           <tbody>
-            @for (o of filteredOrders(); track o.id) {
+            @for (o of pagedOrders(); track o.id) {
               <tr
                 class="admin-orders__tr"
                 [class.admin-orders__tr--selected]="o.id === selectedOrderId()"
@@ -306,14 +306,12 @@
 
       <!-- Quick Pagination and Batch select notice -->
       <footer class="admin-orders__table-footer">
-        <span>Đang chọn đơn hàng ưu tiên để chiết rót</span>
-        <div class="admin-orders__pagination-btns font-label">
-          <button type="button" class="admin-orders__page-btn">«</button>
-          <span class="admin-orders__page-btn admin-orders__page-btn--active">1</span>
-          <button type="button" class="admin-orders__page-btn">2</button>
-          <button type="button" class="admin-orders__page-btn">3</button>
-          <button type="button" class="admin-orders__page-btn">»</button>
-        </div>
+        <app-pagination
+          [currentPage]="currentPage()"
+          [totalItems]="filteredOrders().length"
+          [pageSize]="pageSize()"
+          (pageChange)="currentPage.set($event)"
+        ></app-pagination>
       </footer>
     </section>
 

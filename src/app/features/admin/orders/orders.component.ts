@@ -11,6 +11,7 @@ import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../../core/services/api.service';
 import { InventoryService } from '../../../core/services/inventory.service';
 import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
+import { PaginationComponent } from '../../../shared/components/pagination/pagination.component';
 
 /**
  * Mục sản phẩm chiết trong đơn hàng
@@ -56,7 +57,7 @@ export interface AdminOrderQueueItem {
 
 @Component({
   selector: 'app-admin-orders',
-  imports: [CommonModule, FormsModule, CurrencyVndPipe],
+  imports: [CommonModule, FormsModule, CurrencyVndPipe, PaginationComponent],
   templateUrl: './orders.component.html',
   styleUrl: './orders.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -306,6 +307,16 @@ export class OrdersComponent {
 
       return matchQ && matchTab && matchPayment && matchType;
     });
+  });
+
+  // --- PHÂN TRANG (PAGINATION) ---
+  readonly currentPage = signal<number>(1);
+  readonly pageSize = signal<number>(5);
+
+  /** Danh sách đơn hàng theo trang hiện tại */
+  readonly pagedOrders = computed<AdminOrderQueueItem[]>(() => {
+    const start = (this.currentPage() - 1) * this.pageSize();
+    return this.filteredOrders().slice(start, start + this.pageSize());
   });
 
   selectOrder(orderId: string): void {

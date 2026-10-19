@@ -11,6 +11,7 @@ import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../../core/services/api.service';
 import { InventoryService } from '../../../core/services/inventory.service';
 import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
+import { PaginationComponent } from '../../../shared/components/pagination/pagination.component';
 
 /**
  * Biến thể dung tích và định mức chiết rót
@@ -66,7 +67,7 @@ export interface AdminProductItem {
 
 @Component({
   selector: 'app-admin-products',
-  imports: [CommonModule, FormsModule, CurrencyVndPipe],
+  imports: [CommonModule, FormsModule, CurrencyVndPipe, PaginationComponent],
   templateUrl: './products.component.html',
   styleUrl: './products.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -456,6 +457,16 @@ export class ProductsComponent {
 
       return matchQuery && matchConc && matchScent && matchStatus;
     });
+  });
+
+  // --- PHÂN TRANG (PAGINATION) ---
+  readonly currentPage = signal<number>(1);
+  readonly pageSize = signal<number>(5);
+
+  /** Danh sách sản phẩm cắt theo trang hiện tại */
+  readonly pagedProducts = computed<AdminProductItem[]>(() => {
+    const start = (this.currentPage() - 1) * this.pageSize();
+    return this.filteredProducts().slice(start, start + this.pageSize());
   });
 
   // --- TRẠNG THÁI SLIDE-OVER DRAWER (CẤU HÌNH BIẾN THỂ & GIÁ CHIẾT) ---

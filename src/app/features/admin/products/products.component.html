@@ -206,7 +206,7 @@
           </tr>
         </thead>
         <tbody>
-          @for (p of filteredProducts(); track p.id) {
+          @for (p of pagedProducts(); track p.id) {
             <tr
               class="admin-products__tr"
               [class.admin-products__tr--warning]="p.stockStatus === 'low'"
@@ -383,17 +383,13 @@
       </div>
 
       <div class="admin-products__pagination">
-        <button type="button" class="admin-products__page-btn" disabled>
-          <span class="material-symbols-outlined text-[16px]">chevron_left</span>
-        </button>
-        <button type="button" class="admin-products__page-btn admin-products__page-btn--active">1</button>
-        <button type="button" class="admin-products__page-btn">2</button>
-        <button type="button" class="admin-products__page-btn">3</button>
-        <span class="admin-products__page-dots">...</span>
-        <button type="button" class="admin-products__page-btn">83</button>
-        <button type="button" class="admin-products__page-btn">
-          <span class="material-symbols-outlined text-[16px]">chevron_right</span>
-        </button>
+        <app-pagination
+          [currentPage]="currentPage()"
+          [totalItems]="filteredProducts().length"
+          [pageSize]="pageSize()"
+          [showSummary]="false"
+          (pageChange)="currentPage.set($event)"
+        ></app-pagination>
       </div>
     </footer>
   </section>
