@@ -140,18 +140,24 @@ $stitch-surface-container-highest: #e5e2dd;
 
   &__title {
     font-family: $font-serif;
-    font-size: 36px;
-    line-height: 44px;
+    font-size: 32px;
+    line-height: 42px;
     letter-spacing: -0.01em;
     font-weight: 500;
     color: $stitch-on-surface;
-    max-width: 56rem;
+    max-width: 68rem;
     margin: 0;
+    text-wrap: balance;
 
     @media (min-width: 768px) {
-      font-size: 56px;
-      line-height: 64px;
+      font-size: 48px;
+      line-height: 58px;
       letter-spacing: -0.02em;
+    }
+
+    @media (min-width: 1200px) {
+      font-size: 52px;
+      line-height: 62px;
     }
   }
 
