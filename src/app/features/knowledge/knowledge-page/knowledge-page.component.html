@@ -34,6 +34,17 @@
           (ngModelChange)="searchQuery.set($event)"
           (keyup.enter)="onSearch()"
         />
+        @if (searchQuery()) {
+          <button
+            type="button"
+            class="knowledge-hero__clear-btn"
+            (click)="clearSearch()"
+            title="Xóa tìm kiếm"
+            aria-label="Xóa từ khóa tìm kiếm"
+          >
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        }
         <button
           type="button"
           class="knowledge-hero__search-btn"
@@ -338,7 +349,7 @@
   <!-- ========================================================================= -->
   <!-- SECTION 6: GRID BÀI VIẾT PHỔ BIẾN & ĐỀ XUẤT MÙI HƯƠNG (SIDEBAR LAYOUT)   -->
   <!-- ========================================================================= -->
-  <section class="knowledge-articles">
+  <section class="knowledge-articles" id="knowledge-articles-section">
     <div class="knowledge-articles__container">
       <div class="knowledge-articles__layout">
         <!-- Main Column: Bài viết phổ biến (8 Cols) -->
@@ -346,14 +357,19 @@
           <div class="knowledge-articles__header">
             <div>
               <span class="knowledge-articles__kicker">Kho Tri Thức Mở Rộng</span>
-              <h3 class="knowledge-articles__title">Bài Viết Được Đọc Nhiều Nhất</h3>
+              <h3 class="knowledge-articles__title">
+                Bài Viết Được Đọc Nhiều Nhất
+                @if (searchQuery()) {
+                  <span class="knowledge-articles__search-badge">({{ filteredPopularArticles().length }} kết quả cho "{{ searchQuery() }}")</span>
+                }
+              </h3>
             </div>
             <button
               type="button"
               class="knowledge-articles__all-link"
-              (click)="setCategory('all')"
+              (click)="clearSearch(); setCategory('all')"
             >
-              Xem tất cả (120) →
+              Xem tất cả bài viết →
             </button>
           </div>
 
@@ -395,6 +411,21 @@
                   </div>
                 </div>
               </article>
+            } @empty {
+              <div class="knowledge-articles__empty">
+                <span class="material-symbols-outlined knowledge-articles__empty-icon">search_off</span>
+                <h4 class="knowledge-articles__empty-title">Không tìm thấy bài viết phù hợp</h4>
+                <p class="knowledge-articles__empty-desc">
+                  Không có bài viết nào khớp với từ khóa "<strong>{{ searchQuery() }}</strong>" trong danh mục này.
+                </p>
+                <button
+                  type="button"
+                  class="knowledge-articles__empty-btn"
+                  (click)="clearSearch(); setCategory('all')"
+                >
+                  Xóa bộ lọc &amp; Xem tất cả bài viết
+                </button>
+              </div>
             }
           </div>
         </div>

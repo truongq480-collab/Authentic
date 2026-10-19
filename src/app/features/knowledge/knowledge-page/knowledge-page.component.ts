@@ -65,10 +65,21 @@ export class KnowledgePageComponent {
   }
 
   /**
-   * Trigger search
+   * Kích hoạt tìm kiếm và cuộn mượt đến danh sách bài viết
    */
   onSearch(): void {
-    // Reactive binding automatically updates filteredPopularArticles
+    if (typeof document === 'undefined') return;
+    const target = document.getElementById('knowledge-articles-section');
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  /**
+   * Xóa từ khóa tìm kiếm
+   */
+  clearSearch(): void {
+    this.searchQuery.set('');
   }
 
   /**

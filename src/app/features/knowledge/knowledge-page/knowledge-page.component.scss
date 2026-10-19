@@ -221,6 +221,27 @@ $stitch-surface-container-highest: #e5e2dd;
     }
   }
 
+  &__clear-btn {
+    background: none;
+    border: none;
+    color: $stitch-outline;
+    padding: 0.25rem;
+    margin-right: 0.5rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.15s ease;
+
+    &:hover {
+      color: $stitch-primary;
+    }
+
+    span.material-symbols-outlined {
+      font-size: 18px;
+    }
+  }
+
   &__search-btn {
     background-color: $stitch-primary;
     color: #ffffff;
@@ -1118,6 +1139,61 @@ $stitch-surface-container-highest: #e5e2dd;
 .knowledge-articles {
   width: 100%;
   padding: 2.5rem 0;
+  scroll-margin-top: 130px;
+
+  &__search-badge {
+    font-size: 14px;
+    font-family: $font-sans;
+    color: $stitch-primary;
+    font-weight: 500;
+    margin-left: 0.5rem;
+  }
+
+  &__empty {
+    padding: 3rem 1.5rem;
+    background-color: $stitch-surface-container-lowest;
+    border-radius: 0.75rem;
+    text-align: center;
+    border: 1px dashed rgba(20, 18, 16, 0.15);
+
+    &-icon {
+      font-size: 40px;
+      color: $stitch-outline;
+      margin-bottom: 0.75rem;
+    }
+
+    &-title {
+      font-family: $font-serif;
+      font-size: 18px;
+      font-weight: 600;
+      color: $stitch-on-surface;
+      margin: 0 0 0.5rem;
+    }
+
+    &-desc {
+      font-size: 13px;
+      color: $stitch-on-surface-variant;
+      margin: 0 0 1.25rem;
+    }
+
+    &-btn {
+      background-color: $stitch-primary;
+      color: #ffffff;
+      border: none;
+      border-radius: 0.25rem;
+      padding: 0.5rem 1.25rem;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+
+      &:hover {
+        background-color: $stitch-primary-container;
+      }
+    }
+  }
 
   &__layout {
     display: grid;
