@@ -22,6 +22,8 @@ import {
   SOMMELIER_CONVERSATION_STEPS,
 } from './models/home.model';
 
+import { Product } from '../../core/models/product.model';
+
 @Component({
   selector: 'app-home',
   imports: [RouterLink, FormsModule, CurrencyVndPipe, NgOptimizedImage],
@@ -63,6 +65,143 @@ export class HomeComponent {
 
   // Toast thông báo thêm giỏ hàng
   readonly toastMessage = signal<string | null>(null);
+
+  // --- 1. BÀN ĐÀM HƯƠNG CÙNG SOMMELIER ---
+  readonly sommelierStep = signal<1 | 2 | 3>(1);
+  readonly selectedOccasion = signal<'woody' | 'amber' | 'fresh' | null>(null);
+  readonly selectedNoteMood = signal<'woody' | 'amber' | 'fresh' | null>(null);
+
+  readonly recommendedPerfume = computed<BestsellerProduct>(() => {
+    const list = this.bestsellersList();
+    const mood = this.selectedNoteMood() || this.selectedOccasion() || 'amber';
+    return list.find((p) => p.scentFamily === mood) || list[0];
+  });
+
+  onSelectOccasion(key: 'woody' | 'amber' | 'fresh'): void {
+    this.selectedOccasion.set(key);
+    this.sommelierStep.set(2);
+  }
+
+  onSelectNoteMood(key: 'woody' | 'amber' | 'fresh'): void {
+    this.selectedNoteMood.set(key);
+    this.sommelierStep.set(3);
+  }
+
+  resetSommelier(): void {
+    this.selectedOccasion.set(null);
+    this.selectedNoteMood.set(null);
+    this.sommelierStep.set(1);
+  }
+
+  // --- 2. KHAY PHỐI HỘP KHÁM PHÁ 3 CHAI 10ML (BESPOKE COFFRET TRAY) ---
+  readonly coffretSlots = signal<(BestsellerProduct | null)[]>([
+    HOME_BESTSELLERS[0],
+    HOME_BESTSELLERS[1],
+    null,
+  ]);
+
+  readonly coffretFilledCount = computed<number>(() => {
+    return this.coffretSlots().filter(Boolean).length;
+  });
+
+  readonly coffretOriginalTotal = computed<number>(() => {
+    return this.coffretSlots().reduce((sum, item) => sum + (item?.decantPrice || 0), 0);
+  });
+
+  readonly coffretFinalPrice = computed<number>(() => {
+    return Math.round(this.coffretOriginalTotal() * 0.85);
+  });
+
+  readonly coffretSavings = computed<number>(() => {
+    return this.coffretOriginalTotal() - this.coffretFinalPrice();
+  });
+
+  isInCoffret(productId: string): boolean {
+    return this.coffretSlots().some((item) => item?.id === productId);
+  }
+
+  addToCoffret(item: BestsellerProduct): void {
+    if (this.isInCoffret(item.id)) {
+      this.toastMessage.set(`Chai ${item.name} đã có trong khay.`);
+      setTimeout(() => this.toastMessage.set(null), 2500);
+      return;
+    }
+
+    const slots = [...this.coffretSlots()];
+    const emptyIndex = slots.findIndex((slot) => slot === null);
+    if (emptyIndex !== -1) {
+      slots[emptyIndex] = item;
+      this.coffretSlots.set(slots);
+      this.toastMessage.set(`Đã đặt ${item.name} vào khay khám phá.`);
+      setTimeout(() => this.toastMessage.set(null), 2500);
+    } else {
+      this.toastMessage.set('Khay đã đầy 3 chai. Hãy gỡ bớt 1 chai nếu muốn đổi mùi khác.');
+      setTimeout(() => this.toastMessage.set(null), 3000);
+    }
+  }
+
+  removeFromCoffret(slotIndex: number): void {
+    const slots = [...this.coffretSlots()];
+    slots[slotIndex] = null;
+    this.coffretSlots.set(slots);
+  }
+
+  addCoffretBoxToCart(): void {
+    if (this.coffretFilledCount() < 3) {
+      this.toastMessage.set('Quý khách vui lòng chọn đủ 3 chai để nhận ưu đãi Hộp Khám Phá.');
+      setTimeout(() => this.toastMessage.set(null), 3000);
+      return;
+    }
+
+    const items = this.coffretSlots().filter((p): p is BestsellerProduct => p !== null);
+    const chosenSummary = items.map((p) => p.name).join(' · ');
+
+    const syntheticBox: Product = {
+      id: `COFFRET-3X10ML-${Date.now()}`,
+      name: 'Hộp Khám Phá Hoàng Gia (3 Ống Chiết 10ml)',
+      brand: 'Decant Privé Atelier',
+      concentration: 'Extrait',
+      gender: 'Unisex',
+      origin: 'Atelier Paris',
+      scentFamily: ['Woody', 'Oriental'],
+      scentNotes: { top: [], middle: [], base: [] },
+      description: `Hộp nhung nam châm dập logo mạ vàng chứa 3 ống chiết 10ml tuyển chọn: ${chosenSummary}`,
+      thumbnail: items[0].image,
+      images: [items[0].image],
+      originalVolumeMl: 30,
+      fullboxPrice: this.coffretOriginalTotal(),
+      variants: [
+        {
+          id: `VAR-COFFRET-${Date.now()}`,
+          volumeMl: 30,
+          label: 'Hộp Khám Phá 3x10ml (Tiết Kiệm 15%)',
+          isDecant: true,
+          price: this.coffretFinalPrice(),
+          costPrice: Math.round(this.coffretFinalPrice() * 0.6),
+          barcode: 'COFFRET-3X10ML',
+          multiplier: 1.0,
+          accessoryCost: 0,
+          isAvailable: true,
+        },
+      ],
+      rating: 5.0,
+      reviewCount: 1,
+      isFeatured: true,
+      isActive: true,
+    };
+
+    this.cartService.addItem(
+      syntheticBox,
+      syntheticBox.variants[0],
+      1,
+      `Hộp 3 chai 10ml: ${chosenSummary} (Kèm thiệp dập sáp niêm phong thủ công)`
+    );
+
+    this.toastMessage.set('Đã đưa Hộp Khám Phá 3x10ml vào giỏ hàng thành công!');
+    setTimeout(() => {
+      this.toastMessage.set(null);
+    }, 4000);
+  }
 
   // Danh sách sản phẩm bán chạy theo filter
   readonly filteredBestsellers = computed<BestsellerProduct[]>(() => {
@@ -120,7 +259,6 @@ export class HomeComponent {
   }
 
   navigateToProduct(item: BestsellerProduct): void {
-    // Tìm ID sản phẩm trong catalog để điều hướng
     const allProducts = this.apiService.products();
     const found = allProducts.find(
       (p) => p.name.toLowerCase().includes(item.name.toLowerCase().slice(0, 10)) || p.id === item.id

@@ -133,14 +133,141 @@
   </section>
 
   <!-- ========================================================================= -->
-  <!-- 2. DANH MỤC NỔI BẬT (CATEGORIES SPOTLIGHT)                                -->
+  <!-- 2. BÀN ĐÀM HƯƠNG CÙNG SOMMELIER (PERSONALIZED HUMAN CONSULTATION)        -->
+  <!-- ========================================================================= -->
+  <section class="sommelier-desk">
+    <div class="container">
+      <div class="sommelier-desk__inner">
+        <!-- Khung trò chuyện cùng Sommelier -->
+        <div class="sommelier-desk__card">
+          <div class="sommelier-desk__avatar-row">
+            <div class="sommelier-desk__avatar-box">
+              <img
+                src="https://lh3.googleusercontent.com/aida-public/AB6AXuA7DHajHHWNErmvXEE0V2UEBc5Z91fu_fjCir7_hnjgQHCpQu-nmA6xGlwKwWCbZe2G71AZLr5M4-_o_QktvhpK8YwGg_5ed9hWSD_alziJki3tchzEMHsSti-oSZWi05TuwW_UDqoN6Aq7t9J9hwytX4xmhzRx1wHTDwrg8HpzTg-PLaOahISpAeedPQZvHgDUljOLHi4hVAUDllQ_6B3Na42oANDXXd_7POu5F_fxT892ttnr_xinHQ"
+                alt="Trần Hoàng Nam - Sommelier"
+                class="sommelier-desk__avatar-img"
+              />
+              <span class="sommelier-desk__status-dot"></span>
+            </div>
+            <div class="sommelier-desk__avatar-meta">
+              <strong class="sommelier-desk__author-name">Trần Hoàng Nam</strong>
+              <span class="sommelier-desk__author-title">Nghệ nhân Thẩm hương &amp; San chiết trưởng</span>
+            </div>
+          </div>
+
+          <!-- BƯỚC 1: Chọn Hoàn Cảnh / Bối Cảnh Sử Dụng -->
+          @if (sommelierStep() === 1) {
+            <div class="sommelier-desk__content">
+              <h2 class="sommelier-desk__question">{{ sommelierSteps[0].question }}</h2>
+              <p class="sommelier-desk__helper">{{ sommelierSteps[0].helper }}</p>
+
+              <div class="sommelier-desk__options-grid">
+                @for (opt of sommelierSteps[0].options; track opt.id) {
+                  <button
+                    type="button"
+                    class="sommelier-desk__option-btn"
+                    (click)="onSelectOccasion(opt.familyKey)"
+                  >
+                    <strong class="sommelier-desk__option-label">{{ opt.label }}</strong>
+                    <span class="sommelier-desk__option-sub">{{ opt.sublabel }}</span>
+                  </button>
+                }
+              </div>
+            </div>
+          }
+
+          <!-- BƯỚC 2: Chọn Tông Nốt Hương Yêu Thích -->
+          @if (sommelierStep() === 2) {
+            <div class="sommelier-desk__content">
+              <h2 class="sommelier-desk__question">{{ sommelierSteps[1].question }}</h2>
+              <p class="sommelier-desk__helper">{{ sommelierSteps[1].helper }}</p>
+
+              <div class="sommelier-desk__options-grid">
+                @for (opt of sommelierSteps[1].options; track opt.id) {
+                  <button
+                    type="button"
+                    class="sommelier-desk__option-btn"
+                    (click)="onSelectNoteMood(opt.familyKey)"
+                  >
+                    <strong class="sommelier-desk__option-label">{{ opt.label }}</strong>
+                    <span class="sommelier-desk__option-sub">{{ opt.sublabel }}</span>
+                  </button>
+                }
+              </div>
+
+              <div class="sommelier-desk__back-row">
+                <button type="button" class="sommelier-desk__back-btn" (click)="sommelierStep.set(1)">
+                  &larr; Quay lại câu hỏi trước
+                </button>
+              </div>
+            </div>
+          }
+
+          <!-- BƯỚC 3: Kết Quả & Lời Bình Chân Thật Của Chuyên Gia -->
+          @if (sommelierStep() === 3) {
+            <div class="sommelier-desk__content sommelier-desk__result">
+              <div class="sommelier-desk__result-grid">
+                <div class="sommelier-desk__result-media">
+                  <img
+                    [src]="recommendedPerfume().image"
+                    [alt]="recommendedPerfume().name"
+                    class="sommelier-desk__result-img"
+                  />
+                  <span class="sommelier-desk__result-badge">Chai khuyên dùng cho bạn</span>
+                </div>
+
+                <div class="sommelier-desk__result-info">
+                  <span class="sommelier-desk__result-brand">{{ recommendedPerfume().brand }}</span>
+                  <h3 class="sommelier-desk__result-title">{{ recommendedPerfume().name }}</h3>
+                  <p class="sommelier-desk__result-notes">
+                    <strong>Nốt hương nổi bật:</strong> {{ recommendedPerfume().notes }}
+                  </p>
+
+                  <!-- Lời khuyên thẳng thắn từ Sommelier -->
+                  @if (recommendedPerfume().honestWarning) {
+                    <div class="sommelier-desk__warning-box">
+                      <div class="sommelier-desk__warning-icon">✍️</div>
+                      <div class="sommelier-desk__warning-text">
+                        <strong>Lời dặn dò từ Nam:</strong>
+                        <p>{{ recommendedPerfume().honestWarning }}</p>
+                      </div>
+                    </div>
+                  }
+
+                  <div class="sommelier-desk__result-actions">
+                    <button
+                      type="button"
+                      class="btn-obsidian sommelier-desk__btn-add"
+                      (click)="onAddToCart(recommendedPerfume(), 'decant', $event)"
+                    >
+                      <span>Thử ống chiết 10ml ({{ recommendedPerfume().decantPrice | currencyVnd }})</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      class="btn-outline sommelier-desk__btn-restart"
+                      (click)="resetSommelier()"
+                    >
+                      <span>Thử gu khác &olarr;</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================= -->
+  <!-- 3. DANH MỤC NỔI BẬT (CATEGORIES SPOTLIGHT)                                -->
   <!-- ========================================================================= -->
   <section class="cat-spotlight">
     <div class="container">
       <div class="cat-spotlight__header">
         <div class="cat-spotlight__header-left">
-          <span class="cat-spotlight__tag">KHÁM PHÁ BẢN THÂN QUA TẦNG HƯƠNG</span>
-          <h2 class="cat-spotlight__title">Danh Mục Nổi Bật</h2>
+          <h2 class="cat-spotlight__title">Không Gian Thưởng Hương</h2>
         </div>
         <p class="cat-spotlight__desc">
           Mỗi danh mục là một không gian khứu giác biệt lập, được tinh tuyển để đồng điệu với khí chất và phong cách sống của bạn.
@@ -153,7 +280,9 @@
             <div class="cat-spotlight__media">
               <img [ngSrc]="cat.image" [alt]="cat.name" class="cat-spotlight__img" width="380" height="475" />
               <div class="cat-spotlight__overlay"></div>
-              <span class="cat-spotlight__badge">{{ cat.tag }}</span>
+              @if (cat.tag) {
+                <span class="cat-spotlight__badge">{{ cat.tag }}</span>
+              }
             </div>
             <div class="cat-spotlight__info">
               <h3 class="cat-spotlight__name">{{ cat.name }}</h3>
@@ -173,19 +302,13 @@
   </section>
 
   <!-- ========================================================================= -->
-  <!-- 3. TOP BÁN CHẠY (BESTSELLERS OF THE SEASON WITH DUAL PRICE BOX)           -->
+  <!-- 4. TOP BÁN CHẠY (BESTSELLERS OF THE SEASON WITH DUAL PRICE BOX)           -->
   <!-- ========================================================================= -->
   <section class="bestsellers">
     <div class="container">
       <div class="bestsellers__header">
         <div>
-          <div class="bestsellers__tag-row">
-            <svg viewBox="0 0 24 24" fill="currentColor" class="bestsellers__tag-icon">
-              <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"></path>
-            </svg>
-            <span class="bestsellers__tag">TUYỂN TẬP KINH ĐIỂN</span>
-          </div>
-          <h2 class="bestsellers__title">Top Mùi Hương Được Săn Đón</h2>
+          <h2 class="bestsellers__title">Những Mùi Hương Được Yêu Thích Nhất</h2>
         </div>
 
         <!-- Filter Pills -->
@@ -196,7 +319,7 @@
             [class.bestsellers__tab--active]="activeFilter() === 'all'"
             (click)="setFilter('all')"
           >
-            Tất cả (48)
+            Tất cả
           </button>
           <button
             type="button"
@@ -279,6 +402,14 @@
               <h4 class="bestseller-card__title">{{ item.name }}</h4>
               <p class="bestseller-card__notes">{{ item.notes }}</p>
 
+              <!-- Lời bình & Lưu ý trung thực của chuyên gia -->
+              @if (item.honestWarning) {
+                <div class="bestseller-card__warning">
+                  <span class="bestseller-card__warning-badge">Lưu ý chân thật:</span>
+                  <p class="bestseller-card__warning-text">{{ item.honestWarning }}</p>
+                </div>
+              }
+
               <!-- Đánh giá sao -->
               <div class="bestseller-card__rating">
                 <div class="bestseller-card__stars">★★★★★</div>
@@ -322,12 +453,120 @@
   </section>
 
   <!-- ========================================================================= -->
-  <!-- 4. THƯƠNG HIỆU NỔI BẬT (FEATURED BRANDS)                                   -->
+  <!-- 5. KHAY PHỐI HỘP KHÁM PHÁ 3X10ML (THE BESPOKE COFFRET TRAY)               -->
+  <!-- ========================================================================= -->
+  <section class="discovery-tray">
+    <div class="container">
+      <div class="discovery-tray__header">
+        <h2 class="discovery-tray__title">Tự Phối Hộp Thử Hương 3 Chai 10ml</h2>
+        <p class="discovery-tray__desc">
+          Gắp 3 mùi hương bạn tò mò nhất vào khay nhung. Tiết kiệm ngay 15% tổng giá trị và nhận kèm thiệp chúc mừng dập sáp niêm phong thủ công.
+        </p>
+      </div>
+
+      <div class="discovery-tray__body">
+        <!-- Khay nhung 3 khe cắm ống chiết -->
+        <div class="discovery-tray__board">
+          <div class="discovery-tray__slots-grid">
+            @for (slot of coffretSlots(); track $index; let idx = $index) {
+              <div class="coffret-slot" [class.coffret-slot--filled]="slot !== null">
+                @if (slot) {
+                  <button
+                    type="button"
+                    class="coffret-slot__remove-btn"
+                    (click)="removeFromCoffret(idx)"
+                    title="Gỡ chai này khỏi khay"
+                    aria-label="Gỡ chai này khỏi khay"
+                  >
+                    &times;
+                  </button>
+                  <img [src]="slot.image" [alt]="slot.name" class="coffret-slot__img" />
+                  <div class="coffret-slot__meta">
+                    <span class="coffret-slot__brand">{{ slot.brand }}</span>
+                    <strong class="coffret-slot__name">{{ slot.name }}</strong>
+                    <span class="coffret-slot__price">10ml · {{ slot.decantPrice | currencyVnd }}</span>
+                  </div>
+                } @else {
+                  <div class="coffret-slot__empty">
+                    <div class="coffret-slot__empty-icon">+</div>
+                    <span class="coffret-slot__empty-label">Khe cắm ống {{ idx + 1 }}</span>
+                    <span class="coffret-slot__empty-hint">Chọn chai bên dưới</span>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+
+          <!-- Thanh tổng hợp & Nút đặt hộp combo -->
+          <div class="discovery-tray__summary-bar">
+            <div class="discovery-tray__summary-left">
+              <div class="discovery-tray__progress">
+                Đã chọn: <strong>{{ coffretFilledCount() }}/3 chai</strong>
+              </div>
+              <div class="discovery-tray__pricing">
+                @if (coffretFilledCount() === 3) {
+                  <span class="discovery-tray__old-price">{{ coffretOriginalTotal() | currencyVnd }}</span>
+                  <strong class="discovery-tray__combo-price">{{ coffretFinalPrice() | currencyVnd }}</strong>
+                  <span class="discovery-tray__discount-tag">Tiết kiệm {{ coffretSavings() | currencyVnd }} (-15%)</span>
+                } @else {
+                  <span class="discovery-tray__pending-note">Chọn đủ 3 chai để kích hoạt ưu đãi -15% &amp; Hộp nhung</span>
+                }
+              </div>
+            </div>
+
+            <button
+              type="button"
+              class="discovery-tray__cta-btn"
+              [disabled]="coffretFilledCount() < 3"
+              [class.discovery-tray__cta-btn--ready]="coffretFilledCount() === 3"
+              (click)="addCoffretBoxToCart()"
+            >
+              @if (coffretFilledCount() === 3) {
+                <span>Đưa Hộp Khám Phá Vào Giỏ Hàng &rarr;</span>
+              } @else {
+                <span>Vui lòng chọn đủ 3 chai (còn thiếu {{ 3 - coffretFilledCount() }})</span>
+              }
+            </button>
+          </div>
+        </div>
+
+        <!-- Danh sách các chai chiết để gắp vào khay -->
+        <div class="discovery-tray__selector">
+          <h3 class="discovery-tray__selector-title">Chọn các tuyệt tác để thêm vào khay của bạn:</h3>
+          <div class="discovery-tray__pills-row">
+            @for (item of bestsellersList(); track item.id) {
+              <button
+                type="button"
+                class="coffret-pill"
+                [class.coffret-pill--selected]="isInCoffret(item.id)"
+                (click)="addToCoffret(item)"
+              >
+                <img [src]="item.image" [alt]="item.name" class="coffret-pill__thumb" />
+                <div class="coffret-pill__info">
+                  <span class="coffret-pill__name">{{ item.name }}</span>
+                  <span class="coffret-pill__price">{{ item.decantPrice | currencyVnd }}</span>
+                </div>
+                <span class="coffret-pill__action">
+                  @if (isInCoffret(item.id)) {
+                    ✓ Đã chọn
+                  } @else {
+                    + Đặt vào khay
+                  }
+                </span>
+              </button>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================= -->
+  <!-- 6. THƯƠNG HIỆU NỔI BẬT (FEATURED BRANDS)                                   -->
   <!-- ========================================================================= -->
   <section class="brands-showcase">
     <div class="container">
       <div class="brands-showcase__header">
-        <span class="brands-showcase__tag">DANH GIA VỌNG TỘC KHỨU GIÁC</span>
         <h2 class="brands-showcase__title">Các Nhà Nước Hoa Hàng Đầu</h2>
         <p class="brands-showcase__desc">
           Hợp tác và nhập khẩu chính ngạch từ các biểu tượng chế tác hương thơm danh giá bậc nhất thế giới.
