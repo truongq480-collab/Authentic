@@ -112,3 +112,11 @@ Mọi yêu cầu tạo mới, nâng cấp hoặc chỉnh sửa giao diện / tí
    - Thử nghiệm các trường hợp biên khắc nghiệt (*edge cases*): Tên sản phẩm cực dài, lỗi mạng, màn hình nhỏ hẹp, dữ liệu rỗng.
    - Xác thực và kiểm chứng trên DOM thật để đảm bảo trải nghiệm người dùng luôn hoàn hảo, không có lỗi tiềm ẩn.
 
+## 5. Tiêu Chuẩn Kỹ Thuật Backend & API ([`backend-standards.md`](file:///c:/Authentic/.agents/rules/backend-standards.md))
+
+
+Mọi tác vụ liên quan đến xây dựng, chỉnh sửa hoặc kiểm thử Backend/API BẮT BUỘC tuân thủ:
+- **Chuẩn RESTful & Envelope**: Phản hồi thành công chuẩn `{ success: true, data: [...] }` (HTTP 200/201); lỗi chuẩn `{ success: false, error: string }` (HTTP 400, 401, 403, 404, 500).
+- **Olfactory Pyramid Model**: Trường mùi hương trong `Perfume` lưu trữ dạng JSON Object: `{ "topNotes": [], "heartNotes": [], "baseNotes": [] }`.
+- **Bảo mật OWASP Top 10**: Validation đầu vào bằng Zod/Joi; chống SQL/NoSQL Injection bằng ORM (Prisma/Mongoose) hoặc parameterized queries; băm mật khẩu bằng `bcrypt`; cấm hardcode keys, load qua `process.env`.
+- **Test Automation**: Mọi logic API phải có file `.test.ts` hoặc `.test.js`; chạy ngầm `npx vitest run` kiểm tra cart calculations, phân quyền và trừ kho trước khi báo cáo.
