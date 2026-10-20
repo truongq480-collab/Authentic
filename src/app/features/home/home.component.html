@@ -16,19 +16,13 @@
       <div class="editorial-hero__grid">
         <!-- Cột trái: Tuyên ngôn nghệ thuật (Editorial Statement) -->
         <div class="editorial-hero__statement">
-          <div class="editorial-hero__tag-row">
-            <span class="editorial-hero__tag-bar"></span>
-            <span class="editorial-hero__tag-text">LA HAUTE PARFUMERIE &amp; DECANT PRIVÉ</span>
-          </div>
-
           <h1 class="editorial-hero__title">
-            Nghệ Thuật <br />
-            <span class="editorial-hero__title-italic">Hương Thơm</span> <br />
-            Vượt Thời Gian
+            Thưởng Hương <br />
+            Không Mua Mù.
           </h1>
 
           <p class="editorial-hero__desc">
-            Trải nghiệm những kiệt tác Niche &amp; Designer nguyên bản 100% cùng định dạng chai chiết xi-lanh áp suất vô trùng. Khởi đầu hành trình thưởng hương đẳng cấp với tinh thần tôn vinh xúc cảm cá nhân.
+            Chúng tôi san chiết từng ống 10ml từ chai gốc nguyên bản bằng xi-lanh áp suất y khoa. Trải nghiệm mùi hương chân thật trên da trọn một tuần trước khi bạn quyết định đầu tư một chai Fullbox đắt đỏ.
           </p>
 
           <!-- Dual Call to Actions -->
@@ -50,21 +44,21 @@
             </a>
           </div>
 
-          <!-- 3 Micro Metas -->
+          <!-- 3 Tangible Craftsmanship Proofs -->
           <div class="editorial-hero__metas">
             <div class="editorial-hero__meta-col">
-              <span class="editorial-hero__meta-num">1.250+</span>
-              <span class="editorial-hero__meta-label">Kiệt tác Niche sẵn có</span>
+              <span class="editorial-hero__meta-num">Chai Gốc</span>
+              <span class="editorial-hero__meta-label">Mở mẻ chiết mỗi ngày</span>
             </div>
             <div class="editorial-hero__meta-divider"></div>
             <div class="editorial-hero__meta-col">
               <span class="editorial-hero__meta-num">100%</span>
-              <span class="editorial-hero__meta-label">Chuẩn phân phối chính hãng</span>
+              <span class="editorial-hero__meta-label">Kín khí áp suất vô trùng</span>
             </div>
             <div class="editorial-hero__meta-divider"></div>
             <div class="editorial-hero__meta-col">
-              <span class="editorial-hero__meta-num">4.98★</span>
-              <span class="editorial-hero__meta-label">Hơn 48.000+ tín đồ tin yêu</span>
+              <span class="editorial-hero__meta-num">30 Ngày</span>
+              <span class="editorial-hero__meta-label">Khấu trừ trọn tiền lên Fullbox</span>
             </div>
           </div>
         </div>
@@ -91,12 +85,12 @@
                   </svg>
                 </span>
                 <div class="editorial-hero__floating-text">
-                  <span class="editorial-hero__floating-tag">MÙI HƯƠNG CỦA THÁNG</span>
+                  <span class="editorial-hero__floating-tag">MẺ CHIẾT SÁNG NAY</span>
                   <span class="editorial-hero__floating-title">Baccarat Rouge 540 Extrait</span>
                 </div>
               </div>
               <div class="editorial-hero__floating-right">
-                <span class="editorial-hero__floating-price-label">Chiết 10ml từ</span>
+                <span class="editorial-hero__floating-price-label">Chiết 10ml chuẩn</span>
                 <p class="editorial-hero__floating-price-val">890.000₫</p>
               </div>
             </div>
@@ -116,41 +110,21 @@
       </div>
     </div>
 
-    <!-- 4 High-Trust Perks Bar -->
+    <!-- 4 High-Trust Craft Perks Bar -->
     <div class="trust-perks container">
       <div class="trust-perks__grid">
-        @for (perk of heroPerks; track perk.title) {
+        @for (perk of craftPerks; track perk.id) {
           <div class="trust-perks__item">
             <div class="trust-perks__icon-box">
-              @switch (perk.icon) {
-                @case ('verified') {
-                  <svg viewBox="0 0 24 24" fill="currentColor" class="trust-perks__icon">
-                    <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"></path>
-                  </svg>
-                }
-                @case ('vaccines') {
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="trust-perks__icon">
-                    <path d="M10 2v6.29a3 3 0 0 0 .88 2.12L19 18.5a3 3 0 0 1-2.12 5.12H7.12A3 3 0 0 1 5 18.5l8.12-8.09A3 3 0 0 0 14 8.29V2"></path>
-                    <line x1="8" y1="2" x2="16" y2="2"></line>
-                    <line x1="9" y1="14" x2="15" y2="14"></line>
-                  </svg>
-                }
-                @case ('psychology') {
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="trust-perks__icon">
-                    <path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 4.44-5.04z"></path>
-                    <path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-4.44-5.04z"></path>
-                  </svg>
-                }
-                @default {
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="trust-perks__icon">
-                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-                  </svg>
-                }
-              }
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="trust-perks__icon">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                <polyline points="9 12 11 14 15 10"></polyline>
+              </svg>
             </div>
             <div class="trust-perks__content">
               <h4 class="trust-perks__title">{{ perk.title }}</h4>
-              <p class="trust-perks__desc">{{ perk.desc }}</p>
+              <p class="trust-perks__desc">{{ perk.detail }}</p>
+              <span class="trust-perks__provenance">{{ perk.provenance }}</span>
             </div>
           </div>
         }
@@ -373,146 +347,154 @@
   </section>
 
   <!-- ========================================================================= -->
-  <!-- 5. TẠI SAO CHỌN AUTHENTIC (4 HIGH-TRUST PILLARS & DECANT SCIENCE)         -->
+  <!-- 5. SỔ NHẬT KÝ PHÒNG CHIẾT HÔM NAY (THE DAILY ATELIER LOGBOOK)             -->
   <!-- ========================================================================= -->
-  <section class="lab-science">
-    <div class="container lab-science__inner">
-      <!-- Cột trái: Triết lý & Biểu đồ Purity Sparkline -->
-      <div class="lab-science__left">
-        <span class="lab-science__tag">TIÊU CHUẨN ĐỘC BẢN TẠI VIỆT NAM</span>
-        <h2 class="lab-science__title">Nghệ Thuật Chiết Hương &amp; Cam Kết Vĩnh Viễn</h2>
-        <p class="lab-science__desc">
-          Chúng tôi hiểu rằng nước hoa là ký ức và cảm xúc thiêng liêng. Authentic là đơn vị tiên phong ứng dụng kỹ thuật chiết áp suất y khoa chuẩn châu Âu, loại bỏ hoàn toàn nguy cơ biến đổi nốt hương hay rò rỉ tinh dầu.
+  <section class="atelier-logbook">
+    <div class="container">
+      <div class="atelier-logbook__header">
+        <h2 class="atelier-logbook__title">Nhật Ký Phòng Chiết Vô Trùng</h2>
+        <p class="atelier-logbook__desc">
+          Minh bạch từng mẻ chiết được trích rút bằng xi-lanh kín khí y khoa dưới sự kiểm soát nghiêm ngặt về nhiệt độ và độ ẩm trong ngày.
         </p>
-
-        <!-- Sparkline Bar Visualization -->
-        <div class="lab-science__sparkline-box">
-          <div class="lab-science__sparkline-header">
-            <span class="lab-science__sparkline-label">Độ trọn vẹn của 3 tầng hương</span>
-            <span class="lab-science__sparkline-val">99.8%</span>
-          </div>
-          <div class="lab-science__sparkline-track">
-            <div class="lab-science__sparkline-bar"></div>
-          </div>
-          <p class="lab-science__sparkline-note">
-            So sánh quang phổ sắc ký khí giữa chai chiết áp suất Authentic và chai gốc nguyên bản từ nhà sản xuất.
-          </p>
-        </div>
       </div>
 
-      <!-- Cột phải: 4 Pillar Bento Cards -->
-      <div class="lab-science__right">
-        <div class="lab-science__bento-grid">
-          @for (pillar of sciencePillars; track pillar.title) {
-            <div class="bento-card">
-              <div class="bento-card__icon-box">
-                @switch (pillar.icon) {
-                  @case ('gavel') {
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="bento-card__icon">
-                      <path d="M14.5 2.5l7 7-3.5 3.5-7-7z"></path>
-                      <path d="M9.5 7.5L2 15l2 2 7.5-7.5"></path>
-                      <path d="M14 17l4 4"></path>
-                      <path d="M21 21l-3-3"></path>
-                    </svg>
-                  }
-                  @case ('sanitizer') {
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="bento-card__icon">
-                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                      <path d="M10 12h4"></path>
-                      <path d="M12 10v4"></path>
-                    </svg>
-                  }
-                  @case ('view_column') {
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="bento-card__icon">
-                      <rect x="4" y="3" width="4" height="18"></rect>
-                      <rect x="10" y="3" width="4" height="18"></rect>
-                      <rect x="16" y="3" width="4" height="18"></rect>
-                    </svg>
-                  }
-                  @default {
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="bento-card__icon">
-                      <polyline points="23 4 23 10 17 10"></polyline>
-                      <polyline points="1 20 1 14 7 14"></polyline>
-                      <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
-                    </svg>
-                  }
-                }
-              </div>
-              <h4 class="bento-card__title">{{ pillar.title }}</h4>
-              <p class="bento-card__desc">{{ pillar.desc }}</p>
+      <!-- Sổ nhật ký da cừu mô phỏng phong cách thủ công -->
+      <div class="atelier-logbook__sheet">
+        <!-- Dải thông số phòng đo đạc thực tế -->
+        <div class="atelier-logbook__metrics-strip">
+          <div class="atelier-logbook__metric">
+            <span class="atelier-logbook__metric-label">Thời điểm ghi nhận</span>
+            <strong class="atelier-logbook__metric-val">{{ atelierLog.dateFormatted }} · {{ atelierLog.shiftTime }}</strong>
+          </div>
+          <div class="atelier-logbook__metric-sep"></div>
+          <div class="atelier-logbook__metric">
+            <span class="atelier-logbook__metric-label">Nhiệt độ phòng Lab</span>
+            <strong class="atelier-logbook__metric-val">{{ atelierLog.labTemperature }}</strong>
+          </div>
+          <div class="atelier-logbook__metric-sep"></div>
+          <div class="atelier-logbook__metric">
+            <span class="atelier-logbook__metric-label">Độ ẩm tương đối</span>
+            <strong class="atelier-logbook__metric-val">{{ atelierLog.labHumidity }}</strong>
+          </div>
+          <div class="atelier-logbook__metric-sep"></div>
+          <div class="atelier-logbook__metric">
+            <span class="atelier-logbook__metric-label">Nghệ nhân thực hiện</span>
+            <strong class="atelier-logbook__metric-val atelier-logbook__metric-val--sign">{{ atelierLog.masterDecanter }}</strong>
+          </div>
+        </div>
+
+        <!-- Bảng danh sách mẻ chiết đã niêm phong -->
+        <div class="atelier-logbook__table-wrap">
+          <table class="atelier-logbook__table" aria-label="Danh sách mẻ nước hoa san chiết hôm nay">
+            <thead>
+              <tr>
+                <th>Sản Phẩm &amp; Nhà Điều Chế</th>
+                <th>Quy Cách Chai Mẹ</th>
+                <th>Mã Lô (Batch Code)</th>
+                <th>Số Ống Niêm Phong</th>
+                <th>Tình Trạng</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of atelierLog.batchRecords; track row.batchCode) {
+                <tr>
+                  <td>
+                    <strong class="atelier-logbook__perfume-name">{{ row.bottleName }}</strong>
+                    <span class="atelier-logbook__brand-sub">{{ row.brand }}</span>
+                  </td>
+                  <td>{{ row.originVolume }}</td>
+                  <td>
+                    <span class="atelier-logbook__batch-code">{{ row.batchCode }}</span>
+                  </td>
+                  <td><strong>{{ row.flaconsSealedCount }} ống (10ml)</strong></td>
+                  <td>
+                    <span class="atelier-logbook__status-pill">Đã niêm màng co</span>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Lời chứng nhận & Chữ ký tay của chuyên viên -->
+        <div class="atelier-logbook__footer">
+          <div class="atelier-logbook__footer-note">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="atelier-logbook__cert-icon">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              <polyline points="9 12 11 14 15 10"></polyline>
+            </svg>
+            <div>
+              <p class="atelier-logbook__craft-notes">{{ atelierLog.craftNotes }}</p>
+              <span class="atelier-logbook__method-desc">{{ atelierLog.extractionMethod }}</span>
             </div>
-          }
+          </div>
+
+          <div class="atelier-logbook__signature-block">
+            <span class="atelier-logbook__signature-label">Kiểm định &amp; Niêm phong bởi:</span>
+            <span class="atelier-logbook__signature-ink">{{ atelierLog.masterDecanter }}</span>
+            <span class="atelier-logbook__signature-role">{{ atelierLog.masterDecanterRole }}</span>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
   <!-- ========================================================================= -->
-  <!-- 6. CẢM NHẬN TỪ KHÁCH HÀNG & KOL (TESTIMONIALS)                             -->
+  <!-- 6. CÂU CHUYỆN THƯỞNG HƯƠNG TỪ THỰC TẾ (CUSTOMER EXPERIENCES)               -->
   <!-- ========================================================================= -->
   <section class="reviews-section">
     <div class="container">
       <div class="reviews-section__header">
         <div>
-          <span class="reviews-section__tag">CỘNG ĐỒNG THƯỞNG HƯƠNG TINH HOA</span>
-          <h2 class="reviews-section__title">Cảm Nhận Khách Hàng</h2>
+          <h2 class="reviews-section__title">Trải Nghiệm Thật Của Thượng Khách</h2>
+          <p class="reviews-section__subtitle">Ghi nhận từ những người đã sống cùng giọt hương chiết trên da.</p>
         </div>
 
         <div class="reviews-section__rating-summary">
           <div class="reviews-section__stars">★★★★★</div>
           <strong class="reviews-section__score">4.98/5.0</strong>
-          <span class="reviews-section__count">(Từ hơn 12.800+ đánh giá xác thực)</span>
+          <span class="reviews-section__count">(Đánh giá xác thực sau trải nghiệm)</span>
         </div>
       </div>
 
       <div class="reviews-section__grid">
-        @for (rev of testimonials; track rev.author) {
-          <div class="review-box">
+        @for (story of customerStories; track story.author) {
+          <article class="review-box">
             <div class="review-box__upper">
               <div class="review-box__rating-row">
                 <span class="review-box__stars">★★★★★</span>
-                <span class="review-box__badge">{{ rev.productBadge }}</span>
+                <span class="review-box__badge">{{ story.purchasedProduct }}</span>
               </div>
-              <p class="review-box__quote">“{{ rev.quote }}”</p>
+              <p class="review-box__quote">“{{ story.story }}”</p>
             </div>
 
             <div class="review-box__author-row">
-              <img [ngSrc]="rev.avatar" [alt]="rev.author" class="review-box__avatar" width="48" height="48" />
+              <img [ngSrc]="story.avatar" [alt]="story.author" class="review-box__avatar" width="48" height="48" />
               <div class="review-box__author-meta">
-                <strong class="review-box__author-name">{{ rev.author }}</strong>
-                <span class="review-box__author-role">{{ rev.role }}</span>
+                <strong class="review-box__author-name">{{ story.author }}</strong>
+                <span class="review-box__author-role">{{ story.location }} · {{ story.verifiedPurchaseDate }}</span>
               </div>
             </div>
-          </div>
+          </article>
         }
       </div>
     </div>
   </section>
 
   <!-- ========================================================================= -->
-  <!-- 7. VIP PERFUME CLUB BANNER & VOUCHER 200.000₫                            -->
+  <!-- 7. THIỆP MỜI TRẢI NGHIỆM PRIVÉ & VOUCHER 200.000₫                         -->
   <!-- ========================================================================= -->
   <section class="vip-voucher">
     <div class="container">
       <div class="vip-voucher__card">
-        <div class="vip-voucher__ambient-glow"></div>
-
         <div class="vip-voucher__inner">
           <div class="vip-voucher__content">
-            <div class="vip-voucher__tag-row">
-              <svg viewBox="0 0 24 24" fill="currentColor" class="vip-voucher__tag-icon">
-                <rect x="2" y="4" width="20" height="16" rx="2"></rect>
-                <line x1="2" y1="10" x2="22" y2="10"></line>
-              </svg>
-              <span class="vip-voucher__tag">CẨM NANG HƯƠNG THƠM &amp; ĐÃI NGỘ THÀNH VIÊN</span>
-            </div>
-
             <h3 class="vip-voucher__title">
               Nhận Voucher <span class="vip-voucher__title-gold">200.000₫</span> Cho Đơn Chiết Đầu Tiên
             </h3>
 
             <p class="vip-voucher__desc">
-              Đăng ký để nhận ngay cuốn e-book “Nghệ Thuật Phân Biệt Tầng Hương Niche 2024”, nhận thiệp mời Private Sale và đặc quyền thử mẫu hương hiếm trước ngày ra mắt chính thức.
+              Đăng ký để nhận ngay ấn phẩm “Cẩm Nang Thẩm Định Nốt Hương Niche 2024”, nhận đặc quyền thử mẫu hương hiếm trước ngày mở mẻ chiết chính thức.
             </p>
           </div>
 
@@ -520,7 +502,7 @@
             @if (isVoucherSubscribed()) {
               <div class="vip-voucher__success">
                 <strong>✓ Đăng ký thành công!</strong>
-                <p>Mã voucher 200.000₫ &amp; liên kết tải e-book đã được gửi về email của bạn.</p>
+                <p>Mã voucher 200.000₫ &amp; liên kết tải cẩm nang đã được gửi về email của bạn.</p>
               </div>
             } @else {
               <form class="vip-voucher__form" (submit)="onSubscribeVoucher(); $event.preventDefault()">
@@ -542,7 +524,7 @@
                   <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
                   <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
                 </svg>
-                <span>Bảo mật thông tin 100%. Không spam, quý khách có thể hủy đăng ký bất cứ lúc nào.</span>
+                <span>Bảo mật thông tin 100%. Quý khách có thể hủy đăng ký bất cứ lúc nào.</span>
               </div>
             }
           </div>
@@ -551,3 +533,4 @@
     </div>
   </section>
 </div>
+

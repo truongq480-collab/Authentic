@@ -491,6 +491,14 @@
     margin: 2px 0 0;
     line-height: 1.45;
   }
+
+  &__provenance {
+    font-size: 10px;
+    color: #8c5e28;
+    font-weight: 600;
+    margin-top: 4px;
+    letter-spacing: 0.02em;
+  }
 }
 
 // ------------------------------------------------------------------------------
@@ -1145,46 +1153,26 @@
 }
 
 // ------------------------------------------------------------------------------
-// 5. TẠI SAO CHỌN AUTHENTIC (DARK LAB COMMITMENT & SPARKLINE)
+// 5. SỔ NHẬT KÝ PHÒNG CHIẾT HÔM NAY (THE DAILY ATELIER LOGBOOK)
 // ------------------------------------------------------------------------------
-.lab-science {
+.atelier-logbook {
   width: 100%;
-  padding: 64px 0;
-  background-color: #31302d; // inverse-surface
+  padding: 64px 0 72px;
+  background-color: #262421;
   color: #f3f0eb;
 
-  &__inner {
-    display: grid;
-    grid-template-columns: 5fr 7fr;
-    gap: 40px;
-    align-items: center;
-
-    @include tablet {
-      grid-template-columns: 1fr;
-      gap: 32px;
-    }
-  }
-
-  &__left {
-    display: flex;
-    flex-direction: column;
-  }
-
-  &__tag {
-    font-size: 11px;
-    font-weight: 600;
-    text-transform: uppercase;
-    color: #ffe088; // tertiary-fixed
-    letter-spacing: 0.25em;
+  &__header {
+    text-align: center;
+    max-width: 680px;
+    margin: 0 auto 36px;
   }
 
   &__title {
     font-family: $font-serif;
-    font-size: 2.5rem; // 40px
+    font-size: 2.5rem;
     font-weight: 400;
-    color: #f3f0eb;
-    margin: 8px 0 0;
-    line-height: 1.2;
+    color: #f7f4ed;
+    margin: 0;
 
     @include mobile {
       font-size: 1.75rem;
@@ -1192,117 +1180,208 @@
   }
 
   &__desc {
-    font-size: 0.875rem;
-    color: rgba(229, 226, 221, 0.8);
-    margin: 16px 0 0;
+    font-size: 0.9375rem;
+    color: rgba(247, 244, 237, 0.75);
+    margin: 12px 0 0;
     line-height: 1.6;
   }
 
-  // Sparkline Box
-  &__sparkline-box {
-    margin-top: 24px;
-    padding: 16px;
-    background-color: rgba(229, 226, 221, 0.1);
-    border-radius: 4px;
-    backdrop-filter: blur(4px);
-  }
-
-  &__sparkline-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 8px;
-  }
-
-  &__sparkline-label {
-    font-size: 11px;
-    color: #ffe088;
-    text-transform: uppercase;
-    font-weight: 600;
-    letter-spacing: 0.05em;
-  }
-
-  &__sparkline-val {
-    font-size: 0.875rem;
-    font-weight: 700;
-    color: #fcf9f4;
-  }
-
-  &__sparkline-track {
-    width: 100%;
-    height: 8px;
-    background-color: rgba(229, 226, 221, 0.2);
-    border-radius: 9999px;
+  &__sheet {
+    background-color: #fcfaf6;
+    color: #1c1c19;
+    border-radius: 6px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
     overflow: hidden;
   }
 
-  &__sparkline-bar {
-    width: 99.8%;
-    height: 100%;
-    background: linear-gradient(to right, #ffe088, #f6bb7c);
-    border-radius: 9999px;
-  }
-
-  &__sparkline-note {
-    font-size: 11px;
-    color: rgba(229, 226, 221, 0.6);
-    margin: 8px 0 0;
-    line-height: 1.4;
-  }
-
-  // Right Bento Grid
-  &__bento-grid {
+  &__metrics-strip {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(4, 1fr);
+    background-color: #f2eee7;
+    border-bottom: 1px solid #e2ddd4;
+    padding: 18px 24px;
     gap: 16px;
+
+    @include tablet {
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
 
     @include mobile {
       grid-template-columns: 1fr;
     }
   }
-}
 
-.bento-card {
-  padding: 24px;
-  background-color: rgba(229, 226, 221, 0.05);
-  border-radius: 4px;
-  display: flex;
-  flex-direction: column;
-  transition: background-color 0.2s;
-
-  &:hover {
-    background-color: rgba(229, 226, 221, 0.1);
-  }
-
-  &__icon-box {
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    background-color: rgba(140, 94, 40, 0.2);
-    color: #f6bb7c;
+  &__metric {
     display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 16px;
+    flex-direction: column;
+    gap: 4px;
   }
 
-  &__icon {
-    width: 26px;
-    height: 26px;
-  }
-
-  &__title {
-    font-size: 1.125rem; // 18px
+  &__metric-label {
+    font-size: 11px;
+    color: #7b7164;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
     font-weight: 600;
-    color: #fcf9f4;
+  }
+
+  &__metric-val {
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: #1c1c19;
+
+    &--sign {
+      font-style: italic;
+      color: #7a501e;
+    }
+  }
+
+  &__metric-sep {
+    display: none;
+  }
+
+  &__table-wrap {
+    padding: 24px;
+    overflow-x: auto;
+  }
+
+  &__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+    text-align: left;
+
+    th {
+      padding: 12px 16px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #7b7164;
+      font-weight: 700;
+      border-bottom: 2px solid #e2ddd4;
+      background-color: #faf7f2;
+    }
+
+    td {
+      padding: 16px;
+      border-bottom: 1px solid #ebe6dd;
+      color: #3b3731;
+      vertical-align: middle;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+  }
+
+  &__perfume-name {
+    display: block;
+    color: #1c1c19;
+    font-size: 0.9375rem;
+  }
+
+  &__brand-sub {
+    font-size: 0.75rem;
+    color: #837568;
+  }
+
+  &__batch-code {
+    display: inline-block;
+    padding: 3px 8px;
+    background-color: #ede7dc;
+    border-radius: 3px;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: #594730;
+    letter-spacing: 0.02em;
+  }
+
+  &__status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    background-color: #e8f5e9;
+    color: #2e7d32;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  &__footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 24px;
+    background-color: #f5f1ea;
+    border-top: 1px solid #e2ddd4;
+    gap: 24px;
+
+    @include tablet {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+
+  &__footer-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  &__cert-icon {
+    width: 24px;
+    height: 24px;
+    color: #8c5e28;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  &__craft-notes {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #1c1c19;
     margin: 0;
   }
 
-  &__desc {
-    font-size: 0.875rem;
-    color: rgba(229, 226, 221, 0.8);
-    margin: 8px 0 0;
-    line-height: 1.5;
+  &__method-desc {
+    font-size: 0.75rem;
+    color: #7b7164;
+    margin-top: 4px;
+    display: block;
+  }
+
+  &__signature-block {
+    display: flex;
+    flex-direction: column;
+    text-align: right;
+    min-width: 200px;
+
+    @include tablet {
+      text-align: left;
+    }
+  }
+
+  &__signature-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    color: #8c7f70;
+    letter-spacing: 0.05em;
+  }
+
+  &__signature-ink {
+    font-family: $font-serif;
+    font-size: 1.5rem;
+    font-style: italic;
+    font-weight: 600;
+    color: #633f14;
+    margin: 2px 0;
+  }
+
+  &__signature-role {
+    font-size: 11px;
+    color: #7b7164;
   }
 }
 

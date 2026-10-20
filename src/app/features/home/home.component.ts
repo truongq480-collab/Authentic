@@ -8,16 +8,18 @@ import { ApiService } from '../../core/services/api.service';
 import {
   BestsellerProduct,
   CategorySpotlight,
-  HeroPerk,
+  AtelierCraftPerk,
   BrandShowcaseItem,
-  ScienceBentoItem,
-  CustomerTestimonial,
-  HOME_HERO_PERKS,
+  CustomerStory,
+  AtelierLogEntry,
+  SommelierStep,
+  HOME_CRAFT_PERKS,
   HOME_CATEGORIES,
   HOME_BESTSELLERS,
   HOME_BRANDS,
-  HOME_SCIENCE_PILLARS,
-  HOME_TESTIMONIALS,
+  HOME_CUSTOMER_STORIES,
+  TODAY_ATELIER_LOG,
+  SOMMELIER_CONVERSATION_STEPS,
 } from './models/home.model';
 
 @Component({
@@ -41,12 +43,13 @@ export class HomeComponent {
     'https://lh3.googleusercontent.com/aida-public/AB6AXuAwWnIcgA6qakBOK2_Fy9ESRyU3sKVdnwbqfIdmPYiywqHoufgBsUTCHmBJ-f-uvhEmK1Vka8vcaX5QlrSZtcrklduPx9rB2JKqX0Id3SJ9yoRNln-FVxPdNCyTfCEPc-HtzKdqVZr9bK4jiQf5TVLV84ZK8hMtb82vpb4z0bxHtneXd-KMtaYExq6dBrqvlFlanI0Tz9_8rUzzDqVT84mxEnoZYTiOU0mV4QdVJPbgPfeUiq4fhy0reQ';
 
   // Dữ liệu tĩnh từ models
-  readonly heroPerks: HeroPerk[] = HOME_HERO_PERKS;
+  readonly craftPerks: AtelierCraftPerk[] = HOME_CRAFT_PERKS;
   readonly categories: CategorySpotlight[] = HOME_CATEGORIES;
   readonly bestsellersList = signal<BestsellerProduct[]>(HOME_BESTSELLERS);
   readonly brandsList: BrandShowcaseItem[] = HOME_BRANDS;
-  readonly sciencePillars: ScienceBentoItem[] = HOME_SCIENCE_PILLARS;
-  readonly testimonials: CustomerTestimonial[] = HOME_TESTIMONIALS;
+  readonly atelierLog: AtelierLogEntry = TODAY_ATELIER_LOG;
+  readonly customerStories: CustomerStory[] = HOME_CUSTOMER_STORIES;
+  readonly sommelierSteps: SommelierStep[] = SOMMELIER_CONVERSATION_STEPS;
 
   // Trạng thái bộ lọc nhóm hương Bestsellers
   readonly activeFilter = signal<'all' | 'woody' | 'amber' | 'fresh'>('all');
