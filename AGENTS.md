@@ -90,3 +90,25 @@ Khi người dùng yêu cầu review code hoặc trước khi đề xuất chỉ
 - Ensure strict TypeScript typing and 0 compile errors after each task.
 - Commit to Git after each successful micro-task using Conventional Commits (`feat:`, `fix:`, `refactor:`, `style:`, `chore:`).
 
+## 4 Trụ Cột Kỹ Năng Thiết Kế & Kiểm Thử Bắt Buộc (Mandatory Design & Testing Pillars)
+
+Mọi yêu cầu tạo mới, nâng cấp hoặc chỉnh sửa giao diện / tính năng từ người dùng BẮT BUỘC phải dựa trên 4 bộ kỹ năng sau để triển khai chuẩn xác:
+
+1. **Anti-Slop & Editorial Aesthetics ([`design-taste-frontend`](file:///c:/Authentic/.agents/skills/design-taste-frontend/SKILL.md))**:
+   - Loại bỏ triệt để mọi dấu hiệu AI khuôn mẫu (*AI Tells*): Cấm glassmorphism lạm dụng, cấm ambient glow neon, cấm chấm xanh online ảo (*status dots*), cấm hairline 1px khắp nơi, cấm headline 4 dòng sáo rỗng.
+   - Thổi hồn thủ công và chất liệu xúc giác: Bề mặt giấy nến đặc, gân ấm, da cừu, chữ ký mực thật, tỷ lệ typographic cân xứng và màu sắc tự nhiên.
+
+2. **Design Engineering & Micro-Interactions ([`emil-design-eng`](file:///c:/Authentic/.agents/skills/emil-design-eng/SKILL.md), [`animate`](file:///c:/Authentic/.agents/skills/animate/SKILL.md), [`animation-performance`](file:///c:/Authentic/.agents/skills/animation-performance/SKILL.md))**:
+   - Áp dụng triết lý Emil Kowalski: *Unseen details compound* (sự tinh tế vô hình tạo nên đẳng cấp).
+   - Chuẩn Easing & Duration: Không bao giờ dùng `ease-in` cho phần tử xuất hiện; dùng `cubic-bezier(0.16, 1, 0.3, 1)` hoặc spring physics mượt mà.
+   - Hiệu năng chuyển động 60fps: Chỉ animate các thuộc tính composite (`transform`, `opacity`), tuyệt đối không gây *layout thrashing* hay giật khung hình.
+   - Khi review UI, bắt buộc trình bày dưới dạng bảng so sánh Before / After chuẩn xác.
+
+3. **Thư Viện Tham Chiếu Đẳng Cấp Thế Giới ([`awesome-design-html`](file:///c:/Authentic/.agents/skills/awesome-design-html/SKILL.md))**:
+   - Đối chiếu và học hỏi từ 96 thiết kế web thương hiệu đỉnh cao (Apple, Stripe, Linear, Notion, Ferrari, Bugatti, v.v.) và 22 ứng dụng iOS thực tế.
+   - Sử dụng kho 742 sắc thái màu sắc truyền thống tự nhiên (*Chinese Traditional Colors*) để phối màu sang trọng, có chiều sâu văn hóa cho nước hoa Niche.
+
+4. **Kiểm Thử Thực Nghiệm & Đo Đạc Giao Diện ([`playwright-cli`](file:///c:/Authentic/.claude/skills/playwright-cli), [`break-ui`](file:///c:/Authentic/.agents/skills/break-ui/SKILL.md))**:
+   - Thử nghiệm các trường hợp biên khắc nghiệt (*edge cases*): Tên sản phẩm cực dài, lỗi mạng, màn hình nhỏ hẹp, dữ liệu rỗng.
+   - Xác thực và kiểm chứng trên DOM thật để đảm bảo trải nghiệm người dùng luôn hoàn hảo, không có lỗi tiềm ẩn.
+
