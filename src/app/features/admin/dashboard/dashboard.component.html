@@ -10,16 +10,15 @@
   <!-- Top Workspace Toolbar -->
   <header class="admin-dashboard__toolbar">
     <div class="admin-dashboard__toolbar-title-group">
-      <div class="admin-dashboard__eyebrow-row">
-        <span class="admin-dashboard__eyebrow-badge">Khu Vực Quản Trị</span>
-        <span class="admin-dashboard__eyebrow-sub">Atelier Analytics • Cập nhật thời gian thực</span>
-      </div>
-      <h1 class="admin-dashboard__main-title">Tổng Quan Hoạt Động & Sức Khỏe Cửa Hàng</h1>
+      <h1 class="admin-dashboard__main-title font-headline">Tổng Quan Hoạt Động &amp; Sức Khỏe Atelier</h1>
+      <p class="admin-dashboard__main-sub font-body">
+        Theo dõi doanh thu san chiết thời gian thực, giám sát dung tích Flacon cận đáy và điều phối chu trình đơn hàng.
+      </p>
     </div>
 
     <div class="admin-dashboard__toolbar-actions">
       <!-- Time Range Filter Pills -->
-      <div class="admin-dashboard__time-pills">
+      <div class="admin-dashboard__time-pills font-label">
         <button
           type="button"
           class="admin-dashboard__pill"
@@ -52,7 +51,7 @@
       </div>
 
       <!-- Quick Action Buttons -->
-      <div class="admin-dashboard__btn-group">
+      <div class="admin-dashboard__btn-group font-label">
         <button
           type="button"
           class="admin-dashboard__btn admin-dashboard__btn--secondary"
@@ -75,29 +74,30 @@
       <div class="admin-dashboard__kpi-watermark" aria-hidden="true"></div>
       <div>
         <div class="admin-dashboard__kpi-top">
-          <span class="admin-dashboard__kpi-label">Tổng Doanh Thu</span>
-          <span class="admin-dashboard__kpi-trend admin-dashboard__kpi-trend--up">
+          <span class="admin-dashboard__kpi-label font-label">Tổng Doanh Thu</span>
+          <span class="admin-dashboard__kpi-trend admin-dashboard__kpi-trend--up font-label">
             <span class="material-symbols-outlined text-[14px]">trending_up</span>+18.4%
           </span>
         </div>
-        <p class="admin-dashboard__kpi-value font-headline">
+        <p class="admin-dashboard__kpi-value font-headline font-mono">
           142.850.000<span class="admin-dashboard__currency-symbol">₫</span>
         </p>
-        <p class="admin-dashboard__kpi-sub">So với tháng trước (120.650.000₫)</p>
+        <p class="admin-dashboard__kpi-sub font-body">So với tháng trước (120.650.000₫)</p>
       </div>
 
-      <!-- Sparkline bar representation -->
-      <div class="admin-dashboard__sparkline">
-        <div class="admin-dashboard__spark-bar" style="height: 40%;"></div>
-        <div class="admin-dashboard__spark-bar" style="height: 55%;"></div>
-        <div class="admin-dashboard__spark-bar" style="height: 35%;"></div>
-        <div class="admin-dashboard__spark-bar" style="height: 65%;"></div>
-        <div class="admin-dashboard__spark-bar" style="height: 50%;"></div>
-        <div class="admin-dashboard__spark-bar" style="height: 75%;"></div>
-        <div class="admin-dashboard__spark-bar" style="height: 60%;"></div>
-        <div class="admin-dashboard__spark-bar" style="height: 85%;"></div>
-        <div class="admin-dashboard__spark-bar" style="height: 70%;"></div>
-        <div class="admin-dashboard__spark-bar admin-dashboard__spark-bar--highlight" style="height: 95%;"></div>
+      <!-- SVG Data-Driven Sparkline Area Graphic -->
+      <div class="admin-dashboard__sparkline-wrap" aria-label="Biểu đồ xu hướng doanh thu">
+        <svg class="admin-dashboard__sparkline-svg" viewBox="0 0 220 40" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="revenueGlow" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#8c5e28" stop-opacity="0.32" />
+              <stop offset="100%" stop-color="#8c5e28" stop-opacity="0.0" />
+            </linearGradient>
+          </defs>
+          <path class="spark-area" [attr.d]="revenueSparklineArea()" />
+          <path class="spark-line" [attr.d]="revenueSparklinePath()" />
+          <circle cx="216" cy="6" r="3.5" class="spark-dot" />
+        </svg>
       </div>
     </article>
 
@@ -105,28 +105,37 @@
     <article class="admin-dashboard__kpi-card">
       <div>
         <div class="admin-dashboard__kpi-top">
-          <span class="admin-dashboard__kpi-label">Đơn Hàng Mới</span>
-          <span class="admin-dashboard__kpi-count-badge">38 Đơn</span>
+          <span class="admin-dashboard__kpi-label font-label">Đơn Hàng Mới</span>
+          <span class="admin-dashboard__kpi-count-badge font-label">38 Đơn</span>
         </div>
         <div class="admin-dashboard__kpi-metric-row">
-          <p class="admin-dashboard__kpi-value font-headline">14</p>
-          <span class="admin-dashboard__kpi-alert-tag">
+          <p class="admin-dashboard__kpi-value font-headline font-mono">{{ pipelineStats().pendingDecant }}</p>
+          <span class="admin-dashboard__kpi-alert-tag font-label">
             <span class="admin-dashboard__ping-dot"></span> Chờ chiết rót
           </span>
         </div>
-        <p class="admin-dashboard__kpi-sub">Cần chuẩn bị vial và tem niêm phong</p>
+        <p class="admin-dashboard__kpi-sub font-body">Cần chuẩn bị vial và tem niêm phong</p>
       </div>
 
       <div class="admin-dashboard__pipeline-progress">
         <div class="admin-dashboard__pipeline-bar">
-          <div class="admin-dashboard__bar-segment admin-dashboard__bar-segment--primary" style="width: 37%;"></div>
-          <div class="admin-dashboard__bar-segment admin-dashboard__bar-segment--secondary" style="width: 47%;"></div>
-          <div class="admin-dashboard__bar-segment admin-dashboard__bar-segment--tertiary" style="width: 16%;"></div>
+          <div
+            class="admin-dashboard__bar-segment admin-dashboard__bar-segment--primary"
+            [style.width.%]="pipelineStats().pendingPercent"
+            [title]="'Chờ chiết rót: ' + pipelineStats().pendingDecant + ' đơn (' + pipelineStats().pendingPercent + '%)'"></div>
+          <div
+            class="admin-dashboard__bar-segment admin-dashboard__bar-segment--secondary"
+            [style.width.%]="pipelineStats().shippingPercent"
+            [title]="'Đang xử lý/giao: ' + pipelineStats().shipping + ' đơn (' + pipelineStats().shippingPercent + '%)'"></div>
+          <div
+            class="admin-dashboard__bar-segment admin-dashboard__bar-segment--tertiary"
+            [style.width.%]="pipelineStats().completedPercent"
+            [title]="'Hoàn tất: ' + pipelineStats().completed + ' đơn (' + pipelineStats().completedPercent + '%)'"></div>
         </div>
-        <div class="admin-dashboard__pipeline-labels">
-          <span>14 chờ chiết</span>
-          <span>18 đang giao</span>
-          <span>6 hoàn tất</span>
+        <div class="admin-dashboard__pipeline-labels font-label">
+          <span>{{ pipelineStats().pendingDecant }} chờ chiết ({{ pipelineStats().pendingPercent }}%)</span>
+          <span>{{ pipelineStats().shipping }} đang giao</span>
+          <span>{{ pipelineStats().completed }} hoàn tất</span>
         </div>
       </div>
     </article>
@@ -276,43 +285,30 @@
       <!-- Weekly Flow Chart Graphic -->
       <div class="admin-dashboard__weekly-chart">
         <div class="admin-dashboard__bars-container">
-          <!-- Week 1 -->
-          <div class="admin-dashboard__week-col">
-            <div class="admin-dashboard__double-bars">
-              <div class="admin-dashboard__bar admin-dashboard__bar--primary" style="height: 55%;" title="Tuần 1 - Decant: 18.2tr"></div>
-              <div class="admin-dashboard__bar admin-dashboard__bar--secondary" style="height: 35%;" title="Tuần 1 - Fullbox: 11.5tr"></div>
+          @for (week of weeklyRevenue(); track week.weekLabel) {
+            <div class="admin-dashboard__week-col">
+              <div class="admin-dashboard__double-bars">
+                <div
+                  class="admin-dashboard__bar admin-dashboard__bar--primary"
+                  [style.height.%]="week.decantHeightPercent"
+                  [title]="week.weekLabel + ' - Hương chiết (Decant): ' + (week.decantRevenue | currencyVnd)"></div>
+                <div
+                  class="admin-dashboard__bar admin-dashboard__bar--secondary"
+                  [style.height.%]="week.fullboxHeightPercent"
+                  [title]="week.weekLabel + ' - Fullbox nguyên seal: ' + (week.fullboxRevenue | currencyVnd)"></div>
+              </div>
+              <span
+                class="admin-dashboard__week-label font-label"
+                [class.admin-dashboard__week-label--current]="week.isCurrent">
+                {{ week.weekLabel }}
+              </span>
             </div>
-            <span class="admin-dashboard__week-label">Tuần 1</span>
-          </div>
-          <!-- Week 2 -->
-          <div class="admin-dashboard__week-col">
-            <div class="admin-dashboard__double-bars">
-              <div class="admin-dashboard__bar admin-dashboard__bar--primary" style="height: 70%;" title="Tuần 2 - Decant: 23.4tr"></div>
-              <div class="admin-dashboard__bar admin-dashboard__bar--secondary" style="height: 40%;" title="Tuần 2 - Fullbox: 13.8tr"></div>
-            </div>
-            <span class="admin-dashboard__week-label">Tuần 2</span>
-          </div>
-          <!-- Week 3 -->
-          <div class="admin-dashboard__week-col">
-            <div class="admin-dashboard__double-bars">
-              <div class="admin-dashboard__bar admin-dashboard__bar--primary" style="height: 62%;" title="Tuần 3 - Decant: 20.8tr"></div>
-              <div class="admin-dashboard__bar admin-dashboard__bar--secondary" style="height: 45%;" title="Tuần 3 - Fullbox: 15.2tr"></div>
-            </div>
-            <span class="admin-dashboard__week-label">Tuần 3</span>
-          </div>
-          <!-- Week 4 -->
-          <div class="admin-dashboard__week-col">
-            <div class="admin-dashboard__double-bars">
-              <div class="admin-dashboard__bar admin-dashboard__bar--primary" style="height: 88%;" title="Tuần 4 - Decant: 28.6tr"></div>
-              <div class="admin-dashboard__bar admin-dashboard__bar--secondary" style="height: 52%;" title="Tuần 4 - Fullbox: 18.0tr"></div>
-            </div>
-            <span class="admin-dashboard__week-label admin-dashboard__week-label--current">Tuần 4 (Hiện tại)</span>
-          </div>
+          }
         </div>
 
-        <div class="admin-dashboard__metric-strip">
+        <div class="admin-dashboard__metric-strip font-label">
           <span>Trung bình giá trị mỗi đơn chiết: <strong>1.250.000₫ / đơn (2.4 ống)</strong></span>
-          <span class="admin-dashboard__reorder-stat">Tỷ lệ khách quay lại đặt fullbox: 31.6%</span>
+          <span class="admin-dashboard__reorder-stat font-medium">Tỷ lệ khách quay lại đặt fullbox: 31.6%</span>
         </div>
       </div>
     </div>
@@ -524,7 +520,7 @@
       <!-- Atelier Status Bar -->
       <footer class="admin-dashboard__atelier-status-bar">
         <div class="admin-dashboard__sommelier-status">
-          <span class="admin-dashboard__status-pulse"></span>
+          <span class="admin-dashboard__status-dot" title="Trạng thái ca trực: Sẵn sàng"></span>
           <span>Sommelier ca trực: <strong>Trần Khắc Tuấn</strong></span>
         </div>
         <span class="admin-dashboard__temp-indicator font-mono">Nhiệt độ phòng chiết: 21.5°C</span>

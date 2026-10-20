@@ -71,40 +71,25 @@
     gap: 4px;
   }
 
-  &__eyebrow-row {
-    display: flex;
-    align-items: center;
-    gap: $space-sm;
-  }
-
-  &__eyebrow-badge {
-    padding: 2px 8px;
-    background-color: $color-primary-container;
-    color: $color-primary-dark;
-    font-family: $font-sans;
-    font-size: 10px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.15em;
-  }
-
-  &__eyebrow-sub {
-    font-family: $font-sans;
-    font-size: 12px;
-    color: $text-secondary;
-  }
-
   &__main-title {
     font-family: $font-serif;
-    font-size: 24px;
-    font-weight: 600;
+    font-size: 22px;
+    font-weight: 700;
     color: $color-obsidian;
-    margin: 4px 0 0 0;
-    line-height: 1.3;
+    margin: 0;
+    line-height: 1.25;
 
     @media (min-width: $breakpoint-tablet) {
-      font-size: 28px;
+      font-size: 26px;
     }
+  }
+
+  &__main-sub {
+    font-size: 13px;
+    color: $text-secondary;
+    margin: 4px 0 0 0;
+    line-height: 1.5;
+    max-width: 680px;
   }
 
   &__toolbar-actions {
@@ -281,6 +266,7 @@
     color: $color-obsidian;
     margin: 8px 0 0 0;
     line-height: 1.2;
+    font-variant-numeric: tabular-nums;
   }
 
   &__currency-symbol {
@@ -317,22 +303,8 @@
     height: 6px;
     border-radius: 50%;
     background-color: $color-error;
-    animation: pingDot 1.5s cubic-bezier(0, 0, 0.2, 1) infinite;
-  }
-
-  @keyframes pingDot {
-    0% {
-      transform: scale(0.95);
-      opacity: 0.8;
-    }
-    50% {
-      transform: scale(1.4);
-      opacity: 0.3;
-    }
-    100% {
-      transform: scale(0.95);
-      opacity: 0.8;
-    }
+    box-shadow: 0 0 0 2px rgba(186, 26, 26, 0.25);
+    flex-shrink: 0;
   }
 
   &__kpi-sub {
@@ -341,27 +313,37 @@
     margin: 4px 0 0 0;
   }
 
-  // Sparkline Bars
-  &__sparkline {
+  // SVG Data-Driven Sparkline Area Graphic
+  &__sparkline-wrap {
+    width: 100%;
+    height: 40px;
+    margin-top: $space-md;
     display: flex;
     align-items: flex-end;
-    gap: 4px;
-    height: 36px;
-    margin-top: $space-md;
-    padding-top: $space-xs;
   }
 
-  &__spark-bar {
-    flex: 1;
-    background-color: $color-surface-container;
-    transition: background-color 0.2s ease;
+  &__sparkline-svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
 
-    &:hover {
-      background-color: rgba(140, 94, 40, 0.4);
+    .spark-area {
+      transition: d 0.3s ease;
     }
 
-    &--highlight {
-      background-color: $color-primary;
+    .spark-line {
+      fill: none;
+      stroke: $color-primary;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: d 0.3s ease;
+    }
+
+    .spark-dot {
+      fill: $color-primary;
+      stroke: $color-surface-lowest;
+      stroke-width: 2;
     }
   }
 
@@ -1268,23 +1250,13 @@
     color: $color-obsidian;
   }
 
-  &__status-pulse {
+  &__status-dot {
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background-color: $color-primary;
-    animation: statusPulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-  }
-
-  @keyframes statusPulse {
-    0%, 100% {
-      opacity: 1;
-      transform: scale(1);
-    }
-    50% {
-      opacity: 0.4;
-      transform: scale(1.2);
-    }
+    background-color: $color-success;
+    box-shadow: 0 0 0 2px rgba(46, 125, 50, 0.25);
+    flex-shrink: 0;
   }
 
   &__temp-indicator {
