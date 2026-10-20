@@ -52,7 +52,7 @@
                     <div
                       class="progress-bar__fill"
                       [class.progress-bar__fill--alert]="inv.isNearEmptyAlert"
-                      [style.width.%]="(active.currentJuiceMl / active.originalCapacityMl) * 100"
+                      [style.width.%]="calculateJuicePercent(active.currentJuiceMl, active.originalCapacityMl)"
                     ></div>
                   </div>
                 </div>

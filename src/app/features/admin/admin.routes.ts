@@ -41,8 +41,8 @@ export const ADMIN_ROUTES: Routes = [
     path: 'lab-station',
     title: 'Trạm San Chiết Vật Lý & Điều Phối Đơn Hàng | AUTHENTIC Admin',
     loadComponent: () =>
-      import('./order-management/order-management.component').then(
-        (m) => m.OrderManagementComponent
+      import('./lab-station/lab-station.component').then(
+        (m) => m.LabStationComponent
       ),
   },
   {

@@ -30,4 +30,13 @@ export class InventoryManagementComponent {
       setTimeout(() => this.notification.set(null), 3500);
     }
   }
+
+  /**
+   * Tính toán tỷ lệ phần trăm dung tích còn lại của Flacon một cách an toàn,
+   * phòng ngừa triệt để lỗi chia cho 0 hoặc NaN khi dữ liệu rỗng.
+   */
+  calculateJuicePercent(currentMl: number, capacityMl: number): number {
+    if (!capacityMl || capacityMl <= 0) return 0;
+    return Math.min(100, Math.max(0, Math.round((currentMl / capacityMl) * 100)));
+  }
 }
