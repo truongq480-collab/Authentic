@@ -2,7 +2,11 @@
   <!-- Toast thông báo thêm giỏ hàng thành công -->
   @if (toastMessage()) {
     <div class="home-toast" role="status" aria-live="polite">
-      <div class="home-toast__icon">✓</div>
+      <div class="home-toast__icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="home-toast__svg">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+      </div>
       <div class="home-toast__text">{{ toastMessage() }}</div>
       <a routerLink="/cart" class="home-toast__link">Xem giỏ hàng &rarr;</a>
     </div>
@@ -147,7 +151,6 @@
                 alt="Trần Hoàng Nam - Sommelier"
                 class="sommelier-desk__avatar-img"
               />
-              <span class="sommelier-desk__status-dot"></span>
             </div>
             <div class="sommelier-desk__avatar-meta">
               <strong class="sommelier-desk__author-name">Trần Hoàng Nam</strong>
@@ -226,7 +229,12 @@
                   <!-- Lời khuyên thẳng thắn từ Sommelier -->
                   @if (recommendedPerfume().honestWarning) {
                     <div class="sommelier-desk__warning-box">
-                      <div class="sommelier-desk__warning-icon">✍️</div>
+                      <div class="sommelier-desk__warning-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="sommelier-desk__quill-svg">
+                          <path d="M12 20h9"></path>
+                          <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                        </svg>
+                      </div>
                       <div class="sommelier-desk__warning-text">
                         <strong>Lời dặn dò từ Nam:</strong>
                         <p>{{ recommendedPerfume().honestWarning }}</p>
@@ -488,7 +496,12 @@
                   </div>
                 } @else {
                   <div class="coffret-slot__empty">
-                    <div class="coffret-slot__empty-icon">+</div>
+                    <div class="coffret-slot__empty-icon">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="coffret-slot__plus-svg">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                      </svg>
+                    </div>
                     <span class="coffret-slot__empty-label">Khe cắm ống {{ idx + 1 }}</span>
                     <span class="coffret-slot__empty-hint">Chọn chai bên dưới</span>
                   </div>
