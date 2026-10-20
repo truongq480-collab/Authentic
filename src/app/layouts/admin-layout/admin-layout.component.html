@@ -1,8 +1,11 @@
 <div class="admin-layout" [class.admin-layout--collapsed]="isSidebarCollapsed()">
-  <!-- Fixed Left Sidebar (w-72 / 288px) -->
-  <aside class="admin-layout__sidebar">
+  <!-- Fixed Left Sidebar (w-72 / 288px or 72px when collapsed) -->
+  <aside class="admin-layout__sidebar" aria-label="Thanh điều hướng phân hệ quản trị">
     <!-- Brand Logo & Name Header -->
-    <a routerLink="/admin/dashboard" class="admin-layout__brand">
+    <a
+      routerLink="/admin/dashboard"
+      class="admin-layout__brand"
+      [title]="isSidebarCollapsed() ? 'L\'ÉLIXIR Atelier Decant Privé' : ''">
       <img
         alt="AUTHENTIC Brand Logo"
         class="admin-layout__logo-img"
@@ -13,7 +16,7 @@
       </div>
     </a>
 
-    <!-- Navigation Menu (8 Phân hệ theo yêu cầu) -->
+    <!-- Navigation Menu (8 Phân hệ theo kiến trúc Atelier) -->
     <div class="admin-layout__menu-wrap">
       <nav class="admin-layout__nav">
         <!-- 1. Tổng Quan -->
@@ -24,7 +27,8 @@
               routerLink="/admin/dashboard"
               routerLinkActive="admin-layout__link--active"
               class="admin-layout__link"
-              data-path="dashboard">
+              data-path="dashboard"
+              [title]="isSidebarCollapsed() ? 'Tổng quan' : ''">
               <span class="material-symbols-outlined text-[20px]">grid_view</span>
               <span>Tổng quan</span>
             </a>
@@ -39,7 +43,8 @@
               routerLink="/admin/products"
               routerLinkActive="admin-layout__link--active"
               class="admin-layout__link"
-              data-path="products">
+              data-path="products"
+              [title]="isSidebarCollapsed() ? 'Quản lý sản phẩm' : ''">
               <span class="material-symbols-outlined text-[20px]">liquor</span>
               <span>Quản lý sản phẩm</span>
             </a>
@@ -47,7 +52,8 @@
               routerLink="/admin/categories-and-notes"
               routerLinkActive="admin-layout__link--active"
               class="admin-layout__link"
-              data-path="categories-and-notes">
+              data-path="categories-and-notes"
+              [title]="isSidebarCollapsed() ? 'Danh mục & Note hương' : ''">
               <span class="material-symbols-outlined text-[20px]">category</span>
               <span>Danh mục & Note hương</span>
             </a>
@@ -55,7 +61,8 @@
               routerLink="/admin/inventory"
               routerLinkActive="admin-layout__link--active"
               class="admin-layout__link"
-              data-path="inventory">
+              data-path="inventory"
+              [title]="isSidebarCollapsed() ? 'Kho Flacon & San Chiết' : ''">
               <span class="material-symbols-outlined text-[20px]">science</span>
               <span>Kho Flacon & San Chiết</span>
               @if (flaconAlertCount() > 0) {
@@ -73,7 +80,8 @@
               routerLink="/admin/orders"
               routerLinkActive="admin-layout__link--active"
               class="admin-layout__link"
-              data-path="orders">
+              data-path="orders"
+              [title]="isSidebarCollapsed() ? 'Quản lý đơn hàng' : ''">
               <span class="material-symbols-outlined text-[20px]">shopping_bag</span>
               <span>Quản lý đơn hàng</span>
               @if (pendingDecantCount() > 0) {
@@ -84,7 +92,8 @@
               routerLink="/admin/lab-station"
               routerLinkActive="admin-layout__link--active"
               class="admin-layout__link"
-              data-path="lab-station">
+              data-path="lab-station"
+              [title]="isSidebarCollapsed() ? 'Trạm San Chiết Lab' : ''">
               <span class="material-symbols-outlined text-[20px]">biotech</span>
               <span>Trạm San Chiết Lab</span>
             </a>
@@ -99,7 +108,8 @@
               routerLink="/admin/customers"
               routerLinkActive="admin-layout__link--active"
               class="admin-layout__link"
-              data-path="customers">
+              data-path="customers"
+              [title]="isSidebarCollapsed() ? 'Khách hàng (CRM)' : ''">
               <span class="material-symbols-outlined text-[20px]">group</span>
               <span>Khách hàng (CRM)</span>
             </a>
@@ -107,7 +117,8 @@
               routerLink="/admin/vouchers"
               routerLinkActive="admin-layout__link--active"
               class="admin-layout__link"
-              data-path="vouchers">
+              data-path="vouchers"
+              [title]="isSidebarCollapsed() ? 'Khuyến mãi' : ''">
               <span class="material-symbols-outlined text-[20px]">local_offer</span>
               <span>Khuyến mãi</span>
             </a>
@@ -115,7 +126,8 @@
               routerLink="/admin/blog-cms"
               routerLinkActive="admin-layout__link--active"
               class="admin-layout__link"
-              data-path="blog-cms">
+              data-path="blog-cms"
+              [title]="isSidebarCollapsed() ? 'Bài viết (Blog CMS)' : ''">
               <span class="material-symbols-outlined text-[20px]">auto_stories</span>
               <span>Bài viết (Blog CMS)</span>
             </a>
@@ -130,7 +142,8 @@
               routerLink="/admin/settings"
               routerLinkActive="admin-layout__link--active"
               class="admin-layout__link"
-              data-path="settings">
+              data-path="settings"
+              [title]="isSidebarCollapsed() ? 'Cài đặt hệ thống' : ''">
               <span class="material-symbols-outlined text-[20px]">settings</span>
               <span>Cài đặt hệ thống</span>
             </a>
@@ -143,29 +156,44 @@
     <a
       routerLink="/admin/inventory"
       class="admin-layout__lab-box"
-      title="Đi tới Phòng Chiết Atelier & Quản Lý Flacon">
+      [title]="isSidebarCollapsed() ? 'Phòng Chiết Atelier (Sẵn sàng)' : 'Đi tới Phòng Chiết Atelier & Quản Lý Flacon'">
       <div class="admin-layout__lab-content">
         <span class="material-symbols-outlined text-primary text-[22px]">science</span>
         <div class="admin-layout__lab-info">
           <p class="admin-layout__lab-title">Phòng Chiết Atelier</p>
           <p class="admin-layout__lab-subtitle">Sẵn sàng phối hương</p>
         </div>
-        <span class="admin-layout__lab-pulse"></span>
+        <span class="admin-layout__lab-status-dot" title="Trạng thái: Hoạt động bình thường"></span>
       </div>
     </a>
   </aside>
 
-  <!-- Main View Area (pl-72 equivalent) -->
+  <!-- Main View Area (Responsive padding) -->
   <div class="admin-layout__main">
-    <!-- Topbar (h-20, fixed) -->
+    <!-- Topbar (h-18, solid Xuan surface) -->
     <header class="admin-layout__topbar">
-      <!-- Search Input -->
-      <div class="admin-layout__search-box">
-        <span class="material-symbols-outlined admin-layout__search-icon">search</span>
-        <input
-          class="admin-layout__search-input"
-          placeholder="Tìm kiếm mã đơn hàng, flacon gốc, công thức, khách VIP..."
-          type="text" />
+      <!-- Left controls: Sidebar toggle & Search -->
+      <div class="admin-layout__topbar-left">
+        <button
+          type="button"
+          class="admin-layout__toggle-btn"
+          (click)="toggleSidebar()"
+          [attr.aria-expanded]="!isSidebarCollapsed()"
+          [attr.aria-label]="isSidebarCollapsed() ? 'Mở rộng thanh điều hướng (Ctrl+B)' : 'Thu gọn thanh điều hướng (Ctrl+B)'"
+          [title]="isSidebarCollapsed() ? 'Mở rộng sidebar (Ctrl+B)' : 'Thu gọn sidebar (Ctrl+B)'">
+          <span class="material-symbols-outlined text-[20px]">
+            {{ isSidebarCollapsed() ? 'menu_open' : 'menu' }}
+          </span>
+        </button>
+
+        <!-- Search Input -->
+        <div class="admin-layout__search-box">
+          <span class="material-symbols-outlined admin-layout__search-icon">search</span>
+          <input
+            class="admin-layout__search-input"
+            placeholder="Tìm kiếm mã đơn hàng, flacon gốc, công thức, khách VIP..."
+            type="text" />
+        </div>
       </div>
 
       <!-- Topbar Actions & Profile -->
@@ -177,7 +205,7 @@
           <span class="text-secondary text-[11px]">/ Ca Sáng</span>
         </div>
 
-        <!-- Notification Bell with Ping Dot -->
+        <!-- Notification Bell with Calm Badge -->
         <a
           routerLink="/admin/inventory"
           class="admin-layout__icon-btn"
@@ -185,10 +213,7 @@
           aria-label="Cảnh báo kho chiết">
           <span class="material-symbols-outlined text-[22px]">notifications</span>
           @if (flaconAlertCount() > 0) {
-            <span class="admin-layout__ping-badge">
-              <span class="admin-layout__ping-pulse"></span>
-              <span class="admin-layout__ping-center"></span>
-            </span>
+            <span class="admin-layout__ping-badge">{{ flaconAlertCount() }}</span>
           }
         </a>
 

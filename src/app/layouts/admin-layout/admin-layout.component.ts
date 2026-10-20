@@ -13,6 +13,9 @@ import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
   templateUrl: './admin-layout.component.html',
   styleUrl: './admin-layout.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '(window:keydown)': 'handleGlobalKeydown($event)',
+  },
 })
 export class AdminLayoutComponent {
   readonly pendingDecantCount = signal<number>(14);
@@ -28,5 +31,21 @@ export class AdminLayoutComponent {
 
   toggleDarkMode(): void {
     this.isDarkMode.update((v) => !v);
+  }
+
+  /**
+   * Phím tắt điều khiển thanh điều hướng chuẩn thao tác năng suất cao (Linear/VSCode)
+   * Ctrl + B hoặc Cmd + B để ẩn / hiện Mini-Sidebar.
+   */
+  handleGlobalKeydown(event: KeyboardEvent): void {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'b') {
+      const activeEl = document.activeElement;
+      // Tránh cướp phím tắt khi người dùng đang nhập liệu trong ô input hoặc textarea
+      if (activeEl instanceof HTMLInputElement || activeEl instanceof HTMLTextAreaElement) {
+        return;
+      }
+      event.preventDefault();
+      this.toggleSidebar();
+    }
   }
 }
