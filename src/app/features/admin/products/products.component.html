@@ -72,14 +72,10 @@
   <!-- Page Action Bar & Header -->
   <header class="admin-products__header-bar">
     <div class="admin-products__header-left">
-      <div class="admin-products__eyebrow-wrap">
-        <span class="admin-products__eyebrow-text">Atelier San Chiết • Haute Parfumerie</span>
-        <span class="admin-products__badge-realtime">Kho Real-time</span>
-      </div>
       <h1 class="admin-products__page-title font-headline">
         Quản Lý Sản Phẩm &amp; Định Cấu Hình Biến Thể Chiết
       </h1>
-      <p class="admin-products__page-desc">
+      <p class="admin-products__page-desc font-body">
         Kiểm soát lượng ml thực tế từ chai gốc, quản lý tỷ lệ san chiết Vial 2ml, Decant 5ml, 10ml và flacon fullbox nguyên bản.
       </p>
     </div>
@@ -363,6 +359,24 @@
                     <span class="material-symbols-outlined text-[18px]">
                       {{ p.stockStatus === 'hidden' ? 'visibility_off' : 'visibility' }}
                     </span>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6" class="admin-products__empty-cell">
+                <div class="admin-products__empty-state">
+                  <span class="material-symbols-outlined text-[36px] text-muted">search_off</span>
+                  <h3 class="admin-products__empty-title font-headline">Không tìm thấy sản phẩm phù hợp</h3>
+                  <p class="admin-products__empty-desc">
+                    Không có sản phẩm nào khớp với từ khóa tìm kiếm hoặc bộ lọc hiện tại. Thử xóa bộ lọc để hiển thị lại danh sách.
+                  </p>
+                  <button
+                    type="button"
+                    class="admin-products__btn-secondary font-label"
+                    (click)="resetFilters()">
+                    Đặt lại bộ lọc
                   </button>
                 </div>
               </td>

@@ -2,13 +2,10 @@
   <!-- Top Bar: Action Command Center -->
   <header class="admin-orders__header">
     <div class="admin-orders__header-left">
-      <div class="admin-orders__eyebrow font-label">
-        <span>Atelier Fulfillment · Bàn Điều Phối Trung Tâm</span>
-      </div>
       <h1 class="admin-orders__title font-headline">
         Quản Lý Đơn Hàng &amp; Điều Phối San Chiết
       </h1>
-      <p class="admin-orders__subtitle">
+      <p class="admin-orders__subtitle font-body">
         Giám sát chu trình đóng gói vô trùng, trừ kho dung tích thực và phát hành vận đơn thời gian thực.
       </p>
     </div>
@@ -125,7 +122,7 @@
         class="admin-orders__tab-pill admin-orders__tab-pill--highlight"
         [class.admin-orders__tab-pill--active]="lifecycleTab() === 'decanting'"
         (click)="setLifecycleTab('decanting')">
-        <span class="material-symbols-outlined text-[16px] animate-spin">autorenew</span>
+        <span class="material-symbols-outlined text-[16px]">sync</span>
         <span>Đang chuẩn bị &amp; San chiết</span>
         <span class="admin-orders__tab-count admin-orders__tab-count--highlight">18</span>
       </button>
@@ -278,7 +275,7 @@
                 <td class="py-3 px-3 text-center">
                   @if (o.status === 'decanting') {
                     <span class="admin-orders__status-pill admin-orders__status-pill--decanting font-label font-semibold">
-                      <span class="material-symbols-outlined text-[13px] animate-spin">sync</span>
+                      <span class="material-symbols-outlined text-[13px]">sync</span>
                       <span>{{ o.statusLabel }}</span>
                     </span>
                   } @else if (o.status === 'completed') {
@@ -300,6 +297,24 @@
                     [class.text-secondary]="o.id !== selectedOrderId()">
                     {{ o.id === selectedOrderId() ? 'arrow_forward' : 'chevron_right' }}
                   </span>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="6" class="admin-orders__empty-cell">
+                  <div class="admin-orders__empty-state">
+                    <span class="material-symbols-outlined text-[36px] text-muted">inbox</span>
+                    <h3 class="admin-orders__empty-title font-headline">Không có đơn hàng nào</h3>
+                    <p class="admin-orders__empty-desc font-body">
+                      Không tìm thấy đơn hàng nào phù hợp với bộ lọc hiện tại. Thử đặt lại bộ lọc.
+                    </p>
+                    <button
+                      type="button"
+                      class="admin-orders__btn-secondary font-label"
+                      (click)="resetFilters()">
+                      Thiết lập lại bộ lọc
+                    </button>
+                  </div>
                 </td>
               </tr>
             }

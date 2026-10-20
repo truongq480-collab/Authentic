@@ -413,6 +413,13 @@ export class ProductsComponent {
   readonly scentFilter = signal<string>('');
   readonly stockStatusFilter = signal<'all' | 'active' | 'low' | 'hidden'>('all');
 
+  resetFilters(): void {
+    this.searchQuery.set('');
+    this.concentrationFilter.set('');
+    this.scentFilter.set('');
+    this.stockStatusFilter.set('all');
+  }
+
   // Thông báo phản hồi Toast
   readonly toastMessage = signal<string | null>(null);
 
