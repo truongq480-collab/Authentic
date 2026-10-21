@@ -4,11 +4,12 @@
  * Hỗ trợ tạo mới, chỉnh sửa, chọn địa chỉ mặc định, lưu ý nhiệt độ bảo quản lạnh và đặt lịch nhận tại boutique.
  */
 
-import { Component, ChangeDetectionStrategy, inject, signal, computed, input, output, ElementRef, viewChild } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject, signal, computed, input, output, ElementRef, viewChild, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { UserProfile } from '../../../../core/services/auth.service';
-import { UserAddressItem, AddressType } from '../../models/profile.model';
+import { StorageService } from '../../../../core/services/storage.service';
+import { UserAddressItem, AddressType, DEFAULT_VIP_ADDRESSES } from '../../models/profile.model';
 
 export interface SalonPickupBooking {
   salonName: string;
@@ -28,6 +29,7 @@ export interface SalonPickupBooking {
 })
 export class AddressesComponent {
   private readonly fb = inject(FormBuilder);
+  private readonly storage = inject(StorageService);
 
   // Inputs & Outputs
   readonly currentUser = input<UserProfile | null>(null);
@@ -38,51 +40,26 @@ export class AddressesComponent {
   readonly formSection = viewChild<ElementRef<HTMLElement>>('formSectionRef');
 
   // Address List Signal with initial Haute Parfumerie data
-  readonly addresses = signal<UserAddressItem[]>([
-    {
-      id: 'addr-home-1',
-      recipientName: 'Nguyễn Ngọc Trâm',
-      phone: '0908.***.999',
-      province: 'TP. Hồ Chí Minh',
-      district: 'Quận 1',
-      ward: 'Phường Bến Nghé',
-      streetAddress: 'Căn hộ A12-08, Tòa tháp Sapphire 2, Vinhomes Golden River, Số 2 Tôn Đức Thắng',
-      fullAddress: 'Căn hộ A12-08, Tòa tháp Sapphire 2, Vinhomes Golden River, Số 2 Tôn Đức Thắng, Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh.',
-      addressType: 'home',
-      isDefault: true,
-      isVerified: true,
-      handlingInstructions: 'Giao tận tay lễ tân tòa nhà hoặc gọi điện trước 15 phút. Nước hoa chiết dễ vỡ cần giao xe máy thùng lạnh chuyên dụng giữ nền nhiệt 20°C.',
-    },
-    {
-      id: 'addr-office-2',
-      recipientName: 'Nguyễn Ngọc Trâm',
-      phone: '0908.***.999',
-      province: 'TP. Hồ Chí Minh',
-      district: 'Quận 1',
-      ward: 'Phường Bến Nghé',
-      streetAddress: 'Tầng 26, Bitexco Financial Tower, Số 2 Hải Triều',
-      fullAddress: 'Tầng 26, Bitexco Financial Tower, Số 2 Hải Triều, Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh.',
-      addressType: 'office',
-      isDefault: false,
-      officeHours: 'Giờ hành chính (08:30 - 18:00 • Thứ 2 - Thứ 6)',
-      handlingInstructions: 'Quy chuẩn nhận: Giao tại quầy an ninh sảnh G Bitexco trong giờ làm việc.',
-    },
-    {
-      id: 'addr-salon-1',
-      recipientName: 'Salon Privé Flagship Boutique Quận 1',
-      phone: '1800 6828',
-      province: 'TP. Hồ Chí Minh',
-      district: 'Quận 1',
-      ward: 'Phường Bến Nghé',
-      streetAddress: 'Số 72 Lê Lợi',
-      fullAddress: 'Số 72 Lê Lợi, Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh',
-      addressType: 'salon',
-      isDefault: false,
-      isSalonPickup: true,
-      salonOpenHours: 'Giờ mở cửa Private Salon: 09:30 - 21:30 hàng ngày (Có chỗ đậu xe hơi & Private Valet)',
-      salonExclusiveNote: 'Chuyên gia thẩm hương L\'Élixir thực hiện chiết xuất bằng hệ thống rút chân không vô trùng trực tiếp trước mặt khách, gắn nắp seal sáp thủ công có triện gia huy vàng và chuẩn bị túi lụa cao cấp ướp hương nền hổ phách miễn phí.',
-    },
-  ]);
+  readonly addresses = signal<UserAddressItem[]>([]);
+
+  constructor() {
+    effect(() => {
+      const user = this.currentUser();
+      const key = user ? `authentic_user_addresses_${user.id}` : 'authentic_user_addresses';
+      const fallback = (user && user.id === 'USR-VIP-8899') || !user ? DEFAULT_VIP_ADDRESSES : [];
+      const loaded = this.storage.getItem<UserAddressItem[]>(key, fallback);
+      this.addresses.set(loaded);
+    });
+  }
+
+  private getStorageKey(): string {
+    const user = this.currentUser();
+    return user ? `authentic_user_addresses_${user.id}` : 'authentic_user_addresses';
+  }
+
+  private saveAddresses(): void {
+    this.storage.setItem(this.getStorageKey(), this.addresses());
+  }
 
   // UI state signals
   readonly isFormOpen = signal<boolean>(false);
@@ -321,6 +298,7 @@ export class AddressesComponent {
       this.toastNotify.emit('Đã thêm địa chỉ giao hàng mới vào Sổ địa chỉ VIP!');
     }
 
+    this.saveAddresses();
     this.isFormOpen.set(false);
     this.editingAddressId.set(null);
   }
@@ -335,6 +313,7 @@ export class AddressesComponent {
         isDefault: addr.id === id,
       }))
     );
+    this.saveAddresses();
     this.toastNotify.emit('Đã đặt địa chỉ làm mặc định cho các đơn hàng tiếp theo.');
   }
 
@@ -344,6 +323,7 @@ export class AddressesComponent {
   deleteAddress(id: string, name: string): void {
     if (confirm(`Quý khách có chắc chắn muốn xóa địa chỉ "${name}" khỏi Sổ địa chỉ?`)) {
       this.addresses.update(list => list.filter(a => a.id !== id));
+      this.saveAddresses();
       this.toastNotify.emit('Đã xóa địa chỉ thành công.');
     }
   }

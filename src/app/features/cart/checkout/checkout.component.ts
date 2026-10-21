@@ -11,6 +11,9 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { CartService } from '../../../core/services/cart.service';
 import { ApiService } from '../../../core/services/api.service';
+import { AuthService, UserProfile } from '../../../core/services/auth.service';
+import { StorageService } from '../../../core/services/storage.service';
+import { UserAddressItem, DEFAULT_VIP_ADDRESSES } from '../../profile/models/profile.model';
 import { DecantOrderItem, Order, VatInvoiceInfo, GiftBoxType, CalligraphyStyle, GiftPackagingSelection } from '../../../core/models/order.model';
 import { AdministrativeProvince, AdministrativeDistrict, AdministrativeWard } from '../../../core/models/location.model';
 import { POST_MERGER_VIETNAM_LOCATIONS } from '../../../mock-data/locations.mock';
@@ -79,8 +82,13 @@ export const CARD_OCCASION_PRESETS: CardOccasionPreset[] = [
 export class CheckoutComponent implements OnInit, OnDestroy {
   private readonly cartService = inject(CartService);
   private readonly apiService = inject(ApiService);
+  private readonly authService = inject(AuthService);
+  private readonly storage = inject(StorageService);
 
   ngOnInit(): void {
+    // Tự động nạp thông tin địa chỉ mặc định từ tài khoản người dùng đang đăng nhập
+    this.populateUserAddress(this.authService.currentUser());
+
     // Nếu giỏ hàng đang rỗng và hệ thống đã có đơn hàng (sau khi đặt hàng hoặc refresh trang),
     // duy trì hiển thị màn hình Hoàn Tất & Vận Đơn với đơn hàng mới nhất
     if (this.cartItems().length === 0) {
@@ -119,9 +127,9 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   readonly occasionPresets = signal<CardOccasionPreset[]>(CARD_OCCASION_PRESETS);
 
   // --- THÔNG TIN GIAO NHẬN HÀNG (SECTION 1) ---
-  readonly fullName = signal<string>('Nguyễn Ngọc Trâm');
-  readonly phone = signal<string>('0918 345 678');
-  readonly email = signal<string>('tram.nguyen@hautefragrance.vn');
+  readonly fullName = signal<string>('');
+  readonly phone = signal<string>('');
+  readonly email = signal<string>('');
 
   // --- BỘ LỌC ĐỊA CHỈ LIÊN HOÀN ĐỘNG SAU SÁP NHẬP (FT-04) ---
   readonly provinces = signal<AdministrativeProvince[]>(POST_MERGER_VIETNAM_LOCATIONS);
@@ -145,9 +153,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     return dist ? dist.wards : [];
   });
 
-  readonly detailedAddress = signal<string>(
-    'Căn hộ 12B Tòa nhà Landmark Riverside, 2 Bis Tôn Đức Thắng'
-  );
+  readonly detailedAddress = signal<string>('');
   readonly deliveryNotes = signal<string>('Giao giờ hành chính, gọi trước khi đến 15 phút');
 
   // --- THÔNG TIN XUẤT HÓA ĐƠN ĐIỆN TỬ VAT (FT-03) ---
@@ -364,18 +370,71 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Tải địa chỉ có sẵn từ sổ địa chỉ khách VIP
+   * Tự động nạp thông tin địa chỉ từ tài khoản Profile hoặc Sổ địa chỉ
+   */
+  private populateUserAddress(user: UserProfile | null): boolean {
+    if (!user) {
+      // Khách vãng lai: để trống để khách tự nhập thông tin của họ
+      this.fullName.set('');
+      this.phone.set('');
+      this.email.set('');
+      this.detailedAddress.set('');
+      this.deliveryNotes.set('');
+      return false;
+    }
+
+    // 1. Kiểm tra Sổ địa chỉ cá nhân của tài khoản trong StorageService
+    const key = `authentic_user_addresses_${user.id}`;
+    const fallbackList = user.id === 'USR-VIP-8899' ? DEFAULT_VIP_ADDRESSES : [];
+    const savedAddresses = this.storage.getItem<UserAddressItem[]>(key, fallbackList);
+
+    // Ưu tiên địa chỉ mặc định, hoặc địa chỉ đầu tiên (không phải điểm salon pickup)
+    const defaultAddr =
+      savedAddresses.find((a) => a.isDefault && !a.isSalonPickup) ||
+      savedAddresses.find((a) => !a.isSalonPickup);
+
+    if (defaultAddr) {
+      this.fullName.set(defaultAddr.recipientName || user.name);
+      this.phone.set(defaultAddr.phone.replace(/\*/g, '9') || user.phone);
+      this.email.set(user.email);
+      if (defaultAddr.province) this.selectedProvince.set(defaultAddr.province);
+      if (defaultAddr.district) this.selectedDistrict.set(defaultAddr.district);
+      if (defaultAddr.ward) this.selectedWard.set(defaultAddr.ward);
+      this.detailedAddress.set(defaultAddr.streetAddress);
+      if (defaultAddr.handlingInstructions) {
+        this.deliveryNotes.set(defaultAddr.handlingInstructions);
+      }
+      return true;
+    }
+
+    // 2. Nếu chưa có sổ địa chỉ riêng, lấy thông tin cơ bản từ UserProfile
+    this.fullName.set(user.name);
+    this.phone.set(user.phone);
+    this.email.set(user.email);
+    if (user.city) this.selectedProvince.set(user.city);
+    if (user.primaryAddress) {
+      this.detailedAddress.set(user.primaryAddress);
+    }
+    return true;
+  }
+
+  /**
+   * Tải địa chỉ có sẵn từ sổ địa chỉ của tài khoản đang đăng nhập
    */
   useSavedAddress(): void {
-    this.fullName.set('Nguyễn Ngọc Trâm');
-    this.phone.set('0918 345 678');
-    this.email.set('tram.nguyen@hautefragrance.vn');
-    this.selectedProvince.set('TP. Hồ Chí Minh');
-    this.selectedDistrict.set('Quận 1');
-    this.selectedWard.set('Phường Bến Nghé');
-    this.detailedAddress.set('Căn hộ 12B Tòa nhà Landmark Riverside, 2 Bis Tôn Đức Thắng');
-    this.deliveryNotes.set('Giao giờ hành chính, gọi trước khi đến 15 phút');
-    this.showToast('Đã áp dụng địa chỉ mặc định từ Sổ địa chỉ VIP!');
+    const user = this.authService.currentUser();
+    if (!user) {
+      this.authService.openModal('login');
+      this.showToast('Quý khách vui lòng đăng nhập để sử dụng Sổ địa chỉ đã lưu!');
+      return;
+    }
+
+    const applied = this.populateUserAddress(user);
+    if (applied) {
+      this.showToast(`Đã áp dụng địa chỉ mặc định từ Sổ địa chỉ của ${user.name}!`);
+    } else {
+      this.showToast('Chưa tìm thấy địa chỉ mặc định trong Sổ địa chỉ.');
+    }
   }
 
   /**
