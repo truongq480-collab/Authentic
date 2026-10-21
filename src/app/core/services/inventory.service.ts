@@ -7,7 +7,7 @@
 
 import { Injectable, inject, signal, computed } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, of, catchError, tap } from 'rxjs';
+import { Observable, of, catchError, tap, map } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { StorageService, STORAGE_KEYS } from './storage.service';
 import {
@@ -20,6 +20,7 @@ import {
   MOCK_EMPTY_VIAL_INVENTORY,
 } from '../../mock-data/orders.mock';
 import { EVAPORATION_LOSS_RATE } from '../utils/decant-pricing.util';
+import { ApiResponse } from '../models/api-response.model';
 
 @Injectable({
   providedIn: 'root',
@@ -27,6 +28,13 @@ import { EVAPORATION_LOSS_RATE } from '../utils/decant-pricing.util';
 export class InventoryService {
   private readonly http = inject(HttpClient);
   private readonly storage = inject(StorageService);
+
+  constructor() {
+    if (typeof window !== 'undefined') {
+      this.fetchFlaconInventory().subscribe();
+      this.fetchVialInventory().subscribe();
+    }
+  }
 
   /** Danh sách tồn kho từng chai Flacon vật lý */
   readonly flaconInventory = signal<ProductFlaconInventory[]>(
@@ -226,37 +234,85 @@ export class InventoryService {
    * Tải tồn kho Flacon từ REST API
    */
   fetchFlaconInventory(): Observable<ProductFlaconInventory[]> {
-    return this.http.get<ProductFlaconInventory[]>(`${environment.apiUrl}/inventory/flacons`).pipe(
-      tap((data) => {
-        if (Array.isArray(data) && data.length > 0) {
-          this.flaconInventory.set(data);
-          this.storage.setItem(STORAGE_KEYS.FLACON_INVENTORY, data);
-        }
-      }),
-      catchError((error) => {
-        console.warn(
-          '[InventoryService] Không thể kết nối API Kho Flacon, sử dụng cache nội bộ:',
-          error.message
-        );
-        return of(this.flaconInventory());
-      })
-    );
+    return this.http
+      .get<ApiResponse<ProductFlaconInventory[]>>(`${environment.apiUrl}/inventory/flacons`)
+      .pipe(
+        map((res) => res?.data || []),
+        tap((data) => {
+          if (Array.isArray(data) && data.length > 0) {
+            this.flaconInventory.set(data);
+            this.storage.setItem(STORAGE_KEYS.FLACON_INVENTORY, data);
+          }
+        }),
+        catchError((error) => {
+          console.warn(
+            '[InventoryService] Không thể kết nối API Kho Flacon, sử dụng cache nội bộ:',
+            error?.message || error
+          );
+          return of(this.flaconInventory());
+        })
+      );
+  }
+
+  /**
+   * Tải tồn kho vỏ chai chiết rỗng từ REST API
+   */
+  fetchVialInventory(): Observable<EmptyVialInventory[]> {
+    return this.http
+      .get<ApiResponse<EmptyVialInventory[]>>(`${environment.apiUrl}/inventory/vials`)
+      .pipe(
+        map((res) => res?.data || []),
+        tap((data) => {
+          if (Array.isArray(data) && data.length > 0) {
+            this.vialInventory.set(data);
+            this.storage.setItem(STORAGE_KEYS.VIAL_INVENTORY, data);
+          }
+        }),
+        catchError((error) => {
+          console.warn(
+            '[InventoryService] Không thể kết nối API Kho vỏ chai, sử dụng cache nội bộ:',
+            error?.message || error
+          );
+          return of(this.vialInventory());
+        })
+      );
   }
 
   /**
    * Đồng bộ nhật ký trừ kho ml lên REST API
    */
   syncDeductionLogToApi(log: DecantDeductionLog): Observable<{ success: boolean }> {
+    const payload = {
+      orderId: log.orderId,
+      productId: log.productId,
+      volumeExtractedMl: log.volumeExtractedMl,
+      vialSizeMl: log.vialSizeMl,
+      technicianName: log.technicianName,
+    };
+
     return this.http
-      .post<{ success: boolean }>(`${environment.apiUrl}/inventory/deductions`, log)
+      .post<ApiResponse<{ inventory: ProductFlaconInventory; deductionLog: DecantDeductionLog }>>(
+        `${environment.apiUrl}/inventory/deduct`,
+        payload
+      )
       .pipe(
-        tap(() => {
-          console.log(`[InventoryService] Đã đồng bộ khấu trừ ${log.totalJuiceDeductedMl}ml cho đơn #${log.orderId}.`);
+        tap((res) => {
+          console.log(
+            `[InventoryService] Đã đồng bộ khấu trừ ${log.totalJuiceDeductedMl}ml cho đơn #${log.orderId} vào MongoDB.`
+          );
+          if (res?.data?.inventory) {
+            const updatedInv = res.data.inventory;
+            this.flaconInventory.update((list) =>
+              list.map((inv) => (inv.productId === updatedInv.productId ? updatedInv : inv))
+            );
+            this.saveToStorage();
+          }
         }),
+        map(() => ({ success: true })),
         catchError((error) => {
           console.warn(
             `[InventoryService] Không thể đồng bộ khấu trừ đơn #${log.orderId} lên API:`,
-            error.message
+            error?.message || error
           );
           const savedLogs = this.storage.getItem<DecantDeductionLog[]>(
             STORAGE_KEYS.INVENTORY_DEDUCTION_LOGS,

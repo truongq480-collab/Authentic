@@ -30,6 +30,7 @@ router.get('/health', (_req, res) => {
 
 // Resource Routers
 router.use('/perfumes', perfumeRouter);
+router.use('/products', perfumeRouter); // Alias cho /perfumes
 router.use('/brands', brandRouter);
 router.use('/inventory', inventoryRouter);
 router.use('/orders', orderRouter);

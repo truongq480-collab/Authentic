@@ -15,10 +15,24 @@ export function validate(schema: ZodSchema) {
         query: req.query,
         params: req.params,
       })) as { body?: unknown; query?: unknown; params?: unknown };
-      // Gán lại dữ liệu đã qua xác thực & ép kiểu
+      // Gán lại dữ liệu đã qua xác thực & ép kiểu an toàn cho Express 5
       if (parsed.body !== undefined) req.body = parsed.body;
-      if (parsed.query !== undefined) req.query = parsed.query as typeof req.query;
-      if (parsed.params !== undefined) req.params = parsed.params as typeof req.params;
+      if (parsed.query !== undefined) {
+        Object.defineProperty(req, 'query', {
+          value: parsed.query,
+          writable: true,
+          configurable: true,
+          enumerable: true,
+        });
+      }
+      if (parsed.params !== undefined) {
+        Object.defineProperty(req, 'params', {
+          value: parsed.params,
+          writable: true,
+          configurable: true,
+          enumerable: true,
+        });
+      }
       next();
     } catch (error) {
       if (error instanceof ZodError) {

@@ -63,6 +63,10 @@ export interface OlfactoryPyramid {
   middle: string[];
   /** Hương cuối / Hương nền (Base notes) - Lưu hương lâu dài nhất trên da 4 - 12h+ */
   base: string[];
+  /** Chuẩn hóa REST API Olfactory Pyramid */
+  topNotes?: string[];
+  heartNotes?: string[];
+  baseNotes?: string[];
 }
 
 /**
@@ -116,4 +120,44 @@ export type Perfume = Product;
 
 /** Bí danh thuận tiện tương đương với PerfumeVariant */
 export type ProductVariant = PerfumeVariant;
+
+/**
+ * Hàm chuẩn hóa đối tượng Nước hoa từ API / Mock đảm bảo cấu trúc Olfactory Pyramid đầy đủ
+ */
+export function normalizeProduct(raw: Partial<Product>): Product {
+  const scent = (raw.scentNotes as Record<string, unknown> | undefined) || {};
+  const top = Array.isArray(scent['top']) ? (scent['top'] as string[]) : Array.isArray(scent['topNotes']) ? (scent['topNotes'] as string[]) : [];
+  const middle = Array.isArray(scent['middle']) ? (scent['middle'] as string[]) : Array.isArray(scent['heartNotes']) ? (scent['heartNotes'] as string[]) : [];
+  const base = Array.isArray(scent['base']) ? (scent['base'] as string[]) : Array.isArray(scent['baseNotes']) ? (scent['baseNotes'] as string[]) : [];
+
+  return {
+    id: raw.id || '',
+    name: raw.name || '',
+    brand: raw.brand || '',
+    concentration: raw.concentration || 'EDP',
+    gender: raw.gender || 'Unisex',
+    origin: raw.origin || 'France',
+    releaseYear: raw.releaseYear,
+    perfumer: raw.perfumer,
+    scentFamily: Array.isArray(raw.scentFamily) ? raw.scentFamily : [],
+    scentNotes: {
+      top,
+      middle,
+      base,
+      topNotes: top,
+      heartNotes: middle,
+      baseNotes: base,
+    },
+    description: raw.description || '',
+    thumbnail: raw.thumbnail || '',
+    images: Array.isArray(raw.images) ? raw.images : [],
+    originalVolumeMl: raw.originalVolumeMl || 100,
+    fullboxPrice: raw.fullboxPrice || 0,
+    variants: Array.isArray(raw.variants) ? raw.variants : [],
+    rating: raw.rating || 5,
+    reviewCount: raw.reviewCount || 0,
+    isFeatured: Boolean(raw.isFeatured),
+    isActive: raw.isActive !== false,
+  };
+}
 

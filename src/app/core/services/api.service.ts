@@ -6,15 +6,16 @@
  */
 
 import { Injectable, inject, signal, computed } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { Observable, of, catchError, tap } from 'rxjs';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Observable, of, catchError, tap, map } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { Product } from '../models/product.model';
+import { Product, normalizeProduct } from '../models/product.model';
 import { BrandInfo, MOCK_BRANDS } from '../../mock-data/brands.mock';
 import { MOCK_PERFUMES } from '../../mock-data/perfumes.mock';
 import { MOCK_ORDERS } from '../../mock-data/orders.mock';
 import { Order, OrderDecantStatus, OrderChannel, DecantOrderItem, CustomerOrderInfo, PaymentStatus, VatInvoiceInfo, GiftPackagingSelection } from '../models/order.model';
 import { StorageService, STORAGE_KEYS } from './storage.service';
+import { ApiResponse, PaginatedResponse } from '../models/api-response.model';
 
 /** Bộ lọc tìm kiếm sản phẩm */
 export interface ProductFilter {
@@ -59,6 +60,11 @@ export class ApiService {
       window.addEventListener('online', () => {
         this.syncPendingOrders();
       });
+      // Tự động tải dữ liệu đồng bộ từ Backend REST API (MongoDB)
+      this.fetchProducts().subscribe();
+      this.fetchBrands().subscribe();
+      this.fetchOrders().subscribe();
+
       // Tự động kiểm tra và đồng bộ đơn hàng tồn đọng sau 3 giây
       setTimeout(() => this.syncPendingOrders(), 3000);
     }
@@ -415,25 +421,70 @@ export class ApiService {
   /**
    * Tải danh mục sản phẩm từ Backend REST API (với fallback cache cục bộ)
    */
-  fetchProducts(): Observable<Product[]> {
+  fetchProducts(filter?: ProductFilter): Observable<Product[]> {
     this.isLoading.set(true);
-    return this.http.get<Product[]>(`${environment.apiUrl}/products`).pipe(
-      tap((data) => {
-        if (Array.isArray(data) && data.length > 0) {
-          this.products.set(data);
-          this.storage.setItem(STORAGE_KEYS.PRODUCTS_CATALOG, data);
-        }
-        this.isLoading.set(false);
-      }),
-      catchError((error) => {
-        console.warn(
-          '[ApiService] Không thể kết nối API Sản phẩm, sử dụng kho dữ liệu cache nội bộ:',
-          error.message
-        );
-        this.isLoading.set(false);
-        return of(this.products());
-      })
-    );
+
+    let params = new HttpParams().set('limit', '100');
+    if (filter) {
+      if (filter.query && filter.query.trim()) params = params.set('search', filter.query.trim());
+      if (filter.brand && filter.brand !== 'all') params = params.set('brand', filter.brand);
+      if (filter.concentration && filter.concentration !== 'all') params = params.set('concentration', filter.concentration);
+      if (filter.gender && filter.gender !== 'all') params = params.set('gender', filter.gender);
+      if (filter.minPrice !== undefined && filter.minPrice > 0) params = params.set('minPrice', filter.minPrice.toString());
+      if (filter.maxPrice !== undefined && filter.maxPrice > 0) params = params.set('maxPrice', filter.maxPrice.toString());
+      if (filter.isFeatured) params = params.set('isFeatured', 'true');
+      if (filter.sortBy) params = params.set('sortBy', filter.sortBy);
+    }
+
+    return this.http
+      .get<ApiResponse<Product[]>>(`${environment.apiUrl}/perfumes`, { params })
+      .pipe(
+        map((response) => {
+          const raw = response?.data;
+          const items = Array.isArray(raw)
+            ? raw
+            : (raw as unknown as { items?: Product[] })?.items || [];
+          return items.map((p) => normalizeProduct(p));
+        }),
+        tap((data) => {
+          if (Array.isArray(data) && data.length > 0) {
+            this.products.set(data);
+            this.storage.setItem(STORAGE_KEYS.PRODUCTS_CATALOG, data);
+          }
+          this.isLoading.set(false);
+        }),
+        catchError((error) => {
+          console.warn(
+            '[ApiService] Không thể kết nối API Sản phẩm (/api/v1/perfumes), sử dụng kho dữ liệu cache nội bộ:',
+            error?.message || error
+          );
+          this.isLoading.set(false);
+          return of(this.products());
+        })
+      );
+  }
+
+  /**
+   * Tải danh sách nhà hương Niche từ Backend REST API
+   */
+  fetchBrands(): Observable<BrandInfo[]> {
+    return this.http
+      .get<ApiResponse<BrandInfo[]>>(`${environment.apiUrl}/brands`)
+      .pipe(
+        map((response) => response?.data || []),
+        tap((data) => {
+          if (Array.isArray(data) && data.length > 0) {
+            this.brands.set(data);
+          }
+        }),
+        catchError((error) => {
+          console.warn(
+            '[ApiService] Không thể kết nối API Nhà hương (/api/v1/brands), sử dụng cache nội bộ:',
+            error?.message || error
+          );
+          return of(this.brands());
+        })
+      );
   }
 
   /**
@@ -441,45 +492,56 @@ export class ApiService {
    */
   fetchOrders(): Observable<Order[]> {
     this.isLoading.set(true);
-    return this.http.get<Order[]>(`${environment.apiUrl}/orders`).pipe(
-      tap((data) => {
-        if (Array.isArray(data) && data.length > 0) {
-          this.orders.set(data);
-          this.storage.setItem(STORAGE_KEYS.ORDERS_HISTORY, data);
-        }
-        this.isLoading.set(false);
-      }),
-      catchError((error) => {
-        console.warn(
-          '[ApiService] Không thể kết nối API Đơn hàng, sử dụng dữ liệu cục bộ:',
-          error.message
-        );
-        this.isLoading.set(false);
-        return of(this.orders());
-      })
-    );
+    return this.http
+      .get<ApiResponse<Order[]>>(`${environment.apiUrl}/orders?limit=100`)
+      .pipe(
+        map((response) => {
+          const raw = response?.data;
+          return Array.isArray(raw)
+            ? raw
+            : (raw as unknown as { items?: Order[] })?.items || [];
+        }),
+        tap((data) => {
+          if (Array.isArray(data) && data.length > 0) {
+            this.orders.set(data);
+            this.storage.setItem(STORAGE_KEYS.ORDERS_HISTORY, data);
+          }
+          this.isLoading.set(false);
+        }),
+        catchError((error) => {
+          console.warn(
+            '[ApiService] Không thể kết nối API Đơn hàng (/api/v1/orders), sử dụng dữ liệu cục bộ:',
+            error?.message || error
+          );
+          this.isLoading.set(false);
+          return of(this.orders());
+        })
+      );
   }
 
   /**
    * Gửi đồng bộ đơn hàng lên REST API Backend
    */
   syncOrderToApi(order: Order): Observable<Order> {
-    return this.http.post<Order>(`${environment.apiUrl}/orders`, order).pipe(
-      tap((saved) => {
-        console.log(`[ApiService] Đã đồng bộ đơn hàng #${saved.id} lên máy chủ thành công.`);
-      }),
-      catchError((error) => {
-        console.warn(
-          `[ApiService] Không thể gửi đơn #${order.id} lên API (Lưu tạm vào hàng đợi ngoại tuyến):`,
-          error.message
-        );
-        const queue = this.storage.getItem<Order[]>(STORAGE_KEYS.PENDING_ORDERS_SYNC, []);
-        if (!queue.some((o) => o.id === order.id)) {
-          this.storage.setItem(STORAGE_KEYS.PENDING_ORDERS_SYNC, [...queue, order]);
-        }
-        return of(order);
-      })
-    );
+    return this.http
+      .post<ApiResponse<Order>>(`${environment.apiUrl}/orders`, order)
+      .pipe(
+        map((response) => response?.data || order),
+        tap((saved) => {
+          console.log(`[ApiService] Đã đồng bộ đơn hàng #${saved.id} lên máy chủ thành công.`);
+        }),
+        catchError((error) => {
+          console.warn(
+            `[ApiService] Không thể gửi đơn #${order.id} lên API (Lưu tạm vào hàng đợi ngoại tuyến):`,
+            error?.message || error
+          );
+          const queue = this.storage.getItem<Order[]>(STORAGE_KEYS.PENDING_ORDERS_SYNC, []);
+          if (!queue.some((o) => o.id === order.id)) {
+            this.storage.setItem(STORAGE_KEYS.PENDING_ORDERS_SYNC, [...queue, order]);
+          }
+          return of(order);
+        })
+      );
   }
 
   /**
@@ -487,12 +549,13 @@ export class ApiService {
    */
   syncOrderStatusToApi(orderId: string, status: OrderDecantStatus): Observable<{ success: boolean }> {
     return this.http
-      .patch<{ success: boolean }>(`${environment.apiUrl}/orders/${orderId}/status`, { status })
+      .patch<ApiResponse<Order>>(`${environment.apiUrl}/orders/${orderId}/status`, { status })
       .pipe(
+        map((response) => ({ success: response?.success ?? true })),
         catchError((error) => {
           console.warn(
             `[ApiService] Không thể cập nhật trạng thái đơn #${orderId} lên API:`,
-            error.message
+            error?.message || error
           );
           return of({ success: false });
         })

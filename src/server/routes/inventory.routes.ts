@@ -14,11 +14,19 @@ router.get('/', (req, res, next) => {
   inventoryController.getInventories(req, res, next);
 });
 
+router.get('/flacons', (req, res, next) => {
+  inventoryController.getInventories(req, res, next);
+});
+
 router.get('/vials', (req, res, next) => {
   inventoryController.getVials(req, res, next);
 });
 
 router.post('/deduct', validate(DecantDeductionSchema), (req, res, next) => {
+  inventoryController.deductDecant(req, res, next);
+});
+
+router.post('/deductions', validate(DecantDeductionSchema), (req, res, next) => {
   inventoryController.deductDecant(req, res, next);
 });
 
