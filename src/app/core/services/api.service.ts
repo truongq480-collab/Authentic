@@ -5,9 +5,10 @@
  * Nhà hương (Brands), Đơn hàng đa kênh (Online & POS), và Trạm San Chiết.
  */
 
-import { Injectable, inject, signal, computed } from '@angular/core';
+import { Injectable, inject, signal, computed, DestroyRef } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable, of, catchError, tap, map } from 'rxjs';
+import { Observable, of, catchError, tap, map, fromEvent, take } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { Product, normalizeProduct } from '../models/product.model';
 import { BrandInfo, MOCK_BRANDS } from '../../mock-data/brands.mock';
@@ -54,16 +55,19 @@ export interface CreateOrderDto {
 export class ApiService {
   private readonly http = inject(HttpClient);
   private readonly storage = inject(StorageService);
+  private readonly destroyRef = inject(DestroyRef);
 
   constructor() {
     if (typeof window !== 'undefined') {
-      window.addEventListener('online', () => {
-        this.syncPendingOrders();
-      });
+      fromEvent(window, 'online')
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe(() => {
+          this.syncPendingOrders();
+        });
       // Tự động tải dữ liệu đồng bộ từ Backend REST API (MongoDB)
-      this.fetchProducts().subscribe();
-      this.fetchBrands().subscribe();
-      this.fetchOrders().subscribe();
+      this.fetchProducts().pipe(take(1)).subscribe();
+      this.fetchBrands().pipe(take(1)).subscribe();
+      this.fetchOrders().pipe(take(1)).subscribe();
 
       // Tự động kiểm tra và đồng bộ đơn hàng tồn đọng sau 3 giây
       setTimeout(() => this.syncPendingOrders(), 3000);
@@ -317,7 +321,7 @@ export class ApiService {
     this.storage.setItem(STORAGE_KEYS.ORDERS_HISTORY, this.orders());
 
     // Kích hoạt đồng bộ đơn hàng lên REST API Backend (asynchronous background sync)
-    this.syncOrderToApi(newOrder).subscribe();
+    this.syncOrderToApi(newOrder).pipe(take(1)).subscribe();
 
     return newOrder;
   }
@@ -343,7 +347,7 @@ export class ApiService {
 
     if (success) {
       this.storage.setItem(STORAGE_KEYS.ORDERS_HISTORY, this.orders());
-      this.syncOrderStatusToApi(orderId, status).subscribe();
+      this.syncOrderStatusToApi(orderId, status).pipe(take(1)).subscribe();
     }
     return success;
   }
@@ -571,7 +575,7 @@ export class ApiService {
 
     console.log(`[ApiService] Đang đồng bộ ${queue.length} đơn hàng ngoại tuyến lên máy chủ...`);
     for (const pendingOrder of queue) {
-      this.http.post<Order>(`${environment.apiUrl}/orders`, pendingOrder).subscribe({
+      this.http.post<Order>(`${environment.apiUrl}/orders`, pendingOrder).pipe(take(1)).subscribe({
         next: (saved) => {
           const remaining = this.storage
             .getItem<Order[]>(STORAGE_KEYS.PENDING_ORDERS_SYNC, [])

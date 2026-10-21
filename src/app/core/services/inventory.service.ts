@@ -7,7 +7,7 @@
 
 import { Injectable, inject, signal, computed } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, of, catchError, tap, map } from 'rxjs';
+import { Observable, of, catchError, tap, map, take } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { StorageService, STORAGE_KEYS } from './storage.service';
 import {
@@ -31,8 +31,8 @@ export class InventoryService {
 
   constructor() {
     if (typeof window !== 'undefined') {
-      this.fetchFlaconInventory().subscribe();
-      this.fetchVialInventory().subscribe();
+      this.fetchFlaconInventory().pipe(take(1)).subscribe();
+      this.fetchVialInventory().pipe(take(1)).subscribe();
     }
   }
 
@@ -133,7 +133,7 @@ export class InventoryService {
       this.deductVial(volumeMl, quantity);
       this.saveToStorage();
       // Đồng bộ nhật ký khấu trừ lên REST API
-      this.syncDeductionLogToApi(logRecord).subscribe();
+      this.syncDeductionLogToApi(logRecord).pipe(take(1)).subscribe();
     }
 
     return success;
