@@ -449,12 +449,10 @@
     gap: 6px;
   }
 
-  &__pulse-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background-color: $color-primary;
-    box-shadow: 0 0 0 2px rgba(140, 94, 40, 0.25);
+  &__active-badge {
+    font-size: 11px;
+    color: $color-primary;
+    line-height: 1;
     flex-shrink: 0;
   }
 

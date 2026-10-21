@@ -66,23 +66,12 @@
     color: $text-secondary;
   }
 
-  &__pulse-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background-color: $color-gold-champagne;
-    animation: addresses-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-  }
-
-  @keyframes addresses-pulse {
-    0%, 100% {
-      opacity: 1;
-      transform: scale(1);
-    }
-    50% {
-      opacity: 0.4;
-      transform: scale(1.2);
-    }
+  &__network-emblem {
+    font-size: 11px;
+    color: $color-gold-champagne;
+    display: inline-flex;
+    align-items: center;
+    line-height: 1;
   }
 
   &__network-highlight {

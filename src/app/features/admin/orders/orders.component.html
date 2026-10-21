@@ -235,7 +235,7 @@
                 <td class="py-3 px-3">
                   <div class="admin-orders__code-row">
                     @if (o.id === selectedOrderId()) {
-                      <span class="admin-orders__pulse-dot"></span>
+                      <span class="admin-orders__active-badge" aria-hidden="true">▸</span>
                     }
                     <span class="admin-orders__order-code font-mono" [class.text-primary]="o.id === selectedOrderId()">
                       {{ o.code }}

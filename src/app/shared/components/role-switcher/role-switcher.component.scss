@@ -58,23 +58,11 @@
   }
 
   &__dot {
-    width: 8px;
-    height: 8px;
+    width: 7px;
+    height: 7px;
     border-radius: $radius-full;
-    background-color: $color-success;
-    box-shadow: 0 0 8px $color-success;
-    animation: pulse-dot 2s infinite ease-in-out;
-  }
-
-  @keyframes pulse-dot {
-    0%, 100% {
-      opacity: 1;
-      transform: scale(1);
-    }
-    50% {
-      opacity: 0.5;
-      transform: scale(0.85);
-    }
+    background-color: $color-gold-accent;
+    border: 1px solid rgba(197, 160, 89, 0.4);
   }
 
   &__label {

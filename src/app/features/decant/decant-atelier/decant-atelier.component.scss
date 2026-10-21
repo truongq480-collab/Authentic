@@ -109,12 +109,12 @@
     margin-bottom: 4px;
   }
 
-  &__pulse-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background-color: $color-primary;
-    animation: atelierPulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  &__seal-icon {
+    font-size: 11px;
+    color: $color-primary;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
   }
 
   &__eyebrow-text {

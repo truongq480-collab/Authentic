@@ -250,12 +250,10 @@
     font-weight: 500;
   }
 
-  &__pulse-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background-color: $color-primary;
-    animation: pingDot 1.5s infinite;
+  &__active-pip {
+    font-size: 8px;
+    color: $color-primary;
+    line-height: 1;
   }
 
   &__kpi-trend {
