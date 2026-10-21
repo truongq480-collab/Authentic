@@ -6,7 +6,6 @@
  * - OverviewComponent
  * - OrdersComponent (Lịch sử & theo dõi đơn hàng xe lạnh thời gian thực)
  * - WishlistComponent
- * - WardrobeComponent
  * - AddressesComponent
  * - VouchersComponent
  * - SecurityComponent
@@ -33,7 +32,6 @@ import { ProfileSidebarComponent } from './components/profile-sidebar/profile-si
 import { OverviewComponent } from './components/overview/overview.component';
 import { OrdersComponent } from './components/orders/orders.component';
 import { WishlistComponent } from './components/wishlist/wishlist.component';
-import { WardrobeComponent } from './components/wardrobe/wardrobe.component';
 import { AddressesComponent } from './components/addresses/addresses.component';
 import { VouchersComponent } from './components/vouchers/vouchers.component';
 import { SecurityComponent } from './components/security/security.component';
@@ -50,7 +48,6 @@ export type { ProfileTab, WishlistItem, ActiveDevice };
     OverviewComponent,
     OrdersComponent,
     WishlistComponent,
-    WardrobeComponent,
     AddressesComponent,
     VouchersComponent,
     SecurityComponent,
@@ -252,7 +249,6 @@ export class ProfileComponent implements OnInit {
         overview: 'Hồ Sơ Cá Nhân & Không Gian Thượng Khách Privé | AUTHENTIC',
         orders: 'Lịch Sử Đơn Hàng & Vận Đơn Xe Lạnh • Salon Privé | AUTHENTIC',
         wishlist: 'Bộ Sưu Tập Nước Hoa Yêu Thích • Salon Privé | AUTHENTIC',
-        wardrobe: 'Tủ Nước Hoa Cá Nhân & Dung Tích Còn Lại • Salon Privé | AUTHENTIC',
         addresses: 'Sổ Địa Chỉ Giao Hàng Thượng Khách • Salon Privé | AUTHENTIC',
         vouchers: 'Ví Voucher & Điểm Thưởng VIP Privé • Salon Privé | AUTHENTIC',
         security: 'Cài Đặt Bảo Mật & Xác Thực 2FA • Salon Privé | AUTHENTIC',
@@ -432,7 +428,6 @@ export class ProfileComponent implements OnInit {
       'overview',
       'orders',
       'wishlist',
-      'wardrobe',
       'addresses',
       'vouchers',
       'security',

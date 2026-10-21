@@ -2868,7 +2868,7 @@
 }
 
 // ------------------------------------------------------------------------------
-// TAB PANES (ORDERS, WISHlIST, WARDROBE, ADDRESSES, VOUCHERS, SECURITY)
+// TAB PANES (ORDERS, WISHLIST, ADDRESSES, VOUCHERS, SECURITY)
 // ------------------------------------------------------------------------------
 .profile-tab-pane {
   background-color: #ffffff;
@@ -2897,49 +2897,6 @@
     font-size: 13px;
     color: $text-muted;
     margin: 0;
-  }
-}
-
-.profile-wardrobe-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: $space-md;
-
-  @media (max-width: 640px) {
-    grid-template-columns: 1fr;
-  }
-}
-
-.profile-wardrobe-card {
-  background-color: $color-surface-container-low;
-  border-radius: 4px;
-  padding: $space-md;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-
-  &__icon {
-    font-size: 24px;
-    color: $color-primary;
-    margin-bottom: 4px;
-  }
-
-  &__name {
-    font-family: $font-serif;
-    font-size: 14px;
-    color: $color-obsidian;
-  }
-
-  &__brand {
-    font-size: 11px;
-    color: $text-muted;
-  }
-
-  &__date {
-    font-size: 10px;
-    color: $color-primary;
-    font-weight: 600;
-    margin-top: 4px;
   }
 }
 

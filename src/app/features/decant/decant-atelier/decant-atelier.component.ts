@@ -60,7 +60,7 @@ export class DecantAtelierComponent {
 
   /**
    * Danh sách sản phẩm Refill thích ứng theo ngữ cảnh người dùng:
-   * - Nếu đã đăng nhập: Ưu tiên đồng bộ các mùi hương từ Tủ Hương / Wishlist cá nhân của chính thượng khách đó.
+   * - Nếu đã đăng nhập: Ưu tiên đồng bộ các mùi hương từ Danh sách Yêu thích cá nhân của chính thượng khách đó.
    * - Nếu là khách vãng lai: Hiển thị 4 nốt hương chữ ký kinh điển quốc tế (Best-sellers).
    */
   readonly dynamicRefillProducts = computed<RefillProduct[]>(() => {
@@ -77,7 +77,7 @@ export class DecantAtelierComponent {
           brand: item.brand,
           name: `${item.name}`,
           notesSummary: item.notes || 'Nốt hương chữ ký trong danh sách lưu trữ của quý khách',
-          badgeTag: 'Tủ Hương Của Bạn',
+          badgeTag: 'Mùi Hương Yêu Thích',
           batchTag: 'Chiết Khí Argon',
           image: item.image,
           variants: {
@@ -398,7 +398,7 @@ export class DecantAtelierComponent {
 
     const syntheticProduct: Product = {
       id: `PROD-BESPOKE-${Date.now()}`,
-      name: `Tủ Hương Bespoke Atelier (${count} Ống Chiết 5ml)`,
+      name: `Bộ Tuyển Tập Bespoke Atelier (${count} Ống Chiết 5ml)`,
       brand: 'Decant Privé Atelier',
       concentration: 'Extrait',
       gender: 'Unisex',

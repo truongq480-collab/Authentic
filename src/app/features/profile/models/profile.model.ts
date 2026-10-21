@@ -7,7 +7,6 @@ export type ProfileTab =
   | 'overview'
   | 'orders'
   | 'wishlist'
-  | 'wardrobe'
   | 'addresses'
   | 'vouchers'
   | 'security';
@@ -24,25 +23,6 @@ export interface ActiveDevice {
   location: string;
   active: boolean;
   isCurrent: boolean;
-}
-
-export type WardrobeCategoryKey = 'all' | 'day_office' | 'evening_dating' | 'summer_fresh';
-
-export interface WardrobeItem {
-  id: string;
-  name: string;
-  brand: string;
-  notes?: string;
-  badge?: string;
-  tag?: string;
-  category?: WardrobeCategoryKey;
-  rating?: number;
-  volumeMl: number;
-  personalNote?: string;
-  acquiredDate: string;
-  batchCode?: string;
-  isDecant: boolean;
-  actionLabel?: string;
 }
 
 export interface VoucherItem {

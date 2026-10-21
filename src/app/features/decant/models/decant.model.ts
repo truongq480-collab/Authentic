@@ -8,7 +8,7 @@
 import { Product } from '../../../core/models/product.model';
 
 /**
- * Bộ Tủ Hương Bỏ Túi (Curated Discovery Coffret Sets - Hộp 3 hoặc 5 ống chiết)
+ * Bộ Tuyển Tập Khám Phá (Curated Discovery Coffret Sets - Hộp 3 hoặc 5 ống chiết)
  */
 export interface DiscoveryCoffretSet {
   id: string;

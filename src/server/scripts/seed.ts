@@ -2,7 +2,7 @@
  * @file seed.ts
  * @description Script khởi tạo và import dữ liệu mẫu (Comprehensive Seeder) cho Authentic Haute Parfumerie.
  * Đổ dữ liệu đồng bộ 100% vào toàn bộ 10 collections trong MongoDB:
- * 1. users (Kèm Sổ địa chỉ chuẩn Haute Parfumerie, Tủ hương Wardrobe & Wishlist)
+ * 1. users (Kèm Sổ địa chỉ chuẩn Haute Parfumerie & Wishlist)
  * 2. brands (Đủ 11 nhà hương, bổ sung Xerjoff, Byredo, Diptyque)
  * 3. perfumes (9 dòng nước hoa Niche với Olfactory Pyramid chuẩn JSON)
  * 4. inventories (Đủ 9/9 dòng tồn kho Chai Gốc Flacon, kích hoạt cảnh báo < 15ml)
@@ -60,8 +60,8 @@ async function seedDatabase(): Promise<void> {
 
   const defaultPasswordHash = await bcrypt.hash('Authentic@2026', 10);
 
-  // 1. SEED USERS (Kèm Sổ địa chỉ chuẩn Haute Parfumerie, Tủ hương & Wishlist)
-  console.log('👤 [1/10] Seeding users (Sổ địa chỉ, Tủ hương VIP & Wishlist)...');
+  // 1. SEED USERS (Kèm Sổ địa chỉ chuẩn Haute Parfumerie & Wishlist)
+  console.log('👤 [1/10] Seeding users (Sổ địa chỉ & Wishlist)...');
   const usersData = [
     {
       id: 'USR-ADMIN-01',
@@ -75,7 +75,6 @@ async function seedDatabase(): Promise<void> {
       vipTier: 'DIAMOND',
       loyaltyPoints: 10000,
       addresses: [],
-      wardrobe: [],
       wishlist: [],
     },
     {
@@ -90,7 +89,6 @@ async function seedDatabase(): Promise<void> {
       vipTier: 'STANDARD',
       loyaltyPoints: 0,
       addresses: [],
-      wardrobe: [],
       wishlist: [],
     },
     {
@@ -151,56 +149,6 @@ async function seedDatabase(): Promise<void> {
           salonExclusiveNote: 'Tiếp đón tại Phòng Thẩm Hương VIP số 2; Thưởng thức trà ô long mật hoa và kiểm tra độ bám tỏa trên da cùng Sommelier.',
         },
       ],
-      wardrobe: [
-        {
-          id: 'w-br540',
-          name: 'Baccarat Rouge 540 Extrait',
-          brand: 'Maison Francis Kurkdjian',
-          notes: 'Hạnh nhân đắng, Hoa nhài Grandiflorum, Hổ phách, Xạ hương gỗ.',
-          badge: 'Fullbox 70ml',
-          tag: 'Chữ ký cá nhân',
-          category: 'evening_dating',
-          rating: 4.8,
-          volumeMl: 70,
-          personalNote: 'Mùi nồng ấm, bám tỏa cực khủng. Hợp áo cashmere hoặc dạ tiệc se lạnh. Xịt tối đa 2 phát.',
-          acquiredDate: '18/11/2023',
-          batchCode: 'Flacon #0981',
-          isDecant: false,
-          actionLabel: 'Ghi chép cảm hương',
-        },
-        {
-          id: 'w-santal33',
-          name: 'Santal 33 Eau de Parfum',
-          brand: 'Le Labo Fragrances',
-          notes: 'Gỗ đàn hương Úc, Tuyết tùng, Bạch đậu khấu, Hoa diên vĩ, Giấy cói da thuộc.',
-          badge: 'Chiết 10ml Lab',
-          tag: 'Công sở hàng ngày',
-          category: 'day_office',
-          rating: 5.0,
-          volumeMl: 10,
-          personalNote: 'Mùi gỗ nồng ấm công sở, khô ráo rất thanh lịch. Dùng họp bàn dự án quan trọng tạo phong thái uy tín.',
-          acquiredDate: '05/01/2024',
-          batchCode: 'Chiết chân không',
-          isDecant: true,
-          actionLabel: 'Đặt mua lại',
-        },
-        {
-          id: 'w-lostcherry',
-          name: 'Lost Cherry Eau de Parfum',
-          brand: 'Tom Ford Private Blend',
-          notes: 'Anh đào đen, Rượu Liqueur, Hạnh nhân đắng, Đậu Tonka, Nhựa thơm Peru.',
-          badge: 'Chiết 10ml Lab',
-          tag: 'Dạ tiệc mùa đông',
-          category: 'evening_dating',
-          rating: 4.9,
-          volumeMl: 10,
-          personalNote: 'Vị anh đào ngọt say quyến rũ, kết hợp cùng Santal 33 tạo ra lớp hương cá tính độc bản.',
-          acquiredDate: '14/02/2024',
-          batchCode: 'TF-LC-882',
-          isDecant: true,
-          actionLabel: 'Ghi chép cảm hương',
-        },
-      ],
       wishlist: [
         {
           id: 'wish-01',
@@ -242,7 +190,6 @@ async function seedDatabase(): Promise<void> {
           handlingInstructions: 'Gọi trước khi giao 15 phút. Giao quầy lễ tân tầng 8.',
         },
       ],
-      wardrobe: [],
       wishlist: [],
     },
   ];
@@ -254,7 +201,7 @@ async function seedDatabase(): Promise<void> {
       setDefaultsOnInsert: true,
     });
   }
-  console.log(`✅ [1/10] Seeded ${usersData.length} users đầy đủ Sổ địa chỉ VIP, Tủ hương & Wishlist.`);
+  console.log(`✅ [1/10] Seeded ${usersData.length} users đầy đủ Sổ địa chỉ VIP & Wishlist.`);
 
   // 2. SEED BRANDS (Bổ sung đủ 11 nhà hương, thêm Xerjoff, Byredo, Diptyque)
   console.log('🏛️ [2/10] Seeding brands (Đầy đủ 11 nhà hương thế giới)...');

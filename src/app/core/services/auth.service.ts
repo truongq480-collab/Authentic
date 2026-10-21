@@ -32,7 +32,6 @@ export interface UserProfile {
   nextTierName?: string;
   lifetimeDiscount?: number;
   totalOrdersCount?: number;
-  perfumeWardrobeCount?: number;
   role?: 'admin' | 'cashier' | 'customer';
 }
 
@@ -76,7 +75,6 @@ export const MOCK_USER_NGOC_TRAM: UserProfile = {
   primaryAddress: 'Villa 18, Khu Đô Thị Sala, Phường An Lợi Đông, TP. Thủ Đức, TP. HCM',
   twoFactorEnabled: true,
   totalOrdersCount: 12,
-  perfumeWardrobeCount: 8,
 };
 
 @Injectable({
@@ -226,7 +224,6 @@ export class AuthService {
         city: 'TP. Hồ Chí Minh',
         twoFactorEnabled: false,
         totalOrdersCount: 0,
-        perfumeWardrobeCount: 0,
       };
     }
 

@@ -20,11 +20,11 @@
 
   <div class="profile-stat-card">
     <div class="profile-stat-card__header">
-      <span class="profile-stat-card__label">Tủ Hương Sở Hữu</span>
-      <span class="material-symbols-outlined profile-stat-card__icon profile-stat-card__icon--primary">auto_stories</span>
+      <span class="profile-stat-card__label">Yêu Thích</span>
+      <span class="material-symbols-outlined profile-stat-card__icon profile-stat-card__icon--primary">favorite</span>
     </div>
-    <strong class="profile-stat-card__value">{{ currentUser()?.perfumeWardrobeCount || 8 }} chai</strong>
-    <span class="profile-stat-card__sub profile-stat-card__sub--muted">5 Niche &bull; 3 Designer</span>
+    <strong class="profile-stat-card__value">{{ wishlistItems().length || 4 }} mục</strong>
+    <span class="profile-stat-card__sub profile-stat-card__sub--muted">Bộ sưu tập cá nhân</span>
   </div>
 
   <div class="profile-stat-card">

@@ -94,15 +94,6 @@
     <span class="profile-nav__badge">{{ wishlistCount() }} mục</span>
   </button>
 
-  <button type="button" class="profile-nav__item" [class.profile-nav__item--active]="activeTab() === 'wardrobe'"
-    (click)="selectTab('wardrobe')">
-    <div class="profile-nav__item-left">
-      <span class="material-symbols-outlined profile-nav__icon">science</span>
-      <span>Tủ hương cá nhân (Wardrobe)</span>
-    </div>
-    <span class="material-symbols-outlined profile-nav__chevron">chevron_right</span>
-  </button>
-
   <button type="button" class="profile-nav__item"
     [class.profile-nav__item--active]="activeTab() === 'addresses'" (click)="selectTab('addresses')">
     <div class="profile-nav__item-left">

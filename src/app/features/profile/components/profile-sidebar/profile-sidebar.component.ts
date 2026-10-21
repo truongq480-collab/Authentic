@@ -1,7 +1,7 @@
 /**
  * @file profile-sidebar.component.ts
  * @description Component thanh điều hướng bên trái cho khu vực Thượng Khách (Salon Privé Profile).
- * Hiển thị thẻ VIP, % thăng hạng Platinum, menu 7 mục chức năng và thẻ kết nối Cố vấn Sommelier.
+ * Hiển thị thẻ VIP, % thăng hạng Platinum, menu 6 mục chức năng và thẻ kết nối Cố vấn Sommelier.
  */
 
 import { Component, ChangeDetectionStrategy, input, output } from '@angular/core';

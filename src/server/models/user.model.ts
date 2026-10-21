@@ -1,7 +1,7 @@
 /**
  * @file user.model.ts
  * @description Mongoose Schema cho collection 'users' (Người dùng, Khách hàng & Nhân viên).
- * Hỗ trợ Sổ địa chỉ Haute Parfumerie, Tủ hương cá nhân (Wardrobe) & Danh sách yêu thích (Wishlist).
+ * Hỗ trợ Sổ địa chỉ Haute Parfumerie & Danh sách yêu thích (Wishlist).
  */
 
 import mongoose, { Schema, model, Model, Document } from 'mongoose';
@@ -9,7 +9,6 @@ import mongoose, { Schema, model, Model, Document } from 'mongoose';
 export type UserRole = 'CUSTOMER' | 'CASHIER' | 'ADMIN';
 export type VipTier = 'STANDARD' | 'GOLD' | 'PLATINUM' | 'DIAMOND';
 export type AddressType = 'home' | 'office' | 'salon';
-export type WardrobeCategoryKey = 'all' | 'day_office' | 'evening_dating' | 'summer_fresh';
 
 /** Cấu trúc Sổ Địa Chỉ Giao Hàng & Điểm Hẹn Salon Privé */
 export interface IUserAddress {
@@ -29,24 +28,6 @@ export interface IUserAddress {
   isSalonPickup?: boolean;
   salonOpenHours?: string;
   salonExclusiveNote?: string;
-}
-
-/** Chai nước hoa trong Tủ Hương & Kệ Hương Kỹ Thuật Số của Thượng Khách VIP */
-export interface IWardrobeItem {
-  id: string;
-  name: string;
-  brand: string;
-  notes?: string;
-  badge?: string;
-  tag?: string;
-  category?: WardrobeCategoryKey;
-  rating?: number;
-  volumeMl: number;
-  personalNote?: string;
-  acquiredDate: string;
-  batchCode?: string;
-  isDecant: boolean;
-  actionLabel?: string;
 }
 
 /** Sản phẩm trong Danh sách Yêu thích (Wishlist) */
@@ -73,7 +54,6 @@ export interface IUser extends Document {
   vipTier: VipTier;
   loyaltyPoints: number;
   addresses: IUserAddress[];
-  wardrobe: IWardrobeItem[];
   wishlist: IWishlistItem[];
   createdAt: Date;
   updatedAt: Date;
@@ -101,30 +81,6 @@ const UserAddressSchema = new Schema<IUserAddress>(
     isSalonPickup: { type: Boolean, default: false },
     salonOpenHours: { type: String },
     salonExclusiveNote: { type: String },
-  },
-  { _id: false },
-);
-
-const WardrobeItemSchema = new Schema<IWardrobeItem>(
-  {
-    id: { type: String, required: true },
-    name: { type: String, required: true },
-    brand: { type: String, required: true },
-    notes: { type: String },
-    badge: { type: String },
-    tag: { type: String },
-    category: {
-      type: String,
-      enum: ['all', 'day_office', 'evening_dating', 'summer_fresh'],
-      default: 'day_office',
-    },
-    rating: { type: Number, min: 1, max: 5 },
-    volumeMl: { type: Number, required: true },
-    personalNote: { type: String },
-    acquiredDate: { type: String, required: true },
-    batchCode: { type: String },
-    isDecant: { type: Boolean, default: false },
-    actionLabel: { type: String },
   },
   { _id: false },
 );
@@ -172,7 +128,6 @@ const UserSchema = new Schema<IUser>(
     },
     loyaltyPoints: { type: Number, default: 0, min: 0 },
     addresses: { type: [UserAddressSchema], default: [] },
-    wardrobe: { type: [WardrobeItemSchema], default: [] },
     wishlist: { type: [WishlistItemSchema], default: [] },
   },
   {
