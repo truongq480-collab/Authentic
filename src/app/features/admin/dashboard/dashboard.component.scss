@@ -1262,4 +1262,441 @@
   &__temp-indicator {
     color: $text-secondary;
   }
+
+  // ----------------------------------------------------------------------------
+  // 7. CHART CONTROLS & 12-MONTH / 30-DAY YEARLY BREAKDOWN
+  // ----------------------------------------------------------------------------
+  &__header-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+
+    @media (max-width: $breakpoint-tablet) {
+      align-items: flex-start;
+      margin-top: $space-xs;
+    }
+  }
+
+  &__chart-modes {
+    display: inline-flex;
+    align-items: center;
+    background-color: $color-surface-low;
+    padding: 2px;
+    gap: 2px;
+  }
+
+  &__chart-mode-btn {
+    padding: 4px 10px;
+    background: none;
+    border: none;
+    font-family: $font-sans;
+    font-size: 11px;
+    font-weight: 500;
+    color: $text-secondary;
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    &:hover {
+      color: $color-obsidian;
+    }
+
+    &--active {
+      background-color: $color-surface-lowest;
+      color: $color-primary;
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+  }
+
+  &__yearly-chart {
+    display: flex;
+    flex-direction: column;
+    gap: $space-md;
+    margin-top: $space-sm;
+  }
+
+  &__yearly-bars {
+    height: 190px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 6px;
+    padding-top: $space-md;
+    overflow-x: auto;
+  }
+
+  &__yearly-col {
+    flex: 1;
+    min-width: 38px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+
+  &__yearly-stack {
+    width: 100%;
+    max-width: 28px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 2px;
+    cursor: pointer;
+  }
+
+  &__yearly-seg {
+    width: 100%;
+    transition: opacity 0.2s ease;
+
+    &:hover {
+      opacity: 0.85;
+    }
+
+    &--decant {
+      background-color: $color-primary;
+    }
+
+    &--fullbox {
+      background-color: $color-surface-highest;
+    }
+  }
+
+  &__yearly-label {
+    font-size: 10px;
+    color: $text-secondary;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  &__yearly-val {
+    font-size: 10px;
+    font-weight: 600;
+    color: $color-obsidian;
+  }
+
+  &__table-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: none;
+    border: none;
+    font-size: 11px;
+    font-weight: 600;
+    color: $color-primary;
+    cursor: pointer;
+    padding: 0;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  &__yearly-table-wrap {
+    overflow-x: auto;
+    margin-top: $space-xs;
+    border-top: 1px solid rgba($color-obsidian, 0.05);
+    padding-top: $space-sm;
+    animation: fadeInTable 0.25s ease-out;
+  }
+
+  @keyframes fadeInTable {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  &__current-tag {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 1px 6px;
+    background-color: $color-primary-container;
+    color: $color-primary-dark;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  &__growth-pill {
+    display: inline-block;
+    padding: 2px 6px;
+    background-color: rgba(46, 125, 50, 0.1);
+    color: $color-success;
+    font-size: 10px;
+    font-weight: 600;
+  }
+
+  // ----------------------------------------------------------------------------
+  // 8. WISHLIST DEMAND INTELLIGENCE & LEADERBOARD
+  // ----------------------------------------------------------------------------
+  &__wishlist-section {
+    display: flex;
+    flex-direction: column;
+    gap: $space-lg;
+    background-color: $color-surface-lowest;
+    padding: $space-lg;
+    box-shadow: $shadow-sm;
+    border: 1px solid rgba($color-obsidian, 0.05);
+  }
+
+  &__wishlist-header {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: $space-sm;
+  }
+
+  &__wishlist-header-left {
+    display: flex;
+    align-items: center;
+    gap: $space-sm;
+  }
+
+  &__wishlist-icon-box {
+    width: 40px;
+    height: 40px;
+    background-color: rgba(140, 94, 40, 0.12);
+    color: $color-primary;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  &__wishlist-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-sm;
+  }
+
+  &__wishlist-title {
+    font-family: $font-serif;
+    font-size: 18px;
+    font-weight: 600;
+    color: $color-obsidian;
+    margin: 0;
+  }
+
+  &__wishlist-badge {
+    padding: 2px 8px;
+    background-color: $color-surface-highest;
+    color: $color-obsidian;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  &__wishlist-desc {
+    font-size: 12px;
+    color: $text-secondary;
+    margin: 2px 0 0 0;
+  }
+
+  &__wishlist-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: $space-md;
+
+    @media (min-width: $breakpoint-mobile) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    @media (min-width: $breakpoint-desktop) {
+      grid-template-columns: repeat(5, 1fr);
+    }
+  }
+
+  &__wishlist-item {
+    position: relative;
+    background-color: $color-surface-low;
+    padding: $space-md;
+    display: flex;
+    flex-direction: column;
+    gap: $space-xs;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: $shadow-md;
+    }
+  }
+
+  &__wishlist-rank {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    font-size: 16px;
+    font-weight: 700;
+    color: $color-primary;
+    z-index: 2;
+    background: rgba(255, 255, 255, 0.85);
+    padding: 0 4px;
+    border-radius: 2px;
+  }
+
+  &__wishlist-img {
+    width: 100%;
+    height: 140px;
+    object-fit: cover;
+    background-color: $color-surface-high;
+  }
+
+  &__wishlist-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    margin-top: 4px;
+  }
+
+  &__wishlist-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: $color-obsidian;
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__wishlist-brand {
+    font-size: 11px;
+    color: $text-secondary;
+  }
+
+  &__wishlist-meter {
+    width: 100%;
+    height: 4px;
+    background-color: $color-surface-highest;
+    margin: 4px 0 2px 0;
+    overflow: hidden;
+  }
+
+  &__wishlist-fill {
+    height: 100%;
+    background-color: $color-primary;
+  }
+
+  &__wishlist-stats {
+    font-size: 10px;
+    color: $text-secondary;
+  }
+
+  &__wishlist-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    font-weight: 600;
+    margin-top: 4px;
+
+    &--error {
+      color: $color-error;
+    }
+
+    &--warning {
+      color: #735c00;
+    }
+
+    &--normal {
+      color: $color-success;
+    }
+  }
+
+  &__wishlist-table-card {
+    margin-top: $space-sm;
+    border-top: 1px solid rgba($color-obsidian, 0.05);
+    padding-top: $space-md;
+  }
+
+  &__customer-cell {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  &__customer-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+    background-color: $color-surface-high;
+  }
+
+  &__customer-name {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: $color-obsidian;
+  }
+
+  &__customer-code {
+    display: block;
+    font-size: 10px;
+    color: $text-secondary;
+  }
+
+  &__vip-pill {
+    display: inline-block;
+    padding: 2px 8px;
+    font-size: 10px;
+    font-weight: 700;
+    background-color: $color-surface-highest;
+    color: $color-obsidian;
+
+    &--diamond {
+      background-color: #1e293b;
+      color: #f1f5f9;
+    }
+
+    &--gold {
+      background-color: rgba(204, 167, 48, 0.2);
+      color: #735c00;
+    }
+  }
+
+  &__wishlist-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  &__wishlist-chip {
+    padding: 2px 6px;
+    background-color: $color-surface-low;
+    border: 1px solid rgba($color-obsidian, 0.06);
+    font-size: 11px;
+    color: $color-obsidian;
+  }
+
+  &__wishlist-notify-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 10px;
+    background-color: $color-primary;
+    color: $color-surface-lowest;
+    border: none;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+
+    &:hover {
+      background-color: $color-primary-hover;
+    }
+  }
 }
+

@@ -1,0 +1,268 @@
+<div class="admin-reviews">
+  <!-- Toast Notification -->
+  @if (actionToast()) {
+    <div class="admin-reviews__toast" role="status" aria-live="polite">
+      <span class="material-symbols-outlined text-[18px]">verified</span>
+      <span>{{ actionToast() }}</span>
+    </div>
+  }
+
+  <!-- Header Toolbar -->
+  <header class="admin-reviews__header">
+    <div>
+      <div class="admin-reviews__badge-kicker">
+        <span class="material-symbols-outlined text-[15px]">rate_review</span>
+        <span>ATELIER CLIENT SENTIMENTS &bull; MODERATION</span>
+      </div>
+      <h1 class="admin-reviews__title font-headline">Kiểm Duyệt &amp; Phản Hồi Đánh Giá Khách Hàng</h1>
+      <p class="admin-reviews__subtitle font-body">
+        Giám sát cảm nhận khứu giác thực tế, phê duyệt hiển thị công khai và đối thoại trực tiếp từ Cố vấn Sommelier.
+      </p>
+    </div>
+  </header>
+
+  <!-- 4 Summary KPI Cards -->
+  <section class="admin-reviews__kpis">
+    <div class="admin-reviews__kpi-card">
+      <div class="admin-reviews__kpi-header">
+        <span class="admin-reviews__kpi-label">Tổng Đánh Giá</span>
+        <span class="material-symbols-outlined text-primary">chat</span>
+      </div>
+      <strong class="admin-reviews__kpi-val font-mono">{{ totalReviewsCount() }}</strong>
+      <span class="admin-reviews__kpi-sub">Từ khách hàng đã xác thực</span>
+    </div>
+
+    <div class="admin-reviews__kpi-card">
+      <div class="admin-reviews__kpi-header">
+        <span class="admin-reviews__kpi-label">Điểm Trung Bình</span>
+        <span class="material-symbols-outlined text-amber-500">star</span>
+      </div>
+      <strong class="admin-reviews__kpi-val font-mono">{{ averageRating() }} / 5.0</strong>
+      <span class="admin-reviews__kpi-sub text-emerald-700 font-medium">98.5% hài lòng tuyệt đối</span>
+    </div>
+
+    <div class="admin-reviews__kpi-card" [class.admin-reviews__kpi-card--alert]="pendingCount() > 0">
+      <div class="admin-reviews__kpi-header">
+        <span class="admin-reviews__kpi-label">Đang Chờ Duyệt</span>
+        <span class="material-symbols-outlined text-amber-600">hourglass_top</span>
+      </div>
+      <strong class="admin-reviews__kpi-val font-mono">{{ pendingCount() }} bài</strong>
+      <span class="admin-reviews__kpi-sub">Cần xử lý trong 24 giờ</span>
+    </div>
+
+    <div class="admin-reviews__kpi-card">
+      <div class="admin-reviews__kpi-header">
+        <span class="admin-reviews__kpi-label">Đã Duyệt Công Khai</span>
+        <span class="material-symbols-outlined text-emerald-600">verified</span>
+      </div>
+      <strong class="admin-reviews__kpi-val font-mono">{{ approvedCount() }} bài</strong>
+      <span class="admin-reviews__kpi-sub">Hiển thị tại trang chi tiết sản phẩm</span>
+    </div>
+  </section>
+
+  <!-- Filters & Search Toolbar -->
+  <section class="admin-reviews__filters" aria-label="Bộ lọc tìm kiếm đánh giá">
+    <div class="admin-reviews__search-box">
+      <span class="material-symbols-outlined admin-reviews__search-icon">search</span>
+      <input
+        type="text"
+        class="admin-reviews__search-input"
+        placeholder="Tìm theo tên khách hàng, tên nước hoa hoặc nội dung..."
+        [ngModel]="searchQuery()"
+        (ngModelChange)="searchQuery.set($event)" />
+    </div>
+
+    <div class="admin-reviews__select-group">
+      <!-- Rating filter -->
+      <select
+        class="admin-reviews__select"
+        [ngModel]="ratingFilter()"
+        (ngModelChange)="ratingFilter.set($event)">
+        <option value="all">Tất cả số sao</option>
+        <option value="5">5 Sao (Tuyệt tác)</option>
+        <option value="4">4 Sao (Rất tốt)</option>
+        <option value="3">3 Sao (Bình thường)</option>
+        <option value="2">2 Sao (Chưa ưng ý)</option>
+        <option value="1">1 Sao (Kém)</option>
+      </select>
+
+      <!-- Status filter -->
+      <select
+        class="admin-reviews__select"
+        [ngModel]="statusFilter()"
+        (ngModelChange)="statusFilter.set($event)">
+        <option value="all">Tất cả trạng thái</option>
+        <option value="approved">Đã duyệt hiển thị</option>
+        <option value="pending">Chờ phê duyệt</option>
+        <option value="hidden">Đã ẩn khỏi website</option>
+      </select>
+    </div>
+  </section>
+
+  <!-- Reviews List -->
+  <section class="admin-reviews__list" aria-label="Danh sách bài viết đánh giá">
+    @if (filteredReviews().length === 0) {
+      <div class="admin-reviews__empty">
+        <span class="material-symbols-outlined text-[48px] text-stone-400">rate_review</span>
+        <p class="admin-reviews__empty-title">Không tìm thấy bài đánh giá nào</p>
+        <p class="admin-reviews__empty-sub">Hãy thử điều chỉnh lại từ khóa hoặc bộ lọc tìm kiếm.</p>
+      </div>
+    } @else {
+      @for (rev of filteredReviews(); track rev.id) {
+        <article class="admin-review-card" [class.admin-review-card--pending]="rev.status === 'pending'">
+          <div class="admin-review-card__header">
+            <!-- Left: Customer info -->
+            <div class="admin-review-card__customer">
+              <img [src]="rev.customerAvatar" [alt]="rev.customerName" class="admin-review-card__avatar" />
+              <div>
+                <div class="admin-review-card__name-row">
+                  <strong class="admin-review-card__customer-name">{{ rev.customerName }}</strong>
+                  <span class="admin-review-card__tier-badge" [class.admin-review-card__tier-badge--diamond]="rev.customerTier === 'VIP Diamond'">
+                    {{ rev.customerTier }}
+                  </span>
+                  @if (rev.isVerifiedPurchase) {
+                    <span class="admin-review-card__verified-badge" title="Đã xác thực đơn hàng thành công">
+                      <span class="material-symbols-outlined text-[13px]">verified</span>
+                      <span>Đã mua hàng</span>
+                    </span>
+                  }
+                </div>
+                <span class="admin-review-card__date">{{ rev.date }}</span>
+              </div>
+            </div>
+
+            <!-- Right: Product info & Status badge -->
+            <div class="admin-review-card__product-pill">
+              <img [src]="rev.productImage" [alt]="rev.productName" class="admin-review-card__product-img" />
+              <div class="admin-review-card__product-info">
+                <span class="admin-review-card__product-brand">{{ rev.productBrand }}</span>
+                <span class="admin-review-card__product-name">{{ rev.productName }}</span>
+              </div>
+              <span
+                class="admin-review-card__status-tag"
+                [class.admin-review-card__status-tag--approved]="rev.status === 'approved'"
+                [class.admin-review-card__status-tag--pending]="rev.status === 'pending'"
+                [class.admin-review-card__status-tag--hidden]="rev.status === 'hidden'">
+                {{ rev.statusLabel }}
+              </span>
+            </div>
+          </div>
+
+          <!-- Body: Stars, Title, Content -->
+          <div class="admin-review-card__body">
+            <div class="admin-review-card__stars-row">
+              <div class="admin-review-card__stars" [attr.aria-label]="rev.rating + ' trên 5 sao'">
+                @for (star of [1, 2, 3, 4, 5]; track star) {
+                  <span class="admin-review-card__star" [class.admin-review-card__star--gold]="star <= rev.rating">&#9733;</span>
+                }
+              </div>
+              <strong class="admin-review-card__review-title">{{ rev.title }}</strong>
+            </div>
+            <p class="admin-review-card__content font-body">{{ rev.content }}</p>
+
+            <!-- Official Sommelier Concierge Reply -->
+            @if (rev.adminReply) {
+              <div class="admin-review-card__reply-box">
+                <div class="admin-review-card__reply-header">
+                  <span class="material-symbols-outlined text-[16px] text-primary">verified_user</span>
+                  <strong>Phản hồi từ Cố vấn Sommelier &bull; AUTHENTIC Privé:</strong>
+                </div>
+                <p class="admin-review-card__reply-text font-body">{{ rev.adminReply }}</p>
+              </div>
+            }
+          </div>
+
+          <!-- Actions Bar -->
+          <footer class="admin-review-card__actions">
+            <div class="admin-review-card__actions-left">
+              @if (rev.status === 'pending' || rev.status === 'hidden') {
+                <button
+                  type="button"
+                  class="admin-review-btn admin-review-btn--approve"
+                  (click)="approveReview(rev)">
+                  <span class="material-symbols-outlined text-[16px]">check_circle</span>
+                  <span>Duyệt Hiển Thị</span>
+                </button>
+              }
+
+              @if (rev.status === 'approved') {
+                <button
+                  type="button"
+                  class="admin-review-btn admin-review-btn--hide"
+                  (click)="hideReview(rev)">
+                  <span class="material-symbols-outlined text-[16px]">visibility_off</span>
+                  <span>Tạm Ẩn</span>
+                </button>
+              }
+
+              <button
+                type="button"
+                class="admin-review-btn admin-review-btn--reply"
+                (click)="openReplyModal(rev)">
+                <span class="material-symbols-outlined text-[16px]">reply</span>
+                <span>{{ rev.adminReply ? 'Sửa Phản Hồi' : 'Viết Phản Hồi' }}</span>
+              </button>
+            </div>
+
+            <button
+              type="button"
+              class="admin-review-btn admin-review-btn--delete"
+              (click)="deleteReview(rev)"
+              title="Xóa đánh giá này">
+              <span class="material-symbols-outlined text-[16px]">delete</span>
+              <span>Xóa</span>
+            </button>
+          </footer>
+        </article>
+      }
+    }
+  </section>
+
+  <!-- Reply Modal -->
+  @if (selectedReviewForReply(); as r) {
+    <div class="admin-reviews-modal-backdrop" (click)="closeReplyModal()">
+      <div class="admin-reviews-modal" (click)="$event.stopPropagation()">
+        <header class="admin-reviews-modal__header">
+          <div>
+            <span class="admin-reviews-modal__kicker">SOMMELIER CONCIERGE DIALOGUE</span>
+            <h3 class="admin-reviews-modal__title">Phản Hồi Đánh Giá Khách Hàng</h3>
+          </div>
+          <button type="button" class="admin-reviews-modal__close" (click)="closeReplyModal()">&times;</button>
+        </header>
+
+        <div class="admin-reviews-modal__body">
+          <div class="admin-reviews-modal__review-preview">
+            <p class="admin-reviews-modal__author"><strong>{{ r.customerName }}</strong> &bull; <em>{{ r.productName }}</em> ({{ r.rating }}&#9733;)</p>
+            <blockquote class="admin-reviews-modal__quote">&ldquo;{{ r.content }}&rdquo;</blockquote>
+          </div>
+
+          <div class="admin-reviews-modal__field">
+            <label for="adminReplyInput" class="admin-reviews-modal__label">
+              Nội dung phản hồi chính thức từ Salon:
+            </label>
+            <textarea
+              id="adminReplyInput"
+              class="admin-reviews-modal__textarea"
+              rows="4"
+              placeholder="Nhập lời cảm ơn hoặc hướng dẫn thưởng hương chuyên môn..."
+              [ngModel]="replyText()"
+              (ngModelChange)="replyText.set($event)"></textarea>
+          </div>
+        </div>
+
+        <footer class="admin-reviews-modal__footer">
+          <button type="button" class="admin-reviews-modal__btn-cancel" (click)="closeReplyModal()">
+            Hủy Bỏ
+          </button>
+          <button
+            type="button"
+            class="admin-reviews-modal__btn-submit"
+            [disabled]="!replyText().trim()"
+            (click)="submitReply()">
+            Lưu &amp; Xuất Bản Phản Hồi
+          </button>
+        </footer>
+      </div>
+    </div>
+  }
+</div>

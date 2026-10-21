@@ -76,6 +76,12 @@ export const ADMIN_ROUTES: Routes = [
     loadComponent: () =>
       import('./blog-cms/blog-cms.component').then((m) => m.BlogCmsComponent),
   },
+  {
+    path: 'reviews',
+    title: 'Kiểm Duyệt & Phản Hồi Đánh Giá Khách Hàng • Admin | AUTHENTIC',
+    loadComponent: () =>
+      import('./reviews/reviews.component').then((m) => m.ReviewsComponent),
+  },
   // 5. Hệ thống
   {
     path: 'settings',

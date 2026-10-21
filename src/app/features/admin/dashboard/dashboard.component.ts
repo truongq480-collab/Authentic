@@ -13,6 +13,56 @@ import { ApiService } from '../../../core/services/api.service';
 import { InventoryService } from '../../../core/services/inventory.service';
 
 export type TimeRangeFilter = 'today' | '7days' | 'month' | 'custom';
+export type RevenueChartMode = 'weekly' | 'yearly' | 'monthly';
+
+export interface MonthlyRevenueData {
+  month: string;
+  monthNum: number;
+  decantRevenue: number;
+  fullboxRevenue: number;
+  totalRevenue: number;
+  ordersCount: number;
+  growthYoY: string;
+}
+
+export interface DailyRevenueData {
+  day: string;
+  revenue: number;
+  orders: number;
+  aov: number;
+}
+
+export interface TopWishlistProduct {
+  name: string;
+  brand: string;
+  image: string;
+  favoriteCount: number;
+  percentage: number;
+  flaconStatus: string;
+  flaconStatusTone: 'error' | 'warning' | 'normal';
+}
+
+export interface CustomerWishlistItem {
+  productId: string;
+  productName: string;
+  brand: string;
+  image: string;
+  decantPrice10ml: number;
+  fullboxPrice: number;
+  addedDate: string;
+}
+
+export interface CustomerWishlistAccount {
+  customerId: string;
+  code: string;
+  name: string;
+  avatar: string;
+  email: string;
+  phone: string;
+  tier: 'VIP Diamond' | 'Gold Member' | 'Silver Member' | 'Member';
+  wishlistCount: number;
+  wishlistItems: CustomerWishlistItem[];
+}
 
 export interface FlaconAlert {
   id: string;
@@ -123,7 +173,11 @@ export class DashboardComponent {
     };
   });
 
-  // Dynamic weekly revenue comparison data
+  // Revenue Chart Mode switch
+  readonly revenueChartMode = signal<RevenueChartMode>('weekly');
+  readonly showYearlyTable = signal<boolean>(false);
+
+  // Dynamic weekly revenue comparison data (4 Weeks)
   readonly weeklyRevenue = signal<WeeklyRevenuePoint[]>([
     {
       weekLabel: 'Tuần 1',
@@ -153,6 +207,150 @@ export class DashboardComponent {
       decantHeightPercent: 88,
       fullboxHeightPercent: 54,
       isCurrent: true,
+    },
+  ]);
+
+  // 12-Month Yearly Revenue Data
+  readonly yearlyRevenueData = signal<MonthlyRevenueData[]>([
+    { month: 'Tháng 1', monthNum: 1, decantRevenue: 340000000, fullboxRevenue: 580000000, totalRevenue: 920000000, ordersCount: 380, growthYoY: '+15.2%' },
+    { month: 'Tháng 2', monthNum: 2, decantRevenue: 410000000, fullboxRevenue: 640000000, totalRevenue: 1050000000, ordersCount: 412, growthYoY: '+18.5%' },
+    { month: 'Tháng 3', monthNum: 3, decantRevenue: 365000000, fullboxRevenue: 590000000, totalRevenue: 955000000, ordersCount: 395, growthYoY: '+12.1%' },
+    { month: 'Tháng 4', monthNum: 4, decantRevenue: 390000000, fullboxRevenue: 610000000, totalRevenue: 1000000000, ordersCount: 405, growthYoY: '+14.6%' },
+    { month: 'Tháng 5', monthNum: 5, decantRevenue: 420000000, fullboxRevenue: 680000000, totalRevenue: 1100000000, ordersCount: 430, growthYoY: '+16.8%' },
+    { month: 'Tháng 6', monthNum: 6, decantRevenue: 450000000, fullboxRevenue: 720000000, totalRevenue: 1170000000, ordersCount: 455, growthYoY: '+19.2%' },
+    { month: 'Tháng 7', monthNum: 7, decantRevenue: 380000000, fullboxRevenue: 610000000, totalRevenue: 990000000, ordersCount: 390, growthYoY: '+11.4%' },
+    { month: 'Tháng 8', monthNum: 8, decantRevenue: 415000000, fullboxRevenue: 670000000, totalRevenue: 1085000000, ordersCount: 425, growthYoY: '+15.7%' },
+    { month: 'Tháng 9', monthNum: 9, decantRevenue: 440000000, fullboxRevenue: 710000000, totalRevenue: 1150000000, ordersCount: 445, growthYoY: '+17.9%' },
+    { month: 'Tháng 10', monthNum: 10, decantRevenue: 490000000, fullboxRevenue: 795400000, totalRevenue: 1285400000, ordersCount: 480, growthYoY: '+21.4%' },
+    { month: 'Tháng 11', monthNum: 11, decantRevenue: 460000000, fullboxRevenue: 745000000, totalRevenue: 1205000000, ordersCount: 460, growthYoY: '+18.0%' },
+    { month: 'Tháng 12', monthNum: 12, decantRevenue: 520000000, fullboxRevenue: 850000000, totalRevenue: 1370000000, ordersCount: 520, growthYoY: '+24.5%' },
+  ]);
+
+  // 30-Day Daily Revenue Sample Data
+  readonly monthlyDaysRevenue = signal<DailyRevenueData[]>([
+    { day: '01/10', revenue: 42000000, orders: 16, aov: 2625000 },
+    { day: '05/10', revenue: 58000000, orders: 22, aov: 2636000 },
+    { day: '10/10', revenue: 65000000, orders: 24, aov: 2708000 },
+    { day: '15/10', revenue: 48000000, orders: 19, aov: 2526000 },
+    { day: '20/10', revenue: 76000000, orders: 28, aov: 2714000 },
+    { day: '25/10', revenue: 52000000, orders: 20, aov: 2600000 },
+    { day: '30/10', revenue: 84000000, orders: 31, aov: 2709000 },
+  ]);
+
+  // Total Year Revenue
+  readonly totalYearRevenue = computed(() => {
+    return this.yearlyRevenueData().reduce((acc, curr) => acc + curr.totalRevenue, 0);
+  });
+
+  readonly totalDecantYearRevenue = computed(() => {
+    return this.yearlyRevenueData().reduce((acc, curr) => acc + curr.decantRevenue, 0);
+  });
+
+  readonly totalFullboxYearRevenue = computed(() => {
+    return this.yearlyRevenueData().reduce((acc, curr) => acc + curr.fullboxRevenue, 0);
+  });
+
+  // Top Most Favorited Fragrances in Customer Wishlists
+  readonly topWishlistProducts = signal<TopWishlistProduct[]>([
+    {
+      name: 'Baccarat Rouge 540 Extrait',
+      brand: 'Maison Francis Kurkdjian',
+      image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDYEa1Iw0RElNp2ZlzrnhWy5yClQI1e-4UWhCX14iaT-RrtvZRfKXB3o5Jk22UrsYMxdJAso-Q-94Y8GOUg2juacTScyWnT7wLQdDHwe0ItskE7OhC7kQUABQrX5EUgtl1svHHC0SFq-KzZ4In7TY5TCM6OiFqoWA0qj5pdMZ6lEslElpHz4IHDR9o3tTaVZ5Rb4603i_WzJ0knAZmvv-NPT2YXnIYb2fO0oCNZcxDiWfMZfwQ-S9dq1Q',
+      favoriteCount: 482,
+      percentage: 92,
+      flaconStatus: 'Chai mẹ còn 12ml (Cận đáy)',
+      flaconStatusTone: 'error',
+    },
+    {
+      name: 'Creed Aventus Batch 2024',
+      brand: 'Creed Fragrances',
+      image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuBNfbZxsU1YucxoKhE_EpJ4Nz-rLznbxyREFD3qrCdY0Ks8c63w7h3RhrKxP8JKo01WBU71V1fokpTh7DYjXoKmIZ2vzRS46RmNHhIDJWBfQ8Mx7_jEVYtZ-yUjNq2xA_2R0ryIei9yFpggf9A1ZVbg29pO6Xv-H8c91-ww8DtTFioxPgJFJdiqyzR9t3oRhlXtWIwqiasZeIa-wT1heRKO6pVHtGDc4ZgZxxi2s8O8hFb5JfI7jUbJgA',
+      favoriteCount: 395,
+      percentage: 78,
+      flaconStatus: 'Chai mẹ còn 8ml (Rất nguy cấp)',
+      flaconStatusTone: 'error',
+    },
+    {
+      name: 'Santal 33 Eau de Parfum',
+      brand: 'Le Labo Fragrances',
+      image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDMcD_OIYAKxaTIOpaadKfVh04G-GEeiu1Qo3RtgL3rIDO0Z_OsvFzGyS9l4V2rSdFrCJGnDERNmHe8qDn3bb8l4C64hS7j1UvOO42m625dl5MCyUsvUKJmLJ89vrBFJAetmPdRkmbqph012lXlRU7vZ1VNo-NYUTukaaiKh9MOO5otzpyXOOrTlX7xzm81Q8eeBGyptfh5EsrOGYrLkLpeMQoZ0yK82DaMDDNzisQ8icDXbJGKSty0Aw',
+      favoriteCount: 310,
+      percentage: 65,
+      flaconStatus: 'Chai mẹ còn 14ml (Sắp cạn)',
+      flaconStatusTone: 'warning',
+    },
+    {
+      name: "Angels' Share by Kilian",
+      brand: 'Kilian Paris',
+      image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuB68ULd_Apd3-5U873JcrqDity07omHIamXvdk2GNmjf73QVCnpPETmCdMnVIUaeaZv8JE4gEIIUmAYYPySCtgyhCE2k3pAz-Xp_nFn2mJsjs0B458qqF_AFWp1aHR1ZDXYmsgpFk7aROr9agOo_3EssNBCDgPH9B9RMP9JnS029X44QBbH_KL__H0vAV4tP1ssT8AfuUEDKKRNk1VtmbmORylanx3J1b2Ui3xsuKmjeSDgMFqwUxrLUw',
+      favoriteCount: 285,
+      percentage: 58,
+      flaconStatus: 'Chai mẹ còn 6ml (Rất nguy cấp)',
+      flaconStatusTone: 'error',
+    },
+    {
+      name: 'Gris Charnel Extrait',
+      brand: 'BDK Parfums',
+      image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuBrBvBnPSNegs2HsOQOnt_vThPdmp69EyvHhRn-w9UJGerWcncQu7vKLzCdzWbaBFNc4SMtM-jbSb4EsAq349BtwYLk2f1XvbCcLCzP30rhpEtcGXiUgiFstfDPI8u4oF3gR09o7xrstBQjRftQsjvHkjoHJRZWuG4n7v-f1YummatDk1S0gwFO6vFu6W_Sga-HMJFtS-Zd0ZaCEBpLdAoltXjLHj-x-mk7dGP8uQhA_exYUiEXHqpxRA',
+      favoriteCount: 210,
+      percentage: 44,
+      flaconStatus: 'Chai mẹ còn 65ml (Ổn định)',
+      flaconStatusTone: 'normal',
+    },
+  ]);
+
+  // Customer Wishlist summaries
+  readonly customerWishlists = signal<CustomerWishlistAccount[]>([
+    {
+      customerId: 'CUST-8921',
+      code: '#KH-8921',
+      name: 'Nguyễn Hoàng Nam',
+      avatar: 'https://lh3.googleusercontent.com/aida-public/AB6AXuAazUNlPLLpr3bYtl8qf-Mpj0vI1FjYhHNtcYl0DOiTcobOyhrFPKLsumzYZ_XOs3oRfZxVOvkXhrTMyM4PEmV-lI8788DmYybkX86KyuAEGEr02fhkGttVusjsGrJdkif1qap2gTikoieVSWI87WyZcy-eDIK9PW4NpxCIJzovydnXIUwZ6Tsu2MY6dnIVvK9qWZiGNP8s2nIkuPDWYbEQcf7_UWzpOQmKk2BwZGXkTIsRhpHCC5jKmg',
+      email: 'hoangnam.invest@corp.vn',
+      phone: '0908 123 456',
+      tier: 'VIP Diamond',
+      wishlistCount: 6,
+      wishlistItems: [
+        {
+          productId: 'PROD-01',
+          productName: 'Baccarat Rouge 540 Extrait',
+          brand: 'Maison Francis Kurkdjian',
+          image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDYEa1Iw0RElNp2ZlzrnhWy5yClQI1e-4UWhCX14iaT-RrtvZRfKXB3o5Jk22UrsYMxdJAso-Q-94Y8GOUg2juacTScyWnT7wLQdDHwe0ItskE7OhC7kQUABQrX5EUgtl1svHHC0SFq-KzZ4In7TY5TCM6OiFqoWA0qj5pdMZ6lEslElpHz4IHDR9o3tTaVZ5Rb4603i_WzJ0knAZmvv-NPT2YXnIYb2fO0oCNZcxDiWfMZfwQ-S9dq1Q',
+          decantPrice10ml: 950000,
+          fullboxPrice: 9800000,
+          addedDate: '12/10/2026',
+        },
+        {
+          productId: 'PROD-02',
+          productName: 'Creed Aventus Batch 2024',
+          brand: 'Creed Fragrances',
+          image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuBNfbZxsU1YucxoKhE_EpJ4Nz-rLznbxyREFD3qrCdY0Ks8c63w7h3RhrKxP8JKo01WBU71V1fokpTh7DYjXoKmIZ2vzRS46RmNHhIDJWBfQ8Mx7_jEVYtZ-yUjNq2xA_2R0ryIei9yFpggf9A1ZVbg29pO6Xv-H8c91-ww8DtTFioxPgJFJdiqyzR9t3oRhlXtWIwqiasZeIa-wT1heRKO6pVHtGDc4ZgZxxi2s8O8hFb5JfI7jUbJgA',
+          decantPrice10ml: 780000,
+          fullboxPrice: 8500000,
+          addedDate: '10/10/2026',
+        },
+      ],
+    },
+    {
+      customerId: 'CUST-6624',
+      code: '#KH-6624',
+      name: 'Lê Thảo Vy',
+      avatar: 'https://lh3.googleusercontent.com/aida-public/AB6AXuBpKJKtMAIylFbAf2pYmX95E633k5Y7hah1gsngpw5s39MOCVBpsLppZMTPkUVgMYxm-jApQoHdj5trBfAPo-Mf2X8x4MpgQV9lwUVMQujaw3VN_sMJm33TrIhutF4j8oOHBfg-GbkHqm01Afxdg_2KDqzXcPBgUMVXTFIcwwZYfIwbGXLXlJGrcbuWKdf_DYJgtPm2aGHuf371VtUudRm6wZPT2jL1P9tunPmz7Q6vQbbpkaKAGkKG0A',
+      email: 'thaovy.gallery@design.vn',
+      phone: '0912 889 911',
+      tier: 'Gold Member',
+      wishlistCount: 4,
+      wishlistItems: [
+        {
+          productId: 'PROD-04',
+          productName: "Angels' Share by Kilian",
+          brand: 'Kilian Paris',
+          image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuB68ULd_Apd3-5U873JcrqDity07omHIamXvdk2GNmjf73QVCnpPETmCdMnVIUaeaZv8JE4gEIIUmAYYPySCtgyhCE2k3pAz-Xp_nFn2mJsjs0B458qqF_AFWp1aHR1ZDXYmsgpFk7aROr9agOo_3EssNBCDgPH9B9RMP9JnS029X44QBbH_KL__H0vAV4tP1ssT8AfuUEDKKRNk1VtmbmORylanx3J1b2Ui3xsuKmjeSDgMFqwUxrLUw',
+          decantPrice10ml: 720000,
+          fullboxPrice: 6500000,
+          addedDate: '05/10/2026',
+        },
+      ],
     },
   ]);
 
@@ -280,6 +478,28 @@ export class DashboardComponent {
       stockStatusTone: 'normal',
     },
   ]);
+
+  /**
+   * Chuyển đổi chế độ biểu đồ doanh thu
+   */
+  setRevenueChartMode(mode: RevenueChartMode): void {
+    this.revenueChartMode.set(mode);
+  }
+
+  /**
+   * Ẩn/Hiện bảng chi tiết 12 tháng
+   */
+  toggleYearlyTable(): void {
+    this.showYearlyTable.update((v) => !v);
+  }
+
+  /**
+   * Gửi thông báo ưu đãi cho khách hàng có lưu sản phẩm vào Wishlist
+   */
+  notifyWishlistCustomer(customer: CustomerWishlistAccount, perfumeName: string): void {
+    this.actionToast.set(`Đã gửi thông báo ưu đãi suất chiết sớm cho ${customer.name} (${perfumeName}) qua Zalo/Email.`);
+    setTimeout(() => this.actionToast.set(null), 4000);
+  }
 
   /**
    * Chuyển đổi bộ lọc thời gian

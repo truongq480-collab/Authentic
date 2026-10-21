@@ -1,0 +1,659 @@
+@use 'styles/variables' as *;
+@use 'styles/mixins' as *;
+
+.admin-reviews {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+
+  &__toast {
+    position: fixed;
+    top: 84px;
+    right: 28px;
+    background: #1c1917;
+    color: #f5f2eb;
+    border: 1px solid rgba(197, 160, 89, 0.4);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+    padding: 12px 20px;
+    border-radius: $radius-xs;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13.5px;
+    z-index: 9999;
+    animation: fadeIn 0.25s ease;
+
+    .material-symbols-outlined {
+      color: $color-primary;
+    }
+  }
+
+  &__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+
+  &__badge-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: $color-primary;
+    margin-bottom: 6px;
+  }
+
+  &__title {
+    font-size: 26px;
+    font-weight: 700;
+    color: $color-obsidian;
+    margin: 0 0 6px;
+  }
+
+  &__subtitle {
+    font-size: 13.5px;
+    color: $text-secondary;
+    margin: 0;
+  }
+
+  // 4 KPI Cards
+  &__kpis {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+
+    @media (max-width: 1024px) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    @media (max-width: 640px) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &__kpi-card {
+    background-color: #ffffff;
+    border: 1px solid rgba(28, 25, 23, 0.08);
+    border-radius: $radius-xs;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+
+    &--alert {
+      border-color: rgba(217, 119, 6, 0.3);
+      background-color: #fffdfa;
+    }
+  }
+
+  &__kpi-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  &__kpi-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: $text-secondary;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  &__kpi-val {
+    font-size: 24px;
+    font-weight: 700;
+    color: $color-obsidian;
+  }
+
+  &__kpi-sub {
+    font-size: 11.5px;
+    color: $text-muted;
+  }
+
+  // Filters
+  &__filters {
+    background-color: #ffffff;
+    border: 1px solid rgba(28, 25, 23, 0.08);
+    border-radius: $radius-xs;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  &__search-box {
+    position: relative;
+    flex: 1;
+    min-width: 280px;
+  }
+
+  &__search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: $text-muted;
+    font-size: 20px;
+  }
+
+  &__search-input {
+    width: 100%;
+    height: 40px;
+    padding: 0 16px 0 40px;
+    background-color: $color-surface-low;
+    border: 1px solid rgba(28, 25, 23, 0.1);
+    border-radius: $radius-xs;
+    font-size: 13px;
+    color: $text-primary;
+    transition: all 0.2s ease;
+
+    &:focus {
+      outline: none;
+      border-color: $color-primary;
+      background-color: #ffffff;
+      box-shadow: 0 0 0 2px rgba(140, 94, 40, 0.12);
+    }
+  }
+
+  &__select-group {
+    display: flex;
+    gap: 12px;
+  }
+
+  &__select {
+    height: 40px;
+    padding: 0 12px;
+    background-color: $color-surface-low;
+    border: 1px solid rgba(28, 25, 23, 0.1);
+    border-radius: $radius-xs;
+    font-size: 13px;
+    color: $text-primary;
+    cursor: pointer;
+
+    &:focus {
+      outline: none;
+      border-color: $color-primary;
+    }
+  }
+
+  // Reviews List
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  &__empty {
+    text-align: center;
+    padding: 48px 24px;
+    background: #ffffff;
+    border: 1px dashed rgba(28, 25, 23, 0.15);
+    border-radius: $radius-xs;
+    color: $text-secondary;
+  }
+
+  &__empty-title {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 12px 0 4px;
+    color: $color-obsidian;
+  }
+
+  &__empty-sub {
+    font-size: 13px;
+    margin: 0;
+  }
+}
+
+// Single Review Card
+.admin-review-card {
+  background-color: #ffffff;
+  border: 1px solid rgba(28, 25, 23, 0.08);
+  border-radius: $radius-xs;
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+  transition: border-color 0.2s ease;
+
+  &--pending {
+    border-left: 4px solid #d97706;
+  }
+
+  &__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  &__customer {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  &__avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid rgba(28, 25, 23, 0.1);
+  }
+
+  &__name-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  &__customer-name {
+    font-size: 15px;
+    color: $color-obsidian;
+  }
+
+  &__tier-badge {
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background-color: #f5f0e6;
+    color: #8c5e28;
+    border: 1px solid rgba(140, 94, 40, 0.2);
+
+    &--diamond {
+      background-color: #f0f7ff;
+      color: #0284c7;
+      border-color: rgba(2, 132, 199, 0.25);
+    }
+  }
+
+  &__verified-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 10.5px;
+    color: #059669;
+    font-weight: 500;
+  }
+
+  &__date {
+    font-size: 11.5px;
+    color: $text-muted;
+  }
+
+  &__product-pill {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 12px;
+    background-color: $color-surface-low;
+    border: 1px solid rgba(28, 25, 23, 0.08);
+    border-radius: $radius-xs;
+  }
+
+  &__product-img {
+    width: 32px;
+    height: 32px;
+    border-radius: 4px;
+    object-fit: cover;
+  }
+
+  &__product-info {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+  }
+
+  &__product-brand {
+    font-size: 10px;
+    color: $text-muted;
+    text-transform: uppercase;
+  }
+
+  &__product-name {
+    font-size: 12px;
+    font-weight: 600;
+    color: $color-obsidian;
+  }
+
+  &__status-tag {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 4px;
+
+    &--approved {
+      background-color: #ecfdf5;
+      color: #059669;
+    }
+
+    &--pending {
+      background-color: #fffbeb;
+      color: #d97706;
+    }
+
+    &--hidden {
+      background-color: #f5f5f4;
+      color: #78716c;
+    }
+  }
+
+  // Body
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  &__stars-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  &__stars {
+    display: flex;
+    gap: 2px;
+  }
+
+  &__star {
+    font-size: 16px;
+    color: #d6d3d1;
+
+    &--gold {
+      color: #f59e0b;
+    }
+  }
+
+  &__review-title {
+    font-size: 15px;
+    color: $color-obsidian;
+  }
+
+  &__content {
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: #44403c;
+    margin: 0;
+  }
+
+  // Official Sommelier Reply
+  &__reply-box {
+    background: #fdfbf7;
+    border-left: 3px solid $color-primary;
+    padding: 12px 16px;
+    border-radius: 0 $radius-xs $radius-xs 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 4px;
+  }
+
+  &__reply-header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: $color-primary;
+  }
+
+  &__reply-text {
+    font-size: 13px;
+    line-height: 1.5;
+    color: #57534e;
+    margin: 0;
+    font-style: italic;
+  }
+
+  // Actions
+  &__actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 14px;
+    border-top: 1px solid rgba(28, 25, 23, 0.06);
+  }
+
+  &__actions-left {
+    display: flex;
+    gap: 8px;
+  }
+}
+
+.admin-review-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: $radius-xs;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  border: 1px solid transparent;
+
+  &--approve {
+    background-color: #ecfdf5;
+    color: #059669;
+    border-color: rgba(5, 150, 105, 0.2);
+
+    &:hover {
+      background-color: #059669;
+      color: #ffffff;
+    }
+  }
+
+  &--hide {
+    background-color: #f5f5f4;
+    color: #57534e;
+    border-color: rgba(87, 83, 78, 0.2);
+
+    &:hover {
+      background-color: #57534e;
+      color: #ffffff;
+    }
+  }
+
+  &--reply {
+    background-color: #fef7ec;
+    color: #8c5e28;
+    border-color: rgba(140, 94, 40, 0.25);
+
+    &:hover {
+      background-color: $color-primary;
+      color: #ffffff;
+    }
+  }
+
+  &--delete {
+    background-color: transparent;
+    color: #a8a29e;
+
+    &:hover {
+      color: #dc2626;
+      background-color: #fef2f2;
+    }
+  }
+}
+
+// Modal Backdrop
+.admin-reviews-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(20, 18, 16, 0.6);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  padding: 16px;
+}
+
+.admin-reviews-modal {
+  background-color: #ffffff;
+  border-radius: 8px;
+  width: 100%;
+  max-width: 540px;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.25);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+
+  &__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 20px 24px;
+    border-bottom: 1px solid rgba(28, 25, 23, 0.08);
+  }
+
+  &__kicker {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: $color-primary;
+    text-transform: uppercase;
+  }
+
+  &__title {
+    font-size: 18px;
+    font-weight: 700;
+    color: $color-obsidian;
+    margin: 4px 0 0;
+  }
+
+  &__close {
+    background: none;
+    border: none;
+    font-size: 24px;
+    color: $text-muted;
+    cursor: pointer;
+    line-height: 1;
+
+    &:hover {
+      color: $color-obsidian;
+    }
+  }
+
+  &__body {
+    padding: 20px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  &__review-preview {
+    background-color: $color-surface-low;
+    padding: 12px 16px;
+    border-radius: $radius-xs;
+    border-left: 3px solid #8c5e28;
+  }
+
+  &__author {
+    font-size: 12px;
+    color: $text-secondary;
+    margin: 0 0 4px;
+  }
+
+  &__quote {
+    font-size: 13px;
+    color: $color-obsidian;
+    font-style: italic;
+    margin: 0;
+  }
+
+  &__field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  &__label {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: $text-primary;
+  }
+
+  &__textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid rgba(28, 25, 23, 0.15);
+    border-radius: $radius-xs;
+    font-size: 13.5px;
+    font-family: inherit;
+    line-height: 1.5;
+    resize: vertical;
+
+    &:focus {
+      outline: none;
+      border-color: $color-primary;
+      box-shadow: 0 0 0 2px rgba(140, 94, 40, 0.12);
+    }
+  }
+
+  &__footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 16px 24px;
+    border-top: 1px solid rgba(28, 25, 23, 0.08);
+    background-color: $color-surface-low;
+  }
+
+  &__btn-cancel {
+    padding: 8px 16px;
+    border: 1px solid rgba(28, 25, 23, 0.15);
+    background: #ffffff;
+    border-radius: $radius-xs;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    color: $text-secondary;
+
+    &:hover {
+      background-color: #f5f5f4;
+    }
+  }
+
+  &__btn-submit {
+    padding: 8px 18px;
+    background-color: $color-primary;
+    color: #ffffff;
+    border: none;
+    border-radius: $radius-xs;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      background-color: $color-primary-dark;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
