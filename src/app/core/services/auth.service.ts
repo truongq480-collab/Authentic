@@ -95,7 +95,7 @@ export class AuthService {
 
   /** Thông tin người dùng hiện tại (null nếu là khách vãng lai) */
   readonly currentUser = signal<UserProfile | null>(
-    this.storage.getItem<UserProfile | null>(STORAGE_KEYS.USER_SESSION, MOCK_USER_NGOC_TRAM)
+    this.storage.getItem<UserProfile | null>(STORAGE_KEYS.USER_SESSION, null)
   );
 
   /** Kiểm tra trạng thái đã đăng nhập */
