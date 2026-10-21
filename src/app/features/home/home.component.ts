@@ -94,11 +94,7 @@ export class HomeComponent {
   }
 
   // --- 2. KHAY PHỐI HỘP KHÁM PHÁ 3 CHAI 10ML (BESPOKE COFFRET TRAY) ---
-  readonly coffretSlots = signal<(BestsellerProduct | null)[]>([
-    HOME_BESTSELLERS[0],
-    HOME_BESTSELLERS[1],
-    null,
-  ]);
+  readonly coffretSlots = signal<(BestsellerProduct | null)[]>([null, null, null]);
 
   readonly coffretFilledCount = computed<number>(() => {
     return this.coffretSlots().filter(Boolean).length;
