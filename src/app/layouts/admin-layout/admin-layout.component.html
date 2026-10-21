@@ -231,7 +231,7 @@
         </button>
 
         <!-- Profile Card -->
-        <div class="admin-layout__profile-card">
+        <div class="admin-layout__profile-card" [title]="adminEmail()">
           <img
             alt="Admin Profile"
             class="admin-layout__profile-img"
@@ -241,6 +241,17 @@
             <span class="admin-layout__profile-role font-label">{{ adminRole() }}</span>
           </div>
         </div>
+
+        <!-- Logout Button -->
+        <button
+          type="button"
+          class="admin-layout__logout-btn"
+          (click)="onLogout()"
+          title="Đăng xuất phiên làm việc quản trị"
+          aria-label="Đăng xuất">
+          <span class="material-symbols-outlined text-[18px]">logout</span>
+          <span>Đăng xuất</span>
+        </button>
       </div>
     </header>
 

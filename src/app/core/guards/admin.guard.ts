@@ -8,15 +8,16 @@ import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { AuthService } from '../services/auth.service';
 
-export const adminGuard: CanActivateFn = (_route, _state) => {
+export const adminGuard: CanActivateFn = (_route, state) => {
   const authService = inject(AuthService);
   const router = inject(Router);
   const user = authService.currentUser();
 
   if (!user) {
-    authService.showToast('Khu vực quản trị yêu cầu đăng nhập tài khoản có thẩm quyền!', 'error');
-    authService.openLogin();
-    return router.createUrlTree(['/']);
+    authService.showToast('Vui lòng đăng nhập tài khoản Quản trị viên để tiếp tục!', 'error');
+    return router.createUrlTree(['/admin/login'], {
+      queryParams: { returnUrl: state.url },
+    });
   }
 
   const role = user.role?.toLowerCase();
@@ -27,5 +28,7 @@ export const adminGuard: CanActivateFn = (_route, _state) => {
   }
 
   authService.showToast('Tài khoản của quý khách không có thẩm quyền truy cập Phân hệ Quản trị.', 'error');
-  return router.createUrlTree(['/']);
+  return router.createUrlTree(['/admin/login'], {
+    queryParams: { returnUrl: state.url },
+  });
 };

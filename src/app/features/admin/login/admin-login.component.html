@@ -1,0 +1,158 @@
+<div class="admin-login-page">
+  <!-- Background Glow & Subtle Texture -->
+  <div class="admin-login-page__glow admin-login-page__glow--top" aria-hidden="true"></div>
+  <div class="admin-login-page__glow admin-login-page__glow--bottom" aria-hidden="true"></div>
+
+  <div class="admin-login-container">
+    <div class="admin-login-card">
+      <!-- Header -->
+      <header class="admin-login-header">
+        <div class="admin-login-logo-wrap">
+          <img
+            src="https://lh3.googleusercontent.com/aida-public/AB6AXuC8iMQZuNkz-jGdCSHCh1yLteTABtLTX9qUNmg_y_RKISL7HEuoeAV4vySkZfgmJCfculiSa3bUgmneDHkclZkc_bT96Bpkt4OV9UcHh0DK12a1703U0qBrVJaYKuxKug73h74Ep_FLevIejNi-oQgklm2hcJxYuKzCVpML5zVsf3L9CI_oX1oFIoYn9MSWPmo1ZWsJUzz8sF_H8uCgCJytlOXk-E9Eqs5sjZ0PZT7yqvUW_DvvN84T2I_PESBV47zLMO0"
+            alt="AUTHENTIC Haute Parfumerie"
+            class="admin-login-logo"
+            width="64"
+            height="64" />
+          <span class="admin-login-badge">PORTAL QUẢN TRỊ VIÊN</span>
+        </div>
+        <h1 class="admin-login-title font-headline">AUTHENTIC ATELIER</h1>
+        <p class="admin-login-subtitle">
+          Cổng Điều Hành Quản Trị Hệ Thống, Giám Sát Tồn Kho Flacon & Điều Phối Đơn Hàng
+        </p>
+      </header>
+
+      <!-- Account Hint Card for user convenient testing -->
+      <aside class="admin-login-hint" aria-label="Tài khoản quản trị demo">
+        <div class="admin-login-hint__header">
+          <span class="material-symbols-outlined text-amber-400 text-[18px]">verified_user</span>
+          <span class="admin-login-hint__title">Tài khoản quản trị mặc định:</span>
+        </div>
+        <div class="admin-login-hint__body">
+          <div class="admin-login-hint__item">
+            <span class="admin-login-hint__label">Email:</span>
+            <code class="admin-login-hint__code">admin&#64;shop.com</code>
+          </div>
+          <div class="admin-login-hint__item">
+            <span class="admin-login-hint__label">Mật khẩu:</span>
+            <code class="admin-login-hint__code">123</code>
+          </div>
+        </div>
+        <button
+          type="button"
+          class="admin-login-hint__action"
+          (click)="fillDemoCredentials()">
+          <span class="material-symbols-outlined text-[16px]">bolt</span>
+          <span>Tự động điền tài khoản mẫu</span>
+        </button>
+      </aside>
+
+      <!-- Feedback Alerts -->
+      @if (errorMessage()) {
+        <div class="admin-login-alert admin-login-alert--error" role="alert">
+          <span class="material-symbols-outlined">error</span>
+          <span>{{ errorMessage() }}</span>
+        </div>
+      }
+
+      @if (successMessage()) {
+        <div class="admin-login-alert admin-login-alert--success" role="status">
+          <span class="material-symbols-outlined">check_circle</span>
+          <span>{{ successMessage() }}</span>
+        </div>
+      }
+
+      <!-- Login Form -->
+      <form class="admin-login-form" (ngSubmit)="onSubmit()" novalidate>
+        <!-- Email field -->
+        <div class="admin-login-field">
+          <label for="adminEmailInput" class="admin-login-label">
+            <span>Tài khoản Quản Trị (Email)</span>
+            <span class="admin-login-required">*</span>
+          </label>
+          <div class="admin-login-input-wrap">
+            <span class="material-symbols-outlined admin-login-input-icon">mail</span>
+            <input
+              id="adminEmailInput"
+              type="email"
+              class="admin-login-input"
+              placeholder="admin@shop.com"
+              [ngModel]="email()"
+              (ngModelChange)="email.set($event)"
+              name="email"
+              required
+              autocomplete="email" />
+          </div>
+        </div>
+
+        <!-- Password field -->
+        <div class="admin-login-field">
+          <label for="adminPasswordInput" class="admin-login-label">
+            <span>Mật khẩu bảo mật</span>
+            <span class="admin-login-required">*</span>
+          </label>
+          <div class="admin-login-input-wrap">
+            <span class="material-symbols-outlined admin-login-input-icon">lock</span>
+            <input
+              id="adminPasswordInput"
+              [type]="showPassword() ? 'text' : 'password'"
+              class="admin-login-input"
+              placeholder="Nhập 123"
+              [ngModel]="password()"
+              (ngModelChange)="password.set($event)"
+              name="password"
+              required
+              autocomplete="current-password" />
+            <button
+              type="button"
+              class="admin-login-toggle-eye"
+              (click)="toggleShowPassword()"
+              [attr.aria-label]="showPassword() ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'">
+              <span class="material-symbols-outlined">
+                {{ showPassword() ? 'visibility_off' : 'visibility' }}
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Options: Remember me & SSL note -->
+        <div class="admin-login-options">
+          <label class="admin-login-checkbox-label">
+            <input
+              type="checkbox"
+              class="admin-login-checkbox"
+              [checked]="rememberMe()"
+              (change)="rememberMe.set(!rememberMe())" />
+            <span>Ghi nhớ phiên quản trị này</span>
+          </label>
+          <span class="admin-login-secure-tag">
+            <span class="material-symbols-outlined text-[15px]">lock_clock</span>
+            256-bit SSL
+          </span>
+        </div>
+
+        <!-- Submit Button -->
+        <button
+          type="submit"
+          class="admin-login-submit-btn"
+          [disabled]="isLoading()">
+          @if (isLoading()) {
+            <span class="admin-login-spinner" aria-hidden="true"></span>
+            <span>Đang xác thực thông tin...</span>
+          } @else {
+            <span class="material-symbols-outlined text-[20px]">admin_panel_settings</span>
+            <span>Đăng Nhập Quản Trị Viên</span>
+          }
+        </button>
+      </form>
+
+      <!-- Return to Storefront -->
+      <footer class="admin-login-footer">
+        <a routerLink="/" class="admin-login-back-link">
+          <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+          <span>Quay lại trang bán lẻ Khách Hàng (Storefront)</span>
+        </a>
+      </footer>
+    </div>
+  </div>
+</div>

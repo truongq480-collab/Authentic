@@ -124,6 +124,14 @@ export const routes: Routes = [
 
   // 3. Admin & Physical Decanting Laboratory Shell
   {
+    path: 'admin/login',
+    title: 'Đăng Nhập Cổng Điều Hành Quản Trị | AUTHENTIC Admin',
+    loadComponent: () =>
+      import('./features/admin/login/admin-login.component').then(
+        (m) => m.AdminLoginComponent
+      ),
+  },
+  {
     path: 'admin',
     component: AdminLayoutComponent,
     canActivate: [adminGuard],

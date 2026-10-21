@@ -439,6 +439,32 @@ $motion-spring: 0.25s cubic-bezier(0.16, 1, 0.3, 1);
     letter-spacing: 0.08em;
   }
 
+  &__logout-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    background-color: transparent;
+    border: 1px solid rgba(28, 25, 23, 0.12);
+    border-radius: $radius-xs;
+    font-size: 12px;
+    font-weight: 500;
+    color: $text-secondary;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+
+    &:hover {
+      background-color: rgba(220, 38, 38, 0.08);
+      border-color: rgba(220, 38, 38, 0.3);
+      color: #dc2626;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $color-primary;
+      outline-offset: 2px;
+    }
+  }
+
   // ----------------------------------------------------------------------------
   // 4. CONTENT VIEW (pt-18 = 72px)
   // ----------------------------------------------------------------------------

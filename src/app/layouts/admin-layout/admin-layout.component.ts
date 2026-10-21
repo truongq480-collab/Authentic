@@ -4,9 +4,10 @@
  * Cung cấp Sidebar định tuyến 8 phân hệ, Topbar tìm kiếm nhanh, hiển thị Sommelier phụ trách và router-outlet.
  */
 
-import { Component, ChangeDetectionStrategy, signal } from '@angular/core';
-import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
+import { Component, ChangeDetectionStrategy, inject, signal, computed } from '@angular/core';
+import { RouterOutlet, RouterLink, RouterLinkActive, Router } from '@angular/router';
 import { NgOptimizedImage } from '@angular/common';
+import { AuthService } from '../../core/services/auth.service';
 
 @Component({
   selector: 'app-admin-layout',
@@ -19,12 +20,29 @@ import { NgOptimizedImage } from '@angular/common';
   },
 })
 export class AdminLayoutComponent {
+  private readonly authService = inject(AuthService);
+  private readonly router = inject(Router);
+
   readonly pendingDecantCount = signal<number>(14);
   readonly flaconAlertCount = signal<number>(4);
-  readonly adminUser = signal<string>('Ngọc Trâm');
-  readonly adminRole = signal<string>('Senior Sommelier');
   readonly isSidebarCollapsed = signal<boolean>(false);
   readonly isDarkMode = signal<boolean>(false);
+
+  readonly adminUser = computed<string>(
+    () => this.authService.currentUser()?.name ?? 'Ngọc Trâm'
+  );
+  readonly adminEmail = computed<string>(
+    () => this.authService.currentUser()?.email ?? 'admin@authentic.vn'
+  );
+  readonly adminRole = computed<string>(
+    () => this.authService.currentUser()?.tierLabel ?? 'Senior Sommelier'
+  );
+
+  onLogout(): void {
+    this.authService.logout();
+    this.authService.showToast('Đã đăng xuất phiên làm việc Quản trị viên.', 'info');
+    this.router.navigateByUrl('/admin/login');
+  }
 
   toggleSidebar(): void {
     this.isSidebarCollapsed.update((v) => !v);
