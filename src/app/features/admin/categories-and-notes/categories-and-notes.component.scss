@@ -227,19 +227,18 @@
   // 3. NAVIGATION TABS
   &__nav-bar {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: $space-sm $space-md;
-    border-bottom: 1px solid rgba($color-obsidian, 0.08);
-    padding-bottom: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: $space-sm;
     margin-bottom: $space-xs;
   }
 
   &__tab-btn-group {
-    display: flex;
-    align-items: center;
-    gap: 4px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    width: 100%;
+    border-bottom: 1px solid rgba($color-obsidian, 0.08);
+    position: relative;
     overflow-x: auto;
     scrollbar-width: none;
     -ms-overflow-style: none;
@@ -262,10 +261,12 @@
     color: $color-secondary;
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 8px;
     cursor: pointer;
     white-space: nowrap;
     transition: color 0.2s ease;
+    width: 100%;
 
     &::after {
       content: '';
@@ -312,6 +313,7 @@
   &__filter-quick-links {
     display: inline-flex;
     align-items: center;
+    align-self: flex-end;
     gap: 2px;
     background-color: $color-surface-low;
     padding: 3px;
