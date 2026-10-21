@@ -108,6 +108,14 @@ export class AuthService {
   readonly authToast = signal<{ message: string; type: 'success' | 'error' | 'info' } | null>(null);
 
   /**
+   * Mở Auth Modal với tab chỉ định ('login' hoặc 'register')
+   */
+  openModal(tab: 'login' | 'register' = 'login'): void {
+    this.activeTab.set(tab);
+    this.isModalOpen.set(true);
+  }
+
+  /**
    * Mở Auth Modal với tab Đăng Nhập
    */
   openLogin(): void {

@@ -424,7 +424,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   useSavedAddress(): void {
     const user = this.authService.currentUser();
     if (!user) {
-      this.authService.openModal('login');
+      this.authService.openLogin();
       this.showToast('Quý khách vui lòng đăng nhập để sử dụng Sổ địa chỉ đã lưu!');
       return;
     }
