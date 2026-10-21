@@ -13,16 +13,24 @@ const app = express();
 const angularApp = new AngularNodeAppEngine();
 
 /**
- * Example Express Rest API endpoints can be defined here.
- * Uncomment and define endpoints as necessary.
- *
- * Example:
- * ```ts
- * app.get('/api/{*splat}', (req, res) => {
- *   // Handle API request
- * });
- * ```
+ * Body parser middleware
  */
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+/**
+ * REST API v1 Endpoints & Database Connection
+ */
+import { connectDatabase } from './server/config/database';
+import { apiV1Router } from './server/routes';
+import { errorHandler } from './server/middlewares/error.middleware';
+
+connectDatabase().catch((err) => {
+  console.warn('⚠️ [Server] Chạy không có kết nối MongoDB ban đầu:', err.message);
+});
+
+app.use('/api/v1', apiV1Router);
+app.use('/api', apiV1Router); // Alias thuận tiện
 
 /**
  * Serve static files from /browser
@@ -46,6 +54,12 @@ app.use((req, res, next) => {
     )
     .catch(next);
 });
+
+/**
+ * Global API Error Handler
+ */
+app.use(errorHandler);
+
 
 /**
  * Start the server if this module is the main entry point, or it is ran via PM2.

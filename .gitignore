@@ -44,6 +44,8 @@ __screenshots__/
 Thumbs.db
 # Playwright CLI output (may contain credentials)
 .playwright-cli/
+.taste-skill/
+scratch/
 
 # Environment files
 .env

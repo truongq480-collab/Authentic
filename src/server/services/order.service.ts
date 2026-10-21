@@ -1,0 +1,174 @@
+/**
+ * @file order.service.ts
+ * @description Service xử lý nghiệp vụ đơn hàng Online, POS và Trạm san chiết Lab.
+ * Kiểm tra tính toán giỏ hàng, tự động gắn mã chai gốc Flacon cho KTV trạm chiết.
+ */
+
+import { OrderModel, IOrder, OrderChannel, OrderDecantStatus, InventoryModel } from '../models';
+import { AppError } from '../middlewares/error.middleware';
+
+export interface OrderFilterOptions {
+  status?: OrderDecantStatus;
+  channel?: OrderChannel;
+  phone?: string;
+  startDate?: string;
+  endDate?: string;
+  page?: number;
+  limit?: number;
+}
+
+interface OrderMongoQuery {
+  status?: OrderDecantStatus;
+  orderChannel?: OrderChannel;
+  'customer.phone'?: RegExp;
+  createdAt?: { $gte?: Date; $lte?: Date };
+}
+
+export class OrderService {
+  /**
+   * Tính toán và kiểm tra toàn vẹn giá tiền đơn hàng
+   */
+  validateOrderCalculations(data: {
+    items: Array<{ quantity: number; unitPrice: number; totalPrice: number }>;
+    subtotal: number;
+    discountAmount?: number;
+    shippingFee?: number;
+    finalTotal: number;
+  }): boolean {
+    const calculatedSubtotal = data.items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
+    const discount = data.discountAmount || 0;
+    const shipping = data.shippingFee || 0;
+    const calculatedFinalTotal = Math.max(0, calculatedSubtotal - discount + shipping);
+
+    // Dung sai làm tròn tối đa 100đ
+    const isSubtotalValid = Math.abs(calculatedSubtotal - data.subtotal) <= 100;
+    const isFinalTotalValid = Math.abs(calculatedFinalTotal - data.finalTotal) <= 100;
+
+    return isSubtotalValid && isFinalTotalValid;
+  }
+
+  /**
+   * Lấy danh sách đơn hàng theo bộ lọc
+   */
+  async getOrders(options: OrderFilterOptions = {}): Promise<{
+    items: IOrder[];
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+  }> {
+    const { status, channel, phone, startDate, endDate, page = 1, limit = 50 } = options;
+    const query: OrderMongoQuery = {};
+
+    if (status) query.status = status;
+    if (channel) query.orderChannel = channel;
+    if (phone) query['customer.phone'] = new RegExp(phone.trim(), 'i');
+
+    if (startDate || endDate) {
+      query.createdAt = {};
+      if (startDate) query.createdAt.$gte = new Date(startDate);
+      if (endDate) query.createdAt.$lte = new Date(endDate);
+    }
+
+    const skip = (page - 1) * limit;
+
+    const [items, total] = await Promise.all([
+      OrderModel.find(query).sort({ createdAt: -1 }).skip(skip).limit(limit).lean(),
+      OrderModel.countDocuments(query),
+    ]);
+
+    return {
+      items: items as unknown as IOrder[],
+      total,
+      page,
+      limit,
+      totalPages: Math.ceil(total / limit),
+    };
+  }
+
+  /**
+   * Lấy chi tiết đơn hàng theo ID
+   */
+  async getOrderById(id: string): Promise<IOrder> {
+    const order = await OrderModel.findOne({ id }).lean();
+    if (!order) {
+      throw new AppError(404, `Không tìm thấy đơn hàng với mã: ${id}`);
+    }
+    return order as unknown as IOrder;
+  }
+
+  /**
+   * Tạo mới đơn hàng (Online hoặc POS)
+   */
+  async createOrder(orderData: Partial<IOrder>): Promise<IOrder> {
+    if (!orderData.items || orderData.items.length === 0) {
+      throw new AppError(400, 'Đơn hàng phải chứa ít nhất một sản phẩm.');
+    }
+
+    // Tự động sinh mã hóa đơn nếu chưa có
+    const now = new Date();
+    const dateStr = now.toISOString().slice(0, 10).replace(/-/g, '');
+    const randomSuffix = Math.floor(1000 + Math.random() * 9000);
+    const defaultId =
+      orderData.orderChannel === 'POS'
+        ? `HD-POS-${dateStr}-${randomSuffix}`
+        : `ORD-ONL-${dateStr}-${randomSuffix}`;
+
+    const orderId = orderData.id || defaultId;
+
+    // Gắn thông tin Chai gốc Flacon thực tế từ kho cho từng món chiết nếu là món chiết
+    const enrichedItems = await Promise.all(
+      orderData.items.map(async (item) => {
+        if (item.isDecant && !item.sourceFlaconId) {
+          const inv = await InventoryModel.findOne({ productId: item.productId }).lean();
+          if (inv && inv.activeFlacon) {
+            return {
+              ...item,
+              sourceFlaconId: `${inv.activeFlacon.flaconId} (#${inv.activeFlacon.bottleNumber})`,
+              sourceBatchCode: inv.activeFlacon.batchCode,
+            };
+          }
+        }
+        return item;
+      }),
+    );
+
+    const newOrder = await OrderModel.create({
+      ...orderData,
+      id: orderId,
+      items: enrichedItems,
+      receiptPrintCount: 0,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    return newOrder;
+  }
+
+  /**
+   * Cập nhật trạng thái quy trình Trạm San Chiết / Giao Hàng của đơn hàng
+   */
+  async updateOrderStatus(id: string, status: OrderDecantStatus): Promise<IOrder> {
+    const order = await OrderModel.findOne({ id });
+    if (!order) {
+      throw new AppError(404, `Không tìm thấy đơn hàng với mã: ${id}`);
+    }
+
+    order.status = status;
+    order.updatedAt = new Date();
+
+    if (status === 'DECANTED_COMPLETED') {
+      order.items.forEach((it) => {
+        if (it.isDecant) {
+          it.isExtracted = true;
+          it.extractedAt = new Date();
+        }
+      });
+    }
+
+    await order.save();
+    return order;
+  }
+}
+
+export const orderService = new OrderService();

@@ -1,0 +1,37 @@
+/**
+ * @file index.ts
+ * @description Central API Router cho Authentic Haute Parfumerie (/api/v1).
+ */
+
+import { Router } from 'express';
+import mongoose from 'mongoose';
+import { perfumeRouter } from './perfume.routes';
+import { brandRouter } from './brand.routes';
+import { inventoryRouter } from './inventory.routes';
+import { orderRouter } from './order.routes';
+
+const router = Router();
+
+// Health check endpoint
+router.get('/health', (_req, res) => {
+  const isDbConnected = mongoose.connection.readyState === 1;
+  res.status(200).json({
+    success: true,
+    data: {
+      status: 'healthy',
+      service: 'Authentic Haute Parfumerie API',
+      version: 'v1.0.0',
+      database: isDbConnected ? 'connected' : 'disconnected',
+      timestamp: new Date().toISOString(),
+      uptimeSeconds: Math.floor(process.uptime()),
+    },
+  });
+});
+
+// Resource Routers
+router.use('/perfumes', perfumeRouter);
+router.use('/brands', brandRouter);
+router.use('/inventory', inventoryRouter);
+router.use('/orders', orderRouter);
+
+export const apiV1Router = router;

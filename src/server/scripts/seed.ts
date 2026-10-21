@@ -526,10 +526,13 @@ async function seedDatabase(): Promise<void> {
               openedAt: inv.activeFlacon.openedAt ? new Date(inv.activeFlacon.openedAt) : new Date(),
             }
           : undefined,
-        sealedFlacons: inv.sealedFlacons.map((f) => ({
-          ...f,
-          openedAt: f.openedAt ? new Date(f.openedAt) : undefined,
-        })),
+        sealedFlacons: inv.sealedFlacons.map((f) => {
+          const flacon = f as { openedAt?: string | Date };
+          return {
+            ...f,
+            openedAt: flacon.openedAt ? new Date(flacon.openedAt) : undefined,
+          };
+        }),
         sealedCount: inv.sealedCount,
         totalVolumeMl: inv.totalVolumeMl,
         minAlertMl: inv.minAlertMl || 15,
