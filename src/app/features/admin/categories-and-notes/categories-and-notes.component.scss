@@ -24,6 +24,8 @@
     @media (min-width: 1024px) {
       flex-direction: row;
       align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 20px;
     }
 
     &::after {
@@ -45,7 +47,8 @@
     display: flex;
     flex-direction: column;
     gap: 6px;
-    max-width: 800px;
+    flex: 1 1 auto;
+    min-width: 0;
   }
 
   &__eyebrow-wrap {
@@ -76,15 +79,12 @@
   }
 
   &__title {
-    font-size: 28px;
-    font-weight: 1000;
+    font-size: clamp(18px, 2.2vw, 32px);
+    font-weight: 500;
     letter-spacing: -0.02em;
     color: $color-obsidian;
     margin: 4px 0 0 0;
-
-    @media (min-width: $breakpoint-tablet) {
-      font-size: 34px;
-    }
+    white-space: nowrap;
   }
 
   &__subtitle {
@@ -92,6 +92,7 @@
     color: $text-secondary;
     line-height: 1.6;
     margin: 0;
+    max-width: 820px;
   }
 
   &__header-actions {
@@ -101,6 +102,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 10px;
+    flex-shrink: 0;
   }
 
   &__btn-secondary {
