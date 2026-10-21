@@ -84,7 +84,6 @@ export class CategoriesAndNotesComponent {
   readonly brandSearchQuery = signal<string>('');
   readonly brandCountryFilter = signal<string>('all');
   readonly brandSortOption = signal<string>('atelier');
-  readonly brandDisplayFilter = signal<'all' | 'priority' | 'abundant'>('all');
 
   readonly brands = signal<AdminBrandItem[]>([
     {
@@ -176,7 +175,6 @@ export class CategoriesAndNotesComponent {
   readonly filteredBrands = computed(() => {
     const q = this.brandSearchQuery().toLowerCase().trim();
     const country = this.brandCountryFilter();
-    const display = this.brandDisplayFilter();
 
     return this.brands().filter((b) => {
       const matchQ =
@@ -187,12 +185,7 @@ export class CategoriesAndNotesComponent {
 
       const matchCountry = country === 'all' || b.country.includes(country);
 
-      const matchDisplay =
-        display === 'all' ||
-        (display === 'priority' && b.rank === 1) ||
-        (display === 'abundant' && b.stockStatus === 'abundant');
-
-      return matchQ && matchCountry && matchDisplay;
+      return matchQ && matchCountry;
     });
   });
 
