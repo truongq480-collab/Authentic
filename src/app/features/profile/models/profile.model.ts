@@ -38,9 +38,6 @@ export interface WardrobeItem {
   category?: WardrobeCategoryKey;
   rating?: number;
   volumeMl: number;
-  remainingMl: number;
-  percentRemaining: number;
-  liquidColor?: 'primary' | 'secondary' | 'error' | 'tertiary';
   personalNote?: string;
   acquiredDate: string;
   batchCode?: string;

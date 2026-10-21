@@ -399,25 +399,13 @@
             }
           </div>
 
-          <!-- Bottle Silhouette Simulation & Info -->
+          <!-- Perfume Metadata & Luxury Flacon Badge -->
           <div class="profile-wardrobe-card__middle">
-            <!-- Simulated Bottle Silhouette Container -->
-            <div class="profile-wardrobe-card__silhouette-box">
-              <div
-                class="profile-wardrobe-card__flask"
-                [class.profile-wardrobe-card__flask--decant]="item.isDecant">
-                <!-- Liquid Fill Bar -->
-                <div
-                  class="profile-wardrobe-card__liquid"
-                  [class.profile-wardrobe-card__liquid--primary]="item.liquidColor === 'primary'"
-                  [class.profile-wardrobe-card__liquid--secondary]="item.liquidColor === 'secondary'"
-                  [class.profile-wardrobe-card__liquid--error]="item.liquidColor === 'error'"
-                  [class.profile-wardrobe-card__liquid--tertiary]="item.liquidColor === 'tertiary'"
-                  [style.height.%]="item.percentRemaining">
-                </div>
-                <!-- Ml remaining indicator -->
-                <span class="profile-wardrobe-card__liquid-text">{{ item.remainingMl }}ml</span>
-              </div>
+            <div class="profile-wardrobe-card__flacon-badge" [class.profile-wardrobe-card__flacon-badge--decant]="item.isDecant">
+              <span class="material-symbols-outlined profile-wardrobe-card__flacon-icon">
+                {{ item.isDecant ? 'science' : 'sanitizer' }}
+              </span>
+              <span class="profile-wardrobe-card__flacon-vol">{{ item.volumeMl }}ml</span>
             </div>
 
             <!-- Perfume Metadata -->
@@ -427,26 +415,6 @@
               @if (item.notes) {
               <p class="profile-wardrobe-card__notes">{{ item.notes }}</p>
               }
-            </div>
-          </div>
-
-          <!-- Volume Remaining Progress Bar -->
-          <div class="profile-wardrobe-card__volume-meter">
-            <div class="profile-wardrobe-card__meter-header">
-              <span class="profile-wardrobe-card__meter-label">Lượng nước hoa còn lại:</span>
-              <strong class="profile-wardrobe-card__meter-val">
-                ~{{ item.remainingMl }} / {{ item.volumeMl }}ml ({{ item.percentRemaining }}%)
-              </strong>
-            </div>
-            <div class="profile-wardrobe-card__meter-track">
-              <div
-                class="profile-wardrobe-card__meter-fill"
-                [class.profile-wardrobe-card__meter-fill--primary]="item.liquidColor === 'primary'"
-                [class.profile-wardrobe-card__meter-fill--secondary]="item.liquidColor === 'secondary'"
-                [class.profile-wardrobe-card__meter-fill--error]="item.liquidColor === 'error'"
-                [class.profile-wardrobe-card__meter-fill--tertiary]="item.liquidColor === 'tertiary'"
-                [style.width.%]="item.percentRemaining">
-              </div>
             </div>
           </div>
 
@@ -633,24 +601,13 @@
             (ngModelChange)="externalPerfumeForm().name = $event" />
         </div>
 
-        <div class="profile-wardrobe-modal__form-row">
-          <div class="profile-wardrobe-modal__form-group">
-            <label class="profile-wardrobe-modal__label">Dung tích ban đầu (ml)</label>
-            <input
-              type="number"
-              class="profile-wardrobe-modal__input"
-              [ngModel]="externalPerfumeForm().volumeMl"
-              (ngModelChange)="externalPerfumeForm().volumeMl = +$event" />
-          </div>
-
-          <div class="profile-wardrobe-modal__form-group">
-            <label class="profile-wardrobe-modal__label">Lượng còn lại (ml)</label>
-            <input
-              type="number"
-              class="profile-wardrobe-modal__input"
-              [ngModel]="externalPerfumeForm().remainingMl"
-              (ngModelChange)="externalPerfumeForm().remainingMl = +$event" />
-          </div>
+        <div class="profile-wardrobe-modal__form-group">
+          <label class="profile-wardrobe-modal__label">Dung tích chai (ml)</label>
+          <input
+            type="number"
+            class="profile-wardrobe-modal__input"
+            [ngModel]="externalPerfumeForm().volumeMl"
+            (ngModelChange)="externalPerfumeForm().volumeMl = +$event" />
         </div>
 
         <div class="profile-wardrobe-modal__form-group">

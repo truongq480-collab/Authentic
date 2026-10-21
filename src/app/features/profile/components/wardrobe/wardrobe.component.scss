@@ -1098,69 +1098,38 @@
     gap: $space-md;
   }
 
-  // Flask / Bottle Silhouette Simulation
-  &__silhouette-box {
-    width: 72px;
-    height: 104px;
-    background-color: rgba(229, 226, 221, 0.6);
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 6px;
-    position: relative;
+  // Luxury Flacon Badge
+  &__flacon-badge {
+    width: 64px;
+    height: 72px;
+    background-color: $color-surface-lowest;
     border: 1px solid rgba(20, 18, 16, 0.08);
-  }
-
-  &__flask {
-    width: 44px;
-    height: 80px;
-    background-color: rgba(255, 227, 201, 0.3);
-    border: 1px solid rgba(140, 94, 40, 0.3);
     display: flex;
     flex-direction: column;
-    justify-content: flex-end;
-    position: relative;
-    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.05);
-
-    &--decant {
-      width: 24px;
-      height: 84px;
-    }
-  }
-
-  &__liquid {
-    width: 100%;
-    transition: height 0.6s ease;
-
-    &--primary {
-      background: linear-gradient(to top, $color-primary, #f6bb7c);
-    }
-
-    &--secondary {
-      background: linear-gradient(to top, $color-obsidian, #837568);
-    }
-
-    &--error {
-      background: linear-gradient(to top, $color-error, #8c5e28);
-    }
-
-    &--tertiary {
-      background: linear-gradient(to top, $color-primary, $color-gold-champagne);
-    }
-  }
-
-  &__liquid-text {
-    position: absolute;
-    inset: 0;
-    display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 10px;
+    gap: 4px;
+    flex-shrink: 0;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+
+    &--decant {
+      border-color: rgba(140, 94, 40, 0.25);
+      background-color: rgba(255, 227, 201, 0.25);
+    }
+  }
+
+  &__flacon-icon {
+    font-size: 26px;
+    color: $color-primary;
+    line-height: 1;
+  }
+
+  &__flacon-vol {
+    font-size: 11px;
     font-weight: 700;
     color: $color-obsidian;
-    text-shadow: 0 1px 2px rgba(255, 255, 255, 0.8);
-    pointer-events: none;
+    font-family: $font-mono;
+    letter-spacing: -0.02em;
   }
 
   &__details {
@@ -1191,53 +1160,6 @@
     font-style: italic;
     line-height: 1.4;
     margin: 4px 0 0;
-  }
-
-  // Volume Remaining Meter
-  &__volume-meter {
-    margin-top: $space-md;
-  }
-
-  &__meter-header {
-    display: flex;
-    justify-content: space-between;
-    font-size: 11px;
-    margin-bottom: 4px;
-  }
-
-  &__meter-label {
-    color: $text-secondary;
-  }
-
-  &__meter-val {
-    color: $text-primary;
-  }
-
-  &__meter-track {
-    width: 100%;
-    height: 6px;
-    background-color: $color-surface-highest;
-    overflow: hidden;
-  }
-
-  &__meter-fill {
-    height: 100%;
-
-    &--primary {
-      background-color: $color-primary;
-    }
-
-    &--secondary {
-      background-color: $color-obsidian;
-    }
-
-    &--error {
-      background-color: $color-error;
-    }
-
-    &--tertiary {
-      background-color: $color-gold-champagne;
-    }
   }
 
   // Personal Memo

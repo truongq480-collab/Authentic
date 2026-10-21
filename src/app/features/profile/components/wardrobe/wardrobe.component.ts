@@ -76,7 +76,6 @@ export class WardrobeComponent {
     brand: '',
     name: '',
     volumeMl: 100,
-    remainingMl: 100,
     category: 'day_office' as WardrobeCategoryKey,
     note: '',
   });
@@ -108,9 +107,6 @@ export class WardrobeComponent {
       category: 'evening_dating',
       rating: 4.8,
       volumeMl: 70,
-      remainingMl: 50,
-      percentRemaining: 71,
-      liquidColor: 'primary',
       personalNote:
         'Mùi nồng ấm, bám tỏa cực khủng. Hợp áo cashmere hoặc dạ tiệc se lạnh. Xịt tối đa 2 phát.',
       acquiredDate: '18/11/2023',
@@ -129,15 +125,12 @@ export class WardrobeComponent {
       category: 'day_office',
       rating: 5.0,
       volumeMl: 10,
-      remainingMl: 6,
-      percentRemaining: 60,
-      liquidColor: 'secondary',
       personalNote:
         'Mùi gỗ nồng ấm công sở, khô ráo rất thanh lịch. Dùng họp bàn dự án quan trọng tạo phong thái uy tín.',
       acquiredDate: '05/01/2024',
       batchCode: 'Chiết chân không',
       isDecant: true,
-      actionLabel: 'Đặt refill chiết thêm',
+      actionLabel: 'Đặt mua lại',
     },
     {
       id: 'w-lostcherry',
@@ -150,9 +143,6 @@ export class WardrobeComponent {
       category: 'evening_dating',
       rating: 4.9,
       volumeMl: 50,
-      remainingMl: 38,
-      percentRemaining: 76,
-      liquidColor: 'error',
       personalNote:
         'Vị quả anh đào ngâm rượu ngọt lịm hẹn hò speakeasy bar. Cực hợp layer cùng Santal 33.',
       acquiredDate: '14/02/2024',
@@ -171,15 +161,12 @@ export class WardrobeComponent {
       category: 'summer_fresh',
       rating: 4.7,
       volumeMl: 10,
-      remainingMl: 8,
-      percentRemaining: 80,
-      liquidColor: 'tertiary',
       personalNote:
         'Cam bưởi thanh mát tiệc ngoài trời, giải nhiệt nắng nóng Sài Gòn mà không hề bị đại trà.',
       acquiredDate: '29/03/2024',
       batchCode: 'Chiết thủy tinh UV',
       isDecant: true,
-      actionLabel: 'Đặt refill chiết thêm',
+      actionLabel: 'Đặt mua lại',
     },
     {
       id: 'w-angelsshare',
@@ -191,15 +178,12 @@ export class WardrobeComponent {
       category: 'evening_dating',
       rating: 4.9,
       volumeMl: 10,
-      remainingMl: 7,
-      percentRemaining: 70,
-      liquidColor: 'primary',
       personalNote:
         'Ly cognac ấm nồng quyến rũ cho đêm tiệc gala cuối năm. Vị quế và vani lưu hương trên áo khoác dạ.',
       acquiredDate: '12/12/2023',
       batchCode: 'Chiết chân không',
       isDecant: true,
-      actionLabel: 'Đặt refill chiết thêm',
+      actionLabel: 'Đặt mua lại',
     },
     {
       id: 'w-blanche',
@@ -211,9 +195,6 @@ export class WardrobeComponent {
       category: 'day_office',
       rating: 4.8,
       volumeMl: 100,
-      remainingMl: 85,
-      percentRemaining: 85,
-      liquidColor: 'secondary',
       personalNote:
         'Mùi thơm khăn bông mới giặt dưới nắng mai. Dùng vào những buổi sáng thanh bình cà phê đọc sách.',
       acquiredDate: '10/01/2024',
@@ -231,15 +212,12 @@ export class WardrobeComponent {
       category: 'evening_dating',
       rating: 4.9,
       volumeMl: 10,
-      remainingMl: 5,
-      percentRemaining: 50,
-      liquidColor: 'tertiary',
       personalNote:
         'Độ bám tỏa cực kỳ bền bỉ trên 14 tiếng. Mùi xạ hương hoang dại nhưng vô cùng quý tộc.',
       acquiredDate: '15/03/2024',
       batchCode: 'Chiết chân không',
       isDecant: true,
-      actionLabel: 'Đặt refill chiết thêm',
+      actionLabel: 'Đặt mua lại',
     },
     {
       id: 'w-tamdao',
@@ -251,9 +229,6 @@ export class WardrobeComponent {
       category: 'day_office',
       rating: 4.8,
       volumeMl: 75,
-      remainingMl: 40,
-      percentRemaining: 53,
-      liquidColor: 'primary',
       personalNote:
         'Nốt đàn hương thiền tịnh, giúp tinh thần tĩnh lặng tập trung làm việc và suy ngẫm.',
       acquiredDate: '20/04/2024',
@@ -331,9 +306,6 @@ export class WardrobeComponent {
       category: form.category,
       rating: 5.0,
       volumeMl: form.volumeMl,
-      remainingMl: form.remainingMl,
-      percentRemaining: Math.round((form.remainingMl / form.volumeMl) * 100),
-      liquidColor: 'primary',
       personalNote: form.note.trim() || 'Chai sưu tầm riêng của quý khách.',
       acquiredDate: new Date().toLocaleDateString('vi-VN'),
       batchCode: 'Bộ sưu tập riêng',
@@ -350,7 +322,6 @@ export class WardrobeComponent {
       brand: '',
       name: '',
       volumeMl: 100,
-      remainingMl: 100,
       category: 'day_office',
       note: '',
     });
@@ -389,18 +360,18 @@ export class WardrobeComponent {
   }
 
   /**
-   * Xử lý hành động trên từng thẻ: Đặt refill hoặc Ghi chép
+   * Xử lý hành động trên từng thẻ: Đặt mua lại hoặc Ghi chép
    */
   handleCardAction(item: WardrobeItem): void {
-    if (item.actionLabel === 'Đặt refill chiết thêm') {
+    if (item.actionLabel === 'Đặt mua lại' || item.actionLabel === 'Đặt refill chiết thêm') {
       const product =
         MOCK_PERFUMES.find((p) => p.name.includes(item.name.slice(0, 8))) ||
         MOCK_PERFUMES[0];
       const variant =
-        product.variants.find((v) => v.volumeMl === 10) || product.variants[0];
+        product.variants.find((v) => v.volumeMl === item.volumeMl) || product.variants[0];
       this.cartService.addItem(product, variant, 1);
       this.toastNotify.emit(
-        `Đã thêm flacon chiết 10ml refill cho "${item.name}" vào giỏ hàng!`
+        `Đã thêm "${item.name}" (${variant.label || variant.volumeMl + 'ml'}) vào giỏ hàng!`
       );
     } else {
       this.openNoteModal(item);

@@ -42,9 +42,6 @@ export interface IWardrobeItem {
   category?: WardrobeCategoryKey;
   rating?: number;
   volumeMl: number;
-  remainingMl: number;
-  percentRemaining: number;
-  liquidColor?: 'primary' | 'secondary' | 'error' | 'tertiary';
   personalNote?: string;
   acquiredDate: string;
   batchCode?: string;
@@ -123,13 +120,6 @@ const WardrobeItemSchema = new Schema<IWardrobeItem>(
     },
     rating: { type: Number, min: 1, max: 5 },
     volumeMl: { type: Number, required: true },
-    remainingMl: { type: Number, required: true },
-    percentRemaining: { type: Number, required: true },
-    liquidColor: {
-      type: String,
-      enum: ['primary', 'secondary', 'error', 'tertiary'],
-      default: 'primary',
-    },
     personalNote: { type: String },
     acquiredDate: { type: String, required: true },
     batchCode: { type: String },
