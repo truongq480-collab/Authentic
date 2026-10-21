@@ -25,6 +25,10 @@
   line-height: 4rem; // 64px
   letter-spacing: -0.02em;
   word-break: keep-all;
+  font-variant-numeric: lining-nums proportional-nums;
+  -moz-font-feature-settings: 'lnum' 1, 'pnum' 1;
+  -webkit-font-feature-settings: 'lnum' 1, 'pnum' 1;
+  font-feature-settings: 'lnum' 1, 'pnum' 1;
 
   @media (max-width: 767px) {
     font-size: 2.25rem; // 36px
@@ -41,6 +45,10 @@
   line-height: 3rem; // 48px
   letter-spacing: -0.01em;
   word-break: keep-all;
+  font-variant-numeric: lining-nums proportional-nums;
+  -moz-font-feature-settings: 'lnum' 1, 'pnum' 1;
+  -webkit-font-feature-settings: 'lnum' 1, 'pnum' 1;
+  font-feature-settings: 'lnum' 1, 'pnum' 1;
 
   @media (max-width: 767px) {
     font-size: 1.75rem; // 28px
@@ -55,6 +63,10 @@
   font-weight: 500;
   line-height: 2.25rem; // 36px
   word-break: keep-all;
+  font-variant-numeric: lining-nums proportional-nums;
+  -moz-font-feature-settings: 'lnum' 1, 'pnum' 1;
+  -webkit-font-feature-settings: 'lnum' 1, 'pnum' 1;
+  font-feature-settings: 'lnum' 1, 'pnum' 1;
 }
 
 .headline-sm,
@@ -64,6 +76,10 @@
   font-weight: 600;
   line-height: 1.75rem; // 28px
   word-break: keep-all;
+  font-variant-numeric: lining-nums proportional-nums;
+  -moz-font-feature-settings: 'lnum' 1, 'pnum' 1;
+  -webkit-font-feature-settings: 'lnum' 1, 'pnum' 1;
+  font-feature-settings: 'lnum' 1, 'pnum' 1;
 }
 
 // ------------------------------------------------------------------------------
@@ -133,3 +149,40 @@
 .label-amber {
   color: $color-primary;
 }
+
+// ------------------------------------------------------------------------------
+// 4. NUMERIC ALIGNMENT & CURRENCY HARMONIZATION (Anti-Jank & Baseline Alignment)
+// ------------------------------------------------------------------------------
+// Ép lining figures cho toàn bộ các đề mục và tiêu đề phân đoạn
+.num-lining,
+.section-title,
+.pdp-section-title,
+.catalog-header__title,
+.editorial-hero__meta-num {
+  font-variant-numeric: lining-nums proportional-nums;
+  -moz-font-feature-settings: 'lnum' 1, 'pnum' 1;
+  -webkit-font-feature-settings: 'lnum' 1, 'pnum' 1;
+  font-feature-settings: 'lnum' 1, 'pnum' 1;
+}
+
+// Số liệu giá cả, đếm số, mã SKU (Căn thẳng trục dọc)
+.num-tabular,
+.price-val,
+.price-value,
+.currency-num {
+  font-variant-numeric: tabular-nums lining-nums;
+  -moz-font-feature-settings: 'tnum' 1, 'lnum' 1;
+  -webkit-font-feature-settings: 'tnum' 1, 'lnum' 1;
+  font-feature-settings: 'tnum' 1, 'lnum' 1;
+}
+
+// Ký hiệu tiền tệ ₫ và đơn vị ml cân bằng trục baseline quang học
+.currency-symbol,
+.unit-ml {
+  display: inline-block;
+  font-size: 0.88em;
+  vertical-align: baseline;
+  letter-spacing: 0;
+  margin-left: 1px;
+}
+

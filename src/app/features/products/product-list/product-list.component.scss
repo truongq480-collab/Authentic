@@ -139,10 +139,16 @@
   &__title {
     font-family: $font-serif;
     font-size: 32px;
-    line-height: 1.2;
+    line-height: 1.25;
     color: $text-primary;
     margin: 0 0 $space-xs 0;
     font-weight: 500;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px;
+    font-variant-numeric: lining-nums proportional-nums;
+    font-feature-settings: 'lnum' 1, 'pnum' 1;
 
     @media (min-width: 768px) {
       font-size: 40px;
@@ -154,7 +160,11 @@
     font-size: 16px;
     font-weight: 400;
     color: $text-secondary;
-    margin-left: $space-xs;
+    vertical-align: baseline;
+    display: inline-block;
+    letter-spacing: 0;
+    font-variant-numeric: lining-nums tabular-nums;
+    font-feature-settings: 'lnum' 1, 'tnum' 1;
   }
 
   &__desc {
@@ -1240,6 +1250,8 @@
     -webkit-box-orient: vertical;
     overflow: hidden;
     transition: color 0.2s ease;
+    font-variant-numeric: lining-nums proportional-nums;
+    font-feature-settings: 'lnum' 1, 'pnum' 1;
   }
 
   &__notes {

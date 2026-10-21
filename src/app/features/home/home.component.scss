@@ -279,7 +279,14 @@
     font-size: 1.75rem; // 28px
     font-weight: 700;
     color: #1c1c19;
-    line-height: 1;
+    line-height: 1.1;
+    font-variant-numeric: lining-nums proportional-nums;
+    -moz-font-feature-settings: 'lnum' 1, 'pnum' 1;
+    -webkit-font-feature-settings: 'lnum' 1, 'pnum' 1;
+    font-feature-settings: 'lnum' 1, 'pnum' 1;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 4px;
   }
 
   &__meta-label {

@@ -108,6 +108,8 @@
     margin: 0 0 8px 0;
     @include text-clamp(2);
     min-height: 2.7em;
+    font-variant-numeric: lining-nums proportional-nums;
+    font-feature-settings: 'lnum' 1, 'pnum' 1;
   }
 
   &__rating {
@@ -198,6 +200,8 @@
     font-weight: 700;
     color: $color-primary;
     letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums lining-nums;
+    font-feature-settings: 'tnum' 1, 'lnum' 1;
   }
 
   &__add-btn {

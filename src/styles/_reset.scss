@@ -32,6 +32,10 @@ body {
   overflow-x: hidden;
   letter-spacing: -0.01em;
   word-break: keep-all; // Ngăn ngừa tình trạng rớt chữ đơn lẻ trong tiếng Việt
+  font-variant-numeric: lining-nums;
+  -moz-font-feature-settings: 'lnum' 1;
+  -webkit-font-feature-settings: 'lnum' 1;
+  font-feature-settings: 'lnum' 1;
 }
 
 h1, h2, h3, h4, h5, h6 {
@@ -40,6 +44,10 @@ h1, h2, h3, h4, h5, h6 {
   font-weight: 600;
   line-height: 1.25;
   letter-spacing: -0.015em;
+  font-variant-numeric: lining-nums proportional-nums;
+  -moz-font-feature-settings: 'lnum' 1, 'pnum' 1;
+  -webkit-font-feature-settings: 'lnum' 1, 'pnum' 1;
+  font-feature-settings: 'lnum' 1, 'pnum' 1;
 }
 
 a {
