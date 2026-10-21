@@ -166,17 +166,14 @@ export class WishlistService {
 
   constructor() {
     // Tự động phân tách và chuyển đổi Wishlist theo từng tài khoản đăng nhập (Multi-tenant User Scoping)
-    effect(
-      () => {
-        const user = this.authService.currentUser();
-        const prevId = this.currentUserId();
-        const nextId = user ? user.id : 'guest';
+    effect(() => {
+      const user = this.authService.currentUser();
+      const prevId = this.currentUserId();
+      const nextId = user ? user.id : 'guest';
 
-        this.currentUserId.set(nextId);
-        this.syncWishlistOnUserChange(prevId, nextId);
-      },
-      { allowSignalWrites: true }
-    );
+      this.currentUserId.set(nextId);
+      this.syncWishlistOnUserChange(prevId, nextId);
+    });
   }
 
   /**
