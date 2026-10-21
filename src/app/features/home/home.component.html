@@ -565,14 +565,14 @@
         <div class="discovery-tray__selector">
           <div class="discovery-tray__selector-header">
             <div class="discovery-tray__selector-meta">
-              <h3 class="discovery-tray__selector-title">Tuyển Chọn 6 Kiệt Tác Độc Bản Cho Khay 3x10ml:</h3>
+              <h3 class="discovery-tray__selector-title">Tuyển Chọn 6 Kiệt Tác San Chiết (Khay 3x10ml)</h3>
               <p class="discovery-tray__selector-sub">
-                💡 Bấm trực tiếp vào từng chai để thêm/gỡ khỏi khay, hoặc chọn nhanh 1 trong 3 Set Gợi Ý theo chủ đề dưới đây:
+                Tự do chọn 3 mùi hương theo ý muốn hoặc kích hoạt nhanh các bộ phối phong cách:
               </p>
             </div>
 
             <!-- 3 Bộ Gợi Ý Set Sẵn Đa Dạng Theo Bối Cảnh -->
-            <div class="discovery-tray__presets-group" role="group" aria-label="Bộ gợi ý set sẵn theo chủ đề">
+            <div class="discovery-tray__presets-group" role="group" aria-label="Bộ gợi ý phối hương theo chủ đề">
               @for (preset of starterPresets; track preset.key) {
                 <button
                   type="button"
@@ -581,7 +581,7 @@
                   (click)="applyStarterPreset(preset.key)"
                   [title]="preset.desc"
                 >
-                  <span class="discovery-tray__preset-badge">{{ preset.badge }}</span>
+                  <strong class="discovery-tray__preset-badge">{{ preset.badge }}</strong>
                   <span class="discovery-tray__preset-desc">{{ preset.desc }}</span>
                 </button>
               }
@@ -613,12 +613,12 @@
                     <strong>Phù hợp:</strong> {{ vibe.occasion }}
                   </p>
                   <div class="coffret-pill__bottom-row">
-                    <span class="coffret-pill__price">10ml · {{ item.decantPrice | currencyVnd }}</span>
+                    <span class="coffret-pill__price">10ml &bull; {{ item.decantPrice | currencyVnd }}</span>
                     <span class="coffret-pill__action">
                       @if (isInCoffret(item.id)) {
-                        ✓ Đã có trong khay (Bấm để gỡ)
+                        <span class="coffret-pill__action--active">Đã chọn (Gỡ)</span>
                       } @else {
-                        + Đặt vào khay
+                        <span>+ Thêm</span>
                       }
                     </span>
                   </div>

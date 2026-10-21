@@ -112,27 +112,27 @@ export class HomeComponent {
     return this.coffretOriginalTotal() - this.coffretFinalPrice();
   });
 
-  /** 3 Bộ Preset gợi ý chuyên biệt theo từng phong cách sống */
+  /** 3 Bộ phong cách tuyển chọn đặc trưng */
   readonly starterPresets = [
     {
       key: 'balanced' as const,
-      badge: '🌟 Set 1: Cân Bằng Toàn Diện',
-      title: 'Cân Bằng Toàn Diện (Sáng · Chiều · Đêm)',
-      desc: 'Aventus (Công sở) + Santal 33 (Cà phê) + Baccarat 540 (Tiệc tối)',
+      badge: 'Bộ Ba Cân Bằng Toàn Diện',
+      title: 'Bộ Ba Cân Bằng Toàn Diện (Sáng · Chiều · Đêm)',
+      desc: 'Aventus (Công sở) · Santal 33 (Thường nhật) · Baccarat 540 (Dạ tiệc)',
       ids: ['creed-aventus-edp', 'le-labo-santal-33', 'mfk-baccarat-540-extrait'],
     },
     {
       key: 'night' as const,
-      badge: '🍷 Set 2: Tiệc Đêm & Hẹn Hò',
-      title: 'Tiệc Đêm & Hẹn Hò (Ấm Nồng Quyến Rũ)',
-      desc: "Angels' Share (Bar/Hẹn hò) + Oud Wood (Đêm lạnh) + Baccarat 540 (Dạ tiệc)",
+      badge: 'Dạ Khúc Mê Hoặc',
+      title: 'Dạ Khúc Mê Hoặc (Ấm Nồng & Quyến Rũ)',
+      desc: "Angels' Share (Bar/Hẹn hò) · Oud Wood (Đêm lạnh) · Baccarat 540 (Dạ tiệc)",
       ids: ['kilian-angels-share', 'tom-ford-oud-wood', 'mfk-baccarat-540-extrait'],
     },
     {
       key: 'executive' as const,
-      badge: '💼 Set 3: Quý Tộc Doanh Nhân',
-      title: 'Quý Tộc Doanh Nhân (Quyền Lực & Đĩnh Đạc)',
-      desc: 'Aventus (Đối tác) + Oud Wood (Ký kết) + 1861 Naxos (Tiệc mừng)',
+      badge: 'Khí Chất Vương Giả',
+      title: 'Khí Chất Vương Giả (Đĩnh Đạc & Quyền Lực)',
+      desc: 'Aventus (Đối tác) · Oud Wood (Ký kết) · 1861 Naxos (Tiệc mừng)',
       ids: ['creed-aventus-edp', 'tom-ford-oud-wood', 'xerjoff-naxos-1861'],
     },
   ];
@@ -147,9 +147,9 @@ export class HomeComponent {
     icon: string;
   }>({
     type: 'info',
-    icon: 'tips_and_updates',
-    title: 'Khay Khám Phá 3x10ml',
-    message: 'Bấm chọn 3 chai bên dưới hoặc kích hoạt nhanh các Set Gợi Ý để nhận ưu đãi giảm 15% kèm Hộp Nhung.',
+    icon: 'auto_awesome',
+    title: 'Khay Thử Hương 3x10ml',
+    message: 'Khám phá 6 tác phẩm Niche độc bản. Chọn 3 chai bất kỳ hoặc lựa chọn theo phong cách để nhận ưu đãi -15% kèm Hộp Nhung.',
   });
 
   setFeedback(
@@ -185,24 +185,24 @@ export class HomeComponent {
       if (count === 3) {
         this.setFeedback(
           'success',
-          'Khay đã hoàn tất 3/3 chai!',
-          `🎉 Đã chọn đủ 3 chai! Tiết kiệm ${this.coffretSavings().toLocaleString('vi-VN')}₫ (-15%) & Tặng kèm Hộp Nhung cao cấp.`,
+          'Khay đã hoàn tất 3/3 chai',
+          `Khay đã chọn đủ 3 chai. Tiết kiệm ${this.coffretSavings().toLocaleString('vi-VN')} ₫ (-15%) kèm Hộp Nhung Atelier.`,
           'verified'
         );
       } else {
         this.setFeedback(
           'info',
           'Đã đặt vào khay',
-          `✓ Đã thêm ${item.name} vào khay (Đã chọn ${count}/3 chai - còn thiếu ${3 - count} chai).`,
+          `Đã xếp ${item.name} vào khay (${count}/3 chai - còn thiếu ${3 - count} chai).`,
           'add_circle'
         );
       }
     } else {
       this.setFeedback(
         'warn',
-        'Khay đã đầy 3 chai',
-        '⚠️ Khay đã đủ 3 chai. Hãy bấm vào chai có dấu ✓ bên dưới để gỡ bớt nếu muốn đổi mùi khác.',
-        'warning'
+        'Khay đã đủ 3 chai',
+        'Khay đã đủ 3 chai. Quý khách vui lòng chạm vào chai đã chọn để gỡ bớt nếu muốn đổi mùi khác.',
+        'info'
       );
     }
   }
@@ -218,7 +218,7 @@ export class HomeComponent {
       this.setFeedback(
         'remove',
         'Đã gỡ khỏi khay',
-        `✕ Đã gỡ ${removedItem.name} khỏi khay. (Còn ${remaining}/3 chai)`,
+        `Đã đưa ${removedItem.name} ra khỏi khay (${remaining}/3 chai).`,
         'remove_circle_outline'
       );
     }
@@ -230,7 +230,7 @@ export class HomeComponent {
     this.setFeedback(
       'info',
       'Đã làm trống khay',
-      'Đã xóa sạch các chai trong khay. Quý khách có thể tự chọn lại hoặc bấm set gợi ý.',
+      'Đã xóa sạch khay thử hương. Quý khách có thể tự do phối lại 3 nốt hương mới.',
       'restart_alt'
     );
   }
@@ -252,8 +252,8 @@ export class HomeComponent {
       this.activePreset.set(key);
       this.setFeedback(
         'success',
-        `Đã kích hoạt ${preset.badge}`,
-        `✨ Gợi ý ${preset.title}: ${p1.name} + ${p2.name} + ${p3.name} (-15% Combo & Hộp Nhung).`,
+        `Đã áp dụng ${preset.badge}`,
+        `Đã xếp bộ ${preset.title}: ${p1.name} · ${p2.name} · ${p3.name} (-15% Combo & Hộp Nhung).`,
         'auto_awesome'
       );
     }
@@ -266,43 +266,43 @@ export class HomeComponent {
     switch (productId) {
       case 'creed-aventus-edp':
         return {
-          badge: '👑 Lịch Lãm & Quyền Lực',
+          badge: 'Lịch Lãm & Quyền Lực',
           vibe: 'Dứa nướng hun khói & gỗ bạch dương vương giả',
           occasion: 'Công sở, gặp đối tác, ký kết hợp đồng',
         };
       case 'mfk-baccarat-540-extrait':
         return {
-          badge: '✨ Sang Trọng & Lộng Lẫy',
+          badge: 'Sang Trọng & Lộng Lẫy',
           vibe: 'Hạnh nhân đắng & long diên hương ambergris',
           occasion: 'Tiệc tối sang trọng, dạ hội, sự kiện thu đông',
         };
       case 'le-labo-santal-33':
         return {
-          badge: '🌿 Tinh Tế & Trí Thức',
+          badge: 'Tinh Tế & Trí Thức',
           vibe: 'Gỗ đàn hương Úc mộc mạc, giấy cói & da thuộc',
           occasion: 'Cà phê, dạo phố, phong cách tối giản thường nhật',
         };
       case 'kilian-angels-share':
         return {
-          badge: '🍷 Quyến Rũ & Say Đắm',
+          badge: 'Quyến Rũ & Say Đắm',
           vibe: 'Rượu Cognac Pháp ủ sồi, vỏ quế & vani ngọt ấm',
           occasion: 'Hẹn hò lãng mạn, quán bar, đêm mưa lạnh',
         };
       case 'tom-ford-oud-wood':
         return {
-          badge: '💼 Quyền Lực & Đĩnh Đạc',
+          badge: 'Đĩnh Đạc & Trầm Ấm',
           vibe: 'Gỗ trầm hương hoàng gia, cẩm lai & tiêu ấm',
           occasion: 'Họp cấp cao, ký kết hợp đồng, dạ tiệc sang trọng',
         };
       case 'xerjoff-naxos-1861':
         return {
-          badge: '🍯 Ngọt Ngào & Vương Giả',
+          badge: 'Phóng Khoáng & Ngọt Ngào',
           vibe: 'Mật ong vàng Sicili, lá thuốc lá êm & cam chanh Ý',
           occasion: 'Du lịch nghỉ dưỡng, cocktail bar, phong cách phóng khoáng',
         };
       default:
         return {
-          badge: '★ Kiệt Tác Tuyển Chọn',
+          badge: 'Kiệt Tác Tuyển Chọn',
           vibe: 'Nốt hương Niche độc bản cao cấp',
           occasion: 'Mọi thời điểm trong ngày',
         };
