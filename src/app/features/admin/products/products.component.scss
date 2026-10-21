@@ -121,23 +121,16 @@
   &__header-bar {
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    gap: $space-md;
-
-    @media (min-width: 1024px) {
-      flex-direction: row;
-      align-items: flex-end;
-      flex-wrap: wrap;
-      gap: 20px;
-    }
+    align-items: flex-start;
+    gap: 16px;
+    width: 100%;
   }
 
   &__header-left {
     display: flex;
     flex-direction: column;
-    gap: 4px;
-    flex: 1 1 auto;
-    min-width: 0;
+    gap: 6px;
+    width: 100%;
   }
 
   &__eyebrow-wrap {
@@ -166,19 +159,24 @@
   }
 
   &__page-title {
-    font-size: clamp(18px, 2.2vw, 32px);
+    font-size: 26px;
     font-weight: 500;
     letter-spacing: -0.02em;
     color: $color-obsidian;
-    margin: 4px 0 0 0;
+    margin: 2px 0 0 0;
     white-space: nowrap;
+
+    @media (min-width: $breakpoint-desktop) {
+      font-size: 28px;
+    }
   }
 
   &__page-desc {
     font-size: 12px;
     color: $text-secondary;
     margin: 0;
-    max-width: 800px;
+    max-width: 850px;
+    line-height: 1.5;
   }
 
   &__header-actions {
@@ -186,7 +184,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 10px;
-    flex-shrink: 0;
+    width: 100%;
   }
 
   &__btn-secondary {
@@ -403,6 +401,7 @@
     background-color: $color-surface-low;
     z-index: 10;
     border-bottom: 1px solid rgba($color-obsidian, 0.08);
+    white-space: nowrap;
 
     &--inventory {
       min-width: 260px;
