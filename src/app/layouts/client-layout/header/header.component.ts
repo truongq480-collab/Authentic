@@ -4,6 +4,7 @@ import { NgOptimizedImage } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { CartService } from '../../../core/services/cart.service';
 import { AuthService } from '../../../core/services/auth.service';
+import { WishlistService } from '../../../core/services/wishlist.service';
 import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
 
 /**
@@ -20,6 +21,7 @@ import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
 export class HeaderComponent {
   private readonly router = inject(Router);
   private readonly cartService = inject(CartService);
+  private readonly wishlistService = inject(WishlistService);
   readonly authService = inject(AuthService);
 
   readonly isMobileMenuOpen = signal<boolean>(false);
@@ -32,7 +34,7 @@ export class HeaderComponent {
 
   readonly cartCount = this.cartService.itemCount;
   readonly cartTotal = this.cartService.subtotal;
-  readonly wishlistCount = signal<number>(4);
+  readonly wishlistCount = this.wishlistService.count;
 
   toggleMobileMenu(): void {
     this.isMobileMenuOpen.update((open) => !open);

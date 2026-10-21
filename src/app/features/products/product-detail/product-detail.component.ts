@@ -12,6 +12,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { DecimalPipe, NgOptimizedImage } from '@angular/common';
 import { ApiService } from '../../../core/services/api.service';
 import { CartService } from '../../../core/services/cart.service';
+import { WishlistService } from '../../../core/services/wishlist.service';
 import { Product, PerfumeVariant } from '../../../core/models/product.model';
 import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
 import { PerfumeVolumePipe } from '../../../shared/pipes/perfume-volume.pipe';
@@ -51,13 +52,17 @@ export class ProductDetailComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly apiService = inject(ApiService);
   private readonly cartService = inject(CartService);
+  private readonly wishlistService = inject(WishlistService);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly product = signal<Product | null>(null);
   readonly selectedVariant = signal<PerfumeVariant | null>(null);
   readonly selectedImageIndex = signal<number>(0);
   readonly quantity = signal<number>(1);
-  readonly isWishlisted = signal<boolean>(false);
+  readonly isWishlisted = computed<boolean>(() => {
+    const prod = this.product();
+    return prod ? this.wishlistService.isWishlisted(prod.id) : false;
+  });
   readonly addedNotification = signal<string | null>(null);
   readonly activeDetailTab = signal<'scent' | 'sterile' | 'reviews'>('scent');
   readonly reviewFilter = signal<'all' | 'photo' | '10ml' | 'fullbox'>('all');
@@ -221,7 +226,21 @@ export class ProductDetailComponent implements OnInit {
   }
 
   toggleWishlist(): void {
-    this.isWishlisted.update((v) => !v);
+    const prod = this.product();
+    if (!prod) return;
+    this.wishlistService.toggleWishlist({
+      id: prod.id,
+      perfumeId: prod.id,
+      brand: prod.brand,
+      name: prod.name,
+      subtitle: prod.description ? prod.description.slice(0, 60) + '...' : '',
+      tag: 'Yêu thích',
+      collectionBadge: prod.concentration,
+      decantPrice: prod.variants[0]?.price || 0,
+      image: prod.thumbnail || prod.images[0] || '',
+      notes: prod.scentNotes?.heartNotes?.join(', ') || '',
+      stockStatus: 'in_stock',
+    });
   }
 
   setReviewFilter(filter: 'all' | 'photo' | '10ml' | 'fullbox'): void {

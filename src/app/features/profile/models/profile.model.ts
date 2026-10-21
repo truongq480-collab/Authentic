@@ -16,29 +16,7 @@ export type ScentGroupKey = 'all' | 'woody_smoke' | 'amber_vanilla' | 'liquor_co
 export type VolumeFilterKey = 'all' | 'discovery_2ml' | 'decant_10ml' | 'fullbox';
 export type StockStatusKey = 'all' | 'in_stock' | 'lab_aging';
 
-export interface WishlistItem {
-  id: string;
-  brand: string;
-  name: string;
-  subtitle?: string;
-  notes: string;
-  tag: string;
-  collectionBadge?: string;
-  decantPrice: number;
-  originalPrice?: number;
-  fullboxVolume?: string;
-  fullboxPrice?: number;
-  image: string;
-  imageAlt?: string;
-  decantLabel?: string;
-  perfumeId: string;
-  stockStatus?: 'in_stock' | 'lab_aging';
-  stockNote?: string;
-  performanceNote?: string;
-  performanceIcon?: string;
-  scentGroup?: 'woody_smoke' | 'amber_vanilla' | 'liquor_cognac' | 'white_floral';
-  volumeTypes?: ('discovery_2ml' | 'decant_10ml' | 'fullbox')[];
-}
+export type { WishlistItem } from '../../../core/models/wishlist.model';
 
 export interface ActiveDevice {
   id: string;
