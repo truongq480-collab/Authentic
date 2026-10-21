@@ -1,19 +1,21 @@
 import { Component, ChangeDetectionStrategy, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Router, NavigationEnd, RouterLink } from '@angular/router';
+import { Router, NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs';
+import { AuthService } from '../../../core/services/auth.service';
 
 export type UserRoleMode = 'client' | 'pos' | 'admin';
 
 @Component({
   selector: 'app-role-switcher',
-  imports: [RouterLink],
+  imports: [],
   templateUrl: './role-switcher.component.html',
   styleUrl: './role-switcher.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RoleSwitcherComponent {
   private readonly router = inject(Router);
+  private readonly authService = inject(AuthService);
 
   readonly currentRole = signal<UserRoleMode>('client');
   readonly isCollapsed = signal<boolean>(true);
@@ -33,6 +35,17 @@ export class RoleSwitcherComponent {
 
   toggleCollapsed(): void {
     this.isCollapsed.update((v) => !v);
+  }
+
+  switchToRole(role: UserRoleMode, targetPath: string): void {
+    if (role === 'admin') {
+      this.authService.login({ identifier: 'admin@authentic.vn', password: 'Authentic@2026' });
+    } else if (role === 'pos') {
+      this.authService.login({ identifier: 'pos@authentic.vn', password: 'Authentic@2026' });
+    } else if (role === 'client') {
+      this.authService.login({ identifier: 'tram.nguyen@hauteparfum.vn', password: 'Authentic@2026' });
+    }
+    this.router.navigateByUrl(targetPath);
   }
 
   private updateRoleFromUrl(url: string): void {

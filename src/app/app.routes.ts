@@ -3,6 +3,8 @@ import { inject } from '@angular/core';
 import { ClientLayoutComponent } from './layouts/client-layout/client-layout.component';
 import { PosLayoutComponent } from './layouts/pos-layout/pos-layout.component';
 import { AdminLayoutComponent } from './layouts/admin-layout/admin-layout.component';
+import { authGuard } from './core/guards/auth.guard';
+import { adminGuard } from './core/guards/admin.guard';
 
 export const routes: Routes = [
   // 1. Client Storefront Shell
@@ -63,6 +65,7 @@ export const routes: Routes = [
       {
         path: 'profile',
         title: 'Hồ Sơ Cá Nhân & Không Gian Thượng Khách | AUTHENTIC Haute Parfumerie',
+        canActivate: [authGuard],
         loadComponent: () =>
           import('./features/profile/profile.component').then((m) => m.ProfileComponent),
       },
@@ -111,6 +114,7 @@ export const routes: Routes = [
   {
     path: 'pos',
     component: PosLayoutComponent,
+    canActivate: [adminGuard],
     loadChildren: () => import('./features/pos/pos.routes').then((m) => m.POS_ROUTES),
   },
 
@@ -118,6 +122,7 @@ export const routes: Routes = [
   {
     path: 'admin',
     component: AdminLayoutComponent,
+    canActivate: [adminGuard],
     loadChildren: () => import('./features/admin/admin.routes').then((m) => m.ADMIN_ROUTES),
   },
 

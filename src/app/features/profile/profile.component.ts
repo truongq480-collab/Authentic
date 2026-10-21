@@ -106,15 +106,18 @@ export class ProfileComponent implements OnInit {
   readonly userOrders = computed<Order[]>(() => {
     const all = this.apiService.orders();
     const user = this.currentUser();
-    if (!user) return all;
+    if (!user) return [];
     const userFiltered = all.filter(
       (o) =>
-        (user.email && o.customer?.email === user.email) ||
+        (user.email && o.customer?.email?.toLowerCase() === user.email.toLowerCase()) ||
         (user.phone && o.customer?.phone === user.phone) ||
         (user.name && o.customer?.name && o.customer.name.toLowerCase() === user.name.toLowerCase())
     );
-    // Nếu là tài khoản hội viên chưa phát sinh đơn riêng, fallback về danh sách đơn hệ thống để đảm bảo trải nghiệm Live Stepper & Tra cứu
-    return userFiltered.length > 0 ? userFiltered : all;
+    // Nếu là tài khoản hội viên VIP mẫu (Ngọc Trâm) chưa có đơn riêng, dùng danh sách đơn mẫu cho trải nghiệm Live Stepper
+    if (user.id === 'USR-VIP-8899') {
+      return userFiltered.length > 0 ? userFiltered : all;
+    }
+    return userFiltered;
   });
 
   /** Danh sách đơn hàng sau khi lọc theo tab con */

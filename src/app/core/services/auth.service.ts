@@ -33,6 +33,7 @@ export interface UserProfile {
   lifetimeDiscount?: number;
   totalOrdersCount?: number;
   perfumeWardrobeCount?: number;
+  role?: 'admin' | 'cashier' | 'customer';
 }
 
 /** Dữ liệu đăng ký tài khoản hội viên mới */
@@ -63,6 +64,7 @@ export const MOCK_USER_NGOC_TRAM: UserProfile = {
   gender: 'female',
   tier: 'GOLD',
   tierLabel: 'VIP Gold',
+  role: 'customer',
   avatarUrl:
     'https://lh3.googleusercontent.com/aida-public/AB6AXuBt8EEOOjgvjbDpK9CKaQvcji3VUGYtuoYKPw5BMLnbz5VE8Bz7oND4g1k0nEw-GrTRolfjztoINyFlvh67soRZfENqeih7_-qjC45CNvMGGpK72bNd6G04dWvSTjtwe8GNGg1gHt1MM6Y0kmFj_9GlUBiBLiLZuTzjZoW6JQd_BqInukIsI5HmBh_eHzqI46HwRnr43-7o27a3yxgF8Ts6Dh5KO-X21uYENyhYHXXhterGZAGhdBq9XQ',
   points: 4850,
@@ -147,13 +149,78 @@ export class AuthService {
       return { success: false, message: 'Mật khẩu phải từ 6 ký tự trở lên!' };
     }
 
-    // Thiết lập tài khoản đăng nhập thành công
-    const user: UserProfile = {
-      ...MOCK_USER_NGOC_TRAM,
-      name: trimmedId.includes('@') ? trimmedId.split('@')[0] : 'Quý Khách',
-      email: trimmedId.includes('@') ? trimmedId : 'khachhang@authentic.vn',
-      phone: !trimmedId.includes('@') ? trimmedId : '0918 345 678',
-    };
+    const lowerId = trimmedId.toLowerCase();
+    let user: UserProfile;
+
+    // 1. Tài khoản Quản Trị Viên (Admin)
+    if (lowerId.includes('admin')) {
+      user = {
+        id: 'USR-ADMIN-01',
+        memberCode: 'VIP-ADMIN-001',
+        name: 'Quản Trị Viên Authentic',
+        email: trimmedId.includes('@') ? trimmedId : 'admin@authentic.vn',
+        phone: '0901 888 999',
+        tier: 'DIAMOND',
+        tierLabel: 'Quản Trị Viên',
+        role: 'admin',
+        points: 10000,
+        joinedDate: '01/2023',
+        city: 'TP. Hồ Chí Minh',
+        primaryAddress: 'Boutique Flagship Authentic, Quận 1, TP. HCM',
+        twoFactorEnabled: true,
+      };
+    }
+    // 2. Tài khoản Thu Ngân POS Boutique
+    else if (lowerId.includes('pos') || lowerId.includes('cashier')) {
+      user = {
+        id: 'USR-CASHIER-01',
+        memberCode: 'POS-CASHIER-01',
+        name: 'Trần Thu Ngân (POS #01)',
+        email: trimmedId.includes('@') ? trimmedId : 'pos@authentic.vn',
+        phone: '0902 333 444',
+        tier: 'SILVER',
+        tierLabel: 'Thu Ngân POS',
+        role: 'cashier',
+        points: 0,
+        joinedDate: '03/2024',
+        city: 'TP. Hồ Chí Minh',
+      };
+    }
+    // 3. Khách hàng VIP Nguyễn Ngọc Trâm (Tài khoản mẫu có sẵn)
+    else if (lowerId.includes('tram') || lowerId === '0988 345 392' || lowerId === '0988345392') {
+      user = {
+        ...MOCK_USER_NGOC_TRAM,
+        role: 'customer',
+      };
+    }
+    // 4. Các tài khoản khách hàng cá nhân khác nhau (Tạo ID và Profile riêng biệt)
+    else {
+      const slug = lowerId.replace(/[^a-z0-9]/g, '').slice(0, 12) || 'user';
+      const displayName = trimmedId.includes('@')
+        ? trimmedId.split('@')[0]
+        : 'Quý Khách';
+
+      user = {
+        id: `USR-CUST-${slug}`,
+        memberCode: `VIP-MBR-${Math.floor(1000 + Math.random() * 9000)}`,
+        name: displayName.charAt(0).toUpperCase() + displayName.slice(1),
+        email: trimmedId.includes('@') ? trimmedId : `${slug}@customer.authentic.vn`,
+        phone: !trimmedId.includes('@') ? trimmedId : '0918 345 678',
+        gender: 'female',
+        tier: 'SILVER',
+        tierLabel: 'Hội Viên Privé Silver',
+        role: 'customer',
+        points: 500,
+        tierTargetPoints: 2000,
+        nextTierName: 'VIP Gold',
+        lifetimeDiscount: 0,
+        joinedDate: new Date().toLocaleDateString('vi-VN'),
+        city: 'TP. Hồ Chí Minh',
+        twoFactorEnabled: false,
+        totalOrdersCount: 0,
+        perfumeWardrobeCount: 0,
+      };
+    }
 
     this.currentUser.set(user);
     if (dto.rememberMe !== false) {
@@ -217,6 +284,7 @@ export class AuthService {
       birthday: dto.birthday?.trim() || undefined,
       tier: 'SILVER',
       tierLabel: 'Hội Viên Privé Silver',
+      role: 'customer',
       points: 200, // Thưởng 200 điểm chào mừng
       joinedDate: new Date().toISOString().slice(0, 10),
     };

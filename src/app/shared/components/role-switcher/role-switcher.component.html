@@ -24,10 +24,11 @@
   @if (!isCollapsed()) {
     <div class="role-switcher__pills">
       <!-- 1. Client Storefront -->
-      <a
-        routerLink="/home"
+      <button
+        type="button"
         class="role-switcher__pill"
         [class.role-switcher__pill--active]="currentRole() === 'client'"
+        (click)="switchToRole('client', '/')"
         title="Trang chủ mua sắm nước hoa chiết & fullbox"
       >
         <span class="role-switcher__pill-icon">🛍️</span>
@@ -35,13 +36,14 @@
           <span class="role-switcher__pill-name">Khách Mua Hàng</span>
           <span class="role-switcher__pill-path">/home &bull; Web Shop</span>
         </div>
-      </a>
+      </button>
 
       <!-- 2. POS Terminal -->
-      <a
-        routerLink="/pos"
+      <button
+        type="button"
         class="role-switcher__pill"
         [class.role-switcher__pill--active]="currentRole() === 'pos'"
+        (click)="switchToRole('pos', '/pos')"
         title="Máy POS thu ngân tại boutique"
       >
         <span class="role-switcher__pill-icon">💻</span>
@@ -49,13 +51,14 @@
           <span class="role-switcher__pill-name">Thu Ngân POS</span>
           <span class="role-switcher__pill-path">/pos &bull; Quầy Thu Ngân</span>
         </div>
-      </a>
+      </button>
 
       <!-- 3. Admin & Decanting Lab -->
-      <a
-        routerLink="/admin/orders"
+      <button
+        type="button"
         class="role-switcher__pill"
         [class.role-switcher__pill--active]="currentRole() === 'admin'"
+        (click)="switchToRole('admin', '/admin/orders')"
         title="Trạm san chiết vật lý & Quản trị kho Flacon"
       >
         <span class="role-switcher__pill-icon">⚗️</span>
@@ -63,7 +66,7 @@
           <span class="role-switcher__pill-name">Trạm San Chiết Admin</span>
           <span class="role-switcher__pill-path">/admin &bull; Kho &amp; Đơn Hàng</span>
         </div>
-      </a>
+      </button>
     </div>
   }
 </aside>

@@ -116,6 +116,9 @@
     border-radius: $radius-base;
     text-decoration: none;
     color: #c4beb5;
+    cursor: pointer;
+    font: inherit;
+    text-align: left;
     transition: all 0.2s ease;
 
     &:hover {
