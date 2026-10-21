@@ -11,14 +11,12 @@ import {
   AtelierCraftPerk,
   BrandShowcaseItem,
   CustomerStory,
-  AtelierLogEntry,
   SommelierStep,
   HOME_CRAFT_PERKS,
   HOME_CATEGORIES,
   HOME_BESTSELLERS,
   HOME_BRANDS,
   HOME_CUSTOMER_STORIES,
-  TODAY_ATELIER_LOG,
   SOMMELIER_CONVERSATION_STEPS,
 } from './models/home.model';
 
@@ -49,7 +47,6 @@ export class HomeComponent {
   readonly categories: CategorySpotlight[] = HOME_CATEGORIES;
   readonly bestsellersList = signal<BestsellerProduct[]>(HOME_BESTSELLERS);
   readonly brandsList: BrandShowcaseItem[] = HOME_BRANDS;
-  readonly atelierLog: AtelierLogEntry = TODAY_ATELIER_LOG;
   readonly customerStories: CustomerStory[] = HOME_CUSTOMER_STORIES;
   readonly sommelierSteps: SommelierStep[] = SOMMELIER_CONVERSATION_STEPS;
 
