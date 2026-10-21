@@ -3,7 +3,7 @@
  * @description Mongoose Schema cho collection 'articles' (Bài viết cẩm nang mùi hương Niche & CMS Blog).
  */
 
-import { Schema, model, Document } from 'mongoose';
+import mongoose, { Schema, model, Model, Document } from 'mongoose';
 
 export interface IArticle extends Document {
   id: string;
@@ -52,4 +52,4 @@ const ArticleSchema = new Schema<IArticle>(
   },
 );
 
-export const ArticleModel = model<IArticle>('Article', ArticleSchema);
+export const ArticleModel = (mongoose.models['Article'] as Model<IArticle>) || model<IArticle>('Article', ArticleSchema);

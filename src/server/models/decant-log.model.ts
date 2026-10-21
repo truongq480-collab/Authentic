@@ -4,7 +4,7 @@
  * Ghi nhận hao hụt bay hơi 1.5% và trừ kho tinh dầu Flacon thực tế.
  */
 
-import { Schema, model, Document } from 'mongoose';
+import mongoose, { Schema, model, Model, Document } from 'mongoose';
 
 export interface IDecantDeductionLog extends Document {
   id: string;
@@ -51,7 +51,6 @@ const DecantDeductionLogSchema = new Schema<IDecantDeductionLog>(
   },
 );
 
-export const DecantLogModel = model<IDecantDeductionLog>(
-  'DecantLog',
-  DecantDeductionLogSchema,
-);
+export const DecantLogModel =
+  (mongoose.models['DecantLog'] as Model<IDecantDeductionLog>) ||
+  model<IDecantDeductionLog>('DecantLog', DecantDeductionLogSchema);

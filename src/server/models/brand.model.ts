@@ -3,7 +3,7 @@
  * @description Mongoose Schema cho collection 'brands' (Nhà hương / Thương hiệu Niche).
  */
 
-import { Schema, model, Document } from 'mongoose';
+import mongoose, { Schema, model, Model, Document } from 'mongoose';
 
 export interface IBrand extends Document {
   id: string;
@@ -44,4 +44,4 @@ const BrandSchema = new Schema<IBrand>(
   },
 );
 
-export const BrandModel = model<IBrand>('Brand', BrandSchema);
+export const BrandModel = (mongoose.models['Brand'] as Model<IBrand>) || model<IBrand>('Brand', BrandSchema);

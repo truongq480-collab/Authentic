@@ -4,7 +4,7 @@
  * Tuyển tập các bộ 3-5 ống nước hoa 5ml/10ml phục vụ trang xưởng chiết Decant Privé Atelier.
  */
 
-import { Schema, model, Document } from 'mongoose';
+import mongoose, { Schema, model, Model, Document } from 'mongoose';
 
 export interface ICoffretItem {
   brand: string;
@@ -66,7 +66,6 @@ const DiscoveryCoffretSetSchema = new Schema<IDiscoveryCoffretSet>(
   },
 );
 
-export const CoffretModel = model<IDiscoveryCoffretSet>(
-  'Coffret',
-  DiscoveryCoffretSetSchema,
-);
+export const CoffretModel =
+  (mongoose.models['Coffret'] as Model<IDiscoveryCoffretSet>) ||
+  model<IDiscoveryCoffretSet>('Coffret', DiscoveryCoffretSetSchema);

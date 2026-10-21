@@ -4,7 +4,7 @@
  * Hỗ trợ Sổ địa chỉ Haute Parfumerie, Tủ hương cá nhân (Wardrobe) & Danh sách yêu thích (Wishlist).
  */
 
-import { Schema, model, Document } from 'mongoose';
+import mongoose, { Schema, model, Model, Document } from 'mongoose';
 
 export type UserRole = 'CUSTOMER' | 'CASHIER' | 'ADMIN';
 export type VipTier = 'STANDARD' | 'GOLD' | 'PLATINUM' | 'DIAMOND';
@@ -199,4 +199,4 @@ const UserSchema = new Schema<IUser>(
   },
 );
 
-export const UserModel = model<IUser>('User', UserSchema);
+export const UserModel = (mongoose.models['User'] as Model<IUser>) || model<IUser>('User', UserSchema);

@@ -5,7 +5,7 @@
  * { topNotes: [], heartNotes: [], baseNotes: [] }
  */
 
-import { Schema, model, Document } from 'mongoose';
+import mongoose, { Schema, model, Model, Document } from 'mongoose';
 
 export type PerfumeConcentration = 'EDC' | 'EDT' | 'EDP' | 'Parfum' | 'Extrait';
 export type PerfumeGender = 'Men' | 'Women' | 'Unisex';
@@ -141,4 +141,4 @@ const PerfumeSchema = new Schema<IPerfume>(
   },
 );
 
-export const PerfumeModel = model<IPerfume>('Perfume', PerfumeSchema);
+export const PerfumeModel = (mongoose.models['Perfume'] as Model<IPerfume>) || model<IPerfume>('Perfume', PerfumeSchema);

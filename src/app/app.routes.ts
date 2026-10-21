@@ -1,4 +1,5 @@
-import { Routes } from '@angular/router';
+import { Routes, Router } from '@angular/router';
+import { inject } from '@angular/core';
 import { ClientLayoutComponent } from './layouts/client-layout/client-layout.component';
 import { PosLayoutComponent } from './layouts/pos-layout/pos-layout.component';
 import { AdminLayoutComponent } from './layouts/admin-layout/admin-layout.component';
@@ -64,6 +65,20 @@ export const routes: Routes = [
         title: 'Hồ Sơ Cá Nhân & Không Gian Thượng Khách | AUTHENTIC Haute Parfumerie',
         loadComponent: () =>
           import('./features/profile/profile.component').then((m) => m.ProfileComponent),
+      },
+      {
+        path: 'wishlist',
+        redirectTo: () => {
+          const router = inject(Router);
+          return router.createUrlTree(['/profile'], { queryParams: { tab: 'wishlist' } });
+        },
+      },
+      {
+        path: 'yeu-thich',
+        redirectTo: () => {
+          const router = inject(Router);
+          return router.createUrlTree(['/profile'], { queryParams: { tab: 'wishlist' } });
+        },
       },
       {
         path: 'order-tracking',

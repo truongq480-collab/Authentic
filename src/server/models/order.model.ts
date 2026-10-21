@@ -3,7 +3,7 @@
  * @description Mongoose Schema cho collection 'orders' (Đơn hàng Online, POS & Trạm San Chiết Lab).
  */
 
-import { Schema, model, Document } from 'mongoose';
+import mongoose, { Schema, model, Model, Document } from 'mongoose';
 import { PerfumeConcentration } from './perfume.model';
 
 export type OrderChannel = 'ONLINE' | 'POS';
@@ -165,4 +165,4 @@ const OrderSchema = new Schema<IOrder>(
   },
 );
 
-export const OrderModel = model<IOrder>('Order', OrderSchema);
+export const OrderModel = (mongoose.models['Order'] as Model<IOrder>) || model<IOrder>('Order', OrderSchema);

@@ -4,7 +4,7 @@
  * Quản lý chi tiết chai mở nắp #1, các chai nguyên seal dự phòng và ngưỡng cảnh báo cận đáy 15ml.
  */
 
-import { Schema, model, Document } from 'mongoose';
+import mongoose, { Schema, model, Model, Document } from 'mongoose';
 
 export type FlaconStatus = 'OPEN' | 'SEALED' | 'FINISHED';
 
@@ -81,7 +81,6 @@ const ProductFlaconInventorySchema = new Schema<IProductFlaconInventory>(
   },
 );
 
-export const InventoryModel = model<IProductFlaconInventory>(
-  'Inventory',
-  ProductFlaconInventorySchema,
-);
+export const InventoryModel =
+  (mongoose.models['Inventory'] as Model<IProductFlaconInventory>) ||
+  model<IProductFlaconInventory>('Inventory', ProductFlaconInventorySchema);

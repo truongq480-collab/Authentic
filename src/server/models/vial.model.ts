@@ -4,7 +4,7 @@
  * Quản lý các quy cách vỏ chai: 2ml (Sample), 5ml (Travel), 10ml (Signature Gold/Silver), 20ml (Long-term).
  */
 
-import { Schema, model, Document } from 'mongoose';
+import mongoose, { Schema, model, Model, Document } from 'mongoose';
 
 export interface IEmptyVial extends Document {
   id: string;
@@ -41,4 +41,4 @@ const EmptyVialSchema = new Schema<IEmptyVial>(
   },
 );
 
-export const VialModel = model<IEmptyVial>('Vial', EmptyVialSchema);
+export const VialModel = (mongoose.models['Vial'] as Model<IEmptyVial>) || model<IEmptyVial>('Vial', EmptyVialSchema);

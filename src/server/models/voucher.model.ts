@@ -4,7 +4,7 @@
  * Bao gồm cơ chế 100% Decant Cost Offset cho khách hàng mua Fullbox.
  */
 
-import { Schema, model, Document } from 'mongoose';
+import mongoose, { Schema, model, Model, Document } from 'mongoose';
 
 export type DiscountType = 'PERCENTAGE' | 'FIXED_AMOUNT';
 
@@ -68,4 +68,4 @@ const VoucherSchema = new Schema<IVoucher>(
   },
 );
 
-export const VoucherModel = model<IVoucher>('Voucher', VoucherSchema);
+export const VoucherModel = (mongoose.models['Voucher'] as Model<IVoucher>) || model<IVoucher>('Voucher', VoucherSchema);
