@@ -142,6 +142,63 @@ export class HomeComponent {
     this.coffretSlots.set(slots);
   }
 
+  /**
+   * Tự động phối combo 3 chai khám phá hoàn hảo dành cho người mới:
+   * 1. Aventus (Lịch lãm ban ngày / công sở)
+   * 2. Santal 33 (Tinh tế thường nhật / cà phê)
+   * 3. Baccarat Rouge 540 Extrait (Sang trọng tiệc tối)
+   */
+  autoFillStarterCoffret(): void {
+    const list = this.bestsellersList();
+    if (list.length >= 3) {
+      const aventus = list.find((p) => p.id === 'creed-aventus-edp') || list[1];
+      const santal = list.find((p) => p.id === 'le-labo-santal-33') || list[2];
+      const baccarat = list.find((p) => p.id === 'mfk-baccarat-540-extrait') || list[0];
+
+      this.coffretSlots.set([aventus, santal, baccarat]);
+      this.toastMessage.set('✨ Đã tự động phối bộ 3 kiệt tác cân bằng nhất cho bạn!');
+      setTimeout(() => this.toastMessage.set(null), 3000);
+    }
+  }
+
+  /**
+   * Cung cấp phong cách và bối cảnh dùng dễ hiểu cho người mới
+   */
+  getProductVibe(productId: string): { badge: string; vibe: string; occasion: string } {
+    switch (productId) {
+      case 'creed-aventus-edp':
+        return {
+          badge: '👑 Lịch Lãm & Quyền Lực',
+          vibe: 'Dứa nướng hun khói & gỗ bạch dương vương giả',
+          occasion: 'Công sở, gặp đối tác, ký kết hợp đồng',
+        };
+      case 'mfk-baccarat-540-extrait':
+        return {
+          badge: '✨ Sang Trọng & Lộng Lẫy',
+          vibe: 'Hạnh nhân đắng & long diên hương ambergris',
+          occasion: 'Tiệc tối sang trọng, dạ hội, sự kiện thu đông',
+        };
+      case 'le-labo-santal-33':
+        return {
+          badge: '🌿 Tinh Tế & Trí Thức',
+          vibe: 'Gỗ đàn hương Úc mộc mạc, giấy cói & da thuộc',
+          occasion: 'Cà phê, dạo phố, phong cách tối giản thường nhật',
+        };
+      case 'kilian-angels-share':
+        return {
+          badge: '🍷 Quyến Rũ & Say Đắm',
+          vibe: 'Rượu Cognac Pháp ủ sồi, vỏ quế & vani ngọt ấm',
+          occasion: 'Hẹn hò lãng mạn, quán bar, đêm mưa lạnh',
+        };
+      default:
+        return {
+          badge: '★ Kiệt Tác Tuyển Chọn',
+          vibe: 'Nốt hương Niche độc bản cao cấp',
+          occasion: 'Mọi thời điểm trong ngày',
+        };
+    }
+  }
+
   addCoffretBoxToCart(): void {
     if (this.coffretFilledCount() < 3) {
       this.toastMessage.set('Quý khách vui lòng chọn đủ 3 chai để nhận ưu đãi Hộp Khám Phá.');

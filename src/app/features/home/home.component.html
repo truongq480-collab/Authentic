@@ -531,9 +531,26 @@
 
         <!-- Danh sách các chai chiết để gắp vào khay -->
         <div class="discovery-tray__selector">
-          <h3 class="discovery-tray__selector-title">Chọn các tuyệt tác để thêm vào khay của bạn:</h3>
+          <div class="discovery-tray__selector-header">
+            <div class="discovery-tray__selector-meta">
+              <h3 class="discovery-tray__selector-title">Chọn các tuyệt tác để thêm vào khay của bạn:</h3>
+              <p class="discovery-tray__selector-sub">
+                💡 Dành cho người mới: Khuyên chọn 1 chai lịch lãm ban ngày + 1 chai thư giãn thường nhật + 1 chai tiệc tối để có tủ hương cân bằng trọn vẹn.
+              </p>
+            </div>
+            <button
+              type="button"
+              class="discovery-tray__auto-btn"
+              (click)="autoFillStarterCoffret()"
+              title="Tự động chọn 3 mùi hương đại diện kinh điển và cân bằng nhất">
+              <span class="material-symbols-outlined text-[18px]">auto_awesome</span>
+              <span>Gợi Ý Set Sẵn Cho Người Mới</span>
+            </button>
+          </div>
+
           <div class="discovery-tray__pills-row">
             @for (item of bestsellersList(); track item.id) {
+              @let vibe = getProductVibe(item.id);
               <button
                 type="button"
                 class="coffret-pill"
@@ -542,16 +559,28 @@
               >
                 <img [src]="item.image" [alt]="item.name" class="coffret-pill__thumb" />
                 <div class="coffret-pill__info">
-                  <span class="coffret-pill__name">{{ item.name }}</span>
-                  <span class="coffret-pill__price">{{ item.decantPrice | currencyVnd }}</span>
+                  <div class="coffret-pill__header-row">
+                    <span class="coffret-pill__brand">{{ item.brand }}</span>
+                    <span class="coffret-pill__badge">{{ vibe.badge }}</span>
+                  </div>
+                  <strong class="coffret-pill__name">{{ item.name }}</strong>
+                  <p class="coffret-pill__vibe">
+                    <strong>Hương:</strong> {{ vibe.vibe }}
+                  </p>
+                  <p class="coffret-pill__occasion">
+                    <strong>Phù hợp:</strong> {{ vibe.occasion }}
+                  </p>
+                  <div class="coffret-pill__bottom-row">
+                    <span class="coffret-pill__price">10ml · {{ item.decantPrice | currencyVnd }}</span>
+                    <span class="coffret-pill__action">
+                      @if (isInCoffret(item.id)) {
+                        ✓ Đã có trong khay
+                      } @else {
+                        + Đặt vào khay
+                      }
+                    </span>
+                  </div>
                 </div>
-                <span class="coffret-pill__action">
-                  @if (isInCoffret(item.id)) {
-                    ✓ Đã chọn
-                  } @else {
-                    + Đặt vào khay
-                  }
-                </span>
               </button>
             }
           </div>
