@@ -345,6 +345,60 @@ export const HOME_BESTSELLERS: BestsellerProduct[] = [
       base: 'Vani Bourbon Madagascar, Kẹo praline & Gỗ đàn hương',
     },
   },
+  {
+    id: 'tom-ford-oud-wood',
+    name: 'Oud Wood Eau de Parfum',
+    brand: 'Tom Ford',
+    notes: 'Gỗ trầm hương hoàng gia, Gỗ cẩm lai Brazil, Bạch đậu khấu, Tiêu Tứ Xuyên',
+    rating: 4.9,
+    reviewCount: 295,
+    image:
+      'https://lh3.googleusercontent.com/aida-public/AB6AXuAnMSaktUOvMHAGZiMOYYDnOG0FDt8R8JjB6ZO5a1rsuznHY_j-OX6Z80p8knOL78htn8lrH8i8mP2IGp8NRqksf-92X1yZF4l9t0UwfwCWwqriRzinZzwbwbT2mS2U0N2SQYYZwhdAfPx1OifQst7y2NcLU63X0RIoHBp-Ej1Z5NpViq6_HwdO27vksDQBrX9hvCSqHjbjKURuFj3FIUiN-2OGLp52oLP3CudWESkTGPfhpuK3EKc9-Q',
+    badges: ['Batch 2024', 'Chiết Xi-Lanh'],
+    scentFamily: 'woody',
+    decantLabel: 'Chiết 10ml chuẩn',
+    decantPrice: 650000,
+    fullboxLabel: 'Chai gốc 100ml',
+    fullboxPrice: 7800000,
+    honestWarning: 'Hương gỗ trầm ngoại lai đầm ấm và đĩnh đạc. Phù hợp nhất với phong thái trưởng thành, tự tin.',
+    wearPerformance: {
+      longevity: '9 - 11 giờ trên da',
+      sillage: 'Tỏa tinh tế trong bán kính 1 mét',
+      bestOccasion: 'Họp ban quản trị, đàm phán cấp cao, dạ tiệc sang trọng',
+    },
+    scentPyramid: {
+      top: 'Gỗ cẩm lai Brazil, Bạch đậu khấu, Tiêu Tứ Xuyên',
+      heart: 'Gỗ trầm hương Oud, Gỗ đàn hương, Cỏ hương bài',
+      base: 'Đậu Tonka, Vani & Hổ phách quý',
+    },
+  },
+  {
+    id: 'xerjoff-naxos-1861',
+    name: '1861 Naxos Eau de Parfum',
+    brand: 'Xerjoff',
+    notes: 'Mật ong hoa trắng, Lá thuốc lá dịu, Quế Ceylon, Cam Bergamot Sicili',
+    rating: 4.9,
+    reviewCount: 310,
+    image:
+      'https://lh3.googleusercontent.com/aida-public/AB6AXuCZ3N5S_EaNvQx3eqhFbD5BmHyIpn9YzwPMiljRJ8HT8pl55Sh2nz49HTwxIxysNCSZgCGHjNbGbUhw0VICnmkKG4iei2m0tqm7xzPHmOeTLFUBoEuVfB6emfVqdmsoIxtqx6t9lZumzYE-cL_9v8GQvzBRv7GL7vKPVhqJDMOvPi9cOtfM22e9z4y8kJ2hYzqBCn-SzFPWMkzUQgJgQdgkowknx9LK29PGZzuKLboGAg-KXbjCYhmLgA',
+    badges: ['Địa Trung Hải', 'Chiết Xi-Lanh'],
+    scentFamily: 'amber',
+    decantLabel: 'Chiết 10ml chuẩn',
+    decantPrice: 620000,
+    fullboxLabel: 'Chai gốc 100ml',
+    fullboxPrice: 6500000,
+    honestWarning: 'Nốt thuốc lá ngọt hòa quyện mật ong thơm lừng rất đặc trưng nước Ý.',
+    wearPerformance: {
+      longevity: '10 - 14 giờ trên da',
+      sillage: 'Tỏa mạnh mẽ, vương vấn trong không gian',
+      bestOccasion: 'Du lịch nghỉ dưỡng cao cấp, buổi tối ngoài trời, tiệc cocktail',
+    },
+    scentPyramid: {
+      top: 'Cam Bergamot, Chanh vàng Sicili, Hoa oải hương',
+      heart: 'Mật ong hoa trắng, Quế Ceylon, Hạt Cashmeran',
+      base: 'Lá thuốc lá, Đậu Tonka, Vani Madagascar',
+    },
+  },
 ];
 
 /**

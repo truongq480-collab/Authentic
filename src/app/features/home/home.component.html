@@ -527,25 +527,65 @@
               }
             </button>
           </div>
+
+          <!-- Thanh thông báo trạng thái & tương tác của khay (Interactive Feedback Bar) -->
+          <div
+            class="discovery-tray__feedback-bar"
+            [class.discovery-tray__feedback-bar--info]="coffretFeedback().type === 'info'"
+            [class.discovery-tray__feedback-bar--success]="coffretFeedback().type === 'success'"
+            [class.discovery-tray__feedback-bar--warn]="coffretFeedback().type === 'warn'"
+            [class.discovery-tray__feedback-bar--remove]="coffretFeedback().type === 'remove'"
+            role="status"
+          >
+            <div class="discovery-tray__feedback-left">
+              <span class="material-symbols-outlined discovery-tray__feedback-icon">
+                {{ coffretFeedback().icon }}
+              </span>
+              <div class="discovery-tray__feedback-content">
+                <strong class="discovery-tray__feedback-title">{{ coffretFeedback().title }}</strong>
+                <p class="discovery-tray__feedback-msg">{{ coffretFeedback().message }}</p>
+              </div>
+            </div>
+
+            @if (coffretFilledCount() > 0) {
+              <button
+                type="button"
+                class="discovery-tray__feedback-clear-btn"
+                (click)="clearCoffret()"
+                title="Làm trống khay để chọn lại từ đầu"
+              >
+                <span class="material-symbols-outlined text-[16px]">delete_sweep</span>
+                <span>Làm trống khay</span>
+              </button>
+            }
+          </div>
         </div>
 
         <!-- Danh sách các chai chiết để gắp vào khay -->
         <div class="discovery-tray__selector">
           <div class="discovery-tray__selector-header">
             <div class="discovery-tray__selector-meta">
-              <h3 class="discovery-tray__selector-title">Chọn các tuyệt tác để thêm vào khay của bạn:</h3>
+              <h3 class="discovery-tray__selector-title">Tuyển Chọn 6 Kiệt Tác Độc Bản Cho Khay 3x10ml:</h3>
               <p class="discovery-tray__selector-sub">
-                💡 Dành cho người mới: Khuyên chọn 1 chai lịch lãm ban ngày + 1 chai thư giãn thường nhật + 1 chai tiệc tối để có tủ hương cân bằng trọn vẹn.
+                💡 Bấm trực tiếp vào từng chai để thêm/gỡ khỏi khay, hoặc chọn nhanh 1 trong 3 Set Gợi Ý theo chủ đề dưới đây:
               </p>
             </div>
-            <button
-              type="button"
-              class="discovery-tray__auto-btn"
-              (click)="autoFillStarterCoffret()"
-              title="Tự động chọn 3 mùi hương đại diện kinh điển và cân bằng nhất">
-              <span class="material-symbols-outlined text-[18px]">auto_awesome</span>
-              <span>Gợi Ý Set Sẵn Cho Người Mới</span>
-            </button>
+
+            <!-- 3 Bộ Gợi Ý Set Sẵn Đa Dạng Theo Bối Cảnh -->
+            <div class="discovery-tray__presets-group" role="group" aria-label="Bộ gợi ý set sẵn theo chủ đề">
+              @for (preset of starterPresets; track preset.key) {
+                <button
+                  type="button"
+                  class="discovery-tray__preset-btn"
+                  [class.discovery-tray__preset-btn--active]="activePreset() === preset.key"
+                  (click)="applyStarterPreset(preset.key)"
+                  [title]="preset.desc"
+                >
+                  <span class="discovery-tray__preset-badge">{{ preset.badge }}</span>
+                  <span class="discovery-tray__preset-desc">{{ preset.desc }}</span>
+                </button>
+              }
+            </div>
           </div>
 
           <div class="discovery-tray__pills-row">
@@ -556,6 +596,8 @@
                 class="coffret-pill"
                 [class.coffret-pill--selected]="isInCoffret(item.id)"
                 (click)="addToCoffret(item)"
+                [attr.aria-pressed]="isInCoffret(item.id)"
+                [title]="isInCoffret(item.id) ? 'Bấm để gỡ chai này khỏi khay' : 'Bấm để thêm chai này vào khay'"
               >
                 <img [src]="item.image" [alt]="item.name" class="coffret-pill__thumb" />
                 <div class="coffret-pill__info">
@@ -574,7 +616,7 @@
                     <span class="coffret-pill__price">10ml · {{ item.decantPrice | currencyVnd }}</span>
                     <span class="coffret-pill__action">
                       @if (isInCoffret(item.id)) {
-                        ✓ Đã có trong khay
+                        ✓ Đã có trong khay (Bấm để gỡ)
                       } @else {
                         + Đặt vào khay
                       }
@@ -799,5 +841,25 @@
       </div>
     </div>
   </section>
+
+  <!-- ========================================================================= -->
+  <!-- THÔNG BÁO NỔI HAUTE PARFUMERIE (FLOATING TOAST NOTIFICATION)               -->
+  <!-- ========================================================================= -->
+  @if (toastMessage()) {
+    <aside class="atelier-toast" role="status" aria-live="polite">
+      <div class="atelier-toast__icon-wrap">
+        <span class="material-symbols-outlined">auto_awesome</span>
+      </div>
+      <span class="atelier-toast__msg">{{ toastMessage() }}</span>
+      <button
+        type="button"
+        class="atelier-toast__close-btn"
+        (click)="toastMessage.set(null)"
+        aria-label="Đóng thông báo"
+      >
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </aside>
+  }
 </div>
 

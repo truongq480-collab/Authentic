@@ -1501,6 +1501,118 @@
     }
   }
 
+  // Thanh thông báo tương tác của khay (Interactive Feedback Bar)
+  &__feedback-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 20px;
+    border-radius: 6px;
+    margin-top: 16px;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+
+    &--info {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.03) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #e2ddd4;
+
+      .discovery-tray__feedback-icon {
+        color: #d4af37;
+      }
+    }
+
+    &--success {
+      background: linear-gradient(135deg, rgba(46, 125, 50, 0.25) 0%, rgba(27, 94, 32, 0.15) 100%);
+      border: 1px solid rgba(76, 175, 80, 0.5);
+      color: #e8f5e9;
+
+      .discovery-tray__feedback-icon {
+        color: #81c784;
+      }
+    }
+
+    &--warn {
+      background: linear-gradient(135deg, rgba(230, 81, 0, 0.22) 0%, rgba(191, 54, 12, 0.12) 100%);
+      border: 1px solid rgba(255, 152, 0, 0.45);
+      color: #fff3e0;
+
+      .discovery-tray__feedback-icon {
+        color: #ffb74d;
+      }
+    }
+
+    &--remove {
+      background: linear-gradient(135deg, rgba(120, 100, 80, 0.2) 0%, rgba(80, 70, 60, 0.1) 100%);
+      border: 1px solid rgba(200, 180, 150, 0.25);
+      color: #e2ddd4;
+
+      .discovery-tray__feedback-icon {
+        color: #cbb89d;
+      }
+    }
+
+    @include mobile {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+    }
+  }
+
+  &__feedback-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  &__feedback-icon {
+    font-size: 24px;
+    flex-shrink: 0;
+  }
+
+  &__feedback-content {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  &__feedback-title {
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  &__feedback-msg {
+    font-size: 0.8125rem;
+    margin: 0;
+    opacity: 0.92;
+    line-height: 1.45;
+  }
+
+  &__feedback-clear-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    background-color: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 4px;
+    color: #e2ddd4;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+
+    &:hover {
+      background-color: rgba(255, 80, 80, 0.2);
+      border-color: rgba(255, 100, 100, 0.45);
+      color: #ffcdd2;
+    }
+  }
+
   // Khối chọn sản phẩm
   &__selector {
     background-color: #ffffff;
@@ -1512,17 +1624,11 @@
 
   &__selector-header {
     display: flex;
-    justify-content: space-between;
-    align-items: center;
+    flex-direction: column;
     gap: 16px;
-    margin-bottom: 22px;
-    padding-bottom: 18px;
+    margin-bottom: 24px;
+    padding-bottom: 20px;
     border-bottom: 1px solid rgba(0, 0, 0, 0.06);
-
-    @include tablet {
-      flex-direction: column;
-      align-items: stretch;
-    }
   }
 
   &__selector-meta {
@@ -1532,7 +1638,7 @@
   }
 
   &__selector-title {
-    font-size: 1.0625rem;
+    font-size: 1.125rem;
     font-weight: 700;
     color: #1c1c19;
     margin: 0;
@@ -1545,34 +1651,72 @@
     line-height: 1.5;
   }
 
-  &__auto-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 18px;
-    background: linear-gradient(135deg, rgba(140, 94, 40, 0.08) 0%, rgba(197, 153, 72, 0.18) 100%);
-    border: 1px solid rgba(140, 94, 40, 0.35);
-    color: #633f11;
-    font-size: 0.8125rem;
-    font-weight: 700;
-    border-radius: 4px;
+  &__presets-group {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+
+    @include tablet {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &__preset-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 12px 14px;
+    background: #fdfbf7;
+    border: 1px solid #dcd4c7;
+    border-radius: 6px;
+    text-align: left;
     cursor: pointer;
-    white-space: nowrap;
-    transition: all 0.25s ease;
-    box-shadow: 0 2px 8px rgba(140, 94, 40, 0.08);
+    transition: all 0.2s ease;
 
     &:hover {
-      background: linear-gradient(135deg, rgba(140, 94, 40, 0.16) 0%, rgba(197, 153, 72, 0.28) 100%);
+      background: #f7eee2;
       border-color: #8c5e28;
       transform: translateY(-1px);
-      box-shadow: 0 4px 14px rgba(140, 94, 40, 0.18);
+      box-shadow: 0 4px 12px rgba(140, 94, 40, 0.1);
     }
+
+    &--active {
+      background: #f7eee2;
+      border-color: #8c5e28;
+      box-shadow: 0 0 0 1.5px #8c5e28, 0 4px 12px rgba(140, 94, 40, 0.12);
+
+      .discovery-tray__preset-badge {
+        color: #8c5e28;
+        font-weight: 800;
+      }
+    }
+  }
+
+  &__preset-badge {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: #4b361a;
+  }
+
+  &__preset-desc {
+    font-size: 0.75rem;
+    color: #7b7164;
+    line-height: 1.35;
   }
 
   &__pills-row {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(3, 1fr);
     gap: 16px;
+
+    @include desktop {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    @include tablet {
+      grid-template-columns: repeat(2, 1fr);
+    }
 
     @include mobile {
       grid-template-columns: 1fr;
@@ -2463,5 +2607,91 @@
       font-size: 0.75rem;
       margin: 4px 0 0;
     }
+  }
+}
+
+// =============================================================================
+// THÔNG BÁO NỔI HAUTE PARFUMERIE (ATELIER TOAST)
+// =============================================================================
+.atelier-toast {
+  position: fixed;
+  bottom: 28px;
+  right: 28px;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 460px;
+  padding: 14px 18px;
+  background: linear-gradient(135deg, #1c1814 0%, #110e0c 100%);
+  border: 1px solid rgba(197, 153, 72, 0.45);
+  border-radius: 8px;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(12px);
+  animation: atelierToastSlideIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+
+  @include mobile {
+    bottom: 20px;
+    right: 16px;
+    left: 16px;
+    max-width: none;
+  }
+
+  &__icon-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    background: rgba(197, 153, 72, 0.16);
+    border-radius: 50%;
+    color: #dfba6e;
+    flex-shrink: 0;
+
+    .material-symbols-outlined {
+      font-size: 18px;
+    }
+  }
+
+  &__msg {
+    flex: 1;
+    font-size: 0.84375rem;
+    font-weight: 500;
+    color: #f7f3ec;
+    line-height: 1.45;
+  }
+
+  &__close-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    background: transparent;
+    border: none;
+    color: #9c9284;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: color 0.2s ease;
+
+    .material-symbols-outlined {
+      font-size: 18px;
+    }
+
+    &:hover {
+      color: #dfba6e;
+    }
+  }
+}
+
+@keyframes atelierToastSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
   }
 }

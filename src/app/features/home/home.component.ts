@@ -112,14 +112,75 @@ export class HomeComponent {
     return this.coffretOriginalTotal() - this.coffretFinalPrice();
   });
 
+  /** 3 Bộ Preset gợi ý chuyên biệt theo từng phong cách sống */
+  readonly starterPresets = [
+    {
+      key: 'balanced' as const,
+      badge: '🌟 Set 1: Cân Bằng Toàn Diện',
+      title: 'Cân Bằng Toàn Diện (Sáng · Chiều · Đêm)',
+      desc: 'Aventus (Công sở) + Santal 33 (Cà phê) + Baccarat 540 (Tiệc tối)',
+      ids: ['creed-aventus-edp', 'le-labo-santal-33', 'mfk-baccarat-540-extrait'],
+    },
+    {
+      key: 'night' as const,
+      badge: '🍷 Set 2: Tiệc Đêm & Hẹn Hò',
+      title: 'Tiệc Đêm & Hẹn Hò (Ấm Nồng Quyến Rũ)',
+      desc: "Angels' Share (Bar/Hẹn hò) + Oud Wood (Đêm lạnh) + Baccarat 540 (Dạ tiệc)",
+      ids: ['kilian-angels-share', 'tom-ford-oud-wood', 'mfk-baccarat-540-extrait'],
+    },
+    {
+      key: 'executive' as const,
+      badge: '💼 Set 3: Quý Tộc Doanh Nhân',
+      title: 'Quý Tộc Doanh Nhân (Quyền Lực & Đĩnh Đạc)',
+      desc: 'Aventus (Đối tác) + Oud Wood (Ký kết) + 1861 Naxos (Tiệc mừng)',
+      ids: ['creed-aventus-edp', 'tom-ford-oud-wood', 'xerjoff-naxos-1861'],
+    },
+  ];
+
+  readonly activePreset = signal<'balanced' | 'night' | 'executive' | null>(null);
+
+  /** Trạng thái thanh thông báo tương tác của khay */
+  readonly coffretFeedback = signal<{
+    type: 'info' | 'success' | 'warn' | 'remove';
+    title: string;
+    message: string;
+    icon: string;
+  }>({
+    type: 'info',
+    icon: 'tips_and_updates',
+    title: 'Khay Khám Phá 3x10ml',
+    message: 'Bấm chọn 3 chai bên dưới hoặc kích hoạt nhanh các Set Gợi Ý để nhận ưu đãi giảm 15% kèm Hộp Nhung.',
+  });
+
+  private toastTimeoutId: ReturnType<typeof setTimeout> | null = null;
+
+  setFeedback(
+    type: 'info' | 'success' | 'warn' | 'remove',
+    title: string,
+    message: string,
+    icon: string
+  ): void {
+    this.coffretFeedback.set({ type, title, message, icon });
+    this.toastMessage.set(message);
+    if (this.toastTimeoutId) {
+      clearTimeout(this.toastTimeoutId);
+    }
+    this.toastTimeoutId = setTimeout(() => {
+      this.toastMessage.set(null);
+    }, 3500);
+  }
+
   isInCoffret(productId: string): boolean {
     return this.coffretSlots().some((item) => item?.id === productId);
   }
 
   addToCoffret(item: BestsellerProduct): void {
+    // Nếu chai đã có trong khay -> Bấm lại sẽ gỡ ra (Toggle)
     if (this.isInCoffret(item.id)) {
-      this.toastMessage.set(`Chai ${item.name} đã có trong khay.`);
-      setTimeout(() => this.toastMessage.set(null), 2500);
+      const index = this.coffretSlots().findIndex((slot) => slot?.id === item.id);
+      if (index !== -1) {
+        this.removeFromCoffret(index);
+      }
       return;
     }
 
@@ -128,36 +189,82 @@ export class HomeComponent {
     if (emptyIndex !== -1) {
       slots[emptyIndex] = item;
       this.coffretSlots.set(slots);
-      this.toastMessage.set(`Đã đặt ${item.name} vào khay khám phá.`);
-      setTimeout(() => this.toastMessage.set(null), 2500);
+      this.activePreset.set(null);
+      const count = slots.filter(Boolean).length;
+      if (count === 3) {
+        this.setFeedback(
+          'success',
+          'Khay đã hoàn tất 3/3 chai!',
+          `🎉 Đã chọn đủ 3 chai! Tiết kiệm ${this.coffretSavings().toLocaleString('vi-VN')}₫ (-15%) & Tặng kèm Hộp Nhung cao cấp.`,
+          'verified'
+        );
+      } else {
+        this.setFeedback(
+          'info',
+          'Đã đặt vào khay',
+          `✓ Đã thêm ${item.name} vào khay (Đã chọn ${count}/3 chai - còn thiếu ${3 - count} chai).`,
+          'add_circle'
+        );
+      }
     } else {
-      this.toastMessage.set('Khay đã đầy 3 chai. Hãy gỡ bớt 1 chai nếu muốn đổi mùi khác.');
-      setTimeout(() => this.toastMessage.set(null), 3000);
+      this.setFeedback(
+        'warn',
+        'Khay đã đầy 3 chai',
+        '⚠️ Khay đã đủ 3 chai. Hãy bấm vào chai có dấu ✓ bên dưới để gỡ bớt nếu muốn đổi mùi khác.',
+        'warning'
+      );
     }
   }
 
   removeFromCoffret(slotIndex: number): void {
     const slots = [...this.coffretSlots()];
+    const removedItem = slots[slotIndex];
     slots[slotIndex] = null;
     this.coffretSlots.set(slots);
+    this.activePreset.set(null);
+    const remaining = slots.filter(Boolean).length;
+    if (removedItem) {
+      this.setFeedback(
+        'remove',
+        'Đã gỡ khỏi khay',
+        `✕ Đã gỡ ${removedItem.name} khỏi khay. (Còn ${remaining}/3 chai)`,
+        'remove_circle_outline'
+      );
+    }
+  }
+
+  clearCoffret(): void {
+    this.coffretSlots.set([null, null, null]);
+    this.activePreset.set(null);
+    this.setFeedback(
+      'info',
+      'Đã làm trống khay',
+      'Đã xóa sạch các chai trong khay. Quý khách có thể tự chọn lại hoặc bấm set gợi ý.',
+      'restart_alt'
+    );
   }
 
   /**
-   * Tự động phối combo 3 chai khám phá hoàn hảo dành cho người mới:
-   * 1. Aventus (Lịch lãm ban ngày / công sở)
-   * 2. Santal 33 (Tinh tế thường nhật / cà phê)
-   * 3. Baccarat Rouge 540 Extrait (Sang trọng tiệc tối)
+   * Áp dụng bộ gợi ý theo từng phong cách
    */
-  autoFillStarterCoffret(): void {
-    const list = this.bestsellersList();
-    if (list.length >= 3) {
-      const aventus = list.find((p) => p.id === 'creed-aventus-edp') || list[1];
-      const santal = list.find((p) => p.id === 'le-labo-santal-33') || list[2];
-      const baccarat = list.find((p) => p.id === 'mfk-baccarat-540-extrait') || list[0];
+  applyStarterPreset(key: 'balanced' | 'night' | 'executive'): void {
+    const preset = this.starterPresets.find((p) => p.key === key);
+    if (!preset) return;
 
-      this.coffretSlots.set([aventus, santal, baccarat]);
-      this.toastMessage.set('✨ Đã tự động phối bộ 3 kiệt tác cân bằng nhất cho bạn!');
-      setTimeout(() => this.toastMessage.set(null), 3000);
+    const list = this.bestsellersList();
+    const p1 = list.find((p) => p.id === preset.ids[0]);
+    const p2 = list.find((p) => p.id === preset.ids[1]);
+    const p3 = list.find((p) => p.id === preset.ids[2]);
+
+    if (p1 && p2 && p3) {
+      this.coffretSlots.set([p1, p2, p3]);
+      this.activePreset.set(key);
+      this.setFeedback(
+        'success',
+        `Đã kích hoạt ${preset.badge}`,
+        `✨ Gợi ý ${preset.title}: ${p1.name} + ${p2.name} + ${p3.name} (-15% Combo & Hộp Nhung).`,
+        'auto_awesome'
+      );
     }
   }
 
@@ -189,6 +296,18 @@ export class HomeComponent {
           badge: '🍷 Quyến Rũ & Say Đắm',
           vibe: 'Rượu Cognac Pháp ủ sồi, vỏ quế & vani ngọt ấm',
           occasion: 'Hẹn hò lãng mạn, quán bar, đêm mưa lạnh',
+        };
+      case 'tom-ford-oud-wood':
+        return {
+          badge: '💼 Quyền Lực & Đĩnh Đạc',
+          vibe: 'Gỗ trầm hương hoàng gia, cẩm lai & tiêu ấm',
+          occasion: 'Họp cấp cao, ký kết hợp đồng, dạ tiệc sang trọng',
+        };
+      case 'xerjoff-naxos-1861':
+        return {
+          badge: '🍯 Ngọt Ngào & Vương Giả',
+          vibe: 'Mật ong vàng Sicili, lá thuốc lá êm & cam chanh Ý',
+          occasion: 'Du lịch nghỉ dưỡng, cocktail bar, phong cách phóng khoáng',
         };
       default:
         return {
