@@ -214,9 +214,17 @@ export class WishlistService {
 
   private loadStoredWishlist(userId: string): WishlistItem[] {
     const key = this.getStorageKey(userId);
-    // Nếu là tài khoản mẫu VIP Nguyễn Ngọc Trâm hoặc guest lần đầu, cung cấp INITIAL_WISHLIST_ITEMS làm demo
-    const fallback = userId === 'USR-VIP-8899' || userId === 'guest' ? INITIAL_WISHLIST_ITEMS : [];
-    return this.storage.getItem<WishlistItem[]>(key, fallback);
+    // Chỉ tài khoản mẫu VIP Nguyễn Ngọc Trâm có sẵn danh sách yêu thích demo; khách vãng lai (guest) bắt đầu với danh sách rỗng []
+    const fallback = userId === 'USR-VIP-8899' ? INITIAL_WISHLIST_ITEMS : [];
+    const items = this.storage.getItem<WishlistItem[]>(key, fallback);
+
+    // Tự động dọn dẹp nếu localStorage của guest trước đây bị gán nhầm 6 mục demo INITIAL_WISHLIST_ITEMS
+    if (userId === 'guest' && items.length === 6 && items[0]?.id === 'tf-lost-cherry') {
+      this.storage.removeItem(key);
+      return [];
+    }
+
+    return items;
   }
 
   private getStorageKey(userId: string): string {
