@@ -83,9 +83,12 @@ const INITIAL_CART_SAMPLE: CartItem[] = [
 export class CartService {
   private readonly storage = inject(StorageService);
 
-  /** Danh sách các món trong giỏ hàng Online */
+  /** ID của tài khoản đang kích hoạt giỏ hàng ('guest' nếu chưa đăng nhập) */
+  readonly currentUserId = signal<string>(this.resolveInitialUserId());
+
+  /** Danh sách các món trong giỏ hàng Online (theo từng User Scope) */
   readonly items = signal<CartItem[]>(
-    this.storage.getItem<CartItem[]>(STORAGE_KEYS.CLIENT_CART, INITIAL_CART_SAMPLE)
+    this.loadItemsForUser(this.resolveInitialUserId())
   );
 
   /** Tổng số lượng sản phẩm trong giỏ */
@@ -102,7 +105,7 @@ export class CartService {
   readonly appliedVoucher = signal<{ code: string; discount: number; label: string } | null>(
     this.storage.getItem<{ code: string; discount: number; label: string } | null>(
       STORAGE_KEYS.CLIENT_CART + '_voucher',
-      { code: 'ELIXIR100K', discount: 100000, label: 'ELIXIR100K (-100.000đ)' }
+      null
     )
   );
 
@@ -513,7 +516,99 @@ export class CartService {
     this.storage.setItem(STORAGE_KEYS.CLIENT_CART + '_calligraphy_style', style);
   }
 
+  /**
+   * Khóa lưu trữ cục bộ cho giỏ hàng theo User Scope
+   */
+  getCartStorageKey(userId: string): string {
+    return userId === 'guest' ? 'authentic_client_cart_guest' : `authentic_client_cart_${userId}`;
+  }
+
+  /**
+   * Đọc User ID khởi tạo từ phiên đăng nhập an toàn
+   */
+  private resolveInitialUserId(): string {
+    const session = this.storage.getItem<{ id: string } | null>(STORAGE_KEYS.USER_SESSION, null);
+    return session?.id || 'guest';
+  }
+
+  /**
+   * Tải danh sách sản phẩm theo tài khoản
+   */
+  private loadItemsForUser(userId: string): CartItem[] {
+    const key = this.getCartStorageKey(userId);
+    const existing = this.storage.getItem<CartItem[] | null>(key, null);
+    if (existing !== null) {
+      return existing;
+    }
+    // Migration fallback cho giỏ hàng cũ chưa có phân tách key
+    const legacy = this.storage.getItem<CartItem[] | null>(STORAGE_KEYS.CLIENT_CART, null);
+    if (legacy && legacy.length > 0 && userId !== 'guest') {
+      this.storage.setItem(key, legacy);
+      return legacy;
+    }
+    return userId === 'USR-VIP-8899' ? INITIAL_CART_SAMPLE : [];
+  }
+
+  /**
+   * Xử lý đồng bộ giỏ hàng khi người dùng Đăng nhập
+   * - Tự động gộp giỏ hàng khách vãng lai vừa chọn vào giỏ cá nhân của tài khoản
+   * - Chuyển context sang tài khoản mới
+   */
+  handleUserLogin(userId: string): void {
+    const guestKey = this.getCartStorageKey('guest');
+    const guestItems = this.storage.getItem<CartItem[]>(guestKey, []);
+    const userExistingItems = this.loadItemsForUser(userId);
+
+    let mergedItems = [...userExistingItems];
+
+    if (guestItems.length > 0) {
+      for (const gItem of guestItems) {
+        const existingIndex = mergedItems.findIndex((item) => item.cartItemId === gItem.cartItemId);
+        if (existingIndex >= 0) {
+          const updatedQty = mergedItems[existingIndex].quantity + gItem.quantity;
+          mergedItems[existingIndex] = {
+            ...mergedItems[existingIndex],
+            quantity: updatedQty,
+            subtotal: mergedItems[existingIndex].unitPrice * updatedQty,
+          };
+        } else {
+          mergedItems.push(gItem);
+        }
+      }
+      this.storage.removeItem(guestKey);
+    }
+
+    this.currentUserId.set(userId);
+    this.items.set(mergedItems);
+    this.saveToStorage();
+  }
+
+  /**
+   * Xử lý khi người dùng Đăng xuất (Logout)
+   * - Lưu lại giỏ hàng của tài khoản vừa thoát
+   * - Chuyển ngữ cảnh về 'guest'
+   * - Reset giỏ hàng trên giao diện về rỗng (bảo mật quyền riêng tư)
+   */
+  handleUserLogout(): void {
+    const previousUserId = this.currentUserId();
+    if (previousUserId !== 'guest') {
+      this.storage.setItem(this.getCartStorageKey(previousUserId), this.items());
+    }
+
+    this.currentUserId.set('guest');
+    this.items.set([]);
+    this.storage.setItem(this.getCartStorageKey('guest'), []);
+    this.storage.setItem(STORAGE_KEYS.CLIENT_CART, []);
+
+    // Hủy áp dụng voucher và xóa voucher tạm
+    this.appliedVoucher.set(null);
+    this.storage.removeItem(STORAGE_KEYS.CLIENT_CART + '_voucher');
+  }
+
   private saveToStorage(): void {
+    const userKey = this.getCartStorageKey(this.currentUserId());
+    this.storage.setItem(userKey, this.items());
+    // Đồng bộ mirror với key mặc định để các logic legacy vẫn tương thích
     this.storage.setItem(STORAGE_KEYS.CLIENT_CART, this.items());
   }
 }

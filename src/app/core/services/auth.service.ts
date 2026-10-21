@@ -227,6 +227,9 @@ export class AuthService {
       this.storage.setItem(STORAGE_KEYS.USER_SESSION, user);
     }
 
+    // Đồng bộ và tải giỏ hàng riêng của tài khoản
+    this.cartService.handleUserLogin(user.id);
+
     this.closeModal();
     this.showToast(`Chào mừng ${user.name} trở lại AUTHENTIC Privé!`, 'success');
     return { success: true, message: 'Đăng nhập thành công!' };
@@ -252,6 +255,10 @@ export class AuthService {
 
     this.currentUser.set(socialUser);
     this.storage.setItem(STORAGE_KEYS.USER_SESSION, socialUser);
+
+    // Đồng bộ giỏ hàng cá nhân của người dùng mạng xã hội
+    this.cartService.handleUserLogin(socialUser.id);
+
     this.closeModal();
     this.showToast(`Đăng nhập thành công qua ${providerName}! Chào mừng bạn.`, 'success');
   }
@@ -292,6 +299,9 @@ export class AuthService {
     this.currentUser.set(newUser);
     this.storage.setItem(STORAGE_KEYS.USER_SESSION, newUser);
 
+    // Đồng bộ giỏ hàng cho tài khoản mới
+    this.cartService.handleUserLogin(newUser.id);
+
     // Tự động nạp Voucher chào mừng 200.000₫ (PRIVE200K) vào giỏ hàng
     this.cartService.applyWelcomeVoucher();
 
@@ -308,6 +318,9 @@ export class AuthService {
    * Đăng xuất & chuyển về trạng thái khách vãng lai
    */
   logout(): void {
+    // Lưu và dọn sạch giỏ hàng của tài khoản đang đăng xuất
+    this.cartService.handleUserLogout();
+
     this.currentUser.set(null);
     this.storage.removeItem(STORAGE_KEYS.USER_SESSION);
     this.showToast('Đã đăng xuất khỏi AUTHENTIC Privé.', 'info');
@@ -365,6 +378,7 @@ export class AuthService {
             if (dto.rememberMe !== false) {
               this.storage.setItem(STORAGE_KEYS.USER_SESSION, userWithToken);
             }
+            this.cartService.handleUserLogin(res.user.id);
             this.closeModal();
             this.showToast(`Chào mừng ${res.user.name} trở lại AUTHENTIC Privé!`, 'success');
           }
