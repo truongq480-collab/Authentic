@@ -841,25 +841,5 @@
       </div>
     </div>
   </section>
-
-  <!-- ========================================================================= -->
-  <!-- THÔNG BÁO NỔI HAUTE PARFUMERIE (FLOATING TOAST NOTIFICATION)               -->
-  <!-- ========================================================================= -->
-  @if (toastMessage()) {
-    <aside class="atelier-toast" role="status" aria-live="polite">
-      <div class="atelier-toast__icon-wrap">
-        <span class="material-symbols-outlined">auto_awesome</span>
-      </div>
-      <span class="atelier-toast__msg">{{ toastMessage() }}</span>
-      <button
-        type="button"
-        class="atelier-toast__close-btn"
-        (click)="toastMessage.set(null)"
-        aria-label="Đóng thông báo"
-      >
-        <span class="material-symbols-outlined">close</span>
-      </button>
-    </aside>
-  }
 </div>
 

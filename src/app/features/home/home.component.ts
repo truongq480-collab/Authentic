@@ -152,8 +152,6 @@ export class HomeComponent {
     message: 'Bấm chọn 3 chai bên dưới hoặc kích hoạt nhanh các Set Gợi Ý để nhận ưu đãi giảm 15% kèm Hộp Nhung.',
   });
 
-  private toastTimeoutId: ReturnType<typeof setTimeout> | null = null;
-
   setFeedback(
     type: 'info' | 'success' | 'warn' | 'remove',
     title: string,
@@ -161,13 +159,6 @@ export class HomeComponent {
     icon: string
   ): void {
     this.coffretFeedback.set({ type, title, message, icon });
-    this.toastMessage.set(message);
-    if (this.toastTimeoutId) {
-      clearTimeout(this.toastTimeoutId);
-    }
-    this.toastTimeoutId = setTimeout(() => {
-      this.toastMessage.set(null);
-    }, 3500);
   }
 
   isInCoffret(productId: string): boolean {
