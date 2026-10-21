@@ -10,6 +10,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { DecimalPipe, NgOptimizedImage } from '@angular/common';
+import { Title } from '@angular/platform-browser';
 import { ApiService } from '../../../core/services/api.service';
 import { CartService } from '../../../core/services/cart.service';
 import { WishlistService } from '../../../core/services/wishlist.service';
@@ -53,6 +54,7 @@ export class ProductDetailComponent implements OnInit {
   private readonly apiService = inject(ApiService);
   private readonly cartService = inject(CartService);
   private readonly wishlistService = inject(WishlistService);
+  private readonly titleService = inject(Title);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly product = signal<Product | null>(null);
@@ -196,6 +198,10 @@ export class ProductDetailComponent implements OnInit {
       const found = (id ? this.apiService.getProductById(id) : undefined) ?? this.apiService.products()[0];
       this.product.set(found);
       this.selectedImageIndex.set(0);
+
+      if (found) {
+        this.titleService.setTitle(`${found.name} - ${found.brand} | AUTHENTIC Haute Parfumerie`);
+      }
 
       // Mặc định chọn size 10ml Best-Seller nếu có
       const defaultVariant =

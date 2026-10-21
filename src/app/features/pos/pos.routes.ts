@@ -6,14 +6,17 @@ import { ReceiptPreviewComponent } from './receipt-preview/receipt-preview.compo
 export const POS_ROUTES: Routes = [
   {
     path: '',
+    title: 'Quầy Thu Ngân POS Boutique Flagship | AUTHENTIC',
     component: PosTerminalComponent,
   },
   {
     path: 'hold-orders',
+    title: 'Đơn Chờ Xử Lý & Thu Ngân Lưu Tạm • POS | AUTHENTIC',
     component: PosHoldOrdersComponent,
   },
   {
     path: 'receipt/:orderId',
+    title: 'Xem Trước Hóa Đơn Nhiệt K80 • POS | AUTHENTIC',
     component: ReceiptPreviewComponent,
   },
 ];

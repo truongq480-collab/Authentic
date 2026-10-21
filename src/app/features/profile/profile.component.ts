@@ -17,6 +17,7 @@ import { CommonModule } from '@angular/common';
 import { Router, RouterLink, ActivatedRoute } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Title } from '@angular/platform-browser';
 import { AuthService, UserProfile } from '../../core/services/auth.service';
 import { CartService } from '../../core/services/cart.service';
 import { ApiService } from '../../core/services/api.service';
@@ -63,6 +64,7 @@ export class ProfileComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly titleService = inject(Title);
   readonly authService = inject(AuthService);
   readonly cartService = inject(CartService);
   readonly apiService = inject(ApiService);
@@ -241,6 +243,21 @@ export class ProfileComponent implements OnInit {
           primaryAddress: user.primaryAddress || '',
         });
       }
+    });
+
+    // Tự động cập nhật tiêu đề tab trình duyệt theo từng phân hệ con trong Profile
+    effect(() => {
+      const tab = this.activeTab();
+      const tabTitles: Record<ProfileTab, string> = {
+        overview: 'Hồ Sơ Cá Nhân & Không Gian Thượng Khách Privé | AUTHENTIC',
+        orders: 'Lịch Sử Đơn Hàng & Vận Đơn Xe Lạnh • Salon Privé | AUTHENTIC',
+        wishlist: 'Bộ Sưu Tập Nước Hoa Yêu Thích • Salon Privé | AUTHENTIC',
+        wardrobe: 'Tủ Nước Hoa Cá Nhân & Dung Tích Còn Lại • Salon Privé | AUTHENTIC',
+        addresses: 'Sổ Địa Chỉ Giao Hàng Thượng Khách • Salon Privé | AUTHENTIC',
+        vouchers: 'Ví Voucher & Điểm Thưởng VIP Privé • Salon Privé | AUTHENTIC',
+        security: 'Cài Đặt Bảo Mật & Xác Thực 2FA • Salon Privé | AUTHENTIC',
+      };
+      this.titleService.setTitle(tabTitles[tab] || 'Hồ Sơ Cá Nhân | AUTHENTIC');
     });
   }
 

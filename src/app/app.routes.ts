@@ -59,6 +59,7 @@ export const routes: Routes = [
       },
       {
         path: 'checkout',
+        title: 'Thanh Toán An Toàn & Giao Xe Lạnh Chuyên Dụng | AUTHENTIC',
         loadComponent: () =>
           import('./features/cart/checkout/checkout.component').then((m) => m.CheckoutComponent),
       },
@@ -85,6 +86,7 @@ export const routes: Routes = [
       },
       {
         path: 'order-tracking',
+        title: 'Theo Dõi Tiến Trình Vận Đơn Xe Lạnh | AUTHENTIC',
         loadComponent: () =>
           import('./features/orders/order-tracking/order-tracking.component').then(
             (m) => m.OrderTrackingComponent
@@ -92,6 +94,7 @@ export const routes: Routes = [
       },
       {
         path: 'order-tracking/:id',
+        title: 'Chi Tiết Vận Đơn Xe Lạnh | AUTHENTIC',
         loadComponent: () =>
           import('./features/orders/order-tracking/order-tracking.component').then(
             (m) => m.OrderTrackingComponent
@@ -115,6 +118,7 @@ export const routes: Routes = [
     path: 'pos',
     component: PosLayoutComponent,
     canActivate: [adminGuard],
+    title: 'Quầy Thu Ngân POS Boutique Flagship | AUTHENTIC',
     loadChildren: () => import('./features/pos/pos.routes').then((m) => m.POS_ROUTES),
   },
 
@@ -123,6 +127,7 @@ export const routes: Routes = [
     path: 'admin',
     component: AdminLayoutComponent,
     canActivate: [adminGuard],
+    title: 'Trạm Quản Trị Hệ Thống & San Chiết Vật Lý | AUTHENTIC Admin',
     loadChildren: () => import('./features/admin/admin.routes').then((m) => m.ADMIN_ROUTES),
   },
 

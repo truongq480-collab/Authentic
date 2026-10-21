@@ -5,6 +5,7 @@ import { ProductDetailComponent } from './product-detail/product-detail.componen
 export const PRODUCTS_ROUTES: Routes = [
   {
     path: '',
+    title: 'Bộ Sưu Tập Nước Hoa Niche & Flacon Mẹ Nguyên Bản | AUTHENTIC',
     component: ProductListComponent,
   },
   {
