@@ -11,3 +11,5 @@ export * from './decant-log.model';
 export * from './brand.model';
 export * from './voucher.model';
 export * from './article.model';
+export * from './vial.model';
+export * from './coffret.model';

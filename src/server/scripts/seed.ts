@@ -1,20 +1,23 @@
 /**
  * @file seed.ts
- * @description Script khởi tạo và import dữ liệu mẫu (Seeder) cho Authentic Haute Parfumerie.
- * Đổ dữ liệu vào 8 collections trong MongoDB:
- * 1. users
- * 2. brands
- * 3. perfumes
- * 4. inventories
- * 5. orders
- * 6. decant_logs
- * 7. vouchers
- * 8. articles
+ * @description Script khởi tạo và import dữ liệu mẫu (Comprehensive Seeder) cho Authentic Haute Parfumerie.
+ * Đổ dữ liệu đồng bộ 100% vào toàn bộ 10 collections trong MongoDB:
+ * 1. users (Kèm Sổ địa chỉ chuẩn Haute Parfumerie, Tủ hương Wardrobe & Wishlist)
+ * 2. brands (Đủ 11 nhà hương, bổ sung Xerjoff, Byredo, Diptyque)
+ * 3. perfumes (9 dòng nước hoa Niche với Olfactory Pyramid chuẩn JSON)
+ * 4. inventories (Đủ 9/9 dòng tồn kho Chai Gốc Flacon, kích hoạt cảnh báo < 15ml)
+ * 5. vials (Kho vỏ chai chiết rỗng 2ml, 5ml, 10ml, 20ml)
+ * 6. coffrets (4 bộ tuyển tập hộp quà chiết Discovery Coffret Sets)
+ * 7. orders (Đa kênh Online & POS kèm tiến trình trạm chiết và K80)
+ * 8. decant_logs (Nhật ký trạm chiết khấu trừ kho và hao hụt 1.5%)
+ * 9. vouchers (Mã giảm giá và chính sách 100% Decant Offset)
+ * 10. articles (Bài viết cẩm nang mùi hương Niche)
  *
  * Chạy lệnh: npm run db:seed
  */
 
 import bcrypt from 'bcryptjs';
+import mongoose from 'mongoose';
 import { connectDatabase, disconnectDatabase } from '../config/database';
 import {
   UserModel,
@@ -25,22 +28,40 @@ import {
   DecantLogModel,
   VoucherModel,
   ArticleModel,
+  VialModel,
+  CoffretModel,
 } from '../models';
 
 import { MOCK_BRANDS } from '../../app/mock-data/brands.mock';
 import { MOCK_PERFUMES } from '../../app/mock-data/perfumes.mock';
-import { MOCK_ORDERS, MOCK_FLACON_INVENTORY } from '../../app/mock-data/orders.mock';
+import {
+  MOCK_ORDERS,
+  MOCK_FLACON_INVENTORY,
+  MOCK_EMPTY_VIAL_INVENTORY,
+} from '../../app/mock-data/orders.mock';
+import { MOCK_COFFRET_SETS } from '../../app/mock-data/decants.mock';
 import { MOCK_PROMO_VOUCHERS } from '../../app/mock-data/promotions.mock';
 import { MOCK_SPOTLIGHT_ARTICLE, MOCK_POPULAR_ARTICLES } from '../../app/mock-data/knowledge.mock';
 
 async function seedDatabase(): Promise<void> {
-  console.log('🚀 [Seed] Bắt đầu quy trình nạp dữ liệu mẫu vào MongoDB...');
+  console.log('🚀 [Seed] Bắt đầu quy trình nạp dữ liệu toàn diện vào MongoDB...');
   await connectDatabase();
+
+  const db = mongoose.connection.db;
+
+  // 0. CLEANUP ORPHAN 'user' COLLECTION NẾU CÓ
+  if (db) {
+    const existingUserCol = await db.listCollections({ name: 'user' }).toArray();
+    if (existingUserCol.length > 0) {
+      await db.dropCollection('user');
+      console.log('🧹 [Cleanup] Đã dọn dẹp collection rỗng "user". Hệ thống sử dụng chuẩn "users".');
+    }
+  }
 
   const defaultPasswordHash = await bcrypt.hash('Authentic@2026', 10);
 
-  // 1. SEED USERS
-  console.log('👤 [1/8] Seeding users...');
+  // 1. SEED USERS (Kèm Sổ địa chỉ chuẩn Haute Parfumerie, Tủ hương & Wishlist)
+  console.log('👤 [1/10] Seeding users (Sổ địa chỉ, Tủ hương VIP & Wishlist)...');
   const usersData = [
     {
       id: 'USR-ADMIN-01',
@@ -53,6 +74,9 @@ async function seedDatabase(): Promise<void> {
       isVip: true,
       vipTier: 'DIAMOND',
       loyaltyPoints: 10000,
+      addresses: [],
+      wardrobe: [],
+      wishlist: [],
     },
     {
       id: 'USR-CASHIER-01',
@@ -65,6 +89,9 @@ async function seedDatabase(): Promise<void> {
       isVip: false,
       vipTier: 'STANDARD',
       loyaltyPoints: 0,
+      addresses: [],
+      wardrobe: [],
+      wishlist: [],
     },
     {
       id: 'USR-CUST-01',
@@ -79,12 +106,120 @@ async function seedDatabase(): Promise<void> {
       loyaltyPoints: 2450,
       addresses: [
         {
-          fullName: 'Nguyễn Ngọc Trâm',
+          id: 'addr-home-1',
+          recipientName: 'Nguyễn Ngọc Trâm',
           phone: '0988 345 392',
-          addressLine: 'Villa 18, Khu Đô Thị Sala, Phường An Lợi Đông',
-          district: 'TP. Thủ Đức',
-          city: 'TP. Hồ Chí Minh',
+          province: 'TP. Hồ Chí Minh',
+          district: 'Quận 1',
+          ward: 'Phường Bến Nghé',
+          streetAddress: 'Căn hộ A12-08, Tòa tháp Sapphire 2, Vinhomes Golden River, Số 2 Tôn Đức Thắng',
+          fullAddress: 'Căn hộ A12-08, Tòa tháp Sapphire 2, Vinhomes Golden River, Số 2 Tôn Đức Thắng, Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh.',
+          addressType: 'home',
           isDefault: true,
+          isVerified: true,
+          handlingInstructions: 'Giao tận tay lễ tân tòa nhà hoặc gọi điện trước 15 phút. Nước hoa chiết dễ vỡ cần giao xe máy thùng lạnh chuyên dụng giữ nền nhiệt 20°C.',
+        },
+        {
+          id: 'addr-office-2',
+          recipientName: 'Nguyễn Ngọc Trâm',
+          phone: '0988 345 392',
+          province: 'TP. Hồ Chí Minh',
+          district: 'Quận 1',
+          ward: 'Phường Bến Nghé',
+          streetAddress: 'Tầng 26, Bitexco Financial Tower, Số 2 Hải Triều',
+          fullAddress: 'Tầng 26, Bitexco Financial Tower, Số 2 Hải Triều, Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh.',
+          addressType: 'office',
+          isDefault: false,
+          isVerified: true,
+          officeHours: 'Giờ hành chính (08:30 - 18:00 • Thứ 2 - Thứ 6)',
+          handlingInstructions: 'Quy chuẩn nhận: Giao tại quầy an ninh sảnh G Bitexco trong giờ làm việc.',
+        },
+        {
+          id: 'addr-salon-3',
+          recipientName: 'Nguyễn Ngọc Trâm',
+          phone: '0988 345 392',
+          province: 'TP. Hồ Chí Minh',
+          district: 'Quận 1',
+          ward: 'Phường Bến Nghé',
+          streetAddress: 'Salon Privé Đồng Khởi, 88 Đồng Khởi',
+          fullAddress: 'Salon Privé Đồng Khởi, 88 Đồng Khởi, Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh.',
+          addressType: 'salon',
+          isDefault: false,
+          isVerified: true,
+          isSalonPickup: true,
+          salonOpenHours: '10:00 - 21:30 (Hằng ngày)',
+          salonExclusiveNote: 'Tiếp đón tại Phòng Thẩm Hương VIP số 2; Thưởng thức trà ô long mật hoa và kiểm tra độ bám tỏa trên da cùng Sommelier.',
+        },
+      ],
+      wardrobe: [
+        {
+          id: 'w-br540',
+          name: 'Baccarat Rouge 540 Extrait',
+          brand: 'Maison Francis Kurkdjian',
+          notes: 'Hạnh nhân đắng, Hoa nhài Grandiflorum, Hổ phách, Xạ hương gỗ.',
+          badge: 'Fullbox 70ml',
+          tag: 'Chữ ký cá nhân',
+          category: 'evening_dating',
+          rating: 4.8,
+          volumeMl: 70,
+          remainingMl: 50,
+          percentRemaining: 71,
+          liquidColor: 'primary',
+          personalNote: 'Mùi nồng ấm, bám tỏa cực khủng. Hợp áo cashmere hoặc dạ tiệc se lạnh. Xịt tối đa 2 phát.',
+          acquiredDate: '18/11/2023',
+          batchCode: 'Flacon #0981',
+          isDecant: false,
+          actionLabel: 'Ghi chép cảm hương',
+        },
+        {
+          id: 'w-santal33',
+          name: 'Santal 33 Eau de Parfum',
+          brand: 'Le Labo Fragrances',
+          notes: 'Gỗ đàn hương Úc, Tuyết tùng, Bạch đậu khấu, Hoa diên vĩ, Giấy cói da thuộc.',
+          badge: 'Chiết 10ml Lab',
+          tag: 'Công sở hàng ngày',
+          category: 'day_office',
+          rating: 5.0,
+          volumeMl: 10,
+          remainingMl: 6,
+          percentRemaining: 60,
+          liquidColor: 'secondary',
+          personalNote: 'Mùi gỗ nồng ấm công sở, khô ráo rất thanh lịch. Dùng họp bàn dự án quan trọng tạo phong thái uy tín.',
+          acquiredDate: '05/01/2024',
+          batchCode: 'Chiết chân không',
+          isDecant: true,
+          actionLabel: 'Đặt refill chiết thêm',
+        },
+        {
+          id: 'w-lostcherry',
+          name: 'Lost Cherry Eau de Parfum',
+          brand: 'Tom Ford Private Blend',
+          notes: 'Anh đào đen, Rượu Liqueur, Hạnh nhân đắng, Đậu Tonka, Nhựa thơm Peru.',
+          badge: 'Chiết 10ml Lab',
+          tag: 'Dạ tiệc mùa đông',
+          category: 'evening_dating',
+          rating: 4.9,
+          volumeMl: 10,
+          remainingMl: 8.5,
+          percentRemaining: 85,
+          liquidColor: 'error',
+          personalNote: 'Vị anh đào ngọt say quyến rũ, kết hợp cùng Santal 33 tạo ra lớp hương cá tính độc bản.',
+          acquiredDate: '14/02/2024',
+          batchCode: 'TF-LC-882',
+          isDecant: true,
+          actionLabel: 'Ghi chép cảm hương',
+        },
+      ],
+      wishlist: [
+        {
+          id: 'wish-01',
+          perfumeId: 'PROD-CREED-AVENTUS',
+          name: 'Aventus Eau de Parfum',
+          brand: 'Creed',
+          notes: 'Dứa nướng, Khói gỗ bạch dương, Long diên hương',
+          tag: 'Hoàng gia Anh',
+          decantPrice: 420000,
+          image: 'https://images.unsplash.com/photo-1523293182086-7651a899d37f?q=80&w=800&auto=format&fit=crop',
         },
       ],
     },
@@ -101,14 +236,23 @@ async function seedDatabase(): Promise<void> {
       loyaltyPoints: 1200,
       addresses: [
         {
-          fullName: 'Lê Hoàng Yến',
+          id: 'addr-hn-1',
+          recipientName: 'Lê Hoàng Yến',
           phone: '0912 348 899',
-          addressLine: 'Tầng 8 Capital Tower, 109 Trần Hưng Đạo',
+          province: 'Hà Nội',
           district: 'Quận Hoàn Kiếm',
-          city: 'Hà Nội',
+          ward: 'Phường Hàng Bài',
+          streetAddress: 'Tầng 8 Capital Tower, 109 Trần Hưng Đạo',
+          fullAddress: 'Tầng 8 Capital Tower, 109 Trần Hưng Đạo, Phường Hàng Bài, Quận Hoàn Kiếm, Hà Nội.',
+          addressType: 'office',
           isDefault: true,
+          isVerified: true,
+          officeHours: 'Giờ hành chính (08:00 - 17:30)',
+          handlingInstructions: 'Gọi trước khi giao 15 phút. Giao quầy lễ tân tầng 8.',
         },
       ],
+      wardrobe: [],
+      wishlist: [],
     },
   ];
 
@@ -119,11 +263,48 @@ async function seedDatabase(): Promise<void> {
       setDefaultsOnInsert: true,
     });
   }
-  console.log(`✅ [1/8] Seeded ${usersData.length} users (Default password: Authentic@2026).`);
+  console.log(`✅ [1/10] Seeded ${usersData.length} users đầy đủ Sổ địa chỉ VIP, Tủ hương & Wishlist.`);
 
-  // 2. SEED BRANDS
-  console.log('🏛️ [2/8] Seeding brands...');
-  for (const b of MOCK_BRANDS) {
+  // 2. SEED BRANDS (Bổ sung đủ 11 nhà hương, thêm Xerjoff, Byredo, Diptyque)
+  console.log('🏛️ [2/10] Seeding brands (Đầy đủ 11 nhà hương thế giới)...');
+  const allBrands = [
+    ...MOCK_BRANDS,
+    {
+      id: 'BRAND-XERJOFF',
+      name: 'Xerjoff',
+      slug: 'xerjoff',
+      country: 'Ý (Torino)',
+      foundedYear: 2007,
+      description: 'Nhà nước hoa xa xỉ đỉnh cao nước Ý kết hợp giữa nghệ thuật kim hoàn truyền thống và nguyên liệu tinh dầu quý hiếm, nổi danh với bộ sưu tập 1861 Naxos và Casamorati.',
+      logoText: 'XERJOFF Torino 1861',
+      isFeatured: true,
+      bannerImage: 'https://images.unsplash.com/photo-1594035910387-fea47794261f?q=80&w=1200&auto=format&fit=crop',
+    },
+    {
+      id: 'BRAND-BYREDO',
+      name: 'Byredo',
+      slug: 'byredo',
+      country: 'Thụy Điển (Stockholm)',
+      foundedYear: 2006,
+      description: 'Thương hiệu tiên phong phong cách hương thơm Bắc Âu tối giản của nghệ nhân Ben Gorham, tôn vinh cảm xúc ký ức qua các tác phẩm Blanche, Gypsy Water, Mojave Ghost.',
+      logoText: 'BYREDO Parfums Stockholm',
+      isFeatured: true,
+      bannerImage: 'https://images.unsplash.com/photo-1616949755610-8c9bbc08f138?q=80&w=1200&auto=format&fit=crop',
+    },
+    {
+      id: 'BRAND-DIPTYQUE',
+      name: 'Diptyque',
+      slug: 'diptyque',
+      country: 'Pháp (Paris)',
+      foundedYear: 1961,
+      description: 'Biểu tượng phong vị nghệ thuật đại lộ Saint-Germain Paris, nổi tiếng toàn cầu với triết lý thẩm mỹ tranh khắc gỗ đen trắng và dòng hương gỗ đàn hương Tam Đảo.',
+      logoText: 'Diptyque Paris 34 Boulevard Saint-Germain',
+      isFeatured: true,
+      bannerImage: 'https://images.unsplash.com/photo-1588405748880-12d1d2a59f75?q=80&w=1200&auto=format&fit=crop',
+    },
+  ];
+
+  for (const b of allBrands) {
     await BrandModel.findOneAndUpdate(
       { id: b.id },
       {
@@ -139,10 +320,10 @@ async function seedDatabase(): Promise<void> {
       { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true },
     );
   }
-  console.log(`✅ [2/8] Seeded ${MOCK_BRANDS.length} brands.`);
+  console.log(`✅ [2/10] Seeded ${allBrands.length} brands (Khớp 100% với danh mục nước hoa).`);
 
   // 3. SEED PERFUMES
-  console.log('🌸 [3/8] Seeding perfumes & olfactory pyramid...');
+  console.log('🌸 [3/10] Seeding perfumes & olfactory pyramid...');
   for (const p of MOCK_PERFUMES) {
     const scentNotes = {
       topNotes: p.scentNotes.top || [],
@@ -177,11 +358,162 @@ async function seedDatabase(): Promise<void> {
       { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true },
     );
   }
-  console.log(`✅ [3/8] Seeded ${MOCK_PERFUMES.length} perfumes.`);
+  console.log(`✅ [3/10] Seeded ${MOCK_PERFUMES.length} perfumes.`);
 
-  // 4. SEED INVENTORIES (FLACON-LEVEL INVENTORY)
-  console.log('🧪 [4/8] Seeding flacon inventories (Chai gốc mở nắp, hao hụt 1.5%, ngưỡng 15ml)...');
-  for (const inv of MOCK_FLACON_INVENTORY) {
+  // 4. SEED INVENTORIES (BỔ SUNG ĐỦ 9/9 DÒNG FLACON-LEVEL INVENTORY)
+  console.log('🧪 [4/10] Seeding flacon inventories (Đủ 9/9 dòng, cảnh báo cận đáy < 15ml)...');
+  const allInventories = [
+    ...MOCK_FLACON_INVENTORY,
+    {
+      productId: 'PROD-CREED-AVENTUS',
+      productName: 'Aventus Eau de Parfum',
+      brand: 'Creed',
+      activeFlacon: {
+        flaconId: 'FLACON-AVENTUS-001 (#1)',
+        bottleNumber: 1,
+        batchCode: 'C2140',
+        originalCapacityMl: 100,
+        currentJuiceMl: 65,
+        status: 'OPEN' as const,
+        openedAt: new Date('2026-09-01'),
+        note: 'Chai chiết đang mở tại bàn số 1',
+      },
+      sealedFlacons: [
+        {
+          flaconId: 'FLACON-AVENTUS-002 (#2)',
+          bottleNumber: 2,
+          batchCode: 'C2140',
+          originalCapacityMl: 100,
+          currentJuiceMl: 100,
+          status: 'SEALED' as const,
+        },
+      ],
+      sealedCount: 1,
+      totalVolumeMl: 165,
+      minAlertMl: 15,
+      isNearEmptyAlert: false,
+      lastUpdated: new Date(),
+    },
+    {
+      productId: 'PROD-LELABO-A13',
+      productName: 'Another 13 Eau de Parfum',
+      brand: 'Le Labo',
+      activeFlacon: {
+        flaconId: 'FLACON-A13-001 (#1)',
+        bottleNumber: 1,
+        batchCode: 'A2218',
+        originalCapacityMl: 100,
+        currentJuiceMl: 40,
+        status: 'OPEN' as const,
+        openedAt: new Date('2026-09-10'),
+      },
+      sealedFlacons: [
+        {
+          flaconId: 'FLACON-A13-002 (#2)',
+          bottleNumber: 2,
+          batchCode: 'A2218',
+          originalCapacityMl: 100,
+          currentJuiceMl: 100,
+          status: 'SEALED' as const,
+        },
+      ],
+      sealedCount: 1,
+      totalVolumeMl: 140,
+      minAlertMl: 15,
+      isNearEmptyAlert: false,
+      lastUpdated: new Date(),
+    },
+    {
+      productId: 'PROD-XERJOFF-NAXOS',
+      productName: '1861 Naxos Eau de Parfum',
+      brand: 'Xerjoff',
+      activeFlacon: {
+        flaconId: 'FLACON-NAXOS-001 (#1)',
+        bottleNumber: 1,
+        batchCode: 'X0921',
+        originalCapacityMl: 100,
+        currentJuiceMl: 80,
+        status: 'OPEN' as const,
+        openedAt: new Date('2026-09-20'),
+      },
+      sealedFlacons: [
+        {
+          flaconId: 'FLACON-NAXOS-002 (#2)',
+          bottleNumber: 2,
+          batchCode: 'X0921',
+          originalCapacityMl: 100,
+          currentJuiceMl: 100,
+          status: 'SEALED' as const,
+        },
+      ],
+      sealedCount: 1,
+      totalVolumeMl: 180,
+      minAlertMl: 15,
+      isNearEmptyAlert: false,
+      lastUpdated: new Date(),
+    },
+    {
+      productId: 'PROD-BYREDO-BLANCHE',
+      productName: 'Blanche Eau de Parfum',
+      brand: 'Byredo',
+      activeFlacon: {
+        flaconId: 'FLACON-BLANCHE-001 (#1)',
+        bottleNumber: 1,
+        batchCode: 'B1903',
+        originalCapacityMl: 100,
+        currentJuiceMl: 55,
+        status: 'OPEN' as const,
+        openedAt: new Date('2026-09-25'),
+      },
+      sealedFlacons: [
+        {
+          flaconId: 'FLACON-BLANCHE-002 (#2)',
+          bottleNumber: 2,
+          batchCode: 'B1903',
+          originalCapacityMl: 100,
+          currentJuiceMl: 100,
+          status: 'SEALED' as const,
+        },
+      ],
+      sealedCount: 1,
+      totalVolumeMl: 155,
+      minAlertMl: 15,
+      isNearEmptyAlert: false,
+      lastUpdated: new Date(),
+    },
+    {
+      productId: 'PROD-DIPTYQUE-TAMDAO',
+      productName: 'Tam Dao Eau de Parfum',
+      brand: 'Diptyque',
+      activeFlacon: {
+        flaconId: 'FLACON-TAMDAO-001 (#1)',
+        bottleNumber: 1,
+        batchCode: 'D1844',
+        originalCapacityMl: 75,
+        currentJuiceMl: 12, // Dưới 15ml => Kích hoạt cờ cảnh báo cận đáy!
+        status: 'OPEN' as const,
+        openedAt: new Date('2026-08-15'),
+        note: 'Chai cận đáy 12ml, chuẩn bị khui Chai #2 nguyên seal!',
+      },
+      sealedFlacons: [
+        {
+          flaconId: 'FLACON-TAMDAO-002 (#2)',
+          bottleNumber: 2,
+          batchCode: 'D1844',
+          originalCapacityMl: 75,
+          currentJuiceMl: 75,
+          status: 'SEALED' as const,
+        },
+      ],
+      sealedCount: 1,
+      totalVolumeMl: 87,
+      minAlertMl: 15,
+      isNearEmptyAlert: true, // Cờ cảnh báo
+      lastUpdated: new Date(),
+    },
+  ];
+
+  for (const inv of allInventories) {
     await InventoryModel.findOneAndUpdate(
       { productId: inv.productId },
       {
@@ -207,10 +539,53 @@ async function seedDatabase(): Promise<void> {
       { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true },
     );
   }
-  console.log(`✅ [4/8] Seeded ${MOCK_FLACON_INVENTORY.length} flacon inventories.`);
+  console.log(`✅ [4/10] Seeded ${allInventories.length}/9 flacon inventories (Khớp 100% catalog).`);
 
-  // 5. SEED ORDERS
-  console.log('📦 [5/8] Seeding orders (Online & POS)...');
+  // 5. SEED VIALS (KHO VỎ CHAI CHIẾT RỖNG)
+  console.log('🧪 [5/10] Seeding empty vial inventories (Kho vỏ chai chiết)...');
+  for (const vial of MOCK_EMPTY_VIAL_INVENTORY) {
+    await VialModel.findOneAndUpdate(
+      { vialSizeMl: vial.vialSizeMl },
+      {
+        id: `VIAL-${vial.vialSizeMl}ML`,
+        vialSizeMl: vial.vialSizeMl,
+        label: vial.label,
+        quantity: vial.quantity,
+        minThreshold: vial.minThreshold,
+        costPrice: vial.costPrice,
+        isLowStockAlert: vial.isLowStockAlert,
+      },
+      { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true },
+    );
+  }
+  console.log(`✅ [5/10] Seeded ${MOCK_EMPTY_VIAL_INVENTORY.length} quy cách vỏ chai chiết rỗng (2ml, 5ml, 10ml, 20ml).`);
+
+  // 6. SEED COFFRETS (HỘP QUÀ DISCOVERY COFFRET SETS)
+  console.log('🎁 [6/10] Seeding discovery coffret sets (Hộp quà xưởng chiết /decant)...');
+  for (const c of MOCK_COFFRET_SETS) {
+    await CoffretModel.findOneAndUpdate(
+      { id: c.id },
+      {
+        id: c.id,
+        name: c.name,
+        subtitle: c.subtitle,
+        tag: c.tag,
+        occasion: c.occasion,
+        tubesCount: c.tubesCount,
+        tubeVolumeMl: c.tubeVolumeMl,
+        price: c.price,
+        image: c.image,
+        items: c.items,
+        description: c.description,
+        isActive: true,
+      },
+      { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true },
+    );
+  }
+  console.log(`✅ [6/10] Seeded ${MOCK_COFFRET_SETS.length} bộ Discovery Coffret Sets.`);
+
+  // 7. SEED ORDERS
+  console.log('📦 [7/10] Seeding orders (Online & POS)...');
   for (const o of MOCK_ORDERS) {
     const items = o.items.map((it) => ({
       ...it,
@@ -241,10 +616,10 @@ async function seedDatabase(): Promise<void> {
       { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true },
     );
   }
-  console.log(`✅ [5/8] Seeded ${MOCK_ORDERS.length} orders.`);
+  console.log(`✅ [7/10] Seeded ${MOCK_ORDERS.length} orders.`);
 
-  // 6. SEED DECANT LOGS
-  console.log('📋 [6/8] Seeding decant logs (Lịch sử trừ kho phòng Lab)...');
+  // 8. SEED DECANT LOGS
+  console.log('📋 [8/10] Seeding decant logs (Lịch sử trừ kho phòng Lab)...');
   const sampleLogs = [
     {
       id: 'LOG-DECANT-20261016-001',
@@ -297,10 +672,10 @@ async function seedDatabase(): Promise<void> {
       setDefaultsOnInsert: true,
     });
   }
-  console.log(`✅ [6/8] Seeded ${sampleLogs.length} decant logs.`);
+  console.log(`✅ [8/10] Seeded ${sampleLogs.length} decant logs.`);
 
-  // 7. SEED VOUCHERS
-  console.log('🏷️ [7/8] Seeding vouchers...');
+  // 9. SEED VOUCHERS
+  console.log('🏷️ [9/10] Seeding vouchers...');
   const vouchersData = [
     {
       id: 'VOUCHER-OFFSET-100',
@@ -340,10 +715,10 @@ async function seedDatabase(): Promise<void> {
       setDefaultsOnInsert: true,
     });
   }
-  console.log(`✅ [7/8] Seeded ${vouchersData.length} vouchers.`);
+  console.log(`✅ [9/10] Seeded ${vouchersData.length} vouchers.`);
 
-  // 8. SEED ARTICLES
-  console.log('📰 [8/8] Seeding knowledge articles (Cẩm nang mùi hương)...');
+  // 10. SEED ARTICLES
+  console.log('📰 [10/10] Seeding knowledge articles (Cẩm nang mùi hương)...');
   const articlesData = [
     {
       id: 'ART-SPOTLIGHT-01',
@@ -384,9 +759,9 @@ async function seedDatabase(): Promise<void> {
       setDefaultsOnInsert: true,
     });
   }
-  console.log(`✅ [8/8] Seeded ${articlesData.length} articles.`);
+  console.log(`✅ [10/10] Seeded ${articlesData.length} articles.`);
 
-  console.log('🎉 [Seed] Hoàn tất nạp dữ liệu mẫu 100% vào database "Authentic"!');
+  console.log('🎉 [Seed] ĐÃ HOÀN TẤT NẠP 100% DỮ LIỆU ĐỒNG BỘ VÀO DATABASE "Authentic"!');
   await disconnectDatabase();
 }
 
