@@ -225,16 +225,13 @@
   // 3. NAVIGATION TABS
   &__nav-bar {
     display: flex;
-    flex-direction: column;
-    gap: 12px;
-    border-bottom: 1px solid $color-surface-highest;
-    padding-bottom: 2px;
-
-    @media (min-width: 1024px) {
-      flex-direction: row;
-      align-items: center;
-      justify-content: space-between;
-    }
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-sm $space-md;
+    border-bottom: 1px solid rgba($color-obsidian, 0.08);
+    padding-bottom: 0;
+    margin-bottom: $space-xs;
   }
 
   &__tab-btn-group {
@@ -242,24 +239,42 @@
     align-items: center;
     gap: 4px;
     overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
   }
 
   &__tab-btn {
-    padding: 12px 20px;
+    position: relative;
+    padding: 13px 18px;
     background: none;
     border: none;
-    border-bottom: 2px solid transparent;
+    font-family: $font-sans;
     font-size: 11px;
-    font-weight: 500;
+    font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.08em;
     color: $color-secondary;
     display: inline-flex;
     align-items: center;
     gap: 8px;
     cursor: pointer;
     white-space: nowrap;
-    transition: all 0.2s ease;
+    transition: color 0.2s ease;
+
+    &::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      right: 0;
+      height: 2.5px;
+      background-color: transparent;
+      transition: background-color 0.2s ease;
+    }
 
     &:hover {
       color: $color-obsidian;
@@ -267,39 +282,65 @@
 
     &--active {
       color: $color-primary;
-      font-weight: 600;
-      border-bottom-color: $color-primary;
+      font-weight: 700;
+
+      &::after {
+        background-color: $color-primary;
+      }
+
+      .admin-categories__tab-badge {
+        background-color: rgba(140, 94, 40, 0.14);
+        color: $color-primary;
+        font-weight: 700;
+      }
     }
   }
 
   &__tab-badge {
-    padding: 2px 6px;
+    padding: 2px 7px;
     font-size: 10px;
+    font-weight: 600;
+    font-family: $font-mono;
+    border-radius: 999px;
     background-color: $color-surface-container;
-    color: inherit;
+    color: $color-secondary;
+    transition: all 0.2s ease;
   }
 
   &__filter-quick-links {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 2px;
+    background-color: $color-surface-low;
+    padding: 3px;
+    border: 1px solid rgba($color-obsidian, 0.06);
+    flex-shrink: 0;
+    margin-bottom: 6px;
   }
 
   &__filter-label {
     font-size: 11px;
+    font-weight: 600;
     color: $color-secondary;
     text-transform: uppercase;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.06em;
+    padding: 0 6px 0 8px;
+    white-space: nowrap;
+    flex-shrink: 0;
   }
 
   &__filter-chip {
     padding: 4px 10px;
     background: none;
     border: none;
+    font-family: $font-sans;
     font-size: 11px;
+    font-weight: 500;
     color: $color-secondary;
     cursor: pointer;
-    transition: all 0.2s ease;
+    white-space: nowrap;
+    border-radius: 2px;
+    transition: all 0.15s ease;
 
     &:hover {
       color: $color-obsidian;
@@ -307,9 +348,9 @@
 
     &--active {
       background-color: $color-surface-lowest;
-      color: $color-obsidian;
-      box-shadow: $shadow-xs;
-      font-weight: 600;
+      color: $color-primary;
+      font-weight: 700;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
     }
   }
 

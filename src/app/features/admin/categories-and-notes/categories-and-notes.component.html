@@ -125,7 +125,7 @@
         [class.admin-categories__tab-btn--active]="activeTab() === 'families'"
         (click)="switchTab('families')">
         <span class="material-symbols-outlined text-[18px]">palette</span>
-        <span>Nhóm Hương (Fragrance Families)</span>
+        <span>Nhóm Hương (Families)</span>
         <span class="admin-categories__tab-badge">{{ coreFamiliesCount() }}</span>
       </button>
 
@@ -135,36 +135,38 @@
         [class.admin-categories__tab-btn--active]="activeTab() === 'notes'"
         (click)="switchTab('notes')">
         <span class="material-symbols-outlined text-[18px]">spa</span>
-        <span>Thư Viện Note Hương (Scent Notes)</span>
+        <span>Thư Viện Note Hương</span>
         <span class="admin-categories__tab-badge">50+ Master</span>
       </button>
     </div>
 
-    <!-- Global Filter Mini Actions -->
-    <div class="admin-categories__filter-quick-links font-label">
-      <span class="admin-categories__filter-label">Hiển thị:</span>
-      <button
-        type="button"
-        class="admin-categories__filter-chip"
-        [class.admin-categories__filter-chip--active]="brandDisplayFilter() === 'all'"
-        (click)="brandDisplayFilter.set('all')">
-        Tất cả
-      </button>
-      <button
-        type="button"
-        class="admin-categories__filter-chip"
-        [class.admin-categories__filter-chip--active]="brandDisplayFilter() === 'priority'"
-        (click)="brandDisplayFilter.set('priority')">
-        Đang ưu tiên
-      </button>
-      <button
-        type="button"
-        class="admin-categories__filter-chip"
-        [class.admin-categories__filter-chip--active]="brandDisplayFilter() === 'abundant'"
-        (click)="brandDisplayFilter.set('abundant')">
-        Kho chiết dồi dào
-      </button>
-    </div>
+    <!-- Quick Filters for Brands Tab -->
+    @if (activeTab() === 'brands') {
+      <div class="admin-categories__filter-quick-links font-label">
+        <span class="admin-categories__filter-label">Hiển thị:</span>
+        <button
+          type="button"
+          class="admin-categories__filter-chip"
+          [class.admin-categories__filter-chip--active]="brandDisplayFilter() === 'all'"
+          (click)="brandDisplayFilter.set('all')">
+          Tất cả
+        </button>
+        <button
+          type="button"
+          class="admin-categories__filter-chip"
+          [class.admin-categories__filter-chip--active]="brandDisplayFilter() === 'priority'"
+          (click)="brandDisplayFilter.set('priority')">
+          Đang ưu tiên
+        </button>
+        <button
+          type="button"
+          class="admin-categories__filter-chip"
+          [class.admin-categories__filter-chip--active]="brandDisplayFilter() === 'abundant'"
+          (click)="brandDisplayFilter.set('abundant')">
+          Kho chiết dồi dào
+        </button>
+      </div>
+    }
   </nav>
 
   <!-- TAB 1: THƯƠNG HIỆU (BRANDS) -->
