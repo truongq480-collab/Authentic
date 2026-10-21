@@ -1,5 +1,6 @@
 import { Component, ChangeDetectionStrategy, signal, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { NgOptimizedImage } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { CartService } from '../../../core/services/cart.service';
 import { AuthService } from '../../../core/services/auth.service';
@@ -11,7 +12,7 @@ import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
  */
 @Component({
   selector: 'app-header',
-  imports: [RouterLink, RouterLinkActive, FormsModule, CurrencyVndPipe],
+  imports: [RouterLink, RouterLinkActive, FormsModule, CurrencyVndPipe, NgOptimizedImage],
   templateUrl: './header.component.html',
   styleUrl: './header.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -31,6 +32,7 @@ export class HeaderComponent {
 
   readonly cartCount = this.cartService.itemCount;
   readonly cartTotal = this.cartService.subtotal;
+  readonly wishlistCount = signal<number>(4);
 
   toggleMobileMenu(): void {
     this.isMobileMenuOpen.update((open) => !open);

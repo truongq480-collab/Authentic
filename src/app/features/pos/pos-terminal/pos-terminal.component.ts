@@ -18,7 +18,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { CommonModule } from '@angular/common';
+import { CommonModule, NgOptimizedImage } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../../../core/services/api.service';
@@ -79,7 +79,7 @@ export interface VipCustomer {
 
 @Component({
   selector: 'app-pos-terminal',
-  imports: [CommonModule, FormsModule, RouterLink, CurrencyVndPipe],
+  imports: [CommonModule, FormsModule, RouterLink, CurrencyVndPipe, NgOptimizedImage],
   templateUrl: './pos-terminal.component.html',
   styleUrl: './pos-terminal.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -53,8 +53,12 @@
       <!-- Brand Logo Lockup -->
       <a routerLink="/" class="header__logo">
         <img
-          src="https://lh3.googleusercontent.com/aida-public/AB6AXuC8iMQZuNkz-jGdCSHCh1yLteTABtLTX9qUNmg_y_RKISL7HEuoeAV4vySkZfgmJCfculiSa3bUgmneDHkclZkc_bT96Bpkt4OV9UcHh0DK12a1703U0qBrVJaYKuxKug73h74Ep_FLevIejNi-oQgklm2hcJxYuKzCVpML5zVsf3L9CI_oX1oFIoYn9MSWPmo1ZWsJUzz8sF_H8uCgCJytlOXk-E9Eqs5sjZ0PZT7yqvUW_DvvN84T2I_PESBV47zLMO0"
-          alt="Authentic Logo Emblem" class="header__logo-img" />
+          ngSrc="https://lh3.googleusercontent.com/aida-public/AB6AXuC8iMQZuNkz-jGdCSHCh1yLteTABtLTX9qUNmg_y_RKISL7HEuoeAV4vySkZfgmJCfculiSa3bUgmneDHkclZkc_bT96Bpkt4OV9UcHh0DK12a1703U0qBrVJaYKuxKug73h74Ep_FLevIejNi-oQgklm2hcJxYuKzCVpML5zVsf3L9CI_oX1oFIoYn9MSWPmo1ZWsJUzz8sF_H8uCgCJytlOXk-E9Eqs5sjZ0PZT7yqvUW_DvvN84T2I_PESBV47zLMO0"
+          alt="Authentic Logo Emblem"
+          class="header__logo-img"
+          width="40"
+          height="40"
+          priority />
         <div class="header__logo-text">
           <span class="header__logo-title">AUTHENTIC</span>
           <span class="header__logo-subtitle">HAUTE PARFUMERIE</span>
@@ -90,7 +94,7 @@
       <!-- Right Action Items -->
       <div class="header__actions">
         <!-- Wishlist Button -->
-        <a routerLink="/products" class="header__action-btn" aria-label="Xem danh sách nước hoa yêu thích" title="Danh sách yêu thích">
+        <a routerLink="/profile" [queryParams]="{ tab: 'wishlist' }" class="header__action-btn" aria-label="Xem danh sách nước hoa yêu thích" title="Danh sách yêu thích">
           <div class="header__action-circle">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="header__action-svg">
               <path
@@ -98,7 +102,7 @@
               </path>
             </svg>
           </div>
-          <span class="header__badge-count">3</span>
+          <span class="header__badge-count">{{ wishlistCount() }}</span>
         </a>
 
         <!-- Cart Button with realtime calculation -->
