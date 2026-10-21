@@ -255,19 +255,66 @@
     <div class="container">
       <div class="refill-section__header">
         <div class="refill-section__header-left">
-          <span class="section-eyebrow">
-            Dành Riêng Cho Khách Hàng Đã Có Mùi Hương Signature &bull; Bỏ Túi Du Lịch & Công Tác
-          </span>
-          <h2 class="section-title">2. Trạm Tiếp Tế Mùi Chữ Ký (Signature Refill Station)</h2>
+          @if (isLoggedIn()) {
+            <span class="section-eyebrow">
+              <span class="material-symbols-outlined section-eyebrow__vip-icon">workspace_premium</span>
+              Đặc Quyền Tiếp Tế Nhanh &bull; Tủ Hương Của {{ currentUser()?.name }}
+            </span>
+            <h2 class="section-title">2. Trạm Tiếp Tế Mùi Chữ Ký Cá Nhân (Bespoke Signature Refill)</h2>
+          } @else {
+            <span class="section-eyebrow">
+              Dành Cho Tín Đồ Đã Có Mùi Nhận Diện &bull; Bỏ Túi Du Lịch &amp; Công Tác
+            </span>
+            <h2 class="section-title">2. Trạm Tiếp Tế Mùi Chữ Ký Kinh Điển (Top 4 Signature Refills)</h2>
+          }
         </div>
         <div class="refill-section__perk-pill">
-          <span class="material-symbols-outlined">event_repeat</span>
-          <span>Đăng ký <strong>Auto-Refill định kỳ</strong>: Tiết kiệm thêm <strong>5%</strong></span>
+          @if (isLoggedIn()) {
+            <span class="material-symbols-outlined">auto_awesome</span>
+            <span>Đã kết nối <strong>Tủ Hương Privé</strong> (Tiết kiệm thêm 5%)</span>
+          } @else {
+            <span class="material-symbols-outlined">event_repeat</span>
+            <span>Đăng ký <strong>Auto-Refill định kỳ</strong>: Tiết kiệm thêm <strong>5%</strong></span>
+          }
         </div>
       </div>
 
+      <!-- Banner thích ứng: Mời khách vãng lai đăng nhập HOẶC chào đón Thượng khách đã đăng nhập -->
+      @if (!isLoggedIn()) {
+        <div class="refill-adaptive-banner refill-adaptive-banner--guest">
+          <div class="refill-adaptive-banner__info">
+            <span class="material-symbols-outlined refill-adaptive-banner__icon">fingerprint</span>
+            <div class="refill-adaptive-banner__text">
+              <strong class="refill-adaptive-banner__title">Quý khách đã định hình mùi hương chữ ký tại Authentic?</strong>
+              <p class="refill-adaptive-banner__desc">
+                Đăng nhập tài khoản để trạm tiếp tế tự động kết nối và đồng bộ các chai nước hoa từ Tủ Hương cá nhân của quý khách.
+              </p>
+            </div>
+          </div>
+          <button type="button" class="refill-adaptive-banner__btn" (click)="authService.openLogin()">
+            <span class="material-symbols-outlined">login</span>
+            <span>Đăng Nhập Thượng Khách</span>
+          </button>
+        </div>
+      } @else {
+        <div class="refill-adaptive-banner refill-adaptive-banner--user">
+          <div class="refill-adaptive-banner__info">
+            <span class="material-symbols-outlined refill-adaptive-banner__icon">verified_user</span>
+            <div class="refill-adaptive-banner__text">
+              <strong class="refill-adaptive-banner__title">
+                Không Gian Tiếp Tế Dành Riêng Cho {{ currentUser()?.name }} ({{ currentUser()?.tierLabel }})
+              </strong>
+              <p class="refill-adaptive-banner__desc">
+                Hệ thống ưu tiên hiển thị các nốt hương yêu thích sẵn sàng tiếp tế ống 10ml &bull; 20ml vô trùng bằng khí trơ Argon.
+              </p>
+            </div>
+          </div>
+          <span class="refill-adaptive-banner__tag">Hội Viên Privé</span>
+        </div>
+      }
+
       <div class="refill-section__grid">
-        @for (refill of refillProducts(); track refill.id) {
+        @for (refill of dynamicRefillProducts(); track refill.id) {
           <article class="refill-card">
             <div class="refill-card__media">
               <img [ngSrc]="refill.image" [alt]="refill.name" class="refill-card__img" width="300" height="400" />
@@ -293,7 +340,7 @@
                   <button
                     type="button"
                     class="refill-card__toggle-btn"
-                    [class.refill-card__toggle-btn--active]="selectedRefillSizes()[refill.id] === '10ml'"
+                    [class.refill-card__toggle-btn--active]="(selectedRefillSizes()[refill.id] || '10ml') === '10ml'"
                     (click)="setRefillSize(refill.id, '10ml')"
                   >
                     10ml &bull; {{ refill.variants['10ml'].price | currencyVnd }}
@@ -313,7 +360,7 @@
               <div class="refill-card__footer">
                 <div class="refill-card__price-box">
                   <span class="refill-card__footer-lbl">
-                    Chuẩn Refill {{ selectedRefillSizes()[refill.id] }}
+                    Chuẩn Refill {{ selectedRefillSizes()[refill.id] || '10ml' }}
                   </span>
                   <span class="refill-card__footer-val">
                     {{ getRefillPrice(refill) | currencyVnd }}
@@ -326,7 +373,7 @@
                   [id]="'btn-refill-' + refill.id"
                 >
                   <span class="material-symbols-outlined">autorenew</span>
-                  <span>Tiếp Tế Ngay {{ selectedRefillSizes()[refill.id] }}</span>
+                  <span>Tiếp Tế Ngay {{ selectedRefillSizes()[refill.id] || '10ml' }}</span>
                 </button>
               </div>
             </div>

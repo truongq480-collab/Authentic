@@ -786,6 +786,113 @@
   }
 }
 
+// ------------------------------------------------------------------------------
+// ADAPTIVE REFILL BANNER (Cá nhân hóa thích ứng)
+// ------------------------------------------------------------------------------
+.refill-adaptive-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 20px;
+  margin-bottom: $space-lg;
+  border-radius: $radius-base;
+  transition: all $transition-smooth;
+
+  @media (max-width: 768px) {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  &__info {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  &__icon {
+    font-size: 26px;
+    color: $color-primary;
+    flex-shrink: 0;
+  }
+
+  &__text {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  &__title {
+    font-size: 14px;
+    font-weight: 600;
+    color: $text-primary;
+  }
+
+  &__desc {
+    font-size: 12px;
+    color: $text-secondary;
+    margin: 0;
+    line-height: 1.45;
+  }
+
+  &__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    background: linear-gradient(135deg, $color-primary 0%, #6e461b 100%);
+    color: #ffffff;
+    border: 1px solid $color-gold-accent;
+    border-radius: $radius-xs;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all $transition-fast;
+
+    &:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(140, 94, 40, 0.35);
+    }
+
+    .material-symbols-outlined {
+      font-size: 16px;
+    }
+  }
+
+  &__tag {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 5px 12px;
+    background-color: rgba(197, 160, 89, 0.15);
+    border: 1px solid rgba(197, 160, 89, 0.4);
+    color: $color-primary;
+    border-radius: $radius-full;
+    white-space: nowrap;
+  }
+
+  &--guest {
+    background-color: rgba(255, 255, 255, 0.85);
+    border: 1px dashed rgba(197, 160, 89, 0.55);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+  }
+
+  &--user {
+    background-color: rgba(255, 248, 238, 0.95);
+    border: 1px solid rgba(197, 160, 89, 0.4);
+    box-shadow: 0 4px 16px rgba(140, 94, 40, 0.08);
+  }
+}
+
+.section-eyebrow__vip-icon {
+  font-size: 15px;
+  vertical-align: -2px;
+  color: $color-primary;
+  margin-right: 4px;
+}
+
 .refill-card {
   display: flex;
   flex-direction: column;

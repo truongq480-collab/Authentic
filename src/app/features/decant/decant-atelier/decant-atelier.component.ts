@@ -17,6 +17,8 @@ import { CommonModule, NgOptimizedImage } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { CartService } from '../../../core/services/cart.service';
+import { AuthService } from '../../../core/services/auth.service';
+import { WishlistService } from '../../../core/services/wishlist.service';
 import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
 import {
   MOCK_COFFRET_SETS,
@@ -42,6 +44,11 @@ import { Product, PerfumeVariant } from '../../../core/models/product.model';
 })
 export class DecantAtelierComponent {
   private readonly cartService = inject(CartService);
+  readonly authService = inject(AuthService);
+  readonly wishlistService = inject(WishlistService);
+
+  readonly currentUser = computed(() => this.authService.currentUser());
+  readonly isLoggedIn = computed(() => this.authService.isLoggedIn());
 
   // --- DỮ LIỆU CỐT LÕI ---
   readonly coffretSets = signal<DiscoveryCoffretSet[]>(MOCK_COFFRET_SETS);
@@ -50,6 +57,59 @@ export class DecantAtelierComponent {
   readonly fragranceSamples = signal(MOCK_FRAGRANCE_FAMILY_SAMPLES);
   readonly reviews = signal(MOCK_DECANT_REVIEWS);
   readonly allPerfumes = signal<Product[]>(MOCK_PERFUMES);
+
+  /**
+   * Danh sách sản phẩm Refill thích ứng theo ngữ cảnh người dùng:
+   * - Nếu đã đăng nhập: Ưu tiên đồng bộ các mùi hương từ Tủ Hương / Wishlist cá nhân của chính thượng khách đó.
+   * - Nếu là khách vãng lai: Hiển thị 4 nốt hương chữ ký kinh điển quốc tế (Best-sellers).
+   */
+  readonly dynamicRefillProducts = computed<RefillProduct[]>(() => {
+    const user = this.currentUser();
+    const wishlist = this.wishlistService.items();
+
+    // 1. Nếu đã đăng nhập và có sản phẩm yêu thích / mùi chữ ký
+    if (user && wishlist.length > 0) {
+      const userRefills: RefillProduct[] = wishlist.slice(0, 4).map((item, idx) => {
+        const basePrice = item.decantPrice || 750000;
+        return {
+          id: `REFILL-USER-${item.id || idx}`,
+          productId: item.perfumeId || item.id,
+          brand: item.brand,
+          name: `${item.name}`,
+          notesSummary: item.notes || 'Nốt hương chữ ký trong danh sách lưu trữ của quý khách',
+          badgeTag: 'Tủ Hương Của Bạn',
+          batchTag: 'Chiết Khí Argon',
+          image: item.image,
+          variants: {
+            '10ml': {
+              price: basePrice,
+              volumeMl: 10,
+              label: `10ml · ${basePrice.toLocaleString('vi-VN')}₫`,
+            },
+            '20ml': {
+              price: Math.round(basePrice * 1.85),
+              volumeMl: 20,
+              label: `20ml · ${Math.round(basePrice * 1.85).toLocaleString('vi-VN')}₫`,
+            },
+          },
+        };
+      });
+
+      // Nếu ít hơn 4 chai, bổ sung các chai kinh điển để luôn đủ 4 thẻ
+      if (userRefills.length < 4) {
+        const remainingCount = 4 - userRefills.length;
+        const fallbackFill = MOCK_REFILL_PRODUCTS.filter(
+          (m) => !userRefills.some((u) => u.productId === m.productId)
+        ).slice(0, remainingCount);
+        return [...userRefills, ...fallbackFill];
+      }
+
+      return userRefills;
+    }
+
+    // 2. Mặc định cho Khách Vãng Lai hoặc tài khoản mới chưa lưu mùi
+    return MOCK_REFILL_PRODUCTS;
+  });
 
   // --- TRẠNG THÁI TƯƠNG TÁC: REFILL DUNG TÍCH (10ml vs 20ml) ---
   readonly selectedRefillSizes = signal<Record<string, '10ml' | '20ml'>>({
