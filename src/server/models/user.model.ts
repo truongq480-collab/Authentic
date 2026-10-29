@@ -49,6 +49,7 @@ export interface IUser extends Document {
   password?: string;
   phone?: string;
   role: UserRole;
+  isActive: boolean;
   avatar?: string;
   isVip: boolean;
   vipTier: VipTier;
@@ -119,6 +120,7 @@ const UserSchema = new Schema<IUser>(
       default: 'CUSTOMER',
       index: true,
     },
+    isActive: { type: Boolean, default: true, index: true },
     avatar: { type: String },
     isVip: { type: Boolean, default: false },
     vipTier: {

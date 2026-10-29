@@ -52,6 +52,7 @@ export interface ICustomerOrderInfo {
 
 export interface IOrder extends Document {
   id: string;
+  orderCode: string;
   orderChannel: OrderChannel;
   status: OrderDecantStatus;
   customer: ICustomerOrderInfo;
@@ -111,6 +112,7 @@ const CustomerOrderInfoSchema = new Schema<ICustomerOrderInfo>(
 const OrderSchema = new Schema<IOrder>(
   {
     id: { type: String, required: true, unique: true, index: true },
+    orderCode: { type: String, index: true },
     orderChannel: {
       type: String,
       enum: ['ONLINE', 'POS'],

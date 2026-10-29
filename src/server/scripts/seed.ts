@@ -30,6 +30,8 @@ import {
   ArticleModel,
   VialModel,
   CoffretModel,
+  CategoryModel,
+  ReviewModel,
 } from '../models';
 
 import { MOCK_BRANDS } from '../../app/mock-data/brands.mock';
@@ -274,7 +276,9 @@ async function seedDatabase(): Promise<void> {
       {
         id: p.id,
         name: p.name,
+        slug: p.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, ''),
         brand: p.brand,
+        categoryId: 'CAT-DECANT',
         concentration: p.concentration,
         gender: p.gender,
         origin: p.origin,
@@ -700,7 +704,98 @@ async function seedDatabase(): Promise<void> {
       setDefaultsOnInsert: true,
     });
   }
-  console.log(`✅ [10/10] Seeded ${articlesData.length} articles.`);
+  console.log(`✅ [10/12] Seeded ${articlesData.length} articles.`);
+
+  // 11. SEED CATEGORIES (DANH MỤC ĐỊNH DẠNG SẢN PHẨM THƯƠNG MẠI)
+  console.log('📂 [11/12] Seeding commercial categories...');
+  const categoriesData = [
+    {
+      id: 'CAT-DECANT',
+      name: 'Nước Hoa Chiết Cao Cấp (Decant Privé)',
+      slug: 'nuoc-hoa-chiet',
+      description: 'San chiết vô trùng 2ml, 5ml, 10ml, 20ml',
+      isActive: true,
+    },
+    {
+      id: 'CAT-FULLBOX',
+      name: 'Nước Hoa Nguyên Seal (Fullbox Flacon)',
+      slug: 'nuoc-hoa-fullbox',
+      description: 'Chai nguyên seal chính hãng của nhà sản xuất',
+      isActive: true,
+    },
+    {
+      id: 'CAT-COFFRET',
+      name: 'Bộ Quà Tặng Discovery (Curated Coffret Sets)',
+      slug: 'discovery-set',
+      description: 'Hộp tuyển tập 3-5 ống trải nghiệm mùi hương',
+      isActive: true,
+    },
+    {
+      id: 'CAT-NICHE',
+      name: 'Nước Hoa Niche Độc Bản (Haute Niche)',
+      slug: 'haute-niche',
+      description: 'Phiên bản hiếm chế tác thủ công giới hạn',
+      isActive: true,
+    },
+    {
+      id: 'CAT-ACCESSORY',
+      name: 'Phụ Kiện San Chiết & Bao Da (Atelier Accessories)',
+      slug: 'phu-kien-chiet',
+      description: 'Vỏ chiết vi hạt mạ vàng, bao da du lịch cao cấp',
+      isActive: true,
+    },
+  ];
+  for (const cat of categoriesData) {
+    await CategoryModel.findOneAndUpdate({ id: cat.id }, cat, {
+      upsert: true,
+      returnDocument: 'after',
+      setDefaultsOnInsert: true,
+    });
+  }
+  console.log(`✅ [11/12] Seeded ${categoriesData.length} categories.`);
+
+  // 12. SEED VERIFIED REVIEWS (ĐÁNH GIÁ KÈM ẢNH FEEDBACK THỰC TẾ)
+  console.log('⭐ [12/12] Seeding verified customer reviews with photos...');
+  const reviewsData = [
+    {
+      id: 'REV-BR540-001',
+      userId: 'usr-vip-001',
+      userName: 'Hoàng Nam (VIP Privilège)',
+      userAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=200&auto=format&fit=crop',
+      productId: 'PROD-MFK-BR540-EXT',
+      orderDetailId: 'ITEM-001-ORD-082',
+      rating: 5,
+      comment:
+        'Bản Extrait bám tỏa khủng khiếp, mùi ngọt ấm của hạnh nhân đắng và long diên hương cực kỳ sang trọng. Chai chiết 10ml của Authentic vòi vi hạt xịt sương rất mịn.',
+      images: [
+        'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?q=80&w=600&auto=format&fit=crop',
+      ],
+      isActive: true,
+    },
+    {
+      id: 'REV-AVENTUS-002',
+      userId: 'usr-vip-002',
+      userName: 'Trần Minh Quân',
+      userAvatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=200&auto=format&fit=crop',
+      productId: 'PROD-CREED-AVENTUS',
+      orderDetailId: 'ITEM-002-ORD-082',
+      rating: 5,
+      comment:
+        'Batch C2140 mở đầu dứa khói rất nam tính. Đóng gói bảo ôn 3 lớp và có tem niêm phong sáp đỏ chuẩn Haute Parfumerie.',
+      images: [
+        'https://images.unsplash.com/photo-1523293182086-7651a899d37f?q=80&w=600&auto=format&fit=crop',
+      ],
+      isActive: true,
+    },
+  ];
+  for (const rev of reviewsData) {
+    await ReviewModel.findOneAndUpdate({ id: rev.id }, rev, {
+      upsert: true,
+      returnDocument: 'after',
+      setDefaultsOnInsert: true,
+    });
+  }
+  console.log(`✅ [12/12] Seeded ${reviewsData.length} verified reviews.`);
 
   console.log('🎉 [Seed] ĐÃ HOÀN TẤT NẠP 100% DỮ LIỆU ĐỒNG BỘ VÀO DATABASE "Authentic"!');
   await disconnectDatabase();

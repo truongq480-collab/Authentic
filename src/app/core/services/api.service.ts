@@ -11,6 +11,8 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, of, catchError, tap, map, fromEvent, take } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { Product, normalizeProduct } from '../models/product.model';
+import { Category } from '../models/category.model';
+import { CustomerReview } from '../models/review.model';
 import { BrandInfo, MOCK_BRANDS } from '../../mock-data/brands.mock';
 import { MOCK_PERFUMES } from '../../mock-data/perfumes.mock';
 import { MOCK_ORDERS } from '../../mock-data/orders.mock';
@@ -591,4 +593,41 @@ export class ApiService {
       });
     }
   }
+
+  /**
+   * Lấy danh sách danh mục định dạng sản phẩm thương mại
+   */
+  getCategories(): Observable<Category[]> {
+    return this.http
+      .get<ApiResponse<Category[]>>(`${environment.apiUrl}/categories`)
+      .pipe(
+        map((res) => res?.data || []),
+        catchError((error) => {
+          console.warn('[ApiService] Không thể lấy danh mục từ API:', error);
+          return of([
+            { id: 'CAT-DECANT', name: 'Nước Hoa Chiết Cao Cấp (Decant Privé)', slug: 'nuoc-hoa-chiet', isActive: true },
+            { id: 'CAT-FULLBOX', name: 'Nước Hoa Nguyên Seal (Fullbox Flacon)', slug: 'nuoc-hoa-fullbox', isActive: true },
+            { id: 'CAT-COFFRET', name: 'Bộ Quà Tặng Discovery (Curated Coffret Sets)', slug: 'discovery-set', isActive: true },
+            { id: 'CAT-NICHE', name: 'Nước Hoa Niche Độc Bản (Haute Niche)', slug: 'haute-niche', isActive: true },
+            { id: 'CAT-ACCESSORY', name: 'Phụ Kiện San Chiết & Bao Da (Atelier Accessories)', slug: 'phu-kien-chiet', isActive: true },
+          ]);
+        })
+      );
+  }
+
+  /**
+   * Lấy danh sách đánh giá sản phẩm (Verified Reviews)
+   */
+  getReviewsByProduct(productId: string): Observable<CustomerReview[]> {
+    return this.http
+      .get<ApiResponse<CustomerReview[]>>(`${environment.apiUrl}/reviews/product/${productId}`)
+      .pipe(
+        map((res) => res?.data || []),
+        catchError((error) => {
+          console.warn(`[ApiService] Không thể lấy đánh giá cho sản phẩm #${productId}:`, error);
+          return of([]);
+        })
+      );
+  }
 }
+

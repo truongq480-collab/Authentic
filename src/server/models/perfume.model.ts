@@ -41,7 +41,9 @@ export interface IOlfactoryPyramid {
 export interface IPerfume extends Document {
   id: string;
   name: string;
+  slug: string;
   brand: string;
+  categoryId?: string;
   concentration: PerfumeConcentration;
   gender: PerfumeGender;
   origin: string;
@@ -92,7 +94,9 @@ const PerfumeSchema = new Schema<IPerfume>(
   {
     id: { type: String, required: true, unique: true, index: true },
     name: { type: String, required: true, trim: true, index: true },
+    slug: { type: String, required: true, unique: true, lowercase: true, index: true },
     brand: { type: String, required: true, trim: true, index: true },
+    categoryId: { type: String, index: true },
     concentration: {
       type: String,
       enum: ['EDC', 'EDT', 'EDP', 'Parfum', 'Extrait'],

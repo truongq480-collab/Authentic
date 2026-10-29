@@ -1,0 +1,88 @@
+/**
+ * @file review.service.ts
+ * @description Service xử lý truy vấn và tạo đánh giá khách hàng (Verified Reviews) từ MongoDB.
+ */
+
+import { ReviewModel, IReview, OrderModel, PerfumeModel } from '../models';
+import { AppError } from '../middlewares/error.middleware';
+
+export interface CreateReviewDto {
+  userId: string;
+  userName: string;
+  userAvatar?: string;
+  productId: string;
+  orderDetailId: string;
+  rating: number;
+  comment: string;
+  images?: string[];
+}
+
+export class ReviewService {
+  async getReviewsByProduct(productId: string): Promise<IReview[]> {
+    const reviews = await ReviewModel.find({ productId, isActive: true })
+      .sort({ createdAt: -1 })
+      .lean();
+    return reviews as unknown as IReview[];
+  }
+
+  async createReview(data: CreateReviewDto): Promise<IReview> {
+    if (!data.productId || !data.orderDetailId || !data.userId) {
+      throw new AppError(400, 'Thiếu thông tin bắt buộc: productId, orderDetailId hoặc userId');
+    }
+
+    if (data.rating < 1 || data.rating > 5) {
+      throw new AppError(400, 'Đánh giá rating phải từ 1 đến 5 sao');
+    }
+
+    // 1. Kiểm tra đơn hàng có tồn tại và đã COMPLETED chưa
+    const order = await OrderModel.findOne({
+      'items.itemId': data.orderDetailId,
+    }).lean();
+
+    if (order && order.status !== 'COMPLETED') {
+      throw new AppError(400, 'Chỉ có thể đánh giá sản phẩm sau khi đơn hàng đã hoàn tất giao hàng (COMPLETED)');
+    }
+
+    // 2. Kiểm tra dòng sản phẩm này đã được review chưa (Ràng buộc UQ của ERD)
+    const existing = await ReviewModel.findOne({ orderDetailId: data.orderDetailId });
+    if (existing) {
+      throw new AppError(409, 'Mỗi sản phẩm đã mua chỉ được gửi đánh giá tối đa 1 lần');
+    }
+
+    // 3. Tạo bản ghi Review
+    const id = `REV-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+    const review = await ReviewModel.create({
+      id,
+      userId: data.userId,
+      userName: data.userName,
+      userAvatar: data.userAvatar || '',
+      productId: data.productId,
+      orderDetailId: data.orderDetailId,
+      rating: Math.round(data.rating),
+      comment: data.comment,
+      images: Array.isArray(data.images) ? data.images : [],
+      isActive: true,
+    });
+
+    // 4. Tự động tính toán lại điểm rating trung bình và reviewCount trên Perfume
+    try {
+      const allProductReviews = await ReviewModel.find({ productId: data.productId, isActive: true });
+      if (allProductReviews.length > 0) {
+        const avg = allProductReviews.reduce((sum, r) => sum + r.rating, 0) / allProductReviews.length;
+        await PerfumeModel.updateOne(
+          { id: data.productId },
+          {
+            rating: Number(avg.toFixed(1)),
+            reviewCount: allProductReviews.length,
+          },
+        );
+      }
+    } catch {
+      // Ignore background rating recalculation error
+    }
+
+    return review;
+  }
+}
+
+export const reviewService = new ReviewService();

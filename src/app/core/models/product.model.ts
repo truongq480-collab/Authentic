@@ -77,8 +77,12 @@ export interface Product {
   id: string;
   /** Tên đầy đủ (Ví dụ: 'Baccarat Rouge 540 Extrait de Parfum') */
   name: string;
+  /** Chuỗi định danh URL thân thiện cho SEO (Ví dụ: 'baccarat-rouge-540-extrait') */
+  slug?: string;
   /** Thương hiệu nhà hương (Ví dụ: 'Maison Francis Kurkdjian', 'Tom Ford', 'Le Labo') */
   brand: string;
+  /** Mã danh mục định dạng sản phẩm (Ví dụ: 'CAT-DECANT', 'CAT-FULLBOX') */
+  categoryId?: string;
   /** Nồng độ tinh dầu */
   concentration: PerfumeConcentration;
   /** Phân khúc giới tính */
@@ -133,7 +137,9 @@ export function normalizeProduct(raw: Partial<Product>): Product {
   return {
     id: raw.id || '',
     name: raw.name || '',
+    slug: raw.slug || (raw.name ? raw.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') : ''),
     brand: raw.brand || '',
+    categoryId: raw.categoryId || '',
     concentration: raw.concentration || 'EDP',
     gender: raw.gender || 'Unisex',
     origin: raw.origin || 'France',

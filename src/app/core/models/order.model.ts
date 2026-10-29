@@ -76,7 +76,9 @@ export interface CustomerOrderInfo {
  * Cấu trúc Đơn hàng hoàn chỉnh trong hệ thống Authentic
  */
 export interface Order {
-  id: string; // Mã hóa đơn (Ví dụ: 'HD-POS-20261014-001' hoặc 'ORD-ONL-20261014-082')
+  id: string; // Mã hóa đơn kỹ thuật (Ví dụ: 'HD-POS-20261014-001' hoặc 'ORD-ONL-20261014-082')
+  /** Mã đơn hiển thị cho khách và in bill (Ví dụ: 'AUT-20261029-001') */
+  orderCode?: string;
   orderChannel: OrderChannel;
   status: OrderDecantStatus;
   customer: CustomerOrderInfo;

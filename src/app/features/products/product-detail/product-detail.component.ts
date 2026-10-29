@@ -15,24 +15,10 @@ import { ApiService } from '../../../core/services/api.service';
 import { CartService } from '../../../core/services/cart.service';
 import { WishlistService } from '../../../core/services/wishlist.service';
 import { Product, PerfumeVariant } from '../../../core/models/product.model';
+import { CustomerReview } from '../../../core/models/review.model';
 import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
 import { PerfumeVolumePipe } from '../../../shared/pipes/perfume-volume.pipe';
 import { ProductCardComponent } from '../../../shared/components/product-card/product-card.component';
-
-export interface CustomerReview {
-  id: string;
-  author: string;
-  role?: string;
-  rating: number;
-  date: string;
-  title: string;
-  content: string;
-  verified: boolean;
-  variantPurchased: string;
-  avatarLetter: string;
-  hasPhoto?: boolean;
-  photos?: string[];
-}
 
 @Component({
   selector: 'app-product-detail',

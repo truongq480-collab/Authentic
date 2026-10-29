@@ -13,3 +13,5 @@ export * from './voucher.model';
 export * from './article.model';
 export * from './vial.model';
 export * from './coffret.model';
+export * from './category.model';
+export * from './review.model';

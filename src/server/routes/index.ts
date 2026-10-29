@@ -9,6 +9,8 @@ import { perfumeRouter } from './perfume.routes';
 import { brandRouter } from './brand.routes';
 import { inventoryRouter } from './inventory.routes';
 import { orderRouter } from './order.routes';
+import { categoryRouter } from './category.routes';
+import { reviewRouter } from './review.routes';
 
 const router = Router();
 
@@ -34,5 +36,7 @@ router.use('/products', perfumeRouter); // Alias cho /perfumes
 router.use('/brands', brandRouter);
 router.use('/inventory', inventoryRouter);
 router.use('/orders', orderRouter);
+router.use('/categories', categoryRouter);
+router.use('/reviews', reviewRouter);
 
 export const apiV1Router = router;

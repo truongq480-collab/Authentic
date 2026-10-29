@@ -12,6 +12,7 @@ export interface User {
   email: string;
   phone?: string;
   role: UserRole;
+  isActive?: boolean;
   avatar?: string;
   isVip?: boolean;
   vipTier?: 'STANDARD' | 'GOLD' | 'PLATINUM' | 'DIAMOND';
