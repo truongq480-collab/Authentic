@@ -1,9 +1,19 @@
-import { Component, ChangeDetectionStrategy, signal, computed } from '@angular/core';
+import {
+  Component,
+  ChangeDetectionStrategy,
+  signal,
+  computed,
+  inject,
+  OnInit,
+  DestroyRef,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { BrandOrigin, BrandSpotlight, BrandDirectoryItem } from '../models/brand.model';
 import { MOCK_SPOTLIGHT_BRANDS, MOCK_DIRECTORY_BRANDS } from '../../../mock-data/brands.mock';
+import { ApiService } from '../../../core/services/api.service';
 
 export interface OriginFilterOption {
   id: BrandOrigin;
@@ -17,10 +27,134 @@ export interface OriginFilterOption {
   styleUrl: './brands-page.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class BrandsPageComponent {
-  // Master data signals
-  readonly spotlightBrands = signal<BrandSpotlight[]>(MOCK_SPOTLIGHT_BRANDS);
-  readonly directoryBrands = signal<BrandDirectoryItem[]>(MOCK_DIRECTORY_BRANDS);
+export class BrandsPageComponent implements OnInit {
+  private readonly apiService = inject(ApiService);
+  private readonly destroyRef = inject(DestroyRef);
+
+  // Master data signals derived from live MongoDB API with rich editorial fallback
+  readonly directoryBrands = computed<BrandDirectoryItem[]>(() => {
+    const apiBrands = this.apiService.brands();
+    const products = this.apiService.products();
+
+    if (!apiBrands || apiBrands.length === 0) {
+      return MOCK_DIRECTORY_BRANDS;
+    }
+
+    return apiBrands.map((b) => {
+      const existingMock = MOCK_DIRECTORY_BRANDS.find(
+        (m) => m.slug === b.slug || m.name.toLowerCase() === b.name.toLowerCase()
+      );
+      if (existingMock) {
+        return {
+          ...existingMock,
+          name: b.name,
+          description: b.description || existingMock.description,
+        };
+      }
+
+      const countryLower = (b.country || '').toLowerCase();
+      let origin: BrandOrigin = 'other';
+      let originType: BrandDirectoryItem['originType'] = 'mideast';
+
+      if (countryLower.includes('pháp') || countryLower.includes('france')) {
+        origin = 'france';
+        originType = 'france';
+      } else if (countryLower.includes('anh') || countryLower.includes('uk')) {
+        origin = 'uk';
+        originType = 'uk';
+      } else if (countryLower.includes('ý') || countryLower.includes('italy')) {
+        origin = 'italy';
+        originType = 'italy';
+      } else if (countryLower.includes('mỹ') || countryLower.includes('usa')) {
+        origin = 'other';
+        originType = 'usa';
+      } else if (countryLower.includes('thụy điển') || countryLower.includes('sweden')) {
+        origin = 'other';
+        originType = 'sweden';
+      } else if (countryLower.includes('thổ nhĩ kỳ') || countryLower.includes('turkey')) {
+        origin = 'other';
+        originType = 'turkey';
+      }
+
+      const brandProducts = products.filter(
+        (p) =>
+          p.brand.toLowerCase() === b.name.toLowerCase() ||
+          p.brand.toLowerCase() === b.slug.toLowerCase()
+      );
+
+      return {
+        id: b.id,
+        name: b.name,
+        slug: b.slug,
+        origin,
+        originType,
+        locationText: b.country || 'Châu Âu',
+        establishedText: `Est. ${b.foundedYear || 2000}`,
+        letter: b.name.trim().charAt(0).toUpperCase() || 'A',
+        description: b.description,
+        fullboxCount:
+          brandProducts.filter((p) => p.fullboxPrice > 0).length || brandProducts.length || 1,
+        decantCount:
+          brandProducts.reduce(
+            (sum, p) => sum + p.variants.filter((v) => v.volumeMl <= 20).length,
+            0
+          ) || 1,
+        topScents: brandProducts.map((p) => p.name).slice(0, 3).join(', ') || 'Đặc quyền chế tác',
+        actionText: `Xem ${brandProducts.length > 0 ? brandProducts.length : 'tất cả'} sản phẩm`,
+      };
+    });
+  });
+
+  readonly spotlightBrands = computed<BrandSpotlight[]>(() => {
+    const apiBrands = this.apiService.brands();
+    const products = this.apiService.products();
+
+    if (!apiBrands || apiBrands.length === 0) {
+      return MOCK_SPOTLIGHT_BRANDS;
+    }
+
+    const featured = apiBrands.filter((b) => b.isFeatured);
+    return (featured.length > 0 ? featured : apiBrands.slice(0, 4)).slice(0, 4).map((b) => {
+      const existingMock = MOCK_SPOTLIGHT_BRANDS.find(
+        (m) => m.slug === b.slug || m.name.toLowerCase() === b.name.toLowerCase()
+      );
+      if (existingMock) {
+        return {
+          ...existingMock,
+          name: b.name,
+          description: b.description || existingMock.description,
+        };
+      }
+
+      const countryLower = (b.country || '').toLowerCase();
+      let origin: BrandOrigin = 'other';
+      if (countryLower.includes('pháp') || countryLower.includes('france')) origin = 'france';
+      else if (countryLower.includes('anh') || countryLower.includes('uk')) origin = 'uk';
+      else if (countryLower.includes('ý') || countryLower.includes('italy')) origin = 'italy';
+
+      const brandProducts = products.filter(
+        (p) =>
+          p.brand.toLowerCase() === b.name.toLowerCase() ||
+          p.brand.toLowerCase() === b.slug.toLowerCase()
+      );
+
+      return {
+        id: b.id,
+        name: b.name,
+        slug: b.slug,
+        origin,
+        locationBadge: b.country || 'Châu Âu',
+        highlightBadge: b.logoText || 'Haute Parfumerie',
+        estText: `EST. ${b.foundedYear || 2000}`,
+        tierTag: 'Haute Parfumerie',
+        tierIcon: 'stars',
+        description: b.description,
+        iconicScents: brandProducts.map((p) => p.name).slice(0, 3),
+        productCountText: `${brandProducts.length} Mùi (Fullbox & Decant)`,
+        image: b.bannerImage,
+      };
+    });
+  });
 
   // Filter signals
   readonly searchQuery = signal<string>('');
@@ -98,8 +232,13 @@ export class BrandsPageComponent {
   // Derived state: Results count label matching Stitch format
   readonly resultsCountLabel = computed(() => {
     const current = this.filteredBrands().length;
-    return `Hiển thị ${current} trên 24 đối tác tuyển chọn`;
+    const total = this.directoryBrands().length;
+    return `Hiển thị ${current} trên ${total} đối tác tuyển chọn`;
   });
+
+  ngOnInit(): void {
+    this.apiService.fetchBrands().pipe(takeUntilDestroyed(this.destroyRef)).subscribe();
+  }
 
   /**
    * Set active country/origin filter
