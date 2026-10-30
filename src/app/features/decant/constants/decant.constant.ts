@@ -290,3 +290,4 @@ export const DECANT_REVIEWS: DecantReview[] = [
       '“Với người sưu tập nước hoa Niche, việc có đơn vị chiết chuẩn áp suất như AUTHENTIC Atelier giúp tiết kiệm hàng chục triệu để test mùi trước khi mua full size. Rất hài lòng về độ uy tín và phong thái phục vụ hoàng gia.”',
   },
 ];
+

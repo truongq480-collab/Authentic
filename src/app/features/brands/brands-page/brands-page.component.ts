@@ -133,24 +133,6 @@ export class BrandsPageComponent implements OnInit {
     });
   });
 
-      return {
-        id: b.id,
-        name: b.name,
-        slug: b.slug,
-        origin,
-        locationBadge: b.country || 'Châu Âu',
-        highlightBadge: b.logoText || 'Haute Parfumerie',
-        estText: `EST. ${b.foundedYear || 2000}`,
-        tierTag: 'Haute Parfumerie',
-        tierIcon: 'stars',
-        description: b.description,
-        iconicScents: brandProducts.map((p) => p.name).slice(0, 3),
-        productCountText: `${brandProducts.length} Mùi (Fullbox & Decant)`,
-        image: b.bannerImage,
-      };
-    });
-  });
-
   // Filter signals
   readonly searchQuery = signal<string>('');
   readonly selectedOrigin = signal<BrandOrigin>('all');

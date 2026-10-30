@@ -198,3 +198,4 @@ export const PROMO_RULES: string[] = [
   '3. Trong trường hợp hủy hoặc hoàn đơn, số lượng voucher đã dùng sẽ được tự động hoàn lại vào ví tài khoản thành viên trong vòng 24 giờ làm việc.',
   '4. Mọi quyết định cuối cùng về tranh chấp liên quan đến chính sách ưu đãi thuộc về Ban Giám Đốc AUTHENTIC Haute Parfumerie Việt Nam.',
 ];
+
