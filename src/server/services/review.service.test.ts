@@ -13,6 +13,10 @@ describe('ReviewService', () => {
     expect(service).toBeDefined();
     expect(typeof service.getReviewsByProduct).toBe('function');
     expect(typeof service.createReview).toBe('function');
+    expect(typeof service.getAllReviews).toBe('function');
+    expect(typeof service.updateReviewStatus).toBe('function');
+    expect(typeof service.replyReview).toBe('function');
+    expect(typeof service.deleteReview).toBe('function');
   });
 
   it('phải ném lỗi 400 nếu rating không nằm trong khoảng 1 đến 5 sao', async () => {

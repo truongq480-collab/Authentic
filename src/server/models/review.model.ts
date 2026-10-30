@@ -17,6 +17,8 @@ export interface IReview extends Document {
   comment: string;
   images: string[];
   isActive: boolean;
+  status?: 'approved' | 'pending' | 'hidden';
+  adminReply?: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -33,6 +35,13 @@ const ReviewSchema = new Schema<IReview>(
     comment: { type: String, required: true, trim: true },
     images: { type: [String], default: [] },
     isActive: { type: Boolean, default: true, index: true },
+    status: {
+      type: String,
+      enum: ['approved', 'pending', 'hidden'],
+      default: 'approved',
+      index: true,
+    },
+    adminReply: { type: String, default: '' },
   },
   {
     timestamps: true,

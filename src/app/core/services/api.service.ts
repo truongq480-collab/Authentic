@@ -640,5 +640,70 @@ export class ApiService {
         })
       );
   }
+
+  /**
+   * Lấy toàn bộ danh sách đánh giá cho Quản trị viên (Admin Moderation)
+   */
+  getAllReviews(status?: string): Observable<CustomerReview[]> {
+    const url = status && status !== 'all'
+      ? `${environment.apiUrl}/reviews?status=${status}`
+      : `${environment.apiUrl}/reviews`;
+
+    return this.http.get<ApiResponse<CustomerReview[]>>(url).pipe(
+      map((res) => res?.data || []),
+      catchError((error) => {
+        console.warn('[ApiService] Không thể kết nối API Đánh giá (/api/v1/reviews):', error);
+        return of([]);
+      })
+    );
+  }
+
+  /**
+   * Cập nhật trạng thái duyệt đánh giá (approved, pending, hidden)
+   */
+  updateReviewStatus(
+    id: string,
+    status: 'approved' | 'pending' | 'hidden'
+  ): Observable<{ success: boolean }> {
+    return this.http
+      .patch<ApiResponse<CustomerReview>>(`${environment.apiUrl}/reviews/${id}/status`, { status })
+      .pipe(
+        map((res) => ({ success: res?.success ?? true })),
+        catchError((error) => {
+          console.warn(`[ApiService] Lỗi cập nhật trạng thái review #${id}:`, error);
+          return of({ success: false });
+        })
+      );
+  }
+
+  /**
+   * Gửi phản hồi từ Cố vấn Sommelier cho bài đánh giá
+   */
+  replyReview(id: string, adminReply: string): Observable<{ success: boolean }> {
+    return this.http
+      .patch<ApiResponse<CustomerReview>>(`${environment.apiUrl}/reviews/${id}/reply`, {
+        adminReply,
+      })
+      .pipe(
+        map((res) => ({ success: res?.success ?? true })),
+        catchError((error) => {
+          console.warn(`[ApiService] Lỗi phản hồi review #${id}:`, error);
+          return of({ success: false });
+        })
+      );
+  }
+
+  /**
+   * Xóa vĩnh viễn bài đánh giá
+   */
+  deleteReview(id: string): Observable<{ success: boolean }> {
+    return this.http.delete<ApiResponse<unknown>>(`${environment.apiUrl}/reviews/${id}`).pipe(
+      map((res) => ({ success: res?.success ?? true })),
+      catchError((error) => {
+        console.warn(`[ApiService] Lỗi xóa review #${id}:`, error);
+        return of({ success: false });
+      })
+    );
+  }
 }
 

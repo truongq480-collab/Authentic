@@ -8,12 +8,28 @@ import { reviewController } from '../controllers/review.controller';
 
 const router = Router();
 
+router.get('/', (req, res, next) => {
+  reviewController.getAllReviews(req, res, next);
+});
+
 router.get('/product/:productId', (req, res, next) => {
   reviewController.getReviewsByProduct(req, res, next);
 });
 
 router.post('/', (req, res, next) => {
   reviewController.createReview(req, res, next);
+});
+
+router.patch('/:id/status', (req, res, next) => {
+  reviewController.updateStatus(req, res, next);
+});
+
+router.patch('/:id/reply', (req, res, next) => {
+  reviewController.replyReview(req, res, next);
+});
+
+router.delete('/:id', (req, res, next) => {
+  reviewController.deleteReview(req, res, next);
 });
 
 export const reviewRouter = router;

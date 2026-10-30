@@ -83,6 +83,54 @@ export class ReviewService {
 
     return review;
   }
+
+  async getAllReviews(status?: string): Promise<IReview[]> {
+    const filter: Record<string, unknown> = {};
+    if (status && status !== 'all') {
+      filter['status'] = status;
+    }
+    const reviews = await ReviewModel.find(filter).sort({ createdAt: -1 }).lean();
+    return reviews as unknown as IReview[];
+  }
+
+  async updateReviewStatus(
+    id: string,
+    status: 'approved' | 'pending' | 'hidden'
+  ): Promise<IReview> {
+    const isActive = status === 'approved';
+    const review = await ReviewModel.findOneAndUpdate(
+      { id },
+      { status, isActive },
+      { returnDocument: 'after' }
+    ).lean();
+
+    if (!review) {
+      throw new AppError(404, `Không tìm thấy đánh giá với mã: ${id}`);
+    }
+
+    return review as unknown as IReview;
+  }
+
+  async replyReview(id: string, adminReply: string): Promise<IReview> {
+    const review = await ReviewModel.findOneAndUpdate(
+      { id },
+      { adminReply },
+      { returnDocument: 'after' }
+    ).lean();
+
+    if (!review) {
+      throw new AppError(404, `Không tìm thấy đánh giá với mã: ${id}`);
+    }
+
+    return review as unknown as IReview;
+  }
+
+  async deleteReview(id: string): Promise<void> {
+    const result = await ReviewModel.deleteOne({ id });
+    if (result.deletedCount === 0) {
+      throw new AppError(404, `Không tìm thấy đánh giá với mã: ${id}`);
+    }
+  }
 }
 
 export const reviewService = new ReviewService();
