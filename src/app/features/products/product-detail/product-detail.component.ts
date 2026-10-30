@@ -170,10 +170,10 @@ export class ProductDetailComponent implements OnInit {
       return this.allReviews.filter((r) => r.hasPhoto);
     }
     if (filter === '10ml') {
-      return this.allReviews.filter((r) => r.variantPurchased.includes('10ml'));
+      return this.allReviews.filter((r) => r.variantPurchased?.includes('10ml') ?? false);
     }
     if (filter === 'fullbox') {
-      return this.allReviews.filter((r) => r.variantPurchased.includes('Fullbox'));
+      return this.allReviews.filter((r) => r.variantPurchased?.includes('Fullbox') ?? false);
     }
     return this.allReviews;
   });
