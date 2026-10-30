@@ -20,6 +20,58 @@ import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
 import { PerfumeVolumePipe } from '../../../shared/pipes/perfume-volume.pipe';
 import { ProductCardComponent } from '../../../shared/components/product-card/product-card.component';
 
+const FALLBACK_REVIEWS: CustomerReview[] = [
+  {
+    id: 'rev-1',
+    author: 'Hoàng Nam',
+    role: 'CEO Founder, Hà Nội',
+    rating: 5,
+    date: '3 ngày trước',
+    title: 'Mùi hương thực sự quyền lực và nịnh mũi cực độ!',
+    content:
+      'Bản Extrait hạnh nhân béo ấm và sâu hơn bản EDP rất nhiều. Đặt buổi sáng 10h là 11h30 shipper giao tận tay tại Quận 1. Đóng gói hộp cứng dập nhũ vàng cực kỳ đẳng cấp, tem niêm phong nguyên vẹn.',
+    verified: true,
+    variantPurchased: 'Fullbox 70ml Nguyên Seal',
+    avatarLetter: 'HN',
+    hasPhoto: true,
+    photos: [
+      'https://lh3.googleusercontent.com/aida-public/AB6AXuDRZnOnMh5Q_NFlbQDbkf-WZmDkpv5ZSMFwlNR0esTt-NWVn4utYarHG-lfUu879DRDRCFac_72exITl7v9AIoQKZHLuYB8ZEEb55YVU9CE9M3ket2lA5Stk5o7njJPknmQzoIBNKtqgpvaPNnDNH9KzXcETtFDWnkafrvlP4l41iWWRG-qdRLl93oLQjtwthgMfJuQYXuKIKIKMpoNT05G7AcNdZbtRZFgsdkMPpW73lOJleZkHr1WAQ',
+      'https://lh3.googleusercontent.com/aida-public/AB6AXuBnj2EjjDBJZd3GbeFlhTflejILaklz6FkOZcuwR8kjgxhjKKhIAFlp8FQO5v7vy60jGKg1EP97t31QwaCXgIEi926jyrI8_eD2L_lXsLK9adg8mporBwvMwhbjtOrz5auAn2iseqCQUZK4VYNEmY3zJeaSmo5PSA6PkhiRRKYqYo3GgxBh7re5zsUSDSpf6cC4UgcWACQvIqSxCQa0AomDAipob9n1aYm8taIMWuq3Twdpptg-uUYRrQ',
+    ],
+  },
+  {
+    id: 'rev-2',
+    author: 'Thu Thảo',
+    role: 'Giám đốc Marketing, TP. HCM',
+    rating: 5,
+    date: '1 tuần trước',
+    title: 'Chai chiết 10ml cầm rất đầm tay, vòi xịt phun sương mịn tơi',
+    content:
+      'Mình mua thử chai chiết 10ml để test mùi trước khi mua fullbox. Vòi xịt hạt sương tơi mịn tỏa đều 360 độ, không hề bị rỉ giọt. Mùi bám trên áo len đến ngày hôm sau vẫn còn ngọt ngào dễ chịu.',
+    verified: true,
+    variantPurchased: 'Chiết 10ml Signature',
+    avatarLetter: 'TT',
+    hasPhoto: true,
+    photos: [
+      'https://lh3.googleusercontent.com/aida-public/AB6AXuAPNseQP34CnCASSGxYeMR_AKJ6gV-DZRzhqCbjp60rSh7LwFu1WiNH3WTc-GPlxNkkY9ZrkiO-lmIFdLxgcbkB5x7F6vgLDAVdZpFXNVRspZxCB6DHY6LcNgipzvwExDveF4MUmoZ_PumL7OY-sPn8BjA1MhkF1ug9R0bx-N7dTrtiHWx4eGbg8eU6w_wY1j3IW-wgfd8THeMqMO8UabngHBleIPStQnIIH5QVIOzHfld2uitiUvq_cA',
+    ],
+  },
+  {
+    id: 'rev-3',
+    author: 'Lê Quốc Bảo',
+    role: 'Kiến Trúc Sư, Đà Nẵng',
+    rating: 5,
+    date: '2 tuần trước',
+    title: 'Đặc quyền khấu trừ 100% khi lên chai quá tâm lý!',
+    content:
+      'Mua chai 10ml xài 2 tuần thấy mê quá nên liên hệ shop lên luôn chai 70ml. Được trừ thẳng 100% tiền chai chiết vào hóa đơn gốc. Dịch vụ chăm sóc khách hàng VIP đúng nghĩa chuyên nghiệp.',
+    verified: true,
+    variantPurchased: 'Fullbox 70ml Nguyên Seal',
+    avatarLetter: 'QB',
+    hasPhoto: false,
+  },
+];
+
 @Component({
   selector: 'app-product-detail',
   imports: [
@@ -110,72 +162,30 @@ export class ProductDetailComponent implements OnInit {
       .slice(0, 4);
   });
 
-  // Danh sách đánh giá thực tế từ khách hàng kèm ảnh unboxing
-  readonly allReviews: CustomerReview[] = [
-    {
-      id: 'rev-1',
-      author: 'Hoàng Nam',
-      role: 'CEO Founder, Hà Nội',
-      rating: 5,
-      date: '3 ngày trước',
-      title: 'Mùi hương thực sự quyền lực và nịnh mũi cực độ!',
-      content:
-        'Bản Extrait hạnh nhân béo ấm và sâu hơn bản EDP rất nhiều. Đặt buổi sáng 10h là 11h30 shipper giao tận tay tại Quận 1. Đóng gói hộp cứng dập nhũ vàng cực kỳ đẳng cấp, tem niêm phong nguyên vẹn.',
-      verified: true,
-      variantPurchased: 'Fullbox 70ml Nguyên Seal',
-      avatarLetter: 'HN',
-      hasPhoto: true,
-      photos: [
-        'https://lh3.googleusercontent.com/aida-public/AB6AXuDRZnOnMh5Q_NFlbQDbkf-WZmDkpv5ZSMFwlNR0esTt-NWVn4utYarHG-lfUu879DRDRCFac_72exITl7v9AIoQKZHLuYB8ZEEb55YVU9CE9M3ket2lA5Stk5o7njJPknmQzoIBNKtqgpvaPNnDNH9KzXcETtFDWnkafrvlP4l41iWWRG-qdRLl93oLQjtwthgMfJuQYXuKIKIKMpoNT05G7AcNdZbtRZFgsdkMPpW73lOJleZkHr1WAQ',
-        'https://lh3.googleusercontent.com/aida-public/AB6AXuBnj2EjjDBJZd3GbeFlhTflejILaklz6FkOZcuwR8kjgxhjKKhIAFlp8FQO5v7vy60jGKg1EP97t31QwaCXgIEi926jyrI8_eD2L_lXsLK9adg8mporBwvMwhbjtOrz5auAn2iseqCQUZK4VYNEmY3zJeaSmo5PSA6PkhiRRKYqYo3GgxBh7re5zsUSDSpf6cC4UgcWACQvIqSxCQa0AomDAipob9n1aYm8taIMWuq3Twdpptg-uUYRrQ',
-      ],
-    },
-    {
-      id: 'rev-2',
-      author: 'Thu Thảo',
-      role: 'Giám đốc Marketing, TP. HCM',
-      rating: 5,
-      date: '1 tuần trước',
-      title: 'Chai chiết 10ml cầm rất đầm tay, vòi xịt phun sương mịn tơi',
-      content:
-        'Mình mua thử chai chiết 10ml để test mùi trước khi mua fullbox. Vòi xịt hạt sương tơi mịn tỏa đều 360 độ, không hề bị rỉ giọt. Mùi bám trên áo len đến ngày hôm sau vẫn còn ngọt ngào dễ chịu.',
-      verified: true,
-      variantPurchased: 'Chiết 10ml Signature',
-      avatarLetter: 'TT',
-      hasPhoto: true,
-      photos: [
-        'https://lh3.googleusercontent.com/aida-public/AB6AXuAPNseQP34CnCASSGxYeMR_AKJ6gV-DZRzhqCbjp60rSh7LwFu1WiNH3WTc-GPlxNkkY9ZrkiO-lmIFdLxgcbkB5x7F6vgLDAVdZpFXNVRspZxCB6DHY6LcNgipzvwExDveF4MUmoZ_PumL7OY-sPn8BjA1MhkF1ug9R0bx-N7dTrtiHWx4eGbg8eU6w_wY1j3IW-wgfd8THeMqMO8UabngHBleIPStQnIIH5QVIOzHfld2uitiUvq_cA',
-      ],
-    },
-    {
-      id: 'rev-3',
-      author: 'Lê Quốc Bảo',
-      role: 'Kiến Trúc Sư, Đà Nẵng',
-      rating: 5,
-      date: '2 tuần trước',
-      title: 'Đặc quyền khấu trừ 100% khi lên chai quá tâm lý!',
-      content:
-        'Mua chai 10ml xài 2 tuần thấy mê quá nên liên hệ shop lên luôn chai 70ml. Được trừ thẳng 100% tiền chai chiết vào hóa đơn gốc. Dịch vụ chăm sóc khách hàng VIP đúng nghĩa chuyên nghiệp.',
-      verified: true,
-      variantPurchased: 'Fullbox 70ml Nguyên Seal',
-      avatarLetter: 'QB',
-      hasPhoto: false,
-    },
-  ];
+  // Danh sách đánh giá thực tế từ khách hàng (kết nối trực tiếp API MongoDB)
+  readonly allReviews = signal<CustomerReview[]>(FALLBACK_REVIEWS);
+
+  // Số lượng đánh giá có ảnh/video
+  readonly photoReviewsCount = computed<number>(
+    () => this.allReviews().filter((r) => r.hasPhoto).length
+  );
 
   // Lọc đánh giá theo tab chip
   readonly filteredReviews = computed<CustomerReview[]>(() => {
     const filter = this.reviewFilter();
+    const reviews = this.allReviews();
     if (filter === 'photo') {
-      return this.allReviews.filter((r) => r.hasPhoto);
+      return reviews.filter((r) => r.hasPhoto);
     }
     if (filter === '10ml') {
-      return this.allReviews.filter((r) => r.variantPurchased?.includes('10ml') ?? false);
+      return reviews.filter((r) => (r.variantPurchased?.includes('10ml') || r.purchasedVolumeMl === 10) ?? false);
     }
     if (filter === 'fullbox') {
-      return this.allReviews.filter((r) => r.variantPurchased?.includes('Fullbox') ?? false);
+      return reviews.filter(
+        (r) => (r.variantPurchased?.includes('Fullbox') || (r.purchasedVolumeMl && r.purchasedVolumeMl >= 50)) ?? false
+      );
     }
-    return this.allReviews;
+    return reviews;
   });
 
   ngOnInit(): void {
@@ -187,6 +197,18 @@ export class ProductDetailComponent implements OnInit {
 
       if (found) {
         this.titleService.setTitle(`${found.name} - ${found.brand} | AUTHENTIC Haute Parfumerie`);
+        this.apiService
+          .getReviewsByProduct(found.id)
+          .pipe(takeUntilDestroyed(this.destroyRef))
+          .subscribe((reviews) => {
+            if (reviews && reviews.length > 0) {
+              this.allReviews.set(reviews.map((r) => this.mapToCustomerReview(r)));
+            } else {
+              this.allReviews.set(FALLBACK_REVIEWS);
+            }
+          });
+      } else {
+        this.allReviews.set(FALLBACK_REVIEWS);
       }
 
       // Mặc định chọn size 10ml Best-Seller nếu có
@@ -195,6 +217,38 @@ export class ProductDetailComponent implements OnInit {
       this.selectedVariant.set(defaultVariant);
       this.quantity.set(1);
     });
+  }
+
+  private mapToCustomerReview(r: CustomerReview): CustomerReview {
+    const images = r.images && r.images.length > 0 ? r.images : (r.photos || []);
+    const authorName = r.userName || r.author || 'Khách hàng ẩn danh';
+    const initials =
+      authorName
+        .split(' ')
+        .filter(Boolean)
+        .map((w) => w[0])
+        .join('')
+        .slice(0, 2)
+        .toUpperCase() || 'KH';
+
+    return {
+      ...r,
+      author: authorName,
+      role: r.role || 'Khách hàng xác thực',
+      rating: r.rating || 5,
+      date: r.createdAt
+        ? new Date(r.createdAt).toLocaleDateString('vi-VN')
+        : (r.date || 'Gần đây'),
+      title: r.title || (r.rating === 5 ? 'Mùi hương tuyệt hảo và dịch vụ chu đáo!' : 'Đánh giá sản phẩm'),
+      content: r.comment || r.content || '',
+      verified: r.verified ?? true,
+      variantPurchased:
+        r.variantPurchased ||
+        (r.purchasedVolumeMl ? `Chiết ${r.purchasedVolumeMl}ml` : 'Fullbox chính hãng'),
+      avatarLetter: initials,
+      hasPhoto: images.length > 0,
+      photos: images,
+    };
   }
 
   selectVariant(variant: PerfumeVariant): void {

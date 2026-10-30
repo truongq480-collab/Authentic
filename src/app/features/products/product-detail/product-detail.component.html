@@ -541,7 +541,7 @@
               [class.pdp-filter-chip--active]="reviewFilter() === 'all'"
               (click)="setReviewFilter('all')"
             >
-              Tất cả ({{ allReviews.length }})
+              Tất cả ({{ allReviews().length }})
             </button>
             <button
               type="button"
@@ -549,7 +549,7 @@
               [class.pdp-filter-chip--active]="reviewFilter() === 'photo'"
               (click)="setReviewFilter('photo')"
             >
-              Có Ảnh/Video (2)
+              Có Ảnh/Video ({{ photoReviewsCount() }})
             </button>
             <button
               type="button"
