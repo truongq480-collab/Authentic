@@ -34,7 +34,7 @@ export interface IDecantOrderItem {
   sourceBatchCode?: string;
   volumeToExtractPerUnitMl: number;
   totalVolumeToExtractMl: number;
-  requiredVialType: string;
+  requiredVialType?: string;
   isExtracted: boolean;
   extractedAt?: Date;
   technicianName?: string;
@@ -88,7 +88,7 @@ const DecantOrderItemSchema = new Schema<IDecantOrderItem>(
     sourceBatchCode: { type: String },
     volumeToExtractPerUnitMl: { type: Number, required: true },
     totalVolumeToExtractMl: { type: Number, required: true },
-    requiredVialType: { type: String, required: true },
+    requiredVialType: { type: String, default: 'Standard' },
     isExtracted: { type: Boolean, default: false },
     extractedAt: { type: Date },
     technicianName: { type: String },

@@ -26,10 +26,7 @@ export class InventoryService {
   private readonly storage = inject(StorageService);
 
   constructor() {
-    if (typeof window !== 'undefined') {
-      this.fetchFlaconInventory().pipe(take(1)).subscribe();
-      this.fetchVialInventory().pipe(take(1)).subscribe();
-    }
+    // Tự động duy trì trạng thái từ LocalStorage & Signals
   }
 
   /** Danh sách tồn kho từng chai Flacon vật lý nạp từ MongoDB */
@@ -223,100 +220,32 @@ export class InventoryService {
   }
 
   // ==========================================
-  // REST API ASYNCHRONOUS INVENTORY SYNC
+  // LOCAL CACHE & CLIENT-SIDE INVENTORY SYNC
   // ==========================================
 
   /**
-   * Tải tồn kho Flacon từ REST API
+   * Tải tồn kho Flacon từ Signal / Cache
    */
   fetchFlaconInventory(): Observable<ProductFlaconInventory[]> {
-    return this.http
-      .get<ApiResponse<ProductFlaconInventory[]>>(`${environment.apiUrl}/inventory/flacons`)
-      .pipe(
-        map((res) => res?.data || []),
-        tap((data) => {
-          if (Array.isArray(data) && data.length > 0) {
-            this.flaconInventory.set(data);
-            this.storage.setItem(STORAGE_KEYS.FLACON_INVENTORY, data);
-          }
-        }),
-        catchError((error) => {
-          console.warn(
-            '[InventoryService] Không thể kết nối API Kho Flacon, sử dụng cache nội bộ:',
-            error?.message || error
-          );
-          return of(this.flaconInventory());
-        })
-      );
+    return of(this.flaconInventory());
   }
 
   /**
-   * Tải tồn kho vỏ chai chiết rỗng từ REST API
+   * Tải tồn kho vỏ chai chiết rỗng từ Signal / Cache
    */
   fetchVialInventory(): Observable<EmptyVialInventory[]> {
-    return this.http
-      .get<ApiResponse<EmptyVialInventory[]>>(`${environment.apiUrl}/inventory/vials`)
-      .pipe(
-        map((res) => res?.data || []),
-        tap((data) => {
-          if (Array.isArray(data) && data.length > 0) {
-            this.vialInventory.set(data);
-            this.storage.setItem(STORAGE_KEYS.VIAL_INVENTORY, data);
-          }
-        }),
-        catchError((error) => {
-          console.warn(
-            '[InventoryService] Không thể kết nối API Kho vỏ chai, sử dụng cache nội bộ:',
-            error?.message || error
-          );
-          return of(this.vialInventory());
-        })
-      );
+    return of(this.vialInventory());
   }
 
   /**
-   * Đồng bộ nhật ký trừ kho ml lên REST API
+   * Lưu nhật ký trừ kho ml vào LocalStorage
    */
   syncDeductionLogToApi(log: DecantDeductionLog): Observable<{ success: boolean }> {
-    const payload = {
-      orderId: log.orderId,
-      productId: log.productId,
-      volumeExtractedMl: log.volumeExtractedMl,
-      vialSizeMl: log.vialSizeMl,
-      technicianName: log.technicianName,
-    };
-
-    return this.http
-      .post<ApiResponse<{ inventory: ProductFlaconInventory; deductionLog: DecantDeductionLog }>>(
-        `${environment.apiUrl}/inventory/deduct`,
-        payload
-      )
-      .pipe(
-        tap((res) => {
-          console.log(
-            `[InventoryService] Đã đồng bộ khấu trừ ${log.totalJuiceDeductedMl}ml cho đơn #${log.orderId} vào MongoDB.`
-          );
-          if (res?.data?.inventory) {
-            const updatedInv = res.data.inventory;
-            this.flaconInventory.update((list) =>
-              list.map((inv) => (inv.productId === updatedInv.productId ? updatedInv : inv))
-            );
-            this.saveToStorage();
-          }
-        }),
-        map(() => ({ success: true })),
-        catchError((error) => {
-          console.warn(
-            `[InventoryService] Không thể đồng bộ khấu trừ đơn #${log.orderId} lên API:`,
-            error?.message || error
-          );
-          const savedLogs = this.storage.getItem<DecantDeductionLog[]>(
-            STORAGE_KEYS.INVENTORY_DEDUCTION_LOGS,
-            []
-          );
-          this.storage.setItem(STORAGE_KEYS.INVENTORY_DEDUCTION_LOGS, [log, ...savedLogs]);
-          return of({ success: false });
-        })
-      );
+    const savedLogs = this.storage.getItem<DecantDeductionLog[]>(
+      STORAGE_KEYS.INVENTORY_DEDUCTION_LOGS,
+      []
+    );
+    this.storage.setItem(STORAGE_KEYS.INVENTORY_DEDUCTION_LOGS, [log, ...savedLogs]);
+    return of({ success: true });
   }
 }

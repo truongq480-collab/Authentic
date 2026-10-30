@@ -118,6 +118,13 @@ export class PerfumeService {
     }
     return perfume as unknown as IPerfume;
   }
+
+  /**
+   * Tính toán tồn kho biến thể sau khi trừ đơn hàng (ERD Bảng 2.5: volume)
+   */
+  calculateRemainingStock(currentStock: number, deductQuantity: number): number {
+    return Math.max(0, currentStock - Math.max(0, deductQuantity));
+  }
 }
 
 export const perfumeService = new PerfumeService();

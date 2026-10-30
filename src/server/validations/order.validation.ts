@@ -20,7 +20,7 @@ const DecantOrderItemSchema = z.object({
   sourceBatchCode: z.string().optional(),
   volumeToExtractPerUnitMl: z.number().min(0),
   totalVolumeToExtractMl: z.number().min(0),
-  requiredVialType: z.string().min(1),
+  requiredVialType: z.string().optional().default('Standard'),
   isExtracted: z.boolean().default(false),
   technicianName: z.string().optional(),
 });

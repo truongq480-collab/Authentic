@@ -1,13 +1,14 @@
 /**
  * @file index.ts
  * @description Central API Router cho Authentic Haute Parfumerie (/api/v1).
+ * Quản lý 8 tài nguyên cốt lõi theo chuẩn ERD:
+ * /perfumes (products), /brands, /categories, /orders, /reviews, /articles, /vouchers.
  */
 
 import { Router } from 'express';
 import mongoose from 'mongoose';
 import { perfumeRouter } from './perfume.routes';
 import { brandRouter } from './brand.routes';
-import { inventoryRouter } from './inventory.routes';
 import { orderRouter } from './order.routes';
 import { categoryRouter } from './category.routes';
 import { reviewRouter } from './review.routes';
@@ -32,11 +33,10 @@ router.get('/health', (_req, res) => {
   });
 });
 
-// Resource Routers
+// Resource Routers - 8 Core Entities (Chuẩn ERD)
 router.use('/perfumes', perfumeRouter);
 router.use('/products', perfumeRouter); // Alias cho /perfumes
 router.use('/brands', brandRouter);
-router.use('/inventory', inventoryRouter);
 router.use('/orders', orderRouter);
 router.use('/categories', categoryRouter);
 router.use('/reviews', reviewRouter);
