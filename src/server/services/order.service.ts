@@ -99,22 +99,52 @@ export class OrderService {
 
   /**
    * Tạo mới đơn hàng (Online hoặc POS)
+   * Hỗ trợ tính lũy đẳng (Idempotent): Nếu đơn hàng có id đã tồn tại, cập nhật trạng thái thay vì quăng lỗi trùng khóa.
    */
   async createOrder(orderData: Partial<IOrder>): Promise<IOrder> {
     if (!orderData.items || orderData.items.length === 0) {
       throw new AppError(400, 'Đơn hàng phải chứa ít nhất một sản phẩm.');
     }
 
+    // Nếu đơn hàng đã có ID và đã tồn tại trong DB -> Xử lý lũy đẳng (Idempotent Sync)
+    if (orderData.id) {
+      const existing = await OrderModel.findOne({ id: orderData.id });
+      if (existing) {
+        if (orderData.paymentStatus && orderData.paymentStatus !== existing.paymentStatus) {
+          existing.paymentStatus = orderData.paymentStatus;
+        }
+        if (orderData.status && orderData.status !== existing.status) {
+          existing.status = orderData.status;
+        }
+        existing.updatedAt = new Date();
+        await existing.save();
+        return existing;
+      }
+    }
+
     // Tự động sinh mã hóa đơn nếu chưa có
     const now = new Date();
     const dateStr = now.toISOString().slice(0, 10).replace(/-/g, '');
-    const randomSuffix = Math.floor(1000 + Math.random() * 9000);
+    const randomSuffix = Math.floor(100000 + Math.random() * 900000);
     const defaultId =
       orderData.orderChannel === 'POS'
         ? `HD-POS-${dateStr}-${randomSuffix}`
         : `ORD-ONL-${dateStr}-${randomSuffix}`;
 
-    const orderId = orderData.id || defaultId;
+    let orderId = orderData.id || defaultId;
+
+    // Kiểm tra chống trùng lặp mã nếu tự sinh
+    let attempts = 0;
+    while ((await OrderModel.exists({ id: orderId })) && attempts < 5) {
+      const newSuffix = Math.floor(100000 + Math.random() * 900000);
+      orderId =
+        orderData.orderChannel === 'POS'
+          ? `HD-POS-${dateStr}-${newSuffix}`
+          : `ORD-ONL-${dateStr}-${newSuffix}`;
+      attempts++;
+    }
+
+    const orderCode = orderData.orderCode || orderId;
 
     // Gắn thông tin Chai gốc Flacon thực tế từ kho cho từng món chiết nếu là món chiết
     const enrichedItems = await Promise.all(
@@ -136,9 +166,10 @@ export class OrderService {
     const newOrder = await OrderModel.create({
       ...orderData,
       id: orderId,
+      orderCode,
       items: enrichedItems,
-      receiptPrintCount: 0,
-      createdAt: now,
+      receiptPrintCount: orderData.receiptPrintCount ?? 0,
+      createdAt: orderData.createdAt ? new Date(orderData.createdAt) : now,
       updatedAt: now,
     });
 

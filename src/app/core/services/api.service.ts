@@ -270,7 +270,7 @@ export class ApiService {
     const timestamp = Date.now();
     const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
     const prefix = dto.orderChannel === 'POS' ? 'HD-POS' : 'ORD-ONL';
-    const randomSuffix = Math.floor(100 + Math.random() * 900);
+    const randomSuffix = Math.floor(100000 + Math.random() * 900000);
     const orderId = `${prefix}-${dateStr}-${randomSuffix}`;
 
     const isExpress =
@@ -537,6 +537,10 @@ export class ApiService {
           console.log(`[ApiService] Đã đồng bộ đơn hàng #${saved.id} lên máy chủ thành công.`);
         }),
         catchError((error) => {
+          if (error?.status === 409) {
+            console.log(`[ApiService] Đơn hàng #${order.id} đã tồn tại trên máy chủ.`);
+            return of(order);
+          }
           console.warn(
             `[ApiService] Không thể gửi đơn #${order.id} lên API (Lưu tạm vào hàng đợi ngoại tuyến):`,
             error?.message || error
@@ -585,10 +589,17 @@ export class ApiService {
           this.storage.setItem(STORAGE_KEYS.PENDING_ORDERS_SYNC, remaining);
         },
         error: (err) => {
-          console.warn(
-            `[ApiService] Đồng bộ đơn #${pendingOrder.id} thất bại, sẽ thử lại sau:`,
-            err.message
-          );
+          if (err?.status === 409) {
+            const remaining = this.storage
+              .getItem<Order[]>(STORAGE_KEYS.PENDING_ORDERS_SYNC, [])
+              .filter((o) => o.id !== pendingOrder.id);
+            this.storage.setItem(STORAGE_KEYS.PENDING_ORDERS_SYNC, remaining);
+          } else {
+            console.warn(
+              `[ApiService] Đồng bộ đơn #${pendingOrder.id} thất bại, sẽ thử lại sau:`,
+              err.message
+            );
+          }
         },
       });
     }
