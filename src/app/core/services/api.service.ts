@@ -13,6 +13,8 @@ import { environment } from '../../../environments/environment';
 import { Product, normalizeProduct } from '../models/product.model';
 import { Category } from '../models/category.model';
 import { CustomerReview } from '../models/review.model';
+import { Article } from '../models/article.model';
+import { Voucher } from '../models/voucher.model';
 import { BrandInfo, MOCK_BRANDS } from '../../mock-data/brands.mock';
 import { MOCK_PERFUMES } from '../../mock-data/perfumes.mock';
 import { MOCK_ORDERS } from '../../mock-data/orders.mock';
@@ -701,6 +703,63 @@ export class ApiService {
       map((res) => ({ success: res?.success ?? true })),
       catchError((error) => {
         console.warn(`[ApiService] Lỗi xóa review #${id}:`, error);
+        return of({ success: false });
+      })
+    );
+  }
+
+  /**
+   * Tải danh sách bài viết cẩm nang mùi hương (Atelier Journal)
+   */
+  fetchArticles(category?: string): Observable<Article[]> {
+    const url =
+      category && category !== 'all'
+        ? `${environment.apiUrl}/articles?category=${category}`
+        : `${environment.apiUrl}/articles`;
+
+    return this.http.get<ApiResponse<Article[]>>(url).pipe(
+      map((res) => res?.data || []),
+      catchError((error) => {
+        console.warn('[ApiService] Không thể tải bài viết từ API:', error);
+        return of([]);
+      })
+    );
+  }
+
+  /**
+   * Tải danh sách mã ưu đãi & chính sách voucher
+   */
+  fetchVouchers(): Observable<Voucher[]> {
+    return this.http.get<ApiResponse<Voucher[]>>(`${environment.apiUrl}/vouchers`).pipe(
+      map((res) => res?.data || []),
+      catchError((error) => {
+        console.warn('[ApiService] Không thể tải danh sách vouchers từ API:', error);
+        return of([]);
+      })
+    );
+  }
+
+  /**
+   * Tạo mã ưu đãi mới trên hệ thống
+   */
+  createVoucher(voucher: Partial<Voucher>): Observable<Voucher | null> {
+    return this.http.post<ApiResponse<Voucher>>(`${environment.apiUrl}/vouchers`, voucher).pipe(
+      map((res) => res?.data || null),
+      catchError((error) => {
+        console.warn('[ApiService] Không thể tạo voucher trên API:', error);
+        return of(null);
+      })
+    );
+  }
+
+  /**
+   * Xóa mã ưu đãi
+   */
+  deleteVoucher(id: string): Observable<{ success: boolean }> {
+    return this.http.delete<ApiResponse<unknown>>(`${environment.apiUrl}/vouchers/${id}`).pipe(
+      map((res) => ({ success: res?.success ?? true })),
+      catchError((error) => {
+        console.warn(`[ApiService] Không thể xóa voucher #${id}:`, error);
         return of({ success: false });
       })
     );

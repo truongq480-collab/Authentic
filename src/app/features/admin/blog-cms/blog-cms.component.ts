@@ -5,11 +5,22 @@
  * gắn link sản phẩm lọ chiết trực tiếp trong bài (Decant Pinning CTA) và drawer biên tập nhanh.
  */
 
-import { Component, ChangeDetectionStrategy, signal, computed } from '@angular/core';
+import {
+  Component,
+  ChangeDetectionStrategy,
+  signal,
+  computed,
+  inject,
+  OnInit,
+  DestroyRef,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { PaginationComponent } from '../../../shared/components/pagination/pagination.component';
+import { ApiService } from '../../../core/services/api.service';
+import { Article } from '../../../core/models/article.model';
 
 export interface LinkedProduct {
   name: string;
@@ -40,6 +51,81 @@ export interface ArticleCmsItem {
   linkedProduct?: LinkedProduct;
 }
 
+const FALLBACK_CMS_ARTICLES: ArticleCmsItem[] = [
+  {
+    id: 'art-1',
+    index: '01',
+    title: 'Cách bảo quản nước hoa chiết không bị bay mùi và biến đổi nốt hương',
+    slug: '/blog/bao-quan-nuoc-hoa-chiet-chuan-atelier',
+    category: 'Bảo Quản & Chiết',
+    author: 'Trần Khắc Tuấn',
+    authorRole: 'Lead Sommelier',
+    attachedDecant: '10ml Decant',
+    views: 18420,
+    viewsGrowth: '+18%',
+    status: 'published',
+    statusLabel: 'Đã Xuất Bản',
+    updatedAt: '14:20 Hôm nay',
+    seoScore: 96,
+    coverImage:
+      'https://lh3.googleusercontent.com/aida-public/AB6AXuA_8lagxxiP_iscxV05rjNziWWIR_HgEX3X7o3B6VSdp7gED0FbJbR0YLSDZ7t7ffnKPRYLFLy7z4dvkhLjnJGezHwjrTk_-QYNH4Ss1ksPk1bHbxBYPQU2OHG1L_JIDyHwlP8ddziPQjAhbeTXU1YyIEwPGh9PAzLYJMeN91ytyQkWSeNsixuROQzKaFFnE81xSAwZUerdCufnef63d3cqM1-Iuxbz7ymUhdE1oceTeclv0x1tr9hRsg',
+    seoTitle: 'Cách Bảo Quản Nước Hoa Chiết 10ml Chuẩn Atelier: Không Bay Hương',
+    metaDescription:
+      'Khám phá quy chuẩn bảo quản lọ chiết nước hoa Niche từ các Sommelier hàng đầu: nhiệt độ phòng tối ưu 18-22°C, phòng chống oxy hóa vòi xịt...',
+    focusKeyword: 'bảo quản nước hoa chiết',
+    linkedProduct: {
+      name: 'Lọ Chiết Thủy Tinh Hổ Phách 10ml',
+      price: '45.000₫',
+      stock: 'Sẵn 2,400 vỏ tại salon',
+      image:
+        'https://lh3.googleusercontent.com/aida-public/AB6AXuB5aQhGvBg1FYR6KqmVJoFry2vJdYBZWcl6FhqWbN0nN5hf8BGoLcFjE2nPAf9f1O4XLlth3VHEosR1elTiWudlo7s_u8hxAMKSXvguD1RQ7mgZWqEIicfOubisIqi1rQGcakCuIn2OlyQezp9ezv3Pm3w5MSRzoCzFfAZtwED14kB-jViSZV92a4TRs8DmT4dF5tZL6OVqd6ShD8zUUDApDRlUGRcw2pAeqefQFTPqbg9RbEXxtRAexg',
+    },
+  },
+  {
+    id: 'art-2',
+    index: '02',
+    title: 'Phân biệt Baccarat Rouge 540 Thật và Giả chi tiết từng chi tiết flacon',
+    slug: '/blog/phan-biet-that-gia-baccarat-rouge-540',
+    category: 'Phân Biệt Thật / Giả',
+    author: 'Ngọc Trâm',
+    authorRole: 'Senior Sommelier',
+    attachedDecant: 'MFK 540 (10ml)',
+    views: 22890,
+    viewsGrowth: 'Top 1 SERP',
+    status: 'published',
+    statusLabel: 'Đã Xuất Bản',
+    updatedAt: '2 ngày trước',
+    seoScore: 98,
+    coverImage:
+      'https://lh3.googleusercontent.com/aida-public/AB6AXuAuHV93UBMBbqgiYONpMTlwCCm6Q-n3P0ru72_sUMIUDYaQ-jwlXJL9yvKkxZHo-DrAD5KgfKEfIkt5JOb0V4c74aUJJm8AJGnlcQ-lkRPCQErsYj4kYKuJl2WWF4LXXmjnRuwTG6kZQJoDBLSJQ2eH0XdJlxKVb9KBg3IbEGkSn7lmkPtWuOSNcmeUMzs7lrnmY9ONQMO4DztFPHmfL8aQ2D7XqZpmD35eO_-TqApDsesyQkgeAR6TTQ',
+    seoTitle: 'Phân Biệt Nước Hoa Baccarat Rouge 540 Thật / Giả Chuẩn Từng Chi Tiết',
+    metaDescription:
+      'Hướng dẫn thẩm định chai Baccarat Rouge 540 MFK: kiểm tra vòi phun vi hạt sương, tem niêm phong sáp đỏ và batch code laser đáy chai...',
+    focusKeyword: 'phân biệt baccarat rouge 540',
+  },
+  {
+    id: 'art-3',
+    index: '03',
+    title: 'Nghệ thuật xịt nước hoa: 5 vị trí mạch máu tỏa hương quyến rũ trên 12 giờ',
+    slug: '/blog/nghe-thuat-xit-nuoc-hoa-5-vi-tri-mach-mau',
+    category: 'Phong Cách Sống',
+    author: 'Khắc Tuấn',
+    authorRole: 'Lead Sommelier',
+    views: 14500,
+    viewsGrowth: '+24%',
+    status: 'published',
+    statusLabel: 'Đã Xuất Bản',
+    updatedAt: '5 ngày trước',
+    seoScore: 92,
+    coverImage:
+      'https://lh3.googleusercontent.com/aida-public/AB6AXuDXn-e070k12K6d27aYF-R-j3l1bE5gKekN3Y_Qf1sE-D_L4C4uT_n038D1n7M',
+    seoTitle: 'Nghệ Thuật Xịt Nước Hoa Giữ Mùi Trên 12 Giờ | Cẩm Nang Authentic',
+    metaDescription:
+      'Bí quyết định vị điểm xịt nước hoa: sau gáy, cổ tay, hõm ngực giúp khuếch tán nốt hương tự nhiên theo thân nhiệt.',
+    focusKeyword: 'cách xịt nước hoa giữ mùi lâu',
+  },
+];
+
 @Component({
   selector: 'app-admin-blog-cms',
   imports: [CommonModule, FormsModule, RouterLink, PaginationComponent],
@@ -47,27 +133,47 @@ export interface ArticleCmsItem {
   styleUrl: './blog-cms.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class BlogCmsComponent {
-  // Danh sách bài viết mẫu chuẩn của Atelier Journal CMS
-  readonly articles = signal<ArticleCmsItem[]>([
-    {
-      id: 'art-1',
-      index: '01',
-      title: 'Cách bảo quản nước hoa chiết không bị bay mùi và biến đổi nốt hương',
-      slug: '/blog/bao-quan-nuoc-hoa-chiet-chuan-atelier',
-      category: 'Bảo Quản & Chiết',
-      author: 'Trần Khắc Tuấn',
-      authorRole: 'Lead Sommelier',
-      attachedDecant: '10ml Decant',
-      views: 18420,
-      viewsGrowth: '+18%',
-      status: 'published',
-      statusLabel: 'Đã Xuất Bản',
-      updatedAt: '14:20 Hôm nay',
-      seoScore: 96,
-      coverImage:
-        'https://lh3.googleusercontent.com/aida-public/AB6AXuA_8lagxxiP_iscxV05rjNziWWIR_HgEX3X7o3B6VSdp7gED0FbJbR0YLSDZ7t7ffnKPRYLFLy7z4dvkhLjnJGezHwjrTk_-QYNH4Ss1ksPk1bHbxBYPQU2OHG1L_JIDyHwlP8ddziPQjAhbeTXU1YyIEwPGh9PAzLYJMeN91ytyQkWSeNsixuROQzKaFFnE81xSAwZUerdCufnef63d3cqM1-Iuxbz7ymUhdE1oceTeclv0x1tr9hRsg',
-      seoTitle: 'Cách Bảo Quản Nước Hoa Chiết 10ml Chuẩn Atelier: Không Bay Hương',
+export class BlogCmsComponent implements OnInit {
+  private readonly apiService = inject(ApiService);
+  private readonly destroyRef = inject(DestroyRef);
+
+  // Danh sách bài viết Atelier Journal CMS (kết nối trực tiếp API MongoDB)
+  readonly articles = signal<ArticleCmsItem[]>(FALLBACK_CMS_ARTICLES);
+
+  ngOnInit(): void {
+    this.apiService
+      .fetchArticles()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((list) => {
+        if (list && list.length > 0) {
+          const mapped = list.map((a, i) => this.mapToCmsItem(a, i));
+          this.articles.set(mapped);
+        }
+      });
+  }
+
+  private mapToCmsItem(a: Article, index: number): ArticleCmsItem {
+    return {
+      id: a.id,
+      index: String(index + 1).padStart(2, '0'),
+      title: a.title,
+      slug: a.slug.startsWith('/') ? a.slug : `/blog/${a.slug}`,
+      category: a.category,
+      author: a.author || 'Authentic Sommelier',
+      authorRole: 'Senior Sommelier',
+      attachedDecant: '10ml Decant Privé',
+      views: a.views || 100,
+      viewsGrowth: '+15%',
+      status: a.isPublished !== false ? 'published' : 'draft',
+      statusLabel: a.isPublished !== false ? 'Đã Xuất Bản' : 'Bản Nháp',
+      updatedAt: a.publishedAt ? new Date(a.publishedAt).toLocaleDateString('vi-VN') : 'Gần đây',
+      seoScore: 94,
+      coverImage: a.thumbnail,
+      seoTitle: a.title,
+      metaDescription: a.excerpt,
+      focusKeyword: a.tags?.[0] || 'nước hoa niche',
+    };
+  }
       metaDescription:
         'Khám phá quy chuẩn bảo quản lọ chiết nước hoa Niche từ các Sommelier hàng đầu: nhiệt độ phòng tối ưu 18-22°C, phòng chống oxy hóa vòi xịt...',
       focusKeyword: 'bảo quản nước hoa chiết',

@@ -5,11 +5,22 @@
  * quản lý phân tầng VIP Privé và ghi chú chuyên môn của Sommelier nước hoa.
  */
 
-import { Component, ChangeDetectionStrategy, signal, computed } from '@angular/core';
+import {
+  Component,
+  ChangeDetectionStrategy,
+  signal,
+  computed,
+  inject,
+  OnInit,
+  DestroyRef,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
 import { PaginationComponent } from '../../../shared/components/pagination/pagination.component';
+import { ApiService } from '../../../core/services/api.service';
+import { Order } from '../../../core/models/order.model';
 
 /**
  * Phân bổ nốt hương theo thuật toán AI Atelier
@@ -74,8 +85,11 @@ export interface HauteCustomer {
   styleUrl: './customers.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class CustomersComponent {
-  // Danh sách khách hàng mẫu theo thiết kế Atelier CRM
+export class CustomersComponent implements OnInit {
+  private readonly apiService = inject(ApiService);
+  private readonly destroyRef = inject(DestroyRef);
+
+  // Danh sách khách hàng Atelier CRM (kết nối trực tiếp dữ liệu đơn hàng & khách hàng MongoDB)
   readonly customersList = signal<HauteCustomer[]>([
     {
       id: 'cust-8921',
@@ -434,6 +448,132 @@ export class CustomersComponent {
     const start = (this.currentPage() - 1) * this.pageSize();
     return this.filteredCustomers().slice(start, start + this.pageSize());
   });
+
+  ngOnInit(): void {
+    this.apiService
+      .fetchOrders()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((orders) => {
+        if (orders && orders.length > 0) {
+          this.syncCustomersFromOrders(orders);
+        }
+      });
+  }
+
+  private syncCustomersFromOrders(orders: Order[]): void {
+    const orderGroups = new Map<string, Order[]>();
+    for (const ord of orders) {
+      const key =
+        ord.customer?.phone?.trim() ||
+        ord.customer?.email?.trim() ||
+        ord.customer?.fullName?.trim();
+      if (!key) continue;
+      const existing = orderGroups.get(key) || [];
+      existing.push(ord);
+      orderGroups.set(key, existing);
+    }
+
+    this.customersList.update((current) => {
+      const updated = [...current];
+
+      for (const [, custOrders] of orderGroups) {
+        const first = custOrders[0];
+        const custInfo = first.customer;
+        const totalSpent = custOrders.reduce((sum, o) => sum + (o.totalAmount || 0), 0);
+        let decantCount = 0;
+        let fullboxCount = 0;
+        const journeys: CustomerJourneyItem[] = [];
+
+        for (const o of custOrders) {
+          for (const item of o.items || []) {
+            if (item.isFullbox || item.volumeMl >= 50) {
+              fullboxCount += item.quantity;
+            } else {
+              decantCount += item.quantity;
+            }
+            if (journeys.length < 3) {
+              journeys.push({
+                brand: item.brand || 'Niche Brand',
+                perfume: item.perfumeName,
+                stageBadge1: item.isFullbox ? 'Fullbox Seal' : `Chiết ${item.volumeMl}ml`,
+                timeAgo: o.createdAt
+                  ? new Date(o.createdAt).toLocaleDateString('vi-VN')
+                  : 'Đơn mới',
+              });
+            }
+          }
+        }
+
+        const matchIdx = updated.findIndex(
+          (c) =>
+            (custInfo.phone && c.phone === custInfo.phone) ||
+            (custInfo.email && c.email.toLowerCase() === custInfo.email.toLowerCase()) ||
+            c.name.toLowerCase() === custInfo.fullName.toLowerCase()
+        );
+
+        if (matchIdx !== -1) {
+          const c = updated[matchIdx];
+          updated[matchIdx] = {
+            ...c,
+            ltv: Math.max(c.ltv, totalSpent),
+            decantCount: Math.max(c.decantCount, decantCount),
+            fullboxCount: Math.max(c.fullboxCount, fullboxCount),
+            aov: Math.round(totalSpent / custOrders.length),
+            journeyHistory: journeys.length > 0 ? journeys : c.journeyHistory,
+          };
+        } else {
+          const initials =
+            custInfo.fullName
+              .split(' ')
+              .map((w) => w[0])
+              .join('')
+              .slice(0, 2)
+              .toUpperCase() || 'KH';
+
+          const tier: HauteCustomer['tier'] =
+            totalSpent >= 50000000
+              ? 'VIP Diamond'
+              : totalSpent >= 10000000
+                ? 'Gold Member'
+                : 'Thành viên mới';
+
+          updated.unshift({
+            id: `cust-${Date.now()}-${Math.floor(Math.random() * 100)}`,
+            code: `#KH-${Math.floor(1000 + Math.random() * 9000)}`,
+            name: custInfo.fullName,
+            initials,
+            tier,
+            city: custInfo.province || 'Hà Nội / TP.HCM',
+            phone: custInfo.phone || '0900 000 000',
+            email: custInfo.email || `${initials.toLowerCase()}@client.vn`,
+            ltv: totalSpent,
+            decantCount,
+            fullboxCount,
+            olfactoryFamilies: ['Haute Niche', 'Atelier Decant'],
+            lastActive: 'Hôm nay',
+            status: 'active',
+            statusLabel: 'Hoạt động',
+            joinDate: new Date().toLocaleDateString('vi-VN'),
+            branch: 'Online Store & Salon Privé',
+            loyaltyTierLabel: tier === 'VIP Diamond' ? 'Diamond Privé' : 'Member Privé',
+            rewardPoints: Math.floor(totalSpent / 10000),
+            aov: Math.round(totalSpent / custOrders.length),
+            olfactoryDistribution: [
+              { name: 'Nước hoa Niche Privé', percent: 60, colorType: 'primary' },
+              { name: 'Hương gỗ & Hổ phách', percent: 40, colorType: 'secondary' },
+            ],
+            journeyHistory: journeys,
+            sommelierNotes: {
+              author: 'Atelier CRM Synchronizer',
+              quote: 'Khách hàng thượng lưu phát sinh đơn mua hàng thực tế qua hệ thống Authentic.',
+            },
+          });
+        }
+      }
+
+      return updated;
+    });
+  }
 
   selectCustomer(cust: HauteCustomer): void {
     this.selectedCustomerId.set(cust.id);
