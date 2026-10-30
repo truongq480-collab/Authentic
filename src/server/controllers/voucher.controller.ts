@@ -59,3 +59,4 @@ export class VoucherController {
 }
 
 export const voucherController = new VoucherController();
+

@@ -25,3 +25,4 @@ router.delete('/:id', (req, res, next) => {
 });
 
 export const voucherRouter = router;
+

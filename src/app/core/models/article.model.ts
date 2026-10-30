@@ -20,3 +20,4 @@ export interface Article {
   createdAt?: string;
   updatedAt?: string;
 }
+

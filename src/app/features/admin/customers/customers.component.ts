@@ -466,7 +466,7 @@ export class CustomersComponent implements OnInit {
       const key =
         ord.customer?.phone?.trim() ||
         ord.customer?.email?.trim() ||
-        ord.customer?.fullName?.trim();
+        ord.customer?.name?.trim();
       if (!key) continue;
       const existing = orderGroups.get(key) || [];
       existing.push(ord);
@@ -479,14 +479,15 @@ export class CustomersComponent implements OnInit {
       for (const [, custOrders] of orderGroups) {
         const first = custOrders[0];
         const custInfo = first.customer;
-        const totalSpent = custOrders.reduce((sum, o) => sum + (o.totalAmount || 0), 0);
+        const totalSpent = custOrders.reduce((sum, o) => sum + (o.finalTotal || o.subtotal || 0), 0);
         let decantCount = 0;
         let fullboxCount = 0;
         const journeys: CustomerJourneyItem[] = [];
 
         for (const o of custOrders) {
           for (const item of o.items || []) {
-            if (item.isFullbox || item.volumeMl >= 50) {
+            const isFullbox = !item.isDecant || item.volumeMl >= 50;
+            if (isFullbox) {
               fullboxCount += item.quantity;
             } else {
               decantCount += item.quantity;
@@ -494,8 +495,8 @@ export class CustomersComponent implements OnInit {
             if (journeys.length < 3) {
               journeys.push({
                 brand: item.brand || 'Niche Brand',
-                perfume: item.perfumeName,
-                stageBadge1: item.isFullbox ? 'Fullbox Seal' : `Chiết ${item.volumeMl}ml`,
+                perfume: item.productName || 'Nước hoa Niche',
+                stageBadge1: isFullbox ? 'Fullbox Seal' : `Chiết ${item.volumeMl}ml`,
                 timeAgo: o.createdAt
                   ? new Date(o.createdAt).toLocaleDateString('vi-VN')
                   : 'Đơn mới',
@@ -508,7 +509,7 @@ export class CustomersComponent implements OnInit {
           (c) =>
             (custInfo.phone && c.phone === custInfo.phone) ||
             (custInfo.email && c.email.toLowerCase() === custInfo.email.toLowerCase()) ||
-            c.name.toLowerCase() === custInfo.fullName.toLowerCase()
+            c.name.toLowerCase() === (custInfo.name || '').toLowerCase()
         );
 
         if (matchIdx !== -1) {
@@ -522,8 +523,9 @@ export class CustomersComponent implements OnInit {
             journeyHistory: journeys.length > 0 ? journeys : c.journeyHistory,
           };
         } else {
+          const custName = custInfo.name || 'Khách Hàng Mới';
           const initials =
-            custInfo.fullName
+            custName
               .split(' ')
               .map((w) => w[0])
               .join('')
@@ -540,10 +542,10 @@ export class CustomersComponent implements OnInit {
           updated.unshift({
             id: `cust-${Date.now()}-${Math.floor(Math.random() * 100)}`,
             code: `#KH-${Math.floor(1000 + Math.random() * 9000)}`,
-            name: custInfo.fullName,
+            name: custName,
             initials,
             tier,
-            city: custInfo.province || 'Hà Nội / TP.HCM',
+            city: custInfo.city || custInfo.district || custInfo.shippingAddress || 'Hà Nội / TP.HCM',
             phone: custInfo.phone || '0900 000 000',
             email: custInfo.email || `${initials.toLowerCase()}@client.vn`,
             ltv: totalSpent,

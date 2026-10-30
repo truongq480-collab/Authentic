@@ -385,7 +385,7 @@ export class CategoriesAndNotesComponent implements OnInit {
 
     const flaconCount = brandProducts.length || 1;
     const availableJuiceMl = brandProducts.reduce((sum, p) => {
-      const juice = p.decantStatus?.remainingMl ?? p.stockQuantity * 50;
+      const juice = p.variants?.reduce((vSum, v) => vSum + (v.isAvailable ? v.volumeMl : 0), 0) || p.originalVolumeMl || 100;
       return sum + (juice > 0 ? juice : 100);
     }, 0);
 

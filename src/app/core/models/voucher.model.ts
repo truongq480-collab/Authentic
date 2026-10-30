@@ -21,3 +21,4 @@ export interface Voucher {
   createdAt?: string;
   updatedAt?: string;
 }
+

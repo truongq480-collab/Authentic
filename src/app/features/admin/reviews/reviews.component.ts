@@ -246,8 +246,8 @@ export class ReviewsComponent implements OnInit {
       productName: prod?.name || r.title || 'Nước hoa Niche Authentic',
       productBrand: prod?.brand || 'Haute Parfumerie',
       productImage:
-        prod?.imageUrl ||
-        prod?.gallery?.[0] ||
+        prod?.thumbnail ||
+        prod?.images?.[0] ||
         'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?q=80&w=300&auto=format&fit=crop',
       rating: r.rating || 5,
       title:
