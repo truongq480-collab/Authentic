@@ -58,18 +58,18 @@ export class KnowledgePageComponent implements OnInit {
             categoryTag: first.category || 'Cẩm Nang Mùi Hương',
             readTime: `Đọc trong ${first.readTimeMinutes || 5} phút`,
             title: first.title,
-            lead: first.summary || (first.content ? first.content.slice(0, 200) + '...' : ''),
+            lead: first.excerpt || (first.content ? first.content.slice(0, 200) + '...' : ''),
             takeawayPoints: [
               'Bảo quản ở nhiệt độ phòng chuẩn mực 18-22°C.',
               'Tránh tiếp xúc ánh sáng mặt trời trực tiếp và độ ẩm cao.',
               'Kỹ thuật phân tầng hương thơm giữa các nốt trầm xạ hương.',
             ],
             author: {
-              name: first.authorName || 'Ngọc Trâm',
+              name: first.author || 'Ngọc Trâm',
               role: 'Senior Fragrance Sommelier • AUTHENTIC',
               avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=300&auto=format&fit=crop',
             },
-            image: first.featuredImage || MOCK_SPOTLIGHT_ARTICLE.image,
+            image: first.thumbnail || MOCK_SPOTLIGHT_ARTICLE.image,
             slug: first.slug,
           });
         }
@@ -82,11 +82,11 @@ export class KnowledgePageComponent implements OnInit {
       category: 'trends-2025',
       categoryLabel: a.category || 'Kiến Thức Niche',
       readTime: `${a.readTimeMinutes || 5} phút đọc`,
-      views: `${(a.viewsCount || 1200).toLocaleString('vi-VN')} lượt đọc`,
+      views: `${(a.views || 1200).toLocaleString('vi-VN')} lượt đọc`,
       title: a.title,
-      summary: a.summary || (a.content ? a.content.slice(0, 140) + '...' : ''),
-      author: a.authorName || 'Sommelier Authentic',
-      image: a.featuredImage || 'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?q=80&w=800&auto=format&fit=crop',
+      summary: a.excerpt || (a.content ? a.content.slice(0, 140) + '...' : ''),
+      author: a.author || 'Sommelier Authentic',
+      image: a.thumbnail || 'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?q=80&w=800&auto=format&fit=crop',
       slug: a.slug,
     };
   }

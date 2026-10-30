@@ -14,3 +14,4 @@ export interface BrandInfo {
   isFeatured: boolean;
   bannerImage: string;
 }
+

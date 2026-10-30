@@ -23,7 +23,6 @@ import {
   MOCK_PROMO_FAQS,
   MOCK_PROMO_RULES,
 } from '../../../mock-data/promotions.mock';
-import { CartService } from '../../../core/services/cart.service';
 import { MOCK_PERFUMES } from '../../../mock-data/perfumes.mock';
 
 @Component({
@@ -93,7 +92,7 @@ export class PromotionsPageComponent implements OnInit {
 
   private mapVoucherToPromo(v: Voucher): PromoVoucher {
     const discountDisplay =
-      v.discountType === 'percentage'
+      v.discountType === 'PERCENTAGE'
         ? `GIẢM ${v.discountValue}%`
         : `${v.discountValue.toLocaleString('vi-VN')}₫`;
     const usedPercentage =
@@ -110,7 +109,8 @@ export class PromotionsPageComponent implements OnInit {
       expiryDate: v.endDate ? new Date(v.endDate).toLocaleDateString('vi-VN') : 'Vĩnh viễn',
       discountDisplay,
       description:
-        v.name ||
+        v.title ||
+        v.description ||
         `Giảm ngay ${discountDisplay} cho đơn hàng từ ${v.minOrderValue.toLocaleString('vi-VN')}₫`,
       usedPercentage,
       remainingText,

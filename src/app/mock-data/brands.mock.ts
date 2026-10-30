@@ -4,7 +4,7 @@
  */
 
 import { BrandInfo } from '../core/models/brand.model';
-export { BrandInfo };
+export type { BrandInfo };
 
 export const MOCK_BRANDS: BrandInfo[] = [
   {
