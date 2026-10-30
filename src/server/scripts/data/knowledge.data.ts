@@ -12,7 +12,7 @@ import {
   AuthFakePoint,
   PopularArticle,
   RelatedDecantProduct,
-} from '../features/knowledge/models/knowledge.model';
+} from '../../../app/features/knowledge/models/knowledge.model';
 
 export const MOCK_KNOWLEDGE_CATEGORIES: CategoryOption[] = [
   { id: 'all', label: 'Tất cả bài viết' },

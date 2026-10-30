@@ -12,7 +12,6 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { BrandOrigin, BrandSpotlight, BrandDirectoryItem } from '../models/brand.model';
-import { MOCK_SPOTLIGHT_BRANDS, MOCK_DIRECTORY_BRANDS } from '../../../mock-data/brands.mock';
 import { ApiService } from '../../../core/services/api.service';
 
 export interface OriginFilterOption {
@@ -31,27 +30,16 @@ export class BrandsPageComponent implements OnInit {
   private readonly apiService = inject(ApiService);
   private readonly destroyRef = inject(DestroyRef);
 
-  // Master data signals derived from live MongoDB API with rich editorial fallback
+  // Master data signals derived directly from live MongoDB API
   readonly directoryBrands = computed<BrandDirectoryItem[]>(() => {
     const apiBrands = this.apiService.brands();
     const products = this.apiService.products();
 
     if (!apiBrands || apiBrands.length === 0) {
-      return MOCK_DIRECTORY_BRANDS;
+      return [];
     }
 
     return apiBrands.map((b) => {
-      const existingMock = MOCK_DIRECTORY_BRANDS.find(
-        (m) => m.slug === b.slug || m.name.toLowerCase() === b.name.toLowerCase()
-      );
-      if (existingMock) {
-        return {
-          ...existingMock,
-          name: b.name,
-          description: b.description || existingMock.description,
-        };
-      }
-
       const countryLower = (b.country || '').toLowerCase();
       let origin: BrandOrigin = 'other';
       let originType: BrandDirectoryItem['originType'] = 'mideast';
@@ -110,22 +98,11 @@ export class BrandsPageComponent implements OnInit {
     const products = this.apiService.products();
 
     if (!apiBrands || apiBrands.length === 0) {
-      return MOCK_SPOTLIGHT_BRANDS;
+      return [];
     }
 
     const featured = apiBrands.filter((b) => b.isFeatured);
     return (featured.length > 0 ? featured : apiBrands.slice(0, 4)).slice(0, 4).map((b) => {
-      const existingMock = MOCK_SPOTLIGHT_BRANDS.find(
-        (m) => m.slug === b.slug || m.name.toLowerCase() === b.name.toLowerCase()
-      );
-      if (existingMock) {
-        return {
-          ...existingMock,
-          name: b.name,
-          description: b.description || existingMock.description,
-        };
-      }
-
       const countryLower = (b.country || '').toLowerCase();
       let origin: BrandOrigin = 'other';
       if (countryLower.includes('pháp') || countryLower.includes('france')) origin = 'france';
@@ -137,6 +114,24 @@ export class BrandsPageComponent implements OnInit {
           p.brand.toLowerCase() === b.name.toLowerCase() ||
           p.brand.toLowerCase() === b.slug.toLowerCase()
       );
+
+      return {
+        id: b.id,
+        name: b.name,
+        slug: b.slug,
+        origin,
+        locationBadge: b.country || 'Châu Âu',
+        highlightBadge: b.logoText || 'Haute Parfumerie',
+        estText: `EST. ${b.foundedYear || 2000}`,
+        tierTag: 'Haute Parfumerie',
+        tierIcon: 'stars',
+        description: b.description,
+        iconicScents: brandProducts.map((p) => p.name).slice(0, 3),
+        productCountText: `${brandProducts.length} Mùi (Fullbox & Decant)`,
+        image: b.bannerImage,
+      };
+    });
+  });
 
       return {
         id: b.id,

@@ -9,7 +9,6 @@ import { StorageService, STORAGE_KEYS } from './storage.service';
 import { CartItem } from '../models/cart.model';
 import { Product, PerfumeVariant } from '../models/product.model';
 import { GiftBoxType, CalligraphyStyle } from '../models/order.model';
-import { MOCK_PERFUMES } from '../../mock-data/perfumes.mock';
 
 /** Thông tin một mã ưu đãi trong Bộ Mã Ưu Đãi Độc Quyền */
 export interface AvailableVoucher {
@@ -55,25 +54,6 @@ export const DEFAULT_AVAILABLE_VOUCHERS: AvailableVoucher[] = [
     label: 'DISCOVERY15 (-15%)',
     desc: '-15% Discovery',
     isExclusive: false,
-  },
-];
-
-const INITIAL_CART_SAMPLE: CartItem[] = [
-  {
-    cartItemId: `${MOCK_PERFUMES[0].id}_${MOCK_PERFUMES[0].variants[2].id}`,
-    product: MOCK_PERFUMES[0],
-    selectedVariant: MOCK_PERFUMES[0].variants[2],
-    quantity: 1,
-    unitPrice: MOCK_PERFUMES[0].variants[2].price,
-    subtotal: MOCK_PERFUMES[0].variants[2].price,
-  },
-  {
-    cartItemId: `${MOCK_PERFUMES[1].id}_${MOCK_PERFUMES[1].variants[1].id}`,
-    product: MOCK_PERFUMES[1],
-    selectedVariant: MOCK_PERFUMES[1].variants[1],
-    quantity: 2,
-    unitPrice: MOCK_PERFUMES[1].variants[1].price,
-    subtotal: MOCK_PERFUMES[1].variants[1].price * 2,
   },
 ];
 
@@ -546,7 +526,7 @@ export class CartService {
       this.storage.setItem(key, legacy);
       return legacy;
     }
-    return userId === 'USR-VIP-8899' ? INITIAL_CART_SAMPLE : [];
+    return [];
   }
 
   /**

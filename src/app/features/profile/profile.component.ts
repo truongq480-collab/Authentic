@@ -25,7 +25,6 @@ import { Order, OrderDecantStatus } from '../../core/models/order.model';
 import { CurrencyVndPipe } from '../../shared/pipes/currency-vnd.pipe';
 import { PerfumeVolumePipe } from '../../shared/pipes/perfume-volume.pipe';
 import { ProfileTab, WishlistItem, ActiveDevice } from './models/profile.model';
-import { MOCK_PERFUMES } from '../../mock-data/perfumes.mock';
 
 // Child components
 import { ProfileSidebarComponent } from './components/profile-sidebar/profile-sidebar.component';
@@ -343,11 +342,12 @@ export class ProfileComponent implements OnInit {
    * Thêm sản phẩm từ Wishlist vào giỏ hàng
    */
   addToCartFromWishlist(item: WishlistItem): void {
-    const product =
-      this.apiService.products().find((p) => p.id === item.perfumeId) ||
-      MOCK_PERFUMES[0];
+    const products = this.apiService.products();
+    const product = products.find((p) => p.id === item.perfumeId) || products[0];
+    if (!product) return;
     const variant =
       product.variants.find((v) => v.volumeMl === 10) || product.variants[0];
+    if (!variant) return;
     this.cartService.addItem(product, variant, 1);
     this.showToast(`Đã thêm flacon chiết 10ml "${item.name}" vào giỏ hàng!`);
   }
@@ -357,13 +357,15 @@ export class ProfileComponent implements OnInit {
    */
   addAllWishlistToCart(itemsToCart: WishlistItem[]): void {
     if (!itemsToCart || itemsToCart.length === 0) return;
+    const products = this.apiService.products();
+    if (products.length === 0) return;
     let count = 0;
     for (const item of itemsToCart) {
-      const product =
-        this.apiService.products().find((p) => p.id === item.perfumeId) ||
-        MOCK_PERFUMES[0];
+      const product = products.find((p) => p.id === item.perfumeId) || products[0];
+      if (!product) continue;
       const variant =
         product.variants.find((v) => v.volumeMl === 10) || product.variants[0];
+      if (!variant) continue;
       this.cartService.addItem(product, variant, 1);
       count++;
     }
@@ -374,11 +376,12 @@ export class ProfileComponent implements OnInit {
    * Thêm mẫu thử gợi ý từ AI Sommelier (BDK Gris Charnel 2ml)
    */
   addWishlistRecommendationToCart(): void {
-    const product =
-      this.apiService.products().find((p) => p.id === 'PROD-XERJOFF-NAXOS') ||
-      MOCK_PERFUMES[0];
+    const products = this.apiService.products();
+    const product = products.find((p) => p.id === 'PROD-XERJOFF-NAXOS') || products[0];
+    if (!product) return;
     const sampleVariant =
       product.variants.find((v) => v.volumeMl === 2) || product.variants[0];
+    if (!sampleVariant) return;
     this.cartService.addItem(
       {
         ...product,

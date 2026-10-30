@@ -1,12 +1,12 @@
 /**
- * @file locations.mock.ts
+ * @file vietnam-locations.constant.ts
  * @description Kho dữ liệu chuẩn hóa Địa Giới Hành Chính Việt Nam sau đợt sắp xếp & sáp nhập
  * Thực hiện theo Nghị quyết của Ủy ban Thường vụ Quốc hội giai đoạn 2023 - 2025.
  * Tích hợp trường `legacyHint` và cờ `isMerged` để hỗ trợ khách hàng quen địa danh cũ
  * vẫn tìm thấy dễ dàng và đối soát bưu chính chính xác 100%.
  */
 
-import { AdministrativeProvince } from '../core/models/location.model';
+import { AdministrativeProvince } from '../models/location.model';
 
 export const POST_MERGER_VIETNAM_LOCATIONS: AdministrativeProvince[] = [
   {

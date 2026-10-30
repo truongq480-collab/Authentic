@@ -8,7 +8,6 @@ import { Injectable, inject, signal, PLATFORM_ID, OnDestroy } from '@angular/cor
 import { isPlatformBrowser } from '@angular/common';
 import { Subject, Observable } from 'rxjs';
 import { ApiService } from './api.service';
-import { MOCK_PERFUMES } from '../../mock-data/perfumes.mock';
 import { Product, PerfumeVariant } from '../models/product.model';
 
 export interface BarcodeMatch {
@@ -65,10 +64,9 @@ export class BarcodeService implements OnDestroy {
   findMatchByBarcode(barcode: string): BarcodeMatch | undefined {
     const cleanCode = barcode.trim().toUpperCase();
     const liveProducts = this.apiService.products();
-    const candidateList = liveProducts.length > 0 ? liveProducts : MOCK_PERFUMES;
 
-    for (const perfume of candidateList) {
-      const matchedVariant = perfume.variants.find(
+    for (const perfume of liveProducts) {
+      const matchedVariant = perfume.variants?.find(
         (v) => v.barcode.toUpperCase() === cleanCode
       );
 
@@ -77,21 +75,6 @@ export class BarcodeService implements OnDestroy {
           product: perfume,
           variant: matchedVariant,
         };
-      }
-    }
-
-    if (liveProducts.length > 0) {
-      for (const perfume of MOCK_PERFUMES) {
-        const matchedVariant = perfume.variants.find(
-          (v) => v.barcode.toUpperCase() === cleanCode
-        );
-
-        if (matchedVariant) {
-          return {
-            product: perfume,
-            variant: matchedVariant,
-          };
-        }
       }
     }
 

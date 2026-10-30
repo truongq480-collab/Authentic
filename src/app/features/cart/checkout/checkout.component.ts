@@ -16,7 +16,7 @@ import { StorageService } from '../../../core/services/storage.service';
 import { UserAddressItem, DEFAULT_VIP_ADDRESSES } from '../../profile/models/profile.model';
 import { DecantOrderItem, Order, VatInvoiceInfo, GiftBoxType, CalligraphyStyle, GiftPackagingSelection } from '../../../core/models/order.model';
 import { AdministrativeProvince, AdministrativeDistrict, AdministrativeWard } from '../../../core/models/location.model';
-import { POST_MERGER_VIETNAM_LOCATIONS } from '../../../mock-data/locations.mock';
+import { POST_MERGER_VIETNAM_LOCATIONS } from '../../../core/constants/vietnam-locations.constant';
 import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
 import { PerfumeVolumePipe } from '../../../shared/pipes/perfume-volume.pipe';
 

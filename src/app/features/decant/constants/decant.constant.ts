@@ -1,8 +1,6 @@
 /**
- * @file decants.mock.ts
- * @description Mock data hoàn chỉnh cho phân hệ Decant Privé Atelier:
- * Curated Coffret Sets (Hộp 3-5 ống), Signature Refill Station (10ml-20ml),
- * Skin Chemistry Tester Vials (2ml-5ml) và Khách hàng đánh giá.
+ * @file decant.constant.ts
+ * @description UI Constants & Master data cho phân hệ Decant Privé Atelier
  */
 
 import {
@@ -11,9 +9,9 @@ import {
   SkinTesterOption,
   FragranceFamilySample,
   DecantReview,
-} from '../features/decant/models/decant.model';
+} from '../models/decant.model';
 
-export const MOCK_COFFRET_SETS: DiscoveryCoffretSet[] = [
+export const COFFRET_SETS: DiscoveryCoffretSet[] = [
   {
     id: 'SET-LE-QUOTIDIEN',
     name: 'Set “Le Quotidien”',
@@ -24,7 +22,7 @@ export const MOCK_COFFRET_SETS: DiscoveryCoffretSet[] = [
     tubeVolumeMl: 5,
     price: 890000,
     image:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuA2koD7iEyNnWsRsN0x_7UNlBltXmt3jGebAOUvco3a4RQr-RqOz_hQTE1KaBpxwZmw0i55I78B3sHN07kH68XY_YDxR3mHNkBXHtg6DRXX8U7Sd7-AhJux_viLrYKRHZZq8_YBEDUrrWmn14ObqdmnuYuyl8Rb3ONqolZRc7uiVIWl0Wd588B6Ho33zSGSL2HrloxbVR2BkWHs0vnzYkgA8EAcyXv0XYZ7gHHoBQQexigVBLbd9RmV9Q',
+      'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?q=80&w=800&auto=format&fit=crop',
     items: [
       { brand: 'Creed', name: 'Aventus Eau De Parfum', productId: 'PROD-CREED-AVENTUS' },
       { brand: 'Roja Parfums', name: 'Elysium Parfum Cologne', productId: 'PROD-ROJA-ELYSIUM' },
@@ -43,7 +41,7 @@ export const MOCK_COFFRET_SETS: DiscoveryCoffretSet[] = [
     tubeVolumeMl: 5,
     price: 1150000,
     image:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuBOGkGx6PmQare_l-ChOMewWAOT8KMREBs1hB7xv868sq6v0R202dBomYuzM2RJgiqeIGjON4jA1kF7Z5S-wO50o155Gi6rtpkWy99gpGIDO5tLe-q9ybYvImUc0cBY4qKt3Hn16ZNpMD6r3hat_E9N4DNXquhoWBMCV34UsTiW1z29WY-p4kQWyT4kkDejPrtXU_PydJVeaqIFpJGDeC_gTkc0UZrfyPt_Mo_KUt6nenf3YElug_dmNQ',
+      'https://images.unsplash.com/photo-1547887537-6158d64c35b3?q=80&w=800&auto=format&fit=crop',
     items: [
       { brand: 'MFK', name: 'Baccarat Rouge 540 Extrait', productId: 'PROD-MFK-BR540-EXT' },
       { brand: 'Kilian', name: "Angels' Share EDP", productId: 'PROD-KILIAN-ANGELS-SHARE' },
@@ -62,7 +60,7 @@ export const MOCK_COFFRET_SETS: DiscoveryCoffretSet[] = [
     tubeVolumeMl: 5,
     price: 920000,
     image:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuBhnehprYQq00_RoiwoerPlEKHj8YuOUX-bJWg_j0BYX9c0NeURIAf8XW7BMxfEwh-E9qfRct-i9b_eBkKCOJPzp-uli9ZHqbA8JqTkEzsPuBtbOUZY0tQDwCsIJ0KURXTgN_LRjER8yzAh2fu7hlYjmiO4HqwUP-t9Zu4r_yjurRkqRwd7hzP4aQjd_CpwhLT8W_6wjmyISxisdQ6gxVcJfVurkA9tvX7J5xUxJojXNAAWhvqpMR5xng',
+      'https://images.unsplash.com/photo-1523293182086-7651a899d37f?q=80&w=800&auto=format&fit=crop',
     items: [
       { brand: 'Le Labo', name: 'Santal 33 Eau De Parfum', productId: 'PROD-LELABO-S33' },
       { brand: 'Tom Ford', name: 'Ombré Leather EDP', productId: 'PROD-TF-OMBRE-LEATHER' },
@@ -73,7 +71,7 @@ export const MOCK_COFFRET_SETS: DiscoveryCoffretSet[] = [
   },
 ];
 
-export const MOCK_REFILL_PRODUCTS: RefillProduct[] = [
+export const REFILL_PRODUCTS: RefillProduct[] = [
   {
     id: 'REFILL-BR540-EXT',
     productId: 'PROD-MFK-BR540-EXT',
@@ -83,7 +81,7 @@ export const MOCK_REFILL_PRODUCTS: RefillProduct[] = [
     badgeTag: 'Signature Refill',
     batchTag: 'Nồng độ Extrait',
     image:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuBOGkGx6PmQare_l-ChOMewWAOT8KMREBs1hB7xv868sq6v0R202dBomYuzM2RJgiqeIGjON4jA1kF7Z5S-wO50o155Gi6rtpkWy99gpGIDO5tLe-q9ybYvImUc0cBY4qKt3Hn16ZNpMD6r3hat_E9N4DNXquhoWBMCV34UsTiW1z29WY-p4kQWyT4kkDejPrtXU_PydJVeaqIFpJGDeC_gTkc0UZrfyPt_Mo_KUt6nenf3YElug_dmNQ',
+      'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?q=80&w=800&auto=format&fit=crop',
     variants: {
       '10ml': { price: 890000, volumeMl: 10, label: '10ml · 890.000₫' },
       '20ml': { price: 1690000, volumeMl: 20, label: '20ml · 1.690.000₫' },
@@ -98,7 +96,7 @@ export const MOCK_REFILL_PRODUCTS: RefillProduct[] = [
     badgeTag: 'Signature Refill',
     batchTag: 'Batch F 2024',
     image:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuA2koD7iEyNnWsRsN0x_7UNlBltXmt3jGebAOUvco3a4RQr-RqOz_hQTE1KaBpxwZmw0i55I78B3sHN07kH68XY_YDxR3mHNkBXHtg6DRXX8U7Sd7-AhJux_viLrYKRHZZq8_YBEDUrrWmn14ObqdmnuYuyl8Rb3ONqolZRc7uiVIWl0Wd588B6Ho33zSGSL2HrloxbVR2BkWHs0vnzYkgA8EAcyXv0XYZ7gHHoBQQexigVBLbd9RmV9Q',
+      'https://images.unsplash.com/photo-1523293182086-7651a899d37f?q=80&w=800&auto=format&fit=crop',
     variants: {
       '10ml': { price: 690000, volumeMl: 10, label: '10ml · 690.000₫' },
       '20ml': { price: 1320000, volumeMl: 20, label: '20ml · 1.320.000₫' },
@@ -113,7 +111,7 @@ export const MOCK_REFILL_PRODUCTS: RefillProduct[] = [
     badgeTag: 'Signature Refill',
     batchTag: 'Chiết Tươi Từng Ngày',
     image:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuBhnehprYQq00_RoiwoerPlEKHj8YuOUX-bJWg_j0BYX9c0NeURIAf8XW7BMxfEwh-E9qfRct-i9b_eBkKCOJPzp-uli9ZHqbA8JqTkEzsPuBtbOUZY0tQDwCsIJ0KURXTgN_LRjER8yzAh2fu7hlYjmiO4HqwUP-t9Zu4r_yjurRkqRwd7hzP4aQjd_CpwhLT8W_6wjmyISxisdQ6gxVcJfVurkA9tvX7J5xUxJojXNAAWhvqpMR5xng',
+      'https://images.unsplash.com/photo-1547887537-6158d64c35b3?q=80&w=800&auto=format&fit=crop',
     variants: {
       '10ml': { price: 580000, volumeMl: 10, label: '10ml · 580.000₫' },
       '20ml': { price: 1100000, volumeMl: 20, label: '20ml · 1.100.000₫' },
@@ -128,7 +126,7 @@ export const MOCK_REFILL_PRODUCTS: RefillProduct[] = [
     badgeTag: 'Signature Refill',
     batchTag: 'Gourmand Boozy',
     image:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuAwWnIcgA6qakBOK2_Fy9ESRyU3sKVdnwbqfIdmPYiywqHoufgBsUTCHmBJ-f-uvhEmK1Vka8vcaX5QlrSZtcrklduPx9rB2JKqX0Id3SJ9yoRNln-FVxPdNCyTfCEPc-HtzKdqVZr9bK4jiQf5TVLV84ZK8hMtb82vpb4z0bxHtneXd-KMtaYExq6dBrqvlFlanI0Tz9_8rUzzDqVT84mxEnoZYTiOU0mV4QdVJPbgPfeUiq4fhy0reQ',
+      'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?q=80&w=800&auto=format&fit=crop',
     variants: {
       '10ml': { price: 650000, volumeMl: 10, label: '10ml · 650.000₫' },
       '20ml': { price: 1250000, volumeMl: 20, label: '20ml · 1.250.000₫' },
@@ -136,7 +134,7 @@ export const MOCK_REFILL_PRODUCTS: RefillProduct[] = [
   },
 ];
 
-export const MOCK_SKIN_TESTER_OPTIONS: SkinTesterOption[] = [
+export const SKIN_TESTER_OPTIONS: SkinTesterOption[] = [
   {
     id: 'TESTER-VIAL-2ML',
     name: 'Vial Thử Nghiệm 2ml Trên Da',
@@ -147,7 +145,7 @@ export const MOCK_SKIN_TESTER_OPTIONS: SkinTesterOption[] = [
     description:
       'Đủ thử nghiệm trong 5-7 ngày liên tục trên cổ tay và trang phục để cảm nhận độ bám tỏa thực tế theo cơ địa riêng.',
     image:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuAwWnIcgA6qakBOK2_Fy9ESRyU3sKVdnwbqfIdmPYiywqHoufgBsUTCHmBJ-f-uvhEmK1Vka8vcaX5QlrSZtcrklduPx9rB2JKqX0Id3SJ9yoRNln-FVxPdNCyTfCEPc-HtzKdqVZr9bK4jiQf5TVLV84ZK8hMtb82vpb4z0bxHtneXd-KMtaYExq6dBrqvlFlanI0Tz9_8rUzzDqVT84mxEnoZYTiOU0mV4QdVJPbgPfeUiq4fhy0reQ',
+      'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?q=80&w=800&auto=format&fit=crop',
   },
   {
     id: 'TESTER-TUBE-5ML',
@@ -159,12 +157,11 @@ export const MOCK_SKIN_TESTER_OPTIONS: SkinTesterOption[] = [
     description:
       'Lựa chọn tối ưu cho 14 ngày làm quen mùi hương trước khi kích hoạt chính sách nâng cấp Fullbox hoàn tiền 100%.',
     image:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuDpWPld4JaUKcT4hO7-mGy3LWUyHTLq_Vk0hyMvhSYxWNW0PCV4YHdWvkOzV_o3Ask_UkC0J7sHkyIPxZoImqL9Ezn-LTtuxn8C3LmVDGNq967XDO_AZUQx-wKk2LVzF7L2WlzfKe9j14Grjjy3y1cfsFLS0pxdEpCCsVLuNUefWykZPjnh79q-4-1YRastL90Lku0VBEE66Df3qP2mGoRRukPcWoSRLS8boEQJJ5XrGbbeGjAYOy3KkA',
+      'https://images.unsplash.com/photo-1547887537-6158d64c35b3?q=80&w=800&auto=format&fit=crop',
   },
 ];
 
-export const MOCK_FRAGRANCE_FAMILY_SAMPLES: FragranceFamilySample[] = [
-  // Citrus
+export const FRAGRANCE_FAMILY_SAMPLES: FragranceFamilySample[] = [
   {
     id: 'SMP-ROJA-ELYSIUM',
     productId: 'PROD-ROJA-ELYSIUM',
@@ -175,7 +172,7 @@ export const MOCK_FRAGRANCE_FAMILY_SAMPLES: FragranceFamilySample[] = [
     vialPrice: 180000,
     tube5mlPrice: 380000,
     image:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuA2koD7iEyNnWsRsN0x_7UNlBltXmt3jGebAOUvco3a4RQr-RqOz_hQTE1KaBpxwZmw0i55I78B3sHN07kH68XY_YDxR3mHNkBXHtg6DRXX8U7Sd7-AhJux_viLrYKRHZZq8_YBEDUrrWmn14ObqdmnuYuyl8Rb3ONqolZRc7uiVIWl0Wd588B6Ho33zSGSL2HrloxbVR2BkWHs0vnzYkgA8EAcyXv0XYZ7gHHoBQQexigVBLbd9RmV9Q',
+      'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?q=80&w=800&auto=format&fit=crop',
     keyNotes: 'Bưởi chùm, Chanh vàng, Cỏ hương bài, Xạ hương',
   },
   {
@@ -188,10 +185,9 @@ export const MOCK_FRAGRANCE_FAMILY_SAMPLES: FragranceFamilySample[] = [
     vialPrice: 170000,
     tube5mlPrice: 350000,
     image:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuA2koD7iEyNnWsRsN0x_7UNlBltXmt3jGebAOUvco3a4RQr-RqOz_hQTE1KaBpxwZmw0i55I78B3sHN07kH68XY_YDxR3mHNkBXHtg6DRXX8U7Sd7-AhJux_viLrYKRHZZq8_YBEDUrrWmn14ObqdmnuYuyl8Rb3ONqolZRc7uiVIWl0Wd588B6Ho33zSGSL2HrloxbVR2BkWHs0vnzYkgA8EAcyXv0XYZ7gHHoBQQexigVBLbd9RmV9Q',
+      'https://images.unsplash.com/photo-1523293182086-7651a899d37f?q=80&w=800&auto=format&fit=crop',
     keyNotes: 'Trà xanh tuyết sơn, Cam bergamot, Nho đen Hy Lạp',
   },
-  // Floral
   {
     id: 'SMP-MFK-BR540-FLORAL',
     productId: 'PROD-MFK-BR540-EXT',
@@ -202,10 +198,9 @@ export const MOCK_FRAGRANCE_FAMILY_SAMPLES: FragranceFamilySample[] = [
     vialPrice: 220000,
     tube5mlPrice: 480000,
     image:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuBOGkGx6PmQare_l-ChOMewWAOT8KMREBs1hB7xv868sq6v0R202dBomYuzM2RJgiqeIGjON4jA1kF7Z5S-wO50o155Gi6rtpkWy99gpGIDO5tLe-q9ybYvImUc0cBY4qKt3Hn16ZNpMD6r3hat_E9N4DNXquhoWBMCV34UsTiW1z29WY-p4kQWyT4kkDejPrtXU_PydJVeaqIFpJGDeC_gTkc0UZrfyPt_Mo_KUt6nenf3YElug_dmNQ',
+      'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?q=80&w=800&auto=format&fit=crop',
     keyNotes: 'Nghệ tây vàng, Hoa nhài Ai Cập, Hổ phách trắng',
   },
-  // Woody
   {
     id: 'SMP-LELABO-S33',
     productId: 'PROD-LELABO-S33',
@@ -216,7 +211,7 @@ export const MOCK_FRAGRANCE_FAMILY_SAMPLES: FragranceFamilySample[] = [
     vialPrice: 160000,
     tube5mlPrice: 320000,
     image:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuBhnehprYQq00_RoiwoerPlEKHj8YuOUX-bJWg_j0BYX9c0NeURIAf8XW7BMxfEwh-E9qfRct-i9b_eBkKCOJPzp-uli9ZHqbA8JqTkEzsPuBtbOUZY0tQDwCsIJ0KURXTgN_LRjER8yzAh2fu7hlYjmiO4HqwUP-t9Zu4r_yjurRkqRwd7hzP4aQjd_CpwhLT8W_6wjmyISxisdQ6gxVcJfVurkA9tvX7J5xUxJojXNAAWhvqpMR5xng',
+      'https://images.unsplash.com/photo-1547887537-6158d64c35b3?q=80&w=800&auto=format&fit=crop',
     keyNotes: 'Gỗ đàn hương Úc, Giấy cói, Tuyết tùng, Da thuộc',
   },
   {
@@ -229,10 +224,9 @@ export const MOCK_FRAGRANCE_FAMILY_SAMPLES: FragranceFamilySample[] = [
     vialPrice: 170000,
     tube5mlPrice: 340000,
     image:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuBhnehprYQq00_RoiwoerPlEKHj8YuOUX-bJWg_j0BYX9c0NeURIAf8XW7BMxfEwh-E9qfRct-i9b_eBkKCOJPzp-uli9ZHqbA8JqTkEzsPuBtbOUZY0tQDwCsIJ0KURXTgN_LRjER8yzAh2fu7hlYjmiO4HqwUP-t9Zu4r_yjurRkqRwd7hzP4aQjd_CpwhLT8W_6wjmyISxisdQ6gxVcJfVurkA9tvX7J5xUxJojXNAAWhvqpMR5xng',
+      'https://images.unsplash.com/photo-1523293182086-7651a899d37f?q=80&w=800&auto=format&fit=crop',
     keyNotes: 'Da thuộc Tuscany, Bạch đậu khấu, Hoa nhài Ả Rập',
   },
-  // Amber & Gourmand
   {
     id: 'SMP-KILIAN-ANGELS',
     productId: 'PROD-KILIAN-ANGELS-SHARE',
@@ -243,7 +237,7 @@ export const MOCK_FRAGRANCE_FAMILY_SAMPLES: FragranceFamilySample[] = [
     vialPrice: 190000,
     tube5mlPrice: 390000,
     image:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuAwWnIcgA6qakBOK2_Fy9ESRyU3sKVdnwbqfIdmPYiywqHoufgBsUTCHmBJ-f-uvhEmK1Vka8vcaX5QlrSZtcrklduPx9rB2JKqX0Id3SJ9yoRNln-FVxPdNCyTfCEPc-HtzKdqVZr9bK4jiQf5TVLV84ZK8hMtb82vpb4z0bxHtneXd-KMtaYExq6dBrqvlFlanI0Tz9_8rUzzDqVT84mxEnoZYTiOU0mV4QdVJPbgPfeUiq4fhy0reQ',
+      'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?q=80&w=800&auto=format&fit=crop',
     keyNotes: 'Rượu Cognac, Quế Sri Lanka, Kẹo Praline, Gỗ sồi Pháp',
   },
   {
@@ -256,18 +250,18 @@ export const MOCK_FRAGRANCE_FAMILY_SAMPLES: FragranceFamilySample[] = [
     vialPrice: 190000,
     tube5mlPrice: 380000,
     image:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuBOGkGx6PmQare_l-ChOMewWAOT8KMREBs1hB7xv868sq6v0R202dBomYuzM2RJgiqeIGjON4jA1kF7Z5S-wO50o155Gi6rtpkWy99gpGIDO5tLe-q9ybYvImUc0cBY4qKt3Hn16ZNpMD6r3hat_E9N4DNXquhoWBMCV34UsTiW1z29WY-p4kQWyT4kkDejPrtXU_PydJVeaqIFpJGDeC_gTkc0UZrfyPt_Mo_KUt6nenf3YElug_dmNQ',
+      'https://images.unsplash.com/photo-1547887537-6158d64c35b3?q=80&w=800&auto=format&fit=crop',
     keyNotes: 'Nhựa bồ đề Xiêm, Đậu Tonka Brazil, Hổ phách hoàng hôn Paris',
   },
 ];
 
-export const MOCK_DECANT_REVIEWS: DecantReview[] = [
+export const DECANT_REVIEWS: DecantReview[] = [
   {
     id: 'REV-01',
     authorName: 'Minh Thảo',
     authorTitle: 'Giám đốc Sáng tạo, Hà Nội',
     avatar:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuBpKJKtMAIylFbAf2pYmX95E633k5Y7hah1gsngpw5s39MOCVBpsLppZMTPkUVgMYxm-jApQoHdj5trBfAPo-Mf2X8x4MpgQV9lwUVMQujaw3VN_sMJm33TrIhutF4j8oOHBfg-GbkHqm01Afxdg_2KDqzXcPBgUMVXTFIcwwZYfIwbGXLXlJGrcbuWKdf_DYJgtPm2aGHuf371VtUudRm6wZPT2jL1P9tunPmz7Q6vQbbpkaKAGkKG0A',
+      'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=300&auto=format&fit=crop',
     rating: 5,
     purchasedProduct: 'Đã mua Baccarat 540 Chiết 10ml',
     content:
@@ -278,7 +272,7 @@ export const MOCK_DECANT_REVIEWS: DecantReview[] = [
     authorName: 'Quốc Bảo',
     authorTitle: 'Kiến Trúc Sư, TP. Hồ Chí Minh',
     avatar:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuA7DHajHHWNErmvXEE0V2UEBc5Z91fu_fjCir7_hnjgQHCpQu-nmA6xGlwKwWCbZe2G71AZLr5M4-_o_QktvhpK8YwGg_5ed9hWSD_alziJki3tchzEMHsSti-oSZWi05TuwW_UDqoN6Aq7t9J9hwytX4xmhzRx1wHTDwrg8HpzTg-PLaOahISpAeedPQZvHgDUljOLHi4hVAUDllQ_6B3Na42oANDXXd_7POu5F_fxT892ttnr_xinHQ',
+      'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=300&auto=format&fit=crop',
     rating: 5,
     purchasedProduct: 'Đã dùng Voucher bù Fullbox',
     content:
@@ -289,7 +283,7 @@ export const MOCK_DECANT_REVIEWS: DecantReview[] = [
     authorName: 'Hoàng Yến',
     authorTitle: 'Content Creator & Fragrance Reviewer',
     avatar:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuAJEXMnE8lUDaAI06O1QuieDqLQJmBpVeOEsB7YrlN-OItASpEEnnUqafezrvGIMNb7L474Qw0_aZTafQIT17BKY441wpYZSNNw-u2YSBYK3kiLQUdUwP-4L23loUWJirMbzN7HK2j6yb-R92kup4eI5YMOBclXx8zWxGPXb9Hf_pZQZSn9wKxWy6wRuBfuKrxonZzENwZfwMEL24LbI551i8B4NuluuUk9LGnnw54GpmhHBoXqDvabTw',
+      'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=300&auto=format&fit=crop',
     rating: 5,
     purchasedProduct: 'Đã mua Discovery Set 3 Mùi',
     content:

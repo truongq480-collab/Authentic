@@ -15,10 +15,6 @@ import {
   EmptyVialInventory,
   DecantDeductionLog,
 } from '../models/inventory.model';
-import {
-  MOCK_FLACON_INVENTORY,
-  MOCK_EMPTY_VIAL_INVENTORY,
-} from '../../mock-data/orders.mock';
 import { EVAPORATION_LOSS_RATE } from '../utils/decant-pricing.util';
 import { ApiResponse } from '../models/api-response.model';
 
@@ -36,19 +32,19 @@ export class InventoryService {
     }
   }
 
-  /** Danh sách tồn kho từng chai Flacon vật lý */
+  /** Danh sách tồn kho từng chai Flacon vật lý nạp từ MongoDB */
   readonly flaconInventory = signal<ProductFlaconInventory[]>(
     this.storage.getItem<ProductFlaconInventory[]>(
       STORAGE_KEYS.FLACON_INVENTORY,
-      MOCK_FLACON_INVENTORY
+      []
     )
   );
 
-  /** Danh sách tồn kho vỏ chai chiết rỗng */
+  /** Danh sách tồn kho vỏ chai chiết rỗng nạp từ MongoDB */
   readonly vialInventory = signal<EmptyVialInventory[]>(
     this.storage.getItem<EmptyVialInventory[]>(
       STORAGE_KEYS.VIAL_INVENTORY,
-      MOCK_EMPTY_VIAL_INVENTORY
+      []
     )
   );
 

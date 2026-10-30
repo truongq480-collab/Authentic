@@ -11,7 +11,6 @@ import { fromEvent } from 'rxjs';
 import { StorageService, STORAGE_KEYS } from './storage.service';
 import { PosCartItem, PosPaymentMethod, HoldOrder, VietQrData } from '../models/pos.model';
 import { Product, PerfumeVariant } from '../models/product.model';
-import { MOCK_HOLD_ORDERS } from '../../mock-data/orders.mock';
 
 @Injectable({
   providedIn: 'root',
@@ -47,7 +46,7 @@ export class PosCartService {
 
   /** Danh sách các hóa đơn đang tạm treo tại quầy */
   readonly heldOrders = signal<HoldOrder[]>(
-    this.storage.getItem<HoldOrder[]>(STORAGE_KEYS.POS_HOLD_ORDERS, MOCK_HOLD_ORDERS)
+    this.storage.getItem<HoldOrder[]>(STORAGE_KEYS.POS_HOLD_ORDERS, [])
   );
 
   /** Phương thức thanh toán được chọn */

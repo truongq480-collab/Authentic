@@ -3,7 +3,7 @@
  * @description Danh sách các nhà hương Niche và Haute Parfumerie lừng danh thế giới.
  */
 
-import { BrandInfo } from '../core/models/brand.model';
+import { BrandInfo } from '../../../app/core/models/brand.model';
 export type { BrandInfo };
 
 export const MOCK_BRANDS: BrandInfo[] = [

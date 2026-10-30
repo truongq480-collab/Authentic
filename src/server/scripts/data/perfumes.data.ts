@@ -6,8 +6,8 @@
  * Sử dụng bộ hình ảnh studio tỷ lệ 3:4 chuẩn hóa từ Stitch Haute Parfumerie Design System.
  */
 
-import { Product } from '../core/models/product.model';
-import { generateAllDecantVariants } from '../core/utils/decant-pricing.util';
+import { Product } from '../../../app/core/models/product.model';
+import { generateAllDecantVariants } from '../../../app/core/utils/decant-pricing.util';
 
 export const MOCK_PERFUMES: Product[] = [
   {

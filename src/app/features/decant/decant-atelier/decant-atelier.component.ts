@@ -22,13 +22,12 @@ import { AuthService } from '../../../core/services/auth.service';
 import { WishlistService } from '../../../core/services/wishlist.service';
 import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
 import {
-  MOCK_COFFRET_SETS,
-  MOCK_REFILL_PRODUCTS,
-  MOCK_SKIN_TESTER_OPTIONS,
-  MOCK_FRAGRANCE_FAMILY_SAMPLES,
-  MOCK_DECANT_REVIEWS,
-} from '../../../mock-data/decants.mock';
-import { MOCK_PERFUMES } from '../../../mock-data/perfumes.mock';
+  COFFRET_SETS,
+  REFILL_PRODUCTS,
+  SKIN_TESTER_OPTIONS,
+  FRAGRANCE_FAMILY_SAMPLES,
+  DECANT_REVIEWS,
+} from '../constants/decant.constant';
 import {
   DiscoveryCoffretSet,
   RefillProduct,
@@ -53,15 +52,12 @@ export class DecantAtelierComponent {
   readonly isLoggedIn = computed(() => this.authService.isLoggedIn());
 
   // --- DỮ LIỆU CỐT LÕI ---
-  readonly coffretSets = signal<DiscoveryCoffretSet[]>(MOCK_COFFRET_SETS);
-  readonly refillProducts = signal<RefillProduct[]>(MOCK_REFILL_PRODUCTS);
-  readonly skinTesterOptions = signal(MOCK_SKIN_TESTER_OPTIONS);
-  readonly fragranceSamples = signal(MOCK_FRAGRANCE_FAMILY_SAMPLES);
-  readonly reviews = signal(MOCK_DECANT_REVIEWS);
-  readonly allPerfumes = computed<Product[]>(() => {
-    const live = this.apiService.products();
-    return live && live.length > 0 ? live : MOCK_PERFUMES;
-  });
+  readonly coffretSets = signal<DiscoveryCoffretSet[]>(COFFRET_SETS);
+  readonly refillProducts = signal<RefillProduct[]>(REFILL_PRODUCTS);
+  readonly skinTesterOptions = signal(SKIN_TESTER_OPTIONS);
+  readonly fragranceSamples = signal(FRAGRANCE_FAMILY_SAMPLES);
+  readonly reviews = signal(DECANT_REVIEWS);
+  readonly allPerfumes = computed<Product[]>(() => this.apiService.products());
 
   /**
    * Danh sách sản phẩm Refill thích ứng theo ngữ cảnh người dùng:
@@ -103,7 +99,7 @@ export class DecantAtelierComponent {
       // Nếu ít hơn 4 chai, bổ sung các chai kinh điển để luôn đủ 4 thẻ
       if (userRefills.length < 4) {
         const remainingCount = 4 - userRefills.length;
-        const fallbackFill = MOCK_REFILL_PRODUCTS.filter(
+        const fallbackFill = REFILL_PRODUCTS.filter(
           (m) => !userRefills.some((u) => u.productId === m.productId)
         ).slice(0, remainingCount);
         return [...userRefills, ...fallbackFill];
@@ -113,7 +109,7 @@ export class DecantAtelierComponent {
     }
 
     // 2. Mặc định cho Khách Vãng Lai hoặc tài khoản mới chưa lưu mùi
-    return MOCK_REFILL_PRODUCTS;
+    return REFILL_PRODUCTS;
   });
 
   // --- TRẠNG THÁI TƯƠNG TÁC: REFILL DUNG TÍCH (10ml vs 20ml) ---

@@ -8,14 +8,13 @@ import { Article } from '../../../core/models/article.model';
 import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
 import { KnowledgeCategory, PopularArticle, SpotlightArticle } from '../models/knowledge.model';
 import {
-  MOCK_KNOWLEDGE_CATEGORIES,
-  MOCK_QUICK_METRICS,
-  MOCK_SPOTLIGHT_ARTICLE,
-  MOCK_KNOWLEDGE_PILLARS,
-  MOCK_AUTH_FAKE_POINTS,
-  MOCK_POPULAR_ARTICLES,
-  MOCK_RELATED_DECANTS,
-} from '../../../mock-data/knowledge.mock';
+  KNOWLEDGE_CATEGORIES,
+  QUICK_METRICS,
+  DEFAULT_SPOTLIGHT_ARTICLE,
+  KNOWLEDGE_PILLARS,
+  AUTH_FAKE_POINTS,
+  RELATED_DECANTS,
+} from '../constants/knowledge.constant';
 
 @Component({
   selector: 'app-knowledge-page',
@@ -29,13 +28,13 @@ export class KnowledgePageComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   // Master Data Signals
-  readonly categories = signal(MOCK_KNOWLEDGE_CATEGORIES);
-  readonly quickMetrics = signal(MOCK_QUICK_METRICS);
-  readonly spotlightArticle = signal<SpotlightArticle>(MOCK_SPOTLIGHT_ARTICLE);
-  readonly pillars = signal(MOCK_KNOWLEDGE_PILLARS);
-  readonly authFakePoints = signal(MOCK_AUTH_FAKE_POINTS);
-  readonly popularArticles = signal<PopularArticle[]>(MOCK_POPULAR_ARTICLES);
-  readonly relatedDecants = signal(MOCK_RELATED_DECANTS);
+  readonly categories = signal(KNOWLEDGE_CATEGORIES);
+  readonly quickMetrics = signal(QUICK_METRICS);
+  readonly spotlightArticle = signal<SpotlightArticle>(DEFAULT_SPOTLIGHT_ARTICLE);
+  readonly pillars = signal(KNOWLEDGE_PILLARS);
+  readonly authFakePoints = signal(AUTH_FAKE_POINTS);
+  readonly popularArticles = signal<PopularArticle[]>([]);
+  readonly relatedDecants = signal(RELATED_DECANTS);
 
   // Interactive Filter Signals
   readonly searchQuery = signal<string>('');

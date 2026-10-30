@@ -15,7 +15,6 @@ import { FormsModule } from '@angular/forms';
 import { CartService } from '../../../../core/services/cart.service';
 import { ApiService } from '../../../../core/services/api.service';
 import { CurrencyVndPipe } from '../../../../shared/pipes/currency-vnd.pipe';
-import { MOCK_PERFUMES } from '../../../../mock-data/perfumes.mock';
 import { Order } from '../../../../core/models/order.model';
 
 export type OrderStatusFilter = 'all' | 'pending' | 'lab' | 'shipping' | 'completed' | 'cancelled';
@@ -510,20 +509,19 @@ export class OrdersComponent {
   /** Mua lại toàn bộ sản phẩm của đơn hàng cũ */
   reorderArchive(order: CompletedArchiveOrder): void {
     const liveProducts = this.apiService.products();
-    const defaultProduct = liveProducts[0] || MOCK_PERFUMES[0];
+    if (liveProducts.length === 0) return;
+    const defaultProduct = liveProducts[0];
     for (const item of order.items) {
       const product =
         liveProducts.find((p) =>
           p.name.toLowerCase().includes(item.name.toLowerCase().slice(0, 10))
-        ) ||
-        MOCK_PERFUMES.find((p) =>
-          p.name.toLowerCase().includes(item.name.toLowerCase().slice(0, 10))
-        ) ||
-        defaultProduct;
+        ) || defaultProduct;
       const variant =
         product.variants.find((v) => (item.isFullbox ? !v.isDecant : v.isDecant)) ||
         product.variants[0];
-      this.cartService.addItem(product, variant, 1);
+      if (variant) {
+        this.cartService.addItem(product, variant, 1);
+      }
     }
     this.toastNotify.emit(`Đã thêm ${order.items.length} sản phẩm từ đơn #${order.id} vào giỏ hàng!`);
   }

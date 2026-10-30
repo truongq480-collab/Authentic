@@ -1,12 +1,16 @@
+/**
+ * @file promotions.constant.ts
+ * @description Master data & UI constants cho phân hệ Khuyến Mãi & Đặc Quyền Privé Club
+ */
+
 import {
   PromoCategoryOption,
-  PromoVoucher,
   PromoProductDeal,
   RewardTier,
   PromoFaq,
-} from '../features/promotions/models/promotion.model';
+} from '../models/promotion.model';
 
-export const MOCK_PROMO_CATEGORIES: PromoCategoryOption[] = [
+export const PROMO_CATEGORIES: PromoCategoryOption[] = [
   { id: 'all', label: 'Tất Cả Khuyến Mãi (18)' },
   { id: 'decant', label: 'Deal Chiết Giờ Vàng' },
   { id: 'coffret', label: 'Hộp Quà Coffret Ưu Đãi' },
@@ -14,57 +18,7 @@ export const MOCK_PROMO_CATEGORIES: PromoCategoryOption[] = [
   { id: 'gifts', label: 'Quà Tặng Theo Mức Giá' },
 ];
 
-export const MOCK_PROMO_VOUCHERS: PromoVoucher[] = [
-  {
-    code: 'PRIVE200K',
-    categoryTag: 'ĐẶC QUYỀN HỘI VIÊN PRIVÉ',
-    expiryDate: 'Vĩnh viễn hội viên',
-    discountDisplay: '200.000đ',
-    description: 'Voucher chào mừng 200.000₫ dành riêng cho thành viên mới gia nhập Authentic Privé Club.',
-    usedPercentage: 92,
-    remainingText: 'Độc quyền cho Bạn',
-    isVipOnly: true,
-  },
-  {
-    code: 'ELIXIR200',
-    categoryTag: 'CHIẾT & FULLBOX',
-    expiryDate: '30/11/2026',
-    discountDisplay: '200.000đ',
-    description: 'Giảm 200.000đ cho đơn hàng nước hoa chiết hoặc Fullbox từ 1.500.000đ.',
-    usedPercentage: 68,
-    remainingText: 'Sắp hết lượt',
-  },
-  {
-    code: 'DISCOVERY15',
-    categoryTag: 'DISCOVERY SET',
-    expiryDate: '15/12/2026',
-    discountDisplay: 'GIẢM 15%',
-    description: 'Giảm 15% cho toàn bộ Bộ Sưu Tập Coffret Discovery Set (tối đa 400.000đ).',
-    usedPercentage: 42,
-    remainingText: 'Còn 58 lượt',
-  },
-  {
-    code: 'VIPGOLD',
-    categoryTag: 'VIP PRIVILÈGE',
-    expiryDate: 'Vĩnh viễn VIP',
-    discountDisplay: 'TẶNG NẾN 70G',
-    description: 'Tặng 01 nến thơm cao cấp Grasse 70g cho đơn từ 4.000.000đ (Silver trở lên).',
-    usedPercentage: 85,
-    remainingText: 'Tự động áp dụng',
-    isVipOnly: true,
-  },
-  {
-    code: 'FREESHIP',
-    categoryTag: 'VẬN CHUYỂN',
-    expiryDate: '31/12/2026',
-    discountDisplay: 'FREESHIP 2H',
-    description: 'Miễn phí vận chuyển hỏa tốc 2H tại nội thành TP.HCM & HN từ 800.000đ.',
-    usedPercentage: 100,
-    remainingText: 'Toàn quốc',
-  },
-];
-
-export const MOCK_PROMO_DEALS: PromoProductDeal[] = [
+export const PROMO_DEALS: PromoProductDeal[] = [
   {
     id: 'deal-mfk-540',
     brand: 'Maison Francis Kurkdjian',
@@ -163,7 +117,7 @@ export const MOCK_PROMO_DEALS: PromoProductDeal[] = [
   },
 ];
 
-export const MOCK_REWARD_TIERS: RewardTier[] = [
+export const PROMO_REWARD_TIERS: RewardTier[] = [
   {
     step: 'Mốc 01',
     minOrderValue: 1000000,
@@ -211,7 +165,7 @@ export const MOCK_REWARD_TIERS: RewardTier[] = [
   },
 ];
 
-export const MOCK_PROMO_FAQS: PromoFaq[] = [
+export const PROMO_FAQS: PromoFaq[] = [
   {
     id: 1,
     question: 'Có được cộng dồn voucher khuyến mãi với mã hội viên không?',
@@ -238,7 +192,7 @@ export const MOCK_PROMO_FAQS: PromoFaq[] = [
   },
 ];
 
-export const MOCK_PROMO_RULES: string[] = [
+export const PROMO_RULES: string[] = [
   '1. Chương trình Private Sale tháng này áp dụng từ 00:00 ngày đầu tháng đến 23:59 ngày kết thúc chiến dịch hoặc đến khi hết số lượng quà tặng dự kiến.',
   '2. Mã giảm giá không có giá trị quy đổi thành tiền mặt và không chuyển nhượng cho bên thứ ba.',
   '3. Trong trường hợp hủy hoặc hoàn đơn, số lượng voucher đã dùng sẽ được tự động hoàn lại vào ví tài khoản thành viên trong vòng 24 giờ làm việc.',

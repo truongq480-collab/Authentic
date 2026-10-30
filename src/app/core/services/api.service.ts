@@ -16,9 +16,6 @@ import { CustomerReview } from '../models/review.model';
 import { Article } from '../models/article.model';
 import { Voucher } from '../models/voucher.model';
 import { BrandInfo } from '../models/brand.model';
-import { MOCK_BRANDS } from '../../mock-data/brands.mock';
-import { MOCK_PERFUMES } from '../../mock-data/perfumes.mock';
-import { MOCK_ORDERS } from '../../mock-data/orders.mock';
 import { Order, OrderDecantStatus, OrderChannel, DecantOrderItem, CustomerOrderInfo, PaymentStatus, VatInvoiceInfo, GiftPackagingSelection } from '../models/order.model';
 import { StorageService, STORAGE_KEYS } from './storage.service';
 import { ApiResponse, PaginatedResponse } from '../models/api-response.model';
@@ -81,35 +78,20 @@ export class ApiService {
 
   /**
    * Kho sản phẩm nước hoa chính (Signal)
-   * Đồng bộ từ LocalStorage nếu có, mặc định là MOCK_PERFUMES
+   * Đồng bộ thời gian thực từ MongoDB qua REST API /api/products
    */
   readonly products = signal<Product[]>(
-    this.storage.getItem<Product[]>(STORAGE_KEYS.PRODUCTS_CATALOG, MOCK_PERFUMES)
+    this.storage.getItem<Product[]>(STORAGE_KEYS.PRODUCTS_CATALOG, [])
   );
 
-  /** Danh sách các nhà hương Niche nổi tiếng thế giới */
-  readonly brands = signal<BrandInfo[]>(MOCK_BRANDS);
+  /** Danh sách các nhà hương Niche nổi tiếng thế giới nạp từ MongoDB */
+  readonly brands = signal<BrandInfo[]>([]);
 
   /**
-   * Danh sách đơn hàng toàn hệ thống (Online + POS + Trạm Chiết)
+   * Danh sách đơn hàng toàn hệ thống nạp từ MongoDB qua /api/orders
    */
   readonly orders = signal<Order[]>(
-    (() => {
-      const stored = this.storage.getItem<Order[]>(STORAGE_KEYS.ORDERS_HISTORY, MOCK_ORDERS);
-      const hasInitialMock = stored.some((o) => o.id === 'ORD-ONL-20261016-88392');
-      if (!hasInitialMock) {
-        const combined = [
-          MOCK_ORDERS[0],
-          MOCK_ORDERS[1],
-          ...stored.filter(
-            (o) => o.id !== MOCK_ORDERS[0].id && o.id !== MOCK_ORDERS[1].id
-          ),
-        ];
-        this.storage.setItem(STORAGE_KEYS.ORDERS_HISTORY, combined);
-        return combined;
-      }
-      return stored;
-    })()
+    this.storage.getItem<Order[]>(STORAGE_KEYS.ORDERS_HISTORY, [])
   );
 
   /** Cờ trạng thái đang tải dữ liệu */

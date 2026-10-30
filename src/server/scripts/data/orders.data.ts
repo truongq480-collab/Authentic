@@ -4,10 +4,10 @@
  * Đơn tạm treo (Hold Orders), Tồn kho vật lý Flacon và Trạm San Chiết.
  */
 
-import { EmptyVialInventory, ProductFlaconInventory } from '../core/models/inventory.model';
-import { Order } from '../core/models/order.model';
-import { HoldOrder } from '../core/models/pos.model';
-import { MOCK_PERFUMES } from './perfumes.mock';
+import { EmptyVialInventory, ProductFlaconInventory } from '../../../app/core/models/inventory.model';
+import { Order } from '../../../app/core/models/order.model';
+import { HoldOrder } from '../../../app/core/models/pos.model';
+import { MOCK_PERFUMES } from './perfumes.data';
 
 /**
  * Danh sách Đơn hàng giả lập đa kênh (Online & POS)

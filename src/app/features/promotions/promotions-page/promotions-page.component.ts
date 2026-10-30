@@ -16,14 +16,12 @@ import { CartService } from '../../../core/services/cart.service';
 import { Voucher } from '../../../core/models/voucher.model';
 import { PromoCategory, PromoProductDeal, PromoVoucher } from '../models/promotion.model';
 import {
-  MOCK_PROMO_CATEGORIES,
-  MOCK_PROMO_VOUCHERS,
-  MOCK_PROMO_DEALS,
-  MOCK_REWARD_TIERS,
-  MOCK_PROMO_FAQS,
-  MOCK_PROMO_RULES,
-} from '../../../mock-data/promotions.mock';
-import { MOCK_PERFUMES } from '../../../mock-data/perfumes.mock';
+  PROMO_CATEGORIES,
+  PROMO_DEALS,
+  PROMO_REWARD_TIERS,
+  PROMO_FAQS,
+  PROMO_RULES,
+} from '../constants/promotions.constant';
 
 @Component({
   selector: 'app-promotions-page',
@@ -38,12 +36,12 @@ export class PromotionsPageComponent implements OnInit {
   private readonly apiService = inject(ApiService);
 
   // Master Data Signals
-  readonly categories = signal(MOCK_PROMO_CATEGORIES);
-  readonly vouchers = signal<PromoVoucher[]>(MOCK_PROMO_VOUCHERS);
-  readonly deals = signal(MOCK_PROMO_DEALS);
-  readonly tiers = signal(MOCK_REWARD_TIERS);
-  readonly faqs = signal(MOCK_PROMO_FAQS);
-  readonly rules = signal(MOCK_PROMO_RULES);
+  readonly categories = signal(PROMO_CATEGORIES);
+  readonly vouchers = signal<PromoVoucher[]>([]);
+  readonly deals = signal(PROMO_DEALS);
+  readonly tiers = signal(PROMO_REWARD_TIERS);
+  readonly faqs = signal(PROMO_FAQS);
+  readonly rules = signal(PROMO_RULES);
 
   // Filter & Interactive Signals
   readonly selectedFilter = signal<PromoCategory>('all');
@@ -174,20 +172,17 @@ export class PromotionsPageComponent implements OnInit {
         (p) =>
           p.name.toLowerCase().includes(deal.name.toLowerCase().slice(0, 8)) ||
           p.brand.toLowerCase().includes(deal.brand.toLowerCase())
-      ) ||
-      MOCK_PERFUMES.find(
-        (p) =>
-          p.name.toLowerCase().includes(deal.name.toLowerCase().slice(0, 8)) ||
-          p.brand.toLowerCase().includes(deal.brand.toLowerCase())
-      ) ||
-      liveProducts[0] ||
-      MOCK_PERFUMES[0];
+      ) || liveProducts[0];
+
+    if (!matchedPerfume) return;
 
     const decantVariant =
       matchedPerfume.variants.find((v) => v.volumeMl === 10) || matchedPerfume.variants[0];
 
-    this.cartService.addItem(matchedPerfume, decantVariant, 1);
-    this.showToast(`Đã thêm "${deal.name}" vào giỏ hàng ưu đãi!`);
+    if (decantVariant) {
+      this.cartService.addItem(matchedPerfume, decantVariant, 1);
+      this.showToast(`Đã thêm "${deal.name}" vào giỏ hàng ưu đãi!`);
+    }
   }
 
   /**

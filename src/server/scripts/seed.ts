@@ -34,16 +34,16 @@ import {
   ReviewModel,
 } from '../models';
 
-import { MOCK_BRANDS } from '../../app/mock-data/brands.mock';
-import { MOCK_PERFUMES } from '../../app/mock-data/perfumes.mock';
+import { MOCK_BRANDS } from './data/brands.data';
+import { MOCK_PERFUMES } from './data/perfumes.data';
 import {
   MOCK_ORDERS,
   MOCK_FLACON_INVENTORY,
   MOCK_EMPTY_VIAL_INVENTORY,
-} from '../../app/mock-data/orders.mock';
-import { MOCK_COFFRET_SETS } from '../../app/mock-data/decants.mock';
-import { MOCK_PROMO_VOUCHERS } from '../../app/mock-data/promotions.mock';
-import { MOCK_SPOTLIGHT_ARTICLE, MOCK_POPULAR_ARTICLES } from '../../app/mock-data/knowledge.mock';
+} from './data/orders.data';
+import { MOCK_COFFRET_SETS } from './data/decants.data';
+import { MOCK_PROMO_VOUCHERS } from './data/promotions.data';
+import { MOCK_SPOTLIGHT_ARTICLE, MOCK_POPULAR_ARTICLES } from './data/knowledge.data';
 
 async function seedDatabase(): Promise<void> {
   console.log('🚀 [Seed] Bắt đầu quy trình nạp dữ liệu toàn diện vào MongoDB...');
