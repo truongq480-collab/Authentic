@@ -5,10 +5,22 @@
  * thư viện nốt hương vi mô kim tự tháp và ma trận tương thích khứu giác (Olfactory Vector Matrix).
  */
 
-import { Component, ChangeDetectionStrategy, signal, computed } from '@angular/core';
+import {
+  Component,
+  ChangeDetectionStrategy,
+  signal,
+  computed,
+  inject,
+  OnInit,
+  DestroyRef,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { PaginationComponent } from '../../../shared/components/pagination/pagination.component';
+import { ApiService } from '../../../core/services/api.service';
+import { BrandInfo } from '../../../mock-data/brands.mock';
+import { Product } from '../../../core/models/product.model';
 
 /**
  * Thông tin nhà chế tác hương (Brand / Maison)
@@ -63,7 +75,10 @@ export interface AdminScentNote {
   styleUrl: './categories-and-notes.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class CategoriesAndNotesComponent {
+export class CategoriesAndNotesComponent implements OnInit {
+  private readonly apiService = inject(ApiService);
+  private readonly destroyRef = inject(DestroyRef);
+
   // Tab điều hướng chính
   readonly activeTab = signal<'brands' | 'families' | 'notes'>('brands');
 
@@ -334,6 +349,91 @@ export class CategoriesAndNotesComponent {
   readonly newNoteFamily = signal<string>('Gỗ & Trầm Hương');
   readonly newNoteImpression = signal<string>('');
 
+  ngOnInit(): void {
+    // Tải danh mục thương hiệu và sản phẩm từ REST API MongoDB
+    this.apiService
+      .fetchBrands()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((brandList) => {
+        this.updateAdminBrandsList(brandList, this.apiService.products());
+      });
+
+    this.apiService
+      .fetchProducts()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((prods) => {
+        this.updateAdminBrandsList(this.apiService.brands(), prods);
+      });
+  }
+
+  private updateAdminBrandsList(brandList: BrandInfo[], products: Product[]): void {
+    if (brandList && brandList.length > 0) {
+      const mapped = brandList.map((b) => this.mapBrandToAdminItem(b, products));
+      this.brands.set(mapped);
+      this.exclusiveBrandsCount.set(mapped.length);
+      const totalMl = mapped.reduce((sum, item) => sum + item.availableJuiceMl, 0);
+      this.totalFlaconJuiceMl.set(totalMl);
+    }
+  }
+
+  private mapBrandToAdminItem(b: BrandInfo, products: Product[]): AdminBrandItem {
+    const brandProducts = products.filter(
+      (p) =>
+        p.brand.toLowerCase() === b.name.toLowerCase() ||
+        p.brand.toLowerCase() === b.slug.toLowerCase()
+    );
+
+    const flaconCount = brandProducts.length || 1;
+    const availableJuiceMl = brandProducts.reduce((sum, p) => {
+      const juice = p.decantStatus?.remainingMl ?? p.stockQuantity * 50;
+      return sum + (juice > 0 ? juice : 100);
+    }, 0);
+
+    const topSellers =
+      brandProducts
+        .map((p) => p.name)
+        .slice(0, 2)
+        .join(', ') || 'Đang cập nhật';
+    const initials =
+      b.name
+        .split(' ')
+        .map((w) => w[0])
+        .slice(0, 2)
+        .join('')
+        .toUpperCase() || 'BR';
+
+    let countryColor = '#1d4ed8';
+    const cLower = (b.country || '').toLowerCase();
+    if (cLower.includes('anh') || cLower.includes('uk')) countryColor = '#991b1b';
+    else if (cLower.includes('mỹ') || cLower.includes('usa')) countryColor = '#44403c';
+    else if (cLower.includes('ý') || cLower.includes('italy')) countryColor = '#15803d';
+
+    let stockStatus: 'ready' | 'low' | 'abundant' = 'ready';
+    let stockLabel = 'Sẵn Sàng';
+    if (availableJuiceMl < 500) {
+      stockStatus = 'low';
+      stockLabel = 'Sắp hết chiết';
+    } else if (availableJuiceMl > 2000) {
+      stockStatus = 'abundant';
+      stockLabel = 'Dồi Dào';
+    }
+
+    return {
+      id: b.id,
+      code: `BR-${initials}${b.foundedYear ? b.foundedYear % 100 : '01'}`,
+      initials,
+      name: b.name,
+      country: b.country || 'Quốc tế',
+      countryColor,
+      flaconCount,
+      availableJuiceMl,
+      topSellers,
+      rank: b.isFeatured ? 1 : 2,
+      stockStatus,
+      stockLabel,
+    };
+  }
+
   switchTab(tab: 'brands' | 'families' | 'notes'): void {
     this.activeTab.set(tab);
   }
@@ -377,7 +477,26 @@ export class CategoriesAndNotesComponent {
 
     this.brands.update((list) => [newBrand, ...list]);
     this.exclusiveBrandsCount.update((c) => c + 1);
+
+    // Đồng bộ vào ApiService brands signal
+    this.apiService.brands.update((list) => [
+      ...list,
+      {
+        id: newBrand.id,
+        name: newBrand.name,
+        slug: newBrand.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''),
+        country: newBrand.country,
+        foundedYear: new Date().getFullYear(),
+        description: this.newBrandPhilosophy() || 'Thương hiệu đối tác Niche mới kết nạp.',
+        logoText: newBrand.name,
+        isFeatured: false,
+        bannerImage:
+          'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?q=80&w=1200&auto=format&fit=crop',
+      },
+    ]);
+
     this.newBrandName.set('');
+    this.newBrandPhilosophy.set('');
     this.closeModal();
     this.showToast(`Đã thêm thương hiệu "${name}" thành công vào danh mục Niche!`);
   }
