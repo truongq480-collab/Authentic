@@ -30,6 +30,9 @@ export interface IPerfumeVariant {
   multiplier: number;
   accessoryCost: number;
   isAvailable: boolean;
+  stock?: number;
+  sku?: string;
+  isActive?: boolean;
 }
 
 export interface IOlfactoryPyramid {
@@ -86,6 +89,9 @@ const PerfumeVariantSchema = new Schema<IPerfumeVariant>(
     multiplier: { type: Number, required: true, default: 1.0 },
     accessoryCost: { type: Number, required: true, default: 0 },
     isAvailable: { type: Boolean, default: true },
+    stock: { type: Number, default: 20 },
+    sku: { type: String },
+    isActive: { type: Boolean, default: true },
   },
   { _id: false },
 );

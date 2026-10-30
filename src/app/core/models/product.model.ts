@@ -51,6 +51,12 @@ export interface PerfumeVariant {
   accessoryCost: number;
   /** Tình trạng còn hàng để bán */
   isAvailable: boolean;
+  /** Số lượng tồn kho biến thể dung tích (ERD Bảng 2.5: volume.stock) */
+  stock?: number;
+  /** Mã SKU phân loại kho (ERD Bảng 2.5: volume.sku) */
+  sku?: string;
+  /** Trạng thái kích hoạt bán biến thể (ERD Bảng 2.5: volume.is_active) */
+  isActive?: boolean;
 }
 
 /**
