@@ -16,6 +16,7 @@ import {
 import { CommonModule, NgOptimizedImage } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { ApiService } from '../../../core/services/api.service';
 import { CartService } from '../../../core/services/cart.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { WishlistService } from '../../../core/services/wishlist.service';
@@ -44,6 +45,7 @@ import { Product, PerfumeVariant } from '../../../core/models/product.model';
 })
 export class DecantAtelierComponent {
   private readonly cartService = inject(CartService);
+  private readonly apiService = inject(ApiService);
   readonly authService = inject(AuthService);
   readonly wishlistService = inject(WishlistService);
 
@@ -56,7 +58,10 @@ export class DecantAtelierComponent {
   readonly skinTesterOptions = signal(MOCK_SKIN_TESTER_OPTIONS);
   readonly fragranceSamples = signal(MOCK_FRAGRANCE_FAMILY_SAMPLES);
   readonly reviews = signal(MOCK_DECANT_REVIEWS);
-  readonly allPerfumes = signal<Product[]>(MOCK_PERFUMES);
+  readonly allPerfumes = computed<Product[]>(() => {
+    const live = this.apiService.products();
+    return live && live.length > 0 ? live : MOCK_PERFUMES;
+  });
 
   /**
    * Danh sách sản phẩm Refill thích ứng theo ngữ cảnh người dùng:

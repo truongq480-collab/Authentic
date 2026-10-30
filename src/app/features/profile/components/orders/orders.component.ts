@@ -13,6 +13,7 @@ import { Component, ChangeDetectionStrategy, input, output, signal, computed, in
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { CartService } from '../../../../core/services/cart.service';
+import { ApiService } from '../../../../core/services/api.service';
 import { CurrencyVndPipe } from '../../../../shared/pipes/currency-vnd.pipe';
 import { MOCK_PERFUMES } from '../../../../mock-data/perfumes.mock';
 import { Order } from '../../../../core/models/order.model';
@@ -74,6 +75,7 @@ export interface CertificateData {
 })
 export class OrdersComponent {
   private readonly cartService = inject(CartService);
+  private readonly apiService = inject(ApiService);
 
   /** Nhận đơn hàng thực tế đang hoạt động và toàn bộ đơn của khách từ Profile/Checkout */
   readonly activeOrder = input<Order | null>(null);
@@ -507,12 +509,17 @@ export class OrdersComponent {
 
   /** Mua lại toàn bộ sản phẩm của đơn hàng cũ */
   reorderArchive(order: CompletedArchiveOrder): void {
-    const defaultProduct = MOCK_PERFUMES[0];
+    const liveProducts = this.apiService.products();
+    const defaultProduct = liveProducts[0] || MOCK_PERFUMES[0];
     for (const item of order.items) {
       const product =
+        liveProducts.find((p) =>
+          p.name.toLowerCase().includes(item.name.toLowerCase().slice(0, 10))
+        ) ||
         MOCK_PERFUMES.find((p) =>
           p.name.toLowerCase().includes(item.name.toLowerCase().slice(0, 10))
-        ) || defaultProduct;
+        ) ||
+        defaultProduct;
       const variant =
         product.variants.find((v) => (item.isFullbox ? !v.isDecant : v.isDecant)) ||
         product.variants[0];

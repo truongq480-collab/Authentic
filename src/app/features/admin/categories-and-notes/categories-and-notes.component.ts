@@ -19,7 +19,7 @@ import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { PaginationComponent } from '../../../shared/components/pagination/pagination.component';
 import { ApiService } from '../../../core/services/api.service';
-import { BrandInfo } from '../../../mock-data/brands.mock';
+import { BrandInfo } from '../../../core/models/brand.model';
 import { Product } from '../../../core/models/product.model';
 
 /**

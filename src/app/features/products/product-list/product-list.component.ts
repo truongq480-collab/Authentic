@@ -6,7 +6,7 @@ import { DecimalPipe, NgOptimizedImage } from '@angular/common';
 import { ApiService } from '../../../core/services/api.service';
 import { CartService } from '../../../core/services/cart.service';
 import { Product, PerfumeVariant, ScentFamily } from '../../../core/models/product.model';
-import { BrandInfo } from '../../../mock-data/brands.mock';
+import { BrandInfo } from '../../../core/models/brand.model';
 import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
 
 export interface FilterChip {

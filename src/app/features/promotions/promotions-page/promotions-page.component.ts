@@ -10,7 +10,11 @@ import {
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
-import { PromoCategory, PromoProductDeal } from '../models/promotion.model';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ApiService } from '../../../core/services/api.service';
+import { CartService } from '../../../core/services/cart.service';
+import { Voucher } from '../../../core/models/voucher.model';
+import { PromoCategory, PromoProductDeal, PromoVoucher } from '../models/promotion.model';
 import {
   MOCK_PROMO_CATEGORIES,
   MOCK_PROMO_VOUCHERS,
@@ -32,10 +36,11 @@ import { MOCK_PERFUMES } from '../../../mock-data/perfumes.mock';
 export class PromotionsPageComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly cartService = inject(CartService);
+  private readonly apiService = inject(ApiService);
 
   // Master Data Signals
   readonly categories = signal(MOCK_PROMO_CATEGORIES);
-  readonly vouchers = signal(MOCK_PROMO_VOUCHERS);
+  readonly vouchers = signal<PromoVoucher[]>(MOCK_PROMO_VOUCHERS);
   readonly deals = signal(MOCK_PROMO_DEALS);
   readonly tiers = signal(MOCK_REWARD_TIERS);
   readonly faqs = signal(MOCK_PROMO_FAQS);
@@ -71,6 +76,46 @@ export class PromotionsPageComponent implements OnInit {
 
   ngOnInit(): void {
     this.startCountdownTimer();
+    this.loadVouchersFromApi();
+  }
+
+  private loadVouchersFromApi(): void {
+    this.apiService
+      .fetchVouchers()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((apiVouchers) => {
+        if (apiVouchers && apiVouchers.length > 0) {
+          const mapped: PromoVoucher[] = apiVouchers.map((v) => this.mapVoucherToPromo(v));
+          this.vouchers.set(mapped);
+        }
+      });
+  }
+
+  private mapVoucherToPromo(v: Voucher): PromoVoucher {
+    const discountDisplay =
+      v.discountType === 'percentage'
+        ? `GIẢM ${v.discountValue}%`
+        : `${v.discountValue.toLocaleString('vi-VN')}₫`;
+    const usedPercentage =
+      v.usageLimit && v.usageLimit > 0
+        ? Math.min(100, Math.round((v.usedCount / v.usageLimit) * 100))
+        : 35;
+    const remainingText = v.usageLimit
+      ? `Còn ${Math.max(0, v.usageLimit - v.usedCount)} lượt`
+      : 'Không giới hạn';
+
+    return {
+      code: v.code,
+      categoryTag: v.minOrderValue >= 2000000 ? 'VIP PRIVILÈGE' : 'ƯU ĐÃI NỔI BẬT',
+      expiryDate: v.endDate ? new Date(v.endDate).toLocaleDateString('vi-VN') : 'Vĩnh viễn',
+      discountDisplay,
+      description:
+        v.name ||
+        `Giảm ngay ${discountDisplay} cho đơn hàng từ ${v.minOrderValue.toLocaleString('vi-VN')}₫`,
+      usedPercentage,
+      remainingText,
+      isVipOnly: v.minOrderValue >= 5000000,
+    };
   }
 
   /**
@@ -123,12 +168,20 @@ export class PromotionsPageComponent implements OnInit {
    * Add a promo deal to cart
    */
   onSelectDeal(deal: PromoProductDeal): void {
-    // Look up corresponding perfume from mock database
-    const matchedPerfume = MOCK_PERFUMES.find(
-      (p) =>
-        p.name.toLowerCase().includes(deal.name.toLowerCase().slice(0, 8)) ||
-        p.brand.toLowerCase().includes(deal.brand.toLowerCase())
-    ) || MOCK_PERFUMES[0];
+    const liveProducts = this.apiService.products();
+    const matchedPerfume =
+      liveProducts.find(
+        (p) =>
+          p.name.toLowerCase().includes(deal.name.toLowerCase().slice(0, 8)) ||
+          p.brand.toLowerCase().includes(deal.brand.toLowerCase())
+      ) ||
+      MOCK_PERFUMES.find(
+        (p) =>
+          p.name.toLowerCase().includes(deal.name.toLowerCase().slice(0, 8)) ||
+          p.brand.toLowerCase().includes(deal.brand.toLowerCase())
+      ) ||
+      liveProducts[0] ||
+      MOCK_PERFUMES[0];
 
     const decantVariant =
       matchedPerfume.variants.find((v) => v.volumeMl === 10) || matchedPerfume.variants[0];
