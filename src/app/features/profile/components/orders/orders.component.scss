@@ -1354,3 +1354,84 @@
     color: $color-primary;
   }
 }
+
+// ------------------------------------------------------------------------------
+// 6. EMPTY STATE (Trạng thái khi chưa có đơn hàng)
+// ------------------------------------------------------------------------------
+.profile-orders-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 56px 24px;
+  background: #fbf9f6;
+  border: 1px dashed rgba(20, 18, 16, 0.15);
+  border-radius: 4px;
+  margin: 16px 0;
+
+  &__icon-wrap {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: rgba(184, 134, 11, 0.08);
+    color: #b8860b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+
+    .material-symbols-outlined {
+      font-size: 32px;
+    }
+  }
+
+  &__title {
+    font-family: $font-serif;
+    font-size: 22px;
+    font-weight: 500;
+    color: $color-obsidian;
+    margin: 0 0 10px;
+  }
+
+  &__desc {
+    font-size: 14px;
+    color: $text-secondary;
+    max-width: 480px;
+    margin: 0 0 24px;
+    line-height: 1.6;
+  }
+
+  &__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px;
+    background: $color-obsidian;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    text-decoration: none;
+    border-radius: 2px;
+    transition: background 0.2s ease, transform 0.2s ease;
+
+    &:hover {
+      background: #b8860b;
+      transform: translateY(-1px);
+    }
+
+    .material-symbols-outlined {
+      font-size: 18px;
+    }
+  }
+}
+
+.profile-orders-empty-sub {
+  padding: 32px 16px;
+  text-align: center;
+  color: $text-secondary;
+  font-size: 13px;
+  font-style: italic;
+}

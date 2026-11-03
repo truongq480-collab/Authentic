@@ -11,7 +11,7 @@
     <div class="profile-orders-stats">
       <div class="profile-orders-stat-card">
         <span class="profile-orders-stat-card__label">Tổng đơn</span>
-        <strong class="profile-orders-stat-card__value">12 Đơn</strong>
+        <strong class="profile-orders-stat-card__value">{{ totalCount() }} Đơn</strong>
       </div>
       <div class="profile-orders-stat-card">
         <span class="profile-orders-stat-card__label">Kiểm định</span>
@@ -19,7 +19,7 @@
       </div>
       <div class="profile-orders-stat-card profile-orders-stat-card--gold">
         <span class="profile-orders-stat-card__label">Xe lạnh hỏa tốc</span>
-        <strong class="profile-orders-stat-card__value profile-orders-stat-card__value--gold">1 Đơn</strong>
+        <strong class="profile-orders-stat-card__value profile-orders-stat-card__value--gold">{{ shippingCount() }} Đơn</strong>
       </div>
     </div>
   </header>
@@ -31,33 +31,33 @@
       <button type="button" class="profile-orders-pill"
         [class.profile-orders-pill--active]="statusFilter() === 'all'"
         (click)="setStatusFilter('all')">
-        Tất cả (12)
+        Tất cả ({{ totalCount() }})
       </button>
       <button type="button" class="profile-orders-pill"
         [class.profile-orders-pill--active]="statusFilter() === 'pending'"
         (click)="setStatusFilter('pending')">
-        Chờ xác nhận (0)
+        Chờ xác nhận ({{ pendingCount() }})
       </button>
       <button type="button" class="profile-orders-pill"
         [class.profile-orders-pill--active]="statusFilter() === 'lab'"
         (click)="setStatusFilter('lab')">
-        Đang chiết vô trùng (0)
+        Đang chiết vô trùng ({{ labCount() }})
       </button>
       <button type="button" class="profile-orders-pill profile-orders-pill--live"
         [class.profile-orders-pill--active]="statusFilter() === 'shipping'"
         (click)="setStatusFilter('shipping')">
         <span class="profile-orders-pill__dot"></span>
-        <span>Đang giao hỏa tốc (1)</span>
+        <span>Đang giao hỏa tốc ({{ shippingCount() }})</span>
       </button>
       <button type="button" class="profile-orders-pill"
         [class.profile-orders-pill--active]="statusFilter() === 'completed'"
         (click)="setStatusFilter('completed')">
-        Đã giao thành công (10)
+        Đã giao thành công ({{ completedCount() }})
       </button>
       <button type="button" class="profile-orders-pill"
         [class.profile-orders-pill--active]="statusFilter() === 'cancelled'"
         (click)="setStatusFilter('cancelled')">
-        Đã hủy (1)
+        Đã hủy ({{ cancelledCount() }})
       </button>
     </div>
 
@@ -94,26 +94,26 @@
     </div>
   </div>
 
-  <!-- 3. ACTIVE ORDER LIVE STEPPER CARD (Hiển thị khi chọn 'all' hoặc 'shipping') -->
-  @if (statusFilter() === 'all' || statusFilter() === 'shipping') {
+  <!-- 3. ACTIVE ORDER LIVE STEPPER CARD (Hiển thị khi chọn 'all' hoặc 'shipping' VÀ có đơn đang xử lý) -->
+  @if ((statusFilter() === 'all' || statusFilter() === 'shipping') && liveOrder(); as order) {
   <section class="profile-order-live-card" aria-label="Đơn hàng đang giao thời gian thực">
     <!-- Card Header -->
     <header class="profile-order-live-card__header">
       <div class="profile-order-live-card__header-left">
-        <h3 class="profile-order-live-card__id">Đơn hàng #{{ liveOrder.id }}</h3>
-        <span class="profile-order-live-card__type-badge">{{ liveOrder.shippingType }}</span>
-        <span class="profile-order-live-card__time">Đặt lúc {{ liveOrder.orderTime }}</span>
+        <h3 class="profile-order-live-card__id">Đơn hàng #{{ order.id }}</h3>
+        <span class="profile-order-live-card__type-badge">{{ order.shippingType }}</span>
+        <span class="profile-order-live-card__time">Đặt lúc {{ order.orderTime }}</span>
       </div>
       <div class="profile-order-live-card__eta">
         <span class="profile-order-live-card__eta-dot"></span>
-        <span>{{ liveOrder.etaNotice }}</span>
+        <span>{{ order.etaNotice }}</span>
       </div>
     </header>
 
-    <!-- Stepper Visualization (Đồng bộ chuẩn 5 bước 2 tầng với Checkout) -->
+    <!-- Stepper Visualization -->
     <div class="profile-order-live-card__body">
       <div class="checkout-stepper">
-        @for (s of liveOrder.stepper; track s.step; let last = $last) {
+        @for (s of order.stepper; track s.step; let last = $last) {
         <div class="checkout-step"
           [class.checkout-step--completed]="s.status === 'completed'"
           [class.checkout-step--active]="s.status === 'active'">
@@ -154,81 +154,69 @@
           </div>
           <div class="profile-shipper-banner__meta">
             <div class="profile-shipper-banner__name-row">
-              <strong class="profile-shipper-banner__name">Bưu tá hỏa tốc: {{ liveOrder.shipper.name }}</strong>
-              <span class="profile-shipper-banner__tag">{{ liveOrder.shipper.division }}</span>
+              <strong class="profile-shipper-banner__name">Bưu tá hỏa tốc: {{ order.shipper.name }}</strong>
+              <span class="profile-shipper-banner__tag">{{ order.shipper.division }}</span>
             </div>
             <p class="profile-shipper-banner__specs">
-              <span>Thùng xe điều hòa: <strong class="profile-shipper-banner__temp">{{ liveOrder.shipper.tempCelsius }}</strong> ({{ liveOrder.shipper.tempStandard }})</span>
-              <span class="profile-shipper-banner__dot">&bull;</span>
-              <span>Biển số: {{ liveOrder.shipper.licensePlate }}</span>
+              <span>Nhiệt độ bảo ôn: <strong>{{ order.shipper.tempCelsius }}</strong> ({{ order.shipper.tempStandard }})</span>
+              <span>• Biển số xe: <strong>{{ order.shipper.licensePlate }}</strong></span>
             </p>
           </div>
         </div>
 
         <div class="profile-shipper-banner__actions">
-          <button type="button" class="profile-btn profile-btn--call" (click)="callShipper()">
-            <span class="material-symbols-outlined">call</span>
-            <span>VIP Call</span>
-          </button>
-          <button type="button" class="profile-btn profile-btn--gps" (click)="openGpsTracking()">
+          <button type="button" class="profile-btn profile-btn--secondary" (click)="openGpsTracking()">
             <span class="material-symbols-outlined">near_me</span>
-            <span>Xem định vị GPS</span>
+            <span>Định vị GPS</span>
+          </button>
+          <button type="button" class="profile-btn profile-btn--primary" (click)="callShipper()">
+            <span class="material-symbols-outlined">call</span>
+            <span>Liên hệ bưu tá</span>
           </button>
         </div>
       </div>
 
-      <!-- Items In Active Shipment -->
+      <!-- Products inside active shipment -->
       <div class="profile-shipment-items">
-        <span class="profile-shipment-items__label">
-          Danh sách {{ liveOrder.items.length }} chai chiết trong kiện hàng
-        </span>
-
+        <h4 class="profile-shipment-items__title">Sản phẩm trong bưu kiện bảo ôn:</h4>
         <div class="profile-shipment-items__list">
-          @for (item of liveOrder.items; track item.name) {
+          @for (item of order.items; track item.name) {
           <div class="profile-shipment-item">
-            <div class="profile-shipment-item__left">
-              <div class="profile-shipment-item__thumb">
-                <span class="material-symbols-outlined profile-shipment-item__icon">science</span>
-                <span class="profile-shipment-item__badge-vol">{{ item.volume }}</span>
-              </div>
-              <div class="profile-shipment-item__info">
-                <div class="profile-shipment-item__brand-row">
-                  <span class="profile-shipment-item__brand">{{ item.brand }}</span>
-                  <span class="profile-shipment-item__batch">{{ item.batchCode }}</span>
-                </div>
-                <h4 class="profile-shipment-item__name">{{ item.name }}</h4>
-                <p class="profile-shipment-item__specs">{{ item.specs }}</p>
-              </div>
+            <div class="profile-shipment-item__icon-wrap">
+              <span class="material-symbols-outlined">science</span>
             </div>
-            <div class="profile-shipment-item__right">
+            <div class="profile-shipment-item__meta">
+              <span class="profile-shipment-item__brand">{{ item.brand }}</span>
+              <h5 class="profile-shipment-item__name">{{ item.name }} ({{ item.volume }})</h5>
+              <p class="profile-shipment-item__specs">{{ item.specs }}</p>
+            </div>
+            <div class="profile-shipment-item__price-box">
+              <span class="profile-shipment-item__batch">{{ item.batchCode }}</span>
               <strong class="profile-shipment-item__price">{{ item.price | currencyVnd }}</strong>
-              <span class="profile-shipment-item__qty">SL: 0{{ item.quantity }} flacon ({{ item.volume }})</span>
+              <span class="profile-shipment-item__qty">SL: {{ item.quantity }}</span>
             </div>
           </div>
           }
         </div>
       </div>
-
-      <!-- Action Footer -->
-      <footer class="profile-order-live-card__footer">
-        <div class="profile-order-live-card__payment-info">
-          <span>Tổng giá trị đơn: <strong class="profile-order-live-card__total">{{ liveOrder.totalPrice | currencyVnd }}</strong></span>
-          <span class="profile-order-live-card__dot">&bull;</span>
-          <span class="profile-order-live-card__method">{{ liveOrder.paymentMethod }}</span>
-        </div>
-
-        <div class="profile-order-live-card__actions">
-          <button type="button" class="profile-btn profile-btn--outline" (click)="downloadInvoice()">
-            <span class="material-symbols-outlined">receipt_long</span>
-            <span>Tải hóa đơn VAT</span>
-          </button>
-          <button type="button" class="profile-btn profile-btn--outline" (click)="requestAtomizerSupport()">
-            <span class="material-symbols-outlined">support</span>
-            <span>Hỗ trợ vòi xịt</span>
-          </button>
-        </div>
-      </footer>
     </div>
+
+    <!-- Live Card Footer -->
+    <footer class="profile-order-live-card__footer">
+      <div class="profile-order-live-card__footer-left">
+        <span class="material-symbols-outlined">verified</span>
+        <span>Thẩm định gốc chiết bởi Trưởng phòng Lab Trương Trọng</span>
+      </div>
+      <div class="profile-order-live-card__footer-right">
+        <button type="button" class="profile-btn-link" (click)="requestAtomizerSupport()">
+          Yêu cầu hỗ trợ vòi xịt
+        </button>
+        <span class="profile-footer-dot">•</span>
+        <button type="button" class="profile-btn-link" (click)="downloadInvoice()">
+          Hóa đơn VAT
+        </button>
+      </div>
+    </footer>
   </section>
   }
 
@@ -304,6 +292,26 @@
           </div>
         </footer>
       </div>
+      } @empty {
+        @if (!liveOrder()) {
+        <div class="profile-orders-empty">
+          <div class="profile-orders-empty__icon-wrap">
+            <span class="material-symbols-outlined">inventory_2</span>
+          </div>
+          <h4 class="profile-orders-empty__title">Quý khách chưa có đơn hàng nào</h4>
+          <p class="profile-orders-empty__desc">
+            Trải nghiệm những hương thơm Niche độc bản và nghệ thuật san chiết vô trùng bảo toàn 100% tinh dầu nguyên bản.
+          </p>
+          <a routerLink="/products" class="profile-orders-empty__btn">
+            <span class="material-symbols-outlined">auto_awesome</span>
+            <span>Khám Phá Hương Thơm</span>
+          </a>
+        </div>
+        } @else {
+        <div class="profile-orders-empty-sub">
+          <p>Chưa có đơn hàng nào trong kho lưu trữ hoàn tất.</p>
+        </div>
+        }
       }
     </div>
   </section>
@@ -340,7 +348,7 @@
   </aside>
 
   <!-- MODAL: GPS TRACKING -->
-  @if (isGpsModalOpen()) {
+  @if (isGpsModalOpen() && liveOrder(); as order) {
   <div class="profile-modal-backdrop" (click)="closeGpsTracking()">
     <div class="profile-modal" (click)="$event.stopPropagation()">
       <header class="profile-modal__header">
@@ -367,11 +375,11 @@
         <div class="profile-gps-details">
           <div class="profile-gps-detail-row">
             <span>Bưu tá vận hành:</span>
-            <strong>{{ liveOrder.shipper.name }} ({{ liveOrder.shipper.phone }})</strong>
+            <strong>{{ order.shipper.name }} ({{ order.shipper.phone }})</strong>
           </div>
           <div class="profile-gps-detail-row">
             <span>Nhiệt độ hiện tại:</span>
-            <strong class="profile-gps-temp">{{ liveOrder.shipper.tempCelsius }}</strong>
+            <strong class="profile-gps-temp">{{ order.shipper.tempCelsius }}</strong>
           </div>
           <div class="profile-gps-detail-row">
             <span>Khoảng cách đến điểm giao:</span>
@@ -381,63 +389,65 @@
       </div>
 
       <footer class="profile-modal__footer">
-        <button type="button" class="profile-btn profile-btn--call" (click)="callShipper()">
-          <span class="material-symbols-outlined">call</span>
-          <span>Gọi Trực Tiếp Cho Bưu Tá</span>
-        </button>
         <button type="button" class="profile-btn profile-btn--secondary" (click)="closeGpsTracking()">
           Đóng
+        </button>
+        <button type="button" class="profile-btn profile-btn--primary" (click)="callShipper()">
+          <span class="material-symbols-outlined">call</span>
+          <span>Gọi bưu tá ngay</span>
         </button>
       </footer>
     </div>
   </div>
   }
 
-  <!-- MODAL: CHỨNG THƯ CHÍNH HÃNG -->
-  @if (isCertModalOpen(); as cert) {
+  <!-- MODAL: CERTIFICATE -->
+  @if (isCertModalOpen() && currentCertData(); as cert) {
   <div class="profile-modal-backdrop" (click)="closeCertificate()">
     <div class="profile-modal profile-modal--cert" (click)="$event.stopPropagation()">
-      <header class="profile-modal__header">
-        <div class="profile-modal__header-left">
-          <span class="material-symbols-outlined profile-modal__header-icon">verified</span>
-          <h3 class="profile-modal__title">Chứng Thư Thẩm Định Nước Hoa Niche</h3>
-        </div>
-        <button type="button" class="profile-modal__btn-close" (click)="closeCertificate()">
-          <span class="material-symbols-outlined">close</span>
-        </button>
-      </header>
+      <div class="profile-cert-card">
+        <header class="profile-cert-card__header">
+          <div class="profile-cert-card__brand">
+            <span class="material-symbols-outlined profile-cert-card__crown">workspace_premium</span>
+            <span>AUTHENTIC HAUTE PARFUMERIE</span>
+          </div>
+          <h3 class="profile-cert-card__title">CHỨNG THƯ THẨM ĐỊNH MÙI HƯƠNG NGUYÊN BẢN</h3>
+          <p class="profile-cert-card__seal-code">{{ cert.sealCode }}</p>
+        </header>
 
-      <div class="profile-cert-body">
-        <div class="profile-cert-seal">
-          <span class="material-symbols-outlined">workspace_premium</span>
+        <div class="profile-cert-card__body">
+          <div class="profile-cert-row">
+            <span>Mã đơn hàng bảo lưu:</span>
+            <strong>#{{ cert.orderId }}</strong>
+          </div>
+          <div class="profile-cert-row">
+            <span>Chuyên gia thẩm định:</span>
+            <strong>{{ cert.inspector }}</strong>
+          </div>
+          <div class="profile-cert-row">
+            <span>Không gian phòng Lab:</span>
+            <strong>{{ cert.location }}</strong>
+          </div>
+          <div class="profile-cert-row">
+            <span>Độ tinh khiết chiết xuất:</span>
+            <strong class="profile-cert-purity">{{ cert.purity }}</strong>
+          </div>
+          <div class="profile-cert-row">
+            <span>Thời điểm niêm phong:</span>
+            <strong>{{ cert.date }}</strong>
+          </div>
         </div>
-        <span class="profile-cert-code">{{ currentCertData()?.sealCode }}</span>
-        <h4 class="profile-cert-title">CHỨNG NHẬN CHÍNH HÃNG NGUYÊN BẢN</h4>
-        <p class="profile-cert-desc">
-          L'Élixir Haute Parfumerie cam kết toàn bộ tinh dầu và flacon thuộc đơn hàng <strong>#{{ currentCertData()?.orderId }}</strong> đã vượt qua kiểm định quang phổ hồng ngoại và chuẩn chiết vô trùng y khoa.
-        </p>
 
-        <div class="profile-cert-meta-grid">
-          <div>
-            <span class="profile-cert-meta-label">Người thẩm định:</span>
-            <strong class="profile-cert-meta-val">{{ currentCertData()?.inspector }}</strong>
+        <footer class="profile-cert-card__footer">
+          <div class="profile-cert-stamp">
+            <span class="material-symbols-outlined">verified</span>
+            <span>ĐÃ NIÊM PHONG SÁP</span>
           </div>
-          <div>
-            <span class="profile-cert-meta-label">Địa điểm kiểm định:</span>
-            <strong class="profile-cert-meta-val">{{ currentCertData()?.location }}</strong>
-          </div>
-          <div>
-            <span class="profile-cert-meta-label">Độ tinh khiết:</span>
-            <strong class="profile-cert-meta-val profile-cert-meta-val--purity">{{ currentCertData()?.purity }}</strong>
-          </div>
-        </div>
+          <button type="button" class="profile-btn profile-btn--primary" (click)="closeCertificate()">
+            Đóng chứng thư
+          </button>
+        </footer>
       </div>
-
-      <footer class="profile-modal__footer">
-        <button type="button" class="profile-btn profile-btn--primary" (click)="closeCertificate()">
-          Xác Nhận &amp; Lưu Bản Điện Tử
-        </button>
-      </footer>
     </div>
   </div>
   }
