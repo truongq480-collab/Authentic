@@ -42,7 +42,7 @@ export class CartPageComponent {
   readonly availableVouchers = this.cartService.availableVouchers;
 
   // --- TRẠNG THÁI LOCAL ---
-  readonly voucherInput = signal<string>('ELIXIR100K');
+  readonly voucherInput = signal<string>('');
   readonly voucherFeedback = signal<{ isError: boolean; message: string } | null>(null);
   readonly toastMessage = signal<string | null>(null);
 

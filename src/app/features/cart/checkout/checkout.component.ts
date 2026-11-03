@@ -89,16 +89,17 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     // Tự động nạp thông tin địa chỉ mặc định từ tài khoản người dùng đang đăng nhập
     this.populateUserAddress(this.authService.currentUser());
 
-    // Nếu giỏ hàng đang rỗng và hệ thống đã có đơn hàng (sau khi đặt hàng hoặc refresh trang),
-    // duy trì hiển thị màn hình Hoàn Tất & Vận Đơn với đơn hàng mới nhất
+    // Nếu giỏ hàng đang rỗng và người dùng vừa đặt hàng xong trong phiên này, khôi phục đơn vừa đặt
     if (this.cartItems().length === 0) {
-      const orders = this.apiService.orders();
-      if (orders.length > 0) {
-        const latest = orders[0];
-        this.placedOrder.set(latest);
-        this.orderCode.set(latest.id);
-        this.paidAmount.set(latest.finalTotal);
-        this.isOrderPlaced.set(true);
+      const lastOrderId = this.storage.getItem<string | null>('authentic_last_placed_order_id', null);
+      if (lastOrderId) {
+        const found = this.apiService.orders().find((o) => o.id === lastOrderId);
+        if (found) {
+          this.placedOrder.set(found);
+          this.orderCode.set(found.id);
+          this.paidAmount.set(found.finalTotal);
+          this.isOrderPlaced.set(true);
+        }
       }
     }
   }
@@ -500,10 +501,10 @@ export class CheckoutComponent implements OnInit, OnDestroy {
    */
   selectOccasion(preset: CardOccasionPreset): void {
     this.cartService.setCardOccasion(preset.id);
-    if (!this.cardRecipientName() || this.cardRecipientName() === 'Ngọc Trâm') {
+    if (!this.cardRecipientName()) {
       this.cartService.setCardRecipient(preset.defaultRecipient);
     }
-    if (!this.cardSenderName() || this.cardSenderName() === 'Hoàng Nam') {
+    if (!this.cardSenderName()) {
       this.cartService.setCardSender(preset.defaultSender);
     }
     this.cartService.setGiftNote(preset.defaultMessage);
@@ -650,6 +651,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     this.orderCode.set(order.id);
     this.paidAmount.set(finalAmount);
     this.placedOrder.set(order);
+    this.storage.setItem('authentic_last_placed_order_id', order.id);
     this.cartService.clearCart();
 
     if (this.selectedPayment() === 'vietqr') {

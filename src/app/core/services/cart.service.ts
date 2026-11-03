@@ -5,7 +5,9 @@
  */
 
 import { Injectable, inject, signal, computed } from '@angular/core';
+import { take } from 'rxjs';
 import { StorageService, STORAGE_KEYS } from './storage.service';
+import { ApiService } from './api.service';
 import { CartItem } from '../models/cart.model';
 import { Product, PerfumeVariant } from '../models/product.model';
 import { GiftBoxType, CalligraphyStyle } from '../models/order.model';
@@ -62,6 +64,39 @@ export const DEFAULT_AVAILABLE_VOUCHERS: AvailableVoucher[] = [
 })
 export class CartService {
   private readonly storage = inject(StorageService);
+  private readonly apiService = inject(ApiService, { optional: true });
+
+  constructor() {
+    this.syncVouchersFromApi();
+  }
+
+  private syncVouchersFromApi(): void {
+    if (!this.apiService) return;
+    this.apiService
+      .fetchVouchers()
+      .pipe(take(1))
+      .subscribe({
+        next: (vouchers) => {
+          if (vouchers && vouchers.length > 0) {
+            const apiList: AvailableVoucher[] = vouchers
+              .filter((v) => v.isActive)
+              .map((v) => {
+                const isPercent = v.discountType === 'PERCENTAGE';
+                return {
+                  code: v.code,
+                  discount: isPercent ? 0 : v.discountValue,
+                  label: `${v.code} (${isPercent ? `Giảm ${v.discountValue}%` : `-${v.discountValue.toLocaleString('vi-VN')}₫`})`,
+                  desc: v.title || v.code,
+                  isExclusive: v.isDecantOffset,
+                };
+              });
+            this.availableVouchers.set(apiList);
+            this.storage.setItem(STORAGE_KEYS.CLIENT_CART + '_available_vouchers', apiList);
+          }
+        },
+        error: () => {},
+      });
+  }
 
   /** ID của tài khoản đang kích hoạt giỏ hàng ('guest' nếu chưa đăng nhập) */
   readonly currentUserId = signal<string>(this.resolveInitialUserId());
@@ -122,12 +157,12 @@ export class CartService {
 
   /** Tên người nhận trên thiệp */
   readonly cardRecipientName = signal<string>(
-    this.storage.getItem<string>(STORAGE_KEYS.CLIENT_CART + '_card_recipient', 'Ngọc Trâm')
+    this.storage.getItem<string>(STORAGE_KEYS.CLIENT_CART + '_card_recipient', '')
   );
 
   /** Tên người gửi / người tặng */
   readonly cardSenderName = signal<string>(
-    this.storage.getItem<string>(STORAGE_KEYS.CLIENT_CART + '_card_sender', 'Hoàng Nam')
+    this.storage.getItem<string>(STORAGE_KEYS.CLIENT_CART + '_card_sender', '')
   );
 
   /** Phong cách nét chữ Calligraphy: Nhũ vàng hoàng gia hoặc Mực nâu cổ điển */
@@ -137,10 +172,7 @@ export class CartService {
 
   /** Lời chúc thiệp viết tay theo yêu cầu */
   readonly giftNote = signal<string>(
-    this.storage.getItem<string>(
-      STORAGE_KEYS.CLIENT_CART + '_gift_note',
-      'Chúc Ngọc Trâm tuổi mới luôn kiêu sa, tỏa sáng rực rỡ và đắm chìm trong hương thơm quyến rũ bất tận!'
-    )
+    this.storage.getItem<string>(STORAGE_KEYS.CLIENT_CART + '_gift_note', '')
   );
 
   /**
@@ -349,6 +381,21 @@ export class CartService {
       this.appliedVoucher.set(voucher);
       this.storage.setItem(STORAGE_KEYS.CLIENT_CART + '_voucher', voucher);
       return { success: true, message: 'Đã áp dụng mã đặc quyền Niche VIP giảm 150.000đ!' };
+    }
+
+    // Tra cứu voucher động từ MongoDB qua danh mục availableVouchers
+    const dynamicMatch = this.availableVouchers().find((v) => v.code.toUpperCase() === trimmed);
+    if (dynamicMatch) {
+      let discount = dynamicMatch.discount;
+      if (discount === 0 && dynamicMatch.label.includes('%')) {
+        const pctMatch = dynamicMatch.label.match(/(\d+)%/);
+        const pct = pctMatch ? Number(pctMatch[1]) : 10;
+        discount = Math.round(currentSubtotal * (pct / 100));
+      }
+      const voucher = { code: dynamicMatch.code, discount, label: dynamicMatch.label };
+      this.appliedVoucher.set(voucher);
+      this.storage.setItem(STORAGE_KEYS.CLIENT_CART + '_voucher', voucher);
+      return { success: true, message: `Đã áp dụng mã ưu đãi ${dynamicMatch.code} thành công!` };
     }
 
     return { success: false, message: 'Mã ưu đãi không hợp lệ hoặc đã hết hạn.' };
