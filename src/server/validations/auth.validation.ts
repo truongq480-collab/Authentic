@@ -35,3 +35,4 @@ export const updateProfileSchema = z.object({
     addresses: z.array(z.any()).optional(),
   }),
 });
+

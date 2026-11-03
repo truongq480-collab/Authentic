@@ -15,3 +15,4 @@ router.get('/', requireRole(['admin', 'cashier']), (req, res, next) => {
 });
 
 export const userRouter = router;
+

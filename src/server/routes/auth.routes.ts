@@ -28,3 +28,4 @@ router.put('/me', requireAuth, validate(updateProfileSchema), (req, res, next) =
 });
 
 export const authRouter = router;
+
