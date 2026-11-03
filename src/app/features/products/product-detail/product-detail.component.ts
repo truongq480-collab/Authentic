@@ -160,106 +160,106 @@ export class ProductDetailComponent implements OnInit {
   }
 
   private mapToCustomerReview(r: CustomerReview): CustomerReview {
-    const images = r.images && r.images.length > 0 ? r.images : (r.photos || []);
-    const authorName = r.userName || r.author || 'Khách hàng ẩn danh';
-    const initials =
-      authorName
-        .split(' ')
-        .filter(Boolean)
-        .map((w) => w[0])
-        .join('')
-        .slice(0, 2)
-        .toUpperCase() || 'KH';
+  const images = r.images && r.images.length > 0 ? r.images : (r.photos || []);
+  const authorName = r.userName || r.author || 'Khách hàng ẩn danh';
+  const initials =
+    authorName
+      .split(' ')
+      .filter(Boolean)
+      .map((w) => w[0])
+      .join('')
+      .slice(0, 2)
+      .toUpperCase() || 'KH';
 
-    return {
-      ...r,
-      author: authorName,
-      role: r.role || 'Khách hàng xác thực',
-      rating: r.rating || 5,
-      date: r.createdAt
-        ? new Date(r.createdAt).toLocaleDateString('vi-VN')
-        : (r.date || 'Gần đây'),
-      title: r.title || (r.rating === 5 ? 'Mùi hương tuyệt hảo và dịch vụ chu đáo!' : 'Đánh giá sản phẩm'),
-      content: r.comment || r.content || '',
-      verified: r.verified ?? true,
-      variantPurchased:
-        r.variantPurchased ||
-        (r.purchasedVolumeMl ? `Chiết ${r.purchasedVolumeMl}ml` : 'Fullbox chính hãng'),
-      avatarLetter: initials,
-      hasPhoto: images.length > 0,
-      photos: images,
-    };
+  return {
+    ...r,
+    author: authorName,
+    role: r.role || 'Khách hàng xác thực',
+    rating: r.rating || 5,
+    date: r.createdAt
+      ? new Date(r.createdAt).toLocaleDateString('vi-VN')
+      : (r.date || 'Gần đây'),
+    title: r.title || (r.rating === 5 ? 'Mùi hương tuyệt hảo và dịch vụ chu đáo!' : 'Đánh giá sản phẩm'),
+    content: r.comment || r.content || '',
+    verified: r.verified ?? true,
+    variantPurchased:
+      r.variantPurchased ||
+      (r.purchasedVolumeMl ? `Chiết ${r.purchasedVolumeMl}ml` : 'Fullbox chính hãng'),
+    avatarLetter: initials,
+    hasPhoto: images.length > 0,
+    photos: images,
+  };
+}
+
+selectVariant(variant: PerfumeVariant): void {
+  this.selectedVariant.set(variant);
+}
+
+selectImage(index: number): void {
+  this.selectedImageIndex.set(index);
+}
+
+increaseQty(): void {
+  if(this.quantity() < 10) {
+  this.quantity.update((q) => q + 1);
+}
   }
 
-  selectVariant(variant: PerfumeVariant): void {
-    this.selectedVariant.set(variant);
+decreaseQty(): void {
+  if(this.quantity() > 1) {
+  this.quantity.update((q) => q - 1);
+}
   }
 
-  selectImage(index: number): void {
-    this.selectedImageIndex.set(index);
+toggleWishlist(): void {
+  const prod = this.product();
+  if(!prod) return;
+  this.wishlistService.toggleWishlist({
+    id: prod.id,
+    perfumeId: prod.id,
+    brand: prod.brand,
+    name: prod.name,
+    subtitle: prod.description ? prod.description.slice(0, 60) + '...' : '',
+    tag: 'Yêu thích',
+    collectionBadge: prod.concentration,
+    decantPrice: prod.variants[0]?.price || 0,
+    image: prod.thumbnail || prod.images[0] || '',
+    notes: prod.scentNotes?.heartNotes?.join(', ') || '',
+    stockStatus: 'in_stock',
+  });
+}
+
+setReviewFilter(filter: 'all' | 'photo' | '10ml' | 'fullbox'): void {
+  this.reviewFilter.set(filter);
+}
+
+addToCart(): void {
+  const prod = this.product();
+  const variant = this.selectedVariant();
+  const qty = this.quantity();
+
+  if(prod && variant && qty > 0) {
+  this.cartService.addItem(prod, variant, qty);
+  this.addedNotification.set(
+    `Đã thêm ${qty}x ${prod.name} (${variant.label}) vào giỏ hàng thành công!`
+  );
+  setTimeout(() => this.addedNotification.set(null), 3500);
+}
   }
 
-  increaseQty(): void {
-    if (this.quantity() < 10) {
-      this.quantity.update((q) => q + 1);
-    }
+buyNow2H(): void {
+  const prod = this.product();
+  const variant = this.selectedVariant();
+  const qty = this.quantity();
+
+  if(prod && variant && qty > 0) {
+  this.cartService.addItem(prod, variant, qty);
+  this.router.navigate(['/cart']);
+}
   }
 
-  decreaseQty(): void {
-    if (this.quantity() > 1) {
-      this.quantity.update((q) => q - 1);
-    }
-  }
-
-  toggleWishlist(): void {
-    const prod = this.product();
-    if (!prod) return;
-    this.wishlistService.toggleWishlist({
-      id: prod.id,
-      perfumeId: prod.id,
-      brand: prod.brand,
-      name: prod.name,
-      subtitle: prod.description ? prod.description.slice(0, 60) + '...' : '',
-      tag: 'Yêu thích',
-      collectionBadge: prod.concentration,
-      decantPrice: prod.variants[0]?.price || 0,
-      image: prod.thumbnail || prod.images[0] || '',
-      notes: prod.scentNotes?.heartNotes?.join(', ') || '',
-      stockStatus: 'in_stock',
-    });
-  }
-
-  setReviewFilter(filter: 'all' | 'photo' | '10ml' | 'fullbox'): void {
-    this.reviewFilter.set(filter);
-  }
-
-  addToCart(): void {
-    const prod = this.product();
-    const variant = this.selectedVariant();
-    const qty = this.quantity();
-
-    if (prod && variant && qty > 0) {
-      this.cartService.addItem(prod, variant, qty);
-      this.addedNotification.set(
-        `Đã thêm ${qty}x ${prod.name} (${variant.label}) vào giỏ hàng thành công!`
-      );
-      setTimeout(() => this.addedNotification.set(null), 3500);
-    }
-  }
-
-  buyNow2H(): void {
-    const prod = this.product();
-    const variant = this.selectedVariant();
-    const qty = this.quantity();
-
-    if (prod && variant && qty > 0) {
-      this.cartService.addItem(prod, variant, qty);
-      this.router.navigate(['/cart']);
-    }
-  }
-
-  onRelatedProductClick(prod: Product): void {
-    this.router.navigate(['/products', prod.id]);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
+onRelatedProductClick(prod: Product): void {
+  this.router.navigate(['/products', prod.id]);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
 }

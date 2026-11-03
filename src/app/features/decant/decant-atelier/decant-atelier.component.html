@@ -640,7 +640,7 @@
             <span class="material-symbols-outlined">star</span>
           </div>
           <span class="reviews-section__score">4.98/5.0</span>
-          <span class="reviews-section__count">(Từ hơn 12.800+ đánh giá xác thực)</span>
+          <span class="reviews-section__count">({{ reviews().length }} đánh giá từ khách hàng)</span>
         </div>
       </div>
 
@@ -669,6 +669,11 @@
             </div>
           </div>
         </article>
+        } @empty {
+        <div class="reviews-section__empty-state">
+          <span class="material-symbols-outlined reviews-section__empty-icon">reviews</span>
+          <p class="reviews-section__empty-text">Đang cập nhật đánh giá mới nhất từ khách hàng...</p>
+        </div>
         }
       </div>
     </div>

@@ -255,39 +255,3 @@ export const FRAGRANCE_FAMILY_SAMPLES: FragranceFamilySample[] = [
   },
 ];
 
-export const DECANT_REVIEWS: DecantReview[] = [
-  {
-    id: 'REV-01',
-    authorName: 'Minh Thảo',
-    authorTitle: 'Giám đốc Sáng tạo, Hà Nội',
-    avatar:
-      'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=300&auto=format&fit=crop',
-    rating: 5,
-    purchasedProduct: 'Đã mua Baccarat 540 Chiết 10ml',
-    content:
-      '“Từng sợ mua phải hàng pha tạp trôi nổi. Nhưng khi nhận chai chiết 10ml từ AUTHENTIC với tem xi lanh niêm phong và vỏ nhôm vàng sang trọng, xịt thử so với chai gốc ở sân bay Paris không khác một milimet nào. Cực kỳ an tâm!”',
-  },
-  {
-    id: 'REV-02',
-    authorName: 'Quốc Bảo',
-    authorTitle: 'Kiến Trúc Sư, TP. Hồ Chí Minh',
-    avatar:
-      'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=300&auto=format&fit=crop',
-    rating: 5,
-    purchasedProduct: 'Đã dùng Voucher bù Fullbox',
-    content:
-      '“Chính sách trừ lại 100% tiền ống chiết 10ml khi mua chai Full 100ml quá đỗi tuyệt vời! Mình thử trước 2 tuần thấy bám tỏa cực kỳ hợp thời tiết văn phòng, tuần sau nâng cấp ngay chai Fullbox seal hãng được trừ thẳng 890k.”',
-  },
-  {
-    id: 'REV-03',
-    authorName: 'Hoàng Yến',
-    authorTitle: 'Content Creator & Fragrance Reviewer',
-    avatar:
-      'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=300&auto=format&fit=crop',
-    rating: 5,
-    purchasedProduct: 'Đã mua Discovery Set 3 Mùi',
-    content:
-      '“Với người sưu tập nước hoa Niche, việc có đơn vị chiết chuẩn áp suất như AUTHENTIC Atelier giúp tiết kiệm hàng chục triệu để test mùi trước khi mua full size. Rất hài lòng về độ uy tín và phong thái phục vụ hoàng gia.”',
-  },
-];
-

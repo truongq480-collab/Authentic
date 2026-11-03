@@ -5,9 +5,10 @@
  * và danh mục voucher có lọc theo trạng thái (Còn hiệu lực, Đã dùng, Hết hạn).
  */
 
-import { Component, ChangeDetectionStrategy, signal, computed, output } from '@angular/core';
+import { Component, ChangeDetectionStrategy, signal, computed, output, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { AuthService } from '../../../../core/services/auth.service';
 
 export type VoucherFilterTab = 'valid' | 'used' | 'expired';
 
@@ -40,6 +41,8 @@ export interface VipPrivilege {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class VouchersComponent {
+  private readonly authService = inject(AuthService);
+
   // Output for toast notifications
   readonly toastNotify = output<string>();
 
@@ -47,16 +50,20 @@ export class VouchersComponent {
   readonly activeFilterTab = signal<VoucherFilterTab>('valid');
 
   // Digital Pass Data
-  readonly passInfo = {
-    memberName: 'NGỌC TRÂM',
-    tierName: 'VIP GOLD',
-    cardCode: 'CARD #8829',
-    expiryDate: '12/2026',
-    currentPoints: 4850,
-    targetPoints: 5000,
-    pointsRemaining: 150,
-    convertedValueVnd: 242500,
-  };
+  get passInfo() {
+    const user = this.authService.currentUser();
+    const currentPoints = user?.points ?? 0;
+    return {
+      memberName: (user?.name || 'THƯỢNG KHÁCH VIP').toUpperCase(),
+      tierName: (user?.tierLabel || 'VIP MEMBER').toUpperCase(),
+      cardCode: `CARD #${user?.id ? user.id.slice(-4).toUpperCase() : '8829'}`,
+      expiryDate: '12/2026',
+      currentPoints,
+      targetPoints: 5000,
+      pointsRemaining: Math.max(0, 5000 - currentPoints),
+      convertedValueVnd: currentPoints * 50,
+    };
+  }
 
   // 4 Active VIP Gold Privileges
   readonly privileges: VipPrivilege[] = [

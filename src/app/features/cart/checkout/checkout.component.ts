@@ -34,9 +34,9 @@ export const CARD_OCCASION_PRESETS: CardOccasionPreset[] = [
     id: 'BIRTHDAY',
     name: 'Sinh Nhật',
     icon: 'cake',
-    defaultRecipient: 'Ngọc Trâm',
-    defaultSender: 'Hoàng Nam',
-    defaultMessage: 'Chúc Ngọc Trâm tuổi mới luôn kiêu sa, tỏa sáng rực rỡ và đắm chìm trong hương thơm quyến rũ bất tận!',
+    defaultRecipient: '',
+    defaultSender: '',
+    defaultMessage: 'Kính chúc tuổi mới luôn kiêu sa, tỏa sáng rực rỡ và đắm chìm trong hương thơm quyến rũ bất tận!',
   },
   {
     id: 'ANNIVERSARY',

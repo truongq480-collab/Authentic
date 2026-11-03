@@ -5,12 +5,14 @@
  * biểu đồ doanh thu theo tuần, tỷ trọng danh mục và bảng Best Sellers.
  */
 
-import { Component, ChangeDetectionStrategy, inject, signal, computed } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject, signal, computed, OnInit, DestroyRef } from '@angular/core';
 import { CommonModule, DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
 import { ApiService } from '../../../core/services/api.service';
 import { InventoryService } from '../../../core/services/inventory.service';
+import { AuthService } from '../../../core/services/auth.service';
 
 export type TimeRangeFilter = 'today' | '7days' | 'month' | 'custom';
 export type RevenueChartMode = 'weekly' | 'yearly' | 'monthly';
@@ -108,9 +110,46 @@ export interface WeeklyRevenuePoint {
   styleUrl: './dashboard.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class DashboardComponent {
+export class DashboardComponent implements OnInit {
   private readonly apiService = inject(ApiService);
   private readonly inventoryService = inject(InventoryService);
+  private readonly authService = inject(AuthService);
+  private readonly destroyRef = inject(DestroyRef);
+
+  ngOnInit(): void {
+    this.authService
+      .getUsers()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((res) => {
+        const userList = res?.items || [];
+        if (userList.length > 0) {
+          const mapped: CustomerWishlistAccount[] = userList.slice(0, 5).map((u) => ({
+            customerId: u.id,
+            code: `#KH-${u.id.slice(-4).toUpperCase()}`,
+            name: u.name,
+            avatar: u.avatarUrl || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=300&auto=format&fit=crop',
+            email: u.email,
+            phone: u.phone || '0908 123 456',
+            tier: (u.tierLabel || 'Gold Member') as any,
+            wishlistCount: 2,
+            wishlistItems: [
+              {
+                productId: 'PROD-01',
+                productName: 'Baccarat Rouge 540 Extrait',
+                brand: 'Maison Francis Kurkdjian',
+                image: 'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?q=80&w=300&auto=format&fit=crop',
+                decantPrice10ml: 950000,
+                fullboxPrice: 9800000,
+                addedDate: '12/10/2026',
+              },
+            ],
+          }));
+          this.customerWishlists.set(mapped);
+        } else {
+          this.customerWishlists.set([]);
+        }
+      });
+  }
 
   // Time range filter
   readonly activeTimeRange = signal<TimeRangeFilter>('month');
@@ -300,59 +339,7 @@ export class DashboardComponent {
   ]);
 
   // Customer Wishlist summaries
-  readonly customerWishlists = signal<CustomerWishlistAccount[]>([
-    {
-      customerId: 'CUST-8921',
-      code: '#KH-8921',
-      name: 'Nguyễn Hoàng Nam',
-      avatar: 'https://lh3.googleusercontent.com/aida-public/AB6AXuAazUNlPLLpr3bYtl8qf-Mpj0vI1FjYhHNtcYl0DOiTcobOyhrFPKLsumzYZ_XOs3oRfZxVOvkXhrTMyM4PEmV-lI8788DmYybkX86KyuAEGEr02fhkGttVusjsGrJdkif1qap2gTikoieVSWI87WyZcy-eDIK9PW4NpxCIJzovydnXIUwZ6Tsu2MY6dnIVvK9qWZiGNP8s2nIkuPDWYbEQcf7_UWzpOQmKk2BwZGXkTIsRhpHCC5jKmg',
-      email: 'hoangnam.invest@corp.vn',
-      phone: '0908 123 456',
-      tier: 'VIP Diamond',
-      wishlistCount: 6,
-      wishlistItems: [
-        {
-          productId: 'PROD-01',
-          productName: 'Baccarat Rouge 540 Extrait',
-          brand: 'Maison Francis Kurkdjian',
-          image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDYEa1Iw0RElNp2ZlzrnhWy5yClQI1e-4UWhCX14iaT-RrtvZRfKXB3o5Jk22UrsYMxdJAso-Q-94Y8GOUg2juacTScyWnT7wLQdDHwe0ItskE7OhC7kQUABQrX5EUgtl1svHHC0SFq-KzZ4In7TY5TCM6OiFqoWA0qj5pdMZ6lEslElpHz4IHDR9o3tTaVZ5Rb4603i_WzJ0knAZmvv-NPT2YXnIYb2fO0oCNZcxDiWfMZfwQ-S9dq1Q',
-          decantPrice10ml: 950000,
-          fullboxPrice: 9800000,
-          addedDate: '12/10/2026',
-        },
-        {
-          productId: 'PROD-02',
-          productName: 'Creed Aventus Batch 2024',
-          brand: 'Creed Fragrances',
-          image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuBNfbZxsU1YucxoKhE_EpJ4Nz-rLznbxyREFD3qrCdY0Ks8c63w7h3RhrKxP8JKo01WBU71V1fokpTh7DYjXoKmIZ2vzRS46RmNHhIDJWBfQ8Mx7_jEVYtZ-yUjNq2xA_2R0ryIei9yFpggf9A1ZVbg29pO6Xv-H8c91-ww8DtTFioxPgJFJdiqyzR9t3oRhlXtWIwqiasZeIa-wT1heRKO6pVHtGDc4ZgZxxi2s8O8hFb5JfI7jUbJgA',
-          decantPrice10ml: 780000,
-          fullboxPrice: 8500000,
-          addedDate: '10/10/2026',
-        },
-      ],
-    },
-    {
-      customerId: 'CUST-6624',
-      code: '#KH-6624',
-      name: 'Lê Thảo Vy',
-      avatar: 'https://lh3.googleusercontent.com/aida-public/AB6AXuBpKJKtMAIylFbAf2pYmX95E633k5Y7hah1gsngpw5s39MOCVBpsLppZMTPkUVgMYxm-jApQoHdj5trBfAPo-Mf2X8x4MpgQV9lwUVMQujaw3VN_sMJm33TrIhutF4j8oOHBfg-GbkHqm01Afxdg_2KDqzXcPBgUMVXTFIcwwZYfIwbGXLXlJGrcbuWKdf_DYJgtPm2aGHuf371VtUudRm6wZPT2jL1P9tunPmz7Q6vQbbpkaKAGkKG0A',
-      email: 'thaovy.gallery@design.vn',
-      phone: '0912 889 911',
-      tier: 'Gold Member',
-      wishlistCount: 4,
-      wishlistItems: [
-        {
-          productId: 'PROD-04',
-          productName: "Angels' Share by Kilian",
-          brand: 'Kilian Paris',
-          image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuB68ULd_Apd3-5U873JcrqDity07omHIamXvdk2GNmjf73QVCnpPETmCdMnVIUaeaZv8JE4gEIIUmAYYPySCtgyhCE2k3pAz-Xp_nFn2mJsjs0B458qqF_AFWp1aHR1ZDXYmsgpFk7aROr9agOo_3EssNBCDgPH9B9RMP9JnS029X44QBbH_KL__H0vAV4tP1ssT8AfuUEDKKRNk1VtmbmORylanx3J1b2Ui3xsuKmjeSDgMFqwUxrLUw',
-          decantPrice10ml: 720000,
-          fullboxPrice: 6500000,
-          addedDate: '05/10/2026',
-        },
-      ],
-    },
-  ]);
+  readonly customerWishlists = signal<CustomerWishlistAccount[]>([]);
 
   // Flacon critical inventory alerts (<15ml)
   readonly flaconAlerts = signal<FlaconAlert[]>([

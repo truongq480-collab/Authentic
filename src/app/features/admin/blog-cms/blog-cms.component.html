@@ -696,9 +696,9 @@
                 class="admin-blog-cms__drawer-select font-body"
                 [ngModel]="newAuthor()"
                 (ngModelChange)="newAuthor.set($event)">
-                <option value="Ngọc Trâm (Senior Sommelier)">Ngọc Trâm (Senior Sommelier)</option>
+                <option [value]="newAuthor()">{{ newAuthor() }}</option>
                 <option value="Trần Khắc Tuấn (Lead Sommelier)">Trần Khắc Tuấn (Lead Sommelier)</option>
-                <option value="Master Perfumer Guest">Master Perfumer Guest</option>
+                <option value="Ban Biên Tập AUTHENTIC">Ban Biên Tập AUTHENTIC</option>
               </select>
             </div>
           </div>

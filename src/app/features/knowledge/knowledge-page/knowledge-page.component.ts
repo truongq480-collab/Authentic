@@ -64,8 +64,8 @@ export class KnowledgePageComponent implements OnInit {
               'Kỹ thuật phân tầng hương thơm giữa các nốt trầm xạ hương.',
             ],
             author: {
-              name: first.author || 'Ngọc Trâm',
-              role: 'Senior Fragrance Sommelier • AUTHENTIC',
+              name: first.author || 'Ban Biên Tập AUTHENTIC',
+              role: 'Hội Đồng Thẩm Hương • AUTHENTIC',
               avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=300&auto=format&fit=crop',
             },
             image: first.thumbnail || DEFAULT_SPOTLIGHT_ARTICLE.image,

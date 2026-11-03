@@ -4,9 +4,10 @@
  * Quản lý danh tính số thương hiệu, chính sách logistics vi khí hậu, biểu phí ship và bảo mật S3 snapshot.
  */
 
-import { Component, ChangeDetectionStrategy, signal } from '@angular/core';
+import { Component, ChangeDetectionStrategy, signal, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { AuthService } from '../../../core/services/auth.service';
 
 export type SettingsTab = 'store' | 'shipping' | 'payments' | 'sms' | 'security';
 
@@ -18,6 +19,8 @@ export type SettingsTab = 'store' | 'shipping' | 'payments' | 'sms' | 'security'
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SettingsComponent {
+  private readonly authService = inject(AuthService);
+
   // Quản lý Tab điều hướng
   readonly activeTab = signal<SettingsTab>('store');
 
@@ -26,7 +29,9 @@ export class SettingsComponent {
 
   // Metadata hệ thống
   readonly configVersion = signal<string>('v4.8.2-PROD');
-  readonly lastUpdated = signal<string>('14 phút trước bởi Ngọc Trâm');
+  readonly lastUpdated = signal<string>(
+    `Vừa đồng bộ bởi ${this.authService.currentUser()?.name ?? 'Quản trị viên'}`
+  );
 
   // 1. Cửa Hàng & Thương Hiệu
   readonly brandName = signal<string>("L'Élixir Haute Parfumerie");
@@ -80,7 +85,8 @@ export class SettingsComponent {
   }
 
   saveAllChanges(): void {
-    this.lastUpdated.set('Vừa xong bởi Bạn');
+    const admin = this.authService.currentUser()?.name ?? 'Bạn';
+    this.lastUpdated.set(`Vừa xong bởi ${admin}`);
     this.showToast('Đã lưu toàn bộ cấu hình hệ thống & chính sách vận chuyển thành công!');
   }
 

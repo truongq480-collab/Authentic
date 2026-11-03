@@ -11,11 +11,11 @@
     </div>
 
     <div class="profile-tier-card__user-info">
-      <strong class="profile-tier-card__user-name">{{ currentUser()?.name || 'Nguyễn Ngọc Trâm' }}</strong>
-      <span class="profile-tier-card__user-email">{{ currentUser()?.email || 'tram.nguyen@hauteparfum.vn' }}</span>
+      <strong class="profile-tier-card__user-name">{{ currentUser()?.name || 'Thượng khách VIP' }}</strong>
+      <span class="profile-tier-card__user-email">{{ currentUser()?.email || '' }}</span>
       <div class="profile-tier-card__badge-pill">
         <span class="material-symbols-outlined">verified</span>
-        <span>{{ currentUser()?.tierLabel || 'Hội Viên VIP Gold' }}</span>
+        <span>{{ currentUser()?.tierLabel || 'Hội Viên' }}</span>
       </div>
     </div>
   </div>
@@ -24,7 +24,7 @@
   <div class="profile-tier-progress">
     <div class="profile-tier-progress__label-row">
       <span class="profile-tier-progress__label">Tiến độ thăng hạng Platinum</span>
-      <strong class="profile-tier-progress__points">{{ currentUser()?.points || 4850 }} / 5.000 pts</strong>
+      <strong class="profile-tier-progress__points">{{ currentUser()?.points || 0 }} / 5.000 pts</strong>
     </div>
 
     <div class="profile-tier-progress__track" role="progressbar" [attr.aria-valuenow]="tierProgressPercent()"

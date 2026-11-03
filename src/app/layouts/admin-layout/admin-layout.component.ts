@@ -29,13 +29,13 @@ export class AdminLayoutComponent {
   readonly isDarkMode = signal<boolean>(false);
 
   readonly adminUser = computed<string>(
-    () => this.authService.currentUser()?.name ?? 'Ngọc Trâm'
+    () => this.authService.currentUser()?.name ?? 'Quản trị viên'
   );
   readonly adminEmail = computed<string>(
     () => this.authService.currentUser()?.email ?? 'admin@authentic.vn'
   );
   readonly adminRole = computed<string>(
-    () => this.authService.currentUser()?.tierLabel ?? 'Senior Sommelier'
+    () => this.authService.currentUser()?.tierLabel ?? 'Quản lý Hệ thống'
   );
 
   onLogout(): void {

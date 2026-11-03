@@ -158,7 +158,7 @@ export const HOME_CRAFT_PERKS: AtelierCraftPerk[] = [
  * Nhật ký phòng chiết ngày hôm nay
  */
 export const TODAY_ATELIER_LOG: AtelierLogEntry = {
-  dateFormatted: 'Hôm nay, 20 tháng 10',
+  dateFormatted: `Hôm nay, ngày ${new Date().getDate()} tháng ${new Date().getMonth() + 1}`,
   shiftTime: 'Ca sáng 09:15 AM - 12:00 PM',
   labTemperature: '19.2°C',
   labHumidity: '41% RH (Độ ẩm lý tưởng)',

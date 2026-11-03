@@ -476,14 +476,14 @@
                       <div class="checkout-field">
                         <label class="checkout-field__label">Gửi Đến (To / Người Nhận) *</label>
                         <input type="text" class="checkout-field__input" [ngModel]="cardRecipientName()"
-                          (ngModelChange)="onRecipientChange($event)" placeholder="Ví dụ: Ngọc Trâm, Anh Tuấn..."
+                          (ngModelChange)="onRecipientChange($event)" placeholder="Ví dụ: Người nhận, Bạn thân..."
                           maxlength="50" />
                       </div>
 
                       <div class="checkout-field">
                         <label class="checkout-field__label">Người Gửi (From / Ký Tên) *</label>
                         <input type="text" class="checkout-field__input" [ngModel]="cardSenderName()"
-                          (ngModelChange)="onSenderChange($event)" placeholder="Ví dụ: Hoàng Nam, Ban Giám Đốc..."
+                          (ngModelChange)="onSenderChange($event)" placeholder="Ví dụ: Người gửi, Ban Giám Đốc..."
                           maxlength="50" />
                       </div>
                     </div>

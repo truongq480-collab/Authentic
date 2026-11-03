@@ -12,10 +12,13 @@ import {
   inject,
   signal,
   computed,
+  OnInit,
+  DestroyRef,
 } from '@angular/core';
 import { CommonModule, NgOptimizedImage } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ApiService } from '../../../core/services/api.service';
 import { CartService } from '../../../core/services/cart.service';
 import { AuthService } from '../../../core/services/auth.service';
@@ -26,14 +29,15 @@ import {
   REFILL_PRODUCTS,
   SKIN_TESTER_OPTIONS,
   FRAGRANCE_FAMILY_SAMPLES,
-  DECANT_REVIEWS,
 } from '../constants/decant.constant';
 import {
   DiscoveryCoffretSet,
   RefillProduct,
   FragranceFamilySample,
+  DecantReview,
 } from '../models/decant.model';
 import { Product, PerfumeVariant } from '../../../core/models/product.model';
+import { CustomerReview } from '../../../core/models/review.model';
 
 @Component({
   selector: 'app-decant-atelier',
@@ -42,7 +46,8 @@ import { Product, PerfumeVariant } from '../../../core/models/product.model';
   styleUrl: './decant-atelier.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class DecantAtelierComponent {
+export class DecantAtelierComponent implements OnInit {
+  private readonly destroyRef = inject(DestroyRef);
   private readonly cartService = inject(CartService);
   private readonly apiService = inject(ApiService);
   readonly authService = inject(AuthService);
@@ -56,8 +61,42 @@ export class DecantAtelierComponent {
   readonly refillProducts = signal<RefillProduct[]>(REFILL_PRODUCTS);
   readonly skinTesterOptions = signal(SKIN_TESTER_OPTIONS);
   readonly fragranceSamples = signal(FRAGRANCE_FAMILY_SAMPLES);
-  readonly reviews = signal(DECANT_REVIEWS);
+  readonly reviews = signal<DecantReview[]>([]);
   readonly allPerfumes = computed<Product[]>(() => this.apiService.products());
+
+  ngOnInit(): void {
+    this.apiService
+      .getAllReviews()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((data) => {
+        if (data && data.length > 0) {
+          this.reviews.set(data.map((r) => this.mapCustomerReviewToDecantReview(r)));
+        } else {
+          this.reviews.set([]);
+        }
+      });
+  }
+
+  private mapCustomerReviewToDecantReview(cr: CustomerReview): DecantReview {
+    const authorName = cr.userName || cr.author || 'Khách hàng VIP';
+    return {
+      id: cr.id,
+      authorName,
+      authorTitle: cr.role || 'Thượng khách xác thực',
+      avatar:
+        cr.userAvatar ||
+        (cr.images && cr.images[0]) ||
+        'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=300&auto=format&fit=crop',
+      rating: cr.rating || 5,
+      purchasedProduct:
+        cr.variantPurchased ||
+        (cr.purchasedVolumeMl ? `Đã mua Chiết ${cr.purchasedVolumeMl}ml` : 'Đã mua sản phẩm chính hãng'),
+      content:
+        cr.comment ||
+        cr.content ||
+        'Dịch vụ san chiết vô trùng y khoa và đóng gói rất tinh xảo, mùi hương nguyên bản chuẩn xác tuyệt đối.',
+    };
+  }
 
   /**
    * Danh sách sản phẩm Refill thích ứng theo ngữ cảnh người dùng:
