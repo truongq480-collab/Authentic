@@ -111,10 +111,6 @@ export class ProfileComponent implements OnInit {
         (user.phone && o.customer?.phone === user.phone) ||
         (user.name && o.customer?.name && o.customer.name.toLowerCase() === user.name.toLowerCase())
     );
-    // Nếu là tài khoản hội viên VIP mẫu (Ngọc Trâm) chưa có đơn riêng, dùng danh sách đơn mẫu cho trải nghiệm Live Stepper
-    if (user.id === 'USR-VIP-8899') {
-      return userFiltered.length > 0 ? userFiltered : all;
-    }
     return userFiltered;
   });
 

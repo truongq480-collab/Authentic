@@ -2,10 +2,11 @@
  * @file auth-modal.component.ts
  * @description Standalone Component điều khiển Cửa Sổ Đăng Nhập & Đăng Ký Hội Viên Privé (Auth Modal Overlay).
  * Tích hợp đăng nhập mạng xã hội (Google & Facebook), đo độ mạnh mật khẩu 4 tiêu chí thời gian thực,
- * trường ngày sinh nhận quà VIP, và tự động nạp Voucher chào mừng PRIVE200K.
+ * trường ngày sinh nhận quà VIP, và kết nối trực tiếp với MongoDB Auth API.
  */
 
-import { Component, ChangeDetectionStrategy, inject, signal, computed } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject, signal, computed, DestroyRef } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../../core/services/auth.service';
@@ -30,14 +31,16 @@ interface PasswordCriteria {
 })
 export class AuthModalComponent {
   readonly authService = inject(AuthService);
+  private readonly destroyRef = inject(DestroyRef);
 
   // --- TRẠNG THÁI HIỂN THỊ MẬT KHẨU ---
   readonly showLoginPassword = signal<boolean>(false);
   readonly showRegPassword = signal<boolean>(false);
+  readonly isSubmitting = signal<boolean>(false);
 
   // --- FORM ĐĂNG NHẬP ---
-  readonly loginIdentifier = signal<string>('quyco.niche@authentic.vn');
-  readonly loginPassword = signal<string>('Authentic@2026');
+  readonly loginIdentifier = signal<string>('');
+  readonly loginPassword = signal<string>('');
   readonly loginRememberMe = signal<boolean>(true);
   readonly loginError = signal<string | null>(null);
 
@@ -130,28 +133,25 @@ export class AuthModalComponent {
   }
 
   /**
-   * Xử lý submit Đăng Nhập
+   * Xử lý submit Đăng Nhập kết nối MongoDB API
    */
   onLoginSubmit(): void {
     this.loginError.set(null);
-    const result = this.authService.login({
-      identifier: this.loginIdentifier(),
-      password: this.loginPassword(),
-      rememberMe: this.loginRememberMe(),
-    });
+    this.isSubmitting.set(true);
 
-    if (!result.success) {
-      this.loginError.set(result.message);
-    }
-  }
-
-  /**
-   * Đăng nhập demo nhanh với tài khoản VIP Gold Ngọc Trâm
-   */
-  quickDemoLogin(): void {
-    this.loginIdentifier.set('tram.nguyen@hautefragrance.vn');
-    this.loginPassword.set('AuthenticVIP2026!');
-    this.onLoginSubmit();
+    this.authService
+      .login({
+        identifier: this.loginIdentifier(),
+        password: this.loginPassword(),
+        rememberMe: this.loginRememberMe(),
+      })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((result) => {
+        this.isSubmitting.set(false);
+        if (!result.success) {
+          this.loginError.set(result.message);
+        }
+      });
   }
 
   /**
@@ -162,7 +162,7 @@ export class AuthModalComponent {
   }
 
   /**
-   * Xử lý submit Đăng Ký Mới
+   * Xử lý submit Đăng Ký Mới kết nối MongoDB API
    */
   onRegisterSubmit(): void {
     this.regSubmitted.set(true);
@@ -174,18 +174,23 @@ export class AuthModalComponent {
       return;
     }
 
-    const result = this.authService.register({
-      name: this.regName(),
-      phone: this.regPhone(),
-      email: this.regEmail(),
-      birthday: this.regBirthday(),
-      password: this.regPassword(),
-      agreedToTerms: this.regAgreed(),
-    });
-
-    if (!result.success) {
-      this.regError.set(result.message);
-    }
+    this.isSubmitting.set(true);
+    this.authService
+      .register({
+        name: this.regName(),
+        phone: this.regPhone(),
+        email: this.regEmail(),
+        birthday: this.regBirthday(),
+        password: this.regPassword(),
+        agreedToTerms: this.regAgreed(),
+      })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((result) => {
+        this.isSubmitting.set(false);
+        if (!result.success) {
+          this.regError.set(result.message);
+        }
+      });
   }
 
   /**

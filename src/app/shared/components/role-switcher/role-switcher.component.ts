@@ -39,13 +39,21 @@ export class RoleSwitcherComponent {
 
   switchToRole(role: UserRoleMode, targetPath: string): void {
     if (role === 'admin') {
-      this.authService.login({ identifier: 'admin@authentic.vn', password: 'Authentic@2026' });
+      this.authService
+        .login({ identifier: 'admin@authentic.vn', password: 'Authentic@2026' })
+        .subscribe(() => {
+          this.router.navigateByUrl(targetPath);
+        });
     } else if (role === 'pos') {
-      this.authService.login({ identifier: 'pos@authentic.vn', password: 'Authentic@2026' });
+      this.authService
+        .login({ identifier: 'pos@authentic.vn', password: 'Authentic@2026' })
+        .subscribe(() => {
+          this.router.navigateByUrl(targetPath);
+        });
     } else if (role === 'client') {
-      this.authService.login({ identifier: 'tram.nguyen@hauteparfum.vn', password: 'Authentic@2026' });
+      this.authService.logout();
+      this.router.navigateByUrl(targetPath);
     }
-    this.router.navigateByUrl(targetPath);
   }
 
   private updateRoleFromUrl(url: string): void {

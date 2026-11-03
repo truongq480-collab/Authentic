@@ -9,7 +9,7 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { UserProfile } from '../../../../core/services/auth.service';
 import { StorageService } from '../../../../core/services/storage.service';
-import { UserAddressItem, AddressType, DEFAULT_VIP_ADDRESSES } from '../../models/profile.model';
+import { UserAddressItem, AddressType } from '../../models/profile.model';
 
 export interface SalonPickupBooking {
   salonName: string;
@@ -46,8 +46,7 @@ export class AddressesComponent {
     effect(() => {
       const user = this.currentUser();
       const key = user ? `authentic_user_addresses_${user.id}` : 'authentic_user_addresses';
-      const fallback = (user && user.id === 'USR-VIP-8899') || !user ? DEFAULT_VIP_ADDRESSES : [];
-      const loaded = this.storage.getItem<UserAddressItem[]>(key, fallback);
+      const loaded = this.storage.getItem<UserAddressItem[]>(key, []);
       this.addresses.set(loaded);
     });
   }
@@ -111,8 +110,8 @@ export class AddressesComponent {
 
   // Reactive Address Form
   readonly addressForm: FormGroup = this.fb.group({
-    recipientName: ['Nguyễn Ngọc Trâm', [Validators.required, Validators.minLength(2)]],
-    phone: ['0908123999', [Validators.required, Validators.pattern(/^[0-9+() -]{9,15}$/)]],
+    recipientName: ['', [Validators.required, Validators.minLength(2)]],
+    phone: ['', [Validators.required, Validators.pattern(/^[0-9+() -]{9,15}$/)]],
     province: ['TP. Hồ Chí Minh', [Validators.required]],
     district: ['Quận 1', [Validators.required]],
     ward: ['Phường Bến Nghé', [Validators.required]],
@@ -175,8 +174,8 @@ export class AddressesComponent {
     this.selectedDistrict.set('Quận 1');
 
     this.addressForm.reset({
-      recipientName: this.currentUser()?.name || 'Nguyễn Ngọc Trâm',
-      phone: this.currentUser()?.phone || '0908123999',
+      recipientName: this.currentUser()?.name || '',
+      phone: this.currentUser()?.phone || '',
       province: 'TP. Hồ Chí Minh',
       district: 'Quận 1',
       ward: 'Phường Bến Nghé',

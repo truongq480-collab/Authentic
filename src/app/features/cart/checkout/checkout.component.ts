@@ -13,7 +13,7 @@ import { CartService } from '../../../core/services/cart.service';
 import { ApiService } from '../../../core/services/api.service';
 import { AuthService, UserProfile } from '../../../core/services/auth.service';
 import { StorageService } from '../../../core/services/storage.service';
-import { UserAddressItem, DEFAULT_VIP_ADDRESSES } from '../../profile/models/profile.model';
+import { UserAddressItem } from '../../profile/models/profile.model';
 import { DecantOrderItem, Order, VatInvoiceInfo, GiftBoxType, CalligraphyStyle, GiftPackagingSelection } from '../../../core/models/order.model';
 import { AdministrativeProvince, AdministrativeDistrict, AdministrativeWard } from '../../../core/models/location.model';
 import { POST_MERGER_VIETNAM_LOCATIONS } from '../../../core/constants/vietnam-locations.constant';
@@ -385,8 +385,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
 
     // 1. Kiểm tra Sổ địa chỉ cá nhân của tài khoản trong StorageService
     const key = `authentic_user_addresses_${user.id}`;
-    const fallbackList = user.id === 'USR-VIP-8899' ? DEFAULT_VIP_ADDRESSES : [];
-    const savedAddresses = this.storage.getItem<UserAddressItem[]>(key, fallbackList);
+    const savedAddresses = this.storage.getItem<UserAddressItem[]>(key, []);
 
     // Ưu tiên địa chỉ mặc định, hoặc địa chỉ đầu tiên (không phải điểm salon pickup)
     const defaultAddr =

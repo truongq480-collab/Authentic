@@ -1,11 +1,12 @@
 /**
  * @file admin-login.component.ts
  * @description Trang Đăng Nhập Quản Trị Viên (Admin Authentication Portal).
- * Kết nối trực tiếp với AuthService, hỗ trợ tài khoản demo admin@shop.com / 123
+ * Kết nối trực tiếp với MongoDB Auth API qua AuthService, xác thực vai trò ADMIN/CASHIER
  * và điều hướng an toàn vào Bảng Điều Khiển Quản Trị (/admin/dashboard).
  */
 
-import { Component, ChangeDetectionStrategy, inject, signal, OnInit } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject, signal, OnInit, DestroyRef } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink, ActivatedRoute } from '@angular/router';
@@ -22,9 +23,10 @@ export class AdminLoginComponent implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly destroyRef = inject(DestroyRef);
 
-  readonly email = signal<string>('admin@shop.com');
-  readonly password = signal<string>('123');
+  readonly email = signal<string>('admin@authentic.vn');
+  readonly password = signal<string>('Authentic@2026');
   readonly rememberMe = signal<boolean>(true);
   readonly showPassword = signal<boolean>(false);
   readonly isLoading = signal<boolean>(false);
@@ -46,8 +48,8 @@ export class AdminLoginComponent implements OnInit {
   }
 
   fillDemoCredentials(): void {
-    this.email.set('admin@shop.com');
-    this.password.set('123');
+    this.email.set('admin@authentic.vn');
+    this.password.set('Authentic@2026');
     this.errorMessage.set(null);
   }
 
@@ -65,33 +67,34 @@ export class AdminLoginComponent implements OnInit {
 
     this.isLoading.set(true);
 
-    setTimeout(() => {
-      const result = this.authService.login({
+    this.authService
+      .login({
         identifier: emailVal,
         password: passwordVal,
         rememberMe: this.rememberMe(),
-      });
+      })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((result) => {
+        this.isLoading.set(false);
 
-      this.isLoading.set(false);
+        if (result.success) {
+          const user = this.authService.currentUser();
+          const role = user?.role?.toLowerCase();
+          const isAuthorized = role === 'admin' || role === 'cashier' || user?.tier === 'DIAMOND';
 
-      if (result.success) {
-        const user = this.authService.currentUser();
-        const role = user?.role?.toLowerCase();
-        const isAuthorized = role === 'admin' || role === 'cashier' || user?.tier === 'DIAMOND';
-
-        if (isAuthorized) {
-          this.successMessage.set('Xác thực thành công! Đang chuyển hướng vào Không Gian Quản Trị...');
-          const returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/admin/dashboard';
-          setTimeout(() => {
-            this.router.navigateByUrl(returnUrl);
-          }, 600);
+          if (isAuthorized) {
+            this.successMessage.set('Xác thực thành công! Đang chuyển hướng vào Không Gian Quản Trị...');
+            const returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/admin/dashboard';
+            setTimeout(() => {
+              this.router.navigateByUrl(returnUrl);
+            }, 600);
+          } else {
+            this.authService.logout();
+            this.errorMessage.set('Tài khoản này là Khách hàng thông thường, không có thẩm quyền truy cập hệ thống Quản Trị!');
+          }
         } else {
-          this.authService.logout();
-          this.errorMessage.set('Tài khoản này là Khách hàng thông thường, không có thẩm quyền truy cập hệ thống Quản Trị!');
+          this.errorMessage.set(result.message);
         }
-      } else {
-        this.errorMessage.set(result.message);
-      }
-    }, 400);
+      });
   }
 }

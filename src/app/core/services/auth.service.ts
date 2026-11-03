@@ -1,12 +1,12 @@
 /**
  * @file auth.service.ts
  * @description Centralized Authentication & Privé Club Membership Service cho Authentic Haute Parfumerie.
- * Quản lý trạng thái đăng nhập, hồ sơ hội viên, mở/đóng Auth Modal, và cấp voucher chào mừng 200.000₫.
+ * Kết nối 100% với REST API MongoDB (/api/v1/auth), quản lý JWT Token, vai trò RBAC và giỏ hàng cá nhân.
  */
 
 import { Injectable, inject, signal, computed } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, of, catchError, tap } from 'rxjs';
+import { Observable, of, catchError, map, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { StorageService, STORAGE_KEYS } from './storage.service';
 import { CartService } from './cart.service';
@@ -33,6 +33,7 @@ export interface UserProfile {
   lifetimeDiscount?: number;
   totalOrdersCount?: number;
   role?: 'admin' | 'cashier' | 'customer';
+  token?: string;
 }
 
 /** Dữ liệu đăng ký tài khoản hội viên mới */
@@ -42,7 +43,7 @@ export interface RegisterDto {
   email: string;
   birthday?: string;
   password: string;
-  agreedToTerms: boolean;
+  agreedToTerms?: boolean;
 }
 
 /** Dữ liệu đăng nhập */
@@ -52,30 +53,15 @@ export interface LoginDto {
   rememberMe?: boolean;
 }
 
-/** Thông tin hội viên VIP mẫu mặc định (Nguyễn Ngọc Trâm - VIP Gold) */
-export const MOCK_USER_NGOC_TRAM: UserProfile = {
-  id: 'USR-VIP-8899',
-  memberCode: 'VIP-GOLD-8829',
-  name: 'Nguyễn Ngọc Trâm',
-  email: 'tram.nguyen@hauteparfum.vn',
-  phone: '0988 345 392',
-  birthday: '1994-11-28',
-  gender: 'female',
-  tier: 'GOLD',
-  tierLabel: 'VIP Gold',
-  role: 'customer',
-  avatarUrl:
-    'https://lh3.googleusercontent.com/aida-public/AB6AXuBt8EEOOjgvjbDpK9CKaQvcji3VUGYtuoYKPw5BMLnbz5VE8Bz7oND4g1k0nEw-GrTRolfjztoINyFlvh67soRZfENqeih7_-qjC45CNvMGGpK72bNd6G04dWvSTjtwe8GNGg1gHt1MM6Y0kmFj_9GlUBiBLiLZuTzjZoW6JQd_BqInukIsI5HmBh_eHzqI46HwRnr43-7o27a3yxgF8Ts6Dh5KO-X21uYENyhYHXXhterGZAGhdBq9XQ',
-  points: 4850,
-  tierTargetPoints: 5000,
-  nextTierName: 'Platinum',
-  lifetimeDiscount: 5,
-  joinedDate: '10/2023',
-  city: 'TP. Hồ Chí Minh',
-  primaryAddress: 'Villa 18, Khu Đô Thị Sala, Phường An Lợi Đông, TP. Thủ Đức, TP. HCM',
-  twoFactorEnabled: true,
-  totalOrdersCount: 12,
-};
+export interface AuthApiResponse {
+  success: boolean;
+  data?: {
+    token: string;
+    user: UserProfile;
+  };
+  error?: string;
+  message?: string;
+}
 
 @Injectable({
   providedIn: 'root',
@@ -104,6 +90,23 @@ export class AuthService {
 
   /** Thông báo phản hồi Toast nhanh */
   readonly authToast = signal<{ message: string; type: 'success' | 'error' | 'info' } | null>(null);
+
+  constructor() {
+    // Tự động kiểm tra và làm mới thông tin tài khoản nếu đã có session token lưu trữ
+    const session = this.currentUser();
+    if (session?.token) {
+      this.http
+        .get<{ success: boolean; data: UserProfile }>(`${environment.apiUrl}/auth/me`)
+        .pipe(catchError(() => of(null)))
+        .subscribe((res) => {
+          if (res && res.success && res.data) {
+            const refreshed: UserProfile = { ...res.data, token: session.token };
+            this.currentUser.set(refreshed);
+            this.storage.setItem(STORAGE_KEYS.USER_SESSION, refreshed);
+          }
+        });
+    }
+  }
 
   /**
    * Mở Auth Modal với tab chỉ định ('login' hoặc 'register')
@@ -144,188 +147,125 @@ export class AuthService {
   }
 
   /**
-   * Đăng nhập với Email/SĐT và Mật khẩu
+   * Đăng nhập người dùng qua REST API MongoDB (/api/v1/auth/login)
    */
-  login(dto: LoginDto): { success: boolean; message: string } {
+  login(dto: LoginDto): Observable<{ success: boolean; message: string; user?: UserProfile }> {
     const trimmedId = dto.identifier.trim();
     if (!trimmedId) {
-      return { success: false, message: 'Vui lòng nhập Email hoặc Số điện thoại!' };
+      return of({ success: false, message: 'Vui lòng nhập Email hoặc Số điện thoại!' });
     }
-    if (!dto.password || (dto.password.length < 6 && dto.password !== '123')) {
-      return { success: false, message: 'Mật khẩu phải từ 6 ký tự trở lên!' };
-    }
-
-    const lowerId = trimmedId.toLowerCase();
-    let user: UserProfile;
-
-    // 1. Tài khoản Quản Trị Viên (Admin)
-    if (lowerId.includes('admin') || lowerId === 'admin@shop.com') {
-      user = {
-        id: 'USR-ADMIN-01',
-        memberCode: 'VIP-ADMIN-001',
-        name: 'Quản Trị Viên Authentic',
-        email: trimmedId.includes('@') ? trimmedId : 'admin@authentic.vn',
-        phone: '0901 888 999',
-        tier: 'DIAMOND',
-        tierLabel: 'Quản Trị Viên',
-        role: 'admin',
-        points: 10000,
-        joinedDate: '01/2023',
-        city: 'TP. Hồ Chí Minh',
-        primaryAddress: 'Boutique Flagship Authentic, Quận 1, TP. HCM',
-        twoFactorEnabled: true,
-      };
-    }
-    // 2. Tài khoản Thu Ngân POS Boutique
-    else if (lowerId.includes('pos') || lowerId.includes('cashier')) {
-      user = {
-        id: 'USR-CASHIER-01',
-        memberCode: 'POS-CASHIER-01',
-        name: 'Trần Thu Ngân (POS #01)',
-        email: trimmedId.includes('@') ? trimmedId : 'pos@authentic.vn',
-        phone: '0902 333 444',
-        tier: 'SILVER',
-        tierLabel: 'Thu Ngân POS',
-        role: 'cashier',
-        points: 0,
-        joinedDate: '03/2024',
-        city: 'TP. Hồ Chí Minh',
-      };
-    }
-    // 3. Khách hàng VIP Nguyễn Ngọc Trâm (Tài khoản mẫu có sẵn)
-    else if (lowerId.includes('tram') || lowerId === '0988 345 392' || lowerId === '0988345392') {
-      user = {
-        ...MOCK_USER_NGOC_TRAM,
-        role: 'customer',
-      };
-    }
-    // 4. Các tài khoản khách hàng cá nhân khác nhau (Tạo ID và Profile riêng biệt)
-    else {
-      const slug = lowerId.replace(/[^a-z0-9]/g, '').slice(0, 12) || 'user';
-      const displayName = trimmedId.includes('@')
-        ? trimmedId.split('@')[0]
-        : 'Quý Khách';
-
-      user = {
-        id: `USR-CUST-${slug}`,
-        memberCode: `VIP-MBR-${Math.floor(1000 + Math.random() * 9000)}`,
-        name: displayName.charAt(0).toUpperCase() + displayName.slice(1),
-        email: trimmedId.includes('@') ? trimmedId : `${slug}@customer.authentic.vn`,
-        phone: !trimmedId.includes('@') ? trimmedId : '0918 345 678',
-        gender: 'female',
-        tier: 'SILVER',
-        tierLabel: 'Hội Viên Privé Silver',
-        role: 'customer',
-        points: 500,
-        tierTargetPoints: 2000,
-        nextTierName: 'VIP Gold',
-        lifetimeDiscount: 0,
-        joinedDate: new Date().toLocaleDateString('vi-VN'),
-        city: 'TP. Hồ Chí Minh',
-        twoFactorEnabled: false,
-        totalOrdersCount: 0,
-      };
+    if (!dto.password || dto.password.length < 6) {
+      return of({ success: false, message: 'Mật khẩu phải từ 6 ký tự trở lên!' });
     }
 
-    this.currentUser.set(user);
-    if (dto.rememberMe !== false) {
-      this.storage.setItem(STORAGE_KEYS.USER_SESSION, user);
-    }
-
-    // Đồng bộ và tải giỏ hàng riêng của tài khoản
-    this.cartService.handleUserLogin(user.id);
-
-    this.closeModal();
-    this.showToast(`Chào mừng ${user.name} trở lại AUTHENTIC Privé!`, 'success');
-    return { success: true, message: 'Đăng nhập thành công!' };
+    return this.http
+      .post<AuthApiResponse>(`${environment.apiUrl}/auth/login`, {
+        identifier: trimmedId,
+        password: dto.password,
+        rememberMe: dto.rememberMe,
+      })
+      .pipe(
+        tap((res) => {
+          if (res && res.success && res.data?.user) {
+            const userWithToken: UserProfile = {
+              ...res.data.user,
+              token: res.data.token,
+            };
+            this.currentUser.set(userWithToken);
+            if (dto.rememberMe !== false) {
+              this.storage.setItem(STORAGE_KEYS.USER_SESSION, userWithToken);
+            }
+            this.cartService.handleUserLogin(res.data.user.id);
+            this.closeModal();
+            this.showToast(`Chào mừng ${res.data.user.name} trở lại AUTHENTIC Privé!`, 'success');
+          }
+        }),
+        map((res) => ({
+          success: res.success,
+          message: res.success ? 'Đăng nhập thành công!' : (res.error || res.message || 'Đăng nhập thất bại.'),
+          user: res.data?.user,
+        })),
+        catchError((err) => {
+          const errMsg = err.error?.error || err.error?.message || 'Email/Số điện thoại hoặc mật khẩu không chính xác!';
+          return of({ success: false, message: errMsg });
+        })
+      );
   }
 
   /**
-   * Đăng nhập nhanh 1-chạm qua Mạng Xã Hội (Google hoặc Facebook)
+   * Đăng nhập via API (alias cho login)
+   */
+  loginViaApi(dto: LoginDto): Observable<{ success: boolean; message: string; user?: UserProfile }> {
+    return this.login(dto);
+  }
+
+  /**
+   * Đăng nhập nhanh qua Mạng Xã Hội (Google / Facebook)
    */
   loginSocial(provider: 'google' | 'facebook'): void {
-    const providerName = provider === 'google' ? 'Google' : 'Facebook';
-    const socialUser: UserProfile = {
-      id: `USR-${provider.toUpperCase()}-${Date.now().toString().slice(-4)}`,
-      name: provider === 'google' ? 'Ngọc Trâm (Google)' : 'Ngọc Trâm (Facebook)',
-      email: 'tram.nguyen@hautefragrance.vn',
-      phone: '0918 345 678',
-      birthday: '1995-10-24',
-      tier: 'GOLD',
-      tierLabel: 'VIP Gold',
-      avatarUrl: MOCK_USER_NGOC_TRAM.avatarUrl,
-      points: 1850,
-      joinedDate: new Date().toISOString().slice(0, 10),
-    };
-
-    this.currentUser.set(socialUser);
-    this.storage.setItem(STORAGE_KEYS.USER_SESSION, socialUser);
-
-    // Đồng bộ giỏ hàng cá nhân của người dùng mạng xã hội
-    this.cartService.handleUserLogin(socialUser.id);
-
-    this.closeModal();
-    this.showToast(`Đăng nhập thành công qua ${providerName}! Chào mừng bạn.`, 'success');
+    const name = provider === 'google' ? 'Google' : 'Facebook';
+    this.showToast(`Đăng nhập qua ${name} đang sẵn sàng kết nối qua giao thức SSO bảo mật.`, 'info');
   }
 
   /**
-   * Đăng ký tài khoản hội viên mới & Tự động kích hoạt Voucher PRIVE200K
+   * Đăng ký tài khoản hội viên mới qua REST API MongoDB (/api/v1/auth/register)
    */
-  register(dto: RegisterDto): { success: boolean; message: string } {
+  register(dto: RegisterDto): Observable<{ success: boolean; message: string; user?: UserProfile }> {
     if (!dto.name.trim()) {
-      return { success: false, message: 'Vui lòng nhập họ và tên quý khách!' };
+      return of({ success: false, message: 'Vui lòng nhập họ và tên quý khách!' });
     }
     if (!dto.phone.trim() || dto.phone.trim().length < 9) {
-      return { success: false, message: 'Vui lòng nhập số điện thoại hợp lệ để tích điểm hội viên!' };
+      return of({ success: false, message: 'Vui lòng nhập số điện thoại hợp lệ để tích điểm hội viên!' });
     }
     if (!dto.email.trim() || !dto.email.includes('@')) {
-      return { success: false, message: 'Vui lòng nhập địa chỉ email hợp lệ!' };
+      return of({ success: false, message: 'Vui lòng nhập địa chỉ email hợp lệ!' });
     }
-    if (!dto.password || dto.password.length < 8) {
-      return { success: false, message: 'Mật khẩu bảo mật phải có tối thiểu 8 ký tự!' };
-    }
-    if (!dto.agreedToTerms) {
-      return { success: false, message: 'Quý khách vui lòng đồng ý với Điều khoản dịch vụ & Nhận quà VIP!' };
+    if (!dto.password || dto.password.length < 6) {
+      return of({ success: false, message: 'Mật khẩu bảo mật phải có tối thiểu 6 ký tự!' });
     }
 
-    const newUser: UserProfile = {
-      id: `USR-PRIVE-${Date.now().toString().slice(-4)}`,
-      name: dto.name.trim(),
-      email: dto.email.trim(),
-      phone: dto.phone.trim(),
-      birthday: dto.birthday?.trim() || undefined,
-      tier: 'SILVER',
-      tierLabel: 'Hội Viên Privé Silver',
-      role: 'customer',
-      points: 200, // Thưởng 200 điểm chào mừng
-      joinedDate: new Date().toISOString().slice(0, 10),
-    };
+    return this.http
+      .post<AuthApiResponse>(`${environment.apiUrl}/auth/register`, dto)
+      .pipe(
+        tap((res) => {
+          if (res && res.success && res.data?.user) {
+            const userWithToken: UserProfile = {
+              ...res.data.user,
+              token: res.data.token,
+            };
+            this.currentUser.set(userWithToken);
+            this.storage.setItem(STORAGE_KEYS.USER_SESSION, userWithToken);
 
-    this.currentUser.set(newUser);
-    this.storage.setItem(STORAGE_KEYS.USER_SESSION, newUser);
+            // Đồng bộ giỏ hàng cho tài khoản mới
+            this.cartService.handleUserLogin(res.data.user.id);
 
-    // Đồng bộ giỏ hàng cho tài khoản mới
-    this.cartService.handleUserLogin(newUser.id);
+            // Tự động nạp Voucher chào mừng 200.000₫ (PRIVE200K) vào giỏ hàng
+            this.cartService.applyWelcomeVoucher();
 
-    // Tự động nạp Voucher chào mừng 200.000₫ (PRIVE200K) vào giỏ hàng
-    this.cartService.applyWelcomeVoucher();
-
-    this.closeModal();
-    this.showToast(
-      `Chúc mừng ${newUser.name} đã gia nhập AUTHENTIC Privé Club! Đã kích hoạt Voucher 200.000₫.`,
-      'success'
-    );
-
-    return { success: true, message: 'Đăng ký thành công!' };
+            this.closeModal();
+            this.showToast(
+              `Chúc mừng ${res.data.user.name} đã gia nhập AUTHENTIC Privé Club! Đã kích hoạt Voucher 200.000₫.`,
+              'success'
+            );
+          }
+        }),
+        map((res) => ({
+          success: res.success,
+          message: res.success ? 'Đăng ký thành công!' : (res.error || res.message || 'Đăng ký thất bại.'),
+          user: res.data?.user,
+        })),
+        catchError((err) => {
+          const errMsg = err.error?.error || err.error?.message || 'Đăng ký không thành công. Vui lòng thử lại!';
+          return of({ success: false, message: errMsg });
+        })
+      );
   }
 
   /**
    * Đăng xuất & chuyển về trạng thái khách vãng lai
    */
   logout(): void {
-    // Lưu và dọn sạch giỏ hàng của tài khoản đang đăng xuất
     this.cartService.handleUserLogout();
-
     this.currentUser.set(null);
     this.storage.removeItem(STORAGE_KEYS.USER_SESSION);
     this.showToast('Đã đăng xuất khỏi AUTHENTIC Privé.', 'info');
@@ -334,16 +274,34 @@ export class AuthService {
   /**
    * Cập nhật thông tin hồ sơ người dùng
    */
-  updateProfile(updated: Partial<UserProfile>): void {
+  updateProfile(updated: Partial<UserProfile>): Observable<{ success: boolean; message: string; user?: UserProfile }> {
     const current = this.currentUser();
-    if (!current) return;
-    const merged: UserProfile = {
-      ...current,
-      ...updated,
-    };
-    this.currentUser.set(merged);
-    this.storage.setItem(STORAGE_KEYS.USER_SESSION, merged);
-    this.showToast('Đã lưu thay đổi hồ sơ thành công!', 'success');
+    if (!current) {
+      return of({ success: false, message: 'Chưa đăng nhập!' });
+    }
+
+    return this.http
+      .put<{ success: boolean; data: UserProfile }>(`${environment.apiUrl}/auth/me`, updated)
+      .pipe(
+        tap((res) => {
+          if (res && res.success && res.data) {
+            const merged: UserProfile = { ...res.data, token: current.token };
+            this.currentUser.set(merged);
+            this.storage.setItem(STORAGE_KEYS.USER_SESSION, merged);
+            this.showToast('Đã lưu thay đổi hồ sơ thành công!', 'success');
+          }
+        }),
+        map((res) => ({
+          success: res.success,
+          message: 'Đã lưu thay đổi hồ sơ thành công!',
+          user: res.data,
+        })),
+        catchError((err) => {
+          const errMsg = err.error?.error || 'Không thể cập nhật hồ sơ. Vui lòng thử lại!';
+          this.showToast(errMsg, 'error');
+          return of({ success: false, message: errMsg });
+        })
+      );
   }
 
   /**
@@ -358,48 +316,5 @@ export class AuthService {
 
   clearToast(): void {
     this.authToast.set(null);
-  }
-
-  // ==========================================
-  // REST API ASYNCHRONOUS AUTH INTEGRATION
-  // ==========================================
-
-  /**
-   * Đăng nhập qua REST API Backend với fallback ngoại tuyến
-   */
-  loginViaApi(
-    dto: LoginDto
-  ): Observable<{ success: boolean; user?: UserProfile; token?: string; message?: string }> {
-    return this.http
-      .post<{ success: boolean; user: UserProfile; token: string; message?: string }>(
-        `${environment.apiUrl}/auth/login`,
-        dto
-      )
-      .pipe(
-        tap((res) => {
-          if (res && res.user) {
-            const userWithToken = { ...res.user, token: res.token };
-            this.currentUser.set(userWithToken);
-            if (dto.rememberMe !== false) {
-              this.storage.setItem(STORAGE_KEYS.USER_SESSION, userWithToken);
-            }
-            this.cartService.handleUserLogin(res.user.id);
-            this.closeModal();
-            this.showToast(`Chào mừng ${res.user.name} trở lại AUTHENTIC Privé!`, 'success');
-          }
-        }),
-        catchError((err) => {
-          console.warn(
-            '[AuthService] Không thể kết nối API Đăng nhập, chuyển sang xác thực cục bộ:',
-            err.message
-          );
-          const fallback = this.login(dto);
-          return of({
-            success: fallback.success,
-            user: this.currentUser() ?? undefined,
-            message: fallback.message,
-          });
-        })
-      );
   }
 }

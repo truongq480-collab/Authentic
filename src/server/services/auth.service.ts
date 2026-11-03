@@ -1,0 +1,227 @@
+/**
+ * @file auth.service.ts
+ * @description Service xử lý logic xác thực JWT, đăng nhập, đăng ký và hồ sơ người dùng MongoDB.
+ */
+
+import bcrypt from 'bcryptjs';
+import jwt from 'jsonwebtoken';
+import { UserModel, IUser } from '../models/user.model';
+import { AppError } from '../middlewares/error.middleware';
+import { AuthJwtPayload, UserRole } from '../middlewares/auth.middleware';
+
+const JWT_SECRET = process.env['JWT_SECRET'] || 'authentic-atelier-secret-key-at-least-32-chars';
+const JWT_EXPIRES_IN = '7d';
+
+export interface UserResponseDto {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  role: 'admin' | 'cashier' | 'customer';
+  tier: 'GUEST' | 'SILVER' | 'GOLD' | 'DIAMOND';
+  tierLabel: string;
+  avatarUrl?: string;
+  points: number;
+  joinedDate: string;
+  addresses: unknown[];
+  twoFactorEnabled?: boolean;
+}
+
+export class AuthService {
+  /**
+   * Tạo JWT Token cho phiên đăng nhập
+   */
+  generateToken(user: IUser): string {
+    const roleNormalized = (user.role || 'CUSTOMER').toLowerCase() as UserRole;
+    const payload: AuthJwtPayload = {
+      id: user.id,
+      email: user.email,
+      role: roleNormalized,
+      fullName: user.name,
+    };
+    return jwt.sign(payload, JWT_SECRET, { expiresIn: JWT_EXPIRES_IN });
+  }
+
+  /**
+   * Định dạng thông tin người dùng gửi về Client
+   */
+  formatUserResponse(user: IUser): UserResponseDto {
+    const roleNormalized = (user.role || 'CUSTOMER').toLowerCase() as 'admin' | 'cashier' | 'customer';
+
+    let tier: 'GUEST' | 'SILVER' | 'GOLD' | 'DIAMOND' = 'SILVER';
+    if (user.vipTier === 'GOLD') tier = 'GOLD';
+    else if (user.vipTier === 'DIAMOND') tier = 'DIAMOND';
+    else if (user.vipTier === 'PLATINUM') tier = 'DIAMOND';
+
+    let tierLabel = 'Hội Viên Privé Silver';
+    if (roleNormalized === 'admin') tierLabel = 'Quản Trị Viên';
+    else if (roleNormalized === 'cashier') tierLabel = 'Thu Ngân POS';
+    else if (tier === 'GOLD') tierLabel = 'VIP Gold';
+    else if (tier === 'DIAMOND') tierLabel = 'VIP Diamond';
+
+    return {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      phone: user.phone || '',
+      role: roleNormalized,
+      tier,
+      tierLabel,
+      avatarUrl: user.avatar,
+      points: user.loyaltyPoints ?? 0,
+      joinedDate: user.createdAt ? new Date(user.createdAt).toLocaleDateString('vi-VN') : 'Mới tham gia',
+      addresses: user.addresses || [],
+      twoFactorEnabled: false,
+    };
+  }
+
+  /**
+   * Đăng nhập với Email hoặc Số điện thoại + Mật khẩu
+   */
+  async login(identifier: string, passwordPlain: string): Promise<{ token: string; user: UserResponseDto }> {
+    const cleanId = identifier.trim().toLowerCase();
+
+    // Tìm kiếm bằng email hoặc số điện thoại (lấy cả password)
+    const user = await UserModel.findOne({
+      $or: [{ email: cleanId }, { phone: identifier.trim() }],
+      isActive: true,
+    }).select('+password');
+
+    if (!user) {
+      throw new AppError(401, 'Email hoặc số điện thoại không tồn tại trong hệ thống Authentic.');
+    }
+
+    if (!user.password) {
+      throw new AppError(401, 'Tài khoản chưa thiết lập mật khẩu đăng nhập.');
+    }
+
+    // So sánh mật khẩu bằng bcrypt hoặc plain-text (dành cho legacy fallback)
+    const isBcryptMatch = await bcrypt.compare(passwordPlain, user.password).catch(() => false);
+    const isPlainMatch = user.password === passwordPlain;
+
+    if (!isBcryptMatch && !isPlainMatch) {
+      throw new AppError(401, 'Mật khẩu không chính xác. Vui lòng kiểm tra lại.');
+    }
+
+    const token = this.generateToken(user);
+    return {
+      token,
+      user: this.formatUserResponse(user),
+    };
+  }
+
+  /**
+   * Đăng ký tài khoản hội viên mới
+   */
+  async register(data: {
+    name: string;
+    email: string;
+    phone: string;
+    password: string;
+    birthday?: string;
+    gender?: string;
+  }): Promise<{ token: string; user: UserResponseDto }> {
+    const emailClean = data.email.trim().toLowerCase();
+    const phoneClean = data.phone.trim();
+
+    // Kiểm tra trùng lặp Email
+    const existingEmail = await UserModel.findOne({ email: emailClean });
+    if (existingEmail) {
+      throw new AppError(409, 'Email này đã được đăng ký tài khoản tại Authentic.');
+    }
+
+    // Kiểm tra trùng lặp Số điện thoại nếu có
+    if (phoneClean) {
+      const existingPhone = await UserModel.findOne({ phone: phoneClean });
+      if (existingPhone) {
+        throw new AppError(409, 'Số điện thoại này đã được sử dụng cho một tài khoản khác.');
+      }
+    }
+
+    // Hash mật khẩu
+    const hashedPassword = await bcrypt.hash(data.password, 10);
+
+    // Sinh mã User ID duy nhất
+    const timestamp = Date.now().toString().slice(-6);
+    const userId = `USR-CUST-${timestamp}`;
+
+    const newUser = await UserModel.create({
+      id: userId,
+      name: data.name.trim(),
+      email: emailClean,
+      phone: phoneClean,
+      password: hashedPassword,
+      role: 'CUSTOMER',
+      isActive: true,
+      vipTier: 'STANDARD',
+      loyaltyPoints: 200, // Tặng 200 điểm chào mừng Privé Club
+      addresses: [],
+      wishlist: [],
+    });
+
+    const token = this.generateToken(newUser);
+    return {
+      token,
+      user: this.formatUserResponse(newUser),
+    };
+  }
+
+  /**
+   * Lấy thông tin cá nhân hiện tại theo ID
+   */
+  async getMe(userId: string): Promise<UserResponseDto> {
+    const user = await UserModel.findOne({ id: userId, isActive: true });
+    if (!user) {
+      throw new AppError(404, 'Không tìm thấy thông tin tài khoản người dùng.');
+    }
+    return this.formatUserResponse(user);
+  }
+
+  /**
+   * Cập nhật thông tin cá nhân & Sổ địa chỉ
+   */
+  async updateProfile(userId: string, data: Partial<IUser>): Promise<UserResponseDto> {
+    const user = await UserModel.findOneAndUpdate(
+      { id: userId },
+      { $set: data },
+      { new: true, runValidators: true }
+    );
+    if (!user) {
+      throw new AppError(404, 'Không tìm thấy người dùng để cập nhật.');
+    }
+    return this.formatUserResponse(user);
+  }
+
+  /**
+   * Danh sách người dùng (dành cho Admin / POS xem danh sách khách hàng)
+   */
+  async getUsers(filter: { role?: string; search?: string; page?: number; limit?: number }) {
+    const query: Record<string, unknown> = {};
+    if (filter.role && filter.role !== 'all') {
+      query['role'] = filter.role.toUpperCase();
+    }
+    if (filter.search) {
+      const regex = new RegExp(filter.search, 'i');
+      query['$or'] = [{ name: regex }, { email: regex }, { phone: regex }, { id: regex }];
+    }
+
+    const page = Math.max(1, filter.page || 1);
+    const limit = Math.max(1, Math.min(100, filter.limit || 50));
+    const skip = (page - 1) * limit;
+
+    const [items, total] = await Promise.all([
+      UserModel.find(query).skip(skip).limit(limit).sort({ createdAt: -1 }),
+      UserModel.countDocuments(query),
+    ]);
+
+    return {
+      items: items.map((u) => this.formatUserResponse(u)),
+      total,
+      page,
+      limit,
+      totalPages: Math.ceil(total / limit),
+    };
+  }
+}
+
+export const authService = new AuthService();

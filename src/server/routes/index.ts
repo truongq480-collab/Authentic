@@ -14,6 +14,8 @@ import { categoryRouter } from './category.routes';
 import { reviewRouter } from './review.routes';
 import { articleRouter } from './article.routes';
 import { voucherRouter } from './voucher.routes';
+import { authRouter } from './auth.routes';
+import { userRouter } from './user.routes';
 
 const router = Router();
 
@@ -42,5 +44,7 @@ router.use('/categories', categoryRouter);
 router.use('/reviews', reviewRouter);
 router.use('/articles', articleRouter);
 router.use('/vouchers', voucherRouter);
+router.use('/auth', authRouter);
+router.use('/users', userRouter);
 
 export const apiV1Router = router;

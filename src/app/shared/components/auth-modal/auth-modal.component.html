@@ -249,18 +249,10 @@
               }
 
               <!-- Nút CTA Submit chính -->
-              <button type="submit" class="auth-modal__submit-btn">
-                <span>Đăng Nhập Vào AUTHENTIC Privé</span>
+              <button type="submit" class="auth-modal__submit-btn" [disabled]="isSubmitting()">
+                <span>{{ isSubmitting() ? 'Đang Xác Thực...' : 'Đăng Nhập Vào AUTHENTIC Privé' }}</span>
                 <span class="material-symbols-outlined">arrow_forward</span>
               </button>
-
-              <!-- Phím tắt Demo nhanh cho khách trải nghiệm VIP Gold -->
-              <div class="auth-modal__quick-demo">
-                <button type="button" class="auth-modal__quick-demo-btn" (click)="quickDemoLogin()">
-                  <span class="material-symbols-outlined">bolt</span>
-                  <span>Trải nghiệm nhanh: Ngọc Trâm (VIP Gold)</span>
-                </button>
-              </div>
             </form>
           </div>
         }
