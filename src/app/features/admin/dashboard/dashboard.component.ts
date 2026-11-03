@@ -158,18 +158,18 @@ export class DashboardComponent {
   // Dynamic order pipeline segments derived from live orders
   readonly pipelineStats = computed(() => {
     const orders = this.apiService.orders();
-    const pendingDecant = orders.filter((o) => o.status === 'PENDING_DECANT' || o.status === 'DECANTING').length || 14;
-    const shipping = orders.filter((o) => o.status === 'SHIPPING' || o.status === 'DECANTED_COMPLETED').length || 18;
-    const completed = orders.filter((o) => o.status === 'COMPLETED').length || 6;
+    const pendingDecant = orders.filter((o) => o.status === 'PENDING_DECANT' || o.status === 'DECANTING').length;
+    const shipping = orders.filter((o) => o.status === 'SHIPPING' || o.status === 'DECANTED_COMPLETED').length;
+    const completed = orders.filter((o) => o.status === 'COMPLETED').length;
     const total = pendingDecant + shipping + completed;
 
     return {
       pendingDecant,
       shipping,
       completed,
-      pendingPercent: Math.round((pendingDecant / total) * 100),
-      shippingPercent: Math.round((shipping / total) * 100),
-      completedPercent: Math.round((completed / total) * 100),
+      pendingPercent: total > 0 ? Math.round((pendingDecant / total) * 100) : 0,
+      shippingPercent: total > 0 ? Math.round((shipping / total) * 100) : 0,
+      completedPercent: total > 0 ? Math.round((completed / total) * 100) : 0,
     };
   });
 

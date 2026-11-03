@@ -22,6 +22,8 @@ import { CommonModule, NgOptimizedImage } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../../../core/services/api.service';
+import { AuthService } from '../../../core/services/auth.service';
+import { Product } from '../../../core/models/product.model';
 import { PosCartService } from '../../../core/services/pos-cart.service';
 import { BarcodeService } from '../../../core/services/barcode.service';
 import { PrintService } from '../../../core/services/print.service';
@@ -92,302 +94,15 @@ export class PosTerminalComponent implements OnInit, OnDestroy {
   private readonly posCartService = inject(PosCartService);
   private readonly barcodeService = inject(BarcodeService);
   private readonly printService = inject(PrintService);
+  private readonly authService = inject(AuthService);
   private readonly destroyRef = inject(DestroyRef);
 
   // ViewChild for search input focus (F2)
   readonly searchInputRef = viewChild<ElementRef<HTMLInputElement>>('searchInput');
 
   // Danh mục danh thiếp nước hoa salon
-  readonly perfumes = signal<PosPerfumeCard[]>([
-    {
-      id: 'perf-mfk-br540',
-      name: 'Baccarat Rouge 540',
-      brand: 'Maison Francis Kurkdjian',
-      brandShort: 'MFK',
-      concentration: 'Extrait de Parfum',
-      flaconStockMl: 85,
-      stockStatus: 'safe',
-      notes: 'Hổ phách, Hạnh nhân đắng, Gỗ tuyết tùng',
-      categoryTag: 'Signature',
-      lotCode: 'Lot #BR24B',
-      image:
-        'https://lh3.googleusercontent.com/aida-public/AB6AXuCKVl9qvwU5HcVlGmGykQCmsM3QMQ4LDF-LwfoXyqRly-i9kdOUwHQ7mSsPR_MGexv9CnJEaTJ2xPrSXZafR2-IH9aW-nRllDo6vj3G8jfR7NurJUZfv27aTJD2hMjdj1Y8g0f8d6QoY4fh-Tox9L0AKJ4i2OAXPK8hlBQC6fL9DDywJNmzW-OHFO08CDnzCxGk0jcExYOHGPFpdffxD4n5DEf1P3klTXHprNr92yZ1yzGO4r9RNLe2kg',
-      category: 'unisex',
-      isHot: true,
-      variants: [
-        { volumeLabel: '2ml', volumeMl: 2, specTitle: '2ml Vial Sample', price: 180000, priceShort: '180k' },
-        { volumeLabel: '5ml', volumeMl: 5, specTitle: '5ml Ống Borosilicate', price: 420000, priceShort: '420k' },
-        {
-          volumeLabel: '10ml',
-          volumeMl: 10,
-          specTitle: '10ml Gold Decant',
-          price: 790000,
-          priceShort: '790k',
-          isHot: true,
-        },
-        {
-          volumeLabel: 'Full',
-          volumeMl: 70,
-          specTitle: '70ml Nguyên Hộp Seal',
-          price: 7850000,
-          priceShort: '7.85tr',
-          isFull: true,
-        },
-      ],
-    },
-    {
-      id: 'perf-lelabo-santal33',
-      name: 'Santal 33',
-      brand: 'Le Labo',
-      brandShort: 'Le Labo',
-      concentration: 'Eau de Parfum',
-      flaconStockMl: 22,
-      stockStatus: 'low',
-      notes: 'Gỗ đàn hương, Da thuộc, Giấy cói',
-      categoryTag: 'Cult Wood',
-      lotCode: 'Batch 2311',
-      image:
-        'https://lh3.googleusercontent.com/aida-public/AB6AXuBXF9nKKKV9mUAQLNhjmc9KdAre4GAbkPqYmsXfkoYePxRWCzRlnEiJismACJkMpqZy4Dzh70SDvBKtuB6Z3XIscB7tdtStl1iuGKaXSEd7_VHodN2DefmCOyrB0f9Ds44g1-t64fUui_UU-ttF6EyVyp9Q4fkihZ0uaE1ZXIwpfA3nPaBRZjZsRD8OLK0Odp9J4RYng7frovcCrFpCfcc-AqDduBH6HdcyktyJUcH6sIoLf_vWdX6BRw',
-      category: 'unisex',
-      isHot: true,
-      variants: [
-        { volumeLabel: '2ml', volumeMl: 2, specTitle: '2ml Vial Sample', price: 130000, priceShort: '130k' },
-        { volumeLabel: '5ml', volumeMl: 5, specTitle: '5ml Ống Borosilicate', price: 310000, priceShort: '310k' },
-        {
-          volumeLabel: '10ml',
-          volumeMl: 10,
-          specTitle: '10ml Gold Decant',
-          price: 580000,
-          priceShort: '580k',
-          isHot: true,
-        },
-        {
-          volumeLabel: 'Full',
-          volumeMl: 100,
-          specTitle: '100ml In Tên Khách Hàng',
-          price: 6450000,
-          priceShort: '6.45tr',
-          isFull: true,
-        },
-      ],
-    },
-    {
-      id: 'perf-kilian-angelsshare',
-      name: "Angels' Share",
-      brand: 'Kilian',
-      brandShort: 'Kilian',
-      concentration: 'Eau de Parfum',
-      flaconStockMl: 60,
-      stockStatus: 'safe',
-      notes: 'Rượu Cognac, Quế hồi, Hạt đậu Tonka',
-      categoryTag: 'Gourmand',
-      lotCode: 'Batch A42',
-      image:
-        'https://lh3.googleusercontent.com/aida-public/AB6AXuCpaRihteeq14xQGDmegfTt0rMTdDgfsvwu1Y709jOnl_BCsdvM4j8A3G1eGv6HIAq7W8wAquXtR7ru2s0XDvwRa25VS-z2mddWGipW8QN5YX3CwcuEr3kZtIBRjIvsUe7QVxQvH7JJvql1ayOHiqAVwcPiylwP337qPUazcPEFa1fCWSjJrJoCjhe4J-QS9xYCxTILTtx_6j1TQM3vmpd01OiZrTgG5Jusy_nhvGiYUgnlUYpvQ2Omiw',
-      category: 'unisex',
-      isHot: true,
-      variants: [
-        { volumeLabel: '2ml', volumeMl: 2, specTitle: '2ml Vial Sample', price: 160000, priceShort: '160k' },
-        { volumeLabel: '5ml', volumeMl: 5, specTitle: '5ml Ống Borosilicate', price: 380000, priceShort: '380k' },
-        {
-          volumeLabel: '10ml',
-          volumeMl: 10,
-          specTitle: '10ml Gold Decant',
-          price: 690000,
-          priceShort: '690k',
-          isHot: true,
-        },
-        {
-          volumeLabel: 'Full',
-          volumeMl: 50,
-          specTitle: '50ml Crystal Flacon',
-          price: 5600000,
-          priceShort: '5.60tr',
-          isFull: true,
-        },
-      ],
-    },
-    {
-      id: 'perf-tf-lostcherry',
-      name: 'Lost Cherry',
-      brand: 'Tom Ford',
-      brandShort: 'Tom Ford',
-      concentration: 'Eau de Parfum',
-      flaconStockMl: 6,
-      stockStatus: 'refill',
-      notes: 'Quả anh đào đen, Rượu mùi, Hạnh nhân',
-      categoryTag: 'Cần nạp flacon',
-      lotCode: 'A72',
-      image:
-        'https://lh3.googleusercontent.com/aida-public/AB6AXuC54HbAtn5oPqIy5xfwrHJj9B5MEfLuUdY_56GLbbDv7IKax0_E-_iC7bLMUKhsTCrH0M6DxthmStuAy2tn9c1GrxmzFaMAMC8f6gQ3cCxg8gZkT0e0FH38CdhIgz6jZQ93C62PKQBkDOkAkYoX0uGBxyjJv05phOkybColrsM5zvADYlLHt-zZe-Z05Q9eSrRlqdO1Ty6vTNt4oA1TD3KTGVEv_2nmFTL2zqypSVmtlhsBwyUux0PADA',
-      category: 'nu',
-      isHot: true,
-      variants: [
-        { volumeLabel: '2ml', volumeMl: 2, specTitle: '2ml Vial Sample', price: 190000, priceShort: '190k' },
-        { volumeLabel: '5ml', volumeMl: 5, specTitle: '5ml Ống Borosilicate', price: 450000, priceShort: '450k' },
-        {
-          volumeLabel: '10ml',
-          volumeMl: 10,
-          specTitle: '10ml Gold Decant',
-          price: 850000,
-          priceShort: '850k',
-          isHot: true,
-        },
-        {
-          volumeLabel: 'Full',
-          volumeMl: 50,
-          specTitle: '50ml Hộp Nguyên Seal',
-          price: 8900000,
-          priceShort: '8.90tr',
-          isFull: true,
-        },
-      ],
-    },
-    {
-      id: 'perf-roja-elysium',
-      name: 'Elysium Pour Homme',
-      brand: 'Roja Parfums',
-      brandShort: 'Roja',
-      concentration: 'Parfum Cologne',
-      flaconStockMl: 92,
-      stockStatus: 'safe',
-      notes: 'Quả bưởi, Cỏ hương bài, Long diên hương',
-      categoryTag: 'Haute Luxe',
-      lotCode: 'RJ-2024',
-      image:
-        'https://lh3.googleusercontent.com/aida-public/AB6AXuDAl9Z-ldW-WbqdErf0Lmz7yx4ZxNVwkQQ2b30C5g2I5FNr0HAP95u6d5fAZM4XXIK54S1MzPS5h8jpCaz9DmFa3Vhm-KkhrS450yOPVNtojRbUBW1UVakrtfBLJ3D15RztavLnsZFHQkseKVNM47cjXeE1GH461EMiIxnTvmsimiLovbZunrJmArALLYv8ieiLzDLhSoU0v9GBDcXksX1lrB7GvgJUhwwQ5KCbF0b1nxCzEJ5RtLrcxw',
-      category: 'nam',
-      isHot: false,
-      variants: [
-        { volumeLabel: '2ml', volumeMl: 2, specTitle: '2ml Vial Sample', price: 150000, priceShort: '150k' },
-        { volumeLabel: '5ml', volumeMl: 5, specTitle: '5ml Ống Borosilicate', price: 360000, priceShort: '360k' },
-        {
-          volumeLabel: '10ml',
-          volumeMl: 10,
-          specTitle: '10ml Gold Decant',
-          price: 680000,
-          priceShort: '680k',
-          isHot: true,
-        },
-        {
-          volumeLabel: 'Full',
-          volumeMl: 100,
-          specTitle: '100ml Full Crystal Bottle',
-          price: 7200000,
-          priceShort: '7.20tr',
-          isFull: true,
-        },
-      ],
-    },
-    {
-      id: 'perf-byredo-blanche',
-      name: 'Blanche',
-      brand: 'Byredo',
-      brandShort: 'Byredo',
-      concentration: 'Eau de Parfum',
-      flaconStockMl: 18,
-      stockStatus: 'low',
-      notes: 'Hoa hồng trắng, Aldehydes, Xạ hương',
-      categoryTag: 'Clean Linen',
-      lotCode: 'BY-552',
-      image:
-        'https://lh3.googleusercontent.com/aida-public/AB6AXuD-J-B5t9KVq2yOWNw5hrr_nwhxzqXTq6BdxGBLNMdd9G_Nslb0ay7X4bH5X5EJ1EhBfu0mSdlzqFo30CV2kgvcmL0eP1kOIlMpT8Z055ijObfrpfNlbErYbplikzhYAu9OSo5e4dBU6J6ZNjoqOT6VJlkZ_RYALeb0Zp7GbU6ljuvEvYAwNE6uAJMl3UPU-fNjZgtdu-HCx0QQ4yKmg-aQVTvRj9vbZ0rOAzdyWAJu5e1BnSGXNyOlsg',
-      category: 'nu',
-      isHot: false,
-      variants: [
-        { volumeLabel: '2ml', volumeMl: 2, specTitle: '2ml Vial Sample', price: 110000, priceShort: '110k' },
-        { volumeLabel: '5ml', volumeMl: 5, specTitle: '5ml Ống Borosilicate', price: 260000, priceShort: '260k' },
-        {
-          volumeLabel: '10ml',
-          volumeMl: 10,
-          specTitle: '10ml Gold Decant',
-          price: 490000,
-          priceShort: '490k',
-          isHot: true,
-        },
-        {
-          volumeLabel: 'Full',
-          volumeMl: 100,
-          specTitle: '100ml Chai Seal Hãng',
-          price: 5400000,
-          priceShort: '5.40tr',
-          isFull: true,
-        },
-      ],
-    },
-    {
-      id: 'perf-diptyque-tamdao',
-      name: 'Tam Dao',
-      brand: 'Diptyque',
-      brandShort: 'Diptyque',
-      concentration: 'Eau de Parfum',
-      flaconStockMl: 45,
-      stockStatus: 'safe',
-      notes: 'Gỗ bách xù, Đàn hương Goa, Gỗ tuyết tùng',
-      categoryTag: 'Woody Asia',
-      lotCode: 'TD-88',
-      image:
-        'https://lh3.googleusercontent.com/aida-public/AB6AXuAOwQ2SkElMpcVcglH-VEckIgl26mgxomuNUtVxTacQx68_jW2a5KeEw-17ZP8ExgCWNyCKtzjRzSVw4nLs5hBR3UHQpe87BHLYW3iekKZib3ElZDwqMWEX52b5nxSZN45nPGitucf6PrJ_rCY_VkA0wk5NdmVx_0E2M9TRtJo5aUsjtA49M-FPD-xe3Qdmlot4gsEL968jEEMqdOr6lN4Hq_lnNcWnrY1Tf5F0XaPNnAgjyojiRk_kpg',
-      category: 'unisex',
-      isHot: false,
-      variants: [
-        { volumeLabel: '2ml', volumeMl: 2, specTitle: '2ml Vial Sample', price: 95000, priceShort: '95k' },
-        { volumeLabel: '5ml', volumeMl: 5, specTitle: '5ml Ống Borosilicate', price: 230000, priceShort: '230k' },
-        {
-          volumeLabel: '10ml',
-          volumeMl: 10,
-          specTitle: '10ml Gold Decant',
-          price: 440000,
-          priceShort: '440k',
-          isHot: true,
-        },
-        {
-          volumeLabel: 'Full',
-          volumeMl: 75,
-          specTitle: '75ml Hộp Đen Sang Trọng',
-          price: 4650000,
-          priceShort: '4.65tr',
-          isFull: true,
-        },
-      ],
-    },
-    {
-      id: 'perf-creed-aventus',
-      name: 'Aventus',
-      brand: 'Creed',
-      brandShort: 'Creed',
-      concentration: 'Millesime EDP',
-      flaconStockMl: 110,
-      stockStatus: 'safe',
-      notes: 'Dứa nướng hun khói, Bạch dương, Xạ hương',
-      categoryTag: 'Iconic Master',
-      lotCode: 'Lot #F0003',
-      image:
-        'https://lh3.googleusercontent.com/aida-public/AB6AXuCpExvJ9MBYC3JhTPCMQPmoZI5go9NfmkdG6FJYh2UMTumvfgTsH_B_i2F1aPIDnp0Nz2iq08in1rNS8MqkvKRIW9dmQH4Uqj0XIjlliUo3fM0_O32C2aunFrB-QzTo9XAdEdf7M59zzyylHJhHhXYNnBB-bwgXgDZNNozkmPIY1y1WMg-lpxHYCEUFJXfd_SAPQT0tEEXhOgUqYpawPdoYzipHCSwil8vSsapcAvj1knio0rnwzHQ1WA',
-      category: 'nam',
-      isHot: true,
-      variants: [
-        { volumeLabel: '2ml', volumeMl: 2, specTitle: '2ml Vial Sample', price: 170000, priceShort: '170k' },
-        { volumeLabel: '5ml', volumeMl: 5, specTitle: '5ml Ống Borosilicate', price: 410000, priceShort: '410k' },
-        {
-          volumeLabel: '10ml',
-          volumeMl: 10,
-          specTitle: '10ml Gold Decant',
-          price: 780000,
-          priceShort: '780k',
-          isHot: true,
-        },
-        {
-          volumeLabel: 'Full',
-          volumeMl: 100,
-          specTitle: '100ml Chai Flacon Hãng',
-          price: 8200000,
-          priceShort: '8.20tr',
-          isFull: true,
-        },
-      ],
-    },
-  ]);
+  // Danh mục danh thiếp nước hoa salon (đồng bộ trực tiếp từ MongoDB)
+  readonly perfumes = signal<PosPerfumeCard[]>([]);
 
   // Bộ lọc
   readonly searchKeyword = signal<string>('');
@@ -409,68 +124,32 @@ export class PosTerminalComponent implements OnInit, OnDestroy {
   // Tab Đơn hàng (Hold Bills)
   readonly activeBillId = signal<string>('bill-1');
   readonly holdBills = signal<Array<{ id: string; label: string; amount: number; isHeld: boolean }>>([
-    { id: 'bill-1', label: 'Đơn #01', amount: 2256120, isHeld: false },
-    { id: 'bill-2', label: 'Đơn #02 (Treo)', amount: 1250000, isHeld: true },
+    { id: 'bill-1', label: 'Đơn #01', amount: 0, isHeld: false },
   ]);
 
-  // Thượng khách VIP
+  // Khách hàng giao dịch (mặc định Khách vãng lai, tra cứu qua SĐT)
   readonly currentVip = signal<VipCustomer>({
-    phone: '0918.455.889',
-    name: 'Nguyễn Ngọc Trâm',
-    tier: 'Gold Member',
-    tierBadge: 'VIP',
-    points: 4850,
-    discountRate: 0.05,
+    phone: '',
+    name: 'Khách Vãng Lai (Salon)',
+    tier: 'Khách tiêu chuẩn',
+    tierBadge: 'GUEST',
+    points: 0,
+    discountRate: 0,
   });
 
-  // Điểm tích lũy sử dụng (mặc định 200 điểm = 20.000đ)
-  readonly usedPoints = signal<number>(200);
+  // Điểm tích lũy sử dụng
+  readonly usedPoints = signal<number>(0);
 
   // Giỏ hàng hiện tại (khởi tạo với 3 sản phẩm như prototype)
-  readonly cartItems = signal<PosCartLineItem[]>([
-    {
-      id: 'cart-1',
-      perfumeName: 'Baccarat Rouge 540 Extrait',
-      brand: 'Maison Francis Kurkdjian',
-      volumeLabel: '10ml',
-      specTitle: 'Ống chiết 10ml borosilicate nắp gold',
-      unitPrice: 790000,
-      quantity: 1,
-      laserEngraving: {
-        enabled: true,
-        text: 'N.N.T',
-      },
-    },
-    {
-      id: 'cart-2',
-      perfumeName: 'Tom Ford Lost Cherry EDP',
-      brand: 'Tom Ford',
-      volumeLabel: '10ml',
-      specTitle: 'Ống chiết 10ml borosilicate nắp gold',
-      unitPrice: 850000,
-      quantity: 1,
-      laserEngraving: {
-        enabled: true,
-        text: 'CHERRY BLOSSOM',
-      },
-    },
-    {
-      id: 'cart-3',
-      perfumeName: 'Le Labo Santal 33 EDP',
-      brand: 'Le Labo',
-      volumeLabel: '10ml',
-      specTitle: 'Ống chiết 10ml borosilicate nắp gold',
-      unitPrice: 580000,
-      quantity: 1,
-    },
-  ]);
+  // Giỏ hàng hiện tại quầy (khởi tạo rỗng, thêm bằng 1-touch hoặc Barcode)
+  readonly cartItems = signal<PosCartLineItem[]>([]);
 
   // Phương thức thanh toán: 'cash' | 'qr' | 'pos'
   readonly payMethod = signal<'cash' | 'qr' | 'pos'>('cash');
 
   // Tiền khách đưa
-  readonly cashGiven = signal<number>(2500000);
-  readonly cashGivenInputString = signal<string>('2.500.000');
+  readonly cashGiven = signal<number>(0);
+  readonly cashGivenInputString = signal<string>('0');
 
   // Thông báo Toast
   readonly toastMessage = signal<string | null>(null);
@@ -535,6 +214,19 @@ export class PosTerminalComponent implements OnInit, OnDestroy {
   });
 
   ngOnInit(): void {
+    const currentProds = this.apiService.products();
+    if (currentProds && currentProds.length > 0) {
+      this.perfumes.set(currentProds.map((p) => this.mapProductToPosCard(p)));
+    }
+    this.apiService
+      .fetchProducts()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((prods) => {
+        if (prods && prods.length > 0) {
+          this.perfumes.set(prods.map((p) => this.mapProductToPosCard(p)));
+        }
+      });
+
     this.barcodeService.setGlobalActive(true);
     this.barcodeService.barcodeScanned$
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -545,6 +237,58 @@ export class PosTerminalComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.barcodeService.setGlobalActive(false);
+  }
+
+
+  private mapProductToPosCard(p: Product): PosPerfumeCard {
+    const brandShort = p.brand.split(' ')[0] || p.brand;
+    const remaining = p.originalVolumeMl ? Math.round(p.originalVolumeMl * 0.85) : 85;
+    const stockStatus: 'safe' | 'low' | 'refill' =
+      remaining <= 10 ? 'refill' : remaining <= 25 ? 'low' : 'safe';
+
+    const notesSummary = [
+      ...(p.scentNotes?.top || []).slice(0, 1),
+      ...(p.scentNotes?.middle || []).slice(0, 1),
+      ...(p.scentNotes?.base || []).slice(0, 1),
+    ].join(', ') || 'Nốt hương Niche';
+
+    const cat: 'nam' | 'nu' | 'unisex' | 'niche' | 'fullbox' =
+      p.gender === 'Men' ? 'nam' : p.gender === 'Women' ? 'nu' : 'unisex';
+
+    const variants: PosVariantOption[] = (p.variants || []).map((v) => {
+      const isFull = v.volumeMl >= 50;
+      const priceShort =
+        v.price >= 1000000
+          ? `${(v.price / 1000000).toFixed(2).replace(/\.00$/, '')}tr`
+          : `${Math.round(v.price / 1000)}k`;
+
+      return {
+        volumeLabel: isFull ? 'Full' : `${v.volumeMl}ml`,
+        volumeMl: v.volumeMl,
+        specTitle: isFull ? `${v.volumeMl}ml Chai Fullbox Seal` : `Ống chiết ${v.volumeMl}ml borosilicate`,
+        price: v.price,
+        priceShort,
+        isHot: v.volumeMl === 10,
+        isFull,
+      };
+    });
+
+    return {
+      id: p.id,
+      name: p.name,
+      brand: p.brand,
+      brandShort,
+      concentration: p.concentration,
+      flaconStockMl: remaining,
+      stockStatus,
+      notes: notesSummary,
+      categoryTag: p.isFeatured ? 'Signature' : 'Atelier Niche',
+      lotCode: (p.variants && p.variants[0]?.sku) || `Lot #${p.id.slice(-4)}`,
+      image: p.images && p.images.length > 0 ? p.images[0] : 'assets/images/default-perfume.jpg',
+      category: cat,
+      isHot: p.isFeatured,
+      variants,
+    };
   }
 
   // 1-Touch Thêm dung tích chiết vào giỏ POS
@@ -747,17 +491,39 @@ export class PosTerminalComponent implements OnInit, OnDestroy {
   }
 
   changeCustomerPrompt(): void {
-    const phone = prompt('Nhập số điện thoại khách hàng thành viên VIP:', '0918.455.889');
-    if (phone) {
-      this.currentVip.set({
-        phone,
-        name: phone === '0918.455.889' ? 'Nguyễn Ngọc Trâm' : 'Khách Thượng Lưu VIP',
-        tier: 'Gold Member',
-        tierBadge: 'VIP',
-        points: 4850,
-        discountRate: 0.05,
-      });
-      this.showToast(`Đã nhận diện hồ sơ thành viên VIP: ${this.currentVip().name}`);
+    const phone = prompt('Nhập số điện thoại hoặc Email khách hàng thành viên VIP:', '');
+    if (phone && phone.trim()) {
+      const clean = phone.trim();
+      this.authService
+        .getUsers({ search: clean })
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe((res) => {
+          const match = res.items.find(
+            (u) => u.phone === clean || u.email.toLowerCase() === clean.toLowerCase()
+          );
+          if (match) {
+            const discountRate = match.tier === 'DIAMOND' ? 0.1 : match.tier === 'GOLD' ? 0.05 : 0;
+            this.currentVip.set({
+              phone: match.phone,
+              name: match.name,
+              tier: match.tier === 'DIAMOND' ? 'VIP Diamond' : match.tier === 'GOLD' ? 'Gold Member' : 'Thành viên mới',
+              tierBadge: match.tier || 'MEMBER',
+              points: match.points || 0,
+              discountRate,
+            });
+            this.showToast(`Đã nhận diện thành viên: ${match.name} (${this.currentVip().tier})`);
+          } else {
+            this.currentVip.set({
+              phone: clean,
+              name: `Khách VIP ${clean.slice(-4)}`,
+              tier: 'Thành viên mới',
+              tierBadge: 'NEW',
+              points: 0,
+              discountRate: 0,
+            });
+            this.showToast(`Ghi nhận khách hàng: ${clean}`);
+          }
+        });
     }
   }
 }

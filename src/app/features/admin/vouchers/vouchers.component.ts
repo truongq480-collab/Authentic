@@ -49,102 +49,6 @@ export interface VoucherCampaign {
   statusLabel: string;
 }
 
-const FALLBACK_VOUCHER_CAMPAIGNS: VoucherCampaign[] = [
-  {
-    id: 'v-1',
-    code: 'ELIXIR200',
-    name: 'Đặc Quyền Khách Hàng Thân Thiết Q2',
-    iconType: 'percent',
-    iconText: '%',
-    discountType: 'fixed',
-    discountTitle: 'Giảm 200.000₫',
-    discountSub: 'Khấu trừ tiền mặt',
-    conditionTitle: 'Đơn từ 1.500.000₫',
-    conditionSub: 'Toàn bộ danh mục Salon',
-    expireTitle: 'Còn 04 ngày',
-    expireSub: 'Hết hạn: 23:59 20/05/2025',
-    usedCount: 82,
-    totalLimit: 100,
-    status: 'active',
-    statusLabel: 'Đang Kích Hoạt',
-  },
-  {
-    id: 'v-2',
-    code: 'DISCOVERY15',
-    name: 'Trải Nghiệm Tuyển Tập Khứu Giác Niche',
-    iconType: 'percent',
-    iconText: '15%',
-    discountType: 'percent',
-    discountTitle: 'Giảm 15%',
-    discountSub: 'Tối đa 150.000₫',
-    conditionTitle: 'Chỉ Discovery Coffret',
-    conditionSub: 'Không yêu cầu đơn tối thiểu',
-    expireTitle: 'Còn 18 ngày',
-    expireSub: 'Hết hạn: 23:59 05/06/2025',
-    usedCount: 68,
-    totalLimit: 150,
-    status: 'active',
-    statusLabel: 'Đang Kích Hoạt',
-  },
-  {
-    id: 'v-3',
-    code: 'FREESHIP',
-    name: 'Giao Hàng Hỏa Tốc Nội Thành 2 Giờ',
-    iconType: 'shipping',
-    materialIcon: 'local_shipping',
-    discountType: 'shipping',
-    discountTitle: 'Miễn Phí Vận Chuyển',
-    discountSub: 'Tối đa 50.000₫ cước phí',
-    conditionTitle: 'Đơn từ 1.000.000₫',
-    conditionSub: 'Khu vực TP.HCM & Hà Nội',
-    expireTitle: 'Vô thời hạn',
-    expireSub: 'Chương trình vĩnh viễn',
-    isPermanent: true,
-    usedCount: 210,
-    totalLimit: 500,
-    status: 'active',
-    statusLabel: 'Đang Kích Hoạt',
-  },
-  {
-    id: 'v-4',
-    code: 'VIPGOLD',
-    name: 'Tặng Kèm Nến Thơm Nghệ Thuật 180g',
-    iconType: 'gift',
-    materialIcon: 'award_star',
-    discountType: 'gift',
-    discountTitle: 'Quà Tặng Thượng Cấp',
-    discountSub: 'Trị giá quà: 890.000₫',
-    conditionTitle: 'Đơn từ 4.000.000₫',
-    conditionSub: 'Hạng VIP Club Platinum',
-    expireTitle: 'Hết hạn trong 12h',
-    expireSub: 'Kết thúc: 23:59 hôm nay',
-    isExpiringSoon: true,
-    usedCount: 48,
-    totalLimit: 50,
-    status: 'almost_full',
-    statusLabel: 'Sắp Cháy Suất',
-  },
-  {
-    id: 'v-5',
-    code: 'ATELIERNEW',
-    name: 'Chào Mừng Người Yêu Mùi Hương Mới',
-    iconType: 'percent',
-    iconText: '10%',
-    discountType: 'percent',
-    discountTitle: 'Giảm 10%',
-    discountSub: 'Tối đa 250.000₫',
-    conditionTitle: 'Đơn hàng đầu tiên',
-    conditionSub: 'Đã xác minh số điện thoại',
-    expireTitle: 'Bắt đầu từ 01/06',
-    expireSub: 'Chiến dịch Mùa Hè 2025',
-    isUpcoming: true,
-    usedCount: 0,
-    totalLimit: 200,
-    status: 'upcoming',
-    statusLabel: 'Sắp Diễn Ra',
-  },
-];
-
 @Component({
   selector: 'app-admin-vouchers',
   imports: [CommonModule, FormsModule, PaginationComponent],
@@ -157,14 +61,25 @@ export class VouchersComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   // Danh sách chiến dịch voucher (kết nối trực tiếp API MongoDB)
-  readonly campaigns = signal<VoucherCampaign[]>(FALLBACK_VOUCHER_CAMPAIGNS);
+  readonly campaigns = signal<VoucherCampaign[]>([]);
+
+  readonly totalCampaignsCount = computed(() => this.campaigns().length);
+  readonly activeCampaignsCount = computed(
+    () => this.campaigns().filter((c) => c.status === 'active' || c.status === 'almost_full').length
+  );
+  readonly totalUsedCount = computed(() => this.campaigns().reduce((sum, c) => sum + (c.usedCount || 0), 0));
+  readonly totalLimitQuota = computed(() => this.campaigns().reduce((sum, c) => sum + (c.totalLimit || 0), 0));
+  readonly usageRate = computed(() => {
+    const limit = this.totalLimitQuota();
+    return limit > 0 ? Math.round((this.totalUsedCount() / limit) * 100) : 0;
+  });
 
   ngOnInit(): void {
     this.apiService
       .fetchVouchers()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((list) => {
-        if (list && list.length > 0) {
+        if (list) {
           const mapped = list.map((v) => this.mapToCampaign(v));
           this.campaigns.set(mapped);
         }

@@ -68,11 +68,11 @@
       </div>
       <div class="admin-vouchers__kpi-middle">
         <div class="admin-vouchers__kpi-val font-headline">
-          8 <span class="admin-vouchers__kpi-unit font-body">chiến dịch</span>
+          {{ totalCampaignsCount() }} <span class="admin-vouchers__kpi-unit font-body">chiến dịch</span>
         </div>
         <div class="admin-vouchers__kpi-live font-label">
           <span class="admin-vouchers__active-pip" aria-hidden="true">●</span>
-          <span>Tổng mã đang vận hành trực tiếp</span>
+          <span>{{ activeCampaignsCount() }} mã đang vận hành trực tiếp</span>
         </div>
       </div>
       <div class="admin-vouchers__kpi-bottom font-label">
@@ -114,15 +114,15 @@
       </div>
       <div class="admin-vouchers__kpi-middle">
         <div class="admin-vouchers__kpi-val font-headline">
-          412 <span class="admin-vouchers__kpi-unit font-body">lượt</span>
+          {{ totalUsedCount() }} <span class="admin-vouchers__kpi-unit font-body">lượt</span>
         </div>
         <div class="admin-vouchers__kpi-rate font-label">
-          <strong class="text-primary">74%</strong>
+          <strong class="text-primary">{{ usageRate() }}%</strong>
           <span>tỷ lệ kích hoạt giỏ hàng thành công</span>
         </div>
       </div>
       <div class="admin-vouchers__kpi-bar-track">
-        <div class="admin-vouchers__kpi-bar-fill" [style.width.%]="74"></div>
+        <div class="admin-vouchers__kpi-bar-fill" [style.width.%]="usageRate()"></div>
       </div>
     </div>
 
@@ -588,6 +588,15 @@
                     (click)="deleteCampaign(c)">
                     <span class="material-symbols-outlined text-[16px]">delete</span>
                   </button>
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="7" class="py-12 text-center text-outline">
+                <div class="flex flex-col items-center justify-center gap-2">
+                  <span class="material-symbols-outlined text-[36px]">loyalty</span>
+                  <p class="font-body text-sm">Chưa có chiến dịch voucher nào trong hệ thống Atelier.</p>
                 </div>
               </td>
             </tr>

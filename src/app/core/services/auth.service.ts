@@ -5,7 +5,7 @@
  */
 
 import { Injectable, inject, signal, computed } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, of, catchError, map, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { StorageService, STORAGE_KEYS } from './storage.service';
@@ -301,6 +301,32 @@ export class AuthService {
           this.showToast(errMsg, 'error');
           return of({ success: false, message: errMsg });
         })
+      );
+  }
+
+  /**
+   * Danh sách người dùng (dành cho Admin & Thu ngân POS)
+   */
+  getUsers(params?: {
+    role?: string;
+    search?: string;
+    page?: number;
+    limit?: number;
+  }): Observable<{ items: UserProfile[]; total: number }> {
+    let httpParams = new HttpParams();
+    if (params?.role) httpParams = httpParams.set('role', params.role);
+    if (params?.search) httpParams = httpParams.set('search', params.search);
+    if (params?.page) httpParams = httpParams.set('page', params.page.toString());
+    if (params?.limit) httpParams = httpParams.set('limit', params.limit.toString());
+
+    return this.http
+      .get<{ success: boolean; data: { items: UserProfile[]; total: number } }>(
+        `${environment.apiUrl}/users`,
+        { params: httpParams }
+      )
+      .pipe(
+        map((res) => res?.data || { items: [], total: 0 }),
+        catchError(() => of({ items: [], total: 0 }))
       );
   }
 

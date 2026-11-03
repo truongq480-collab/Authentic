@@ -5,7 +5,9 @@
  * slide-over drawer cấu hình tác phẩm và modal khui nạp chai mới cho Sommelier.
  */
 
-import { Component, ChangeDetectionStrategy, inject, signal, computed } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject, signal, computed, OnInit, DestroyRef } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Product } from '../../../core/models/product.model';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../../core/services/api.service';
@@ -72,346 +74,95 @@ export interface AdminProductItem {
   styleUrl: './products.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ProductsComponent {
+export class ProductsComponent implements OnInit {
   private readonly apiService = inject(ApiService);
   private readonly inventoryService = inject(InventoryService);
+  private readonly destroyRef = inject(DestroyRef);
 
   // Danh sách nước hoa mẫu chuẩn Haute Parfumerie
-  readonly products = signal<AdminProductItem[]>([
-    {
-      id: 'PROD-MFK-BR540-EXT',
-      sku: 'MFK-BR540-EXT',
-      name: 'Baccarat Rouge 540 Extrait',
-      brand: 'Maison Francis Kurkdjian',
-      concentration: 'Extrait de Parfum',
-      concentrationKey: 'extrait',
-      scentFamily: 'amber',
-      scentFamilyLabel: 'Ambré Boisé • Nghệ tây & Long diên hương',
-      gender: 'Unisex',
-      description:
-        'Bản Extrait khuếch đại hào quang sang trọng tột bậc với vị hạnh nhân đắng Ma-rốc hòa quyện cùng nghệ tây nồng ấm, được nâng đỡ bởi hổ phách xám tự nhiên và gỗ tuyết tùng Virginia kiêu hãnh.',
-      image:
-        'https://lh3.googleusercontent.com/aida-public/AB6AXuBYqGut73LbL_8rBSReer5QTipdYOU1knkAHvzZFAEnDg31_lHt6Pw3uSwQwtmO2Q_WUTdDZM8UK_aDM78trnSqqMpzLrTkCdDtKpwF3skO2vnYRpr8IzP4Fb1HF9q2ALtErs4HUYiLIcHhytkUd6W1eQIGub9ij5HeuPRnsJ53b7ji8DYT5VVZElbM5yy3DP3Sbaej5_T8xsJkfgCEpQJHDy2z-3kWDBZCkej0Bfz9ULdd3xYS-x1KUQ',
-      isNiche: true,
-      stockStatus: 'active',
-      bottleCount: 2,
-      bottleCapacityMl: 70,
-      totalCapacityMl: 140,
-      currentJuiceMl: 124,
-      soldOrExtractedMl: 16,
-      flaconBreakdown: 'Chai #1: Đang chiết (54ml) • Chai #2: Còn seal (70ml)',
-      variants: [
-        {
-          name: 'Vial Thử Hương (2ml)',
-          subtitle: 'Dành cho khách test mùi',
-          volumeMl: 2,
-          deductLabel: 'Trừ 2 ml',
-          price: 190000,
-          packagingSpec: 'Ống thủy tinh nắp bấm bạc',
-          isActive: true,
-        },
-        {
-          name: 'Travel Atomizer (5ml)',
-          subtitle: 'Xịt bỏ túi du lịch tiện lợi',
-          volumeMl: 5,
-          deductLabel: 'Trừ 5 ml',
-          price: 450000,
-          packagingSpec: 'Vỏ xoay kim loại Champagne',
-          isActive: true,
-        },
-        {
-          name: 'Signature Decant (10ml)',
-          subtitle: 'Trải nghiệm trọn vẹn 1-2 tháng',
-          volumeMl: 10,
-          deductLabel: 'Trừ 10 ml',
-          price: 890000,
-          packagingSpec: "Chai vuông dày bo góc dập logo L'Élixir",
-          isBestChoice: true,
-          isActive: true,
-        },
-        {
-          name: 'Chai Fullbox Gốc (70ml)',
-          subtitle: 'Nguyên seal nhà sản xuất',
-          volumeMl: 70,
-          deductLabel: 'Trừ 1 chai gốc',
-          price: 8500000,
-          packagingSpec: 'Nguyên hộp, túi giấy & Ribbon hãng',
-          isActive: true,
-        },
-      ],
-      topNotes: ['Nghệ tây (Saffron)', 'Hạnh nhân đắng (Bitter Almond)'],
-      heartNotes: ['Hoa nhài Ai Cập (Egyptian Jasmine)', 'Gỗ tuyết tùng (Cedarwood)'],
-      baseNotes: ['Long diên hương (Ambergris)', 'Xạ hương gỗ (Woody Musk)'],
-    },
-    {
-      id: 'PROD-LL-SAN33-100',
-      sku: 'LL-SAN33-100',
-      name: 'Santal 33 Eau de Parfum',
-      brand: 'Le Labo',
-      concentration: 'Eau de Parfum',
-      concentrationKey: 'edp',
-      scentFamily: 'woody',
-      scentFamilyLabel: 'Woody Aromatic • Đàn hương, Diên vĩ & Giấy cói',
-      gender: 'Unisex',
-      description:
-        'Hương thơm biểu tượng tôn vinh tinh thần tự do của miền viễn Tây nước Mỹ với hương gỗ đàn hương Úc, tuyết tùng, thảo quả và da thuộc mộc mạc.',
-      image:
-        'https://lh3.googleusercontent.com/aida-public/AB6AXuBBQ8pvOjVgnmul8Gq3K1b45yzki69nOv2xWM9_F3h4BTcwo3kO5OMvpGO6SLvpQwfd9-RqrVYEqwymKI5PbGCI-uOQmq-wd609kIQDdb3f7mhsH3RtIChMTWI5KCTcYtmFflCg0PVI3sm3YAxfIeX4-i6GmATFZjreC44Hhu6dW4iQNEdopq6XYtf87p4pcZ3d7nJh9Ebn3RyMK4vXIF-ht6T9WVL1ImwGTbBNJPiLbSpH8Zfx0rEilg',
-      isNiche: true,
-      stockStatus: 'low',
-      bottleCount: 1,
-      bottleCapacityMl: 100,
-      totalCapacityMl: 100,
-      currentJuiceMl: 11,
-      soldOrExtractedMl: 89,
-      flaconBreakdown: 'Chai duy nhất sắp cạn',
-      flaconWarning: 'Cần khui thêm flacon mới (<15ml)',
-      variants: [
-        {
-          name: 'Vial Thử Hương (2ml)',
-          subtitle: 'Tạm khóa do sắp hết ml',
-          volumeMl: 2,
-          deductLabel: 'Trừ 2 ml',
-          price: 140000,
-          packagingSpec: 'Ống thủy tinh nắp bấm bạc',
-          isActive: false,
-        },
-        {
-          name: 'Travel Atomizer (5ml)',
-          subtitle: 'Xịt bỏ túi du lịch tiện lợi',
-          volumeMl: 5,
-          deductLabel: 'Trừ 5 ml',
-          price: 320000,
-          packagingSpec: 'Vỏ xoay kim loại Matte Gray',
-          isActive: true,
-        },
-        {
-          name: 'Signature Decant (10ml)',
-          subtitle: 'Trải nghiệm trọn vẹn 1-2 tháng',
-          volumeMl: 10,
-          deductLabel: 'Trừ 10 ml',
-          price: 590000,
-          packagingSpec: "Chai vuông dập logo L'Élixir",
-          isBestChoice: true,
-          isActive: true,
-        },
-        {
-          name: 'Chai Fullbox Gốc (100ml)',
-          subtitle: 'Tạm hết hàng nguyên chai',
-          volumeMl: 100,
-          deductLabel: 'Trừ 1 chai gốc',
-          price: 7200000,
-          packagingSpec: 'Hộp carton thủ công in tên riêng',
-          isActive: false,
-          isOutOfStock: true,
-        },
-      ],
-      topNotes: ['Bạch đậu khấu (Cardamom)', 'Hoa tím (Violet)'],
-      heartNotes: ['Hoa diên vĩ (Iris)', 'Giấy cói (Papyrus)'],
-      baseNotes: ['Gỗ đàn hương (Sandalwood)', 'Tuyết tùng (Cedarwood)', 'Da thuộc (Leather)'],
-    },
-    {
-      id: 'PROD-FM-POAL-100',
-      sku: 'FM-POAL-100',
-      name: 'Portrait of a Lady',
-      brand: 'Editions de Parfums Frédéric Malle',
-      concentration: 'Eau de Parfum',
-      concentrationKey: 'edp',
-      scentFamily: 'oriental',
-      scentFamilyLabel: 'Oriental Rose • Hoa hồng Thổ Nhĩ Kỳ & Hoắc hương',
-      gender: 'Femme',
-      description:
-        'Kiệt tác vĩ đại chứa đến 400 đóa hồng Thổ Nhĩ Kỳ trên mỗi chai 100ml kết hợp cùng hoắc hương thượng hạng, nhang trầm và gia vị huyền bí.',
-      image:
-        'https://lh3.googleusercontent.com/aida-public/AB6AXuBm3yY3I_8nddWgQvKCD0t91lH0ID6OIcqrw12qZu2wWc9d2jumgWUmyy2PitaJvUZqJaPx7JT257BPNjI9RBKjda_CR-S1qyJWXw4ikP9PbDXesX2VefW_YxkUvAO3_np9EOojZtv_LFkMhNfMLxJClSBNqbG-4u1nBc4xvVpnWMt0Emeeti-R3mAgRqbICs9WEAPI_VcX-I1akCONURkPtp6mNpW8KfIPSNBD4luCbrFYb7e_o-Gh_w',
-      isNiche: true,
-      stockStatus: 'active',
-      bottleCount: 3,
-      bottleCapacityMl: 100,
-      totalCapacityMl: 300,
-      currentJuiceMl: 235,
-      soldOrExtractedMl: 65,
-      flaconBreakdown: 'Chai #1: Còn 35ml • Chai #2, #3: Nguyên seal (200ml)',
-      variants: [
-        {
-          name: 'Vial Thử Hương (2ml)',
-          subtitle: 'Dành cho khách test mùi',
-          volumeMl: 2,
-          deductLabel: 'Trừ 2 ml',
-          price: 210000,
-          packagingSpec: 'Ống thủy tinh nắp bấm bạc',
-          isActive: true,
-        },
-        {
-          name: 'Travel Atomizer (5ml)',
-          subtitle: 'Xịt bỏ túi du lịch tiện lợi',
-          volumeMl: 5,
-          deductLabel: 'Trừ 5 ml',
-          price: 480000,
-          packagingSpec: 'Vỏ xoay kim loại Red Velvet',
-          isActive: true,
-        },
-        {
-          name: 'Signature Decant (10ml)',
-          subtitle: 'Trải nghiệm trọn vẹn 1-2 tháng',
-          volumeMl: 10,
-          deductLabel: 'Trừ 10 ml',
-          price: 920000,
-          packagingSpec: "Chai vuông dày bo góc dập logo L'Élixir",
-          isBestChoice: true,
-          isActive: true,
-        },
-        {
-          name: 'Chai Fullbox Gốc (100ml)',
-          subtitle: 'Nguyên seal nhà sản xuất',
-          volumeMl: 100,
-          deductLabel: 'Trừ 1 chai gốc',
-          price: 9200000,
-          packagingSpec: 'Hộp sách đỏ Frédéric Malle đặc trưng',
-          isActive: true,
-        },
-      ],
-      topNotes: ['Hoa hồng Thổ Nhĩ Kỳ', 'Quả mâm xôi', 'Quả lý chua đen'],
-      heartNotes: ['Hoắc hương (Patchouli)', 'Nhang trầm', 'Đinh hương'],
-      baseNotes: ['Gỗ đàn hương', 'Hổ phách', 'Xạ hương trắng'],
-    },
-    {
-      id: 'PROD-MFK-GRS-70',
-      sku: 'MFK-GRS-70',
-      name: 'Grand Soir Eau de Parfum',
-      brand: 'Maison Francis Kurkdjian',
-      concentration: 'Eau de Parfum',
-      concentrationKey: 'edp',
-      scentFamily: 'amber',
-      scentFamilyLabel: 'Ambré Oriental • Nhựa Benjoin, Vani & Đậu Tonka',
-      gender: 'Unisex',
-      description:
-        'Hương thơm tái hiện đêm Paris hoa lệ rực rỡ dưới ánh đèn vàng với hổ phách nồng ấm, nhựa bồ đề Siam và vị kem vani mịn như lụa.',
-      image:
-        'https://lh3.googleusercontent.com/aida-public/AB6AXuCsilQ89SggJQhJFMVM7sl_fCk4a_SFwL5lZuPgvzpH3mv2MdOcLnnhnOPhVifGq9kAYIqYM3rT0WLgeu-qG6HdV5YYtq85sU9D9DkL7cZeu8Y0JhRbYyn7Xo57GwvEav4usgFFmsc6RngxeMvlfsOGWQy-Jyibl832yMWsICs_cucGS1LaObw0N2L9rPEi7lQePFiwM9XLVOuDr7_kNPJI-oQJ2HzEz2Mbka-WfgUW5YcYzPEeIlpgDQ',
-      isNiche: true,
-      stockStatus: 'active',
-      bottleCount: 1,
-      bottleCapacityMl: 70,
-      totalCapacityMl: 70,
-      currentJuiceMl: 48,
-      soldOrExtractedMl: 22,
-      flaconBreakdown: 'Kho đủ cho ~4 đơn 10ml • Mức dự trữ an toàn',
-      variants: [
-        {
-          name: 'Vial Thử Hương (2ml)',
-          subtitle: 'Dành cho khách test mùi',
-          volumeMl: 2,
-          deductLabel: 'Trừ 2 ml',
-          price: 160000,
-          packagingSpec: 'Ống thủy tinh nắp bấm bạc',
-          isActive: true,
-        },
-        {
-          name: 'Travel Atomizer (5ml)',
-          subtitle: 'Xịt bỏ túi du lịch tiện lợi',
-          volumeMl: 5,
-          deductLabel: 'Trừ 5 ml',
-          price: 380000,
-          packagingSpec: 'Vỏ xoay kim loại Amber Gold',
-          isActive: true,
-        },
-        {
-          name: 'Signature Decant (10ml)',
-          subtitle: 'Trải nghiệm trọn vẹn 1-2 tháng',
-          volumeMl: 10,
-          deductLabel: 'Trừ 10 ml',
-          price: 720000,
-          packagingSpec: "Chai vuông dày bo góc dập logo L'Élixir",
-          isBestChoice: true,
-          isActive: true,
-        },
-        {
-          name: 'Chai Fullbox Gốc (70ml)',
-          subtitle: 'Nguyên seal nhà sản xuất',
-          volumeMl: 70,
-          deductLabel: 'Trừ 1 chai gốc',
-          price: 6800000,
-          packagingSpec: 'Nguyên hộp, túi giấy & Ribbon hãng',
-          isActive: true,
-        },
-      ],
-      topNotes: ['Tây Ban Nha Labdanum (Nhựa cistus)'],
-      heartNotes: ['Nhựa bồ đề (Benzoin Siam)', 'Đậu Tonka Brazil'],
-      baseNotes: ['Hổ phách (Amber Accord)', 'Vani ngọt ngào'],
-    },
-    {
-      id: 'PROD-TF-LCH-50',
-      sku: 'TF-LCH-50',
-      name: 'Lost Cherry Eau de Parfum',
-      brand: 'Tom Ford Private Blend',
-      concentration: 'Eau de Parfum',
-      concentrationKey: 'edp',
-      scentFamily: 'gourmand',
-      scentFamilyLabel: 'Warm Sweet Gourmand • Anh đào đen & Rượu Liqueur',
-      gender: 'Unisex',
-      description:
-        'Chuyến phiêu lưu khứu giác vào vùng đất cấm với anh đào chín mọng ngâm rượu anh đào Griotte và hạnh nhân đắng đầy mê hoặc.',
-      image:
-        'https://lh3.googleusercontent.com/aida-public/AB6AXuBv_wmrfYDOzH6S0we94rPKfI2ZGVxnkuyGIsABKLrPl5Gc0u68u9_qIAqIJR2i3r1gENMHrJcU4nEj8fapAwhS775AYs3xr5fUFOovoriWrmVN0osT_ZDEbPkp0yvPbSQY5Vzmo-Dn2uyin-gQZ4rMYmJ0TRiEPIONNaEI5NFf6a39nHHg5nUb-O1-aJvhIidruLVZwKdzvgvhpmY2_gz_GTP9vsUJ7V2dkZPtTr4xsHk1wur0tN4mXg',
-      isNiche: false,
-      stockStatus: 'hidden',
-      bottleCount: 0,
-      bottleCapacityMl: 50,
-      totalCapacityMl: 50,
-      currentJuiceMl: 0,
-      soldOrExtractedMl: 50,
-      flaconBreakdown: 'Chờ đợt hàng Paris về • Dự kiến 3 ngày',
-      variants: [
-        {
-          name: 'Vial Thử Hương (2ml)',
-          subtitle: 'Dành cho khách test mùi',
-          volumeMl: 2,
-          deductLabel: 'Trừ 2 ml',
-          price: 220000,
-          packagingSpec: 'Ống thủy tinh nắp bấm bạc',
-          isActive: false,
-        },
-        {
-          name: 'Travel Atomizer (5ml)',
-          subtitle: 'Xịt bỏ túi du lịch tiện lợi',
-          volumeMl: 5,
-          deductLabel: 'Trừ 5 ml',
-          price: 520000,
-          packagingSpec: 'Vỏ xoay kim loại Cherry Red',
-          isActive: false,
-        },
-        {
-          name: 'Signature Decant (10ml)',
-          subtitle: 'Trải nghiệm trọn vẹn 1-2 tháng',
-          volumeMl: 10,
-          deductLabel: 'Trừ 10 ml',
-          price: 990000,
-          packagingSpec: "Chai vuông dập logo L'Élixir",
-          isBestChoice: true,
-          isActive: false,
-        },
-        {
-          name: 'Chai Fullbox Gốc (50ml)',
-          subtitle: 'Hộp đỏ Tom Ford Private Blend',
-          volumeMl: 50,
-          deductLabel: 'Trừ 1 chai gốc',
-          price: 9800000,
-          packagingSpec: 'Hộp mica đỏ nguyên seal',
-          isActive: false,
-        },
-      ],
-      topNotes: ['Anh đào đen (Black Cherry)', 'Rượu Cherry Liqueur', 'Hạnh nhân đắng'],
-      heartNotes: ['Xi-rô anh đào Griotte', 'Hoa hồng Thổ Nhĩ Kỳ', 'Hoa nhài Sambac'],
-      baseNotes: ['Nhựa Peru Balsam', 'Đậu Tonka nướng', 'Gỗ đàn hương', 'Cỏ vetiver'],
-    },
-  ]);
+  // Danh sách sản phẩm nước hoa nạp từ MongoDB REST API
+  readonly products = signal<AdminProductItem[]>([]);
 
   // Bộ lọc
   readonly searchQuery = signal<string>('');
   readonly concentrationFilter = signal<string>('');
   readonly scentFilter = signal<string>('');
   readonly stockStatusFilter = signal<'all' | 'active' | 'low' | 'hidden'>('all');
+
+
+  ngOnInit(): void {
+    const current = this.apiService.products();
+    if (current && current.length > 0) {
+      this.products.set(current.map((p) => this.mapProductToAdminItem(p)));
+    }
+
+    this.apiService
+      .fetchProducts()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((prods) => {
+        if (prods && prods.length > 0) {
+          this.products.set(prods.map((p) => this.mapProductToAdminItem(p)));
+        }
+      });
+  }
+
+  private mapProductToAdminItem(p: Product): AdminProductItem {
+    const concKey: 'extrait' | 'edp' | 'edt' | 'cologne' =
+      p.concentration.toLowerCase().includes('extrait')
+        ? 'extrait'
+        : p.concentration.toLowerCase().includes('cologne')
+          ? 'cologne'
+          : p.concentration.toLowerCase().includes('toilette')
+            ? 'edt'
+            : 'edp';
+
+    const genderVal: 'Homme' | 'Femme' | 'Unisex' =
+      p.gender === 'Men' ? 'Homme' : p.gender === 'Women' ? 'Femme' : 'Unisex';
+
+    const bottleCapacity = p.originalVolumeMl || 100;
+    const bottleCount = 2;
+    const totalCapacity = bottleCount * bottleCapacity;
+    const currentJuice = Math.round(bottleCapacity * 0.85);
+    const soldOrExtracted = Math.max(0, totalCapacity - currentJuice);
+
+    const variants: AdminProductVariant[] = (p.variants || []).map((v) => ({
+      name: v.label || `${v.volumeMl}ml Decant`,
+      subtitle: v.volumeMl >= 50 ? 'Chai Fullbox Seal' : `Dung tích trải nghiệm ${v.volumeMl}ml`,
+      volumeMl: v.volumeMl,
+      deductLabel: `Trừ ${v.volumeMl} ml`,
+      price: v.price,
+      packagingSpec: v.volumeMl >= 50 ? 'Nguyên hộp & seal hãng' : 'Ống Borosilicate nắp vàng',
+      isBestChoice: v.volumeMl === 10,
+      isActive: v.isAvailable !== false && (v.stock === undefined || v.stock > 0),
+      isOutOfStock: v.isAvailable === false || v.stock === 0,
+    }));
+
+    return {
+      id: p.id,
+      sku: (p.variants && p.variants[0]?.sku) || `AUT-${p.id.slice(-6).toUpperCase()}`,
+      name: p.name,
+      brand: p.brand,
+      concentration: p.concentration,
+      concentrationKey: concKey,
+      scentFamily: 'amber',
+      scentFamilyLabel: p.description ? p.description.slice(0, 45) : 'Hương Niche Độc Bản',
+      gender: genderVal,
+      description: p.description,
+      image: p.images && p.images.length > 0 ? p.images[0] : 'assets/images/default-perfume.jpg',
+      isNiche: true,
+      stockStatus: currentJuice < 15 ? 'low' : p.isActive ? 'active' : 'hidden',
+      bottleCount,
+      bottleCapacityMl: bottleCapacity,
+      totalCapacityMl: totalCapacity,
+      currentJuiceMl: currentJuice,
+      soldOrExtractedMl: soldOrExtracted,
+      flaconBreakdown: `Chai #1: Đang chiết (${currentJuice}ml)`,
+      variants,
+      topNotes: p.scentNotes?.top || [],
+      heartNotes: p.scentNotes?.middle || [],
+      baseNotes: p.scentNotes?.base || [],
+    };
+  }
 
   resetFilters(): void {
     this.searchQuery.set('');
@@ -423,11 +174,11 @@ export class ProductsComponent {
   // Thông báo phản hồi Toast
   readonly toastMessage = signal<string | null>(null);
 
-  // Thống kê nhanh cấp cao (Top Highlights)
-  readonly totalDecantMl = signal<number>(14850);
-  readonly activeFlaconBottles = signal<number>(128);
-  readonly averageMargin = signal<number>(342);
-  readonly totalSkuCount = signal<number>(412);
+  // Thống kê động theo kho nước hoa thực tế
+  readonly totalSkuCount = computed(() => this.products().length);
+  readonly activeFlaconBottles = computed(() => this.products().reduce((sum, p) => sum + p.bottleCount, 0));
+  readonly totalDecantMl = computed(() => this.products().reduce((sum, p) => sum + p.currentJuiceMl, 0));
+  readonly averageMargin = signal<number>(68);
 
   readonly lowStockCount = computed(() => {
     return this.products().filter((p) => p.stockStatus === 'low').length;
@@ -508,7 +259,7 @@ export class ProductsComponent {
   readonly refillAction = signal<'add' | 'adjust'>('add');
   readonly refillBottleCount = signal<number>(1);
   readonly refillNote = signal<string>(
-    'Ngọc Trâm (Senior Sommelier) - Khui thêm phục vụ đơn VIP'
+    'Sommelier Trực Ca - Khui thêm chai gốc phục vụ điều phối chiết'
   );
 
   // Mở Drawer thêm mới hoặc chỉnh sửa

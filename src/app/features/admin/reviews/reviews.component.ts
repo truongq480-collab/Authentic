@@ -39,110 +39,6 @@ export interface CustomerReviewItem {
   isVerifiedPurchase: boolean;
 }
 
-const FALLBACK_ADMIN_REVIEWS: CustomerReviewItem[] = [
-  {
-    id: 'REV-01',
-    customerName: 'Nguyễn Ngọc Trâm',
-    customerAvatar:
-      'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=300&auto=format&fit=crop',
-    customerTier: 'VIP Diamond',
-    productName: 'Baccarat Rouge 540 Extrait',
-    productBrand: 'Maison Francis Kurkdjian',
-    productImage:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuDYEa1Iw0RElNp2ZlzrnhWy5yClQI1e-4UWhCX14iaT-RrtvZRfKXB3o5Jk22UrsYMxdJAso-Q-94Y8GOUg2juacTScyWnT7wLQdDHwe0ItskE7OhC7kQUABQrX5EUgtl1svHHC0SFq-KzZ4In7TY5TCM6OiFqoWA0qj5pdMZ6lEslElpHz4IHDR9o3tTaVZ5Rb4603i_WzJ0knAZmvv-NPT2YXnIYb2fO0oCNZcxDiWfMZfwQ-S9dq1Q',
-    rating: 5,
-    title: 'Hương hạnh nhân đắng và nghệ tây đỉnh cao!',
-    content:
-      'Độ bám tỏa vượt trội trên 14 tiếng. Đóng gói xe lạnh chuyên nghiệp, hộp nhung sang trọng và ống chiết khắc logo vàng rất tinh xảo. Rất xứng đáng là chai chữ ký của mình.',
-    date: '19/10/2026',
-    status: 'approved',
-    statusLabel: 'Đã Duyệt',
-    isVerifiedPurchase: true,
-    adminReply:
-      'Cảm ơn chị Ngọc Trâm đã luôn tin tưởng Salon Privé! Bản Extrait 540 khi kết hợp cùng áo dạ mùa lạnh sẽ tỏa hương nghệ tây vô cùng quý phái.',
-  },
-  {
-    id: 'REV-02',
-    customerName: 'Lê Hoàng Yến',
-    customerAvatar:
-      'https://images.unsplash.com/photo-1517841905240-472988babdf9?q=80&w=300&auto=format&fit=crop',
-    customerTier: 'VIP Gold',
-    productName: 'Santal 33 Eau de Parfum',
-    productBrand: 'Le Labo Fragrances',
-    productImage:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuDMcD_OIYAKxaTIOpaadKfVh04G-GEeiu1Qo3RtgL3rIDO0Z_OsvFzGyS9l4V2rSdFrCJGnDERNmHe8qDn3bb8l4C64hS7j1UvOO42m625dl5MCyUsvUKJmLJ89vrBFJAetmPdRkmbqph012lXlRU7vZ1VNo-NYUTukaaiKh9MOO5otzpyXOOrTlX7xzm81Q8eeBGyptfh5EsrOGYrLkLpeMQoZ0yK82DaMDDNzisQ8icDXbJGKSty0Aw',
-    rating: 5,
-    title: 'Mùi gỗ đàn hương khô ráo, đẳng cấp công sở',
-    content:
-      'Dùng đi họp đối tác tạo cảm giác rất uy tín và đĩnh đạc. Quy trình chiết trơ khí Argon giữ được 100% tầng hương gốc, không hề bị oxy hóa.',
-    date: '17/10/2026',
-    status: 'approved',
-    statusLabel: 'Đã Duyệt',
-    isVerifiedPurchase: true,
-  },
-  {
-    id: 'REV-03',
-    customerName: 'Trần Minh Quân',
-    customerAvatar:
-      'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=300&auto=format&fit=crop',
-    customerTier: 'Privé Silver',
-    productName: "Angels' Share by Kilian",
-    productBrand: 'Kilian Paris',
-    productImage:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuB68ULd_Apd3-5U873JcrqDity07omHIamXvdk2GNmjf73QVCnpPETmCdMnVIUaeaZv8JE4gEIIUmAYYPySCtgyhCE2k3pAz-Xp_nFn2mJsjs0B458qqF_AFWp1aHR1ZDXYmsgpFk7aROr9agOo_3EssNBCDgPH9B9RMP9JnS029X44QBbH_KL__H0vAV4tP1ssT8AfuUEDKKRNk1VtmbmORylanx3J1b2Ui3xsuKmjeSDgMFqwUxrLUw',
-    rating: 4,
-    title: 'Vị rượu Cognac ủ sồi ngọt say, giao hàng cần nhanh hơn',
-    content:
-      'Hương rượu quế và đậu tonka nồng nàn mùa thu đông. Nước hoa tuyệt hảo 10/10, chỉ có bên giao nhận chuyển phát mất gần 2 ngày thay vì hỏa tốc 2 giờ nội thành.',
-    date: '14/10/2026',
-    status: 'pending',
-    statusLabel: 'Chờ Duyệt',
-    isVerifiedPurchase: true,
-  },
-  {
-    id: 'REV-04',
-    customerName: 'Vũ Đức Thịnh',
-    customerAvatar:
-      'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=300&auto=format&fit=crop',
-    customerTier: 'VIP Diamond',
-    productName: 'Aventus Eau de Parfum (Batch 2024)',
-    productBrand: 'Creed Fragrances',
-    productImage:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuBNfbZxsU1YucxoKhE_EpJ4Nz-rLznbxyREFD3qrCdY0Ks8c63w7h3RhrKxP8JKo01WBU71V1fokpTh7DYjXoKmIZ2vzRS46RmNHhIDJWBfQ8Mx7_jEVYtZ-yUjNq2xA_2R0ryIei9yFpggf9A1ZVbg29pO6Xv-H8c91-ww8DtTFioxPgJFJdiqyzR9t3oRhlXtWIwqiasZeIa-wT1heRKO6pVHtGDc4ZgZxxi2s8O8hFb5JfI7jUbJgA',
-    rating: 5,
-    title: 'Lô Batch 2024 dứa khói siêu mượt!',
-    content:
-      'Dùng Aventus hơn 6 năm nay, lô batch này cực kỳ đậm đà. Nốt khói bạch dương hòa cùng long diên hương lưu trên áo vest 2 ngày liền.',
-    date: '11/10/2026',
-    status: 'approved',
-    statusLabel: 'Đã Duyệt',
-    isVerifiedPurchase: true,
-    adminReply:
-      'Cảm ơn anh Thịnh! AUTHENTIC luôn tuyển chọn các lô Batch Aventus chất lượng cao nhất phục vụ Thượng Khách VIP.',
-  },
-  {
-    id: 'REV-05',
-    customerName: 'Phạm Quỳnh Anh',
-    customerAvatar:
-      'https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=300&auto=format&fit=crop',
-    customerTier: 'Thành viên mới',
-    productName: 'Lost Cherry Eau de Parfum',
-    productBrand: 'Tom Ford Private Blend',
-    productImage:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuARHMxq1QqMkKgo-6s2ioKt5HB61DiRhjtVUTWTOarsI1Q3nrBo4XKXC2w4DZcH9w9b-hLAk2n6A_fFVEcRwQ4MNemjVv10t-la3Vv-AUTeoNNGuM0neFGkbaat8QivnDlDtozhjshSyqbLk905VVmibGrZanyEm9FIDRIUCOI40glyGhGSe20UgJ_YvynQteX-uMJVaq8LcMOXQ73k_p-vmXkr_W-mvV0vg3oK2gBIoDa1pWvQJkQ-BA',
-    rating: 3,
-    title: 'Mùi anh đào quyến rũ nhưng độ tỏa hơi nhẹ',
-    content:
-      'Vị anh đào rượu nồng nàn trong 2 giờ đầu, sau đó chỉ bám thoang thoảng gần sát da. Có lẽ do cơ địa của mình không hợp nốt ngọt.',
-    date: '08/10/2026',
-    status: 'approved',
-    statusLabel: 'Đã Duyệt',
-    isVerifiedPurchase: true,
-    adminReply:
-      'Chào bạn Quỳnh Anh, Lost Cherry thuộc nhóm Oriental Amber nên tỏa hương ở cự ly thanh lịch 1 cánh tay. Bạn có thể thử layer nhẹ với Santal 33 để tăng độ khuếch tán nhé!',
-  },
-];
-
 @Component({
   selector: 'app-reviews',
   imports: [CommonModule, FormsModule],
@@ -163,7 +59,7 @@ export class ReviewsComponent implements OnInit {
   readonly selectedReviewForReply = signal<CustomerReviewItem | null>(null);
   readonly replyText = signal<string>('');
 
-  readonly reviewsList = signal<CustomerReviewItem[]>(FALLBACK_ADMIN_REVIEWS);
+  readonly reviewsList = signal<CustomerReviewItem[]>([]);
 
   readonly filteredReviews = computed(() => {
     const q = this.searchQuery().trim().toLowerCase();
