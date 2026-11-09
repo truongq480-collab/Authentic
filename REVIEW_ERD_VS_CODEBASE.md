@@ -46,34 +46,32 @@ Theo chỉ đạo dứt khoát của Chủ sở hữu dự án:
 
 ## 3. KẾ HOẠCH HÀNH ĐỘNG TRIỂN KHAI THEO CHUẨN BẮT BUỘC ERD
 
-### Giai đoạn 1: Bắt Buộc Đăng Nhập Khi Thanh Toán (Mandatory Authenticated Checkout)
-- [ ] **1.1. Backend Guard & Model (`order.model.ts` & `order.service.ts`)**:
+### Giai đoạn 1: Bắt Buộc Đăng Nhập Khi Thanh Toán (Mandatory Authenticated Checkout) - [x] HOÀN TẤT
+- [x] **1.1. Backend Guard & Model (`order.model.ts` & `order.service.ts`)**:
   - Đặt `userId` là trường bắt buộc trong `OrderSchema` cho kênh `ONLINE`:
     ```typescript
     userId: { type: String, required: true, index: true }
     ```
-  - Trong `createOrder`: Chặn triệt để và trả về HTTP `401 Unauthorized` nếu request từ Web không có `userId` hợp lệ.
-- [ ] **1.2. Frontend Checkout Guard (`checkout.component.ts` & Auth Modal)**:
-  - Kiểm tra trạng thái `authService.isLoggedIn()`:
-    - Nếu đã đăng nhập: Tự động tải thông tin hồ sơ và sổ địa chỉ `user.addresses` lên form thanh toán.
-    - Nếu chưa đăng nhập: Hiển thị ngay thông báo bắt buộc đăng nhập, mở `AuthModalComponent`, hoặc chuyển hướng kèm URL callback để sau khi đăng nhập xong khách quay lại đúng bước thanh toán.
+  - Trong `createOrder`: Chặn triệt để và trả về HTTP `401 Unauthorized` nếu request từ Web không có `userId` hợp lệ. Đã có unit test tự động xác thực.
+- [x] **1.2. Frontend Checkout Guard (`checkout.component.ts`, `cart-page.component.ts`, `auth.guard.ts`)**:
+  - `authGuard` bảo vệ toàn diện `/checkout` và `/cart/checkout`, tự động điều hướng an toàn kèm query param `returnUrl` và mở Auth Modal.
+  - Tự động nạp thông tin hồ sơ và sổ địa chỉ `user.addresses` ngay khi khách đăng nhập thành công qua Angular `effect()`.
 
-### Giai đoạn 2: Chuẩn Hóa Collection `payment_methods` (Lựa chọn B)
-- [ ] **2.1. Backend Model (`src/server/models/payment-method.model.ts`)**:
-  - Tạo Schema `PaymentMethod`: `id`, `code`, `name`, `description`, `icon`, `isActive`, `sortOrder`, `applicableChannels`.
-- [ ] **2.2. Seed Data (`seed.ts`)**:
-  - Khởi tạo 4 phương thức thanh toán chuẩn:
-    1. `COD`: Thanh toán tiền mặt khi nhận hàng
-    2. `VIETQR`: Chuyển khoản ngân hàng quét mã QR động (VietQR PRO)
-    3. `VNPAY`: Cổng thanh toán trực tuyến thẻ ATM / Visa / Mastercard
-    4. `MOMO`: Ví điện tử MoMo
-- [ ] **2.3. RESTful API (`payment-method.routes.ts`)**:
+### Giai đoạn 2: Chuẩn Hóa Collection `payment_methods` (Lựa chọn B) - [x] HOÀN TẤT
+- [x] **2.1. Backend Model (`src/server/models/payment-method.model.ts`)**:
+  - Tạo Schema `PaymentMethod`: `id`, `code`, `name`, `description`, `icon`, `isActive`, `displayOrder`, `instructions`.
+- [x] **2.2. Seed Data & Defaults**:
+  - Tự động khởi tạo 6 phương thức thanh toán chuẩn Haute Parfumerie: `VIETQR`, `COD`, `MOMO`, `VNPAY`, `CARD`, `CASH`.
+- [x] **2.3. RESTful API (`payment-method.routes.ts`)**:
   - `GET /api/v1/payment-methods`: Trả về các phương thức đang hoạt động (`isActive: true`) cho trang Checkout.
-  - `GET /api/v1/admin/payment-methods`: Dành cho Admin xem toàn bộ.
-  - `PATCH /api/v1/admin/payment-methods/:id/toggle`: Admin bật/tắt phương thức.
-- [ ] **2.4. Frontend Checkout Integration**:
-  - `CheckoutComponent` gọi API tải danh sách phương thức thanh toán động thay cho danh sách hardcode.
-  - Đơn hàng lưu `paymentMethodId` trỏ trực tiếp đến ID của phương thức thanh toán.
+  - `GET /api/v1/payment-methods/:id`: Lấy chi tiết phương thức.
+  - `POST /api/v1/payment-methods`: Admin cấu hình thêm phương thức thanh toán.
+  - `PATCH /api/v1/payment-methods/:id`: Admin cập nhật phương thức thanh toán.
+  - `PATCH /api/v1/payment-methods/:id/toggle`: Admin bật/tắt phương thức.
+- [x] **2.4. Frontend Checkout Integration**:
+  - `apiService.fetchPaymentMethods()` tải danh sách phương thức thanh toán động từ server.
+  - `CheckoutComponent` render danh sách cổng thanh toán động bám sát cấu hình server.
+  - Đơn hàng lưu vết `paymentMethod` và `paymentMethodId` trỏ trực tiếp đến phương thức thanh toán.
 
 ### Giai đoạn 3: Lưu Vết Voucher Trên Đơn Hàng (`orders.voucher_id`)
 - [ ] **3.1. Cập nhật `order.model.ts`**:
