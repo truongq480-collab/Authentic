@@ -672,49 +672,40 @@
           </header>
 
           <div class="checkout-gateway-list">
-            <!-- Gateway 1: VietQR (Khuyên dùng) -->
+            @for (method of paymentMethods(); track method.id) {
             <label class="checkout-gateway-card"
-              [class.checkout-gateway-card--selected]="selectedPayment() === 'vietqr'" (click)="setPayment('vietqr')">
+              [class.checkout-gateway-card--selected]="selectedPaymentCode() === method.code"
+              (click)="setPaymentByCode(method.code)">
               <div class="checkout-gateway-card__top">
                 <div class="checkout-gateway-card__left">
-                  <input type="radio" name="payment_method" value="vietqr" class="checkout-gateway-card__radio"
-                    [checked]="selectedPayment() === 'vietqr'" />
+                  <input type="radio" name="payment_method" [value]="method.code" class="checkout-gateway-card__radio"
+                    [checked]="selectedPaymentCode() === method.code" />
                   <span class="material-symbols-outlined checkout-gateway-card__icon">
-                    qr_code_scanner
+                    {{ method.icon || 'payments' }}
                   </span>
                   <strong class="checkout-gateway-card__name">
-                    Chuyển khoản VietQR 24/7 (Quét mã xác thực tự động)
+                    {{ method.name }}
                   </strong>
                 </div>
+                @if (method.code === 'VIETQR') {
                 <span class="checkout-gateway-card__rec-badge">Khuyên Dùng</span>
+                } @else if (method.code === 'COD') {
+                <span class="checkout-gateway-card__info-note">Đồng kiểm hàng</span>
+                } @else {
+                <span class="checkout-gateway-card__badge-tag">Bảo Mật</span>
+                }
               </div>
               <p class="checkout-gateway-card__desc">
-                Hệ thống tự động kích hoạt mã QR tích hợp số tiền và cú pháp riêng. Đơn hàng được phê duyệt chuyển kho
-                đóng gói chỉ trong 30 giây sau khi chuyển thành công.
+                {{ method.description }}
               </p>
-            </label>
-
-            <!-- Gateway 2: COD -->
-            <label class="checkout-gateway-card" [class.checkout-gateway-card--selected]="selectedPayment() === 'cod'"
-              (click)="setPayment('cod')">
-              <div class="checkout-gateway-card__top">
-                <div class="checkout-gateway-card__left">
-                  <input type="radio" name="payment_method" value="cod" class="checkout-gateway-card__radio"
-                    [checked]="selectedPayment() === 'cod'" />
-                  <span class="material-symbols-outlined checkout-gateway-card__icon">
-                    local_shipping
-                  </span>
-                  <strong class="checkout-gateway-card__name">
-                    COD - Thanh toán tiền mặt khi nhận hàng
-                  </strong>
-                </div>
-                <span class="checkout-gateway-card__info-note">Kiểm tra trước khi trả</span>
+              @if (method.instructions && selectedPaymentCode() === method.code) {
+              <div class="checkout-gateway-card__instructions">
+                <span class="material-symbols-outlined">info</span>
+                <span>{{ method.instructions }}</span>
               </div>
-              <p class="checkout-gateway-card__desc">
-                Quý khách được quyền mở hộp đồng kiểm ngoại quan và thử tia xịt chai chiết trước khi ký xác nhận với
-                shipper.
-              </p>
+              }
             </label>
+            }
           </div>
         </section>
       </div>
@@ -1184,32 +1175,29 @@
         </div>
         }
 
-        <!-- Thanh Trạng Thái & Phương Thức Thanh Toán (VietQR hoặc COD) -->
+        <!-- Thanh Trạng Thái & Phương Thức Thanh Toán (ERD Bảng 3.1 & 3.3) -->
         <div class="checkout-waybill-card__payment-bar"
-          [class.checkout-waybill-card__payment-bar--paid]="selectedPayment() === 'vietqr'"
-          [class.checkout-waybill-card__payment-bar--cod]="selectedPayment() === 'cod'">
+          [class.checkout-waybill-card__payment-bar--paid]="isPaymentPaid()"
+          [class.checkout-waybill-card__payment-bar--cod]="selectedPaymentCode() === 'COD'">
           <div class="checkout-waybill-card__payment-left">
             <span class="material-symbols-outlined checkout-waybill-card__payment-icon">
-              {{ selectedPayment() === 'vietqr' ? 'verified_user' : 'payments' }}
+              {{ isPaymentPaid() ? 'verified_user' : 'payments' }}
             </span>
             <div class="checkout-waybill-card__payment-meta">
               <strong class="checkout-waybill-card__payment-title">
-                {{ selectedPayment() === 'vietqr' ? 'Chuyển Khoản VietQR 24/7' : 'Thanh Toán Tiền Mặt Khi Nhận Hàng
-                (COD)' }}
+                {{ selectedPaymentMethod()?.name || (selectedPaymentCode() === 'COD' ? 'Thanh Toán Tiền Mặt Khi Nhận Hàng (COD)' : 'Chuyển Khoản Trực Tuyến') }}
               </strong>
               <p class="checkout-waybill-card__payment-sub">
                 {{
-                selectedPayment() === 'vietqr'
-                ? 'Hệ thống đã xác thực giao dịch chuyển khoản trực tuyến. Đơn hàng không phát sinh bất kỳ khoản phí nào
-                khi nhận.'
-                : 'Quý khách vui lòng chuẩn bị đúng số tiền mặt khi nhận hàng. Quý khách được quyền mở hộp đồng kiểm
-                ngoại quan trước khi trả tiền.'
+                isPaymentPaid()
+                ? 'Hệ thống đã xác thực giao dịch chuyển khoản trực tuyến. Đơn hàng không phát sinh bất kỳ khoản phí nào khi nhận.'
+                : 'Quý khách vui lòng chuẩn bị đúng số tiền mặt khi nhận hàng. Quý khách được quyền mở hộp đồng kiểm ngoại quan trước khi trả tiền.'
                 }}
               </p>
             </div>
           </div>
           <div class="checkout-waybill-card__payment-right">
-            @if (selectedPayment() === 'vietqr') {
+            @if (isPaymentPaid()) {
             <span class="checkout-waybill-card__payment-tag checkout-waybill-card__payment-tag--paid">
               <span class="material-symbols-outlined">check_circle</span>
               <span>ĐÃ THANH TOÁN 100%</span>

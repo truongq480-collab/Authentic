@@ -19,6 +19,7 @@ import { BrandInfo } from '../models/brand.model';
 import { Order, OrderDecantStatus, OrderChannel, DecantOrderItem, CustomerOrderInfo, PaymentStatus, VatInvoiceInfo, GiftPackagingSelection } from '../models/order.model';
 import { StorageService, STORAGE_KEYS } from './storage.service';
 import { ApiResponse, PaginatedResponse } from '../models/api-response.model';
+import { PaymentMethod, FALLBACK_PAYMENT_METHODS } from '../models/payment-method.model';
 
 /** Bộ lọc tìm kiếm sản phẩm */
 export interface ProductFilter {
@@ -42,7 +43,8 @@ export interface CreateOrderDto {
   discountAmount?: number;
   shippingFee?: number;
   finalTotal: number;
-  paymentMethod: 'CASH' | 'VIETQR' | 'CARD' | 'COD';
+  paymentMethod: 'CASH' | 'VIETQR' | 'CARD' | 'COD' | 'MOMO' | 'VNPAY' | string;
+  paymentMethodId?: string;
   paymentStatus?: PaymentStatus;
   cashierName?: string;
   shippingMethod?: 'express_2h' | 'standard';
@@ -71,6 +73,7 @@ export class ApiService {
       this.fetchProducts().pipe(take(1)).subscribe();
       this.fetchBrands().pipe(take(1)).subscribe();
       this.fetchOrders().pipe(take(1)).subscribe();
+      this.fetchPaymentMethods().pipe(take(1)).subscribe();
 
       // Tự động kiểm tra và đồng bộ đơn hàng tồn đọng sau 3 giây
       setTimeout(() => this.syncPendingOrders(), 3000);
@@ -87,6 +90,11 @@ export class ApiService {
 
   /** Danh sách các nhà hương Niche nổi tiếng thế giới nạp từ MongoDB */
   readonly brands = signal<BrandInfo[]>([]);
+
+  /**
+   * Danh mục phương thức thanh toán động nạp từ MongoDB qua /api/v1/payment-methods (ERD Bảng 3.1)
+   */
+  readonly paymentMethods = signal<PaymentMethod[]>(FALLBACK_PAYMENT_METHODS);
 
   /**
    * Danh sách đơn hàng toàn hệ thống nạp từ MongoDB qua /api/orders
@@ -288,6 +296,7 @@ export class ApiService {
       shippingFee: dto.shippingFee ?? 0,
       finalTotal: dto.finalTotal,
       paymentMethod: dto.paymentMethod,
+      paymentMethodId: dto.paymentMethodId,
       paymentStatus: dto.paymentStatus ?? (dto.orderChannel === 'POS' ? 'PAID' : 'UNPAID'),
       cashierName: dto.cashierName,
       receiptPrintCount: 0,
@@ -476,6 +485,29 @@ export class ApiService {
             error?.message || error
           );
           return of(this.brands());
+        })
+      );
+  }
+
+  /**
+   * Tải danh mục phương thức thanh toán động từ Backend REST API (ERD Bảng 3.1)
+   */
+  fetchPaymentMethods(): Observable<PaymentMethod[]> {
+    return this.http
+      .get<ApiResponse<PaymentMethod[]>>(`${environment.apiUrl}/payment-methods`)
+      .pipe(
+        map((response) => response?.data || []),
+        tap((data) => {
+          if (Array.isArray(data) && data.length > 0) {
+            this.paymentMethods.set(data);
+          }
+        }),
+        catchError((error) => {
+          console.warn(
+            '[ApiService] Không thể kết nối API Phương thức thanh toán (/api/v1/payment-methods), sử dụng cấu hình mặc định:',
+            error?.message || error
+          );
+          return of(this.paymentMethods());
         })
       );
   }

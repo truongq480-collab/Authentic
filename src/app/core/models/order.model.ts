@@ -89,7 +89,8 @@ export interface Order {
   discountAmount: number;
   shippingFee: number;
   finalTotal: number;
-  paymentMethod: 'CASH' | 'VIETQR' | 'CARD' | 'COD';
+  paymentMethod: 'CASH' | 'VIETQR' | 'CARD' | 'COD' | 'MOMO' | 'VNPAY' | string;
+  paymentMethodId?: string;
   paymentStatus: PaymentStatus;
   cashierName?: string;
   /** Thời điểm in hóa đơn nhiệt K80 gần nhất */

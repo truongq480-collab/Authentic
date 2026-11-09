@@ -14,6 +14,7 @@ import { ApiService } from '../../../core/services/api.service';
 import { AuthService, UserProfile } from '../../../core/services/auth.service';
 import { StorageService } from '../../../core/services/storage.service';
 import { UserAddressItem } from '../../profile/models/profile.model';
+import { PaymentMethod } from '../../../core/models/payment-method.model';
 import { DecantOrderItem, Order, VatInvoiceInfo, GiftBoxType, CalligraphyStyle, GiftPackagingSelection } from '../../../core/models/order.model';
 import { AdministrativeProvince, AdministrativeDistrict, AdministrativeWard } from '../../../core/models/location.model';
 import { POST_MERGER_VIETNAM_LOCATIONS } from '../../../core/constants/vietnam-locations.constant';
@@ -105,6 +106,9 @@ export class CheckoutComponent implements OnInit, OnDestroy {
       this.authService.openLogin();
       this.showToast('Quý khách vui lòng đăng nhập tài khoản để tiến hành thanh toán (ERD Bảng 3.3).');
     }
+
+    // Tự động tải danh mục phương thức thanh toán mới nhất từ API (ERD Bảng 3.1)
+    this.apiService.fetchPaymentMethods().subscribe();
 
     // Tự động nạp thông tin địa chỉ mặc định từ tài khoản người dùng đang đăng nhập
     this.populateUserAddress(this.authService.currentUser());
@@ -210,8 +214,23 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   // --- PHƯƠNG THỨC GIAO HÀNG (SECTION 2) ---
   readonly shippingMethod = signal<'express_2h' | 'standard'>('express_2h');
 
-  // --- PHƯƠNG THỨC THANH TOÁN (SECTION 3: VIETQR HOẶC COD) ---
-  readonly selectedPayment = signal<'vietqr' | 'cod'>('vietqr');
+  // --- PHƯƠNG THỨC THANH TOÁN ĐỘNG (BẢNG 3.1 ERD: payment_methods) ---
+  readonly paymentMethods = this.apiService.paymentMethods;
+  readonly selectedPaymentCode = signal<string>('VIETQR');
+
+  readonly selectedPaymentMethod = computed<PaymentMethod | undefined>(() => {
+    const list = this.paymentMethods();
+    return list.find((m) => m.code === this.selectedPaymentCode()) || list[0];
+  });
+
+  readonly isPaymentPaid = computed<boolean>(() => {
+    const code = this.selectedPaymentCode();
+    return code === 'VIETQR' || code === 'MOMO' || code === 'VNPAY' || code === 'CARD';
+  });
+
+  readonly selectedPayment = computed<'vietqr' | 'cod'>(() => {
+    return this.selectedPaymentCode() === 'COD' ? 'cod' : 'vietqr';
+  });
 
   // --- TRẠNG THÁI HOÀN TẤT ĐƠN HÀNG & POPUP VIETQR MODAL ---
   readonly isOrderPlaced = signal<boolean>(false);
@@ -351,10 +370,26 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Chọn phương thức thanh toán (VietQR hoặc COD)
+   * Chọn phương thức thanh toán
    */
-  setPayment(method: 'vietqr' | 'cod'): void {
-    this.selectedPayment.set(method);
+  setPayment(method: 'vietqr' | 'cod' | string): void {
+    const code = method.toUpperCase();
+    this.selectedPaymentCode.set(code);
+    const found = this.paymentMethods().find((m) => m.code === code);
+    if (found) {
+      this.showToast(`Đã chọn phương thức: ${found.name}`);
+    }
+  }
+
+  /**
+   * Chọn phương thức thanh toán theo mã Code động (ERD Bảng 3.1)
+   */
+  setPaymentByCode(code: string): void {
+    this.selectedPaymentCode.set(code);
+    const found = this.paymentMethods().find((m) => m.code === code);
+    if (found) {
+      this.showToast(`Đã chọn phương thức: ${found.name}`);
+    }
   }
 
   /**
@@ -670,6 +705,15 @@ export class CheckoutComponent implements OnInit, OnDestroy {
       cardCalligraphyStyle: this.cardCalligraphyStyle(),
     };
 
+    const activePayment = this.selectedPaymentMethod();
+    const paymentCode = activePayment?.code || this.selectedPaymentCode();
+    const paymentMethodId = activePayment?.id;
+    const isOnlinePaid =
+      paymentCode === 'VIETQR' ||
+      paymentCode === 'MOMO' ||
+      paymentCode === 'VNPAY' ||
+      paymentCode === 'CARD';
+
     const order = this.apiService.createOrder({
       orderChannel: 'ONLINE',
       userId: user.id,
@@ -684,8 +728,9 @@ export class CheckoutComponent implements OnInit, OnDestroy {
       discountAmount: this.vipDiscountAmount() + this.voucherDiscountAmount(),
       shippingFee: this.shippingFee(),
       finalTotal: finalAmount,
-      paymentMethod: this.selectedPayment() === 'vietqr' ? 'VIETQR' : 'COD',
-      paymentStatus: this.selectedPayment() === 'cod' ? 'UNPAID' : 'PAID',
+      paymentMethod: paymentCode,
+      paymentMethodId: paymentMethodId,
+      paymentStatus: isOnlinePaid ? 'PAID' : 'UNPAID',
       shippingMethod: this.shippingMethod(),
       vatInvoice: vatData,
       giftPackaging: giftPackagingData,
@@ -697,7 +742,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     this.storage.setItem('authentic_last_placed_order_id', order.id);
     this.cartService.clearCart();
 
-    if (this.selectedPayment() === 'vietqr') {
+    if (paymentCode === 'VIETQR') {
       // Mở ngay Cửa Sổ Cổng Thanh Toán VietQR 24/7 trực tiếp trên màn hình
       this.openQrModal();
     } else {

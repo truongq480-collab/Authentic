@@ -15,7 +15,7 @@ export type OrderDecantStatus =
   | 'COMPLETED'
   | 'CANCELLED';
 export type PaymentStatus = 'UNPAID' | 'PAID' | 'REFUNDED';
-export type PaymentMethod = 'CASH' | 'VIETQR' | 'CARD' | 'COD';
+export type PaymentMethod = 'CASH' | 'VIETQR' | 'CARD' | 'COD' | 'MOMO' | 'VNPAY' | string;
 
 export interface IDecantOrderItem {
   itemId: string;
@@ -63,6 +63,7 @@ export interface IOrder extends Document {
   shippingFee: number;
   finalTotal: number;
   paymentMethod: PaymentMethod;
+  paymentMethodId?: string;
   paymentStatus: PaymentStatus;
   cashierName?: string;
   receiptPrintedAt?: Date;
@@ -144,9 +145,9 @@ const OrderSchema = new Schema<IOrder>(
     discountAmount: { type: Number, default: 0, min: 0 },
     shippingFee: { type: Number, default: 0, min: 0 },
     finalTotal: { type: Number, required: true, min: 0 },
+    paymentMethodId: { type: String, index: true },
     paymentMethod: {
       type: String,
-      enum: ['CASH', 'VIETQR', 'CARD', 'COD'],
       required: true,
     },
     paymentStatus: {

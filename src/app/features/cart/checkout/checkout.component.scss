@@ -1727,6 +1727,39 @@
       padding-left: 0;
     }
   }
+
+  &__badge-tag {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    background: rgba(20, 18, 16, 0.08);
+    color: $color-obsidian;
+    border: 1px solid rgba(20, 18, 16, 0.15);
+    padding: 2px 8px;
+    border-radius: 2px;
+  }
+
+  &__instructions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: 46px;
+    padding: 6px 10px;
+    background: #fbf9f5;
+    border-left: 2px solid $color-primary;
+    font-size: 11px;
+    color: $color-primary-dark;
+
+    .material-symbols-outlined {
+      font-size: 15px;
+      color: $color-primary;
+    }
+
+    @media (max-width: 480px) {
+      margin-left: 0;
+    }
+  }
 }
 
 // ------------------------------------------------------------------------------
