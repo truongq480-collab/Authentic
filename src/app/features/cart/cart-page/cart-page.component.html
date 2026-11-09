@@ -23,7 +23,8 @@
         <!-- Step 2: Giao Hàng & Thanh Toán -->
         @if (items().length > 0) {
           <a
-            routerLink="/checkout"
+            (click)="proceedToCheckout($event)"
+            href="javascript:void(0)"
             class="checkout-tracker__step checkout-tracker__step--clickable"
             title="Chuyển sang bước Giao Hàng &amp; Thanh Toán"
           >
@@ -512,10 +513,21 @@
 
             <!-- ACTION BUTTONS -->
             <div class="cart-summary-card__actions">
-              <a routerLink="/checkout" class="cart-summary-card__btn-checkout">
+              <button
+                type="button"
+                (click)="proceedToCheckout()"
+                class="cart-summary-card__btn-checkout"
+              >
                 <span>TIẾN HÀNH THANH TOÁN ({{ finalTotal() | currencyVnd }})</span>
                 <span class="material-symbols-outlined">arrow_forward</span>
-              </a>
+              </button>
+
+              @if (!isLoggedIn()) {
+                <div class="cart-summary-card__auth-hint">
+                  <span class="material-symbols-outlined">info</span>
+                  <span>Đơn hàng yêu cầu đăng nhập tài khoản theo chuẩn ERD Bảng 3.3.</span>
+                </div>
+              }
 
               <a routerLink="/products" class="cart-summary-card__btn-continue">
                 <span class="material-symbols-outlined">west</span>

@@ -60,6 +60,7 @@ export const routes: Routes = [
       {
         path: 'checkout',
         title: 'Thanh Toán An Toàn & Giao Xe Lạnh Chuyên Dụng | AUTHENTIC',
+        canActivate: [authGuard],
         loadComponent: () =>
           import('./features/cart/checkout/checkout.component').then((m) => m.CheckoutComponent),
       },

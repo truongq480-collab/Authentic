@@ -80,6 +80,46 @@
     <div class="checkout-layout">
       <!-- CỘT TRÁI (60%): ĐỊA CHỈ, VẬN CHUYỂN, CỔNG THANH TOÁN -->
       <div class="checkout-main-col">
+        <!-- AUTH STATUS BANNER (ERD BẢNG 3.3 COMPLIANCE) -->
+        @if (isLoggedIn()) {
+          <div class="checkout-auth-banner checkout-auth-banner--logged-in">
+            <div class="checkout-auth-banner__left">
+              <span class="material-symbols-outlined checkout-auth-banner__icon">verified_user</span>
+              <div class="checkout-auth-banner__meta">
+                <span class="checkout-auth-banner__title">
+                  Tài khoản đặt hàng: <strong>{{ currentUser()?.name }}</strong>
+                  <span class="checkout-auth-banner__badge">{{ currentUser()?.tierLabel || 'AUTHENTIC Privé' }}</span>
+                </span>
+                <span class="checkout-auth-banner__sub">
+                  Mã hội viên: #{{ currentUser()?.id }} • Đơn hàng sẽ được tích lũy điểm và liên kết trực tiếp vào hồ sơ cá nhân.
+                </span>
+              </div>
+            </div>
+          </div>
+        } @else {
+          <div class="checkout-auth-banner checkout-auth-banner--required">
+            <div class="checkout-auth-banner__left">
+              <span class="material-symbols-outlined checkout-auth-banner__icon checkout-auth-banner__icon--alert">lock</span>
+              <div class="checkout-auth-banner__meta">
+                <strong class="checkout-auth-banner__title">Yêu Cầu Đăng Nhập Tài Khoản (ERD Bảng 3.3)</strong>
+                <p class="checkout-auth-banner__sub">
+                  Để đảm bảo tính xác thực, bảo mật hành trình chiết và lưu trữ vận đơn, quý khách vui lòng đăng nhập trước khi hoàn tất đặt hàng.
+                </p>
+              </div>
+            </div>
+            <div class="checkout-auth-banner__actions">
+              <button type="button" class="checkout-auth-banner__btn checkout-auth-banner__btn--login" (click)="openLogin()">
+                <span class="material-symbols-outlined">login</span>
+                <span>ĐĂNG NHẬP</span>
+              </button>
+              <button type="button" class="checkout-auth-banner__btn checkout-auth-banner__btn--register" (click)="openRegister()">
+                <span class="material-symbols-outlined">person_add</span>
+                <span>ĐĂNG KÝ HỘI VIÊN</span>
+              </button>
+            </div>
+          </div>
+        }
+
         <!-- 1. THÔNG TIN GIAO NHẬN HÀNG -->
         <section class="checkout-card">
           <header class="checkout-card__header">
@@ -886,10 +926,17 @@
             </div>
 
             <!-- Big Royale CTA Button -->
-            <button type="button" class="checkout-total-bar__btn-submit" (click)="placeOrder()">
-              <span class="material-symbols-outlined">lock</span>
-              <span>XÁC NHẬN ĐẶT HÀNG &amp; THANH TOÁN ({{ finalTotal() | currencyVnd }})</span>
-            </button>
+            @if (isLoggedIn()) {
+              <button type="button" class="checkout-total-bar__btn-submit" (click)="placeOrder()">
+                <span class="material-symbols-outlined">lock</span>
+                <span>XÁC NHẬN ĐẶT HÀNG &amp; THANH TOÁN ({{ finalTotal() | currencyVnd }})</span>
+              </button>
+            } @else {
+              <button type="button" class="checkout-total-bar__btn-submit checkout-total-bar__btn-submit--auth" (click)="openLogin()">
+                <span class="material-symbols-outlined">lock</span>
+                <span>ĐĂNG NHẬP ĐỂ ĐẶT HÀNG ({{ finalTotal() | currencyVnd }})</span>
+              </button>
+            }
 
             <div class="checkout-total-bar__back-wrap">
               <a routerLink="/cart" class="checkout-total-bar__back-link">

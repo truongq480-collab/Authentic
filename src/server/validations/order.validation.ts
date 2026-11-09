@@ -38,6 +38,7 @@ const CustomerInfoSchema = z.object({
 export const CreateOrderSchema = z.object({
   body: z.object({
     id: z.string().optional(),
+    userId: z.string().min(1, 'Tài khoản người đặt (userId) là bắt buộc theo chuẩn ERD Bảng 3.3'),
     orderChannel: z.enum(['ONLINE', 'POS']),
     customer: CustomerInfoSchema,
     items: z.array(DecantOrderItemSchema).min(1, 'Đơn hàng phải có ít nhất 1 món'),

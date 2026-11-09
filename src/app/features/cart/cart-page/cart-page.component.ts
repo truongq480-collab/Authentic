@@ -9,8 +9,9 @@
 import { Component, ChangeDetectionStrategy, inject, signal } from '@angular/core';
 import { CommonModule, NgOptimizedImage } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { CartService } from '../../../core/services/cart.service';
+import { AuthService } from '../../../core/services/auth.service';
 import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
 import { PerfumeVolumePipe } from '../../../shared/pipes/perfume-volume.pipe';
 
@@ -23,6 +24,12 @@ import { PerfumeVolumePipe } from '../../../shared/pipes/perfume-volume.pipe';
 })
 export class CartPageComponent {
   private readonly cartService = inject(CartService);
+  private readonly authService = inject(AuthService);
+  private readonly router = inject(Router);
+
+  // --- THÔNG TIN HỘI VIÊN AUTHENTIC PRIVÉ (ERD BẢNG 3.3) ---
+  readonly isLoggedIn = this.authService.isLoggedIn;
+  readonly currentUser = this.authService.currentUser;
 
   // --- SIGNALS TỪ CART SERVICE ---
   readonly items = this.cartService.items;
@@ -126,6 +133,41 @@ export class CartPageComponent {
    */
   onGiftNoteChange(note: string): void {
     this.cartService.setGiftNote(note);
+  }
+
+  /**
+   * Tiến hành chuyển sang trang thanh toán.
+   * YÊU CẦU BẮT BUỘC THEO ERD (Bảng 3.3 orders.user_id NOT NULL):
+   * Khách hàng bắt buộc phải đăng nhập tài khoản trước khi thanh toán đơn hàng trực tuyến.
+   */
+  proceedToCheckout(event?: Event): void {
+    if (event) {
+      event.preventDefault();
+    }
+    if (this.items().length === 0) {
+      this.showToast('Giỏ hàng của quý khách đang trống.');
+      return;
+    }
+    if (!this.authService.isLoggedIn()) {
+      this.authService.openLogin();
+      this.showToast('Quý khách vui lòng đăng nhập tài khoản để tiến hành thanh toán.');
+      return;
+    }
+    this.router.navigate(['/checkout']);
+  }
+
+  /**
+   * Mở modal đăng nhập tài khoản
+   */
+  openLogin(): void {
+    this.authService.openLogin();
+  }
+
+  /**
+   * Mở modal đăng ký tài khoản hội viên mới
+   */
+  openRegister(): void {
+    this.authService.openRegister();
   }
 
   /**

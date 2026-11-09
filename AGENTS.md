@@ -120,3 +120,23 @@ Mọi tác vụ liên quan đến xây dựng, chỉnh sửa hoặc kiểm thử
 - **Olfactory Pyramid Model**: Trường mùi hương trong `Perfume` lưu trữ dạng JSON Object: `{ "topNotes": [], "heartNotes": [], "baseNotes": [] }`.
 - **Bảo mật OWASP Top 10**: Validation đầu vào bằng Zod/Joi; chống SQL/NoSQL Injection bằng ORM (Prisma/Mongoose) hoặc parameterized queries; băm mật khẩu bằng `bcrypt`; cấm hardcode keys, load qua `process.env`.
 - **Test Automation**: Mọi logic API phải có file `.test.ts` hoặc `.test.js`; chạy ngầm `npx vitest run` kiểm tra cart calculations, phân quyền và trừ kho trước khi báo cáo.
+
+## 6. Tiêu Chuẩn Bắt Buộc Tuân Thủ Tuyệt Đối Sơ Đồ ERD (Strict ERD Compliance - MANDATORY)
+
+> **Tài liệu căn cứ gốc**: [`Mô tả cấu trúc cơ sở dữ liệu ERD - 17 bảng.md`](file:///c:/Authentic/Mô%20tả%20cấu%20trúc%20cơ%20sở%20dữ%20liệu%20ERD%20-%2017%20bảng.md)
+
+Mọi tác vụ liên quan đến Database Schema (Mongoose/MongoDB), API Endpoints, Data Services và UI Components BẮT BUỘC phải tuân thủ nghiêm ngặt theo các nguyên tắc sau:
+
+1. **Bắt Buộc Đăng Nhập Khi Thanh Toán (Mandatory Authenticated Checkout)**:
+   - Khi thanh toán trên Website, khách hàng BẮT BUỘC phải đăng nhập tài khoản.
+   - Cột/trường `orders.user_id` / `orders.userId` là khóa ngoại bắt buộc (`NOT NULL`), liên kết chặt chẽ với `user.id`.
+   - Nếu khách hàng chưa đăng nhập khi bấm "Thanh toán" hoặc truy cập `/cart/checkout`, hệ thống BẮT BUỘC phải chặn lại và mở Modal Đăng nhập / Đăng ký hoặc điều hướng tới trang xác thực danh tính. Tuyệt đối không cho phép tạo đơn hàng online mà không có `userId`.
+
+2. **Rà Soát Đối Chiếu ERD Trước Mọi Thay Đổi (Pre-Change ERD Verification)**:
+   - Trước khi tạo mới, chỉnh sửa Schema, Model, Service, hoặc Router, Agent BẮT BUỘC phải mở và đối soát với tài liệu `Mô tả cấu trúc cơ sở dữ liệu ERD - 17 bảng.md`.
+   - Mọi thực thể phải bám sát cấu trúc của ERD:
+     + Bảng 1.4 `cart`: Lưu trữ và đồng bộ giỏ hàng theo từng tài khoản `user_id`.
+     + Bảng 3.1 `payment_methods`: Quản lý danh mục phương thức thanh toán động (COD, VietQR, VNPay, MoMo, Card...), cho phép Admin cấu hình bật/tắt.
+     + Bảng 3.2 & 3.3: Đơn hàng `orders` BẮT BUỘC lưu vết `voucher_id` (hoặc `voucherId` / `voucherCode`) khi áp dụng mã giảm giá và cập nhật `vouchers.used_count`.
+     + Bảng 1.3 `favorites`: Đồng bộ danh sách yêu thích của người dùng với server.
+

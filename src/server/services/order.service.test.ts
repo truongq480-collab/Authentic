@@ -59,4 +59,32 @@ describe('OrderService - Xác thực tính toán tiền đơn hàng (Cart Calcul
 
     expect(service.validateOrderCalculations(offsetOrder)).toBe(true);
   });
+
+  it('phải từ chối tạo đơn hàng nếu thiếu userId (theo chuẩn ERD Bảng 3.3)', async () => {
+    await expect(
+      service.createOrder({
+        orderChannel: 'ONLINE',
+        items: [
+          {
+            itemId: '1',
+            productId: 'p1',
+            productName: 'BR540',
+            brand: 'MFK',
+            concentration: 'EDP',
+            volumeMl: 10,
+            isDecant: true,
+            quantity: 1,
+            unitPrice: 890000,
+            totalPrice: 890000,
+            volumeToExtractPerUnitMl: 10,
+            totalVolumeToExtractMl: 10,
+            requiredVialType: 'Std',
+            isExtracted: false,
+          },
+        ],
+        subtotal: 890000,
+        finalTotal: 890000,
+      })
+    ).rejects.toThrow('Khách hàng bắt buộc phải đăng nhập tài khoản');
+  });
 });

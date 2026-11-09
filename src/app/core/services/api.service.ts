@@ -35,6 +35,7 @@ export interface ProductFilter {
 /** Dữ liệu đầu vào để tạo mới đơn hàng */
 export interface CreateOrderDto {
   orderChannel: OrderChannel;
+  userId: string;
   customer: CustomerOrderInfo;
   items: DecantOrderItem[];
   subtotal: number;
@@ -278,6 +279,7 @@ export class ApiService {
     const newOrder: Order = {
       id: orderId,
       orderChannel: dto.orderChannel,
+      userId: dto.userId,
       status: 'PENDING_DECANT',
       customer: dto.customer,
       items: dto.items,

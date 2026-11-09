@@ -1410,6 +1410,9 @@
     align-items: center;
     justify-content: center;
     gap: 8px;
+    width: 100%;
+    border: none;
+    font-family: inherit;
     background-color: $color-primary;
     color: $color-surface-lowest;
     padding: 13px $space-md;
@@ -1434,6 +1437,24 @@
       span.material-symbols-outlined {
         transform: translateX(4px);
       }
+    }
+  }
+
+  &__auth-hint {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 10px;
+    background: rgba(184, 134, 11, 0.08);
+    border: 1px solid rgba(184, 134, 11, 0.25);
+    color: #8c6d1f;
+    font-size: 11px;
+    line-height: 1.4;
+
+    span.material-symbols-outlined {
+      font-size: 16px;
+      flex-shrink: 0;
+      color: #b8860b;
     }
   }
 

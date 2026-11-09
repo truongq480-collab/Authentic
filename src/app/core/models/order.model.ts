@@ -80,6 +80,8 @@ export interface Order {
   /** Mã đơn hiển thị cho khách và in bill (Ví dụ: 'AUT-20261029-001') */
   orderCode?: string;
   orderChannel: OrderChannel;
+  /** Khóa ngoại người đặt hàng - Bắt buộc theo chuẩn ERD Bảng 3.3 (orders.user_id NOT NULL) */
+  userId: string;
   status: OrderDecantStatus;
   customer: CustomerOrderInfo;
   items: DecantOrderItem[];

@@ -114,3 +114,21 @@
   2. **Phân quyền Admin (Role-based Authorization)**: Chặn khách mua hàng hoặc cashier truy cập vào API quản trị mật.
   3. **Trừ kho ml thực tế (Decant Inventory Deduction)**: Đảm bảo trừ đúng số ml chiết kèm tỷ lệ bay hơi 1.5% trên Flacon mở nắp, kiểm tra cảnh báo chai < 15ml.
 - Chỉ báo cáo hoàn thành cho người dùng sau khi toàn bộ bài test chạy qua thành công 100%.
+
+---
+
+## 5. QUY CHUẨN BẮT BUỘC TUÂN THỦ SƠ ĐỒ ERD (Strict ERD Compliance)
+
+> **Tài liệu tham chiếu gốc**: [`Mô tả cấu trúc cơ sở dữ liệu ERD - 17 bảng.md`](file:///c:/Authentic/Mô%20tả%20cấu%20trúc%20cơ%20sở%20dữ%20liệu%20ERD%20-%2017%20bảng.md)
+
+1. **Bắt Buộc Đăng Nhập Khi Thanh Toán (`orders.user_id`)**:
+   - Đơn hàng Web BẮT BUỘC phải có `user_id` / `userId` (khóa ngoại `NOT NULL`).
+   - Cấm đặt hàng trên website nếu chưa xác thực JWT tài khoản.
+2. **Quản Lý Phương Thức Thanh Toán Động (`payment_methods`)**:
+   - Bắt buộc triển khai collection `payment_methods` theo Bảng 3.1 ERD để Admin bật/tắt COD, VietQR, Card...
+   - Đơn hàng `orders` phải lưu `paymentMethodId` (FK) liên kết tới `payment_methods.id`.
+3. **Lưu Vết Voucher (`orders.voucher_id`)**:
+   - Đơn hàng `orders` bắt buộc lưu `voucher_id` (hoặc `voucherId`) khi có áp dụng mã giảm giá và tự động tăng `vouchers.used_count`.
+4. **Đồng Bộ Giỏ Hàng (`cart`) & Yêu Thích (`favorites`)**:
+   - Bắt buộc đồng bộ dữ liệu giỏ hàng và wishlist lên Server theo tài khoản `user_id`.
+

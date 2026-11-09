@@ -5,7 +5,7 @@
  * 5 cổng thanh toán bảo mật, tóm tắt giỏ hàng sticky và tạo đơn hàng thực tế vào hệ thống Lab San Chiết.
  */
 
-import { Component, ChangeDetectionStrategy, inject, signal, computed, OnInit, OnDestroy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject, signal, computed, OnInit, OnDestroy, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -85,7 +85,27 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   private readonly authService = inject(AuthService);
   private readonly storage = inject(StorageService);
 
+  // --- THÔNG TIN HỘI VIÊN AUTHENTIC PRIVÉ (ERD BẢNG 3.3) ---
+  readonly isLoggedIn = computed<boolean>(() => this.authService.isLoggedIn());
+  readonly currentUser = computed<UserProfile | null>(() => this.authService.currentUser());
+
+  constructor() {
+    // Tự động cập nhật thông tin nhận hàng ngay khi khách đăng nhập thành công
+    effect(() => {
+      const user = this.authService.currentUser();
+      if (user) {
+        this.populateUserAddress(user);
+      }
+    });
+  }
+
   ngOnInit(): void {
+    // Kiểm tra đăng nhập bắt buộc theo chuẩn ERD Bảng 3.3
+    if (!this.authService.isLoggedIn()) {
+      this.authService.openLogin();
+      this.showToast('Quý khách vui lòng đăng nhập tài khoản để tiến hành thanh toán (ERD Bảng 3.3).');
+    }
+
     // Tự động nạp thông tin địa chỉ mặc định từ tài khoản người dùng đang đăng nhập
     this.populateUserAddress(this.authService.currentUser());
 
@@ -536,9 +556,31 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   }
 
   /**
+   * Mở modal đăng nhập tài khoản
+   */
+  openLogin(): void {
+    this.authService.openLogin();
+  }
+
+  /**
+   * Mở modal đăng ký hội viên
+   */
+  openRegister(): void {
+    this.authService.openRegister();
+  }
+
+  /**
    * Xác nhận đặt hàng & tạo đơn chuyển sang Phòng Lab San Chiết
+   * BẮT BUỘC ĐĂNG NHẬP THEO ERD (Bảng 3.3 orders.user_id NOT NULL)
    */
   placeOrder(): void {
+    const user = this.authService.currentUser();
+    if (!this.authService.isLoggedIn() || !user) {
+      this.authService.openLogin();
+      this.showToast('Quý khách vui lòng đăng nhập tài khoản để tiến hành đặt hàng (Theo quy chuẩn ERD Bảng 3.3).');
+      return;
+    }
+
     const items = this.cartItems();
     if (items.length === 0) {
       this.showToast('Giỏ hàng của quý khách đang trống!');
@@ -630,6 +672,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
 
     const order = this.apiService.createOrder({
       orderChannel: 'ONLINE',
+      userId: user.id,
       customer: {
         name: this.fullName(),
         phone: this.phone(),

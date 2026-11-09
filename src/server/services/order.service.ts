@@ -103,6 +103,13 @@ export class OrderService {
    * Tự động khấu trừ tồn kho trên biến thể dung tích của Perfume (chuẩn ERD Bảng 2.5).
    */
   async createOrder(orderData: Partial<IOrder>): Promise<IOrder> {
+    if (!orderData.userId) {
+      throw new AppError(
+        401,
+        'Khách hàng bắt buộc phải đăng nhập tài khoản khi thanh toán (Theo chuẩn ERD Bảng 3.3: orders.user_id NOT NULL).'
+      );
+    }
+
     if (!orderData.items || orderData.items.length === 0) {
       throw new AppError(400, 'Đơn hàng phải chứa ít nhất một sản phẩm.');
     }
@@ -162,6 +169,7 @@ export class OrderService {
     const newOrder = await OrderModel.create({
       ...orderData,
       id: orderId,
+      userId: orderData.userId,
       orderCode,
       items: enrichedItems,
       receiptPrintCount: orderData.receiptPrintCount ?? 0,

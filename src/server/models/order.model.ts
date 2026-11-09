@@ -54,6 +54,7 @@ export interface IOrder extends Document {
   id: string;
   orderCode: string;
   orderChannel: OrderChannel;
+  userId: string; // Khóa ngoại bắt buộc: user_id BIGINT FK -> user.id, NN (ERD Bảng 3.3)
   status: OrderDecantStatus;
   customer: ICustomerOrderInfo;
   items: IDecantOrderItem[];
@@ -116,6 +117,11 @@ const OrderSchema = new Schema<IOrder>(
     orderChannel: {
       type: String,
       enum: ['ONLINE', 'POS'],
+      required: true,
+      index: true,
+    },
+    userId: {
+      type: String,
       required: true,
       index: true,
     },

@@ -17,15 +17,18 @@ export const authGuard: CanActivateFn = (_route, state) => {
     return true;
   }
 
+  const isCheckout = state.url.includes('checkout');
+  const message = isCheckout
+    ? 'Quý khách vui lòng đăng nhập tài khoản để tiến hành thanh toán đơn hàng (Theo chuẩn ERD Bảng 3.3)!'
+    : 'Quý khách vui lòng đăng nhập để truy cập không gian cá nhân Salon Privé!';
+
   // Thông báo trang trọng và mở Auth Modal
-  authService.showToast(
-    'Quý khách vui lòng đăng nhập để truy cập không gian cá nhân Salon Privé!',
-    'info'
-  );
+  authService.showToast(message, 'info');
   authService.openLogin();
 
-  // Điều hướng về trang chủ và ghi nhớ returnUrl
-  return router.createUrlTree(['/'], {
+  // Điều hướng: Nếu checkout thì về /cart, còn lại về trang chủ
+  const fallbackUrl = isCheckout ? '/cart' : '/';
+  return router.createUrlTree([fallbackUrl], {
     queryParams: { returnUrl: state.url },
   });
 };
