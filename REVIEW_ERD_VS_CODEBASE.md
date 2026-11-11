@@ -82,9 +82,18 @@ Theo chỉ đạo dứt khoát của Chủ sở hữu dự án:
 - [x] **3.3. Frontend Checkout Integration**:
   - `CheckoutComponent` tự động lấy thông tin voucher đang áp dụng từ `cartService.appliedVoucher()` và gửi kèm `voucherId`, `voucherCode` sang API tạo đơn hàng.
 
-### Giai đoạn 4: Đồng Bộ Giỏ Hàng (`cart`) & Yêu Thích (`favorites`)
-- [ ] **4.1. Server-side Cart API**:
-  - Bổ sung router `/api/v1/cart` để lưu và đồng bộ giỏ hàng theo tài khoản `user_id`.
-- [ ] **4.2. Server-side Wishlist API**:
-  - Bổ sung router `/api/v1/users/me/wishlist` để lưu trữ sản phẩm yêu thích của khách hàng trên database.
+### Giai đoạn 4: Đồng Bộ Giỏ Hàng (`cart`) & Yêu Thích (`favorites`) - HOÀN THÀNH
+- [x] **4.1. Server-side Cart API (Bảng 1.4 ERD: `cart`)**:
+  - Tạo Mongoose Schema `CartItemModel` với ràng buộc duy nhất hợp chất: `UQ(userId, productId, volumeMl, isDecant)` đảm bảo khi thêm cùng một biến thể thì tăng `quantity` và cập nhật `subtotal`, không tạo dòng mới.
+  - Xây dựng Zod validation (`AddToCartSchema`, `UpdateCartItemSchema`, `SyncCartSchema`) và Service `cartService` đầy đủ logic: `getCartByUserId`, `addToCart`, `updateQuantity`, `removeFromCart`, `clearCart`, `syncCart`.
+  - Cung cấp REST endpoints: `GET /api/v1/cart`, `POST /api/v1/cart`, `PUT /api/v1/cart/:id`, `DELETE /api/v1/cart/:id`, `DELETE /api/v1/cart`, `POST /api/v1/cart/sync`.
+  - Kết nối Frontend `CartService`: Tự động gọi API máy chủ ngầm định khi thêm, sửa số lượng, xóa sản phẩm, làm rỗng giỏ và tự động gộp (merge) giỏ hàng từ khách vãng lai sang tài khoản cá nhân khi đăng nhập.
+  - Viết bộ Unit test tự động `cart.service.test.ts` (100% pass).
+
+- [x] **4.2. Server-side Favorites/Wishlist API (Bảng 1.3 ERD: `favorites`)**:
+  - Tạo Mongoose Schema `FavoriteItemModel` với ràng buộc duy nhất hợp chất: `UQ(userId, productId)` đảm bảo một khách hàng không thêm trùng lặp sản phẩm vào danh sách yêu thích.
+  - Xây dựng Zod validation (`AddFavoriteSchema`, `SyncFavoritesSchema`) và Service `favoriteService` đầy đủ logic: `getFavoritesByUserId`, `addFavorite`, `removeFavorite`, `toggleFavorite`, `syncFavorites`.
+  - Cung cấp REST endpoints: `GET /api/v1/favorites`, `POST /api/v1/favorites`, `DELETE /api/v1/favorites/:productId`, `POST /api/v1/favorites/toggle`, `POST /api/v1/favorites/sync`.
+  - Kết nối Frontend `WishlistService`: Tự động đồng bộ và nạp snapshot từ máy chủ MongoDB, bảo toàn các trường giao diện mở rộng, tự động sync danh sách đã tim của khách vãng lai khi đăng nhập.
+  - Viết bộ Unit test tự động `favorite.service.test.ts` (100% pass).
 
