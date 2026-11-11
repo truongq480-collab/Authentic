@@ -7,6 +7,9 @@
 import { Component, ChangeDetectionStrategy, inject, signal, computed, input, output, ElementRef, viewChild, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { HttpClient } from '@angular/common/http';
+import { take, catchError, of } from 'rxjs';
+import { environment } from '../../../../../environments/environment';
 import { UserProfile } from '../../../../core/services/auth.service';
 import { StorageService } from '../../../../core/services/storage.service';
 import { UserAddressItem, AddressType } from '../../models/profile.model';
@@ -30,6 +33,7 @@ export interface SalonPickupBooking {
 export class AddressesComponent {
   private readonly fb = inject(FormBuilder);
   private readonly storage = inject(StorageService);
+  private readonly http = inject(HttpClient);
 
   // Inputs & Outputs
   readonly currentUser = input<UserProfile | null>(null);
@@ -48,6 +52,34 @@ export class AddressesComponent {
       const key = user ? `authentic_user_addresses_${user.id}` : 'authentic_user_addresses';
       const loaded = this.storage.getItem<UserAddressItem[]>(key, []);
       this.addresses.set(loaded);
+
+      // Tự động đồng bộ với MongoDB qua REST API (Bảng 1.2 ERD: shipping_address)
+      if (user && user.id) {
+        this.http
+          .get<{ success: boolean; data: any[] }>(
+            `${environment.apiUrl}/shipping-addresses?userId=${user.id}`
+          )
+          .pipe(take(1), catchError(() => of(null)))
+          .subscribe((res) => {
+            if (res && res.success && Array.isArray(res.data)) {
+              const mapped: UserAddressItem[] = res.data.map((d) => ({
+                id: d.id,
+                recipientName: d.receiverName || d.recipientName || '',
+                phone: d.receiverPhone || d.phone || '',
+                province: d.province || '',
+                district: d.district || '',
+                ward: d.ward || '',
+                streetAddress: d.streetAddress || '',
+                fullAddress: d.receiverAddress || d.fullAddress || '',
+                addressType: (d.addressType as AddressType) || 'home',
+                isDefault: d.isDefault ?? false,
+                isVerified: true,
+              }));
+              this.addresses.set(mapped);
+              this.saveAddresses();
+            }
+          });
+      }
     });
   }
 
@@ -300,6 +332,41 @@ export class AddressesComponent {
     this.saveAddresses();
     this.isFormOpen.set(false);
     this.editingAddressId.set(null);
+
+    // Đồng bộ lên máy chủ MongoDB (Bảng 1.2 ERD: shipping_address)
+    const user = this.currentUser();
+    if (user && user.id) {
+      const payload = {
+        userId: user.id,
+        receiverName: formVal.recipientName,
+        receiverPhone: formVal.phone,
+        receiverAddress: fullAddr,
+        province: formVal.province,
+        district: formVal.district,
+        ward: formVal.ward,
+        streetAddress: formVal.streetAddress,
+        addressType: formVal.addressType,
+        isDefault: willBeDefault,
+      };
+
+      if (targetId) {
+        this.http
+          .put<{ success: boolean; data: any }>(
+            `${environment.apiUrl}/shipping-addresses/${targetId}`,
+            payload
+          )
+          .pipe(take(1), catchError(() => of(null)))
+          .subscribe();
+      } else {
+        this.http
+          .post<{ success: boolean; data: any }>(
+            `${environment.apiUrl}/shipping-addresses`,
+            payload
+          )
+          .pipe(take(1), catchError(() => of(null)))
+          .subscribe();
+      }
+    }
   }
 
   /**
@@ -314,6 +381,18 @@ export class AddressesComponent {
     );
     this.saveAddresses();
     this.toastNotify.emit('Đã đặt địa chỉ làm mặc định cho các đơn hàng tiếp theo.');
+
+    // Đồng bộ đặt mặc định lên máy chủ MongoDB
+    const user = this.currentUser();
+    if (user && user.id) {
+      this.http
+        .patch<{ success: boolean }>(
+          `${environment.apiUrl}/shipping-addresses/${id}/default?userId=${user.id}`,
+          {}
+        )
+        .pipe(take(1), catchError(() => of(null)))
+        .subscribe();
+    }
   }
 
   /**
@@ -324,6 +403,17 @@ export class AddressesComponent {
       this.addresses.update(list => list.filter(a => a.id !== id));
       this.saveAddresses();
       this.toastNotify.emit('Đã xóa địa chỉ thành công.');
+
+      // Đồng bộ xóa trên máy chủ MongoDB
+      const user = this.currentUser();
+      if (user && user.id) {
+        this.http
+          .delete<{ success: boolean }>(
+            `${environment.apiUrl}/shipping-addresses/${id}?userId=${user.id}`
+          )
+          .pipe(take(1), catchError(() => of(null)))
+          .subscribe();
+      }
     }
   }
 

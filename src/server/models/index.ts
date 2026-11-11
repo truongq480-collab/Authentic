@@ -14,3 +14,4 @@ export * from './review.model';
 export * from './payment-method.model';
 export * from './cart.model';
 export * from './favorite.model';
+export * from './shipping-address.model';

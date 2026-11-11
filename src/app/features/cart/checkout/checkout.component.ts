@@ -9,6 +9,9 @@ import { Component, ChangeDetectionStrategy, inject, signal, computed, OnInit, O
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { HttpClient } from '@angular/common/http';
+import { take, catchError, of } from 'rxjs';
+import { environment } from '../../../../environments/environment';
 import { CartService } from '../../../core/services/cart.service';
 import { ApiService } from '../../../core/services/api.service';
 import { AuthService, UserProfile } from '../../../core/services/auth.service';
@@ -85,6 +88,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   private readonly apiService = inject(ApiService);
   private readonly authService = inject(AuthService);
   private readonly storage = inject(StorageService);
+  private readonly http = inject(HttpClient);
 
   // --- THÔNG TIN HỘI VIÊN AUTHENTIC PRIVÉ (ERD BẢNG 3.3) ---
   readonly isLoggedIn = computed<boolean>(() => this.authService.isLoggedIn());
@@ -442,6 +446,43 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     // 1. Kiểm tra Sổ địa chỉ cá nhân của tài khoản trong StorageService
     const key = `authentic_user_addresses_${user.id}`;
     const savedAddresses = this.storage.getItem<UserAddressItem[]>(key, []);
+
+    // Đồng bộ danh sách địa chỉ mới nhất từ MongoDB (Bảng 1.2 ERD: shipping_address)
+    this.http
+      .get<{ success: boolean; data: any[] }>(
+        `${environment.apiUrl}/shipping-addresses?userId=${user.id}`
+      )
+      .pipe(take(1), catchError(() => of(null)))
+      .subscribe((res) => {
+        if (res && res.success && Array.isArray(res.data) && res.data.length > 0) {
+          const mapped: UserAddressItem[] = res.data.map((d) => ({
+            id: d.id,
+            recipientName: d.receiverName || d.recipientName || '',
+            phone: d.receiverPhone || d.phone || '',
+            province: d.province || '',
+            district: d.district || '',
+            ward: d.ward || '',
+            streetAddress: d.streetAddress || '',
+            fullAddress: d.receiverAddress || d.fullAddress || '',
+            addressType: d.addressType || 'home',
+            isDefault: d.isDefault ?? false,
+          }));
+          this.storage.setItem(key, mapped);
+
+          // Nếu form hiện tại chưa được điền địa chỉ chi tiết, tự động điền từ MongoDB
+          if (!this.detailedAddress()) {
+            const defaultServerAddr = mapped.find((a) => a.isDefault) || mapped[0];
+            if (defaultServerAddr) {
+              this.fullName.set(defaultServerAddr.recipientName || user.name);
+              this.phone.set(defaultServerAddr.phone.replace(/\*/g, '9') || user.phone);
+              if (defaultServerAddr.province) this.selectedProvince.set(defaultServerAddr.province);
+              if (defaultServerAddr.district) this.selectedDistrict.set(defaultServerAddr.district);
+              if (defaultServerAddr.ward) this.selectedWard.set(defaultServerAddr.ward);
+              this.detailedAddress.set(defaultServerAddr.streetAddress);
+            }
+          }
+        }
+      });
 
     // Ưu tiên địa chỉ mặc định, hoặc địa chỉ đầu tiên (không phải điểm salon pickup)
     const defaultAddr =

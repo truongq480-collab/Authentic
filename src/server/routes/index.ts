@@ -17,6 +17,7 @@ import { voucherRouter } from './voucher.routes';
 import { paymentMethodRouter } from './payment-method.routes';
 import { cartRouter } from './cart.routes';
 import { favoriteRouter } from './favorite.routes';
+import { shippingAddressRouter } from './shipping-address.routes';
 import { authRouter } from './auth.routes';
 import { userRouter } from './user.routes';
 
@@ -50,6 +51,7 @@ router.use('/vouchers', voucherRouter);
 router.use('/payment-methods', paymentMethodRouter);
 router.use('/cart', cartRouter);
 router.use('/favorites', favoriteRouter);
+router.use('/shipping-addresses', shippingAddressRouter);
 router.use('/auth', authRouter);
 router.use('/users', userRouter);
 
