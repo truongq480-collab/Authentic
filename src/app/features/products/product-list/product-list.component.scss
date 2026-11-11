@@ -180,6 +180,74 @@
   align-items: center;
   gap: $space-md;
   flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+.catalog-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background-color: $color-surface-low;
+  border: 1px solid rgba(20, 18, 16, 0.08);
+  padding: 0 12px;
+  height: 40px;
+  box-shadow: $shadow-sm;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  min-width: 260px;
+
+  &:focus-within {
+    border-color: $color-primary;
+    box-shadow: 0 0 0 2px rgba(184, 134, 11, 0.15);
+  }
+
+  &__icon {
+    font-size: 18px;
+    color: $text-secondary;
+    margin-right: 8px;
+    flex-shrink: 0;
+  }
+
+  &__input {
+    border: none;
+    background: transparent;
+    font-family: $font-sans;
+    font-size: 13px;
+    color: $text-primary;
+    width: 100%;
+    outline: none;
+
+    &::placeholder {
+      color: $text-secondary;
+      opacity: 0.7;
+    }
+  }
+
+  &__clear {
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: $text-secondary;
+    margin-left: 6px;
+    transition: color 0.15s ease;
+
+    &:hover {
+      color: $text-primary;
+    }
+
+    .material-symbols-outlined {
+      font-size: 16px;
+    }
+  }
+
+  @media (max-width: 768px) {
+    width: 100%;
+    min-width: 100%;
+    order: 3;
+  }
 }
 
 .catalog-sort {

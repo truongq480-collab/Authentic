@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { DecimalPipe, NgOptimizedImage } from '@angular/common';
 import { ApiService } from '../../../core/services/api.service';
 import { CartService } from '../../../core/services/cart.service';
+import { WishlistService } from '../../../core/services/wishlist.service';
 import { Product, PerfumeVariant, ScentFamily } from '../../../core/models/product.model';
 import { BrandInfo } from '../../../core/models/brand.model';
 import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
@@ -12,7 +13,7 @@ import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
 export interface FilterChip {
   id: string;
   label: string;
-  type: 'brand' | 'gender' | 'concentration' | 'scentFamily' | 'price' | 'size' | 'productType';
+  type: 'brand' | 'gender' | 'concentration' | 'scentFamily' | 'price' | 'size' | 'productType' | 'search';
 }
 
 @Component({
@@ -25,6 +26,7 @@ export interface FilterChip {
 export class ProductListComponent implements OnInit {
   private readonly apiService = inject(ApiService);
   private readonly cartService = inject(CartService);
+  private readonly wishlistService = inject(WishlistService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
@@ -55,7 +57,6 @@ export class ProductListComponent implements OnInit {
   readonly isFilterDrawerOpen = signal<boolean>(false);
   readonly isConsultationOpen = signal<boolean>(true);
   readonly cartToast = signal<string | null>(null);
-  readonly favorites = signal<Set<string>>(new Set());
 
   // Scent families dictionary
   readonly scentFamilyList: { key: ScentFamily; label: string; enName: string }[] = [
@@ -80,6 +81,10 @@ export class ProductListComponent implements OnInit {
     this.route.queryParams
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((params) => {
+        const queryText = params['q'] ?? params['search'];
+        if (queryText !== undefined) {
+          this.searchQuery.set(queryText);
+        }
         if (params['brand']) this.selectedBrand.set(params['brand']);
         if (params['gender']) {
           const g = params['gender'].toLowerCase();
@@ -99,6 +104,14 @@ export class ProductListComponent implements OnInit {
   // Active filter chips list
   readonly activeChips = computed<FilterChip[]>(() => {
     const chips: FilterChip[] = [];
+
+    if (this.searchQuery().trim()) {
+      chips.push({
+        id: 'search',
+        label: `Tìm kiếm: "${this.searchQuery().trim()}"`,
+        type: 'search',
+      });
+    }
 
     if (this.selectedGender() !== 'all') {
       const gLabel = this.selectedGender() === 'Men' ? 'Nam' : this.selectedGender() === 'Women' ? 'Nữ' : 'Unisex';
@@ -310,21 +323,58 @@ export class ProductListComponent implements OnInit {
   // ACTIONS & INTERACTIONS
   // =========================================================================
 
-  toggleFavorite(productId: string, event: MouseEvent): void {
+  toggleFavorite(product: Product, event: MouseEvent): void {
     event.stopPropagation();
-    this.favorites.update((set) => {
-      const next = new Set(set);
-      if (next.has(productId)) next.delete(productId);
-      else next.add(productId);
-      return next;
+    const isAdded = this.wishlistService.toggleWishlist({
+      id: product.id,
+      perfumeId: product.id,
+      brand: product.brand,
+      name: product.name,
+      subtitle: product.description ? product.description.slice(0, 60) + '...' : '',
+      tag: 'Yêu thích',
+      collectionBadge: product.concentration,
+      decantPrice: this.getDecantPrice(product),
+      image: product.thumbnail || product.images?.[0] || '',
+      notes: this.getNotesSummary(product),
+      stockStatus: 'in_stock',
     });
+
+    if (isAdded) {
+      this.cartToast.set(`Đã thêm ${product.name} vào Danh sách yêu thích`);
+    } else {
+      this.cartToast.set(`Đã xóa ${product.name} khỏi Danh sách yêu thích`);
+    }
+    setTimeout(() => this.cartToast.set(null), 3000);
   }
 
   isFavorite(productId: string): boolean {
-    return this.favorites().has(productId);
+    return this.wishlistService.isWishlisted(productId);
+  }
+
+  onSearchChange(query: string): void {
+    this.searchQuery.set(query);
+    this.currentPage.set(1);
+    const qParam = query.trim() ? query.trim() : null;
+    this.router.navigate([], {
+      queryParams: { q: qParam },
+      queryParamsHandling: 'merge',
+    });
+  }
+
+  onClearSearch(): void {
+    this.searchQuery.set('');
+    this.currentPage.set(1);
+    this.router.navigate([], {
+      queryParams: { q: null, search: null },
+      queryParamsHandling: 'merge',
+    });
   }
 
   removeChip(chip: FilterChip): void {
+    if (chip.type === 'search') {
+      this.onClearSearch();
+      return;
+    }
     if (chip.type === 'gender') this.selectedGender.set('all');
     if (chip.type === 'scentFamily') this.selectedScentFamily.set('all');
     if (chip.type === 'brand') this.selectedBrand.set('all');
@@ -346,6 +396,7 @@ export class ProductListComponent implements OnInit {
     this.searchQuery.set('');
     this.brandSearchQuery.set('');
     this.currentPage.set(1);
+    this.router.navigate([], { queryParams: {} });
   }
 
   setGender(gender: 'Men' | 'Women' | 'Unisex' | 'all'): void {

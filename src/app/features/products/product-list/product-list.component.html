@@ -33,6 +33,29 @@
 
         <!-- Sort Bar & View Mode Control -->
         <div class="catalog-controls">
+          <!-- Ô tìm kiếm sản phẩm trực tiếp -->
+          <div class="catalog-search">
+            <span class="material-symbols-outlined catalog-search__icon">search</span>
+            <input
+              type="text"
+              class="catalog-search__input"
+              placeholder="Tìm theo tên nước hoa, nốt hương..."
+              [ngModel]="searchQuery()"
+              (ngModelChange)="onSearchChange($event)"
+              aria-label="Tìm kiếm sản phẩm"
+            />
+            @if (searchQuery()) {
+              <button
+                type="button"
+                class="catalog-search__clear"
+                (click)="onClearSearch()"
+                aria-label="Xóa tìm kiếm"
+              >
+                <span class="material-symbols-outlined">close</span>
+              </button>
+            }
+          </div>
+
           <div class="catalog-sort">
             <span class="catalog-sort__label">Sắp xếp:</span>
             <div class="catalog-sort__select-wrap">
@@ -610,8 +633,8 @@
                     type="button"
                     class="catalog-card__wishlist-btn"
                     [class.catalog-card__wishlist-btn--active]="isFavorite(product.id)"
-                    (click)="toggleFavorite(product.id, $event)"
-                    [attr.aria-label]="'Thêm ' + product.name + ' vào danh sách yêu thích'"
+                    (click)="toggleFavorite(product, $event)"
+                    [attr.aria-label]="(isFavorite(product.id) ? 'Xóa khỏi' : 'Thêm vào') + ' danh sách yêu thích'"
                   >
                     <span
                       class="material-symbols-outlined"
