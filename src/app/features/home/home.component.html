@@ -193,27 +193,27 @@
           }
 
           <!-- BƯỚC 3: Kết Quả & Lời Bình Chân Thật Của Chuyên Gia -->
-          @if (sommelierStep() === 3) {
+          @if (sommelierStep() === 3 && recommendedPerfume(); as rec) {
             <div class="sommelier-desk__content sommelier-desk__result">
               <div class="sommelier-desk__result-grid">
                 <div class="sommelier-desk__result-media">
                   <img
-                    [src]="recommendedPerfume().image"
-                    [alt]="recommendedPerfume().name"
+                    [src]="rec.image"
+                    [alt]="rec.name"
                     class="sommelier-desk__result-img"
                   />
                   <span class="sommelier-desk__result-badge">Chai khuyên dùng cho bạn</span>
                 </div>
 
                 <div class="sommelier-desk__result-info">
-                  <span class="sommelier-desk__result-brand">{{ recommendedPerfume().brand }}</span>
-                  <h3 class="sommelier-desk__result-title">{{ recommendedPerfume().name }}</h3>
+                  <span class="sommelier-desk__result-brand">{{ rec.brand }}</span>
+                  <h3 class="sommelier-desk__result-title">{{ rec.name }}</h3>
                   <p class="sommelier-desk__result-notes">
-                    <strong>Nốt hương nổi bật:</strong> {{ recommendedPerfume().notes }}
+                    <strong>Nốt hương nổi bật:</strong> {{ rec.notes }}
                   </p>
 
                   <!-- Lời khuyên thẳng thắn từ Sommelier -->
-                  @if (recommendedPerfume().honestWarning) {
+                  @if (rec.honestWarning) {
                     <div class="sommelier-desk__warning-box">
                       <div class="sommelier-desk__warning-icon">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="sommelier-desk__quill-svg">
@@ -223,7 +223,7 @@
                       </div>
                       <div class="sommelier-desk__warning-text">
                         <strong>Lời dặn dò từ Chuyên gia thẩm hương:</strong>
-                        <p>{{ recommendedPerfume().honestWarning }}</p>
+                        <p>{{ rec.honestWarning }}</p>
                       </div>
                     </div>
                   }
@@ -232,9 +232,9 @@
                     <button
                       type="button"
                       class="btn-obsidian sommelier-desk__btn-add"
-                      (click)="onAddToCart(recommendedPerfume(), 'decant', $event)"
+                      (click)="onAddToCart(rec, 'decant', $event)"
                     >
-                      <span>Thử ống chiết 10ml ({{ recommendedPerfume().decantPrice | currencyVnd }})</span>
+                      <span>Thử ống chiết 10ml ({{ rec.decantPrice | currencyVnd }})</span>
                     </button>
 
                     <button
@@ -430,6 +430,10 @@
               </div>
             </div>
           </article>
+        } @empty {
+          <div class="bestsellers__empty col-span-full py-12 text-center text-stone-500">
+            <p>Đang đồng bộ danh mục nước hoa từ máy chủ...</p>
+          </div>
         }
       </div>
 
@@ -573,7 +577,7 @@
 
             <!-- 3 Bộ Gợi Ý Set Sẵn Đa Dạng Theo Bối Cảnh -->
             <div class="discovery-tray__presets-group" role="group" aria-label="Bộ gợi ý phối hương theo chủ đề">
-              @for (preset of starterPresets; track preset.key) {
+              @for (preset of starterPresets(); track preset.key) {
                 <button
                   type="button"
                   class="discovery-tray__preset-btn"
@@ -634,68 +638,80 @@
   <!-- ========================================================================= -->
   <!-- 6. THƯƠNG HIỆU NỔI BẬT (FEATURED BRANDS)                                   -->
   <!-- ========================================================================= -->
-  <section class="brands-showcase">
-    <div class="container">
-      <div class="brands-showcase__header">
-        <h2 class="brands-showcase__title">Các Nhà Nước Hoa Hàng Đầu</h2>
-        <p class="brands-showcase__desc">
-          Hợp tác và nhập khẩu chính ngạch từ các biểu tượng chế tác hương thơm danh giá bậc nhất thế giới.
-        </p>
-      </div>
-
-      <div class="brands-showcase__grid">
-        @for (brand of brandsList; track brand.id) {
-          <a [routerLink]="['/products']" [queryParams]="{ brand: brand.name }" class="brand-item">
-            <h3 class="brand-item__name">{{ brand.name }}</h3>
-            <span class="brand-item__sub">{{ brand.sub }}</span>
-            <span class="brand-item__count">{{ brand.count }}</span>
-          </a>
-        }
-      </div>
-    </div>
-  </section>
-
-  <!-- ========================================================================= -->
-  <!-- 6. CÂU CHUYỆN THƯỞNG HƯƠNG TỪ THỰC TẾ (CUSTOMER EXPERIENCES)               -->
-  <!-- ========================================================================= -->
-  <section class="reviews-section">
-    <div class="container">
-      <div class="reviews-section__header">
-        <div>
-          <h2 class="reviews-section__title">Trải Nghiệm Thật Của Thượng Khách</h2>
-          <p class="reviews-section__subtitle">Ghi nhận từ những người đã sống cùng giọt hương chiết trên da.</p>
+  @if (brandsList().length > 0) {
+    <section class="brands-showcase">
+      <div class="container">
+        <div class="brands-showcase__header">
+          <h2 class="brands-showcase__title">Các Nhà Nước Hoa Hàng Đầu</h2>
+          <p class="brands-showcase__desc">
+            Hợp tác và nhập khẩu chính ngạch từ các biểu tượng chế tác hương thơm danh giá bậc nhất thế giới.
+          </p>
         </div>
 
-        <div class="reviews-section__rating-summary">
-          <div class="reviews-section__stars">★★★★★</div>
-          <strong class="reviews-section__score">4.98/5.0</strong>
-          <span class="reviews-section__count">(Đánh giá xác thực sau trải nghiệm)</span>
+        <div class="brands-showcase__grid">
+          @for (brand of brandsList(); track brand.id) {
+            <a [routerLink]="['/products']" [queryParams]="{ brand: brand.name }" class="brand-item">
+              <h3 class="brand-item__name">{{ brand.name }}</h3>
+              <span class="brand-item__sub">{{ brand.sub }}</span>
+              <span class="brand-item__count">{{ brand.count }}</span>
+            </a>
+          }
         </div>
       </div>
+    </section>
+  }
 
-      <div class="reviews-section__grid">
-        @for (story of customerStories; track story.author) {
-          <article class="review-box">
-            <div class="review-box__upper">
-              <div class="review-box__rating-row">
-                <span class="review-box__stars">★★★★★</span>
-                <span class="review-box__badge">{{ story.purchasedProduct }}</span>
-              </div>
-              <p class="review-box__quote">“{{ story.story }}”</p>
-            </div>
+  <!-- ========================================================================= -->
+  <!-- 7. CÂU CHUYỆN THƯỞNG HƯƠNG TỪ THỰC TẾ (CUSTOMER EXPERIENCES)               -->
+  <!-- ========================================================================= -->
+  @if (approvedReviews().length > 0) {
+    <section class="reviews-section">
+      <div class="container">
+        <div class="reviews-section__header">
+          <div>
+            <h2 class="reviews-section__title">Trải Nghiệm Thật Của Thượng Khách</h2>
+            <p class="reviews-section__subtitle">Ghi nhận từ những người đã sống cùng giọt hương chiết trên da.</p>
+          </div>
 
-            <div class="review-box__author-row">
-              <img [ngSrc]="story.avatar" [alt]="story.author" class="review-box__avatar" width="48" height="48" />
-              <div class="review-box__author-meta">
-                <strong class="review-box__author-name">{{ story.author }}</strong>
-                <span class="review-box__author-role">{{ story.location }} · {{ story.verifiedPurchaseDate }}</span>
+          <div class="reviews-section__rating-summary">
+            <div class="reviews-section__stars">★★★★★</div>
+            <strong class="reviews-section__score">{{ averageScore() }}/5.0</strong>
+            <span class="reviews-section__count">({{ approvedReviews().length }} đánh giá xác thực)</span>
+          </div>
+        </div>
+
+        <div class="reviews-section__grid">
+          @for (review of approvedReviews(); track review.id) {
+            <article class="review-box">
+              <div class="review-box__upper">
+                <div class="review-box__rating-row">
+                  <span class="review-box__stars">★★★★★</span>
+                  <span class="review-box__badge">{{ review.variantPurchased || 'Nước hoa chiết' }}</span>
+                </div>
+                <p class="review-box__quote">“{{ review.comment }}”</p>
               </div>
-            </div>
-          </article>
-        }
+
+              <div class="review-box__author-row">
+                @if (review.userAvatar) {
+                  <img [src]="review.userAvatar" [alt]="review.userName || 'Thượng khách'" class="review-box__avatar" width="48" height="48" />
+                } @else {
+                  <div class="review-box__avatar review-box__avatar--fallback">
+                    {{ (review.userName || 'T').charAt(0).toUpperCase() }}
+                  </div>
+                }
+                <div class="review-box__author-meta">
+                  <strong class="review-box__author-name">{{ review.userName || 'Thượng khách xác thực' }}</strong>
+                  <span class="review-box__author-role">
+                    {{ review.createdAt ? (review.createdAt | date: 'dd/MM/yyyy') : 'Trải nghiệm xác thực' }}
+                  </span>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
+  }
 
   <!-- ========================================================================= -->
   <!-- 7. THIỆP MỜI TRẢI NGHIỆM PRIVÉ & VOUCHER 200.000₫                         -->

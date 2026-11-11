@@ -1,22 +1,20 @@
 import { Component, ChangeDetectionStrategy, inject, signal, computed } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { NgOptimizedImage } from '@angular/common';
+import { NgOptimizedImage, DatePipe } from '@angular/common';
+import { take } from 'rxjs';
 import { CurrencyVndPipe } from '../../shared/pipes/currency-vnd.pipe';
 import { CartService } from '../../core/services/cart.service';
 import { ApiService } from '../../core/services/api.service';
+import { CustomerReview } from '../../core/models/review.model';
 import {
   BestsellerProduct,
   CategorySpotlight,
   AtelierCraftPerk,
   BrandShowcaseItem,
-  CustomerStory,
   SommelierStep,
   HOME_CRAFT_PERKS,
   HOME_CATEGORIES,
-  HOME_BESTSELLERS,
-  HOME_BRANDS,
-  HOME_CUSTOMER_STORIES,
   SOMMELIER_CONVERSATION_STEPS,
 } from './models/home.model';
 
@@ -24,7 +22,7 @@ import { Product } from '../../core/models/product.model';
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, FormsModule, CurrencyVndPipe, NgOptimizedImage],
+  imports: [RouterLink, FormsModule, CurrencyVndPipe, NgOptimizedImage, DatePipe],
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -34,6 +32,16 @@ export class HomeComponent {
   private readonly cartService = inject(CartService);
   private readonly apiService = inject(ApiService);
 
+  constructor() {
+    // Tải đánh giá đã duyệt từ MongoDB (Bảng 3.5 & 3.6 ERD)
+    this.apiService
+      .getAllReviews('approved')
+      .pipe(take(1))
+      .subscribe((reviews) => {
+        this.approvedReviews.set(reviews || []);
+      });
+  }
+
   /** URL ảnh Hero Baccarat 540 chính */
   readonly heroMainImage =
     'https://lh3.googleusercontent.com/aida-public/AB6AXuAK3PHaVZSgiBvOtlapoxL_N_0rBcnwUuegIR0ezqRlL43eZJxeJ85rjaGqfy_VAPKOCo6DhSjY6sbp0d9T13AuYCH_iv3zJQwo-iEqJYNmNuZzgOddn_i1X5fiijrsHIC7QOVhLF7ANObzC5klTpihVoQD1kI44B54ffgdo0FztHCIh9dpno5YyeZLn-6EphZGR5I2x0xnTSxe7s0p4SUNoq6puWjGmnkagkA5rBi7VPSvugSe1py4jg';
@@ -42,13 +50,86 @@ export class HomeComponent {
   readonly heroAccentImage =
     'https://lh3.googleusercontent.com/aida-public/AB6AXuAwWnIcgA6qakBOK2_Fy9ESRyU3sKVdnwbqfIdmPYiywqHoufgBsUTCHmBJ-f-uvhEmK1Vka8vcaX5QlrSZtcrklduPx9rB2JKqX0Id3SJ9yoRNln-FVxPdNCyTfCEPc-HtzKdqVZr9bK4jiQf5TVLV84ZK8hMtb82vpb4z0bxHtneXd-KMtaYExq6dBrqvlFlanI0Tz9_8rUzzDqVT84mxEnoZYTiOU0mV4QdVJPbgPfeUiq4fhy0reQ';
 
-  // Dữ liệu tĩnh từ models
+  // Dữ liệu thủ công tĩnh từ models
   readonly craftPerks: AtelierCraftPerk[] = HOME_CRAFT_PERKS;
   readonly categories: CategorySpotlight[] = HOME_CATEGORIES;
-  readonly bestsellersList = signal<BestsellerProduct[]>(HOME_BESTSELLERS);
-  readonly brandsList: BrandShowcaseItem[] = HOME_BRANDS;
-  readonly customerStories: CustomerStory[] = HOME_CUSTOMER_STORIES;
   readonly sommelierSteps: SommelierStep[] = SOMMELIER_CONVERSATION_STEPS;
+
+  // Reviews thực tế từ khách hàng (ERD Bảng 3.5 & 3.6)
+  readonly approvedReviews = signal<CustomerReview[]>([]);
+
+  readonly averageScore = computed<string>(() => {
+    const list = this.approvedReviews();
+    if (list.length === 0) return '5.0';
+    const sum = list.reduce((acc, r) => acc + (r.rating || 5), 0);
+    return (sum / list.length).toFixed(1);
+  });
+
+  // Bestsellers được tính toán phản ứng động từ ApiService / MongoDB (Bảng 2.1 & 2.5 ERD)
+  readonly bestsellersList = computed<BestsellerProduct[]>(() => {
+    const prods = this.apiService.products();
+    if (!prods || prods.length === 0) return [];
+
+    return prods.slice(0, 8).map((p) => {
+      const decantVar = p.variants?.find((v) => v.isDecant && v.volumeMl === 10) || p.variants?.[0];
+      const fullVar = p.variants?.find((v) => !v.isDecant) || p.variants?.[p.variants.length - 1];
+
+      const scentFamilyMap: Record<string, 'woody' | 'amber' | 'fresh'> = {
+        Woody: 'woody',
+        Leather: 'woody',
+        Oriental: 'amber',
+        Gourmand: 'amber',
+        Citrus: 'fresh',
+        Aquatic: 'fresh',
+        Floral: 'fresh',
+        Aromatic: 'fresh',
+      };
+      const primaryFamily = p.scentFamily?.[0] || 'Woody';
+      const fam = scentFamilyMap[primaryFamily] || 'woody';
+
+      const topNotes = p.scentNotes?.top || [];
+      const heartNotes = p.scentNotes?.middle || [];
+      const baseNotes = p.scentNotes?.base || [];
+      const combinedNotes = [...topNotes, ...heartNotes, ...baseNotes];
+
+      return {
+        id: p.id,
+        name: p.name,
+        brand: p.brand,
+        notes: combinedNotes.slice(0, 4).join(', ') || 'Nốt hương Niche độc bản',
+        rating: p.rating || 5.0,
+        reviewCount: p.reviewCount || 0,
+        image: p.thumbnail || p.images?.[0] || '',
+        badges: [p.concentration, 'Chiết Xi-Lanh'].filter(Boolean) as string[],
+        scentFamily: fam,
+        decantLabel: decantVar ? `Chiết ${decantVar.volumeMl}ml chuẩn` : 'Chiết 10ml chuẩn',
+        decantPrice: decantVar?.price || 0,
+        fullboxLabel: fullVar ? `Chai gốc ${fullVar.volumeMl}ml` : 'Chai gốc nguyên seal',
+        fullboxPrice: fullVar?.price || 0,
+        honestWarning: `Mùi hương mang phong cách ${primaryFamily} đặc trưng. Hãy thử bản chiết trước khi nâng cấp chai lớn.`,
+        wearPerformance: {
+          longevity: '8 - 12 giờ trên da',
+          sillage: 'Tỏa tốt trong bán kính 1 cánh tay',
+          bestOccasion: 'Gặp gỡ đối tác, sự kiện sang trọng',
+        },
+        scentPyramid: {
+          top: topNotes.join(', ') || 'Nốt hương tươi mát',
+          heart: heartNotes.join(', ') || 'Tầng hương tim quý giá',
+          base: baseNotes.join(', ') || 'Gỗ và hổ phách bền bỉ',
+        },
+      };
+    });
+  });
+
+  // Brands được nạp động từ ApiService / MongoDB (Bảng 2.3 ERD)
+  readonly brandsList = computed<BrandShowcaseItem[]>(() => {
+    return this.apiService.brands().map((b) => ({
+      id: b.id || b.slug,
+      name: b.name,
+      sub: b.country ? `Xuất xứ ${b.country}` : 'Thương hiệu Niche',
+      count: b.foundedYear ? `Di sản từ ${b.foundedYear}` : 'Độc quyền Atelier',
+    }));
+  });
 
   // Trạng thái bộ lọc nhóm hương Bestsellers
   readonly activeFilter = signal<'all' | 'woody' | 'amber' | 'fresh'>('all');
@@ -68,10 +149,11 @@ export class HomeComponent {
   readonly selectedOccasion = signal<'woody' | 'amber' | 'fresh' | null>(null);
   readonly selectedNoteMood = signal<'woody' | 'amber' | 'fresh' | null>(null);
 
-  readonly recommendedPerfume = computed<BestsellerProduct>(() => {
+  readonly recommendedPerfume = computed<BestsellerProduct | null>(() => {
     const list = this.bestsellersList();
+    if (list.length === 0) return null;
     const mood = this.selectedNoteMood() || this.selectedOccasion() || 'amber';
-    return list.find((p) => p.scentFamily === mood) || list[0];
+    return list.find((p) => p.scentFamily === mood) || list[0] || null;
   });
 
   onSelectOccasion(key: 'woody' | 'amber' | 'fresh'): void {
@@ -109,30 +191,20 @@ export class HomeComponent {
     return this.coffretOriginalTotal() - this.coffretFinalPrice();
   });
 
-  /** 3 Bộ phong cách tuyển chọn đặc trưng */
-  readonly starterPresets = [
-    {
-      key: 'balanced' as const,
-      badge: 'Bộ Ba Cân Bằng Toàn Diện',
-      title: 'Bộ Ba Cân Bằng Toàn Diện (Sáng · Chiều · Đêm)',
-      desc: 'Aventus (Công sở) · Santal 33 (Thường nhật) · Baccarat 540 (Dạ tiệc)',
-      ids: ['creed-aventus-edp', 'le-labo-santal-33', 'mfk-baccarat-540-extrait'],
-    },
-    {
-      key: 'night' as const,
-      badge: 'Dạ Khúc Mê Hoặc',
-      title: 'Dạ Khúc Mê Hoặc (Ấm Nồng & Quyến Rũ)',
-      desc: "Angels' Share (Bar/Hẹn hò) · Oud Wood (Đêm lạnh) · Baccarat 540 (Dạ tiệc)",
-      ids: ['kilian-angels-share', 'tom-ford-oud-wood', 'mfk-baccarat-540-extrait'],
-    },
-    {
-      key: 'executive' as const,
-      badge: 'Khí Chất Vương Giả',
-      title: 'Khí Chất Vương Giả (Đĩnh Đạc & Quyền Lực)',
-      desc: 'Aventus (Đối tác) · Oud Wood (Ký kết) · 1861 Naxos (Tiệc mừng)',
-      ids: ['creed-aventus-edp', 'tom-ford-oud-wood', 'xerjoff-naxos-1861'],
-    },
-  ];
+  /** Bộ phong cách tuyển chọn linh hoạt theo sản phẩm thực tế */
+  readonly starterPresets = computed(() => {
+    const list = this.bestsellersList();
+    if (list.length < 3) return [];
+    return [
+      {
+        key: 'balanced' as const,
+        badge: 'Bộ Ba Cân Bằng Toàn Diện',
+        title: 'Bộ Ba Cân Bằng Toàn Diện (Sáng · Chiều · Đêm)',
+        desc: `${list[0]?.name || 'Hương 1'} · ${list[1]?.name || 'Hương 2'} · ${list[2]?.name || 'Hương 3'}`,
+        ids: [list[0]?.id, list[1]?.id, list[2]?.id],
+      },
+    ];
+  });
 
   readonly activePreset = signal<'balanced' | 'night' | 'executive' | null>(null);
 
@@ -236,7 +308,7 @@ export class HomeComponent {
    * Áp dụng bộ gợi ý theo từng phong cách
    */
   applyStarterPreset(key: 'balanced' | 'night' | 'executive'): void {
-    const preset = this.starterPresets.find((p) => p.key === key);
+    const preset = this.starterPresets().find((p) => p.key === key);
     if (!preset) return;
 
     const list = this.bestsellersList();
