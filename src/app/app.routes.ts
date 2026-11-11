@@ -22,11 +22,12 @@ export const routes: Routes = [
       },
       {
         path: 'decant',
-        loadChildren: () => import('./features/decant/decant.routes').then((m) => m.DECANT_ROUTES),
+        redirectTo: 'products',
+        pathMatch: 'full',
       },
       {
         path: 'decants',
-        redirectTo: 'decant',
+        redirectTo: 'products',
         pathMatch: 'full',
       },
       {

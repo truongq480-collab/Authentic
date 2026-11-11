@@ -39,7 +39,7 @@
               </svg>
             </a>
 
-            <a routerLink="/decant" class="btn-white editorial-hero__btn-secondary">
+            <a [routerLink]="['/products']" [queryParams]="{ size: '10ml' }" class="btn-white editorial-hero__btn-secondary">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="editorial-hero__btn-icon">
                 <path d="M10 2v6.29a3 3 0 0 0 .88 2.12L19 18.5a3 3 0 0 1-2.12 5.12H7.12A3 3 0 0 1 5 18.5l8.12-8.09A3 3 0 0 0 14 8.29V2"></path>
                 <line x1="8" y1="2" x2="16" y2="2"></line>
@@ -439,7 +439,7 @@
 
       <!-- Big CTA to Decant Collection -->
       <div class="bestsellers__cta-wrap">
-        <a routerLink="/decant" class="bestsellers__cta-btn">
+        <a [routerLink]="['/products']" [queryParams]="{ size: '10ml' }" class="bestsellers__cta-btn">
           <span>Xem Toàn Bộ 250+ Mẫu Chai Chiết 10ml Chính Hãng</span>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="bestsellers__cta-arrow">
             <line x1="5" y1="12" x2="19" y2="12"></line>
