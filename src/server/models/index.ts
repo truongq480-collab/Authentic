@@ -12,3 +12,5 @@ export * from './voucher.model';
 export * from './article.model';
 export * from './review.model';
 export * from './payment-method.model';
+export * from './cart.model';
+export * from './favorite.model';

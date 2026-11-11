@@ -5,7 +5,9 @@
  */
 
 import { Injectable, inject, signal, computed } from '@angular/core';
-import { take } from 'rxjs';
+import { HttpClient } from '@angular/common/http';
+import { take, catchError, of } from 'rxjs';
+import { environment } from '../../../environments/environment';
 import { StorageService, STORAGE_KEYS } from './storage.service';
 import { ApiService } from './api.service';
 import { CartItem } from '../models/cart.model';
@@ -64,11 +66,16 @@ export const DEFAULT_AVAILABLE_VOUCHERS: AvailableVoucher[] = [
   providedIn: 'root',
 })
 export class CartService {
+  private readonly http = inject(HttpClient);
   private readonly storage = inject(StorageService);
   private readonly apiService = inject(ApiService, { optional: true });
 
   constructor() {
     this.syncVouchersFromApi();
+    const initialUser = this.resolveInitialUserId();
+    if (initialUser !== 'guest') {
+      this.fetchServerCart(initialUser);
+    }
   }
 
   private syncVouchersFromApi(): void {
@@ -284,6 +291,28 @@ export class CartService {
     });
 
     this.saveToStorage();
+
+    // Đồng bộ lên máy chủ MongoDB (Bảng 1.4 ERD: cart) nếu đã đăng nhập
+    const userId = this.currentUserId();
+    if (userId !== 'guest') {
+      const payload = {
+        userId,
+        cartItemId,
+        productId: product.id,
+        productName: product.name,
+        brand: product.brand,
+        volumeMl: variant.volumeMl || 10,
+        isDecant: variant.isDecant !== false,
+        quantity,
+        unitPrice: variant.price,
+        thumbnail: product.thumbnail || product.images?.[0] || '',
+      };
+
+      this.http
+        .post(`${environment.apiUrl}/cart`, payload)
+        .pipe(take(1), catchError(() => of(null)))
+        .subscribe();
+    }
   }
 
   /**
@@ -309,6 +338,18 @@ export class CartService {
     });
 
     this.saveToStorage();
+
+    // Đồng bộ cập nhật số lượng lên máy chủ
+    const userId = this.currentUserId();
+    if (userId !== 'guest') {
+      this.http
+        .put(`${environment.apiUrl}/cart/${cartItemId}`, {
+          quantity: newQuantity,
+          userId,
+        })
+        .pipe(take(1), catchError(() => of(null)))
+        .subscribe();
+    }
   }
 
   /**
@@ -319,6 +360,15 @@ export class CartService {
       currentItems.filter((item) => item.cartItemId !== cartItemId)
     );
     this.saveToStorage();
+
+    // Đồng bộ xóa trên máy chủ
+    const userId = this.currentUserId();
+    if (userId !== 'guest') {
+      this.http
+        .delete(`${environment.apiUrl}/cart/${cartItemId}?userId=${userId}`)
+        .pipe(take(1), catchError(() => of(null)))
+        .subscribe();
+    }
   }
 
   /**
@@ -327,6 +377,15 @@ export class CartService {
   clearCart(): void {
     this.items.set([]);
     this.saveToStorage();
+
+    // Đồng bộ làm rỗng giỏ trên máy chủ
+    const userId = this.currentUserId();
+    if (userId !== 'guest') {
+      this.http
+        .delete(`${environment.apiUrl}/cart?userId=${userId}`)
+        .pipe(take(1), catchError(() => of(null)))
+        .subscribe();
+    }
   }
 
   /**
@@ -581,6 +640,7 @@ export class CartService {
    * Xử lý đồng bộ giỏ hàng khi người dùng Đăng nhập
    * - Tự động gộp giỏ hàng khách vãng lai vừa chọn vào giỏ cá nhân của tài khoản
    * - Chuyển context sang tài khoản mới
+   * - Đồng bộ hai chiều với máy chủ MongoDB (Bảng 1.4 ERD: cart)
    */
   handleUserLogin(userId: string): void {
     const guestKey = this.getCartStorageKey('guest');
@@ -608,6 +668,128 @@ export class CartService {
 
     this.currentUserId.set(userId);
     this.items.set(mergedItems);
+    this.saveToStorage();
+
+    // Đồng bộ lên máy chủ MongoDB (Bảng 1.4 ERD: cart)
+    const syncPayload = mergedItems.map((item) => ({
+      cartItemId: item.cartItemId,
+      productId: item.product.id,
+      productName: item.product.name,
+      brand: item.product.brand,
+      volumeMl: item.selectedVariant.volumeMl || 10,
+      isDecant: item.selectedVariant.isDecant !== false,
+      quantity: item.quantity,
+      unitPrice: item.unitPrice,
+      thumbnail: item.product.thumbnail || item.product.images?.[0] || '',
+    }));
+
+    this.http
+      .post<{ success: boolean; data: any[] }>(`${environment.apiUrl}/cart/sync`, {
+        userId,
+        items: syncPayload,
+      })
+      .pipe(take(1), catchError(() => of(null)))
+      .subscribe(() => {
+        this.fetchServerCart(userId);
+      });
+  }
+
+  /**
+   * Tải giỏ hàng từ máy chủ MongoDB và đồng bộ với bộ nhớ máy khách
+   */
+  private fetchServerCart(userId: string): void {
+    if (userId === 'guest') return;
+
+    this.http
+      .get<{ success: boolean; data: any[] }>(`${environment.apiUrl}/cart?userId=${userId}`)
+      .pipe(take(1), catchError(() => of(null)))
+      .subscribe((res) => {
+        if (res && res.success && Array.isArray(res.data) && res.data.length > 0) {
+          this.reconcileServerCart(res.data);
+        }
+      });
+  }
+
+  /**
+   * Khớp nối giỏ hàng máy chủ với giỏ hàng máy khách, bảo toàn đối tượng Product và Variant hoàn chỉnh
+   */
+  private reconcileServerCart(serverItems: any[]): void {
+    const currentItems = this.items();
+    const currentMap = new Map(currentItems.map((it) => [it.cartItemId, it]));
+    const reconciled: CartItem[] = [];
+
+    for (const s of serverItems) {
+      const match = currentItems.find(
+        (it) =>
+          it.cartItemId === s.id ||
+          it.cartItemId === `cart-${this.currentUserId()}-${it.cartItemId}` ||
+          (it.product.id === s.productId && it.selectedVariant.volumeMl === s.volumeMl)
+      );
+
+      if (match) {
+        reconciled.push({
+          ...match,
+          quantity: s.quantity,
+          subtotal: s.subtotal || match.unitPrice * s.quantity,
+        });
+        currentMap.delete(match.cartItemId);
+      } else {
+        const isDecant = s.isDecant !== false;
+        const volumeMl = s.volumeMl || 10;
+        const variantId = `v-${volumeMl}ml-${isDecant ? 'decant' : 'full'}`;
+        const cartItemId = `${s.productId}_${variantId}`;
+
+        const fallbackVariant: PerfumeVariant = {
+          id: variantId,
+          label: `${volumeMl}ml ${isDecant ? 'Chiết' : 'Fullbox'}`,
+          volumeMl,
+          isDecant,
+          price: s.unitPrice,
+          costPrice: Math.round(s.unitPrice * 0.5),
+          barcode: `${s.productId}-${volumeMl}ML`,
+          multiplier: 1.5,
+          accessoryCost: 0,
+          isAvailable: true,
+        };
+
+        const fallbackProduct = {
+          id: s.productId,
+          name: s.productName,
+          brand: s.brand,
+          thumbnail: s.thumbnail || '',
+          images: s.thumbnail ? [s.thumbnail] : [],
+          variants: [fallbackVariant],
+          concentration: 'EDP',
+          gender: 'Unisex',
+          origin: 'Pháp',
+          scentFamily: ['Oriental'],
+          scentNotes: { top: [], middle: [], base: [] },
+          description: '',
+          originalVolumeMl: 100,
+          fullboxPrice: s.unitPrice * 3,
+          rating: 5,
+          reviewCount: 0,
+          isFeatured: false,
+          isActive: true,
+        } as unknown as Product;
+
+        reconciled.push({
+          cartItemId,
+          product: fallbackProduct,
+          selectedVariant: fallbackVariant,
+          quantity: s.quantity,
+          unitPrice: s.unitPrice,
+          subtotal: s.subtotal || s.quantity * s.unitPrice,
+        });
+      }
+    }
+
+    // Giữ lại các mục cục bộ đang chờ đồng bộ
+    for (const leftover of currentMap.values()) {
+      reconciled.push(leftover);
+    }
+
+    this.items.set(reconciled);
     this.saveToStorage();
   }
 

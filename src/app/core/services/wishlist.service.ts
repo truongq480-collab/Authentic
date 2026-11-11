@@ -6,6 +6,9 @@
  */
 
 import { Injectable, inject, signal, computed, effect } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { of, catchError, take } from 'rxjs';
+import { environment } from '../../../environments/environment';
 import { StorageService, STORAGE_KEYS } from './storage.service';
 import { AuthService } from './auth.service';
 import { WishlistItem } from '../models/wishlist.model';
@@ -16,6 +19,7 @@ export const INITIAL_WISHLIST_ITEMS: WishlistItem[] = [];
   providedIn: 'root',
 })
 export class WishlistService {
+  private readonly http = inject(HttpClient);
   private readonly storage = inject(StorageService);
   private readonly authService = inject(AuthService);
 
@@ -71,13 +75,93 @@ export class WishlistService {
         this.storage.removeItem(guestKey);
         this.items.set(merged);
         this.storage.setItem(newKey, merged);
+
+        // Đồng bộ dữ liệu lên máy chủ MongoDB (Bảng 1.3 ERD: favorites)
+        const syncPayload = guestItems.map((item) => ({
+          productId: item.perfumeId || item.id,
+          perfumeId: item.perfumeId || item.id,
+          name: item.name,
+          brand: item.brand,
+          notes: item.notes || '',
+          tag: item.tag || '',
+          decantPrice: item.decantPrice || 0,
+          image: item.image || '',
+        }));
+
+        this.http
+          .post<{ success: boolean; data: any[] }>(`${environment.apiUrl}/favorites/sync`, {
+            userId: newUserId,
+            items: syncPayload,
+          })
+          .pipe(take(1), catchError(() => of(null)))
+          .subscribe((res) => {
+            if (res && res.success && Array.isArray(res.data)) {
+              this.reconcileWithServerFavorites(res.data);
+            }
+          });
         return;
       }
     }
 
-    // Tải danh sách riêng của tài khoản đó
+    // Tải danh sách riêng của tài khoản từ LocalStorage trước để UI hiển thị tức thì
     const loaded = this.loadStoredWishlist(newUserId);
     this.items.set(loaded);
+
+    // Nếu đã đăng nhập, tải thêm bản snapshot mới nhất từ máy chủ MongoDB
+    if (newUserId !== 'guest') {
+      this.http
+        .get<{ success: boolean; data: any[] }>(`${environment.apiUrl}/favorites?userId=${newUserId}`)
+        .pipe(take(1), catchError(() => of(null)))
+        .subscribe((res) => {
+          if (res && res.success && Array.isArray(res.data)) {
+            this.reconcileWithServerFavorites(res.data);
+          }
+        });
+    }
+  }
+
+  /**
+   * Đồng bộ dữ liệu từ máy chủ với bộ nhớ cục bộ, bảo toàn các trường giao diện mở rộng
+   */
+  private reconcileWithServerFavorites(serverData: any[]): void {
+    if (!Array.isArray(serverData)) return;
+
+    const currentMap = new Map(this.items().map((i) => [i.perfumeId || i.id, i]));
+    const reconciled: WishlistItem[] = [];
+
+    for (const s of serverData) {
+      const key = s.perfumeId || s.productId || s.id;
+      const existing = currentMap.get(key);
+
+      if (existing) {
+        reconciled.push({
+          ...existing,
+          name: s.name || existing.name,
+          brand: s.brand || existing.brand,
+          decantPrice: s.decantPrice ?? existing.decantPrice,
+        });
+        currentMap.delete(key);
+      } else {
+        reconciled.push({
+          id: s.productId || s.id,
+          perfumeId: s.perfumeId || s.productId || s.id,
+          name: s.name,
+          brand: s.brand,
+          notes: s.notes || '',
+          tag: s.tag || '',
+          decantPrice: s.decantPrice || 0,
+          image: s.image || '',
+        });
+      }
+    }
+
+    // Giữ lại các mục cục bộ chưa kịp ghi nhận lên server
+    for (const leftover of currentMap.values()) {
+      reconciled.push(leftover);
+    }
+
+    this.items.set(reconciled);
+    this.saveToStorage();
   }
 
   private loadStoredWishlist(userId: string): WishlistItem[] {
@@ -105,6 +189,27 @@ export class WishlistService {
     }
     this.items.update((list) => [item, ...list]);
     this.saveToStorage();
+
+    // Đồng bộ lên máy chủ nếu đã đăng nhập (Bảng 1.3 ERD: favorites)
+    const userId = this.currentUserId();
+    if (userId !== 'guest') {
+      const payload = {
+        userId,
+        productId: item.perfumeId || item.id,
+        perfumeId: item.perfumeId || item.id,
+        name: item.name,
+        brand: item.brand,
+        notes: item.notes || '',
+        tag: item.tag || '',
+        decantPrice: item.decantPrice || 0,
+        image: item.image || '',
+      };
+
+      this.http
+        .post(`${environment.apiUrl}/favorites`, payload)
+        .pipe(take(1), catchError(() => of(null)))
+        .subscribe();
+    }
   }
 
   /**
@@ -115,6 +220,15 @@ export class WishlistService {
       list.filter((item) => item.id !== idOrPerfumeId && item.perfumeId !== idOrPerfumeId)
     );
     this.saveToStorage();
+
+    // Đồng bộ xóa trên máy chủ nếu đã đăng nhập
+    const userId = this.currentUserId();
+    if (userId !== 'guest') {
+      this.http
+        .delete(`${environment.apiUrl}/favorites/${idOrPerfumeId}?userId=${userId}`)
+        .pipe(take(1), catchError(() => of(null)))
+        .subscribe();
+    }
   }
 
   /**
