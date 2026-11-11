@@ -496,77 +496,79 @@
         <div class="pdp-reviews-overview">
           <div class="pdp-reviews-overview__score-block">
             <div class="pdp-reviews-score">
-              <span class="pdp-reviews-score__num">5.0</span>
+              <span class="pdp-reviews-score__num">{{ averageRating() | number : '1.1-1' }}</span>
               <div class="pdp-reviews-score__stars">
-                <span class="material-symbols-outlined">star</span>
-                <span class="material-symbols-outlined">star</span>
-                <span class="material-symbols-outlined">star</span>
-                <span class="material-symbols-outlined">star</span>
-                <span class="material-symbols-outlined">star</span>
+                @for (star of [1, 2, 3, 4, 5]; track star) {
+                  <span
+                    class="material-symbols-outlined"
+                    [class.filled]="star <= averageRating()"
+                  >star</span>
+                }
               </div>
-              <span class="pdp-reviews-score__sub">{{ item.reviewCount }} khách đã đánh giá</span>
+              <span class="pdp-reviews-score__sub">
+                {{ allReviews().length || item.reviewCount || 0 }} khách đã đánh giá
+              </span>
             </div>
 
-            <!-- Thanh Phân Bổ Số Sao -->
+            <!-- Thanh Phân Bổ Số Sao Động -->
             <div class="pdp-rating-bars">
-              <div class="pdp-rating-bar-row">
-                <span>5 sao</span>
-                <div class="pdp-rating-bar-row__track">
-                  <div class="pdp-rating-bar-row__fill" style="width: 96%"></div>
+              @for (bar of ratingBreakdown(); track bar.star) {
+                <div class="pdp-rating-bar-row">
+                  <span>{{ bar.star }} sao</span>
+                  <div class="pdp-rating-bar-row__track">
+                    <div class="pdp-rating-bar-row__fill" [style.width.%]="bar.percent"></div>
+                  </div>
+                  <span>{{ bar.percent }}%</span>
                 </div>
-                <span>96%</span>
-              </div>
-              <div class="pdp-rating-bar-row">
-                <span>4 sao</span>
-                <div class="pdp-rating-bar-row__track">
-                  <div class="pdp-rating-bar-row__fill" style="width: 4%"></div>
-                </div>
-                <span>4%</span>
-              </div>
-              <div class="pdp-rating-bar-row">
-                <span>3 sao</span>
-                <div class="pdp-rating-bar-row__track">
-                  <div class="pdp-rating-bar-row__fill" style="width: 0%"></div>
-                </div>
-                <span>0%</span>
-              </div>
+              }
             </div>
           </div>
 
-          <!-- Bộ Lọc Đánh Giá Nhanh -->
-          <div class="pdp-reviews-filter-chips">
+          <!-- Nút Viết Đánh Giá & Bộ Lọc Đánh Giá Nhanh -->
+          <div class="pdp-reviews-action-panel">
             <button
               type="button"
-              class="pdp-filter-chip"
-              [class.pdp-filter-chip--active]="reviewFilter() === 'all'"
-              (click)="setReviewFilter('all')"
+              class="pdp-write-review-btn"
+              (click)="openReviewModal()"
             >
-              Tất cả ({{ allReviews().length }})
+              <span class="material-symbols-outlined">rate_review</span>
+              <span>Viết Đánh Giá Thượng Khách</span>
             </button>
-            <button
-              type="button"
-              class="pdp-filter-chip"
-              [class.pdp-filter-chip--active]="reviewFilter() === 'photo'"
-              (click)="setReviewFilter('photo')"
-            >
-              Có Ảnh/Video ({{ photoReviewsCount() }})
-            </button>
-            <button
-              type="button"
-              class="pdp-filter-chip"
-              [class.pdp-filter-chip--active]="reviewFilter() === '10ml'"
-              (click)="setReviewFilter('10ml')"
-            >
-              Chai chiết 10ml
-            </button>
-            <button
-              type="button"
-              class="pdp-filter-chip"
-              [class.pdp-filter-chip--active]="reviewFilter() === 'fullbox'"
-              (click)="setReviewFilter('fullbox')"
-            >
-              Chai Fullbox 70ml
-            </button>
+
+            <div class="pdp-reviews-filter-chips">
+              <button
+                type="button"
+                class="pdp-filter-chip"
+                [class.pdp-filter-chip--active]="reviewFilter() === 'all'"
+                (click)="setReviewFilter('all')"
+              >
+                Tất cả ({{ allReviews().length }})
+              </button>
+              <button
+                type="button"
+                class="pdp-filter-chip"
+                [class.pdp-filter-chip--active]="reviewFilter() === 'photo'"
+                (click)="setReviewFilter('photo')"
+              >
+                Có Ảnh/Video ({{ photoReviewsCount() }})
+              </button>
+              <button
+                type="button"
+                class="pdp-filter-chip"
+                [class.pdp-filter-chip--active]="reviewFilter() === '10ml'"
+                (click)="setReviewFilter('10ml')"
+              >
+                Chai chiết 10ml
+              </button>
+              <button
+                type="button"
+                class="pdp-filter-chip"
+                [class.pdp-filter-chip--active]="reviewFilter() === 'fullbox'"
+                (click)="setReviewFilter('fullbox')"
+              >
+                Chai Fullbox
+              </button>
+            </div>
           </div>
         </div>
 
@@ -592,11 +594,12 @@
 
               <!-- Sao Đánh Giá -->
               <div class="pdp-review-card__stars">
-                <span class="material-symbols-outlined">star</span>
-                <span class="material-symbols-outlined">star</span>
-                <span class="material-symbols-outlined">star</span>
-                <span class="material-symbols-outlined">star</span>
-                <span class="material-symbols-outlined">star</span>
+                @for (star of [1, 2, 3, 4, 5]; track star) {
+                  <span
+                    class="material-symbols-outlined"
+                    [class.pdp-star--filled]="star <= (rev.rating || 5)"
+                  >star</span>
+                }
               </div>
 
               <!-- Nội Dung Đánh Giá -->
@@ -651,5 +654,258 @@
         </div>
       </section>
     }
+
+    <!-- 7. MODAL VIẾT ĐÁNH GIÁ THƯỢNG KHÁCH (ERD Bảng 3.5 & 3.6) -->
+    @if (isReviewModalOpen()) {
+      <div
+        class="pdp-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="pdpReviewModalTitle"
+      >
+        <div class="pdp-modal__backdrop" (click)="closeReviewModal()"></div>
+        <div class="pdp-modal__container" (click)="$event.stopPropagation()">
+          <!-- Header -->
+          <div class="pdp-modal__header">
+            <div class="pdp-modal__title-group">
+              <span class="pdp-modal__kicker">AUTHENTIC Privé &bull; Verified Review</span>
+              <h3 class="pdp-modal__title" id="pdpReviewModalTitle">
+                Cảm Thụ Khứu Giác &amp; Đánh Giá Tác Phẩm
+              </h3>
+              <p class="pdp-modal__subtitle">
+                {{ item.name }} &bull; {{ item.brand }}
+              </p>
+            </div>
+            <button
+              type="button"
+              class="pdp-modal__close-btn"
+              (click)="closeReviewModal()"
+              aria-label="Đóng cửa sổ đánh giá"
+            >
+              <span class="material-symbols-outlined">close</span>
+            </button>
+          </div>
+
+          <!-- Body -->
+          <div class="pdp-modal__body">
+            <!-- 1. Star Rating Picker -->
+            <div class="pdp-modal-field">
+              <label class="pdp-modal-field__label">
+                Mức độ hài lòng tổng quan <span class="text-error">*</span>
+              </label>
+              <div class="pdp-modal-stars-picker">
+                @for (star of [1, 2, 3, 4, 5]; track star) {
+                  <button
+                    type="button"
+                    class="pdp-modal-star-btn"
+                    [class.pdp-modal-star-btn--active]="star <= reviewRating()"
+                    (click)="setReviewRating(star)"
+                    [attr.aria-label]="star + ' sao'"
+                  >
+                    <span class="material-symbols-outlined">star</span>
+                  </button>
+                }
+                <span class="pdp-modal-stars-picker__label">
+                  {{ getRatingLabel(reviewRating()) }}
+                </span>
+              </div>
+            </div>
+
+            <!-- 2. Phiên bản đã trải nghiệm -->
+            <div class="pdp-modal-field">
+              <label class="pdp-modal-field__label">Dung tích / Phiên bản đã thẩm hương</label>
+              <div class="pdp-modal-variant-chips">
+                @for (v of item.variants; track v.volumeMl) {
+                  <button
+                    type="button"
+                    class="pdp-modal-variant-chip"
+                    [class.pdp-modal-variant-chip--active]="reviewSelectedVariant() === v.label"
+                    (click)="reviewSelectedVariant.set(v.label)"
+                  >
+                    {{ v.label }}
+                  </button>
+                }
+                <button
+                  type="button"
+                  class="pdp-modal-variant-chip"
+                  [class.pdp-modal-variant-chip--active]="reviewSelectedVariant() === 'Chai Fullbox chính hãng'"
+                  (click)="reviewSelectedVariant.set('Chai Fullbox chính hãng')"
+                >
+                  Fullbox chính hãng
+                </button>
+              </div>
+            </div>
+
+            <!-- 3. Tiêu đề cảm nhận (tùy chọn) -->
+            <div class="pdp-modal-field">
+              <label for="reviewTitleInput" class="pdp-modal-field__label">
+                Tiêu đề ngắn gọn
+              </label>
+              <input
+                id="reviewTitleInput"
+                type="text"
+                class="pdp-modal-field__input"
+                [(ngModel)]="reviewTitle"
+                placeholder="Ví dụ: Tầng hương đầu ngào ngạt, lưu hương trên 10 tiếng..."
+                maxlength="120"
+              />
+            </div>
+
+            <!-- 4. Nội dung cảm nhận -->
+            <div class="pdp-modal-field">
+              <div class="pdp-modal-field__label-row">
+                <label for="reviewCommentInput" class="pdp-modal-field__label">
+                  Cảm nhận chi tiết của quý khách <span class="text-error">*</span>
+                </label>
+                <span class="pdp-modal-field__counter">
+                  {{ reviewComment().length }}/2000
+                </span>
+              </div>
+              <textarea
+                id="reviewCommentInput"
+                rows="4"
+                class="pdp-modal-field__textarea"
+                [(ngModel)]="reviewComment"
+                placeholder="Quý khách có ấn tượng thế nào về các tầng hương, độ tỏa hương, phản ứng trên da và bao bì san chiết vô trùng của Authentic..."
+                maxlength="2000"
+              ></textarea>
+            </div>
+
+            <!-- 5. Ảnh unboxing / trải nghiệm thực tế (ERD Bảng 3.6 review_image) -->
+            <div class="pdp-modal-field">
+              <label class="pdp-modal-field__label">
+                Ảnh chụp trải nghiệm / Unboxing thực tế (Tối đa 4 ảnh)
+              </label>
+
+              <!-- Mẫu unboxing nhanh từ salon -->
+              <div class="pdp-modal-samples">
+                <span class="pdp-modal-samples__prompt">Chọn ảnh mẫu từ salon:</span>
+                <div class="pdp-modal-samples__list">
+                  @for (sample of sampleUnboxingPhotos; track sample.url) {
+                    <button
+                      type="button"
+                      class="pdp-modal-sample-btn"
+                      (click)="addReviewPhoto(sample.url)"
+                      [disabled]="reviewPhotos().includes(sample.url) || reviewPhotos().length >= 4"
+                    >
+                      <span class="material-symbols-outlined">add_photo_alternate</span>
+                      <span>{{ sample.label }}</span>
+                    </button>
+                  }
+                </div>
+              </div>
+
+              <!-- Input thêm URL ảnh thủ công -->
+              <div class="pdp-modal-photo-input-group">
+                <input
+                  type="url"
+                  class="pdp-modal-field__input"
+                  [(ngModel)]="reviewPhotoInput"
+                  placeholder="Dán link ảnh chụp (https://...)"
+                  (keydown.enter)="$event.preventDefault(); addReviewPhoto()"
+                />
+                <button
+                  type="button"
+                  class="pdp-modal-add-photo-btn"
+                  (click)="addReviewPhoto()"
+                  [disabled]="!reviewPhotoInput().trim() || reviewPhotos().length >= 4"
+                >
+                  <span class="material-symbols-outlined">add</span>
+                  <span>Thêm</span>
+                </button>
+              </div>
+
+              <!-- Danh sách ảnh đã chọn -->
+              @if (reviewPhotos().length > 0) {
+                <div class="pdp-modal-photos-preview">
+                  @for (photo of reviewPhotos(); track $index) {
+                    <div class="pdp-modal-photo-item">
+                      <img [src]="photo" alt="Ảnh unboxing" class="pdp-modal-photo-img" />
+                      <button
+                        type="button"
+                        class="pdp-modal-photo-remove"
+                        (click)="removeReviewPhoto($index)"
+                        aria-label="Xóa ảnh này"
+                      >
+                        <span class="material-symbols-outlined">close</span>
+                      </button>
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+
+            <!-- Thông báo Lỗi / Thành Công -->
+            @if (reviewError()) {
+              <div class="pdp-modal-alert pdp-modal-alert--error" role="alert">
+                <span class="material-symbols-outlined">error</span>
+                <span>{{ reviewError() }}</span>
+              </div>
+            }
+
+            @if (reviewSuccess()) {
+              <div class="pdp-modal-alert pdp-modal-alert--success" role="status">
+                <span class="material-symbols-outlined">check_circle</span>
+                <span>{{ reviewSuccess() }}</span>
+              </div>
+            }
+          </div>
+
+          <!-- Footer Actions -->
+          <div class="pdp-modal__footer">
+            <button
+              type="button"
+              class="pdp-modal-btn pdp-modal-btn--ghost"
+              (click)="closeReviewModal()"
+              [disabled]="isSubmittingReview()"
+            >
+              Hủy Bỏ
+            </button>
+            <button
+              type="button"
+              class="pdp-modal-btn pdp-modal-btn--primary"
+              (click)="submitReview()"
+              [disabled]="reviewComment().trim().length < 3 || isSubmittingReview()"
+            >
+              @if (isSubmittingReview()) {
+                <span class="material-symbols-outlined animate-spin">progress_activity</span>
+                <span>Đang Xác Thực...</span>
+              } @else {
+                <span class="material-symbols-outlined">send</span>
+                <span>Gửi Cảm Thụ Khứu Giác</span>
+              }
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+} @else {
+  <!-- 404: TÁC PHẨM MÙI HƯƠNG KHÔNG TÌM THẤY -->
+  <div class="pdp-not-found">
+    <div class="pdp-container">
+      <div class="pdp-not-found__card">
+        <div class="pdp-not-found__icon-wrap">
+          <span class="material-symbols-outlined pdp-not-found__icon">search_off</span>
+        </div>
+        <span class="pdp-not-found__kicker">AUTHENTIC HAUTE PARFUMERIE</span>
+        <h1 class="pdp-not-found__title">Tác Phẩm Mùi Hương Không Tìm Thấy</h1>
+        <p class="pdp-not-found__desc">
+          Mùi hương quý khách đang tìm kiếm có thể đã tạm ngưng san chiết, 
+          hoặc đã được lưu trữ trong kho lưu trữ riêng của salon Authentic.
+          Kính mời quý khách khám phá các kiệt tác hương thơm sẵn có khác.
+        </p>
+        <div class="pdp-not-found__actions">
+          <a routerLink="/products" class="pdp-not-found__btn pdp-not-found__btn--primary">
+            <span class="material-symbols-outlined">auto_awesome</span>
+            <span>Khám Phá Bộ Sưu Tập</span>
+          </a>
+          <a routerLink="/" class="pdp-not-found__btn pdp-not-found__btn--outline">
+            <span class="material-symbols-outlined">home</span>
+            <span>Về Trang Chủ</span>
+          </a>
+        </div>
+      </div>
+    </div>
   </div>
 }
