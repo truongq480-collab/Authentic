@@ -665,6 +665,30 @@ export class ApiService {
   }
 
   /**
+   * Gửi đánh giá sản phẩm từ đơn hàng hoàn tất (Bảng 3.5 & 3.6 ERD)
+   */
+  createReview(data: {
+    userId: string;
+    userName: string;
+    userAvatar?: string;
+    productId: string;
+    orderDetailId: string;
+    rating: number;
+    comment: string;
+    images?: string[];
+  }): Observable<{ success: boolean; data?: CustomerReview; message?: string }> {
+    return this.http
+      .post<ApiResponse<CustomerReview>>(`${environment.apiUrl}/reviews`, data)
+      .pipe(
+        map((res) => ({ success: true, data: res?.data })),
+        catchError((error) => {
+          const msg = error?.error?.error || 'Không thể gửi đánh giá lúc này.';
+          return of({ success: false, message: msg });
+        })
+      );
+  }
+
+  /**
    * Lấy toàn bộ danh sách đánh giá cho Quản trị viên (Admin Moderation)
    */
   getAllReviews(status?: string): Observable<CustomerReview[]> {

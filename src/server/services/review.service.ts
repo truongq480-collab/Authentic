@@ -43,6 +43,10 @@ export class ReviewService {
       throw new AppError(400, 'Chỉ có thể đánh giá sản phẩm sau khi đơn hàng đã hoàn tất giao hàng (COMPLETED)');
     }
 
+    if (order && order.userId && order.userId !== data.userId) {
+      throw new AppError(403, 'Quý khách chỉ có thể đánh giá sản phẩm từ đơn hàng của chính mình');
+    }
+
     // 2. Kiểm tra dòng sản phẩm này đã được review chưa (Ràng buộc UQ của ERD)
     const existing = await ReviewModel.findOne({ orderDetailId: data.orderDetailId });
     if (existing) {

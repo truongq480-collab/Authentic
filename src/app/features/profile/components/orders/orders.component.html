@@ -257,14 +257,29 @@
               <h5 class="profile-archive-item__name">{{ item.name }}</h5>
               <p class="profile-archive-item__details">{{ item.details }}</p>
             </div>
-            @if (item.isFullbox) {
-            <div class="profile-archive-item__price-box">
-              <strong class="profile-archive-item__price">{{ item.price | currencyVnd }}</strong>
-              @if (order.bonusPoints) {
-              <span class="profile-archive-item__bonus">+{{ order.bonusPoints }} VIP Pts</span>
+            <div class="profile-archive-item__right">
+              @if (item.isFullbox) {
+              <div class="profile-archive-item__price-box">
+                <strong class="profile-archive-item__price">{{ item.price | currencyVnd }}</strong>
+                @if (order.bonusPoints) {
+                <span class="profile-archive-item__bonus">+{{ order.bonusPoints }} VIP Pts</span>
+                }
+              </div>
               }
+              <div class="profile-archive-item__review-action">
+                @if (reviewedItemIds().has(item.itemId)) {
+                <span class="profile-archive-item__reviewed-badge">
+                  <span class="material-symbols-outlined">verified</span>
+                  <span>Đã đánh giá</span>
+                </span>
+                } @else {
+                <button type="button" class="profile-archive-item__review-btn" (click)="openReviewModal(order.id, item)">
+                  <span class="material-symbols-outlined">rate_review</span>
+                  <span>Đánh giá hương</span>
+                </button>
+                }
+              </div>
             </div>
-            }
           </div>
           }
         </div>
@@ -448,6 +463,131 @@
           </button>
         </footer>
       </div>
+    </div>
+  </div>
+  }
+
+  <!-- MODAL: REVIEW PERFUME (Bảng 3.5 & 3.6 ERD: reviews & review_image) -->
+  @if (isReviewModalOpen() && reviewTarget(); as target) {
+  <div class="profile-modal-backdrop" (click)="closeReviewModal()">
+    <div class="profile-modal profile-modal--review" (click)="$event.stopPropagation()">
+      <header class="profile-modal__header">
+        <div class="profile-modal__header-left">
+          <span class="material-symbols-outlined profile-modal__header-icon">rate_review</span>
+          <div>
+            <h3 class="profile-modal__title">Cảm Nhận Khứu Giác Độc Bản</h3>
+            <p class="profile-modal__subtitle">{{ target.brand }} — {{ target.productName }}</p>
+          </div>
+        </div>
+        <button type="button" class="profile-modal__btn-close" (click)="closeReviewModal()" aria-label="Đóng biểu mẫu">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </header>
+
+      <div class="profile-modal__body">
+        <div class="profile-review-verified-badge">
+          <span class="material-symbols-outlined">verified</span>
+          <span>Đơn hàng đã hoàn tất #{{ target.orderId }} • Đánh giá xác thực mua hàng</span>
+        </div>
+
+        @if (reviewError()) {
+          <div class="profile-review-error">
+            <span class="material-symbols-outlined">error</span>
+            <span>{{ reviewError() }}</span>
+          </div>
+        }
+
+        <!-- 1. Star Rating -->
+        <div class="profile-review-field">
+          <label class="profile-review-field__label">
+            Điểm hài lòng tổng thể:
+            <span class="profile-review-rating-num font-mono font-bold">{{ reviewRating() }}/5 sao</span>
+          </label>
+          <div class="profile-review-stars" role="radiogroup" aria-label="Đánh giá số sao">
+            @for (star of [1, 2, 3, 4, 5]; track star) {
+              <button
+                type="button"
+                class="profile-review-star-btn"
+                [class.profile-review-star-btn--active]="star <= reviewRating()"
+                (click)="setReviewRating(star)"
+                [attr.aria-label]="star + ' sao'">
+                <span class="material-symbols-outlined">star</span>
+              </button>
+            }
+          </div>
+        </div>
+
+        <!-- 2. Comment / Scent Impression -->
+        <div class="profile-review-field">
+          <label class="profile-review-field__label" for="reviewComment">
+            Cảm nhận tầng hương, độ tỏa & độ bám (Tối thiểu 3 ký tự):
+          </label>
+          <textarea
+            id="reviewComment"
+            rows="4"
+            class="profile-review-textarea"
+            placeholder="Chia sẻ trải nghiệm khai mở tầng hương: note đầu (top notes), độ bung tỏa trong không gian, cảm giác xúc giác trên làn da..."
+            [value]="reviewComment()"
+            (input)="onCommentInput($event)">
+          </textarea>
+        </div>
+
+        <!-- 3. Photo attachments (Bảng 3.6 ERD review_image) -->
+        <div class="profile-review-field">
+          <label class="profile-review-field__label">
+            Ảnh feedback thực tế (Bảng 3.6 review_image):
+          </label>
+          <div class="profile-review-img-input-row">
+            <input
+              type="url"
+              class="profile-review-input"
+              placeholder="Nhập đường dẫn link ảnh flacon, unbox (VD: https://...)"
+              [value]="reviewImageUrl()"
+              (input)="onImageUrlInput($event)"
+              (keydown.enter)="$event.preventDefault(); addReviewImage()" />
+            <button
+              type="button"
+              class="profile-btn profile-btn--secondary"
+              (click)="addReviewImage()"
+              [disabled]="!reviewImageUrl().trim()">
+              <span class="material-symbols-outlined">add_photo_alternate</span>
+              <span>Thêm ảnh</span>
+            </button>
+          </div>
+
+          @if (reviewImages().length > 0) {
+            <div class="profile-review-images-preview">
+              @for (img of reviewImages(); track $index) {
+                <div class="profile-review-img-thumb">
+                  <img [src]="img" alt="Ảnh feedback thực tế" />
+                  <button type="button" class="profile-review-img-remove" (click)="removeReviewImage($index)" aria-label="Xóa ảnh">
+                    <span class="material-symbols-outlined">close</span>
+                  </button>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+
+      <footer class="profile-modal__footer">
+        <button type="button" class="profile-btn profile-btn--secondary" (click)="closeReviewModal()" [disabled]="isSubmittingReview()">
+          Hủy bỏ
+        </button>
+        <button
+          type="button"
+          class="profile-btn profile-btn--primary"
+          (click)="submitReview()"
+          [disabled]="isSubmittingReview() || reviewComment().trim().length < 3">
+          @if (isSubmittingReview()) {
+            <span class="material-symbols-outlined profile-spinner">progress_activity</span>
+            <span>Đang lưu trữ...</span>
+          } @else {
+            <span class="material-symbols-outlined">verified</span>
+            <span>Gửi Đánh Giá Thẩm Định</span>
+          }
+        </button>
+      </footer>
     </div>
   </div>
   }

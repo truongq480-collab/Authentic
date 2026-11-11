@@ -5,6 +5,12 @@
 
 import { Router } from 'express';
 import { reviewController } from '../controllers/review.controller';
+import { validate } from '../middlewares/validate.middleware';
+import {
+  CreateReviewSchema,
+  UpdateReviewStatusSchema,
+  ReplyReviewSchema,
+} from '../validations/review.validation';
 
 const router = Router();
 
@@ -16,15 +22,15 @@ router.get('/product/:productId', (req, res, next) => {
   reviewController.getReviewsByProduct(req, res, next);
 });
 
-router.post('/', (req, res, next) => {
+router.post('/', validate(CreateReviewSchema), (req, res, next) => {
   reviewController.createReview(req, res, next);
 });
 
-router.patch('/:id/status', (req, res, next) => {
+router.patch('/:id/status', validate(UpdateReviewStatusSchema), (req, res, next) => {
   reviewController.updateStatus(req, res, next);
 });
 
-router.patch('/:id/reply', (req, res, next) => {
+router.patch('/:id/reply', validate(ReplyReviewSchema), (req, res, next) => {
   reviewController.replyReview(req, res, next);
 });
 
