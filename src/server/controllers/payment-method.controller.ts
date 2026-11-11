@@ -97,3 +97,4 @@ export class PaymentMethodController {
 }
 
 export const paymentMethodController = new PaymentMethodController();
+

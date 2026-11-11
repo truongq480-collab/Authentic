@@ -726,6 +726,8 @@ export class CheckoutComponent implements OnInit, OnDestroy {
       items: orderItems,
       subtotal: this.subtotal(),
       discountAmount: this.vipDiscountAmount() + this.voucherDiscountAmount(),
+      voucherId: this.appliedVoucher()?.id,
+      voucherCode: this.appliedVoucher()?.code,
       shippingFee: this.shippingFee(),
       finalTotal: finalAmount,
       paymentMethod: paymentCode,

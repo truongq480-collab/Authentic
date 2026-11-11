@@ -82,3 +82,4 @@ const PaymentMethodSchema = new Schema<IPaymentMethod>(
 export const PaymentMethodModel: Model<IPaymentMethod> =
   (mongoose.models['PaymentMethod'] as Model<IPaymentMethod>) ||
   model<IPaymentMethod>('PaymentMethod', PaymentMethodSchema);
+

@@ -87,6 +87,8 @@ export interface Order {
   items: DecantOrderItem[];
   subtotal: number;
   discountAmount: number;
+  voucherId?: string; // Khóa ngoại: voucher_id BIGINT FK -> vouchers.id (ERD Bảng 3.3)
+  voucherCode?: string; // Mã voucher khách đã áp dụng
   shippingFee: number;
   finalTotal: number;
   paymentMethod: 'CASH' | 'VIETQR' | 'CARD' | 'COD' | 'MOMO' | 'VNPAY' | string;

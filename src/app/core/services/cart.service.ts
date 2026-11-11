@@ -14,6 +14,7 @@ import { GiftBoxType, CalligraphyStyle } from '../models/order.model';
 
 /** Thông tin một mã ưu đãi trong Bộ Mã Ưu Đãi Độc Quyền */
 export interface AvailableVoucher {
+  id?: string;
   code: string;
   discount: number;
   label: string;
@@ -117,8 +118,8 @@ export class CartService {
   });
 
   /** Mã voucher đang áp dụng */
-  readonly appliedVoucher = signal<{ code: string; discount: number; label: string } | null>(
-    this.storage.getItem<{ code: string; discount: number; label: string } | null>(
+  readonly appliedVoucher = signal<{ id?: string; code: string; discount: number; label: string } | null>(
+    this.storage.getItem<{ id?: string; code: string; discount: number; label: string } | null>(
       STORAGE_KEYS.CLIENT_CART + '_voucher',
       null
     )

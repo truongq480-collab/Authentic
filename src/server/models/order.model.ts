@@ -60,6 +60,8 @@ export interface IOrder extends Document {
   items: IDecantOrderItem[];
   subtotal: number;
   discountAmount: number;
+  voucherId?: string; // Khóa ngoại: voucher_id BIGINT FK -> vouchers.id (ERD Bảng 3.3)
+  voucherCode?: string; // Mã voucher khách đã áp dụng
   shippingFee: number;
   finalTotal: number;
   paymentMethod: PaymentMethod;
@@ -143,6 +145,8 @@ const OrderSchema = new Schema<IOrder>(
     items: { type: [DecantOrderItemSchema], required: true },
     subtotal: { type: Number, required: true, min: 0 },
     discountAmount: { type: Number, default: 0, min: 0 },
+    voucherId: { type: String, index: true },
+    voucherCode: { type: String, trim: true, uppercase: true },
     shippingFee: { type: Number, default: 0, min: 0 },
     finalTotal: { type: Number, required: true, min: 0 },
     paymentMethodId: { type: String, index: true },

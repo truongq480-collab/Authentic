@@ -44,6 +44,8 @@ export const CreateOrderSchema = z.object({
     items: z.array(DecantOrderItemSchema).min(1, 'Đơn hàng phải có ít nhất 1 món'),
     subtotal: z.number().min(0),
     discountAmount: z.number().min(0).default(0),
+    voucherId: z.string().optional(),
+    voucherCode: z.string().optional(),
     shippingFee: z.number().min(0).default(0),
     finalTotal: z.number().min(0),
     paymentMethod: z.string().min(1, 'Phương thức thanh toán là bắt buộc (Bảng 3.1 & 3.3 ERD)'),

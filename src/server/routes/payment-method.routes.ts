@@ -41,3 +41,4 @@ router.patch('/:id/toggle', requireRole(['admin']), validate(TogglePaymentMethod
 });
 
 export const paymentMethodRouter = router;
+

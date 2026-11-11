@@ -70,3 +70,4 @@ export const FALLBACK_PAYMENT_METHODS: PaymentMethod[] = [
     instructions: 'Xác thực mã OTP từ ngân hàng phát hành thẻ.',
   },
 ];
+

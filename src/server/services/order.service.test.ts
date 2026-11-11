@@ -3,11 +3,16 @@
  * @description Unit tests cho hàm kiểm tra tính toán tiền giỏ hàng, chiết khấu và tổng thanh toán.
  */
 
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { OrderService } from './order.service';
+import { OrderModel, VoucherModel, PerfumeModel } from '../models';
 
 describe('OrderService - Xác thực tính toán tiền đơn hàng (Cart Calculations)', () => {
   const service = new OrderService();
+
+  beforeEach(() => {
+    vi.restoreAllMocks();
+  });
 
   it('phải xác nhận hợp lệ đơn hàng có phép tính chính xác', () => {
     const validOrder = {
@@ -86,5 +91,63 @@ describe('OrderService - Xác thực tính toán tiền đơn hàng (Cart Calcul
         finalTotal: 890000,
       })
     ).rejects.toThrow('Khách hàng bắt buộc phải đăng nhập tài khoản');
+  });
+
+  it('phải lưu voucherId và cập nhật usedCount khi đơn hàng có mã ưu đãi (theo chuẩn ERD Bảng 3.2 & 3.3)', async () => {
+    vi.spyOn(VoucherModel, 'findOne').mockResolvedValueOnce({
+      id: 'VOUCHER-PRIVE200K',
+      code: 'PRIVE200K',
+      isActive: true,
+      usageLimit: 100,
+      usedCount: 5,
+    } as any);
+
+    vi.spyOn(OrderModel, 'exists').mockResolvedValue(null as any);
+    vi.spyOn(PerfumeModel, 'updateOne').mockResolvedValue({} as any);
+    const updateSpy = vi.spyOn(VoucherModel, 'updateOne').mockResolvedValueOnce({} as any);
+    const createSpy = vi.spyOn(OrderModel, 'create').mockImplementationOnce(async (data: any) => ({
+      ...data,
+      id: data.id || 'ORD-ONL-123',
+    }) as any);
+
+    await service.createOrder({
+      userId: 'usr-vip-001',
+      orderChannel: 'ONLINE',
+      voucherCode: 'PRIVE200K',
+      items: [
+        {
+          itemId: '1',
+          productId: 'p1',
+          productName: 'Baccarat Rouge 540',
+          brand: 'Maison Francis Kurkdjian',
+          concentration: 'Extrait',
+          volumeMl: 10,
+          isDecant: true,
+          quantity: 1,
+          unitPrice: 1200000,
+          totalPrice: 1200000,
+          volumeToExtractPerUnitMl: 10,
+          totalVolumeToExtractMl: 10,
+          requiredVialType: 'Borosilicate',
+          isExtracted: false,
+        },
+      ],
+      subtotal: 1200000,
+      discountAmount: 200000,
+      shippingFee: 0,
+      finalTotal: 1000000,
+      paymentMethod: 'VIETQR',
+    });
+
+    expect(updateSpy).toHaveBeenCalledWith(
+      { id: 'VOUCHER-PRIVE200K' },
+      { $inc: { usedCount: 1 } }
+    );
+    expect(createSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        voucherId: 'VOUCHER-PRIVE200K',
+        voucherCode: 'PRIVE200K',
+      })
+    );
   });
 });

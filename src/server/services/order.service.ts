@@ -4,7 +4,7 @@
  * Khấu trừ tồn kho trực tiếp trên biến thể dung tích (Volume Variants) theo chuẩn ERD Bảng 2.5.
  */
 
-import { OrderModel, IOrder, OrderChannel, OrderDecantStatus, PerfumeModel } from '../models';
+import { OrderModel, IOrder, OrderChannel, OrderDecantStatus, PerfumeModel, VoucherModel } from '../models';
 import { AppError } from '../middlewares/error.middleware';
 
 export interface OrderFilterOptions {
@@ -166,11 +166,38 @@ export class OrderService {
       return item;
     });
 
+    // Xử lý lưu vết voucher và cập nhật số lượt sử dụng (ERD Bảng 3.2 vouchers & Bảng 3.3 orders)
+    let finalVoucherId = orderData.voucherId;
+    let finalVoucherCode = orderData.voucherCode;
+
+    if (orderData.voucherId || orderData.voucherCode) {
+      const voucherQuery = orderData.voucherId
+        ? { id: orderData.voucherId }
+        : { code: orderData.voucherCode!.trim().toUpperCase() };
+
+      const voucher = await VoucherModel.findOne(voucherQuery);
+      if (voucher) {
+        if (!voucher.isActive) {
+          throw new AppError(400, `Mã ưu đãi '${voucher.code}' hiện đang tạm ngừng áp dụng.`);
+        }
+        if (voucher.usageLimit && voucher.usedCount >= voucher.usageLimit) {
+          throw new AppError(400, `Mã ưu đãi '${voucher.code}' đã đạt giới hạn lượt sử dụng.`);
+        }
+        finalVoucherId = voucher.id;
+        finalVoucherCode = voucher.code;
+
+        // Tăng usedCount tự động theo chuẩn ERD Bảng 3.2
+        await VoucherModel.updateOne({ id: voucher.id }, { $inc: { usedCount: 1 } }).catch(() => {});
+      }
+    }
+
     const newOrder = await OrderModel.create({
       ...orderData,
       id: orderId,
       userId: orderData.userId,
       orderCode,
+      voucherId: finalVoucherId,
+      voucherCode: finalVoucherCode,
       items: enrichedItems,
       receiptPrintCount: orderData.receiptPrintCount ?? 0,
       createdAt: orderData.createdAt ? new Date(orderData.createdAt) : now,

@@ -41,6 +41,8 @@ export interface CreateOrderDto {
   items: DecantOrderItem[];
   subtotal: number;
   discountAmount?: number;
+  voucherId?: string;
+  voucherCode?: string;
   shippingFee?: number;
   finalTotal: number;
   paymentMethod: 'CASH' | 'VIETQR' | 'CARD' | 'COD' | 'MOMO' | 'VNPAY' | string;
@@ -293,6 +295,8 @@ export class ApiService {
       items: dto.items,
       subtotal: dto.subtotal,
       discountAmount: dto.discountAmount ?? 0,
+      voucherId: dto.voucherId,
+      voucherCode: dto.voucherCode,
       shippingFee: dto.shippingFee ?? 0,
       finalTotal: dto.finalTotal,
       paymentMethod: dto.paymentMethod,
