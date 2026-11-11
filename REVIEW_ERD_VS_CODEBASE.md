@@ -73,11 +73,14 @@ Theo chỉ đạo dứt khoát của Chủ sở hữu dự án:
   - `CheckoutComponent` render danh sách cổng thanh toán động bám sát cấu hình server.
   - Đơn hàng lưu vết `paymentMethod` và `paymentMethodId` trỏ trực tiếp đến phương thức thanh toán.
 
-### Giai đoạn 3: Lưu Vết Voucher Trên Đơn Hàng (`orders.voucher_id`)
-- [ ] **3.1. Cập nhật `order.model.ts`**:
-  - Thêm `voucherId?: string` và `voucherCode?: string`.
-- [ ] **3.2. Cập nhật `order.service.ts`**:
-  - Khi đơn hàng áp dụng voucher thành công: Lưu `voucherId` vào đơn và thực hiện `$inc: { usedCount: 1 }` trên `VoucherModel`.
+### Giai đoạn 3: Lưu Vết Voucher Trên Đơn Hàng (`orders.voucher_id`) - [x] HOÀN TẤT
+- [x] **3.1. Cập nhật `order.model.ts`**:
+  - Thêm `voucherId?: string` (khóa ngoại trỏ đến `vouchers.id` theo ERD Bảng 3.3) và `voucherCode?: string`.
+- [x] **3.2. Cập nhật `order.validation.ts` & `order.service.ts`**:
+  - Cho phép `voucherId` và `voucherCode` trong Zod Schema.
+  - Khi đơn hàng áp dụng voucher thành công: Kiểm tra voucher `isActive` và `usageLimit`, gán `voucherId` / `voucherCode` vào đơn hàng và tự động cập nhật số lượt đã dùng thông qua `$inc: { usedCount: 1 }` trên `VoucherModel`. Đã có unit test tự động xác thực.
+- [x] **3.3. Frontend Checkout Integration**:
+  - `CheckoutComponent` tự động lấy thông tin voucher đang áp dụng từ `cartService.appliedVoucher()` và gửi kèm `voucherId`, `voucherCode` sang API tạo đơn hàng.
 
 ### Giai đoạn 4: Đồng Bộ Giỏ Hàng (`cart`) & Yêu Thích (`favorites`)
 - [ ] **4.1. Server-side Cart API**:
