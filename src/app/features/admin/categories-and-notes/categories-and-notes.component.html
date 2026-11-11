@@ -283,6 +283,10 @@
                   </div>
                 </td>
               </tr>
+            } @empty {
+              <tr>
+                <td colspan="7" class="text-center py-8 text-outline">Chưa có thương hiệu nào trong danh mục.</td>
+              </tr>
             }
           </tbody>
         </table>
@@ -476,6 +480,8 @@
                     </button>
                   </div>
                 </div>
+              } @empty {
+                <div class="p-4 text-center text-xs text-outline font-label">Chưa có nốt hương đầu nào.</div>
               }
             </div>
           </div>
@@ -521,6 +527,8 @@
                     </button>
                   </div>
                 </div>
+              } @empty {
+                <div class="p-4 text-center text-xs text-outline font-label">Chưa có nốt hương giữa nào.</div>
               }
             </div>
           </div>
@@ -566,6 +574,8 @@
                     </button>
                   </div>
                 </div>
+              } @empty {
+                <div class="p-4 text-center text-xs text-outline font-label">Chưa có nốt hương đáy nào.</div>
               }
             </div>
           </div>

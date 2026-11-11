@@ -56,13 +56,117 @@ export class DecantAtelierComponent implements OnInit {
   readonly currentUser = computed(() => this.authService.currentUser());
   readonly isLoggedIn = computed(() => this.authService.isLoggedIn());
 
-  // --- DỮ LIỆU CỐT LÕI ---
-  readonly coffretSets = signal<DiscoveryCoffretSet[]>(COFFRET_SETS);
-  readonly refillProducts = signal<RefillProduct[]>(REFILL_PRODUCTS);
-  readonly skinTesterOptions = signal(SKIN_TESTER_OPTIONS);
-  readonly fragranceSamples = signal(FRAGRANCE_FAMILY_SAMPLES);
-  readonly reviews = signal<DecantReview[]>([]);
+  // --- DỮ LIỆU CỐT LÕI (NẠP ĐỘNG TỪ APISERVICE / MONGODB) ---
   readonly allPerfumes = computed<Product[]>(() => this.apiService.products());
+
+  readonly coffretSets = computed<DiscoveryCoffretSet[]>(() => {
+    const list = this.allPerfumes();
+    if (list.length < 3) return [];
+
+    return [
+      {
+        id: 'SET-CURATED-DISCOVERY',
+        name: 'Set Khám Phá Tuyển Chọn',
+        subtitle: 'Bộ 3 Ống Chiết 5ml Nghệ Nhân',
+        tag: '3x 5ml Coffret',
+        occasion: 'Đa Dụng & Thường Nhật',
+        tubesCount: 3,
+        tubeVolumeMl: 5,
+        price: 890000,
+        image:
+          list[0]?.thumbnail ||
+          list[0]?.images?.[0] ||
+          'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?q=80&w=800&auto=format&fit=crop',
+        items: list.slice(0, 3).map((p) => ({
+          brand: p.brand,
+          name: p.name,
+          productId: p.id,
+        })),
+        description: 'Tuyển tập 3 nốt hương cao cấp mang đậm dấu ấn nghệ thuật chế tác thủ công.',
+      },
+    ];
+  });
+
+  readonly refillProducts = computed<RefillProduct[]>(() => {
+    const perfumes = this.allPerfumes();
+    if (!perfumes || perfumes.length === 0) return [];
+
+    return perfumes.slice(0, 4).map((p) => {
+      const decantVar = p.variants?.find((v) => v.isDecant && v.volumeMl === 10) || p.variants?.[0];
+      const basePrice = decantVar?.price || 600000;
+      const top = (p.scentNotes?.top || []).slice(0, 2).join(', ');
+      const base = (p.scentNotes?.base || []).slice(0, 2).join(', ');
+
+      return {
+        id: `REFILL-${p.id}`,
+        productId: p.id,
+        brand: p.brand,
+        name: p.name,
+        notesSummary: [top, base].filter(Boolean).join(' · ') || 'Nốt hương Niche độc bản',
+        badgeTag: 'Nghệ Thuật San Chiết',
+        batchTag: 'Chiết Khí Argon',
+        image: p.thumbnail || p.images?.[0] || '',
+        variants: {
+          '10ml': {
+            price: basePrice,
+            volumeMl: 10,
+            label: `10ml · ${basePrice.toLocaleString('vi-VN')}₫`,
+          },
+          '20ml': {
+            price: Math.round(basePrice * 1.85),
+            volumeMl: 20,
+            label: `20ml · ${Math.round(basePrice * 1.85).toLocaleString('vi-VN')}₫`,
+          },
+        },
+      };
+    });
+  });
+
+  readonly skinTesterOptions = signal(SKIN_TESTER_OPTIONS);
+
+  readonly fragranceSamples = computed<FragranceFamilySample[]>(() => {
+    const perfumes = this.allPerfumes();
+    if (!perfumes || perfumes.length === 0) return [];
+
+    const familyViMap: Record<string, string> = {
+      citrus: 'Cam Chanh & Khoáng Biển',
+      floral: 'Hoa Cỏ Quý Tộc',
+      woody: 'Gỗ Hun Khói & Trầm Hương',
+      amber: 'Hổ Phách & Vani Say Đắm',
+    };
+
+    return perfumes.map((p) => {
+      const primaryFam = (p.scentFamily?.[0] || 'Citrus').toLowerCase();
+      const famKey: 'citrus' | 'floral' | 'woody' | 'amber' =
+        primaryFam === 'citrus' || primaryFam === 'floral' || primaryFam === 'woody' || primaryFam === 'amber'
+          ? primaryFam
+          : 'woody';
+
+      const decantVar = p.variants?.find((v) => v.isDecant && v.volumeMl === 10) || p.variants?.[0];
+      const basePrice = decantVar?.price || 500000;
+      const vialPrice = Math.round(basePrice * 0.25);
+      const tube5mlPrice = Math.round(basePrice * 0.55);
+      const notes = [
+        ...(p.scentNotes?.top || []),
+        ...(p.scentNotes?.middle || []),
+      ].slice(0, 3).join(', ') || 'Nốt hương Niche độc bản';
+
+      return {
+        id: `SMP-${p.id}`,
+        productId: p.id,
+        family: famKey,
+        familyNameVi: familyViMap[famKey] || 'Nhóm Hương Quý Tộc',
+        name: p.name,
+        brand: p.brand,
+        vialPrice,
+        tube5mlPrice,
+        image: p.thumbnail || p.images?.[0] || '',
+        keyNotes: notes,
+      };
+    });
+  });
+
+  readonly reviews = signal<DecantReview[]>([]);
 
   ngOnInit(): void {
     this.apiService
@@ -135,10 +239,10 @@ export class DecantAtelierComponent implements OnInit {
         };
       });
 
-      // Nếu ít hơn 4 chai, bổ sung các chai kinh điển để luôn đủ 4 thẻ
+      // Nếu ít hơn 4 chai, bổ sung các chai kinh điển từ catalog
       if (userRefills.length < 4) {
         const remainingCount = 4 - userRefills.length;
-        const fallbackFill = REFILL_PRODUCTS.filter(
+        const fallbackFill = this.refillProducts().filter(
           (m) => !userRefills.some((u) => u.productId === m.productId)
         ).slice(0, remainingCount);
         return [...userRefills, ...fallbackFill];
@@ -148,16 +252,11 @@ export class DecantAtelierComponent implements OnInit {
     }
 
     // 2. Mặc định cho Khách Vãng Lai hoặc tài khoản mới chưa lưu mùi
-    return REFILL_PRODUCTS;
+    return this.refillProducts();
   });
 
   // --- TRẠNG THÁI TƯƠNG TÁC: REFILL DUNG TÍCH (10ml vs 20ml) ---
-  readonly selectedRefillSizes = signal<Record<string, '10ml' | '20ml'>>({
-    'REFILL-BR540-EXT': '10ml',
-    'REFILL-CREED-AVENTUS': '10ml',
-    'REFILL-LELABO-S33': '10ml',
-    'REFILL-ANGELS-SHARE': '10ml',
-  });
+  readonly selectedRefillSizes = signal<Record<string, '10ml' | '20ml'>>({});
 
   // --- TRẠNG THÁI TƯƠNG TÁC: TAB NHÓM HƯƠNG (SKIN CHEMISTRY) ---
   readonly activeFamily = signal<'citrus' | 'floral' | 'woody' | 'amber'>('citrus');

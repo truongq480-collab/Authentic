@@ -38,7 +38,37 @@ export class PromotionsPageComponent implements OnInit {
   // Master Data Signals
   readonly categories = signal(PROMO_CATEGORIES);
   readonly vouchers = signal<PromoVoucher[]>([]);
-  readonly deals = signal(PROMO_DEALS);
+  // Danh sách deal nạp động từ ApiService / MongoDB (Bảng 2.1 & 2.5 ERD)
+  readonly deals = computed<PromoProductDeal[]>(() => {
+    const prods = this.apiService.products();
+    if (!prods || prods.length === 0) return [];
+
+    return prods.slice(0, 6).map((p) => {
+      const decantVar = p.variants?.find((v) => v.isDecant && v.volumeMl === 10) || p.variants?.[0];
+      const regularPrice = decantVar?.price || 500000;
+      const salePrice = Math.round(regularPrice * 0.85);
+
+      const top = (p.scentNotes?.top || []).slice(0, 2).join(', ');
+      const heart = (p.scentNotes?.middle || []).slice(0, 2).join(', ');
+      const notes = [top, heart].filter(Boolean).join(' · ') || 'Nốt hương Niche độc bản';
+
+      return {
+        id: p.id,
+        brand: p.brand,
+        name: p.name,
+        spec: decantVar ? `Ống Chiết ${decantVar.volumeMl}ml Vô Trùng` : 'Chai Chiết Chuẩn',
+        notes,
+        originalPrice: regularPrice,
+        salePrice,
+        discountPercent: 15,
+        badgeText: 'Ưu Đãi Atelier',
+        badgeType: 'bestseller' as const,
+        giftBannerText: 'Tặng kèm 01 Vial 2ml tự chọn',
+        imageUrl: p.thumbnail || p.images?.[0] || '',
+        category: 'decant' as const,
+      };
+    });
+  });
   readonly tiers = signal(PROMO_REWARD_TIERS);
   readonly faqs = signal(PROMO_FAQS);
   readonly rules = signal(PROMO_RULES);

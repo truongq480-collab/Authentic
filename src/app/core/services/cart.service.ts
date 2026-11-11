@@ -24,43 +24,7 @@ export interface AvailableVoucher {
   isExclusive?: boolean; // Đặc quyền độc quyền Hội Viên Privé Club
 }
 
-export const DEFAULT_AVAILABLE_VOUCHERS: AvailableVoucher[] = [
-  {
-    code: 'PRIVE200K',
-    discount: 200000,
-    label: 'PRIVE200K (-200.000₫ Đặc Quyền Privé)',
-    desc: 'Đặc quyền Privé -200K',
-    isExclusive: true,
-  },
-  {
-    code: 'NICHEVIP',
-    discount: 150000,
-    label: 'NICHEVIP (-150.000₫)',
-    desc: 'Giảm 150K VIP',
-    isExclusive: false,
-  },
-  {
-    code: 'ELIXIR100K',
-    discount: 100000,
-    label: 'ELIXIR100K (-100.000₫)',
-    desc: 'Giảm 100K',
-    isExclusive: false,
-  },
-  {
-    code: 'FREESHIP2H',
-    discount: 35000,
-    label: 'FREESHIP2H (Freeship Hỏa Tốc)',
-    desc: 'Miễn phí ship',
-    isExclusive: false,
-  },
-  {
-    code: 'DISCOVERY15',
-    discount: 0,
-    label: 'DISCOVERY15 (-15%)',
-    desc: '-15% Discovery',
-    isExclusive: false,
-  },
-];
+export const DEFAULT_AVAILABLE_VOUCHERS: AvailableVoucher[] = [];
 
 @Injectable({
   providedIn: 'root',
@@ -139,7 +103,7 @@ export class CartService {
 
   /** Mẫu thử 2ml miễn phí được chọn */
   readonly selectedComplimentaryVial = signal<string>(
-    this.storage.getItem<string>(STORAGE_KEYS.CLIENT_CART + '_sample', 'elysium')
+    this.storage.getItem<string>(STORAGE_KEYS.CLIENT_CART + '_sample', '')
   );
 
   // --- DỊCH VỤ GÓI QUÀ BESPOKE & THIỆP NIÊM PHONG SÁP ĐỎ (FT-05) ---
@@ -473,53 +437,33 @@ export class CartService {
   }
 
   /**
-   * Tự động áp dụng Voucher chào mừng 200.000₫ khi khách gia nhập Authentic Privé Club
+   * Tự động áp dụng Voucher chào mừng khi có trong danh mục hợp lệ
    */
   applyWelcomeVoucher(): void {
-    const voucher = {
-      code: 'PRIVE200K',
-      discount: 200000,
-      label: 'PRIVE200K (-200.000₫ Đặc Quyền Privé)',
-    };
-    this.appliedVoucher.set(voucher);
-    this.storage.setItem(STORAGE_KEYS.CLIENT_CART + '_voucher', voucher);
-    this.ensurePriveVoucherInList();
+    const list = this.availableVouchers();
+    if (list.length > 0) {
+      const voucher = list[0];
+      this.appliedVoucher.set(voucher);
+      this.storage.setItem(STORAGE_KEYS.CLIENT_CART + '_voucher', voucher);
+    }
   }
 
   /**
-   * Khởi tạo danh sách bộ mã ưu đãi độc quyền từ LocalStorage hoặc danh sách mặc định
+   * Khởi tạo danh sách bộ mã ưu đãi độc quyền từ LocalStorage hoặc API
    */
   private initAvailableVouchers(): AvailableVoucher[] {
     const stored = this.storage.getItem<AvailableVoucher[]>(
       STORAGE_KEYS.CLIENT_CART + '_available_vouchers',
-      DEFAULT_AVAILABLE_VOUCHERS
+      []
     );
-    if (!stored || !Array.isArray(stored) || stored.length === 0) {
-      this.storage.setItem(STORAGE_KEYS.CLIENT_CART + '_available_vouchers', DEFAULT_AVAILABLE_VOUCHERS);
-      return [...DEFAULT_AVAILABLE_VOUCHERS];
-    }
-    // Đảm bảo voucher đặc quyền PRIVE200K luôn nằm trong bộ mã ưu đãi độc quyền
-    if (!stored.some((v) => v.code === 'PRIVE200K')) {
-      const priveVoucher = DEFAULT_AVAILABLE_VOUCHERS[0];
-      const merged = [priveVoucher, ...stored];
-      this.storage.setItem(STORAGE_KEYS.CLIENT_CART + '_available_vouchers', merged);
-      return merged;
-    }
-    return stored;
+    return Array.isArray(stored) ? stored : [];
   }
 
   /**
-   * Đảm bảo mã PRIVE200K luôn nằm trong Bộ Mã Ưu Đãi Độc Quyền
-   * (Ngay cả khi người dùng bấm gỡ/xóa voucher khỏi ô nhập)
+   * Đồng bộ danh sách voucher hợp lệ
    */
   ensurePriveVoucherInList(): void {
-    const list = this.availableVouchers();
-    if (!list.some((v) => v.code === 'PRIVE200K')) {
-      const priveVoucher = DEFAULT_AVAILABLE_VOUCHERS[0];
-      const updated = [priveVoucher, ...list];
-      this.availableVouchers.set(updated);
-      this.storage.setItem(STORAGE_KEYS.CLIENT_CART + '_available_vouchers', updated);
-    }
+    // Không ép cứng voucher giả lập vào danh mục
   }
 
   /**

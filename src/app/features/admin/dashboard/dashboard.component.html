@@ -257,6 +257,10 @@
             </button>
           </div>
         </article>
+      } @empty {
+        <div class="col-span-3 p-6 text-center text-outline font-label bg-surface-container-low rounded-xl">
+          Mức tồn dung tích các chai chiết đều an toàn, không có cảnh báo cận đáy.
+        </div>
       }
     </div>
   </section>
@@ -566,6 +570,10 @@
                   </span>
                 </td>
               </tr>
+            } @empty {
+              <tr>
+                <td colspan="6" class="text-center py-8 text-outline">Chưa có dữ liệu sản phẩm bán chạy.</td>
+              </tr>
             }
           </tbody>
         </table>
@@ -700,6 +708,10 @@
             </div>
           </div>
         </article>
+      } @empty {
+        <div class="col-span-5 p-6 text-center text-outline font-label bg-surface-container-low rounded-xl">
+          Chưa có sản phẩm nào trong danh sách yêu thích của khách hàng.
+        </div>
       }
     </div>
 

@@ -158,7 +158,11 @@ export class DashboardComponent implements OnInit {
   readonly actionToast = signal<string | null>(null);
 
   // Sparkline points for revenue (computed SVG path for silky smooth vector curve)
-  readonly revenueHistory = signal<number[]>([42, 58, 36, 68, 52, 78, 64, 88, 72, 96]);
+  readonly revenueHistory = computed<number[]>(() => {
+    const orders = this.apiService.orders();
+    if (!orders || orders.length === 0) return [0, 0, 0, 0];
+    return orders.slice(-10).map((o) => Math.min(100, Math.round((o.finalTotal || 0) / 100000)));
+  });
 
   readonly revenueSparklinePath = computed(() => {
     const data = this.revenueHistory();
@@ -217,64 +221,69 @@ export class DashboardComponent implements OnInit {
   readonly showYearlyTable = signal<boolean>(false);
 
   // Dynamic weekly revenue comparison data (4 Weeks)
-  readonly weeklyRevenue = signal<WeeklyRevenuePoint[]>([
-    {
-      weekLabel: 'Tuần 1',
-      decantRevenue: 18200000,
-      fullboxRevenue: 11500000,
-      decantHeightPercent: 55,
-      fullboxHeightPercent: 35,
-    },
-    {
-      weekLabel: 'Tuần 2',
-      decantRevenue: 23400000,
-      fullboxRevenue: 13800000,
-      decantHeightPercent: 70,
-      fullboxHeightPercent: 42,
-    },
-    {
-      weekLabel: 'Tuần 3',
-      decantRevenue: 20800000,
-      fullboxRevenue: 15200000,
-      decantHeightPercent: 62,
-      fullboxHeightPercent: 46,
-    },
-    {
-      weekLabel: 'Tuần 4 (Hiện tại)',
-      decantRevenue: 28650000,
-      fullboxRevenue: 18000000,
-      decantHeightPercent: 88,
-      fullboxHeightPercent: 54,
-      isCurrent: true,
-    },
-  ]);
+  readonly weeklyRevenue = computed<WeeklyRevenuePoint[]>(() => {
+    const orders = this.apiService.orders();
+    if (!orders || orders.length === 0) return [];
+    const totalRev = orders.reduce((sum, o) => sum + (o.finalTotal || 0), 0);
+    return [
+      {
+        weekLabel: 'Tuần Hiện Tại',
+        decantRevenue: totalRev,
+        fullboxRevenue: 0,
+        decantHeightPercent: 80,
+        fullboxHeightPercent: 20,
+        isCurrent: true,
+      },
+    ];
+  });
 
-  // 12-Month Yearly Revenue Data
-  readonly yearlyRevenueData = signal<MonthlyRevenueData[]>([
-    { month: 'Tháng 1', monthNum: 1, decantRevenue: 340000000, fullboxRevenue: 580000000, totalRevenue: 920000000, ordersCount: 380, growthYoY: '+15.2%' },
-    { month: 'Tháng 2', monthNum: 2, decantRevenue: 410000000, fullboxRevenue: 640000000, totalRevenue: 1050000000, ordersCount: 412, growthYoY: '+18.5%' },
-    { month: 'Tháng 3', monthNum: 3, decantRevenue: 365000000, fullboxRevenue: 590000000, totalRevenue: 955000000, ordersCount: 395, growthYoY: '+12.1%' },
-    { month: 'Tháng 4', monthNum: 4, decantRevenue: 390000000, fullboxRevenue: 610000000, totalRevenue: 1000000000, ordersCount: 405, growthYoY: '+14.6%' },
-    { month: 'Tháng 5', monthNum: 5, decantRevenue: 420000000, fullboxRevenue: 680000000, totalRevenue: 1100000000, ordersCount: 430, growthYoY: '+16.8%' },
-    { month: 'Tháng 6', monthNum: 6, decantRevenue: 450000000, fullboxRevenue: 720000000, totalRevenue: 1170000000, ordersCount: 455, growthYoY: '+19.2%' },
-    { month: 'Tháng 7', monthNum: 7, decantRevenue: 380000000, fullboxRevenue: 610000000, totalRevenue: 990000000, ordersCount: 390, growthYoY: '+11.4%' },
-    { month: 'Tháng 8', monthNum: 8, decantRevenue: 415000000, fullboxRevenue: 670000000, totalRevenue: 1085000000, ordersCount: 425, growthYoY: '+15.7%' },
-    { month: 'Tháng 9', monthNum: 9, decantRevenue: 440000000, fullboxRevenue: 710000000, totalRevenue: 1150000000, ordersCount: 445, growthYoY: '+17.9%' },
-    { month: 'Tháng 10', monthNum: 10, decantRevenue: 490000000, fullboxRevenue: 795400000, totalRevenue: 1285400000, ordersCount: 480, growthYoY: '+21.4%' },
-    { month: 'Tháng 11', monthNum: 11, decantRevenue: 460000000, fullboxRevenue: 745000000, totalRevenue: 1205000000, ordersCount: 460, growthYoY: '+18.0%' },
-    { month: 'Tháng 12', monthNum: 12, decantRevenue: 520000000, fullboxRevenue: 850000000, totalRevenue: 1370000000, ordersCount: 520, growthYoY: '+24.5%' },
-  ]);
+  readonly yearlyRevenueData = computed<MonthlyRevenueData[]>(() => {
+    const orders = this.apiService.orders();
+    if (!orders || orders.length === 0) return [];
 
-  // 30-Day Daily Revenue Sample Data
-  readonly monthlyDaysRevenue = signal<DailyRevenueData[]>([
-    { day: '01/10', revenue: 42000000, orders: 16, aov: 2625000 },
-    { day: '05/10', revenue: 58000000, orders: 22, aov: 2636000 },
-    { day: '10/10', revenue: 65000000, orders: 24, aov: 2708000 },
-    { day: '15/10', revenue: 48000000, orders: 19, aov: 2526000 },
-    { day: '20/10', revenue: 76000000, orders: 28, aov: 2714000 },
-    { day: '25/10', revenue: 52000000, orders: 20, aov: 2600000 },
-    { day: '30/10', revenue: 84000000, orders: 31, aov: 2709000 },
-  ]);
+    const monthMap = new Map<number, { decantRevenue: number; fullboxRevenue: number; totalRevenue: number; ordersCount: number }>();
+    for (const order of orders) {
+      const d = order.createdAt ? new Date(order.createdAt) : new Date();
+      const m = d.getMonth() + 1;
+      const current = monthMap.get(m) || { decantRevenue: 0, fullboxRevenue: 0, totalRevenue: 0, ordersCount: 0 };
+      current.totalRevenue += order.finalTotal || 0;
+      current.ordersCount += 1;
+      current.decantRevenue += order.subtotal || 0;
+      monthMap.set(m, current);
+    }
+
+    return Array.from(monthMap.entries()).map(([m, val]) => ({
+      month: 'Tháng ' + m,
+      monthNum: m,
+      decantRevenue: val.decantRevenue,
+      fullboxRevenue: val.fullboxRevenue,
+      totalRevenue: val.totalRevenue,
+      ordersCount: val.ordersCount,
+      growthYoY: '+0.0%',
+    }));
+  });
+
+  readonly monthlyDaysRevenue = computed<DailyRevenueData[]>(() => {
+    const orders = this.apiService.orders();
+    if (!orders || orders.length === 0) return [];
+
+    const dayMap = new Map<string, { revenue: number; orders: number }>();
+    for (const order of orders) {
+      const d = order.createdAt ? new Date(order.createdAt) : new Date();
+      const dayKey = String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0');
+      const current = dayMap.get(dayKey) || { revenue: 0, orders: 0 };
+      current.revenue += order.finalTotal || 0;
+      current.orders += 1;
+      dayMap.set(dayKey, current);
+    }
+
+    return Array.from(dayMap.entries()).map(([day, val]) => ({
+      day,
+      revenue: val.revenue,
+      orders: val.orders,
+      aov: val.orders > 0 ? Math.round(val.revenue / val.orders) : 0,
+    }));
+  });
 
   // Total Year Revenue
   readonly totalYearRevenue = computed(() => {
@@ -290,58 +299,25 @@ export class DashboardComponent implements OnInit {
   });
 
   // Top Most Favorited Fragrances in Customer Wishlists
-  readonly topWishlistProducts = signal<TopWishlistProduct[]>([
-    {
-      name: 'Baccarat Rouge 540 Extrait',
-      brand: 'Maison Francis Kurkdjian',
-      image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDYEa1Iw0RElNp2ZlzrnhWy5yClQI1e-4UWhCX14iaT-RrtvZRfKXB3o5Jk22UrsYMxdJAso-Q-94Y8GOUg2juacTScyWnT7wLQdDHwe0ItskE7OhC7kQUABQrX5EUgtl1svHHC0SFq-KzZ4In7TY5TCM6OiFqoWA0qj5pdMZ6lEslElpHz4IHDR9o3tTaVZ5Rb4603i_WzJ0knAZmvv-NPT2YXnIYb2fO0oCNZcxDiWfMZfwQ-S9dq1Q',
-      favoriteCount: 482,
-      percentage: 92,
-      flaconStatus: 'Chai mẹ còn 12ml (Cận đáy)',
-      flaconStatusTone: 'error',
-    },
-    {
-      name: 'Creed Aventus Batch 2024',
-      brand: 'Creed Fragrances',
-      image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuBNfbZxsU1YucxoKhE_EpJ4Nz-rLznbxyREFD3qrCdY0Ks8c63w7h3RhrKxP8JKo01WBU71V1fokpTh7DYjXoKmIZ2vzRS46RmNHhIDJWBfQ8Mx7_jEVYtZ-yUjNq2xA_2R0ryIei9yFpggf9A1ZVbg29pO6Xv-H8c91-ww8DtTFioxPgJFJdiqyzR9t3oRhlXtWIwqiasZeIa-wT1heRKO6pVHtGDc4ZgZxxi2s8O8hFb5JfI7jUbJgA',
-      favoriteCount: 395,
-      percentage: 78,
-      flaconStatus: 'Chai mẹ còn 8ml (Rất nguy cấp)',
-      flaconStatusTone: 'error',
-    },
-    {
-      name: 'Santal 33 Eau de Parfum',
-      brand: 'Le Labo Fragrances',
-      image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDMcD_OIYAKxaTIOpaadKfVh04G-GEeiu1Qo3RtgL3rIDO0Z_OsvFzGyS9l4V2rSdFrCJGnDERNmHe8qDn3bb8l4C64hS7j1UvOO42m625dl5MCyUsvUKJmLJ89vrBFJAetmPdRkmbqph012lXlRU7vZ1VNo-NYUTukaaiKh9MOO5otzpyXOOrTlX7xzm81Q8eeBGyptfh5EsrOGYrLkLpeMQoZ0yK82DaMDDNzisQ8icDXbJGKSty0Aw',
-      favoriteCount: 310,
-      percentage: 65,
-      flaconStatus: 'Chai mẹ còn 14ml (Sắp cạn)',
-      flaconStatusTone: 'warning',
-    },
-    {
-      name: "Angels' Share by Kilian",
-      brand: 'Kilian Paris',
-      image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuB68ULd_Apd3-5U873JcrqDity07omHIamXvdk2GNmjf73QVCnpPETmCdMnVIUaeaZv8JE4gEIIUmAYYPySCtgyhCE2k3pAz-Xp_nFn2mJsjs0B458qqF_AFWp1aHR1ZDXYmsgpFk7aROr9agOo_3EssNBCDgPH9B9RMP9JnS029X44QBbH_KL__H0vAV4tP1ssT8AfuUEDKKRNk1VtmbmORylanx3J1b2Ui3xsuKmjeSDgMFqwUxrLUw',
-      favoriteCount: 285,
-      percentage: 58,
-      flaconStatus: 'Chai mẹ còn 6ml (Rất nguy cấp)',
-      flaconStatusTone: 'error',
-    },
-    {
-      name: 'Gris Charnel Extrait',
-      brand: 'BDK Parfums',
-      image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuBrBvBnPSNegs2HsOQOnt_vThPdmp69EyvHhRn-w9UJGerWcncQu7vKLzCdzWbaBFNc4SMtM-jbSb4EsAq349BtwYLk2f1XvbCcLCzP30rhpEtcGXiUgiFstfDPI8u4oF3gR09o7xrstBQjRftQsjvHkjoHJRZWuG4n7v-f1YummatDk1S0gwFO6vFu6W_Sga-HMJFtS-Zd0ZaCEBpLdAoltXjLHj-x-mk7dGP8uQhA_exYUiEXHqpxRA',
-      favoriteCount: 210,
-      percentage: 44,
-      flaconStatus: 'Chai mẹ còn 65ml (Ổn định)',
-      flaconStatusTone: 'normal',
-    },
-  ]);
+  readonly topWishlistProducts = computed<TopWishlistProduct[]>(() => {
+    const products = this.apiService.products();
+    if (!products || products.length === 0) return [];
 
-  // Customer Wishlist summaries
+    return products.slice(0, 4).map((p) => ({
+      name: p.name,
+      brand: p.brand,
+      image: p.thumbnail || p.images?.[0] || '',
+      favoriteCount: p.reviewCount || 0,
+      percentage: Math.min(100, (p.rating || 5) * 20),
+      flaconStatus: 'Đang hoạt động',
+      flaconStatusTone: 'normal' as const,
+      urgency: 'normal' as const,
+    }));
+  });
+
+  // Customer Wishlist summaries (Nạp động từ API)
   readonly customerWishlists = signal<CustomerWishlistAccount[]>([]);
 
-  // Flacon critical inventory alerts (<15ml)
   readonly flaconAlerts = signal<FlaconAlert[]>([
     {
       id: 'cr-avn',

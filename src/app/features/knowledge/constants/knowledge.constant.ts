@@ -148,29 +148,4 @@ export const AUTH_FAKE_POINTS: AuthFakePoint[] = [
   },
 ];
 
-export const RELATED_DECANTS: RelatedDecantProduct[] = [
-  {
-    id: 'DECANT-SANTAL33',
-    name: 'Le Labo Santal 33',
-    typeText: 'Chai chiết 10ml cao cấp',
-    price: 790000,
-    image: 'https://images.unsplash.com/photo-1547887537-6158d64c35b3?q=80&w=800&auto=format&fit=crop',
-    slug: 'le-labo-santal-33',
-  },
-  {
-    id: 'DECANT-OUDWOOD',
-    name: 'Tom Ford Oud Wood',
-    typeText: 'Chai chiết 10ml cao cấp',
-    price: 750000,
-    image: 'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?q=80&w=800&auto=format&fit=crop',
-    slug: 'tom-ford-oud-wood',
-  },
-  {
-    id: 'DECANT-AVENTUS',
-    name: 'Creed Aventus Millésime',
-    typeText: 'Chai chiết 10ml cao cấp',
-    price: 850000,
-    image: 'https://images.unsplash.com/photo-1523293182086-7651a899d37f?q=80&w=800&auto=format&fit=crop',
-    slug: 'creed-aventus',
-  },
-];
+export const RELATED_DECANTS: RelatedDecantProduct[] = [];

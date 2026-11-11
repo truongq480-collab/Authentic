@@ -52,3 +52,4 @@ export const UpdateShippingAddressSchema = z.object({
     addressType: z.enum(['home', 'office', 'salon']).optional(),
   }),
 });
+

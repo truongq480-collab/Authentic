@@ -39,3 +39,4 @@ router.patch('/:id/default', (req, res, next) => {
 });
 
 export const shippingAddressRouter = router;
+

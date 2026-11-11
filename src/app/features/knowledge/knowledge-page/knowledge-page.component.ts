@@ -6,14 +6,13 @@ import { RouterLink } from '@angular/router';
 import { ApiService } from '../../../core/services/api.service';
 import { Article } from '../../../core/models/article.model';
 import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
-import { KnowledgeCategory, PopularArticle, SpotlightArticle } from '../models/knowledge.model';
+import { KnowledgeCategory, PopularArticle, SpotlightArticle, RelatedDecantProduct } from '../models/knowledge.model';
 import {
   KNOWLEDGE_CATEGORIES,
   QUICK_METRICS,
   DEFAULT_SPOTLIGHT_ARTICLE,
   KNOWLEDGE_PILLARS,
   AUTH_FAKE_POINTS,
-  RELATED_DECANTS,
 } from '../constants/knowledge.constant';
 
 @Component({
@@ -34,7 +33,19 @@ export class KnowledgePageComponent implements OnInit {
   readonly pillars = signal(KNOWLEDGE_PILLARS);
   readonly authFakePoints = signal(AUTH_FAKE_POINTS);
   readonly popularArticles = signal<PopularArticle[]>([]);
-  readonly relatedDecants = signal(RELATED_DECANTS);
+  readonly relatedDecants = computed<RelatedDecantProduct[]>(() => {
+    return this.apiService.products().slice(0, 3).map((p) => {
+      const decant10 = p.variants?.find((v) => v.volumeMl === 10);
+      return {
+        id: p.id,
+        name: p.name,
+        typeText: 'Chai chiết 10ml cao cấp',
+        price: decant10?.price || p.variants?.[0]?.price || p.fullboxPrice || 0,
+        image: p.thumbnail || p.images?.[0] || 'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?q=80&w=800&auto=format&fit=crop',
+        slug: p.slug || p.id,
+      };
+    });
+  });
 
   // Interactive Filter Signals
   readonly searchQuery = signal<string>('');

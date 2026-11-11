@@ -89,103 +89,18 @@ export class CategoriesAndNotesComponent implements OnInit {
   readonly toastMessage = signal<string | null>(null);
 
   // Thống kê nhanh cấp cao
-  readonly exclusiveBrandsCount = signal<number>(34);
+  readonly exclusiveBrandsCount = signal<number>(0);
   readonly coreFamiliesCount = signal<number>(6);
-  readonly notesLibraryCount = signal<number>(148);
-  readonly standardizedNotesCount = signal<number>(52);
-  readonly totalFlaconJuiceMl = signal<number>(14250);
+  readonly notesLibraryCount = signal<number>(0);
+  readonly standardizedNotesCount = signal<number>(0);
+  readonly totalFlaconJuiceMl = signal<number>(0);
 
   // --- TAB 1: BRANDS STATE ---
   readonly brandSearchQuery = signal<string>('');
   readonly brandCountryFilter = signal<string>('all');
   readonly brandSortOption = signal<string>('atelier');
 
-  readonly brands = signal<AdminBrandItem[]>([
-    {
-      id: 'brand-crd',
-      code: 'BR-CRD01',
-      initials: 'CR',
-      name: 'Creed 1760',
-      country: 'Anh Quốc / Pháp',
-      countryColor: '#1d4ed8',
-      flaconCount: 14,
-      availableJuiceMl: 1820,
-      topSellers: 'Aventus, Silver Mountain...',
-      rank: 1,
-      stockStatus: 'ready',
-      stockLabel: 'Sẵn Sàng',
-    },
-    {
-      id: 'brand-roja',
-      code: 'BR-ROJA02',
-      initials: 'RJ',
-      name: 'Roja Parfums',
-      country: 'Vương Quốc Anh',
-      countryColor: '#991b1b',
-      flaconCount: 11,
-      availableJuiceMl: 940,
-      topSellers: 'Elysium, Apex...',
-      rank: 1,
-      stockStatus: 'low',
-      stockLabel: 'Sắp hết chiết',
-    },
-    {
-      id: 'brand-labo',
-      code: 'BR-LABO03',
-      initials: 'LL',
-      name: 'Le Labo',
-      country: 'Hoa Kỳ / New York',
-      countryColor: '#44403c',
-      flaconCount: 22,
-      availableJuiceMl: 3100,
-      topSellers: 'Santal 33, Another 13...',
-      rank: 2,
-      stockStatus: 'abundant',
-      stockLabel: 'Dồi Dào',
-    },
-    {
-      id: 'brand-kln',
-      code: 'BR-KLN04',
-      initials: 'KL',
-      name: 'Kilian Paris',
-      country: 'Pháp',
-      countryColor: '#1d4ed8',
-      flaconCount: 16,
-      availableJuiceMl: 1540,
-      topSellers: "Angels' Share, Black Phantom",
-      rank: 1,
-      stockStatus: 'ready',
-      stockLabel: 'Sẵn Sàng',
-    },
-    {
-      id: 'brand-tf',
-      code: 'BR-TF05',
-      initials: 'TF',
-      name: 'Tom Ford Private Blend',
-      country: 'Hoa Kỳ',
-      countryColor: '#44403c',
-      flaconCount: 25,
-      availableJuiceMl: 2850,
-      topSellers: 'Tobacco Vanille, Oud Wood',
-      rank: 1,
-      stockStatus: 'abundant',
-      stockLabel: 'Dồi Dào',
-    },
-    {
-      id: 'brand-cc',
-      code: 'BR-CC06',
-      initials: 'CC',
-      name: 'Clive Christian',
-      country: 'Vương Quốc Anh',
-      countryColor: '#991b1b',
-      flaconCount: 8,
-      availableJuiceMl: 620,
-      topSellers: 'No. 1 Imperial, Crab Apple',
-      rank: 1,
-      stockStatus: 'ready',
-      stockLabel: 'Sẵn Sàng',
-    },
-  ]);
+  readonly brands = signal<AdminBrandItem[]>([]);
 
   readonly filteredBrands = computed(() => {
     const q = this.brandSearchQuery().toLowerCase().trim();
@@ -226,7 +141,7 @@ export class CategoriesAndNotesComponent implements OnInit {
       hexCode: '#704612',
       hexName: 'Amber Wood',
       colorSamples: ['#704612', '#8c5e28', '#ffdcbc'],
-      productCount: 35,
+      productCount: 0,
       icon: 'forest',
     },
     {
@@ -239,7 +154,7 @@ export class CategoriesAndNotesComponent implements OnInit {
       hexCode: '#CCA730',
       hexName: 'Vibrant Citrus',
       colorSamples: ['#cca730', '#ffe088', '#fcf9f4'],
-      productCount: 24,
+      productCount: 0,
       icon: 'wb_sunny',
     },
     {
@@ -252,7 +167,7 @@ export class CategoriesAndNotesComponent implements OnInit {
       hexCode: '#BA1A1A',
       hexName: 'Velvet Carmine',
       colorSamples: ['#ba1a1a', '#ffdad6', '#f6f3ee'],
-      productCount: 42,
+      productCount: 0,
       icon: 'local_florist',
     },
     {
@@ -265,7 +180,7 @@ export class CategoriesAndNotesComponent implements OnInit {
       hexCode: '#815520',
       hexName: 'Deep Amber',
       colorSamples: ['#815520', '#f6bb7c', '#e8e1dd'],
-      productCount: 38,
+      productCount: 0,
       icon: 'candle',
     },
     {
@@ -278,7 +193,7 @@ export class CategoriesAndNotesComponent implements OnInit {
       hexCode: '#141210',
       hexName: 'Noir Leather',
       colorSamples: ['#31302d', '#615e5b', '#d5c4b5'],
-      productCount: 19,
+      productCount: 0,
       icon: 'smoking_rooms',
     },
     {
@@ -291,7 +206,7 @@ export class CategoriesAndNotesComponent implements OnInit {
       hexCode: '#50453A',
       hexName: 'Mineral Mist',
       colorSamples: ['#676461', '#e8e1dd', '#ffffff'],
-      productCount: 12,
+      productCount: 0,
       icon: 'waves',
     },
   ]);
@@ -300,28 +215,7 @@ export class CategoriesAndNotesComponent implements OnInit {
   readonly noteSearchQuery = signal<string>('');
   readonly noteStageFilter = signal<'all' | 'top' | 'heart' | 'base'>('all');
 
-  readonly notes = signal<AdminScentNote[]>([
-    // Top Notes
-    { id: 'note-sf', symbol: 'Sf', name: 'Nghệ Tây (Saffron)', impression: 'Hơi cay nồng, da thuộc đỏ, vương giả', tier: 'top', flaconUsageCount: 18 },
-    { id: 'note-bg', symbol: 'Bg', name: 'Cam Bergamot Calabria', impression: 'Tươi mát, thanh sảng, ánh nắng mai', tier: 'top', flaconUsageCount: 27 },
-    { id: 'note-rm', symbol: 'Rm', name: 'Rượu Rum Martinique', impression: 'Nồng say, men mía, gỗ sồi ngâm rượu', tier: 'top', flaconUsageCount: 12 },
-    { id: 'note-pr', symbol: 'Pr', name: 'Quả Lê Tuyết (Frozen Pear)', impression: 'Mọng nước, giòn ngọt, mát lạnh', tier: 'top', flaconUsageCount: 8 },
-    { id: 'note-pp', symbol: 'Pp', name: 'Tiêu Hồng (Pink Pepper)', impression: 'Cay ngọt lấp lánh, tôn nốt hoa', tier: 'top', flaconUsageCount: 15 },
-
-    // Heart Notes
-    { id: 'note-js', symbol: 'Js', name: 'Hoa Nhài Grandiflorum', impression: 'Nồng nàn, thanh tao, quý phái Grasse', tier: 'heart', flaconUsageCount: 29 },
-    { id: 'note-rs', symbol: 'Rs', name: 'Hoa Hồng Thổ Nhĩ Kỳ', impression: 'Dày dặn, mật ong hoa hồng quyến rũ', tier: 'heart', flaconUsageCount: 31 },
-    { id: 'note-cd', symbol: 'Cd', name: 'Gỗ Tuyết Tùng Virginia', impression: 'Khô tĩnh, nét bút chì cổ điển, sang trọng', tier: 'heart', flaconUsageCount: 22 },
-    { id: 'note-nm', symbol: 'Nm', name: 'Nhục Đậu Khấu (Nutmeg)', impression: 'Ấm áp, hạt cay nhẹ tạo chiều sâu bí ẩn', tier: 'heart', flaconUsageCount: 14 },
-    { id: 'note-ir', symbol: 'Ir', name: 'Diên Vĩ Florence (Iris)', impression: 'Phấn mịn nhung, quý tộc đắt đỏ', tier: 'heart', flaconUsageCount: 17 },
-
-    // Base Notes
-    { id: 'note-am', symbol: 'Am', name: 'Long Diên Hương (Ambergris)', impression: 'Khoáng mặn ấm, gắn kết hương da thịt vĩnh cửu', tier: 'base', flaconUsageCount: 21 },
-    { id: 'note-tk', symbol: 'Tk', name: 'Đậu Tonka Venezuela', impression: 'Hạnh nhân, vani hun khói, cỏ khô mềm mại', tier: 'base', flaconUsageCount: 26 },
-    { id: 'note-sw', symbol: 'Sw', name: 'Gỗ Đàn Hương Mysore', impression: 'Mịn kem sữa béo ngậy, an yên tột bậc', tier: 'base', flaconUsageCount: 34 },
-    { id: 'note-om', symbol: 'Om', name: 'Rêu Sồi Rừng Già (Oakmoss)', impression: 'Ẩm ướt đất rừng sau mưa, trụ cột Chypre', tier: 'base', flaconUsageCount: 16 },
-    { id: 'note-vn', symbol: 'Vn', name: 'Vani Đen Madagascar', impression: 'Ngọt đậm sâu, không phải vị bánh kẹo hóa học', tier: 'base', flaconUsageCount: 38 },
-  ]);
+  readonly notes = signal<AdminScentNote[]>([]);
 
   readonly filteredTopNotes = computed(() => {
     const q = this.noteSearchQuery().toLowerCase().trim();
@@ -363,7 +257,99 @@ export class CategoriesAndNotesComponent implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((prods) => {
         this.updateAdminBrandsList(this.apiService.brands(), prods);
+        this.updateAdminNotesFromProducts(prods);
+        this.updateFragranceFamilyCounts(prods);
       });
+  }
+
+  private updateFragranceFamilyCounts(products: Product[]): void {
+    if (!products || products.length === 0) return;
+    this.fragranceFamilies.update((families) =>
+      families.map((f) => {
+        const count = products.filter((p) =>
+          p.scentFamily?.some((fam) =>
+            f.name.toLowerCase().includes(fam.toLowerCase()) ||
+            f.englishName.toLowerCase().includes(fam.toLowerCase())
+          )
+        ).length;
+        return { ...f, productCount: count };
+      })
+    );
+  }
+
+  private updateAdminNotesFromProducts(products: Product[]): void {
+    if (!products || products.length === 0) {
+      this.notes.set([]);
+      this.notesLibraryCount.set(0);
+      this.standardizedNotesCount.set(0);
+      return;
+    }
+
+    const noteMap = new Map<string, AdminScentNote>();
+
+    products.forEach((p) => {
+      p.scentNotes?.top?.forEach((noteName) => {
+        const key = `top-${noteName.toLowerCase().trim()}`;
+        const existing = noteMap.get(key);
+        if (existing) {
+          existing.flaconUsageCount += 1;
+        } else {
+          const words = noteName.trim().split(/\s+/);
+          const symbol = words.length > 1 ? (words[0][0] + words[1][0]).toUpperCase() : noteName.slice(0, 2).toUpperCase();
+          noteMap.set(key, {
+            id: `note-top-${noteName.toLowerCase().replace(/[^a-z0-9]/g, '-')}`,
+            symbol,
+            name: noteName,
+            impression: 'Thanh thoát, bay bổng',
+            tier: 'top',
+            flaconUsageCount: 1,
+          });
+        }
+      });
+
+      p.scentNotes?.middle?.forEach((noteName) => {
+        const key = `heart-${noteName.toLowerCase().trim()}`;
+        const existing = noteMap.get(key);
+        if (existing) {
+          existing.flaconUsageCount += 1;
+        } else {
+          const words = noteName.trim().split(/\s+/);
+          const symbol = words.length > 1 ? (words[0][0] + words[1][0]).toUpperCase() : noteName.slice(0, 2).toUpperCase();
+          noteMap.set(key, {
+            id: `note-heart-${noteName.toLowerCase().replace(/[^a-z0-9]/g, '-')}`,
+            symbol,
+            name: noteName,
+            impression: 'Nồng nàn, cảm xúc chiều sâu',
+            tier: 'heart',
+            flaconUsageCount: 1,
+          });
+        }
+      });
+
+      p.scentNotes?.base?.forEach((noteName) => {
+        const key = `base-${noteName.toLowerCase().trim()}`;
+        const existing = noteMap.get(key);
+        if (existing) {
+          existing.flaconUsageCount += 1;
+        } else {
+          const words = noteName.trim().split(/\s+/);
+          const symbol = words.length > 1 ? (words[0][0] + words[1][0]).toUpperCase() : noteName.slice(0, 2).toUpperCase();
+          noteMap.set(key, {
+            id: `note-base-${noteName.toLowerCase().replace(/[^a-z0-9]/g, '-')}`,
+            symbol,
+            name: noteName,
+            impression: 'Bền bỉ, ấm áp, gắn kết da thịt',
+            tier: 'base',
+            flaconUsageCount: 1,
+          });
+        }
+      });
+    });
+
+    const noteList = Array.from(noteMap.values());
+    this.notes.set(noteList);
+    this.notesLibraryCount.set(noteList.length);
+    this.standardizedNotesCount.set(noteList.length);
   }
 
   private updateAdminBrandsList(brandList: BrandInfo[], products: Product[]): void {
