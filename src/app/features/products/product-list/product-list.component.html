@@ -348,7 +348,7 @@
             <div class="sidebar-filter-group__header-row">
               <span class="sidebar-filter-group__heading">Khoảng giá (VND)</span>
               <span class="sidebar-filter-group__meta sidebar-filter-group__meta--gold">
-                450.000đ - 9.850.000đ
+                {{ priceRangeSummary() }}
               </span>
             </div>
 
@@ -361,8 +361,6 @@
               </svg>
               <div class="price-slider-track">
                 <div class="price-slider-track__bar"></div>
-                <div class="price-slider-track__handle price-slider-track__handle--start"></div>
-                <div class="price-slider-track__handle price-slider-track__handle--end"></div>
               </div>
             </div>
 
@@ -375,7 +373,7 @@
                 (click)="setPriceRange('<500k')"
               >
                 <span>Dưới 500k (Mẫu chiết thử)</span>
-                <span class="price-segment-btn__count">48</span>
+                <span class="price-segment-btn__count">{{ getPriceRangeCount('<500k') }}</span>
               </button>
               <button
                 type="button"
@@ -384,7 +382,7 @@
                 (click)="setPriceRange('500k-1.5m')"
               >
                 <span>500k - 1.500.000đ</span>
-                <span class="price-segment-btn__count">65</span>
+                <span class="price-segment-btn__count">{{ getPriceRangeCount('500k-1.5m') }}</span>
               </button>
               <button
                 type="button"
@@ -393,7 +391,7 @@
                 (click)="setPriceRange('1.5m-3.5m')"
               >
                 <span>1.500.000đ - 3.500.000đ</span>
-                <span class="price-segment-btn__count">42</span>
+                <span class="price-segment-btn__count">{{ getPriceRangeCount('1.5m-3.5m') }}</span>
               </button>
               <button
                 type="button"
@@ -402,7 +400,7 @@
                 (click)="setPriceRange('>3.5m')"
               >
                 <span class="price-segment-btn__label--bold">Trên 3.500.000đ (Fullbox Niche)</span>
-                <span class="price-segment-btn__count price-segment-btn__count--primary">31</span>
+                <span class="price-segment-btn__count price-segment-btn__count--primary">{{ getPriceRangeCount('>3.5m') }}</span>
               </button>
             </div>
           </div>
@@ -483,7 +481,7 @@
                   </span>
                   <span class="filter-checkbox-row__label">Extrait de Parfum (25 - 40%)</span>
                 </div>
-                <span class="filter-checkbox-row__count">19</span>
+                <span class="filter-checkbox-row__count">{{ getConcentrationCount('Extrait') }}</span>
               </label>
 
               <label
@@ -501,7 +499,7 @@
                     Eau de Parfum (EDP 15 - 20%)
                   </span>
                 </div>
-                <span class="filter-checkbox-row__count filter-checkbox-row__count--primary">115</span>
+                <span class="filter-checkbox-row__count filter-checkbox-row__count--primary">{{ getConcentrationCount('EDP') }}</span>
               </label>
 
               <label
@@ -517,7 +515,7 @@
                   </span>
                   <span class="filter-checkbox-row__label">Eau de Toilette (EDT 5 - 15%)</span>
                 </div>
-                <span class="filter-checkbox-row__count">48</span>
+                <span class="filter-checkbox-row__count">{{ getConcentrationCount('EDT') }}</span>
               </label>
 
               <label
@@ -533,7 +531,7 @@
                   </span>
                   <span class="filter-checkbox-row__label">Eau de Cologne / Fraîche</span>
                 </div>
-                <span class="filter-checkbox-row__count">4</span>
+                <span class="filter-checkbox-row__count">{{ getConcentrationCount('EDC') }}</span>
               </label>
             </div>
           </div>
@@ -565,7 +563,7 @@
           <p class="salon-advice-card__desc">
             Trò chuyện với Chuyên gia Nước hoa Authentic để được giám định phong vị cá nhân và nhận set 3 mẫu thử 2ml tại gia.
           </p>
-          <a routerLink="/fragrance-knowledge" class="salon-advice-card__cta">
+          <a routerLink="/knowledge" class="salon-advice-card__cta">
             <span>Đặt lịch cố vấn hương thơm</span>
             <span class="material-symbols-outlined">arrow_forward</span>
           </a>

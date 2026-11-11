@@ -805,39 +805,20 @@
 
 .price-slider-track {
   width: 100%;
-  height: 4px;
+  height: 3px;
   background-color: $color-surface-highest;
   position: relative;
   margin-top: 4px;
+  border-radius: 2px;
+  overflow: hidden;
 
   &__bar {
     position: absolute;
-    left: 15%;
-    right: 20%;
+    left: 0;
+    width: 100%;
     top: 0;
     bottom: 0;
-    background-color: $color-primary;
-  }
-
-  &__handle {
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 14px;
-    height: 14px;
-    background-color: $color-obsidian;
-    border-radius: $radius-full;
-    cursor: pointer;
-
-    &--start {
-      left: 15%;
-      margin-left: -7px;
-    }
-
-    &--end {
-      right: 20%;
-      margin-right: -7px;
-    }
+    background: linear-gradient(90deg, rgba(184, 134, 11, 0.3), rgba(184, 134, 11, 0.9));
   }
 }
 

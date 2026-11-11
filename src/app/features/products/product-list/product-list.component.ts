@@ -179,7 +179,15 @@ export class ProductListComponent implements OnInit {
 
     // Lọc theo nồng độ
     if (this.selectedConcentration() !== 'all') {
-      list = list.filter((p) => p.concentration.toLowerCase() === this.selectedConcentration().toLowerCase());
+      const selected = this.selectedConcentration().toLowerCase();
+      list = list.filter((p) => {
+        const pConc = (p.concentration || '').toLowerCase();
+        if (selected === 'extrait') return pConc.includes('extrait');
+        if (selected === 'edp') return pConc.includes('edp') || pConc.includes('eau de parfum');
+        if (selected === 'edt') return pConc.includes('edt') || pConc.includes('eau de toilette');
+        if (selected === 'edc') return pConc.includes('edc') || pConc.includes('eau de cologne') || pConc.includes('fraîche') || pConc.includes('fraiche');
+        return pConc === selected;
+      });
     }
 
     // Lọc theo nhóm hương
@@ -270,9 +278,54 @@ export class ProductListComponent implements OnInit {
     return arr;
   });
 
+  // Tóm tắt khoảng giá thực tế của toàn bộ danh mục sản phẩm
+  readonly priceRangeSummary = computed<string>(() => {
+    const prods = this.allProducts();
+    if (!prods || prods.length === 0) return 'Dưới 500k - Trên 3.500.000đ';
+    let min = Infinity;
+    let max = 0;
+    for (const p of prods) {
+      if (Array.isArray(p.variants)) {
+        for (const v of p.variants) {
+          if (v.price && v.price < min) min = v.price;
+          if (v.price && v.price > max) max = v.price;
+        }
+      }
+      if (p.fullboxPrice && p.fullboxPrice > max) max = p.fullboxPrice;
+    }
+    if (min === Infinity || max === 0) return 'Dưới 500k - Trên 3.500.000đ';
+    const fmt = (n: number) => n.toLocaleString('vi-VN') + 'đ';
+    return `${fmt(min)} - ${fmt(max)}`;
+  });
+
   // =========================================================================
   // HELPER METHODS FOR COUNTS & PRICES
   // =========================================================================
+
+  getPriceRangeCount(range: '<500k' | '500k-1.5m' | '1.5m-3.5m' | '>3.5m'): number {
+    return this.allProducts().filter((p) => {
+      const prices = p.variants?.map((v) => v.price) || [];
+      if (prices.length === 0) return false;
+      const minPrice = Math.min(...prices);
+      if (range === '<500k') return minPrice < 500000;
+      if (range === '500k-1.5m') return minPrice >= 500000 && minPrice <= 1500000;
+      if (range === '1.5m-3.5m') return minPrice > 1500000 && minPrice <= 3500000;
+      if (range === '>3.5m') return minPrice > 3500000 || (p.fullboxPrice && p.fullboxPrice > 3500000);
+      return false;
+    }).length;
+  }
+
+  getConcentrationCount(conc: string): number {
+    const cLower = conc.toLowerCase();
+    return this.allProducts().filter((p) => {
+      const pConc = (p.concentration || '').toLowerCase();
+      if (cLower === 'extrait') return pConc.includes('extrait');
+      if (cLower === 'edp') return pConc.includes('edp') || pConc.includes('eau de parfum');
+      if (cLower === 'edt') return pConc.includes('edt') || pConc.includes('eau de toilette');
+      if (cLower === 'edc') return pConc.includes('edc') || pConc.includes('eau de cologne') || pConc.includes('fraîche') || pConc.includes('fraiche');
+      return pConc === cLower;
+    }).length;
+  }
 
   getBrandCount(brandName: string): number {
     return this.allProducts().filter((p) => p.brand.toLowerCase() === brandName.toLowerCase()).length;
