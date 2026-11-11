@@ -11,6 +11,14 @@ import { CreateOrderSchema, UpdateOrderStatusSchema } from '../validations/order
 
 const router = Router();
 
+router.get('/track/:query', (req, res, next) => {
+  orderController.trackOrder(req, res, next);
+});
+
+router.get('/track', (req, res, next) => {
+  orderController.trackOrder(req, res, next);
+});
+
 router.get('/', (req, res, next) => {
   orderController.getOrders(req, res, next);
 });

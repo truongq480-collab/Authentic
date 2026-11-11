@@ -150,4 +150,38 @@ describe('OrderService - Xác thực tính toán tiền đơn hàng (Cart Calcul
       })
     );
   });
+
+  it('phải tra cứu thành công đơn hàng theo orderCode (Bảng 3.3 ERD)', async () => {
+    const mockOrder = {
+      id: 'ORD-ONL-20250322-839201',
+      orderCode: 'ORD-ONL-20250322-839201',
+      status: 'SHIPPING',
+      finalTotal: 1500000,
+    };
+
+    vi.spyOn(OrderModel, 'findOne').mockReturnValue({
+      lean: vi.fn().mockResolvedValue(mockOrder),
+    } as any);
+
+    const result = await service.trackOrderByCode('ORD-ONL-20250322-839201');
+    expect(result.id).toBe('ORD-ONL-20250322-839201');
+    expect(result.orderCode).toBe('ORD-ONL-20250322-839201');
+    expect(result.status).toBe('SHIPPING');
+  });
+
+  it('phải ném lỗi 404 nếu không tìm thấy đơn hàng khi tra cứu', async () => {
+    vi.spyOn(OrderModel, 'findOne').mockReturnValue({
+      lean: vi.fn().mockResolvedValue(null),
+    } as any);
+
+    await expect(service.trackOrderByCode('NON-EXISTENT')).rejects.toThrow(
+      'Không tìm thấy thông tin đơn hàng'
+    );
+  });
+
+  it('phải ném lỗi 400 nếu mã tra cứu rỗng', async () => {
+    await expect(service.trackOrderByCode('   ')).rejects.toThrow(
+      'Vui lòng cung cấp mã đơn hàng'
+    );
+  });
 });

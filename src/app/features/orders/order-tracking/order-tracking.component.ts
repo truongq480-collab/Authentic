@@ -28,6 +28,7 @@ export class OrderTrackingComponent implements OnInit {
   readonly searchQuery = signal<string>('');
   readonly currentOrder = signal<Order | null>(null);
   readonly isSearched = signal<boolean>(false);
+  readonly isSearching = signal<boolean>(false);
   readonly toastMessage = signal<string | null>(null);
   readonly printDate = signal<string>(
     new Date().toLocaleDateString('vi-VN', {
@@ -59,7 +60,7 @@ export class OrderTrackingComponent implements OnInit {
   }
 
   /**
-   * Thực hiện tra cứu đơn hàng
+   * Thực hiện tra cứu đơn hàng realtime từ MongoDB theo orderCode, id hoặc trackingNumber (Bảng 3.3 ERD)
    */
   searchOrder(): void {
     const q = this.searchQuery().trim();
@@ -68,15 +69,26 @@ export class OrderTrackingComponent implements OnInit {
       return;
     }
 
-    const order = this.apiService.findOrder(q);
-    this.currentOrder.set(order ?? null);
-    this.isSearched.set(true);
+    this.isSearching.set(true);
+    this.apiService.trackOrder(q).subscribe({
+      next: (order) => {
+        this.isSearching.set(false);
+        this.currentOrder.set(order ?? null);
+        this.isSearched.set(true);
 
-    if (order) {
-      this.showToast(`Đã tìm thấy thông tin đơn hàng ${order.id}`);
-    } else {
-      this.showToast('Không tìm thấy đơn hàng tương ứng. Vui lòng kiểm tra lại mã.');
-    }
+        if (order) {
+          this.showToast(`Đã tìm thấy thông tin đơn hàng #${order.orderCode || order.id}`);
+        } else {
+          this.showToast('Không tìm thấy đơn hàng tương ứng. Vui lòng kiểm tra lại mã.');
+        }
+      },
+      error: () => {
+        this.isSearching.set(false);
+        this.currentOrder.set(null);
+        this.isSearched.set(true);
+        this.showToast('Không tìm thấy đơn hàng tương ứng. Vui lòng kiểm tra lại mã.');
+      },
+    });
   }
 
   /**

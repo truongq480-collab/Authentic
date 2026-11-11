@@ -33,9 +33,14 @@
             autocomplete="off"
           />
         </div>
-        <button type="submit" class="order-tracking-search__btn">
-          <span class="material-symbols-outlined">track_changes</span>
-          <span>Tra Cứu Ngay</span>
+        <button type="submit" class="order-tracking-search__btn" [disabled]="isSearching()">
+          @if (isSearching()) {
+            <span class="material-symbols-outlined order-tracking-spinner">progress_activity</span>
+            <span>Đang Tra Cứu...</span>
+          } @else {
+            <span class="material-symbols-outlined">track_changes</span>
+            <span>Tra Cứu Ngay</span>
+          }
         </button>
       </form>
     </header>

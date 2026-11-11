@@ -53,6 +53,19 @@ export class OrderController {
     }
   }
 
+  async trackOrder(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const query = (req.params['query'] || req.query['q'] || '') as string;
+      const order = await orderService.trackOrderByCode(query);
+      res.status(200).json({
+        success: true,
+        data: order,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
   async createOrder(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       const order = await orderService.createOrder(req.body);

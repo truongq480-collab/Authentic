@@ -255,8 +255,40 @@ export class ApiService {
     return this.orders().find(
       (o) =>
         o.id.toUpperCase() === q ||
+        (o.orderCode && o.orderCode.toUpperCase() === q) ||
         (o.trackingNumber && o.trackingNumber.toUpperCase() === q)
     );
+  }
+
+  /**
+   * Tra cứu đơn hàng thời gian thực từ MongoDB theo orderCode, id hoặc trackingNumber (Bảng 3.3 ERD)
+   */
+  trackOrder(query: string): Observable<Order | null> {
+    const q = query.trim();
+    if (!q) return of(null);
+
+    return this.http
+      .get<ApiResponse<Order>>(`${environment.apiUrl}/orders/track/${encodeURIComponent(q)}`)
+      .pipe(
+        map((res) => {
+          if (res?.data) {
+            const found = res.data;
+            this.orders.update((list) => {
+              const idx = list.findIndex((o) => o.id === found.id);
+              if (idx === -1) return [found, ...list];
+              const copy = [...list];
+              copy[idx] = found;
+              return copy;
+            });
+            return found;
+          }
+          return this.findOrder(q) || null;
+        }),
+        catchError((error) => {
+          console.warn(`[ApiService] Không tìm thấy đơn hàng trên server (${q}):`, error?.message);
+          return of(this.findOrder(q) || null);
+        })
+      );
   }
 
   /**

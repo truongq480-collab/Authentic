@@ -98,6 +98,33 @@ export class OrderService {
   }
 
   /**
+   * Tra cứu đơn hàng thời gian thực theo orderCode (Bảng 3.3 ERD), id, hoặc trackingNumber
+   */
+  async trackOrderByCode(queryStr: string): Promise<IOrder> {
+    const trimmed = (queryStr || '').trim();
+    if (!trimmed) {
+      throw new AppError(400, 'Vui lòng cung cấp mã đơn hàng hoặc mã vận đơn để tra cứu');
+    }
+
+    const order = await OrderModel.findOne({
+      $or: [
+        { id: trimmed },
+        { orderCode: trimmed },
+        { trackingNumber: trimmed },
+        { id: { $regex: new RegExp(`^${trimmed}$`, 'i') } },
+        { orderCode: { $regex: new RegExp(`^${trimmed}$`, 'i') } },
+        { trackingNumber: { $regex: new RegExp(`^${trimmed}$`, 'i') } },
+      ],
+    }).lean();
+
+    if (!order) {
+      throw new AppError(404, `Không tìm thấy thông tin đơn hàng tương ứng với mã: ${trimmed}`);
+    }
+
+    return order as unknown as IOrder;
+  }
+
+  /**
    * Tạo mới đơn hàng (Online hoặc POS)
    * Hỗ trợ tính lũy đẳng (Idempotent): Nếu đơn hàng có id đã tồn tại, cập nhật trạng thái thay vì quăng lỗi trùng khóa.
    * Tự động khấu trừ tồn kho trên biến thể dung tích của Perfume (chuẩn ERD Bảng 2.5).
