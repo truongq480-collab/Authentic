@@ -155,21 +155,26 @@ export class ProfileComponent implements OnInit {
     return orders[0];
   });
 
-  /** Danh sách thiết bị đăng nhập */
+  /** Danh sách thiết bị đăng nhập thực tế của phiên hiện tại */
   readonly devices = signal<ActiveDevice[]>([
     {
-      id: 'dev-1',
-      name: 'iPhone 15 Pro Max · Safari (Phiên này)',
-      location: 'TP. Hồ Chí Minh',
+      id: 'dev-current',
+      name:
+        typeof navigator !== 'undefined'
+          ? (navigator.userAgent.includes('Mobile') ? 'Thiết bị di động' : 'Máy tính để bàn') +
+            ' · ' +
+            (navigator.userAgent.includes('Chrome')
+              ? 'Chrome'
+              : navigator.userAgent.includes('Safari')
+              ? 'Safari'
+              : navigator.userAgent.includes('Firefox')
+              ? 'Firefox'
+              : 'Trình duyệt web') +
+            ' (Phiên hiện tại)'
+          : 'Phiên hiện tại',
+      location: 'Việt Nam',
       active: true,
       isCurrent: true,
-    },
-    {
-      id: 'dev-2',
-      name: 'MacBook Pro 16 · Chrome',
-      location: 'TP. Hồ Chí Minh',
-      active: true,
-      isCurrent: false,
     },
   ]);
 

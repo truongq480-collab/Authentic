@@ -5,8 +5,8 @@
       <span class="profile-stat-card__label">Điểm Thưởng</span>
       <span class="material-symbols-outlined profile-stat-card__icon profile-stat-card__icon--primary">toll</span>
     </div>
-    <strong class="profile-stat-card__value">{{ (currentUser()?.points ?? 4850) | number }}</strong>
-    <span class="profile-stat-card__sub">Quy đổi 240.000₫</span>
+    <strong class="profile-stat-card__value">{{ (currentUser()?.points ?? 0) | number }}</strong>
+    <span class="profile-stat-card__sub">{{ ((currentUser()?.points ?? 0) * 50) | number }}₫</span>
   </div>
 
   <div class="profile-stat-card">
@@ -14,7 +14,7 @@
       <span class="profile-stat-card__label">Đã Mua Thành Công</span>
       <span class="material-symbols-outlined profile-stat-card__icon">package_2</span>
     </div>
-    <strong class="profile-stat-card__value">{{ currentUser()?.totalOrdersCount || 12 }} đơn</strong>
+    <strong class="profile-stat-card__value">{{ currentUser()?.totalOrdersCount ?? userOrders().length }} đơn</strong>
     <span class="profile-stat-card__sub profile-stat-card__sub--muted">100% chính hãng</span>
   </div>
 
@@ -23,7 +23,7 @@
       <span class="profile-stat-card__label">Yêu Thích</span>
       <span class="material-symbols-outlined profile-stat-card__icon profile-stat-card__icon--primary">favorite</span>
     </div>
-    <strong class="profile-stat-card__value">{{ wishlistItems().length || 4 }} mục</strong>
+    <strong class="profile-stat-card__value">{{ wishlistItems().length }} mục</strong>
     <span class="profile-stat-card__sub profile-stat-card__sub--muted">Bộ sưu tập cá nhân</span>
   </div>
 
@@ -32,8 +32,8 @@
       <span class="profile-stat-card__label">Hạng Hội Viên</span>
       <span class="material-symbols-outlined profile-stat-card__icon profile-stat-card__icon--gold">shield_with_heart</span>
     </div>
-    <strong class="profile-stat-card__value">{{ currentUser()?.tierLabel || 'VIP Gold' }}</strong>
-    <span class="profile-stat-card__sub">-{{ currentUser()?.lifetimeDiscount || 5 }}% Mọi hóa đơn</span>
+    <strong class="profile-stat-card__value">{{ currentUser()?.tierLabel || 'Thành Viên' }}</strong>
+    <span class="profile-stat-card__sub">-{{ currentUser()?.lifetimeDiscount || 0 }}% Mọi hóa đơn</span>
   </div>
 </div>
 
@@ -431,7 +431,7 @@
   <header class="profile-dna-card__header">
     <span class="profile-dna-card__tag">Phân Tích Thói Quen Mùi Hương (Olfactory DNA)</span>
     <h3 class="profile-dna-card__title">Bản Đồ Khứu Giác Cá Nhân</h3>
-    <p class="profile-dna-card__desc">Dựa trên 12 đơn hàng và lịch sử mùi hương đã lưu tại L'Élixir Haute Parfumerie.</p>
+    <p class="profile-dna-card__desc">Dựa trên {{ userOrders().length }} đơn hàng và lịch sử mùi hương đã lưu tại L'Élixir Haute Parfumerie.</p>
   </header>
 
   <div class="profile-dna-card__body">
@@ -453,14 +453,14 @@
             stroke-dasharray="25, 100" stroke-dashoffset="-75" stroke-width="4.5" />
         </svg>
         <div class="profile-dna-donut__center">
-          <span class="profile-dna-donut__center-name">Woody</span>
+          <span class="profile-dna-donut__center-name">{{ olfactoryDna().dominant }}</span>
           <span class="profile-dna-donut__center-sub">Chủ đạo</span>
         </div>
       </div>
 
       <!-- Legend Details -->
       <div class="profile-dna-legend">
-        @for (item of olfactoryDna.breakdown; track item.name) {
+        @for (item of olfactoryDna().breakdown; track item.name) {
         <div class="profile-dna-legend__row">
           <div class="profile-dna-legend__left">
             <span class="profile-dna-legend__dot" [class]="item.colorClass"></span>
@@ -480,19 +480,19 @@
       </div>
 
       <div class="profile-dna-rec-box__product">
-        <img [src]="olfactoryDna.recommendedPerfume.image" [alt]="olfactoryDna.recommendedPerfume.name"
+        <img [src]="olfactoryDna().recommendedPerfume.image" [alt]="olfactoryDna().recommendedPerfume.name"
           class="profile-dna-rec-box__img" />
         <div class="profile-dna-rec-box__info">
-          <span class="profile-dna-rec-box__brand">{{ olfactoryDna.recommendedPerfume.brand }}</span>
-          <h4 class="profile-dna-rec-box__name">{{ olfactoryDna.recommendedPerfume.name }}</h4>
-          <p class="profile-dna-rec-box__desc">{{ olfactoryDna.recommendedPerfume.description }}</p>
+          <span class="profile-dna-rec-box__brand">{{ olfactoryDna().recommendedPerfume.brand }}</span>
+          <h4 class="profile-dna-rec-box__name">{{ olfactoryDna().recommendedPerfume.name }}</h4>
+          <p class="profile-dna-rec-box__desc">{{ olfactoryDna().recommendedPerfume.description }}</p>
         </div>
       </div>
 
       <div class="profile-dna-rec-box__footer">
         <div>
           <span class="profile-dna-rec-box__privilege-label">Đặc quyền VIP Gold:</span>
-          <strong class="profile-dna-rec-box__privilege-val">{{ olfactoryDna.recommendedPerfume.privilege }}</strong>
+          <strong class="profile-dna-rec-box__privilege-val">{{ olfactoryDna().recommendedPerfume.privilege }}</strong>
         </div>
         <button type="button" class="profile-btn profile-btn--primary" (click)="onRequestTasting()">
           Yêu Cầu Nếm Hương
