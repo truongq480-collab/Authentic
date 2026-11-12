@@ -347,20 +347,74 @@
           <div class="sidebar-filter-group">
             <div class="sidebar-filter-group__header-row">
               <span class="sidebar-filter-group__heading">Khoảng giá (VND)</span>
-              <span class="sidebar-filter-group__meta sidebar-filter-group__meta--gold">
-                {{ priceRangeSummary() }}
-              </span>
+              <div class="sidebar-filter-group__header-actions">
+                @if (isCustomPriceActive()) {
+                  <button
+                    type="button"
+                    class="sidebar-filter-reset-link"
+                    (click)="resetPriceSlider()"
+                    title="Đặt lại về mặc định"
+                  >
+                    Đặt lại
+                  </button>
+                }
+                <span class="sidebar-filter-group__meta sidebar-filter-group__meta--gold">
+                  {{ priceRangeSummary() }}
+                </span>
+              </div>
             </div>
 
-            <!-- Price SVG Sparkline Illustration -->
+            <!-- Price SVG Sparkline Illustration & Interactive Dual Range Slider -->
             <div class="price-sparkline-wrap">
-              <svg class="price-sparkline-svg" viewBox="0 0 200 24">
+              <svg class="price-sparkline-svg" viewBox="0 0 200 24" aria-hidden="true">
                 <path d="M0 20 Q 30 18, 50 12 T 90 6 T 130 14 T 170 4 T 200 18" fill="none" stroke="currentColor" stroke-width="2"></path>
                 <circle cx="50" cy="12" fill="currentColor" r="3"></circle>
                 <circle cx="170" cy="4" fill="currentColor" r="3"></circle>
               </svg>
-              <div class="price-slider-track">
-                <div class="price-slider-track__bar"></div>
+
+              <!-- Dual Range Slider Controls -->
+              <div class="dual-range-slider">
+                <div class="dual-range-slider__track">
+                  <div
+                    class="dual-range-slider__bar"
+                    [style.left.%]="sliderMinPercent()"
+                    [style.width.%]="sliderMaxPercent() - sliderMinPercent()"
+                  ></div>
+                </div>
+
+                <input
+                  type="range"
+                  class="dual-range-slider__input dual-range-slider__input--min"
+                  [min]="catalogMinPrice()"
+                  [max]="catalogMaxPrice()"
+                  [step]="50000"
+                  [value]="sliderMinPrice()"
+                  (input)="onMinSliderChange($event)"
+                  aria-label="Khoảng giá tối thiểu"
+                />
+
+                <input
+                  type="range"
+                  class="dual-range-slider__input dual-range-slider__input--max"
+                  [min]="catalogMinPrice()"
+                  [max]="catalogMaxPrice()"
+                  [step]="50000"
+                  [value]="sliderMaxPrice()"
+                  (input)="onMaxSliderChange($event)"
+                  aria-label="Khoảng giá tối đa"
+                />
+              </div>
+
+              <!-- Badges Mốc Giá 2 Đầu -->
+              <div class="price-slider-badges">
+                <span class="price-slider-badge">
+                  <span class="price-slider-badge__label">Từ:</span>
+                  <span class="price-slider-badge__val">{{ sliderMinPrice() | currencyVnd }}</span>
+                </span>
+                <span class="price-slider-badge">
+                  <span class="price-slider-badge__label">Đến:</span>
+                  <span class="price-slider-badge__val">{{ sliderMaxPrice() | currencyVnd }}</span>
+                </span>
               </div>
             </div>
 

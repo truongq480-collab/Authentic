@@ -45,6 +45,42 @@ export class ProductListComponent implements OnInit {
   readonly searchQuery = signal<string>('');
   readonly brandSearchQuery = signal<string>('');
 
+  // Dual Range Slider Signals
+  readonly catalogMinPrice = computed<number>(() => 0);
+  readonly catalogMaxPrice = computed<number>(() => {
+    const prods = this.allProducts();
+    let max = 0;
+    for (const p of prods) {
+      if (Array.isArray(p.variants)) {
+        for (const v of p.variants) {
+          if (typeof v.price === 'number' && v.price > max) max = v.price;
+        }
+      }
+      if (p.fullboxPrice && p.fullboxPrice > max) max = p.fullboxPrice;
+    }
+    return max > 0 ? Math.ceil(max / 500000) * 500000 : 15000000;
+  });
+
+  readonly sliderMinPrice = signal<number>(0);
+  readonly sliderMaxPrice = signal<number>(15000000);
+  readonly isCustomPriceActive = signal<boolean>(false);
+
+  readonly sliderMinPercent = computed<number>(() => {
+    const min = this.catalogMinPrice();
+    const max = this.catalogMaxPrice();
+    if (max <= min) return 0;
+    const current = Math.max(min, this.sliderMinPrice());
+    return Math.min(100, Math.max(0, ((current - min) / (max - min)) * 100));
+  });
+
+  readonly sliderMaxPercent = computed<number>(() => {
+    const min = this.catalogMinPrice();
+    const max = this.catalogMaxPrice();
+    if (max <= min) return 100;
+    const current = Math.min(max, this.sliderMaxPrice());
+    return Math.min(100, Math.max(0, ((current - min) / (max - min)) * 100));
+  });
+
   // Sort & Layout signals
   readonly sortBy = signal<'popular' | 'bestseller' | 'price-asc' | 'price-desc' | 'rating'>('bestseller');
   readonly gridCols = signal<3 | 4>(3);
@@ -98,6 +134,12 @@ export class ProductListComponent implements OnInit {
           const t = params['type'];
           if (t === 'decant' || t === 'fullbox' || t === 'discovery') this.selectedProductType.set(t);
         }
+
+        // Tự động đồng bộ mức giá max ban đầu
+        const max = this.catalogMaxPrice();
+        if (!this.isCustomPriceActive() && max > 0) {
+          this.sliderMaxPrice.set(max);
+        }
       });
   }
 
@@ -136,13 +178,19 @@ export class ProductListComponent implements OnInit {
       chips.push({ id: 'size', label: `Dung tích: ${this.selectedSize()}ml`, type: 'size' });
     }
     if (this.selectedPriceRange() !== 'all') {
-      const priceLabels: Record<string, string> = {
-        '<500k': 'Dưới 500k',
-        '500k-1.5m': '500k - 1.500.000đ',
-        '1.5m-3.5m': '1.500.000đ - 3.500.000đ',
-        '>3.5m': 'Trên 3.500.000đ',
-      };
-      chips.push({ id: 'price', label: `Khoảng giá: ${priceLabels[this.selectedPriceRange()] || this.selectedPriceRange()}`, type: 'price' });
+      let label = '';
+      if (this.selectedPriceRange() === 'custom') {
+        label = `Khoảng giá: ${this.sliderMinPrice().toLocaleString('vi-VN')}đ - ${this.sliderMaxPrice().toLocaleString('vi-VN')}đ`;
+      } else {
+        const priceLabels: Record<string, string> = {
+          '<500k': 'Dưới 500k',
+          '500k-1.5m': '500k - 1.500.000đ',
+          '1.5m-3.5m': '1.500.000đ - 3.500.000đ',
+          '>3.5m': 'Trên 3.500.000đ',
+        };
+        label = `Khoảng giá: ${priceLabels[this.selectedPriceRange()] || this.selectedPriceRange()}`;
+      }
+      chips.push({ id: 'price', label, type: 'price' });
     }
     if (this.selectedConcentration() !== 'all') {
       chips.push({ id: 'concentration', label: `Nồng độ: ${this.selectedConcentration()}`, type: 'concentration' });
@@ -213,14 +261,32 @@ export class ProductListComponent implements OnInit {
     // Lọc theo khoảng giá
     if (this.selectedPriceRange() !== 'all') {
       const range = this.selectedPriceRange();
-      list = list.filter((p) => {
-        const minPrice = Math.min(...p.variants.map((v) => v.price));
-        if (range === '<500k') return minPrice < 500000;
-        if (range === '500k-1.5m') return minPrice >= 500000 && minPrice <= 1500000;
-        if (range === '1.5m-3.5m') return minPrice > 1500000 && minPrice <= 3500000;
-        if (range === '>3.5m') return minPrice > 3500000 || p.fullboxPrice > 3500000;
-        return true;
-      });
+      if (range === 'custom') {
+        const minVal = this.sliderMinPrice();
+        const maxVal = this.sliderMaxPrice();
+        list = list.filter((p) => {
+          const prices: number[] = [];
+          if (Array.isArray(p.variants)) {
+            for (const v of p.variants) {
+              if (typeof v.price === 'number') prices.push(v.price);
+            }
+          }
+          if (typeof p.fullboxPrice === 'number' && p.fullboxPrice > 0) {
+            prices.push(p.fullboxPrice);
+          }
+          if (prices.length === 0) return false;
+          return prices.some((price) => price >= minVal && price <= maxVal);
+        });
+      } else {
+        list = list.filter((p) => {
+          const minPrice = Math.min(...p.variants.map((v) => v.price));
+          if (range === '<500k') return minPrice < 500000;
+          if (range === '500k-1.5m') return minPrice >= 500000 && minPrice <= 1500000;
+          if (range === '1.5m-3.5m') return minPrice > 1500000 && minPrice <= 3500000;
+          if (range === '>3.5m') return minPrice > 3500000 || p.fullboxPrice > 3500000;
+          return true;
+        });
+      }
     }
 
     // Sắp xếp
@@ -280,22 +346,13 @@ export class ProductListComponent implements OnInit {
 
   // Tóm tắt khoảng giá thực tế của toàn bộ danh mục sản phẩm
   readonly priceRangeSummary = computed<string>(() => {
-    const prods = this.allProducts();
-    if (!prods || prods.length === 0) return 'Dưới 500k - Trên 3.500.000đ';
-    let min = Infinity;
-    let max = 0;
-    for (const p of prods) {
-      if (Array.isArray(p.variants)) {
-        for (const v of p.variants) {
-          if (v.price && v.price < min) min = v.price;
-          if (v.price && v.price > max) max = v.price;
-        }
-      }
-      if (p.fullboxPrice && p.fullboxPrice > max) max = p.fullboxPrice;
-    }
-    if (min === Infinity || max === 0) return 'Dưới 500k - Trên 3.500.000đ';
     const fmt = (n: number) => n.toLocaleString('vi-VN') + 'đ';
-    return `${fmt(min)} - ${fmt(max)}`;
+    if (this.isCustomPriceActive()) {
+      return `${fmt(this.sliderMinPrice())} - ${fmt(this.sliderMaxPrice())}`;
+    }
+    const prods = this.allProducts();
+    if (!prods || prods.length === 0) return '0đ - 15.000.000đ';
+    return `${fmt(this.catalogMinPrice())} - ${fmt(this.catalogMaxPrice())}`;
   });
 
   // =========================================================================
@@ -433,7 +490,7 @@ export class ProductListComponent implements OnInit {
     if (chip.type === 'brand') this.selectedBrand.set('all');
     if (chip.type === 'productType') this.selectedProductType.set('all');
     if (chip.type === 'size') this.selectedSize.set('all');
-    if (chip.type === 'price') this.selectedPriceRange.set('all');
+    if (chip.type === 'price') this.resetPriceSlider();
     if (chip.type === 'concentration') this.selectedConcentration.set('all');
     this.currentPage.set(1);
   }
@@ -443,7 +500,7 @@ export class ProductListComponent implements OnInit {
     this.selectedGender.set('all');
     this.selectedConcentration.set('all');
     this.selectedScentFamily.set('all');
-    this.selectedPriceRange.set('all');
+    this.resetPriceSlider();
     this.selectedProductType.set('all');
     this.selectedSize.set('all');
     this.searchQuery.set('');
@@ -483,7 +540,63 @@ export class ProductListComponent implements OnInit {
   }
 
   setPriceRange(range: string): void {
-    this.selectedPriceRange.set(this.selectedPriceRange() === range ? 'all' : range);
+    if (this.selectedPriceRange() === range) {
+      this.resetPriceSlider();
+      return;
+    }
+    this.selectedPriceRange.set(range);
+    this.isCustomPriceActive.set(true);
+    if (range === '<500k') {
+      this.sliderMinPrice.set(this.catalogMinPrice());
+      this.sliderMaxPrice.set(500000);
+    } else if (range === '500k-1.5m') {
+      this.sliderMinPrice.set(500000);
+      this.sliderMaxPrice.set(1500000);
+    } else if (range === '1.5m-3.5m') {
+      this.sliderMinPrice.set(1500000);
+      this.sliderMaxPrice.set(3500000);
+    } else if (range === '>3.5m') {
+      this.sliderMinPrice.set(3500000);
+      this.sliderMaxPrice.set(this.catalogMaxPrice());
+    }
+    this.currentPage.set(1);
+  }
+
+  onMinSliderChange(event: Event): void {
+    const target = event.target as HTMLInputElement;
+    let val = Number(target.value);
+    const max = this.sliderMaxPrice();
+    const step = 50000;
+    if (val > max - step) {
+      val = Math.max(0, max - step);
+      target.value = String(val);
+    }
+    this.sliderMinPrice.set(val);
+    this.isCustomPriceActive.set(true);
+    this.selectedPriceRange.set('custom');
+    this.currentPage.set(1);
+  }
+
+  onMaxSliderChange(event: Event): void {
+    const target = event.target as HTMLInputElement;
+    let val = Number(target.value);
+    const min = this.sliderMinPrice();
+    const step = 50000;
+    if (val < min + step) {
+      val = min + step;
+      target.value = String(val);
+    }
+    this.sliderMaxPrice.set(val);
+    this.isCustomPriceActive.set(true);
+    this.selectedPriceRange.set('custom');
+    this.currentPage.set(1);
+  }
+
+  resetPriceSlider(): void {
+    this.sliderMinPrice.set(this.catalogMinPrice());
+    this.sliderMaxPrice.set(this.catalogMaxPrice());
+    this.isCustomPriceActive.set(false);
+    this.selectedPriceRange.set('all');
     this.currentPage.set(1);
   }
 
