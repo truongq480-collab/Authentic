@@ -439,8 +439,8 @@
                 [class.price-segment-btn--active]="selectedPriceRange() === '>3.5m'"
                 (click)="setPriceRange('>3.5m')"
               >
-                <span class="price-segment-btn__label--bold">Trên 3.500.000đ (Fullbox Niche)</span>
-                <span class="price-segment-btn__count price-segment-btn__count--primary">{{ getPriceRangeCount('>3.5m') }}</span>
+                <span>Trên 3.500.000đ (Fullbox Niche)</span>
+                <span class="price-segment-btn__count">{{ getPriceRangeCount('>3.5m') }}</span>
               </button>
             </div>
           </div>
@@ -535,11 +535,11 @@
                       <span class="material-symbols-outlined">check</span>
                     }
                   </span>
-                  <span class="filter-checkbox-row__label filter-checkbox-row__label--bold">
+                  <span class="filter-checkbox-row__label">
                     Eau de Parfum (EDP 15 - 20%)
                   </span>
                 </div>
-                <span class="filter-checkbox-row__count filter-checkbox-row__count--primary">{{ getConcentrationCount('EDP') }}</span>
+                <span class="filter-checkbox-row__count">{{ getConcentrationCount('EDP') }}</span>
               </label>
 
               <label

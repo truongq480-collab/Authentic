@@ -628,9 +628,22 @@
   cursor: pointer;
   transition: background-color 0.2s ease;
 
-  &:hover,
+  &:hover {
+    background-color: $color-surface-low;
+  }
+
   &--active {
     background-color: $color-surface-low;
+
+    .filter-checkbox-row__label {
+      font-weight: 600;
+      color: $color-primary-dark;
+    }
+
+    .filter-checkbox-row__count {
+      color: $color-primary;
+      font-weight: 700;
+    }
   }
 
   &__left {
@@ -1043,14 +1056,20 @@
     color: $text-primary;
   }
 
-  &:hover,
-  &--active {
+  &:hover {
     background-color: $color-surface-low;
     color: $color-primary;
   }
 
   &--active {
+    background-color: $color-surface-low;
+    color: $color-primary;
     font-weight: 600;
+
+    .price-segment-btn__count {
+      color: $color-primary;
+      font-weight: 700;
+    }
   }
 }
 
