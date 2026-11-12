@@ -193,7 +193,7 @@ export class ApiService {
    * Tìm sản phẩm theo ID
    */
   getProductById(id: string): Product | undefined {
-    return this.products().find((p) => p.id === id);
+    return this.products().find((p) => p.id === id || p.slug === id);
   }
 
   /**
