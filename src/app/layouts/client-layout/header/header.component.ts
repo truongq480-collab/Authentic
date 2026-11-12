@@ -43,15 +43,13 @@ export class HeaderComponent {
   readonly selectedFilterGender = signal<string>('all');
   readonly selectedFilterFormat = signal<string>('all'); // 'all' | 'decant' | 'fullbox'
   readonly selectedFilterPrice = signal<string>('all'); // 'all' | '<500k' | '500k-1.5m' | '1.5m-3.5m' | '>3.5m'
-  readonly selectedFilterBrand = signal<string>('all');
 
   // Đánh dấu xem người dùng có đang áp dụng tiêu chí lọc nào trong popup hay không
   readonly hasActiveQuickFilter = computed<boolean>(() => {
     return (
       this.selectedFilterGender() !== 'all' ||
       this.selectedFilterFormat() !== 'all' ||
-      this.selectedFilterPrice() !== 'all' ||
-      this.selectedFilterBrand() !== 'all'
+      this.selectedFilterPrice() !== 'all'
     );
   });
 
@@ -91,11 +89,6 @@ export class HeaderComponent {
         if (price === '>3.5m') return minPrice > 3500000;
         return true;
       });
-    }
-
-    const brand = this.selectedFilterBrand();
-    if (brand !== 'all') {
-      list = list.filter((p) => p.brand.toLowerCase() === brand.toLowerCase());
     }
 
     return list.length;
@@ -182,7 +175,6 @@ export class HeaderComponent {
     this.selectedFilterGender.set('all');
     this.selectedFilterFormat.set('all');
     this.selectedFilterPrice.set('all');
-    this.selectedFilterBrand.set('all');
   }
 
   applyQuickFilters(): void {
@@ -198,9 +190,6 @@ export class HeaderComponent {
 
     const price = this.selectedFilterPrice();
     if (price !== 'all') queryParams['priceRange'] = price;
-
-    const brand = this.selectedFilterBrand();
-    if (brand !== 'all') queryParams['brand'] = brand;
 
     this.closeFilterPopover();
     this.closeSearchDropdown();
