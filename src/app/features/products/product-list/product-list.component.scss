@@ -583,18 +583,24 @@
     letter-spacing: 0.15em;
     text-transform: uppercase;
     color: $color-primary;
+    white-space: nowrap;
+    flex-shrink: 0;
   }
 
   &__header-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 8px;
+    min-height: 20px;
   }
 
   &__header-actions {
     display: flex;
     align-items: center;
     gap: 8px;
+    white-space: nowrap;
+    flex-shrink: 0;
   }
 
   &__meta {
@@ -810,6 +816,9 @@
 }
 
 .sidebar-filter-reset-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
   background: transparent;
   border: none;
   font-size: 10px;
@@ -819,12 +828,24 @@
   color: $color-primary;
   cursor: pointer;
   padding: 0;
+  white-space: nowrap;
+  flex-shrink: 0;
   text-decoration: underline;
   text-underline-offset: 2px;
   transition: color 0.15s ease;
 
+  .material-symbols-outlined {
+    font-size: 13px;
+    line-height: 1;
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
   &:hover {
     color: $color-primary-dark;
+
+    .material-symbols-outlined {
+      transform: rotate(-45deg);
+    }
   }
 }
 
@@ -973,6 +994,7 @@
   padding: 2px 8px;
   border-radius: 2px;
   border: 1px solid rgba(20, 18, 16, 0.08);
+  white-space: nowrap;
 
   &__label {
     font-size: 10px;

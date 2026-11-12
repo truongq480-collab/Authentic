@@ -346,22 +346,18 @@
           <!-- LỌC 5: KHOẢNG GIÁ (VND) -->
           <div class="sidebar-filter-group">
             <div class="sidebar-filter-group__header-row">
-              <span class="sidebar-filter-group__heading">Khoảng giá (VND)</span>
-              <div class="sidebar-filter-group__header-actions">
-                @if (isCustomPriceActive()) {
-                  <button
-                    type="button"
-                    class="sidebar-filter-reset-link"
-                    (click)="resetPriceSlider()"
-                    title="Đặt lại về mặc định"
-                  >
-                    Đặt lại
-                  </button>
-                }
-                <span class="sidebar-filter-group__meta sidebar-filter-group__meta--gold">
-                  {{ priceRangeSummary() }}
-                </span>
-              </div>
+              <span class="sidebar-filter-group__heading">Khoảng giá</span>
+              @if (isCustomPriceActive()) {
+                <button
+                  type="button"
+                  class="sidebar-filter-reset-link"
+                  (click)="resetPriceSlider()"
+                  title="Đặt lại khoảng giá về mặc định"
+                >
+                  <span class="material-symbols-outlined">restart_alt</span>
+                  <span>Đặt lại</span>
+                </button>
+              }
             </div>
 
             <!-- Price SVG Sparkline Illustration & Interactive Dual Range Slider -->
