@@ -264,12 +264,31 @@
     color: #8c857b;
     display: flex;
     align-items: center;
-    padding: 2px;
-    transition: color 0.2s;
+    justify-content: center;
+    padding: 6px;
+    border-radius: 50%;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 
     &:hover {
       color: $color-primary;
+      background-color: rgba(140, 94, 40, 0.08);
     }
+
+    &--active {
+      color: $color-primary-dark !important;
+      background-color: rgba(140, 94, 40, 0.12) !important;
+    }
+  }
+
+  &__search-tune-dot {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: #d4a017;
+    box-shadow: 0 0 0 1.5px #fff;
   }
 
   &__search-tune-icon {
@@ -467,6 +486,216 @@
       }
     }
   }
+
+  // Quick Filter Popover (Phương án 3)
+  &__filter-popover {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    width: 440px;
+    max-width: calc(100vw - 32px);
+    background-color: #ffffff;
+    border: 1px solid rgba(212, 160, 23, 0.28);
+    border-radius: 16px;
+    box-shadow: 0 16px 36px -4px rgba(28, 20, 10, 0.18), 0 0 0 1px rgba(212, 160, 23, 0.1);
+    z-index: 1050;
+    overflow: hidden;
+    animation: filterPopoverFadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  &__filter-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    background: linear-gradient(to right, #fbf8f2, #f5efe6);
+    border-bottom: 1px solid rgba(212, 160, 23, 0.18);
+  }
+
+  &__filter-header-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  &__filter-header-icon {
+    width: 15px;
+    height: 15px;
+    color: $color-primary-dark;
+  }
+
+  &__filter-title {
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: #2c241c;
+  }
+
+  &__filter-header-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  &__filter-reset-btn {
+    background: transparent;
+    border: none;
+    font-size: 11px;
+    font-weight: 600;
+    color: $color-primary;
+    cursor: pointer;
+    text-decoration: underline;
+    padding: 2px 4px;
+    transition: color 0.15s ease;
+
+    &:hover {
+      color: $color-primary-dark;
+    }
+  }
+
+  &__filter-close-btn {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    color: #8c857b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+    border-radius: 50%;
+    transition: all 0.15s ease;
+
+    &:hover {
+      background-color: rgba(0, 0, 0, 0.05);
+      color: #1c1917;
+    }
+  }
+
+  &__filter-close-icon {
+    width: 14px;
+    height: 14px;
+  }
+
+  &__filter-body {
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-height: 380px;
+    overflow-y: auto;
+
+    &::-webkit-scrollbar {
+      width: 4px;
+    }
+    &::-webkit-scrollbar-thumb {
+      background: rgba(140, 94, 40, 0.2);
+      border-radius: 4px;
+    }
+  }
+
+  &__filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  &__filter-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #786d5e;
+  }
+
+  &__filter-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  &__filter-pill {
+    background-color: #faf7f2;
+    border: 1px solid rgba(140, 94, 40, 0.15);
+    border-radius: 20px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #4a4036;
+    cursor: pointer;
+    transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    white-space: nowrap;
+
+    &:hover {
+      border-color: rgba(140, 94, 40, 0.4);
+      background-color: #f5efe6;
+      color: #1c1408;
+    }
+
+    &--active {
+      background-color: #f7eedb;
+      border-color: #d4a017;
+      color: #8c5e28;
+      font-weight: 700;
+      box-shadow: 0 1px 3px rgba(212, 160, 23, 0.15);
+    }
+  }
+
+  &__filter-footer {
+    padding: 12px 18px;
+    background-color: #faf7f2;
+    border-top: 1px solid rgba(212, 160, 23, 0.15);
+  }
+
+  &__filter-apply-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: linear-gradient(135deg, #8c5e28 0%, #6d471b 100%);
+    color: #ffffff;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(109, 71, 27, 0.25);
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+
+    &:hover {
+      background: linear-gradient(135deg, #9e6c32 0%, #7a5020 100%);
+      box-shadow: 0 6px 16px rgba(109, 71, 27, 0.35);
+      transform: translateY(-1px);
+
+      .header__filter-apply-arrow {
+        transform: translateX(3px);
+      }
+    }
+
+    &:active {
+      transform: translateY(0);
+    }
+  }
+
+  &__filter-apply-arrow {
+    width: 15px;
+    height: 15px;
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+@keyframes filterPopoverFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
 
 @keyframes searchDropdownFadeIn {
   from {

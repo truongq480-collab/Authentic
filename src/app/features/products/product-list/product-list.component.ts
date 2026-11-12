@@ -157,6 +157,9 @@ export class ProductListComponent implements OnInit {
           const t = params['type'];
           this.selectedProductTypes.set(Array.isArray(t) ? t : t.split(','));
         }
+        if (params['priceRange']) {
+          this.selectedPriceRange.set(params['priceRange']);
+        }
       });
   }
 

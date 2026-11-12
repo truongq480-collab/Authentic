@@ -22,7 +22,7 @@ import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '(document:click)': 'onDocumentClick($event)',
-    '(document:keydown.escape)': 'closeSearchDropdown()',
+    '(document:keydown.escape)': 'closeAllSearchPopups()',
   },
 })
 export class HeaderComponent {
@@ -38,8 +38,68 @@ export class HeaderComponent {
   readonly searchQuery = signal<string>('');
   readonly isSearchOpen = signal<boolean>(false);
 
+  // Trạng thái Popup Bộ lọc tìm kiếm nhanh trên Header (Phương án 3)
+  readonly isFilterPopoverOpen = signal<boolean>(false);
+  readonly selectedFilterGender = signal<string>('all');
+  readonly selectedFilterFormat = signal<string>('all'); // 'all' | 'decant' | 'fullbox'
+  readonly selectedFilterPrice = signal<string>('all'); // 'all' | '<500k' | '500k-1.5m' | '1.5m-3.5m' | '>3.5m'
+  readonly selectedFilterBrand = signal<string>('all');
+
+  // Đánh dấu xem người dùng có đang áp dụng tiêu chí lọc nào trong popup hay không
+  readonly hasActiveQuickFilter = computed<boolean>(() => {
+    return (
+      this.selectedFilterGender() !== 'all' ||
+      this.selectedFilterFormat() !== 'all' ||
+      this.selectedFilterPrice() !== 'all' ||
+      this.selectedFilterBrand() !== 'all'
+    );
+  });
+
   // Danh mục sản phẩm đồng bộ từ ApiService (MongoDB)
   readonly allProducts = this.apiService.products;
+
+  // Đếm số lượng sản phẩm khớp tiêu chí trong popup realtime
+  readonly quickFilterMatchesCount = computed<number>(() => {
+    let list = this.allProducts().filter((p) => p.isActive);
+
+    const q = this.searchQuery().trim();
+    if (q) {
+      list = list.filter((p) => isProductMatchSearch(p, q));
+    }
+
+    const gender = this.selectedFilterGender();
+    if (gender !== 'all') {
+      list = list.filter((p) => p.gender === gender || p.gender === 'Unisex');
+    }
+
+    const format = this.selectedFilterFormat();
+    if (format === 'decant') {
+      list = list.filter((p) => p.variants.some((v) => v.isDecant || (v.volumeMl && v.volumeMl <= 20)));
+    } else if (format === 'fullbox') {
+      list = list.filter((p) => p.fullboxPrice > 0 || p.variants.some((v) => !v.isDecant));
+    }
+
+    const price = this.selectedFilterPrice();
+    if (price !== 'all') {
+      list = list.filter((p) => {
+        const prices = (p.variants || []).map((v) => v.price).filter((pr) => pr > 0);
+        if (p.fullboxPrice > 0) prices.push(p.fullboxPrice);
+        const minPrice = prices.length > 0 ? Math.min(...prices) : 0;
+        if (price === '<500k') return minPrice < 500000;
+        if (price === '500k-1.5m') return minPrice >= 500000 && minPrice <= 1500000;
+        if (price === '1.5m-3.5m') return minPrice >= 1500000 && minPrice <= 3500000;
+        if (price === '>3.5m') return minPrice > 3500000;
+        return true;
+      });
+    }
+
+    const brand = this.selectedFilterBrand();
+    if (brand !== 'all') {
+      list = list.filter((p) => p.brand.toLowerCase() === brand.toLowerCase());
+    }
+
+    return list.length;
+  });
 
   // Danh sách sản phẩm gợi ý tức thì khi gõ ký tự (tối đa 5 sản phẩm)
   // Sử dụng isProductMatchSearch hỗ trợ thông minh tiếng Việt có dấu, không dấu & từ khóa ngữ nghĩa
@@ -76,11 +136,13 @@ export class HeaderComponent {
     const searchContainer = this.elementRef.nativeElement.querySelector('.header__search');
     if (searchContainer && !searchContainer.contains(target)) {
       this.closeSearchDropdown();
+      this.closeFilterPopover();
     }
   }
 
   onSearchInput(value: string): void {
     this.searchQuery.set(value);
+    this.closeFilterPopover(); // Đóng popover lọc khi đang gõ tìm kiếm
     if (value.trim().length > 0) {
       this.isSearchOpen.set(true);
     } else {
@@ -98,6 +160,53 @@ export class HeaderComponent {
     this.isSearchOpen.set(false);
   }
 
+  toggleFilterPopover(event?: MouseEvent): void {
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    this.closeSearchDropdown();
+    this.isFilterPopoverOpen.update((open) => !open);
+  }
+
+  closeFilterPopover(): void {
+    this.isFilterPopoverOpen.set(false);
+  }
+
+  closeAllSearchPopups(): void {
+    this.closeSearchDropdown();
+    this.closeFilterPopover();
+  }
+
+  resetQuickFilters(): void {
+    this.selectedFilterGender.set('all');
+    this.selectedFilterFormat.set('all');
+    this.selectedFilterPrice.set('all');
+    this.selectedFilterBrand.set('all');
+  }
+
+  applyQuickFilters(): void {
+    const queryParams: Record<string, string> = {};
+    const q = this.searchQuery().trim();
+    if (q) queryParams['q'] = q;
+
+    const gender = this.selectedFilterGender();
+    if (gender !== 'all') queryParams['gender'] = gender;
+
+    const format = this.selectedFilterFormat();
+    if (format !== 'all') queryParams['type'] = format;
+
+    const price = this.selectedFilterPrice();
+    if (price !== 'all') queryParams['priceRange'] = price;
+
+    const brand = this.selectedFilterBrand();
+    if (brand !== 'all') queryParams['brand'] = brand;
+
+    this.closeFilterPopover();
+    this.closeSearchDropdown();
+    this.router.navigate(['/products'], { queryParams });
+  }
+
   clearSearch(inputEl?: HTMLInputElement): void {
     this.searchQuery.set('');
     if (inputEl) {
@@ -109,6 +218,7 @@ export class HeaderComponent {
 
   selectProduct(product: Product, inputEl?: HTMLInputElement): void {
     this.closeSearchDropdown();
+    this.closeFilterPopover();
     this.searchQuery.set('');
     if (inputEl) inputEl.value = '';
     this.router.navigate(['/products', product.id]);
