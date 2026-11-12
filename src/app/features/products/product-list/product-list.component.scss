@@ -817,15 +817,9 @@
   }
 }
 
-// Price Slider Sparkline
-.price-sparkline-wrap {
-  padding: 6px 0;
-}
-
-.price-sparkline-svg {
-  width: 100%;
-  height: 22px;
-  color: rgba(140, 94, 40, 0.25);
+// Price Slider Container
+.price-slider-wrap {
+  padding: 4px 0 6px;
 }
 
 .sidebar-filter-reset-link {
