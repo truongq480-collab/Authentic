@@ -34,16 +34,21 @@ export class ProductListComponent implements OnInit {
   readonly allProducts = this.apiService.products;
   readonly brands = this.apiService.brands;
 
-  // Filter signals
-  readonly selectedBrand = signal<string>('all');
+  // Filter signals (Hỗ trợ multi-select cho các ô tích checkbox)
+  readonly selectedBrands = signal<string[]>([]);
+  readonly selectedProductTypes = signal<string[]>([]);
+  readonly selectedConcentrations = signal<string[]>([]);
   readonly selectedGender = signal<string>('all');
-  readonly selectedConcentration = signal<string>('all');
   readonly selectedScentFamily = signal<string>('all');
   readonly selectedPriceRange = signal<string>('all');
-  readonly selectedProductType = signal<'all' | 'decant' | 'fullbox'>('all');
   readonly selectedSize = signal<string>('all');
   readonly searchQuery = signal<string>('');
   readonly brandSearchQuery = signal<string>('');
+
+  // Tương thích ngược (Backward compatibility)
+  readonly selectedBrand = computed<string>(() => this.selectedBrands()[0] || 'all');
+  readonly selectedProductType = computed<'all' | 'decant' | 'fullbox'>(() => (this.selectedProductTypes()[0] as 'all' | 'decant' | 'fullbox') || 'all');
+  readonly selectedConcentration = computed<string>(() => this.selectedConcentrations()[0] || 'all');
 
   // Dual Range Slider Signals
   readonly catalogMinPrice = computed<number>(() => 0);
@@ -132,18 +137,24 @@ export class ProductListComponent implements OnInit {
         if (queryText !== undefined) {
           this.searchQuery.set(queryText);
         }
-        if (params['brand']) this.selectedBrand.set(params['brand']);
+        if (params['brand']) {
+          const b = params['brand'];
+          this.selectedBrands.set(Array.isArray(b) ? b : b.split(','));
+        }
         if (params['gender']) {
           const g = params['gender'].toLowerCase();
           if (g === 'nam' || g === 'men') this.selectedGender.set('Men');
           else if (g === 'nu' || g === 'nữ' || g === 'women') this.selectedGender.set('Women');
           else this.selectedGender.set('Unisex');
         }
-        if (params['concentration']) this.selectedConcentration.set(params['concentration']);
+        if (params['concentration']) {
+          const c = params['concentration'];
+          this.selectedConcentrations.set(Array.isArray(c) ? c : c.split(','));
+        }
         if (params['size']) this.selectedSize.set(params['size']);
         if (params['type']) {
           const t = params['type'];
-          if (t === 'decant' || t === 'fullbox') this.selectedProductType.set(t);
+          this.selectedProductTypes.set(Array.isArray(t) ? t : t.split(','));
         }
       });
   }
@@ -168,15 +179,15 @@ export class ProductListComponent implements OnInit {
       const match = this.scentFamilyList.find((s) => s.key === this.selectedScentFamily());
       chips.push({ id: 'scentFamily', label: `Nhóm hương: ${match?.label || this.selectedScentFamily()}`, type: 'scentFamily' });
     }
-    if (this.selectedBrand() !== 'all') {
-      chips.push({ id: 'brand', label: `Thương hiệu: ${this.selectedBrand()}`, type: 'brand' });
+    for (const b of this.selectedBrands()) {
+      chips.push({ id: `brand-${b}`, label: `Thương hiệu: ${b}`, type: 'brand' });
     }
-    if (this.selectedProductType() !== 'all') {
-      const typeLabels: Record<string, string> = {
-        decant: 'Chai chiết (Decant)',
-        fullbox: 'Fullbox nguyên seal',
-      };
-      chips.push({ id: 'productType', label: `Định dạng: ${typeLabels[this.selectedProductType()] || this.selectedProductType()}`, type: 'productType' });
+    const typeLabels: Record<string, string> = {
+      decant: 'Chai chiết (Decant)',
+      fullbox: 'Fullbox nguyên seal',
+    };
+    for (const t of this.selectedProductTypes()) {
+      chips.push({ id: `productType-${t}`, label: `Định dạng: ${typeLabels[t] || t}`, type: 'productType' });
     }
     if (this.selectedSize() !== 'all') {
       chips.push({ id: 'size', label: `Dung tích: ${this.selectedSize()}ml`, type: 'size' });
@@ -196,8 +207,8 @@ export class ProductListComponent implements OnInit {
       }
       chips.push({ id: 'price', label, type: 'price' });
     }
-    if (this.selectedConcentration() !== 'all') {
-      chips.push({ id: 'concentration', label: `Nồng độ: ${this.selectedConcentration()}`, type: 'concentration' });
+    for (const c of this.selectedConcentrations()) {
+      chips.push({ id: `concentration-${c}`, label: `Nồng độ: ${c}`, type: 'concentration' });
     }
 
     return chips;
@@ -219,9 +230,10 @@ export class ProductListComponent implements OnInit {
       );
     }
 
-    // Lọc theo thương hiệu
-    if (this.selectedBrand() !== 'all') {
-      list = list.filter((p) => p.brand.toLowerCase() === this.selectedBrand().toLowerCase());
+    // Lọc theo thương hiệu (hỗ trợ chọn nhiều checkbox)
+    if (this.selectedBrands().length > 0) {
+      const selected = this.selectedBrands().map((b) => b.toLowerCase());
+      list = list.filter((p) => selected.includes(p.brand.toLowerCase()));
     }
 
     // Lọc theo giới tính
@@ -229,16 +241,18 @@ export class ProductListComponent implements OnInit {
       list = list.filter((p) => p.gender === this.selectedGender() || p.gender === 'Unisex');
     }
 
-    // Lọc theo nồng độ
-    if (this.selectedConcentration() !== 'all') {
-      const selected = this.selectedConcentration().toLowerCase();
+    // Lọc theo nồng độ (hỗ trợ chọn nhiều checkbox)
+    if (this.selectedConcentrations().length > 0) {
+      const selected = this.selectedConcentrations().map((c) => c.toLowerCase());
       list = list.filter((p) => {
         const pConc = (p.concentration || '').toLowerCase();
-        if (selected === 'extrait') return pConc.includes('extrait');
-        if (selected === 'edp') return pConc.includes('edp') || pConc.includes('eau de parfum');
-        if (selected === 'edt') return pConc.includes('edt') || pConc.includes('eau de toilette');
-        if (selected === 'edc') return pConc.includes('edc') || pConc.includes('eau de cologne') || pConc.includes('fraîche') || pConc.includes('fraiche');
-        return pConc === selected;
+        return selected.some((c) => {
+          if (c === 'extrait') return pConc.includes('extrait');
+          if (c === 'edp') return pConc.includes('edp') || pConc.includes('eau de parfum');
+          if (c === 'edt') return pConc.includes('edt') || pConc.includes('eau de toilette');
+          if (c === 'edc') return pConc.includes('edc') || pConc.includes('eau de cologne') || pConc.includes('fraîche') || pConc.includes('fraiche');
+          return pConc === c;
+        });
       });
     }
 
@@ -247,11 +261,17 @@ export class ProductListComponent implements OnInit {
       list = list.filter((p) => p.scentFamily.includes(this.selectedScentFamily() as ScentFamily));
     }
 
-    // Lọc theo loại định dạng (Decant vs Fullbox)
-    if (this.selectedProductType() === 'decant') {
-      list = list.filter((p) => p.variants.some((v) => v.isDecant));
-    } else if (this.selectedProductType() === 'fullbox') {
-      list = list.filter((p) => p.variants.some((v) => !v.isDecant));
+    // Lọc theo loại định dạng (Decant vs Fullbox - hỗ trợ chọn nhiều checkbox)
+    if (this.selectedProductTypes().length > 0) {
+      const hasDecant = this.selectedProductTypes().includes('decant');
+      const hasFullbox = this.selectedProductTypes().includes('fullbox');
+      if (hasDecant && !hasFullbox) {
+        list = list.filter((p) => p.variants.some((v) => v.isDecant));
+      } else if (!hasDecant && hasFullbox) {
+        list = list.filter((p) => p.variants.some((v) => !v.isDecant));
+      } else if (hasDecant && hasFullbox) {
+        list = list.filter((p) => p.variants.some((v) => v.isDecant) || p.variants.some((v) => !v.isDecant));
+      }
     }
 
     // Lọc theo dung tích cụ thể
@@ -485,21 +505,30 @@ export class ProductListComponent implements OnInit {
     }
     if (chip.type === 'gender') this.selectedGender.set('all');
     if (chip.type === 'scentFamily') this.selectedScentFamily.set('all');
-    if (chip.type === 'brand') this.selectedBrand.set('all');
-    if (chip.type === 'productType') this.selectedProductType.set('all');
+    if (chip.type === 'brand') {
+      const b = chip.id.replace('brand-', '');
+      this.selectedBrands.update((arr) => arr.filter((x) => x !== b));
+    }
+    if (chip.type === 'productType') {
+      const t = chip.id.replace('productType-', '');
+      this.selectedProductTypes.update((arr) => arr.filter((x) => x !== t));
+    }
     if (chip.type === 'size') this.selectedSize.set('all');
     if (chip.type === 'price') this.resetPriceSlider();
-    if (chip.type === 'concentration') this.selectedConcentration.set('all');
+    if (chip.type === 'concentration') {
+      const c = chip.id.replace('concentration-', '');
+      this.selectedConcentrations.update((arr) => arr.filter((x) => x !== c));
+    }
     this.currentPage.set(1);
   }
 
   clearAllFilters(): void {
-    this.selectedBrand.set('all');
+    this.selectedBrands.set([]);
     this.selectedGender.set('all');
-    this.selectedConcentration.set('all');
+    this.selectedConcentrations.set([]);
     this.selectedScentFamily.set('all');
     this.resetPriceSlider();
-    this.selectedProductType.set('all');
+    this.selectedProductTypes.set([]);
     this.selectedSize.set('all');
     this.searchQuery.set('');
     this.brandSearchQuery.set('');
@@ -508,7 +537,7 @@ export class ProductListComponent implements OnInit {
   }
 
   setGender(gender: 'Men' | 'Women' | 'Unisex' | 'all'): void {
-    this.selectedGender.set(gender);
+    this.selectedGender.set(this.selectedGender() === gender ? 'all' : gender);
     this.currentPage.set(1);
   }
 
@@ -517,23 +546,62 @@ export class ProductListComponent implements OnInit {
     this.currentPage.set(1);
   }
 
+  // =========================================================================
+  // MULTI-SELECT CHECKBOX TOGGLE HELPERS
+  // =========================================================================
+
+  isBrandSelected(brand: string): boolean {
+    return this.selectedBrands().includes(brand);
+  }
+
+  toggleBrand(brand: string): void {
+    this.selectedBrands.update((brands) =>
+      brands.includes(brand) ? brands.filter((b) => b !== brand) : [...brands, brand]
+    );
+    this.currentPage.set(1);
+  }
+
   setBrand(brand: string): void {
-    this.selectedBrand.set(this.selectedBrand() === brand ? 'all' : brand);
+    this.toggleBrand(brand);
+  }
+
+  isProductTypeSelected(type: string): boolean {
+    return this.selectedProductTypes().includes(type);
+  }
+
+  toggleProductType(type: string): void {
+    this.selectedProductTypes.update((types) =>
+      types.includes(type) ? types.filter((t) => t !== type) : [...types, type]
+    );
     this.currentPage.set(1);
   }
 
   setProductType(type: 'all' | 'decant' | 'fullbox'): void {
-    this.selectedProductType.set(type);
+    if (type === 'all') {
+      this.selectedProductTypes.set([]);
+    } else {
+      this.toggleProductType(type);
+    }
     this.currentPage.set(1);
   }
 
-  setSize(size: string): void {
-    this.selectedSize.set(this.selectedSize() === size ? 'all' : size);
+  isConcentrationSelected(conc: string): boolean {
+    return this.selectedConcentrations().includes(conc);
+  }
+
+  toggleConcentration(conc: string): void {
+    this.selectedConcentrations.update((concs) =>
+      concs.includes(conc) ? concs.filter((c) => c !== conc) : [...concs, conc]
+    );
     this.currentPage.set(1);
   }
 
   setConcentration(conc: string): void {
-    this.selectedConcentration.set(this.selectedConcentration() === conc ? 'all' : conc);
+    this.toggleConcentration(conc);
+  }
+
+  setSize(size: string): void {
+    this.selectedSize.set(this.selectedSize() === size ? 'all' : size);
     this.currentPage.set(1);
   }
 

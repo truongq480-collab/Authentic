@@ -189,12 +189,12 @@
             <div class="sidebar-filter-group__options">
               <label
                 class="filter-checkbox-row"
-                [class.filter-checkbox-row--active]="selectedProductType() === 'decant'"
-                (click)="setProductType(selectedProductType() === 'decant' ? 'all' : 'decant')"
+                [class.filter-checkbox-row--active]="isProductTypeSelected('decant')"
+                (click)="toggleProductType('decant')"
               >
                 <div class="filter-checkbox-row__left">
-                  <span class="custom-checkbox" [class.custom-checkbox--checked]="selectedProductType() === 'decant'">
-                    @if (selectedProductType() === 'decant') {
+                  <span class="custom-checkbox" [class.custom-checkbox--checked]="isProductTypeSelected('decant')">
+                    @if (isProductTypeSelected('decant')) {
                       <span class="material-symbols-outlined">check</span>
                     }
                   </span>
@@ -205,12 +205,12 @@
 
               <label
                 class="filter-checkbox-row"
-                [class.filter-checkbox-row--active]="selectedProductType() === 'fullbox'"
-                (click)="setProductType(selectedProductType() === 'fullbox' ? 'all' : 'fullbox')"
+                [class.filter-checkbox-row--active]="isProductTypeSelected('fullbox')"
+                (click)="toggleProductType('fullbox')"
               >
                 <div class="filter-checkbox-row__left">
-                  <span class="custom-checkbox" [class.custom-checkbox--checked]="selectedProductType() === 'fullbox'">
-                    @if (selectedProductType() === 'fullbox') {
+                  <span class="custom-checkbox" [class.custom-checkbox--checked]="isProductTypeSelected('fullbox')">
+                    @if (isProductTypeSelected('fullbox')) {
                       <span class="material-symbols-outlined">check</span>
                     }
                   </span>
@@ -253,16 +253,16 @@
               @for (brand of filteredBrandsList(); track brand.id) {
                 <label
                   class="filter-checkbox-row"
-                  [class.filter-checkbox-row--active]="selectedBrand() === brand.name"
-                  (click)="setBrand(brand.name)"
+                  [class.filter-checkbox-row--active]="isBrandSelected(brand.name)"
+                  (click)="toggleBrand(brand.name)"
                 >
                   <div class="filter-checkbox-row__left">
-                    <span class="custom-checkbox" [class.custom-checkbox--checked]="selectedBrand() === brand.name">
-                      @if (selectedBrand() === brand.name) {
+                    <span class="custom-checkbox" [class.custom-checkbox--checked]="isBrandSelected(brand.name)">
+                      @if (isBrandSelected(brand.name)) {
                         <span class="material-symbols-outlined">check</span>
                       }
                     </span>
-                    <span class="filter-checkbox-row__label" [class.filter-checkbox-row__label--bold]="selectedBrand() === brand.name">
+                    <span class="filter-checkbox-row__label">
                       {{ brand.name }}
                     </span>
                   </div>
@@ -510,12 +510,12 @@
             <div class="sidebar-filter-group__options">
               <label
                 class="filter-checkbox-row"
-                [class.filter-checkbox-row--active]="selectedConcentration() === 'Extrait'"
-                (click)="setConcentration('Extrait')"
+                [class.filter-checkbox-row--active]="isConcentrationSelected('Extrait')"
+                (click)="toggleConcentration('Extrait')"
               >
                 <div class="filter-checkbox-row__left">
-                  <span class="custom-checkbox" [class.custom-checkbox--checked]="selectedConcentration() === 'Extrait'">
-                    @if (selectedConcentration() === 'Extrait') {
+                  <span class="custom-checkbox" [class.custom-checkbox--checked]="isConcentrationSelected('Extrait')">
+                    @if (isConcentrationSelected('Extrait')) {
                       <span class="material-symbols-outlined">check</span>
                     }
                   </span>
@@ -526,12 +526,12 @@
 
               <label
                 class="filter-checkbox-row"
-                [class.filter-checkbox-row--active]="selectedConcentration() === 'EDP'"
-                (click)="setConcentration('EDP')"
+                [class.filter-checkbox-row--active]="isConcentrationSelected('EDP')"
+                (click)="toggleConcentration('EDP')"
               >
                 <div class="filter-checkbox-row__left">
-                  <span class="custom-checkbox" [class.custom-checkbox--checked]="selectedConcentration() === 'EDP'">
-                    @if (selectedConcentration() === 'EDP') {
+                  <span class="custom-checkbox" [class.custom-checkbox--checked]="isConcentrationSelected('EDP')">
+                    @if (isConcentrationSelected('EDP')) {
                       <span class="material-symbols-outlined">check</span>
                     }
                   </span>
@@ -544,12 +544,12 @@
 
               <label
                 class="filter-checkbox-row"
-                [class.filter-checkbox-row--active]="selectedConcentration() === 'EDT'"
-                (click)="setConcentration('EDT')"
+                [class.filter-checkbox-row--active]="isConcentrationSelected('EDT')"
+                (click)="toggleConcentration('EDT')"
               >
                 <div class="filter-checkbox-row__left">
-                  <span class="custom-checkbox" [class.custom-checkbox--checked]="selectedConcentration() === 'EDT'">
-                    @if (selectedConcentration() === 'EDT') {
+                  <span class="custom-checkbox" [class.custom-checkbox--checked]="isConcentrationSelected('EDT')">
+                    @if (isConcentrationSelected('EDT')) {
                       <span class="material-symbols-outlined">check</span>
                     }
                   </span>
@@ -560,12 +560,12 @@
 
               <label
                 class="filter-checkbox-row"
-                [class.filter-checkbox-row--active]="selectedConcentration() === 'EDC'"
-                (click)="setConcentration('EDC')"
+                [class.filter-checkbox-row--active]="isConcentrationSelected('EDC')"
+                (click)="toggleConcentration('EDC')"
               >
                 <div class="filter-checkbox-row__left">
-                  <span class="custom-checkbox" [class.custom-checkbox--checked]="selectedConcentration() === 'EDC'">
-                    @if (selectedConcentration() === 'EDC') {
+                  <span class="custom-checkbox" [class.custom-checkbox--checked]="isConcentrationSelected('EDC')">
+                    @if (isConcentrationSelected('EDC')) {
                       <span class="material-symbols-outlined">check</span>
                     }
                   </span>
