@@ -218,22 +218,6 @@
                 </div>
                 <span class="filter-checkbox-row__count">{{ getFullboxCount() }}</span>
               </label>
-
-              <label
-                class="filter-checkbox-row"
-                [class.filter-checkbox-row--active]="selectedProductType() === 'discovery'"
-                (click)="setProductType(selectedProductType() === 'discovery' ? 'all' : 'discovery')"
-              >
-                <div class="filter-checkbox-row__left">
-                  <span class="custom-checkbox" [class.custom-checkbox--checked]="selectedProductType() === 'discovery'">
-                    @if (selectedProductType() === 'discovery') {
-                      <span class="material-symbols-outlined">check</span>
-                    }
-                  </span>
-                  <span class="filter-checkbox-row__label">Set Discovery / Quà tặng</span>
-                </div>
-                <span class="filter-checkbox-row__count">{{ getDiscoveryCount() }}</span>
-              </label>
             </div>
           </div>
 

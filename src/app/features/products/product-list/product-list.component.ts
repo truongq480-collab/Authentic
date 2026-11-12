@@ -40,7 +40,7 @@ export class ProductListComponent implements OnInit {
   readonly selectedConcentration = signal<string>('all');
   readonly selectedScentFamily = signal<string>('all');
   readonly selectedPriceRange = signal<string>('all');
-  readonly selectedProductType = signal<'all' | 'decant' | 'fullbox' | 'discovery'>('all');
+  readonly selectedProductType = signal<'all' | 'decant' | 'fullbox'>('all');
   readonly selectedSize = signal<string>('all');
   readonly searchQuery = signal<string>('');
   readonly brandSearchQuery = signal<string>('');
@@ -143,7 +143,7 @@ export class ProductListComponent implements OnInit {
         if (params['size']) this.selectedSize.set(params['size']);
         if (params['type']) {
           const t = params['type'];
-          if (t === 'decant' || t === 'fullbox' || t === 'discovery') this.selectedProductType.set(t);
+          if (t === 'decant' || t === 'fullbox') this.selectedProductType.set(t);
         }
       });
   }
@@ -175,7 +175,6 @@ export class ProductListComponent implements OnInit {
       const typeLabels: Record<string, string> = {
         decant: 'Chai chiết (Decant)',
         fullbox: 'Fullbox nguyên seal',
-        discovery: 'Set Discovery',
       };
       chips.push({ id: 'productType', label: `Định dạng: ${typeLabels[this.selectedProductType()] || this.selectedProductType()}`, type: 'productType' });
     }
@@ -248,13 +247,11 @@ export class ProductListComponent implements OnInit {
       list = list.filter((p) => p.scentFamily.includes(this.selectedScentFamily() as ScentFamily));
     }
 
-    // Lọc theo loại định dạng (Decant vs Fullbox vs Discovery)
+    // Lọc theo loại định dạng (Decant vs Fullbox)
     if (this.selectedProductType() === 'decant') {
       list = list.filter((p) => p.variants.some((v) => v.isDecant));
     } else if (this.selectedProductType() === 'fullbox') {
       list = list.filter((p) => p.variants.some((v) => !v.isDecant));
-    } else if (this.selectedProductType() === 'discovery') {
-      list = list.filter((p) => p.variants.some((v) => v.volumeMl <= 5));
     }
 
     // Lọc theo dung tích cụ thể
@@ -405,10 +402,6 @@ export class ProductListComponent implements OnInit {
     return this.allProducts().filter((p) => p.variants.some((v) => !v.isDecant)).length;
   }
 
-  getDiscoveryCount(): number {
-    return this.allProducts().filter((p) => p.variants.some((v) => v.volumeMl <= 5)).length;
-  }
-
   getDecantPrice(p: Product): number {
     const decant = p.variants.find((v) => v.volumeMl === 10) || p.variants.find((v) => v.isDecant) || p.variants[0];
     return decant ? decant.price : p.variants[0]?.price || 0;
@@ -529,7 +522,7 @@ export class ProductListComponent implements OnInit {
     this.currentPage.set(1);
   }
 
-  setProductType(type: 'all' | 'decant' | 'fullbox' | 'discovery'): void {
+  setProductType(type: 'all' | 'decant' | 'fullbox'): void {
     this.selectedProductType.set(type);
     this.currentPage.set(1);
   }
