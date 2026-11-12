@@ -836,15 +836,20 @@
   display: flex;
   align-items: center;
   margin-top: 2px;
+  cursor: pointer;
+  touch-action: pan-y;
 
   &__track {
     position: absolute;
     left: 0;
     right: 0;
+    top: 50%;
+    transform: translateY(-50%);
     height: 4px;
     background-color: $color-surface-highest;
     border-radius: 2px;
     overflow: hidden;
+    pointer-events: none;
   }
 
   &__bar {
@@ -870,6 +875,21 @@
     appearance: none;
     outline: none;
 
+    // WebKit Runnable Track trong suốt
+    &::-webkit-slider-runnable-track {
+      -webkit-appearance: none;
+      background: transparent;
+      border: none;
+      height: 100%;
+    }
+
+    // Mozilla Track trong suốt
+    &::-moz-range-track {
+      background: transparent;
+      border: none;
+      height: 100%;
+    }
+
     &--min {
       z-index: 5;
     }
@@ -890,6 +910,7 @@
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
       cursor: grab;
       pointer-events: auto;
+      margin-top: 5px;
       transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.15s ease;
 
       &:hover {

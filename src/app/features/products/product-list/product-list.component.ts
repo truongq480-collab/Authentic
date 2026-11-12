@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, signal, computed, inject, OnInit, DestroyRef } from '@angular/core';
+import { Component, ChangeDetectionStrategy, signal, computed, inject, OnInit, DestroyRef, effect } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, ActivatedRoute, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -64,6 +64,17 @@ export class ProductListComponent implements OnInit {
   readonly sliderMinPrice = signal<number>(0);
   readonly sliderMaxPrice = signal<number>(15000000);
   readonly isCustomPriceActive = signal<boolean>(false);
+  readonly activeThumb = signal<'min' | 'max' | null>(null);
+
+  constructor() {
+    // Tự động đồng bộ mốc sliderMaxPrice theo catalogMaxPrice thực tế khi dữ liệu tải xong
+    effect(() => {
+      const max = this.catalogMaxPrice();
+      if (!this.isCustomPriceActive() && max > 0) {
+        this.sliderMaxPrice.set(max);
+      }
+    });
+  }
 
   readonly sliderMinPercent = computed<number>(() => {
     const min = this.catalogMinPrice();
@@ -133,12 +144,6 @@ export class ProductListComponent implements OnInit {
         if (params['type']) {
           const t = params['type'];
           if (t === 'decant' || t === 'fullbox' || t === 'discovery') this.selectedProductType.set(t);
-        }
-
-        // Tự động đồng bộ mức giá max ban đầu
-        const max = this.catalogMaxPrice();
-        if (!this.isCustomPriceActive() && max > 0) {
-          this.sliderMaxPrice.set(max);
         }
       });
   }
@@ -562,7 +567,41 @@ export class ProductListComponent implements OnInit {
     this.currentPage.set(1);
   }
 
+  onTrackClick(event: MouseEvent): void {
+    const target = event.currentTarget as HTMLElement;
+    const rect = target.getBoundingClientRect();
+    if (rect.width <= 0) return;
+    const clickX = event.clientX - rect.left;
+    const ratio = Math.max(0, Math.min(1, clickX / rect.width));
+    const min = this.catalogMinPrice();
+    const max = this.catalogMaxPrice();
+    const rawVal = min + ratio * (max - min);
+    const step = 50000;
+    const clickedPrice = Math.round(rawVal / step) * step;
+
+    const currentMin = this.sliderMinPrice();
+    const currentMax = this.sliderMaxPrice();
+
+    const distToMin = Math.abs(clickedPrice - currentMin);
+    const distToMax = Math.abs(clickedPrice - currentMax);
+
+    if (distToMin <= distToMax) {
+      const newMin = Math.min(clickedPrice, currentMax - step);
+      this.sliderMinPrice.set(Math.max(min, newMin));
+      this.activeThumb.set('min');
+    } else {
+      const newMax = Math.max(clickedPrice, currentMin + step);
+      this.sliderMaxPrice.set(Math.min(max, newMax));
+      this.activeThumb.set('max');
+    }
+
+    this.isCustomPriceActive.set(true);
+    this.selectedPriceRange.set('custom');
+    this.currentPage.set(1);
+  }
+
   onMinSliderChange(event: Event): void {
+    this.activeThumb.set('min');
     const target = event.target as HTMLInputElement;
     let val = Number(target.value);
     const max = this.sliderMaxPrice();
@@ -578,6 +617,7 @@ export class ProductListComponent implements OnInit {
   }
 
   onMaxSliderChange(event: Event): void {
+    this.activeThumb.set('max');
     const target = event.target as HTMLInputElement;
     let val = Number(target.value);
     const min = this.sliderMinPrice();
@@ -597,6 +637,7 @@ export class ProductListComponent implements OnInit {
     this.sliderMaxPrice.set(this.catalogMaxPrice());
     this.isCustomPriceActive.set(false);
     this.selectedPriceRange.set('all');
+    this.activeThumb.set(null);
     this.currentPage.set(1);
   }
 

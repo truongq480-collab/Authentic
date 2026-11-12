@@ -373,7 +373,7 @@
               </svg>
 
               <!-- Dual Range Slider Controls -->
-              <div class="dual-range-slider">
+              <div class="dual-range-slider" (click)="onTrackClick($event)">
                 <div class="dual-range-slider__track">
                   <div
                     class="dual-range-slider__bar"
@@ -390,6 +390,9 @@
                   [step]="50000"
                   [value]="sliderMinPrice()"
                   (input)="onMinSliderChange($event)"
+                  (pointerdown)="activeThumb.set('min')"
+                  (focus)="activeThumb.set('min')"
+                  [style.zIndex]="activeThumb() === 'min' ? 10 : (sliderMinPercent() > 50 ? 6 : 5)"
                   aria-label="Khoảng giá tối thiểu"
                 />
 
@@ -401,6 +404,9 @@
                   [step]="50000"
                   [value]="sliderMaxPrice()"
                   (input)="onMaxSliderChange($event)"
+                  (pointerdown)="activeThumb.set('max')"
+                  (focus)="activeThumb.set('max')"
+                  [style.zIndex]="activeThumb() === 'max' ? 10 : (sliderMinPercent() > 50 ? 5 : 6)"
                   aria-label="Khoảng giá tối đa"
                 />
               </div>
