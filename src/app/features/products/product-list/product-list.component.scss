@@ -1105,40 +1105,70 @@
 }
 
 .sidebar-apply-btn {
-  width: 100%;
-  background-color: $color-obsidian;
-  color: $text-light;
-  border: none;
-  padding: 12px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  cursor: pointer;
-  box-shadow: $shadow-sm;
-  transition: background-color 0.2s ease;
+  display: none; // Ẩn hoàn toàn trên Desktop vì bộ lọc là real-time instant
 
-  &:hover {
-    background-color: $color-primary-dark;
+  @media (max-width: 1023px) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    background-color: $color-obsidian;
+    color: $text-light;
+    border: none;
+    padding: 13px 16px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    box-shadow: $shadow-sm;
+    transition: background-color 0.2s ease;
+    border-radius: 2px;
+
+    .material-symbols-outlined {
+      font-size: 16px;
+      line-height: 1;
+    }
+
+    &:hover {
+      background-color: $color-primary-dark;
+    }
   }
 }
 
 .sidebar-reset-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   width: 100%;
-  background-color: $color-surface-low;
+  background-color: transparent;
   color: $text-secondary;
-  border: none;
-  padding: 10px;
+  border: 1px dashed rgba(20, 18, 16, 0.2);
+  padding: 10px 14px;
   font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   cursor: pointer;
   transition: all 0.2s ease;
+  border-radius: 2px;
+
+  .material-symbols-outlined {
+    font-size: 15px;
+    line-height: 1;
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  }
 
   &:hover {
-    background-color: $color-surface-high;
-    color: $text-primary;
+    background-color: $color-surface-low;
+    border-color: $color-primary;
+    color: $color-primary-dark;
+
+    .material-symbols-outlined {
+      transform: rotate(-45deg);
+    }
   }
 }
 

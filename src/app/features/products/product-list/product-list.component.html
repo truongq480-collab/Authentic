@@ -570,22 +570,29 @@
             </div>
           </div>
 
-          <!-- NÚT ÁP DỤNG / ĐẶT LẠI -->
+          <!-- NÚT ÁP DỤNG (MOBILE ONLY) & THIẾT LẬP LẠI (KHI CÓ BỘ LỌC) -->
           <div class="sidebar-action-buttons">
             <button
               type="button"
               class="sidebar-apply-btn"
               (click)="toggleFilterDrawer()"
+              title="Xem danh sách sản phẩm đã lọc"
             >
-              Áp Dụng Bộ Lọc ({{ filteredProducts().length }})
+              <span class="material-symbols-outlined">tune</span>
+              <span>Xem {{ filteredProducts().length }} Sản Phẩm</span>
             </button>
-            <button
-              type="button"
-              class="sidebar-reset-btn"
-              (click)="clearAllFilters()"
-            >
-              Đặt lại mặc định
-            </button>
+
+            @if (activeChips().length > 0) {
+              <button
+                type="button"
+                class="sidebar-reset-btn"
+                (click)="clearAllFilters()"
+                title="Xóa toàn bộ các bộ lọc đang chọn"
+              >
+                <span class="material-symbols-outlined">restart_alt</span>
+                <span>Thiết lập lại ({{ activeChips().length }})</span>
+              </button>
+            }
           </div>
         </div>
 
