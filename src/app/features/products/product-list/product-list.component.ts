@@ -8,6 +8,7 @@ import { CartService } from '../../../core/services/cart.service';
 import { WishlistService } from '../../../core/services/wishlist.service';
 import { Product, PerfumeVariant, ScentFamily } from '../../../core/models/product.model';
 import { BrandInfo } from '../../../core/models/brand.model';
+import { isProductMatchSearch } from '../../../core/utils/vietnamese-search.util';
 import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
 
 export interface FilterChip {
@@ -218,16 +219,10 @@ export class ProductListComponent implements OnInit {
   readonly filteredProducts = computed<Product[]>(() => {
     let list = this.allProducts().filter((p) => p.isActive);
 
-    // Tìm kiếm tự do theo query
-    const query = this.searchQuery().trim().toLowerCase();
+    // Tìm kiếm tự do theo query (hỗ trợ toàn diện Tiếng Việt có dấu, không dấu & từ khóa ngữ nghĩa)
+    const query = this.searchQuery().trim();
     if (query) {
-      list = list.filter(
-        (p) =>
-          p.name.toLowerCase().includes(query) ||
-          p.brand.toLowerCase().includes(query) ||
-          p.scentNotes.top.some((n) => n.toLowerCase().includes(query)) ||
-          p.scentNotes.middle.some((n) => n.toLowerCase().includes(query))
-      );
+      list = list.filter((p) => isProductMatchSearch(p, query));
     }
 
     // Lọc theo thương hiệu (hỗ trợ chọn nhiều checkbox)

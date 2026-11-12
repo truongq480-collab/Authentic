@@ -73,10 +73,11 @@
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
           </svg>
           <input
+            #searchInput
             type="text"
             class="header__search-input"
-            [ngModel]="searchQuery()"
-            (ngModelChange)="searchQuery.set($event); onSearchInput()"
+            [value]="searchQuery()"
+            (input)="onSearchInput(searchInput.value)"
             (focus)="onSearchFocus()"
             name="search"
             autocomplete="off"
@@ -86,7 +87,7 @@
             <button
               type="button"
               class="header__search-clear"
-              (click)="searchQuery.set(''); closeSearchDropdown()"
+              (click)="clearSearch(searchInput)"
               aria-label="Xóa từ khóa tìm kiếm"
               title="Xóa tìm kiếm"
             >
@@ -126,7 +127,7 @@
                   <a
                     [routerLink]="['/products', item.id]"
                     class="header__search-dropdown-item"
-                    (click)="closeSearchDropdown(); searchQuery.set('')"
+                    (click)="selectProduct(item, searchInput)"
                   >
                     <img
                       [ngSrc]="item.thumbnail"

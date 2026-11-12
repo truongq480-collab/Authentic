@@ -29,6 +29,37 @@ interface PerfumeMongoQuery {
   isFeatured?: boolean;
 }
 
+function buildVietnameseRegex(term: string): RegExp {
+  const charMap: Record<string, string> = {
+    a: '[aàáảãạăằắẳẵặâầấẩẫậ]',
+    d: '[dđ]',
+    e: '[eèéẻẽẹêềếểễệ]',
+    i: '[iìíỉĩị]',
+    o: '[oòóỏõọôồốổỗộơờớởỡợ]',
+    u: '[uùúủũụưừứửữự]',
+    y: '[yỳýỷỹỵ]',
+  };
+
+  const unaccented = term
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'd')
+    .toLowerCase()
+    .trim();
+
+  let pattern = '';
+  for (const ch of unaccented) {
+    if (charMap[ch]) {
+      pattern += charMap[ch];
+    } else {
+      pattern += ch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+  }
+
+  return new RegExp(pattern, 'i');
+}
+
 export class PerfumeService {
   async getPerfumes(options: PerfumeFilterOptions = {}): Promise<{
     items: IPerfume[];
@@ -53,8 +84,7 @@ export class PerfumeService {
     const query: PerfumeMongoQuery = { isActive: true };
 
     if (search && search.trim()) {
-      const sanitized = search.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      const regex = new RegExp(sanitized, 'i');
+      const regex = buildVietnameseRegex(search.trim());
       query.$or = [
         { name: regex },
         { brand: regex },

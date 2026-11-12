@@ -37,18 +37,19 @@
           <div class="catalog-search">
             <span class="material-symbols-outlined catalog-search__icon">search</span>
             <input
+              #listSearchInput
               type="text"
               class="catalog-search__input"
-              placeholder="Tìm theo tên nước hoa, nốt hương..."
-              [ngModel]="searchQuery()"
-              (ngModelChange)="onSearchChange($event)"
+              placeholder="Tìm theo tên nước hoa, nốt hương (gỗ đàn hương, hoa hồng, vani...)..."
+              [value]="searchQuery()"
+              (input)="onSearchChange(listSearchInput.value)"
               aria-label="Tìm kiếm sản phẩm"
             />
             @if (searchQuery()) {
               <button
                 type="button"
                 class="catalog-search__clear"
-                (click)="onClearSearch()"
+                (click)="onClearSearch(); listSearchInput.value = ''"
                 aria-label="Xóa tìm kiếm"
               >
                 <span class="material-symbols-outlined">close</span>

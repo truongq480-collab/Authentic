@@ -7,6 +7,7 @@ import { AuthService } from '../../../core/services/auth.service';
 import { WishlistService } from '../../../core/services/wishlist.service';
 import { ApiService } from '../../../core/services/api.service';
 import { Product } from '../../../core/models/product.model';
+import { isProductMatchSearch } from '../../../core/utils/vietnamese-search.util';
 import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
 
 /**
@@ -41,35 +42,20 @@ export class HeaderComponent {
   readonly allProducts = this.apiService.products;
 
   // Danh sách sản phẩm gợi ý tức thì khi gõ ký tự (tối đa 5 sản phẩm)
+  // Sử dụng isProductMatchSearch hỗ trợ thông minh tiếng Việt có dấu, không dấu & từ khóa ngữ nghĩa
   readonly searchResults = computed<Product[]>(() => {
-    const q = this.searchQuery().trim().toLowerCase();
+    const q = this.searchQuery().trim();
     if (!q) return [];
     return this.allProducts()
-      .filter((p) => {
-        const nameMatch = p.name?.toLowerCase().includes(q);
-        const brandMatch = p.brand?.toLowerCase().includes(q);
-        const scentMatch =
-          p.scentNotes?.top?.some((n) => n.toLowerCase().includes(q)) ||
-          p.scentNotes?.middle?.some((n) => n.toLowerCase().includes(q)) ||
-          p.scentNotes?.base?.some((n) => n.toLowerCase().includes(q));
-        return nameMatch || brandMatch || scentMatch;
-      })
+      .filter((p) => p.isActive && isProductMatchSearch(p, q))
       .slice(0, 5);
   });
 
   // Tổng số lượng kết quả khớp trong catalog
   readonly totalMatches = computed<number>(() => {
-    const q = this.searchQuery().trim().toLowerCase();
+    const q = this.searchQuery().trim();
     if (!q) return 0;
-    return this.allProducts().filter((p) => {
-      const nameMatch = p.name?.toLowerCase().includes(q);
-      const brandMatch = p.brand?.toLowerCase().includes(q);
-      const scentMatch =
-        p.scentNotes?.top?.some((n) => n.toLowerCase().includes(q)) ||
-        p.scentNotes?.middle?.some((n) => n.toLowerCase().includes(q)) ||
-        p.scentNotes?.base?.some((n) => n.toLowerCase().includes(q));
-      return nameMatch || brandMatch || scentMatch;
-    }).length;
+    return this.allProducts().filter((p) => p.isActive && isProductMatchSearch(p, q)).length;
   });
 
   // Hiển thị dropdown khi có ký tự tìm kiếm và cờ isSearchOpen bật
@@ -93,8 +79,9 @@ export class HeaderComponent {
     }
   }
 
-  onSearchInput(): void {
-    if (this.searchQuery().trim().length > 0) {
+  onSearchInput(value: string): void {
+    this.searchQuery.set(value);
+    if (value.trim().length > 0) {
       this.isSearchOpen.set(true);
     } else {
       this.isSearchOpen.set(false);
@@ -111,9 +98,19 @@ export class HeaderComponent {
     this.isSearchOpen.set(false);
   }
 
-  selectProduct(product: Product): void {
+  clearSearch(inputEl?: HTMLInputElement): void {
+    this.searchQuery.set('');
+    if (inputEl) {
+      inputEl.value = '';
+      inputEl.focus();
+    }
+    this.closeSearchDropdown();
+  }
+
+  selectProduct(product: Product, inputEl?: HTMLInputElement): void {
     this.closeSearchDropdown();
     this.searchQuery.set('');
+    if (inputEl) inputEl.value = '';
     this.router.navigate(['/products', product.id]);
   }
 
