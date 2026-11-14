@@ -66,6 +66,9 @@ export class ApiService {
 
   constructor() {
     if (typeof window !== 'undefined') {
+      // Xóa cache sản phẩm cũ trong localStorage để chỉ nạp trực tiếp từ MongoDB
+      this.storage.removeItem(STORAGE_KEYS.PRODUCTS_CATALOG);
+
       fromEvent(window, 'online')
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe(() => {
@@ -84,11 +87,9 @@ export class ApiService {
 
   /**
    * Kho sản phẩm nước hoa chính (Signal)
-   * Đồng bộ thời gian thực từ MongoDB qua REST API /api/products
+   * Đồng bộ thời gian thực 100% từ MongoDB qua REST API /api/v1/perfumes
    */
-  readonly products = signal<Product[]>(
-    this.storage.getItem<Product[]>(STORAGE_KEYS.PRODUCTS_CATALOG, [])
-  );
+  readonly products = signal<Product[]>([]);
 
   /** Danh sách các nhà hương Niche nổi tiếng thế giới nạp từ MongoDB */
   readonly brands = signal<BrandInfo[]>([]);
@@ -222,7 +223,6 @@ export class ApiService {
       copy[idx] = updated;
       return copy;
     });
-    this.storage.setItem(STORAGE_KEYS.PRODUCTS_CATALOG, this.products());
   }
 
   /**
@@ -457,7 +457,7 @@ export class ApiService {
   // ==========================================
 
   /**
-   * Tải danh mục sản phẩm từ Backend REST API (với fallback cache cục bộ)
+   * Tải danh mục sản phẩm trực tiếp từ Backend REST API (MongoDB)
    */
   fetchProducts(filter?: ProductFilter): Observable<Product[]> {
     this.isLoading.set(true);
@@ -485,19 +485,17 @@ export class ApiService {
           return items.map((p) => normalizeProduct(p));
         }),
         tap((data) => {
-          if (Array.isArray(data) && data.length > 0) {
-            this.products.set(data);
-            this.storage.setItem(STORAGE_KEYS.PRODUCTS_CATALOG, data);
-          }
+          this.products.set(Array.isArray(data) ? data : []);
           this.isLoading.set(false);
         }),
         catchError((error) => {
           console.warn(
-            '[ApiService] Không thể kết nối API Sản phẩm (/api/v1/perfumes), sử dụng kho dữ liệu cache nội bộ:',
+            '[ApiService] Không thể kết nối API Sản phẩm (/api/v1/perfumes):',
             error?.message || error
           );
+          this.products.set([]);
           this.isLoading.set(false);
-          return of(this.products());
+          return of([]);
         })
       );
   }
