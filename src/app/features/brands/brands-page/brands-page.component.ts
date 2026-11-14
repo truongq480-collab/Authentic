@@ -64,22 +64,24 @@ export class BrandsPageComponent implements OnInit {
         originType = 'turkey';
       }
 
+      const bNameLower = (b.name || '').toLowerCase();
+      const bSlugLower = (b.slug || '').toLowerCase();
       const brandProducts = products.filter(
         (p) =>
-          p.brand.toLowerCase() === b.name.toLowerCase() ||
-          p.brand.toLowerCase() === b.slug.toLowerCase()
+          (p.brand || '').toLowerCase() === bNameLower ||
+          (bSlugLower && (p.brand || '').toLowerCase() === bSlugLower)
       );
 
       return {
         id: b.id,
         name: b.name,
-        slug: b.slug,
+        slug: b.slug || bNameLower.replace(/[^a-z0-9]+/g, '-'),
         origin,
         originType,
         locationText: b.country || 'Châu Âu',
         establishedText: `Est. ${b.foundedYear || 2000}`,
-        letter: b.name.trim().charAt(0).toUpperCase() || 'A',
-        description: b.description,
+        letter: (b.name || 'A').trim().charAt(0).toUpperCase() || 'A',
+        description: b.description || '',
         fullboxCount:
           brandProducts.filter((p) => p.fullboxPrice > 0).length || brandProducts.length || 1,
         decantCount:
@@ -109,26 +111,28 @@ export class BrandsPageComponent implements OnInit {
       else if (countryLower.includes('anh') || countryLower.includes('uk')) origin = 'uk';
       else if (countryLower.includes('ý') || countryLower.includes('italy')) origin = 'italy';
 
+      const bNameLower = (b.name || '').toLowerCase();
+      const bSlugLower = (b.slug || '').toLowerCase();
       const brandProducts = products.filter(
         (p) =>
-          p.brand.toLowerCase() === b.name.toLowerCase() ||
-          p.brand.toLowerCase() === b.slug.toLowerCase()
+          (p.brand || '').toLowerCase() === bNameLower ||
+          (bSlugLower && (p.brand || '').toLowerCase() === bSlugLower)
       );
 
       return {
         id: b.id,
         name: b.name,
-        slug: b.slug,
+        slug: b.slug || bNameLower.replace(/[^a-z0-9]+/g, '-'),
         origin,
         locationBadge: b.country || 'Châu Âu',
-        highlightBadge: b.logoText || 'Haute Parfumerie',
+        highlightBadge: b.logoText || b.logo || 'Haute Parfumerie',
         estText: `EST. ${b.foundedYear || 2000}`,
         tierTag: 'Haute Parfumerie',
         tierIcon: 'stars',
-        description: b.description,
+        description: b.description || '',
         iconicScents: brandProducts.map((p) => p.name).slice(0, 3),
         productCountText: `${brandProducts.length} Mùi (Fullbox & Decant)`,
-        image: b.bannerImage,
+        image: b.bannerImage || b.banner || 'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?q=80&w=1200&auto=format&fit=crop',
       };
     });
   });

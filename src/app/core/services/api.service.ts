@@ -15,7 +15,7 @@ import { Category } from '../models/category.model';
 import { CustomerReview } from '../models/review.model';
 import { Article } from '../models/article.model';
 import { Voucher } from '../models/voucher.model';
-import { BrandInfo } from '../models/brand.model';
+import { BrandInfo, normalizeBrand } from '../models/brand.model';
 import { Order, OrderDecantStatus, OrderChannel, DecantOrderItem, CustomerOrderInfo, PaymentStatus, VatInvoiceInfo, GiftPackagingSelection } from '../models/order.model';
 import { StorageService, STORAGE_KEYS } from './storage.service';
 import { ApiResponse, PaginatedResponse } from '../models/api-response.model';
@@ -507,18 +507,22 @@ export class ApiService {
     return this.http
       .get<ApiResponse<BrandInfo[]>>(`${environment.apiUrl}/brands`)
       .pipe(
-        map((response) => response?.data || []),
+        map((response) => {
+          const raw = response?.data || [];
+          return Array.isArray(raw)
+            ? raw.map((b) => normalizeBrand(b as Partial<BrandInfo> & Record<string, unknown>))
+            : [];
+        }),
         tap((data) => {
-          if (Array.isArray(data) && data.length > 0) {
-            this.brands.set(data);
-          }
+          this.brands.set(Array.isArray(data) ? data : []);
         }),
         catchError((error) => {
           console.warn(
-            '[ApiService] Không thể kết nối API Nhà hương (/api/v1/brands), sử dụng cache nội bộ:',
+            '[ApiService] Không thể kết nối API Nhà hương (/api/v1/brands):',
             error?.message || error
           );
-          return of(this.brands());
+          this.brands.set([]);
+          return of([]);
         })
       );
   }
