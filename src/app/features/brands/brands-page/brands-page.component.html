@@ -114,78 +114,68 @@
     </div>
   </section>
 
-  <!-- Section 3: Smart Filter & A-Z Index Bar (Directly Above Partner Directory) -->
-  <section class="brands-filter">
-    <div class="brands-filter__container">
-      <div class="brands-filter__card">
-        <!-- Search Top Row -->
-        <div class="brands-filter__top-row">
-          <!-- Search Input -->
-          <div class="brands-filter__search-box">
-            <span class="material-symbols-outlined brands-filter__search-icon">search</span>
-            <input
-              class="brands-filter__search-input"
-              placeholder="Tìm kiếm Maison (Roja, Creed, MFK, Le Labo, Kilian)..."
-              type="text"
-              [ngModel]="searchQuery()"
-              (ngModelChange)="searchQuery.set($event)"
-              aria-label="Tìm kiếm Maison"
-            />
-            @if (searchQuery()) {
-              <button
-                type="button"
-                class="brands-filter__search-clear"
-                (click)="searchQuery.set('')"
-                aria-label="Xóa tìm kiếm"
-              >
-                <span class="material-symbols-outlined">close</span>
-              </button>
-            }
-          </div>
-        </div>
-
-        <!-- Alphabet Index Bar -->
-        <div class="brands-filter__alphabet-wrap">
-          <div class="brands-filter__alphabet-header">
-            <span class="brands-filter__alphabet-title">A-Z Index Danh Mục Đối Tác</span>
-            <span class="brands-filter__alphabet-hint">Nhấp ký tự để lọc nhanh danh sách bên dưới</span>
-          </div>
-          <div class="brands-filter__alphabet-strip" role="navigation" aria-label="Tra cứu A-Z">
-            @for (letter of alphabetLetters; track letter) {
-              <button
-                type="button"
-                class="brands-filter__alpha-btn"
-                [class.brands-filter__alpha-btn--active]="selectedLetter() === letter"
-                (click)="setLetter(letter)"
-                [attr.aria-label]="'Lọc chữ cái ' + letter"
-              >
-                {{ letter }}
-              </button>
-            }
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Section 4: Full Brand Directory Grid (12 Renowned Houses) -->
+  <!-- Section 3: Full Brand Directory with Integrated Editorial Header & A-Z Index Bar (Hướng A) -->
   <section class="brands-directory" id="brandsDirectorySection">
     <div class="brands-directory__container">
+      <!-- Top Row: Title & Status on Left | Search Input on Right -->
       <div class="brands-directory__header">
-        <div>
+        <div class="brands-directory__header-left">
           <span class="brands-directory__kicker">Danh mục Nhà Hương Đầy Đủ</span>
           <h2 class="brands-directory__title">Các Nhà Hương Đối Tác Chính Hãng</h2>
+          <div class="brands-directory__status">
+            <span>{{ resultsCountLabel() }}</span>
+            @if (searchQuery() || selectedLetter() !== 'ALL') {
+              <span class="brands-directory__status-sep">|</span>
+              <button
+                type="button"
+                class="brands-directory__status-reset"
+                (click)="resetFilters()"
+              >
+                Đặt lại bộ lọc
+              </button>
+            }
+          </div>
         </div>
-        <div class="brands-directory__status">
-          <span>{{ resultsCountLabel() }}</span>
-          <span class="brands-directory__status-sep">|</span>
-          <button
-            type="button"
-            class="brands-directory__status-reset"
-            (click)="resetFilters()"
-          >
-            Xem dạng danh sách phẳng
-          </button>
+
+        <!-- Integrated Search Box -->
+        <div class="brands-directory__search-box">
+          <span class="material-symbols-outlined brands-directory__search-icon">search</span>
+          <input
+            class="brands-directory__search-input"
+            placeholder="Tìm kiếm thương hiệu (Roja, Creed, Le Labo)..."
+            type="text"
+            [ngModel]="searchQuery()"
+            (ngModelChange)="searchQuery.set($event)"
+            aria-label="Tìm kiếm thương hiệu"
+          />
+          @if (searchQuery()) {
+            <button
+              type="button"
+              class="brands-directory__search-clear"
+              (click)="searchQuery.set('')"
+              aria-label="Xóa tìm kiếm"
+            >
+              <span class="material-symbols-outlined">close</span>
+            </button>
+          }
+        </div>
+      </div>
+
+      <!-- Second Row: Integrated A-Z Index Strip -->
+      <div class="brands-directory__alphabet-bar" role="navigation" aria-label="Tra cứu A-Z">
+        <span class="brands-directory__alphabet-label">Tra cứu A–Z:</span>
+        <div class="brands-directory__alphabet-strip">
+          @for (letter of alphabetLetters; track letter) {
+            <button
+              type="button"
+              class="brands-directory__alpha-btn"
+              [class.brands-directory__alpha-btn--active]="selectedLetter() === letter"
+              (click)="setLetter(letter)"
+              [attr.aria-label]="'Lọc chữ cái ' + letter"
+            >
+              {{ letter === 'ALL' ? 'Tất cả' : letter }}
+            </button>
+          }
         </div>
       </div>
 
