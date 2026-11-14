@@ -45,7 +45,76 @@
     </div>
   </section>
 
-  <!-- Section 2: Smart Filter & Scent Compass -->
+  <!-- Section 2: Featured Maisons Spotlight (Top 4 Best-Selling Pillars) -->
+  <section class="brands-spotlight">
+    <div class="brands-spotlight__container">
+      <div class="brands-spotlight__header">
+        <div class="brands-spotlight__header-left">
+          <span class="brands-spotlight__kicker">Maison Spotlight</span>
+          <h2 class="brands-spotlight__title">Nhà Hương Nổi Bật Của Tháng</h2>
+        </div>
+        <p class="brands-spotlight__lead">
+          Bốn trường phái điều hương dẫn đầu lượng tiêu thụ thực tế, đại diện cho kỹ nghệ xa xỉ được giới mộ điệu săn đón nhất.
+        </p>
+      </div>
+
+      <!-- Spotlight Cards Grid -->
+      <div class="brands-spotlight__grid">
+        @for (item of spotlightBrands(); track item.id) {
+          <article class="brands-spotlight__card group">
+            <div class="brands-spotlight__media">
+              <img
+                class="brands-spotlight__image"
+                [src]="item.image"
+                [alt]="item.name"
+                loading="lazy"
+              />
+              <div class="brands-spotlight__badge-location">
+                {{ item.locationBadge }}
+              </div>
+              <div class="brands-spotlight__badge-highlight">
+                {{ item.highlightBadge }}
+              </div>
+            </div>
+
+            <div class="brands-spotlight__body">
+              <div class="brands-spotlight__body-top">
+                <div class="brands-spotlight__meta">
+                  <span>{{ item.estText }}</span>
+                  <span class="brands-spotlight__tier">
+                    <span class="material-symbols-outlined">{{ item.tierIcon }}</span>
+                    <span>{{ item.tierTag }}</span>
+                  </span>
+                </div>
+                <h3 class="brands-spotlight__name">{{ item.name }}</h3>
+                <p class="brands-spotlight__desc">{{ item.description }}</p>
+
+                <div class="brands-spotlight__scents">
+                  @for (scent of item.iconicScents; track scent) {
+                    <span class="brands-spotlight__scent-tag">{{ scent }}</span>
+                  }
+                </div>
+              </div>
+
+              <div class="brands-spotlight__footer">
+                <span class="brands-spotlight__count">{{ item.productCountText }}</span>
+                <a
+                  [routerLink]="['/products']"
+                  [queryParams]="{ brand: item.name }"
+                  class="brands-spotlight__cta"
+                >
+                  <span>Khám phá</span>
+                  <span class="material-symbols-outlined">arrow_forward</span>
+                </a>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 3: Smart Filter & A-Z Index Bar (Directly Above Partner Directory) -->
   <section class="brands-filter">
     <div class="brands-filter__container">
       <div class="brands-filter__card">
@@ -95,8 +164,8 @@
         <!-- Alphabet Index Bar -->
         <div class="brands-filter__alphabet-wrap">
           <div class="brands-filter__alphabet-header">
-            <span class="brands-filter__alphabet-title">A-Z Index Danh Mục</span>
-            <span class="brands-filter__alphabet-hint">Nhấp ký tự để lọc nhanh</span>
+            <span class="brands-filter__alphabet-title">A-Z Index Danh Mục Đối Tác</span>
+            <span class="brands-filter__alphabet-hint">Nhấp ký tự để lọc nhanh danh sách bên dưới</span>
           </div>
           <div class="brands-filter__alphabet-strip" role="navigation" aria-label="Tra cứu A-Z">
             @for (letter of alphabetLetters; track letter) {
@@ -112,75 +181,6 @@
             }
           </div>
         </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Section 3: Featured Maisons Spotlight (Curated 4 Pillars) -->
-  <section class="brands-spotlight">
-    <div class="brands-spotlight__container">
-      <div class="brands-spotlight__header">
-        <div class="brands-spotlight__header-left">
-          <span class="brands-spotlight__kicker">Maison Spotlight</span>
-          <h2 class="brands-spotlight__title">Nhà Hương Nổi Bật Của Tháng</h2>
-        </div>
-        <p class="brands-spotlight__lead">
-          Bốn trường phái điều hương đại diện cho kỹ nghệ xa xỉ cao nhất, được giới mộ điệu toàn cầu săn đón.
-        </p>
-      </div>
-
-      <!-- Spotlight Cards Grid -->
-      <div class="brands-spotlight__grid">
-        @for (item of spotlightBrands(); track item.id) {
-          <article class="brands-spotlight__card group">
-            <div class="brands-spotlight__media">
-              <img
-                class="brands-spotlight__image"
-                [src]="item.image"
-                [alt]="item.name"
-                loading="lazy"
-              />
-              <div class="brands-spotlight__badge-location">
-                {{ item.locationBadge }}
-              </div>
-              <div class="brands-spotlight__badge-highlight">
-                {{ item.highlightBadge }}
-              </div>
-            </div>
-
-            <div class="brands-spotlight__body">
-              <div class="brands-spotlight__body-top">
-                <div class="brands-spotlight__meta">
-                  <span>{{ item.estText }}</span>
-                  <span class="brands-spotlight__tier">
-                    <span class="material-symbols-outlined">{{ item.tierIcon }}</span>
-                    <span>{{ item.tierTag }}</span>
-                  </span>
-                </div>
-                <h3 class="brands-spotlight__name">{{ item.name }}</h3>
-                <p class="brands-spotlight__desc">{{ item.description }}</p>
-
-                <div class="brands-spotlight__scents">
-                  @for (scent of item.iconicScents; track scent) {
-                    <span class="brands-spotlight__scent-tag">{{ scent }}</span>
-                  }
-                </div>
-              </div>
-
-              <div class="brands-spotlight__footer">
-                <span class="brands-spotlight__count">{{ item.productCountText }}</span>
-                <a
-                  [routerLink]="['/products']"
-                  [queryParams]="{ brand: item.slug }"
-                  class="brands-spotlight__cta"
-                >
-                  <span>Khám phá</span>
-                  <span class="material-symbols-outlined">arrow_forward</span>
-                </a>
-              </div>
-            </div>
-          </article>
-        }
       </div>
     </div>
   </section>
@@ -236,7 +236,7 @@
                 <span class="brands-directory__scents">{{ brand.topScents }}</span>
                 <a
                   [routerLink]="['/products']"
-                  [queryParams]="{ brand: brand.slug }"
+                  [queryParams]="{ brand: brand.name }"
                   class="brands-directory__btn"
                 >
                   {{ brand.actionText }}
@@ -258,7 +258,7 @@
             class="brands-directory__empty-btn"
             (click)="resetFilters()"
           >
-            Hiển thị toàn bộ 12 nhà hương
+            Hiển thị toàn bộ {{ directoryBrands().length }} nhà hương
           </button>
         </div>
       }

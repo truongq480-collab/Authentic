@@ -222,12 +222,12 @@ $stitch-on-secondary-container: #676461;
 }
 
 // ------------------------------------------------------------------------------
-// SECTION 2: SMART FILTER & SCENT COMPASS
+// SECTION 3: SMART FILTER & A-Z INDEX BAR (Directly Above Partner Directory)
 // ------------------------------------------------------------------------------
 .brands-filter {
   width: 100%;
   padding: 0;
-  margin-bottom: 2.5rem;
+  margin-bottom: 1.5rem;
 
   &__card {
     background-color: $stitch-surface-container-lowest;
@@ -423,12 +423,12 @@ $stitch-on-secondary-container: #676461;
 }
 
 // ------------------------------------------------------------------------------
-// SECTION 3: FEATURED MAISONS SPOTLIGHT (Curated 4 Pillars)
+// SECTION 2: FEATURED MAISONS SPOTLIGHT (Top 4 Best-Selling Pillars)
 // ------------------------------------------------------------------------------
 .brands-spotlight {
   width: 100%;
   padding: 0;
-  margin-bottom: 2.5rem;
+  margin-bottom: 3rem;
 
   &__header {
     display: flex;
