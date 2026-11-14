@@ -14,10 +14,14 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ApiService } from '../../../core/services/api.service';
 import { CartService } from '../../../core/services/cart.service';
 import { Voucher } from '../../../core/models/voucher.model';
-import { PromoCategory, PromoProductDeal, PromoVoucher } from '../models/promotion.model';
+import {
+  PromoCategory,
+  PromoCategoryOption,
+  PromoProductDeal,
+  PromoVoucher,
+} from '../models/promotion.model';
 import {
   PROMO_CATEGORIES,
-  PROMO_DEALS,
   PROMO_REWARD_TIERS,
   PROMO_FAQS,
   PROMO_RULES,
@@ -36,39 +40,150 @@ export class PromotionsPageComponent implements OnInit {
   private readonly apiService = inject(ApiService);
 
   // Master Data Signals
-  readonly categories = signal(PROMO_CATEGORIES);
   readonly vouchers = signal<PromoVoucher[]>([]);
-  // Danh sách deal nạp động từ ApiService / MongoDB (Bảng 2.1 & 2.5 ERD)
+
+  /**
+   * Danh sách deal nạp động từ ApiService / MongoDB (Bảng 2.1 & 2.5 ERD),
+   * phân bổ tự động cho cả 4 nhóm ưu đãi: decant, coffret, combo, gifts.
+   */
   readonly deals = computed<PromoProductDeal[]>(() => {
-    const prods = this.apiService.products();
+    const prods = this.apiService.products().filter((p) => p.isActive);
     if (!prods || prods.length === 0) return [];
 
-    return prods.slice(0, 6).map((p) => {
-      const decantVar = p.variants?.find((v) => v.isDecant && v.volumeMl === 10) || p.variants?.[0];
-      const regularPrice = decantVar?.price || 500000;
-      const salePrice = Math.round(regularPrice * 0.85);
+    const result: PromoProductDeal[] = [];
 
+    for (let index = 0; index < prods.length; index++) {
+      const p = prods[index];
       const top = (p.scentNotes?.top || []).slice(0, 2).join(', ');
       const heart = (p.scentNotes?.middle || []).slice(0, 2).join(', ');
       const notes = [top, heart].filter(Boolean).join(' · ') || 'Nốt hương Niche độc bản';
+      const imageUrl = p.thumbnail || p.images?.[0] || '';
 
+      const decant10 =
+        p.variants?.find((v) => v.isDecant && v.volumeMl === 10) ||
+        p.variants?.find((v) => v.isDecant) ||
+        p.variants?.[0];
+      const decant20 = p.variants?.find((v) => v.isDecant && v.volumeMl === 20) || decant10;
+      const fullboxVar =
+        p.variants?.find((v) => !v.isDecant) || p.variants?.[p.variants.length - 1] || decant10;
+
+      // 1. Nhóm Deal Chiết Giờ Vàng (-15%)
+      if (decant10) {
+        const regularPrice = decant10.price || 500000;
+        const salePrice = Math.round((regularPrice * 0.85) / 1000) * 1000;
+        result.push({
+          id: `${p.id}_decant`,
+          productId: p.id,
+          productSlug: p.slug,
+          variantId: decant10.id,
+          brand: p.brand,
+          name: p.name,
+          spec: `Ống Chiết ${decant10.volumeMl}ml Vô Trùng`,
+          notes,
+          originalPrice: regularPrice,
+          salePrice,
+          discountPercent: 15,
+          badgeText: 'Deal Chiết Giờ Vàng',
+          badgeType: 'bestseller',
+          giftBannerText: 'Tặng kèm 01 Vial 2ml tự chọn',
+          imageUrl,
+          category: 'decant',
+        });
+      }
+
+      // 2. Nhóm Fullbox & Coffret Ưu Đãi (-10%) cho các dòng có Fullbox
+      if (fullboxVar && (!fullboxVar.isDecant || p.fullboxPrice > 0) && index < 4) {
+        const regularPrice = fullboxVar.price || p.fullboxPrice || 5500000;
+        const salePrice = Math.round((regularPrice * 0.9) / 1000) * 1000;
+        result.push({
+          id: `${p.id}_coffret`,
+          productId: p.id,
+          productSlug: p.slug,
+          variantId: fullboxVar.id,
+          brand: p.brand,
+          name: `${p.name} Coffret`,
+          spec: `Fullbox Nguyên Seal ${fullboxVar.volumeMl}ml`,
+          notes,
+          originalPrice: regularPrice,
+          salePrice,
+          discountPercent: 10,
+          badgeText: 'Hộp Quà Sơn Mài',
+          badgeType: 'giftset',
+          giftBannerText: 'Miễn phí hộp sơn mài & Khắc tên 24K',
+          imageUrl,
+          category: 'coffret',
+        });
+      }
+
+      // 3. Nhóm Combo Trải Nghiệm (-20%) cho các dòng Bestseller / Đánh giá cao
+      if (decant20 && (p.isBestseller || index % 2 === 0)) {
+        const regularPrice = decant20.price || 900000;
+        const salePrice = Math.round((regularPrice * 0.8) / 1000) * 1000;
+        result.push({
+          id: `${p.id}_combo`,
+          productId: p.id,
+          productSlug: p.slug,
+          variantId: decant20.id,
+          brand: p.brand,
+          name: `${p.name} Travel Duo`,
+          spec: `Travel Spray ${decant20.volumeMl}ml + Bao Da`,
+          notes,
+          originalPrice: regularPrice,
+          salePrice,
+          discountPercent: 20,
+          badgeText: 'Combo Tiết Kiệm 20%',
+          badgeType: 'hot',
+          giftBannerText: 'Tặng kèm bao da du lịch khâu tay',
+          imageUrl,
+          category: 'combo',
+        });
+      }
+
+      // 4. Nhóm Quà Tặng Đặc Quyền (-12%) cho các dòng Featured / Mới
+      if (decant10 && (p.isFeatured || p.isNew || index % 2 === 1)) {
+        const regularPrice = decant10.price || 550000;
+        const salePrice = Math.round((regularPrice * 0.88) / 1000) * 1000;
+        result.push({
+          id: `${p.id}_gifts`,
+          productId: p.id,
+          productSlug: p.slug,
+          variantId: decant10.id,
+          brand: p.brand,
+          name: `${p.name} Gift Edition`,
+          spec: `Bộ Quà Chiết ${decant10.volumeMl}ml + Thiệp Sáp Đỏ`,
+          notes,
+          originalPrice: regularPrice,
+          salePrice,
+          discountPercent: 12,
+          badgeText: 'Đặc Quyền Quà Tặng',
+          badgeType: 'bespoke',
+          giftBannerText: 'Kèm túi nhung & Thiệp niêm phong sáp nến',
+          imageUrl,
+          category: 'gifts',
+        });
+      }
+    }
+
+    return result;
+  });
+
+  /**
+   * Danh sách các Tab danh mục kèm số lượng deal thực tế từ MongoDB
+   */
+  readonly categories = computed<PromoCategoryOption[]>(() => {
+    const allDeals = this.deals();
+    return PROMO_CATEGORIES.map((cat) => {
+      const count =
+        cat.id === 'all'
+          ? allDeals.length
+          : allDeals.filter((d) => d.category === cat.id).length;
       return {
-        id: p.id,
-        brand: p.brand,
-        name: p.name,
-        spec: decantVar ? `Ống Chiết ${decantVar.volumeMl}ml Vô Trùng` : 'Chai Chiết Chuẩn',
-        notes,
-        originalPrice: regularPrice,
-        salePrice,
-        discountPercent: 15,
-        badgeText: 'Ưu Đãi Atelier',
-        badgeType: 'bestseller' as const,
-        giftBannerText: 'Tặng kèm 01 Vial 2ml tự chọn',
-        imageUrl: p.thumbnail || p.images?.[0] || '',
-        category: 'decant' as const,
+        id: cat.id,
+        label: count > 0 ? `${cat.label} (${count})` : cat.label,
       };
     });
   });
+
   readonly tiers = signal(PROMO_REWARD_TIERS);
   readonly faqs = signal(PROMO_FAQS);
   readonly rules = signal(PROMO_RULES);
@@ -104,6 +219,7 @@ export class PromotionsPageComponent implements OnInit {
   ngOnInit(): void {
     this.startCountdownTimer();
     this.loadVouchersFromApi();
+    this.apiService.fetchProducts().pipe(takeUntilDestroyed(this.destroyRef)).subscribe();
   }
 
   private loadVouchersFromApi(): void {
@@ -193,25 +309,41 @@ export class PromotionsPageComponent implements OnInit {
   }
 
   /**
-   * Add a promo deal to cart
+   * Add a promo deal to cart with its exact discounted salePrice
    */
   onSelectDeal(deal: PromoProductDeal): void {
     const liveProducts = this.apiService.products();
     const matchedPerfume =
+      liveProducts.find((p) => p.id === deal.productId) ||
       liveProducts.find(
         (p) =>
           p.name.toLowerCase().includes(deal.name.toLowerCase().slice(0, 8)) ||
           p.brand.toLowerCase().includes(deal.brand.toLowerCase())
-      ) || liveProducts[0];
+      ) ||
+      liveProducts[0];
 
     if (!matchedPerfume) return;
 
-    const decantVariant =
-      matchedPerfume.variants.find((v) => v.volumeMl === 10) || matchedPerfume.variants[0];
+    const targetVariant =
+      matchedPerfume.variants.find((v) => v.id === deal.variantId) ||
+      matchedPerfume.variants.find((v) => v.volumeMl === 10) ||
+      matchedPerfume.variants[0];
 
-    if (decantVariant) {
-      this.cartService.addItem(matchedPerfume, decantVariant, 1);
-      this.showToast(`Đã thêm "${deal.name}" vào giỏ hàng ưu đãi!`);
+    if (targetVariant) {
+      const discountedVariant = {
+        ...targetVariant,
+        price: deal.salePrice,
+        originalPrice: deal.originalPrice,
+      };
+      this.cartService.addItem(
+        matchedPerfume,
+        discountedVariant,
+        1,
+        `${deal.badgeText} (-${deal.discountPercent || 15}%)`
+      );
+      this.showToast(
+        `Đã thêm "${deal.name}" (${deal.salePrice.toLocaleString('vi-VN')}₫) vào giỏ hàng!`
+      );
     }
   }
 
@@ -251,27 +383,28 @@ export class PromotionsPageComponent implements OnInit {
   }
 
   /**
-   * Realtime countdown timer tick
+   * Realtime countdown timer synchronized with wall-clock 72h Flash Sale window
    */
   private startCountdownTimer(): void {
-    let totalSeconds = 2 * 86400 + 14 * 3600 + 35 * 60 + 40;
+    const cycleDurationSeconds = 3 * 86400; // Chu kỳ 72 giờ (3 ngày)
+    const updateRemaining = () => {
+      const nowSeconds = Math.floor(Date.now() / 1000);
+      const totalSeconds = cycleDurationSeconds - (nowSeconds % cycleDurationSeconds);
+      const days = Math.floor(totalSeconds / 86400);
+      const hours = Math.floor((totalSeconds % 86400) / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+      const seconds = totalSeconds % 60;
 
-    const timer = setInterval(() => {
-      if (totalSeconds > 0) {
-        totalSeconds--;
-        const days = Math.floor(totalSeconds / 86400);
-        const hours = Math.floor((totalSeconds % 86400) / 3600);
-        const minutes = Math.floor((totalSeconds % 3600) / 60);
-        const seconds = totalSeconds % 60;
+      this.countdown.set({
+        days: days < 10 ? `0${days}` : `${days}`,
+        hours: hours < 10 ? `0${hours}` : `${hours}`,
+        minutes: minutes < 10 ? `0${minutes}` : `${minutes}`,
+        seconds: seconds < 10 ? `0${seconds}` : `${seconds}`,
+      });
+    };
 
-        this.countdown.set({
-          days: days < 10 ? `0${days}` : `${days}`,
-          hours: hours < 10 ? `0${hours}` : `${hours}`,
-          minutes: minutes < 10 ? `0${minutes}` : `${minutes}`,
-          seconds: seconds < 10 ? `0${seconds}` : `${seconds}`,
-        });
-      }
-    }, 1000);
+    updateRemaining();
+    const timer = setInterval(updateRemaining, 1000);
 
     this.destroyRef.onDestroy(() => {
       clearInterval(timer);

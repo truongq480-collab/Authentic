@@ -22,6 +22,9 @@ export interface PromoVoucher {
 
 export interface PromoProductDeal {
   id: string;
+  productId?: string;
+  productSlug?: string;
+  variantId?: string;
   brand: string;
   name: string;
   spec: string;

@@ -11,11 +11,11 @@ import {
 } from '../models/promotion.model';
 
 export const PROMO_CATEGORIES: PromoCategoryOption[] = [
-  { id: 'all', label: 'Tất Cả Khuyến Mãi (18)' },
+  { id: 'all', label: 'Tất Cả Khuyến Mãi' },
   { id: 'decant', label: 'Deal Chiết Giờ Vàng' },
-  { id: 'coffret', label: 'Hộp Quà Coffret Ưu Đãi' },
-  { id: 'combo', label: 'Combo Đôi Hoàn Hảo' },
-  { id: 'gifts', label: 'Quà Tặng Theo Mức Giá' },
+  { id: 'coffret', label: 'Fullbox & Coffret Ưu Đãi' },
+  { id: 'combo', label: 'Combo Trải Nghiệm' },
+  { id: 'gifts', label: 'Quà Tặng Đặc Quyền' },
 ];
 
 export const PROMO_DEALS: PromoProductDeal[] = [];

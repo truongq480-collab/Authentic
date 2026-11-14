@@ -98,6 +98,11 @@
       background-color: $color-primary;
     }
 
+    &-title-link {
+      text-decoration: none;
+      color: inherit;
+    }
+
     &-title {
       font-family: $font-serif;
       font-size: clamp(1.4rem, 2.1vw, 2.15rem);
@@ -248,6 +253,11 @@
       font-style: italic;
       font-size: 13px;
       color: $color-primary;
+    }
+
+    &-title-link {
+      text-decoration: none;
+      color: inherit;
     }
 
     &-title {
@@ -881,6 +891,11 @@
       color: $text-muted;
     }
 
+    &-title-link {
+      text-decoration: none;
+      color: inherit;
+    }
+
     &-title {
       font-family: $font-serif;
       font-size: 16px;
@@ -1005,6 +1020,11 @@
       text-transform: uppercase;
       letter-spacing: 0.25em;
       color: #ffe088; // text-tertiary-fixed
+    }
+
+    &-title-link {
+      text-decoration: none;
+      color: inherit;
     }
 
     &-title {
@@ -1235,6 +1255,11 @@
       margin-bottom: 8px;
     }
 
+    &-title-link {
+      text-decoration: none;
+      color: inherit;
+    }
+
     &-title {
       font-family: $font-serif;
       font-size: clamp(1.4rem, 2.2vw, 1.85rem);
@@ -1258,7 +1283,12 @@
         gap: 14px;
       }
 
-      &-title {
+      &-title-link {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    &-title {
         font-family: $font-serif;
         font-size: 15px;
         font-weight: 600;
@@ -1467,6 +1497,11 @@
       font-weight: 700;
       letter-spacing: 0.16em;
       color: $color-primary;
+    }
+
+    &-title-link {
+      text-decoration: none;
+      color: inherit;
     }
 
     &-title {

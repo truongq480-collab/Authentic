@@ -267,7 +267,12 @@
             <div class="promotions__card-body">
               <div class="promotions__card-header">
                 <span class="promotions__card-brand">{{ deal.brand }}</span>
-                <h3 class="promotions__card-title">{{ deal.name }}</h3>
+                <a
+                  [routerLink]="['/products', deal.productSlug || deal.productId]"
+                  class="promotions__card-title-link"
+                >
+                  <h3 class="promotions__card-title">{{ deal.name }}</h3>
+                </a>
                 <span class="promotions__card-spec">{{ deal.spec }}</span>
                 <p class="promotions__card-notes">{{ deal.notes }}</p>
               </div>
