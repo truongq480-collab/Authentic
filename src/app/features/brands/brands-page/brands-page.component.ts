@@ -14,11 +14,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { BrandOrigin, BrandSpotlight, BrandDirectoryItem } from '../models/brand.model';
 import { ApiService } from '../../../core/services/api.service';
 
-export interface OriginFilterOption {
-  id: BrandOrigin;
-  label: string;
-}
-
 @Component({
   selector: 'app-brands-page',
   imports: [CommonModule, FormsModule, RouterLink],
@@ -200,17 +195,7 @@ export class BrandsPageComponent implements OnInit {
 
   // Filter signals
   readonly searchQuery = signal<string>('');
-  readonly selectedOrigin = signal<BrandOrigin>('all');
   readonly selectedLetter = signal<string>('ALL');
-
-  // Exact 5 Origin Filter Pills from Stitch
-  readonly originOptions: OriginFilterOption[] = [
-    { id: 'all', label: 'Tất cả' },
-    { id: 'france', label: 'Pháp (Paris & Grasse)' },
-    { id: 'uk', label: 'Anh Quốc (British)' },
-    { id: 'italy', label: 'Ý (Italian Sartorial)' },
-    { id: 'other', label: 'Trung Đông & Thụy Điển' },
-  ];
 
   // Exact A-Z Letters from Stitch
   readonly alphabetLetters: string[] = [
@@ -242,7 +227,6 @@ export class BrandsPageComponent implements OnInit {
   // Derived state: Filtered brands list based on Stitch logic
   readonly filteredBrands = computed(() => {
     const query = this.searchQuery().trim().toLowerCase();
-    const origin = this.selectedOrigin();
     const letter = this.selectedLetter();
 
     return this.directoryBrands().filter((card) => {
@@ -252,22 +236,10 @@ export class BrandsPageComponent implements OnInit {
       const scents = card.topScents.toLowerCase();
       const matchesSearch = !query || title.includes(query) || desc.includes(query) || scents.includes(query);
 
-      // 2. Origin Filter
-      let matchesOrigin = true;
-      if (origin === 'france') {
-        matchesOrigin = card.originType === 'france';
-      } else if (origin === 'uk') {
-        matchesOrigin = card.originType === 'uk';
-      } else if (origin === 'italy') {
-        matchesOrigin = card.originType === 'italy';
-      } else if (origin === 'other') {
-        matchesOrigin = ['usa', 'sweden', 'mideast', 'turkey'].includes(card.originType);
-      }
-
-      // 3. Letter Filter
+      // 2. Letter Filter
       const matchesLetter = letter === 'ALL' || card.letter.toUpperCase() === letter;
 
-      return matchesSearch && matchesOrigin && matchesLetter;
+      return matchesSearch && matchesLetter;
     });
   });
 
@@ -285,13 +257,6 @@ export class BrandsPageComponent implements OnInit {
   }
 
   /**
-   * Set active country/origin filter
-   */
-  setOrigin(origin: BrandOrigin): void {
-    this.selectedOrigin.set(origin);
-  }
-
-  /**
    * Set active A-Z alphabetical letter filter
    */
   setLetter(letter: string): void {
@@ -303,7 +268,6 @@ export class BrandsPageComponent implements OnInit {
    */
   resetFilters(): void {
     this.searchQuery.set('');
-    this.selectedOrigin.set('all');
     this.selectedLetter.set('ALL');
   }
 }

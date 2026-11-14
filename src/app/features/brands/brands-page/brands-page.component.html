@@ -118,7 +118,7 @@
   <section class="brands-filter">
     <div class="brands-filter__container">
       <div class="brands-filter__card">
-        <!-- Search & Origins Top Row -->
+        <!-- Search Top Row -->
         <div class="brands-filter__top-row">
           <!-- Search Input -->
           <div class="brands-filter__search-box">
@@ -139,23 +139,6 @@
                 aria-label="Xóa tìm kiếm"
               >
                 <span class="material-symbols-outlined">close</span>
-              </button>
-            }
-          </div>
-
-          <!-- Geography Filter Pills -->
-          <div class="brands-filter__origins-wrap" role="tablist" aria-label="Lọc theo xuất xứ">
-            <span class="brands-filter__origins-label">Xuất Xứ:</span>
-            @for (opt of originOptions; track opt.id) {
-              <button
-                type="button"
-                class="brands-filter__origin-pill"
-                [class.brands-filter__origin-pill--active]="selectedOrigin() === opt.id"
-                (click)="setOrigin(opt.id)"
-                role="tab"
-                [attr.aria-selected]="selectedOrigin() === opt.id"
-              >
-                {{ opt.label }}
               </button>
             }
           </div>
