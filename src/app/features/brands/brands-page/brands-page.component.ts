@@ -95,16 +95,80 @@ export class BrandsPageComponent implements OnInit {
     });
   });
 
+  /**
+   * Danh sách 4 Nhà hương nổi bật nhất dựa trên tổng số lượng nước hoa bán ra (từ bảng orders),
+   * kết hợp tie-breaker theo số lượng sản phẩm hiện có và lượt đánh giá khi số lượng bán bằng nhau.
+   */
   readonly spotlightBrands = computed<BrandSpotlight[]>(() => {
     const apiBrands = this.apiService.brands();
     const products = this.apiService.products();
+    const orders = this.apiService.orders();
 
     if (!apiBrands || apiBrands.length === 0) {
       return [];
     }
 
-    const featured = apiBrands.filter((b) => b.isFeatured);
-    return (featured.length > 0 ? featured : apiBrands.slice(0, 4)).slice(0, 4).map((b) => {
+    // 1. Thống kê tổng số lượng sản phẩm tiêu thụ (soldCount) theo từng hãng từ các đơn hàng hợp lệ
+    const soldByBrandMap = new Map<string, number>();
+    for (const order of orders) {
+      if (order.status === 'CANCELLED' || !Array.isArray(order.items)) {
+        continue;
+      }
+      for (const item of order.items) {
+        let brandKey = (item.brand || '').trim().toLowerCase();
+        if (!brandKey && item.productId) {
+          const matchedProd = products.find((p) => p.id === item.productId);
+          brandKey = (matchedProd?.brand || '').trim().toLowerCase();
+        }
+        if (brandKey) {
+          const qty = Number(item.quantity) || 1;
+          soldByBrandMap.set(brandKey, (soldByBrandMap.get(brandKey) || 0) + qty);
+        }
+      }
+    }
+
+    // 2. Gắn chỉ số tiêu thụ & số lượng sản phẩm cho từng nhà hương để xếp hạng
+    const rankedBrands = apiBrands
+      .map((b) => {
+        const bNameLower = (b.name || '').trim().toLowerCase();
+        const bSlugLower = (b.slug || '').trim().toLowerCase();
+
+        const brandProducts = products.filter(
+          (p) =>
+            (p.brand || '').trim().toLowerCase() === bNameLower ||
+            (bSlugLower && (p.brand || '').trim().toLowerCase() === bSlugLower)
+        );
+
+        const soldByName = soldByBrandMap.get(bNameLower) || 0;
+        const soldBySlug =
+          bSlugLower && bSlugLower !== bNameLower ? soldByBrandMap.get(bSlugLower) || 0 : 0;
+        const soldCount = soldByName + soldBySlug;
+
+        const totalReviews = brandProducts.reduce((sum, p) => sum + (Number(p.reviewCount) || 0), 0);
+
+        return {
+          brand: b,
+          brandProducts,
+          soldCount,
+          productCount: brandProducts.length,
+          totalReviews,
+        };
+      })
+      .sort((a, b) => {
+        // Ưu tiên 1: Số lượng nước hoa bán ra nhiều nhất
+        if (b.soldCount !== a.soldCount) {
+          return b.soldCount - a.soldCount;
+        }
+        // Ưu tiên 2: Số lượng sản phẩm đang có mặt trong danh mục
+        if (b.productCount !== a.productCount) {
+          return b.productCount - a.productCount;
+        }
+        // Ưu tiên 3: Tổng lượt đánh giá sản phẩm của hãng
+        return b.totalReviews - a.totalReviews;
+      });
+
+    // 3. Lấy ra Top 4 hãng tiêu thụ nhiều nhất để hiển thị
+    return rankedBrands.slice(0, 4).map(({ brand: b, brandProducts, soldCount }) => {
       const countryLower = (b.country || '').toLowerCase();
       let origin: BrandOrigin = 'other';
       if (countryLower.includes('pháp') || countryLower.includes('france')) origin = 'france';
@@ -112,12 +176,6 @@ export class BrandsPageComponent implements OnInit {
       else if (countryLower.includes('ý') || countryLower.includes('italy')) origin = 'italy';
 
       const bNameLower = (b.name || '').toLowerCase();
-      const bSlugLower = (b.slug || '').toLowerCase();
-      const brandProducts = products.filter(
-        (p) =>
-          (p.brand || '').toLowerCase() === bNameLower ||
-          (bSlugLower && (p.brand || '').toLowerCase() === bSlugLower)
-      );
 
       return {
         id: b.id,
@@ -127,12 +185,15 @@ export class BrandsPageComponent implements OnInit {
         locationBadge: b.country || 'Châu Âu',
         highlightBadge: b.logoText || b.logo || 'Haute Parfumerie',
         estText: `EST. ${b.foundedYear || 2000}`,
-        tierTag: 'Haute Parfumerie',
-        tierIcon: 'stars',
+        tierTag: soldCount > 0 ? `Đã bán ${soldCount} sản phẩm` : 'Haute Parfumerie',
+        tierIcon: soldCount > 0 ? 'local_fire_department' : 'stars',
         description: b.description || '',
         iconicScents: brandProducts.map((p) => p.name).slice(0, 3),
         productCountText: `${brandProducts.length} Mùi (Fullbox & Decant)`,
-        image: b.bannerImage || b.banner || 'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?q=80&w=1200&auto=format&fit=crop',
+        image:
+          b.bannerImage ||
+          b.banner ||
+          'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?q=80&w=1200&auto=format&fit=crop',
       };
     });
   });
@@ -219,6 +280,8 @@ export class BrandsPageComponent implements OnInit {
 
   ngOnInit(): void {
     this.apiService.fetchBrands().pipe(takeUntilDestroyed(this.destroyRef)).subscribe();
+    this.apiService.fetchProducts().pipe(takeUntilDestroyed(this.destroyRef)).subscribe();
+    this.apiService.fetchOrders().pipe(takeUntilDestroyed(this.destroyRef)).subscribe();
   }
 
   /**
