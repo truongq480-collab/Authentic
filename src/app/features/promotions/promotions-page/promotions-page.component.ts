@@ -116,7 +116,7 @@ export class PromotionsPageComponent implements OnInit {
       }
 
       // 3. Nhóm Combo Trải Nghiệm (-20%) cho các dòng Bestseller / Đánh giá cao
-      if (decant20 && (p.isBestseller || index % 2 === 0)) {
+      if (decant20 && (p.rating >= 4.9 || index % 2 === 0)) {
         const regularPrice = decant20.price || 900000;
         const salePrice = Math.round((regularPrice * 0.8) / 1000) * 1000;
         result.push({
@@ -139,8 +139,8 @@ export class PromotionsPageComponent implements OnInit {
         });
       }
 
-      // 4. Nhóm Quà Tặng Đặc Quyền (-12%) cho các dòng Featured / Mới
-      if (decant10 && (p.isFeatured || p.isNew || index % 2 === 1)) {
+      // 4. Nhóm Quà Tặng Đặc Quyền (-12%) cho các dòng Featured / Nổi bật
+      if (decant10 && (p.isFeatured || p.reviewCount > 100 || index % 2 === 1)) {
         const regularPrice = decant10.price || 550000;
         const salePrice = Math.round((regularPrice * 0.88) / 1000) * 1000;
         result.push({
@@ -333,7 +333,6 @@ export class PromotionsPageComponent implements OnInit {
       const discountedVariant = {
         ...targetVariant,
         price: deal.salePrice,
-        originalPrice: deal.originalPrice,
       };
       this.cartService.addItem(
         matchedPerfume,
