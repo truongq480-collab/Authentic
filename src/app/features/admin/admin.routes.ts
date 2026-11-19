@@ -41,16 +41,6 @@ export const ADMIN_ROUTES: Routes = [
     loadComponent: () =>
       import('./orders/orders.component').then((m) => m.OrdersComponent),
   },
-  {
-    path: 'lab-station',
-    redirectTo: 'orders',
-    pathMatch: 'full',
-  },
-  {
-    path: 'inventory',
-    redirectTo: 'products',
-    pathMatch: 'full',
-  },
   // 4. Khách hàng & Marketing
   {
     path: 'customers',
