@@ -7,8 +7,8 @@
 // Emil Kowalski Motion Easing & Anti-Slop Solid Surface (60fps composite scrolling)
 // ==============================================================================
 
-$sidebar-width: 288px;
-$sidebar-mini-width: 72px;
+$sidebar-width: 240px;
+$sidebar-mini-width: 64px;
 $topbar-height: 72px;
 $motion-spring: 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 
@@ -41,7 +41,7 @@ $motion-spring: 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 
   &__sidebar-header {
     height: $topbar-height;
-    padding: 0 16px 0 20px;
+    padding: 0 12px 0 16px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -55,14 +55,14 @@ $motion-spring: 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   &__brand {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     min-width: 0;
     text-decoration: none;
     cursor: pointer;
   }
 
   &__logo-img {
-    height: 36px;
+    height: 32px;
     width: auto;
     object-fit: contain;
     flex-shrink: 0;
@@ -76,7 +76,7 @@ $motion-spring: 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   &__brand-title {
-    font-size: 18px;
+    font-size: 16px;
     font-weight: 700;
     color: $color-primary;
     line-height: 1.1;
@@ -85,10 +85,10 @@ $motion-spring: 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   &__brand-subtitle {
-    font-size: 10px;
+    font-size: 9px;
     font-family: $font-sans;
     text-transform: uppercase;
-    letter-spacing: 0.2em;
+    letter-spacing: 0.16em;
     color: $text-secondary;
   }
 
@@ -96,7 +96,7 @@ $motion-spring: 0.25s cubic-bezier(0.16, 1, 0.3, 1);
     flex: 1;
     overflow-y: auto;
     overflow-x: hidden;
-    padding: 16px;
+    padding: 12px;
     transition: padding $motion-spring;
 
     // Custom refined scrollbar
