@@ -8,6 +8,7 @@ import { Component, ChangeDetectionStrategy, inject, signal, computed } from '@a
 import { RouterOutlet, RouterLink, RouterLinkActive, Router } from '@angular/router';
 import { NgOptimizedImage } from '@angular/common';
 import { AuthService } from '../../core/services/auth.service';
+import { ApiService } from '../../core/services/api.service';
 
 @Component({
   selector: 'app-admin-layout',
@@ -15,17 +16,34 @@ import { AuthService } from '../../core/services/auth.service';
   templateUrl: './admin-layout.component.html',
   styleUrl: './admin-layout.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: {
-    '(window:keydown)': 'handleGlobalKeydown($event)',
-  },
 })
 export class AdminLayoutComponent {
   private readonly authService = inject(AuthService);
+  private readonly apiService = inject(ApiService);
   private readonly router = inject(Router);
 
-  readonly pendingDecantCount = signal<number>(14);
-  readonly flaconAlertCount = signal<number>(4);
-  readonly isSidebarCollapsed = signal<boolean>(false);
+  readonly pendingDecantCount = computed<number>(() => {
+    const orders = this.apiService.orders() || [];
+    return orders.filter(
+      (o) =>
+        o.status === 'PENDING_DECANT' ||
+        o.status === 'DECANTING' ||
+        (o.status as string) === 'PENDING'
+    ).length;
+  });
+
+  readonly flaconAlertCount = computed<number>(() => {
+    const products = this.apiService.products() || [];
+    let count = 0;
+    for (const p of products) {
+      if (p.isActive === false) continue;
+      if ((p.variants || []).some((v) => (typeof v.stock === 'number' ? v.stock : 20) <= 15)) {
+        count++;
+      }
+    }
+    return count;
+  });
+
   readonly isDarkMode = signal<boolean>(false);
 
   readonly adminUser = computed<string>(
@@ -44,27 +62,7 @@ export class AdminLayoutComponent {
     this.router.navigateByUrl('/admin/login');
   }
 
-  toggleSidebar(): void {
-    this.isSidebarCollapsed.update((v) => !v);
-  }
-
   toggleDarkMode(): void {
     this.isDarkMode.update((v) => !v);
-  }
-
-  /**
-   * Phím tắt điều khiển thanh điều hướng chuẩn thao tác năng suất cao (Linear/VSCode)
-   * Ctrl + B hoặc Cmd + B để ẩn / hiện Mini-Sidebar.
-   */
-  handleGlobalKeydown(event: KeyboardEvent): void {
-    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'b') {
-      const activeEl = document.activeElement;
-      // Tránh cướp phím tắt khi người dùng đang nhập liệu trong ô input hoặc textarea
-      if (activeEl instanceof HTMLInputElement || activeEl instanceof HTMLTextAreaElement) {
-        return;
-      }
-      event.preventDefault();
-      this.toggleSidebar();
-    }
   }
 }

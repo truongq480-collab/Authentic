@@ -279,32 +279,6 @@ $motion-spring: 0.25s cubic-bezier(0.16, 1, 0.3, 1);
     max-width: 600px;
   }
 
-  &__toggle-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 36px;
-    height: 36px;
-    border: 1px solid rgba(28, 25, 23, 0.1);
-    background-color: $color-surface-lowest;
-    color: $text-secondary;
-    cursor: pointer;
-    border-radius: $radius-xs;
-    flex-shrink: 0;
-    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-
-    &:hover {
-      background-color: $color-surface-high;
-      color: $text-primary;
-      border-color: $color-primary;
-    }
-
-    &:focus-visible {
-      outline: 2px solid $color-primary;
-      outline-offset: 2px;
-    }
-  }
-
   &__search-box {
     position: relative;
     flex: 1;
@@ -485,72 +459,7 @@ $motion-spring: 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   // ----------------------------------------------------------------------------
-  // 5. MINI SIDEBAR MODE (.admin-layout--collapsed)
-  // ----------------------------------------------------------------------------
-  &--collapsed {
-    .admin-layout__sidebar {
-      width: $sidebar-mini-width;
-
-      .admin-layout__sidebar-header {
-        padding: 0;
-        justify-content: center;
-      }
-
-      .admin-layout__brand {
-        display: none;
-      }
-
-      .admin-layout__menu-wrap {
-        padding: 12px 8px;
-      }
-
-      .admin-layout__group-title {
-        display: none;
-      }
-
-      .admin-layout__link {
-        justify-content: center;
-        padding: 10px;
-
-        span:not(.material-symbols-outlined):not(.admin-layout__badge-alert) {
-          display: none;
-        }
-
-        .admin-layout__badge-alert {
-          position: absolute;
-          top: 4px;
-          right: 4px;
-          margin-left: 0;
-          padding: 2px 4px;
-          font-size: 9px;
-          min-width: 14px;
-          text-align: center;
-        }
-      }
-
-      .admin-layout__lab-box {
-        margin: 8px 6px;
-        padding: 10px;
-        display: flex;
-        justify-content: center;
-      }
-
-      .admin-layout__lab-info {
-        display: none;
-      }
-    }
-
-    .admin-layout__main {
-      padding-left: $sidebar-mini-width;
-    }
-
-    .admin-layout__topbar {
-      left: $sidebar-mini-width;
-    }
-  }
-
-  // ----------------------------------------------------------------------------
-  // 6. RESPONSIVE BREAKPOINTS (Below Desktop & Mobile)
+  // 5. RESPONSIVE BREAKPOINTS (Below Desktop & Mobile)
   // ----------------------------------------------------------------------------
   @include below-desktop {
     &__sidebar {
