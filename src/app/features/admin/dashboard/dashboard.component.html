@@ -76,13 +76,15 @@
         <div class="admin-dashboard__kpi-top">
           <span class="admin-dashboard__kpi-label font-label">Tổng Doanh Thu</span>
           <span class="admin-dashboard__kpi-trend admin-dashboard__kpi-trend--up font-label">
-            <span class="material-symbols-outlined text-[14px]">trending_up</span>+18.4%
+            <span class="material-symbols-outlined text-[14px]">trending_up</span>{{ totalValidOrdersCount() }} đơn
           </span>
         </div>
         <p class="admin-dashboard__kpi-value font-headline font-mono">
-          142.850.000<span class="admin-dashboard__currency-symbol">₫</span>
+          {{ totalRevenueKpi() | number }}<span class="admin-dashboard__currency-symbol">₫</span>
         </p>
-        <p class="admin-dashboard__kpi-sub font-body">So với tháng trước (120.650.000₫)</p>
+        <p class="admin-dashboard__kpi-sub font-body">
+          Giá trị trung bình (AOV): {{ averageOrderValue() | currencyVnd }}
+        </p>
       </div>
 
       <!-- SVG Data-Driven Sparkline Area Graphic -->
@@ -106,7 +108,7 @@
       <div>
         <div class="admin-dashboard__kpi-top">
           <span class="admin-dashboard__kpi-label font-label">Đơn Hàng Mới</span>
-          <span class="admin-dashboard__kpi-count-badge font-label">38 Đơn</span>
+          <span class="admin-dashboard__kpi-count-badge font-label">{{ pipelineStats().total }} Đơn</span>
         </div>
         <div class="admin-dashboard__kpi-metric-row">
           <p class="admin-dashboard__kpi-value font-headline font-mono">{{ pipelineStats().pendingDecant }}</p>
@@ -144,19 +146,19 @@
     <article class="admin-dashboard__kpi-card">
       <div>
         <div class="admin-dashboard__kpi-top">
-          <span class="admin-dashboard__kpi-label">Khách Hàng Mới</span>
-          <span class="admin-dashboard__kpi-trend admin-dashboard__kpi-trend--gold">+18.2%</span>
+          <span class="admin-dashboard__kpi-label">Tổng Tài Khoản</span>
+          <span class="admin-dashboard__kpi-trend admin-dashboard__kpi-trend--gold">MongoDB</span>
         </div>
-        <p class="admin-dashboard__kpi-value font-headline">+124</p>
+        <p class="admin-dashboard__kpi-value font-headline">{{ customerStats().totalCustomers }}</p>
         <p class="admin-dashboard__kpi-sub">Gia nhập cộng đồng Haute Perfume</p>
       </div>
 
       <div class="admin-dashboard__vip-stat-box">
         <div class="admin-dashboard__vip-stat-left">
           <span class="material-symbols-outlined text-[18px] text-primary">workspace_premium</span>
-          <span class="admin-dashboard__vip-count">42 Khách VIP</span>
+          <span class="admin-dashboard__vip-count">{{ customerStats().vipCustomers }} Khách VIP</span>
         </div>
-        <span class="admin-dashboard__vip-type">Đơn decant trải nghiệm</span>
+        <span class="admin-dashboard__vip-type">Hội viên Privé Club</span>
       </div>
     </article>
 
@@ -168,18 +170,18 @@
           <span class="material-symbols-outlined text-primary text-[20px]">science</span>
         </div>
         <div class="admin-dashboard__kpi-metric-row">
-          <p class="admin-dashboard__kpi-value font-headline">1.850</p>
+          <p class="admin-dashboard__kpi-value font-headline">{{ decantedVolumeStats().totalDecantedMl | number }}</p>
           <span class="admin-dashboard__ml-unit">ml</span>
         </div>
-        <p class="admin-dashboard__kpi-sub">Từ 24 chai gốc Flacon Salon</p>
+        <p class="admin-dashboard__kpi-sub">Từ {{ decantedVolumeStats().totalFlaconsCount }} dòng Flacon trong kho</p>
       </div>
 
       <div class="admin-dashboard__loss-rate-box">
         <div class="admin-dashboard__loss-rate-item">
           <span class="admin-dashboard__loss-dot"></span>
-          <span>Độ hao hụt atelier: 1.2%</span>
+          <span>Đã chiết: {{ decantedVolumeStats().totalDecantTubes }} ống</span>
         </div>
-        <span class="admin-dashboard__loss-benchmark">98.8% định mức</span>
+        <span class="admin-dashboard__loss-benchmark">Chuẩn định mức Lab</span>
       </div>
     </article>
   </section>
@@ -348,8 +350,8 @@
           </div>
 
           <div class="admin-dashboard__metric-strip font-label">
-            <span>Trung bình giá trị mỗi đơn chiết: <strong>1.250.000₫ / đơn (2.4 ống)</strong></span>
-            <span class="admin-dashboard__reorder-stat font-medium">Tỷ lệ khách quay lại đặt fullbox: 31.6%</span>
+            <span>Trung bình giá trị mỗi đơn chiết: <strong>{{ categoryBreakdown().avgDecantOrderValue | currencyVnd }} / đơn ({{ categoryBreakdown().avgTubesPerOrder }} ống)</strong></span>
+            <span class="admin-dashboard__reorder-stat font-medium">Tổng đơn thực tế: {{ totalValidOrdersCount() }} đơn</span>
           </div>
         </div>
       } @else if (revenueChartMode() === 'yearly') {
@@ -363,13 +365,13 @@
                   [title]="m.month + ' - Tổng: ' + (m.totalRevenue | currencyVnd) + ' (Chiết: ' + (m.decantRevenue | currencyVnd) + ' | Fullbox: ' + (m.fullboxRevenue | currencyVnd) + ')'">
                   <div
                     class="admin-dashboard__yearly-seg admin-dashboard__yearly-seg--fullbox"
-                    [style.height.%]="(m.fullboxRevenue / 1400000000) * 80"></div>
+                    [style.height.%]="totalYearRevenue() > 0 ? (m.fullboxRevenue / totalYearRevenue()) * 80 : 5"></div>
                   <div
                     class="admin-dashboard__yearly-seg admin-dashboard__yearly-seg--decant"
-                    [style.height.%]="(m.decantRevenue / 1400000000) * 80"></div>
+                    [style.height.%]="totalYearRevenue() > 0 ? (m.decantRevenue / totalYearRevenue()) * 80 : 5"></div>
                 </div>
                 <span class="admin-dashboard__yearly-label font-label">{{ m.month }}</span>
-                <span class="admin-dashboard__yearly-val font-mono">{{ (m.totalRevenue / 1000000000).toFixed(1) }}T</span>
+                <span class="admin-dashboard__yearly-val font-mono">{{ m.totalRevenue | currencyVnd }}</span>
               </div>
             }
           </div>
@@ -429,17 +431,19 @@
                   [title]="'Ngày ' + d.day + ': ' + (d.revenue | currencyVnd) + ' (' + d.orders + ' đơn, AOV: ' + (d.aov | currencyVnd) + ')'">
                   <div
                     class="admin-dashboard__yearly-seg admin-dashboard__yearly-seg--decant"
-                    [style.height.%]="(d.revenue / 90000000) * 85"></div>
+                    [style.height.%]="totalRevenueKpi() > 0 ? (d.revenue / totalRevenueKpi()) * 85 : 10"></div>
                 </div>
                 <span class="admin-dashboard__yearly-label font-label">{{ d.day }}</span>
-                <span class="admin-dashboard__yearly-val font-mono">{{ (d.revenue / 1000000).toFixed(0) }}tr</span>
+                <span class="admin-dashboard__yearly-val font-mono">{{ d.revenue | currencyVnd }}</span>
               </div>
             }
           </div>
 
           <div class="admin-dashboard__metric-strip font-label">
-            <span>Giá trị giỏ hàng trung bình (AOV): <strong>2.645.000₫ / đơn</strong></span>
-            <span class="admin-dashboard__reorder-stat font-medium">Đỉnh doanh thu ngày 30/10: 84.000.000₫ (31 đơn)</span>
+            <span>Giá trị giỏ hàng trung bình (AOV): <strong>{{ averageOrderValue() | currencyVnd }} / đơn</strong></span>
+            @if (peakDayRevenue(); as peak) {
+              <span class="admin-dashboard__reorder-stat font-medium">Đỉnh doanh thu ngày {{ peak.day }}: {{ peak.revenue | currencyVnd }} ({{ peak.orders }} đơn)</span>
+            }
           </div>
         </div>
       }
@@ -449,24 +453,48 @@
     <div class="admin-dashboard__donut-card">
       <div>
         <h2 class="admin-dashboard__card-title font-headline">Tỷ Trọng Doanh Thu</h2>
-        <p class="admin-dashboard__card-subtitle">Phân bổ danh mục sản phẩm tháng này</p>
+        <p class="admin-dashboard__card-subtitle">Phân bổ danh mục sản phẩm từ đơn hàng thực tế</p>
 
         <!-- Donut Visualization (SVG) -->
         <div class="admin-dashboard__donut-wrap">
           <svg class="admin-dashboard__donut-svg" viewBox="0 0 100 100">
             <!-- Background track -->
             <circle cx="50" cy="50" fill="transparent" r="38" stroke="#f0ede9" stroke-width="12"></circle>
-            <!-- Decants: 58% -->
-            <circle cx="50" cy="50" fill="transparent" r="38" stroke="#704612" stroke-dasharray="138.48 238.76" stroke-dashoffset="0" stroke-width="12"></circle>
-            <!-- Fullbox: 32% -->
-            <circle cx="50" cy="50" fill="transparent" r="38" stroke="#837568" stroke-dasharray="76.4 238.76" stroke-dashoffset="-138.48" stroke-width="12"></circle>
-            <!-- Discovery Sets: 10% -->
-            <circle cx="50" cy="50" fill="transparent" r="38" stroke="#cca730" stroke-dasharray="23.87 238.76" stroke-dashoffset="-214.88" stroke-width="12"></circle>
+            <!-- Decants -->
+            <circle
+              cx="50"
+              cy="50"
+              fill="transparent"
+              r="38"
+              stroke="#704612"
+              [attr.stroke-dasharray]="categoryBreakdown().decantDashArray"
+              stroke-dashoffset="0"
+              stroke-width="12"></circle>
+            <!-- Fullbox -->
+            <circle
+              cx="50"
+              cy="50"
+              fill="transparent"
+              r="38"
+              stroke="#837568"
+              [attr.stroke-dasharray]="categoryBreakdown().fullboxDashArray"
+              [attr.stroke-dashoffset]="categoryBreakdown().fullboxDashOffset"
+              stroke-width="12"></circle>
+            <!-- Gift Packaging -->
+            <circle
+              cx="50"
+              cy="50"
+              fill="transparent"
+              r="38"
+              stroke="#cca730"
+              [attr.stroke-dasharray]="categoryBreakdown().giftDashArray"
+              [attr.stroke-dashoffset]="categoryBreakdown().giftDashOffset"
+              stroke-width="12"></circle>
           </svg>
           <div class="admin-dashboard__donut-center">
             <span class="admin-dashboard__donut-center-label">Chủ lực</span>
-            <span class="admin-dashboard__donut-center-percent font-headline">58%</span>
-            <span class="admin-dashboard__donut-center-name">Nước hoa chiết</span>
+            <span class="admin-dashboard__donut-center-percent font-headline">{{ categoryBreakdown().mainCategoryPercent }}%</span>
+            <span class="admin-dashboard__donut-center-name">{{ categoryBreakdown().mainCategoryName }}</span>
           </div>
         </div>
 
@@ -478,8 +506,8 @@
               <span>Nước hoa chiết (10ml, 5ml, 2ml)</span>
             </div>
             <div class="text-right">
-              <strong>58%</strong>
-              <span class="admin-dashboard__legend-amount">82.850.000₫</span>
+              <strong>{{ categoryBreakdown().decantPercent }}%</strong>
+              <span class="admin-dashboard__legend-amount">{{ categoryBreakdown().decantAmount | currencyVnd }}</span>
             </div>
           </div>
 
@@ -489,19 +517,19 @@
               <span>Chai Fullbox nguyên seal</span>
             </div>
             <div class="text-right">
-              <strong>32%</strong>
-              <span class="admin-dashboard__legend-amount">45.710.000₫</span>
+              <strong>{{ categoryBreakdown().fullboxPercent }}%</strong>
+              <span class="admin-dashboard__legend-amount">{{ categoryBreakdown().fullboxAmount | currencyVnd }}</span>
             </div>
           </div>
 
           <div class="admin-dashboard__donut-legend-item">
             <div class="admin-dashboard__legend-title-group">
               <span class="admin-dashboard__legend-dot admin-dashboard__legend-dot--tertiary"></span>
-              <span>Discovery Set & Hộp quà</span>
+              <span>Discovery Set &amp; Hộp quà</span>
             </div>
             <div class="text-right">
-              <strong>10%</strong>
-              <span class="admin-dashboard__legend-amount">14.290.000₫</span>
+              <strong>{{ categoryBreakdown().giftPercent }}%</strong>
+              <span class="admin-dashboard__legend-amount">{{ categoryBreakdown().giftAmount | currencyVnd }}</span>
             </div>
           </div>
         </div>
@@ -586,70 +614,51 @@
         <div class="admin-dashboard__quick-header">
           <div class="admin-dashboard__quick-title-group">
             <span class="material-symbols-outlined text-primary text-[20px]">bolt</span>
-            <h2 class="admin-dashboard__card-title font-headline">Xử Lý Nhanh</h2>
+            <h2 class="admin-dashboard__card-title font-headline">Xử Lý Nhanh Đơn Hàng</h2>
           </div>
-          <span class="admin-dashboard__quick-badge">3 việc ưu tiên</span>
+          <span class="admin-dashboard__quick-badge">{{ urgentTasks().length }} đơn cần chú ý</span>
         </div>
 
         <!-- Task List -->
         <div class="admin-dashboard__tasks-list">
-          <!-- Item 1 -->
-          <article class="admin-dashboard__task-item">
-            <div class="admin-dashboard__task-num admin-dashboard__task-num--error">1</div>
-            <div class="admin-dashboard__task-body">
-              <div class="admin-dashboard__task-top">
-                <strong class="admin-dashboard__task-title">Đơn #LX-9428 • Chiết gấp 3 ống</strong>
-                <span class="admin-dashboard__task-time font-mono">10 phút</span>
+          @for (task of urgentTasks(); track task.id; let idx = $index) {
+            <article class="admin-dashboard__task-item">
+              <div
+                class="admin-dashboard__task-num"
+                [class.admin-dashboard__task-num--error]="task.tone === 'error'"
+                [class.admin-dashboard__task-num--primary]="task.tone === 'primary'"
+                [class.admin-dashboard__task-num--neutral]="task.tone === 'neutral'">
+                {{ idx + 1 }}
               </div>
-              <p class="admin-dashboard__task-desc">Khách VIP Nguyễn Thảo Vy: 10ml BR540 + 5ml Angels' Share giao hỏa tốc Q.1</p>
-              <div class="admin-dashboard__task-actions">
-                <button
-                  type="button"
-                  class="admin-dashboard__task-btn admin-dashboard__task-btn--primary"
-                  (click)="confirmQuickDecant('Đơn #LX-9428')">
-                  Xác nhận đã chiết
-                </button>
-                <button
-                  type="button"
-                  class="admin-dashboard__task-btn admin-dashboard__task-btn--secondary"
-                  (click)="printLabels('Đơn #LX-9428')">
-                  In tem nhãn
-                </button>
+              <div class="admin-dashboard__task-body">
+                <div class="admin-dashboard__task-top">
+                  <strong class="admin-dashboard__task-title">{{ task.title }}</strong>
+                  <span class="admin-dashboard__task-time font-mono">{{ task.timeLabel }}</span>
+                </div>
+                <p class="admin-dashboard__task-desc">{{ task.description }}</p>
+                <div class="admin-dashboard__task-actions">
+                  <button
+                    type="button"
+                    class="admin-dashboard__task-btn admin-dashboard__task-btn--primary"
+                    (click)="confirmQuickDecant(task.title, task.id)">
+                    Xác nhận đã chiết
+                  </button>
+                  @if (task.canPrintLabel) {
+                    <button
+                      type="button"
+                      class="admin-dashboard__task-btn admin-dashboard__task-btn--secondary"
+                      (click)="printLabels('Đơn #' + task.orderId)">
+                      In tem nhãn
+                    </button>
+                  }
+                </div>
               </div>
+            </article>
+          } @empty {
+            <div class="p-6 text-center text-outline font-label">
+              Hiện không có đơn hàng nào đang chờ xử lý gấp.
             </div>
-          </article>
-
-          <!-- Item 2 -->
-          <article class="admin-dashboard__task-item">
-            <div class="admin-dashboard__task-num admin-dashboard__task-num--primary">2</div>
-            <div class="admin-dashboard__task-body">
-              <div class="admin-dashboard__task-top">
-                <strong class="admin-dashboard__task-title">Nhập kho lô Vial Thủy Tinh 10ml</strong>
-                <span class="admin-dashboard__task-time font-mono">35 phút</span>
-              </div>
-              <p class="admin-dashboard__task-desc">500 ống thủy tinh bọc nhôm nắp vàng mới về kho Atelier Salon</p>
-              <div class="admin-dashboard__task-actions">
-                <button
-                  type="button"
-                  class="admin-dashboard__task-btn admin-dashboard__task-btn--secondary"
-                  (click)="confirmQuickDecant('Lô 500 vial 10ml')">
-                  Đối soát & Nhập kho
-                </button>
-              </div>
-            </div>
-          </article>
-
-          <!-- Item 3 -->
-          <article class="admin-dashboard__task-item">
-            <div class="admin-dashboard__task-num admin-dashboard__task-num--neutral">3</div>
-            <div class="admin-dashboard__task-body">
-              <div class="admin-dashboard__task-top">
-                <strong class="admin-dashboard__task-title">Hẹn lịch Thử Mùi VIP Salon</strong>
-                <span class="admin-dashboard__task-time font-mono">14:30</span>
-              </div>
-              <p class="admin-dashboard__task-desc">Tiếp đón 2 khách thẩm hương bộ sưu tập Roja Parfums & Clive Christian</p>
-            </div>
-          </article>
+          }
         </div>
       </div>
 
@@ -657,7 +666,7 @@
       <footer class="admin-dashboard__atelier-status-bar">
         <div class="admin-dashboard__sommelier-status">
           <span class="admin-dashboard__status-dot" title="Trạng thái ca trực: Sẵn sàng"></span>
-          <span>Sommelier ca trực: <strong>Trần Khắc Tuấn</strong></span>
+          <span>Quản trị viên ca trực: <strong>{{ activeAdminName() }}</strong></span>
         </div>
         <span class="admin-dashboard__temp-indicator font-mono">Nhiệt độ phòng chiết: 21.5°C</span>
       </footer>
