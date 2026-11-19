@@ -25,6 +25,8 @@ export interface AdminProductVariant {
   volumeMl: number;
   deductLabel: string;
   price: number;
+  /** Giá khuyến mãi do Admin cấu hình (ERD Bảng 2.5: volume.sale_price). null = không khuyến mãi */
+  salePrice?: number | null;
   packagingSpec: string;
   isBestChoice?: boolean;
   isActive: boolean;
@@ -126,11 +128,13 @@ export class ProductsComponent implements OnInit {
     const soldOrExtracted = Math.max(0, totalCapacity - currentJuice);
 
     const variants: AdminProductVariant[] = (p.variants || []).map((v) => ({
+      id: v.id,
       name: v.label || `${v.volumeMl}ml Decant`,
       subtitle: v.volumeMl >= 50 ? 'Chai Fullbox Seal' : `Dung tích trải nghiệm ${v.volumeMl}ml`,
       volumeMl: v.volumeMl,
       deductLabel: `Trừ ${v.volumeMl} ml`,
       price: v.price,
+      salePrice: v.salePrice ?? null,
       packagingSpec: v.volumeMl >= 50 ? 'Nguyên hộp & seal hãng' : 'Ống Borosilicate nắp vàng',
       isBestChoice: v.volumeMl === 10,
       isActive: v.isAvailable !== false && (v.stock === undefined || v.stock > 0),
@@ -400,9 +404,35 @@ export class ProductsComponent implements OnInit {
 
   // Lưu thông tin cấu hình từ Drawer
   saveProductConfiguration(): void {
+    // Kiểm tra hợp lệ giá khuyến mãi theo ràng buộc ERD Bảng 2.5: 0 < sale_price < price
+    const cleanedVariants: AdminProductVariant[] = [];
+    for (const v of this.drawerVariants()) {
+      const rawSale = v.salePrice;
+      const numericSale =
+        rawSale === null || rawSale === undefined || String(rawSale).trim() === ''
+          ? null
+          : Number(rawSale);
+
+      if (numericSale !== null) {
+        if (!Number.isFinite(numericSale) || numericSale <= 0) {
+          this.showToast(`Giá khuyến mãi của "${v.name}" phải lớn hơn 0 (hoặc để trống để gỡ KM)!`);
+          return;
+        }
+        if (numericSale >= v.price) {
+          this.showToast(`Giá khuyến mãi của "${v.name}" phải nhỏ hơn giá niêm yết (${v.price.toLocaleString('vi-VN')}đ)!`);
+          return;
+        }
+      }
+
+      cleanedVariants.push({
+        ...v,
+        salePrice: numericSale,
+      });
+    }
+
     const id = this.editingProductId();
     if (id) {
-      // Cập nhật sản phẩm hiện hữu
+      // Cập nhật sản phẩm hiện hữu trên Admin UI
       this.products.update((list) =>
         list.map((p) => {
           if (p.id !== id) return p;
@@ -419,7 +449,7 @@ export class ProductsComponent implements OnInit {
             totalCapacityMl: totalCap,
             currentJuiceMl: remain,
             soldOrExtractedMl: this.drawerSoldMl(),
-            variants: this.drawerVariants(),
+            variants: cleanedVariants,
             topNotes: this.drawerTopNotes(),
             heartNotes: this.drawerHeartNotes(),
             baseNotes: this.drawerBaseNotes(),
@@ -427,6 +457,38 @@ export class ProductsComponent implements OnInit {
           };
         })
       );
+
+      // Đồng bộ tức thì vào ApiService.products signal và lưu xuống MongoDB qua PATCH /:id/variants/:variantId/sale-price
+      const existingApiProd = this.apiService.getProductById(id);
+      if (existingApiProd) {
+        const updatedApiVariants = existingApiProd.variants.map((apiVar) => {
+          const matchedDrawerVar = cleanedVariants.find(
+            (dv) => dv.id === apiVar.id || dv.volumeMl === apiVar.volumeMl
+          );
+          if (!matchedDrawerVar) return apiVar;
+          return {
+            ...apiVar,
+            price: matchedDrawerVar.price,
+            salePrice: matchedDrawerVar.salePrice ?? null,
+          };
+        });
+        this.apiService.updateProduct({
+          ...existingApiProd,
+          name: this.drawerName(),
+          brand: this.drawerBrand(),
+          description: this.drawerDescription(),
+          variants: updatedApiVariants,
+        });
+      }
+
+      for (const v of cleanedVariants) {
+        if (v.id) {
+          this.apiService
+            .updateVariantSalePrice(id, v.id, v.salePrice ?? null)
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe();
+        }
+      }
     } else {
       // Thêm sản phẩm mới
       const newSku = `AUT-${Date.now().toString().slice(-4)}`;
@@ -451,7 +513,7 @@ export class ProductsComponent implements OnInit {
         currentJuiceMl: this.drawerRemainingMl(),
         soldOrExtractedMl: this.drawerSoldMl(),
         flaconBreakdown: `Chai #1: Đang chiết (${this.drawerRemainingMl()}ml)`,
-        variants: this.drawerVariants(),
+        variants: cleanedVariants,
         topNotes: this.drawerTopNotes(),
         heartNotes: this.drawerHeartNotes(),
         baseNotes: this.drawerBaseNotes(),
@@ -460,7 +522,7 @@ export class ProductsComponent implements OnInit {
     }
 
     this.closeProductDrawer();
-    this.showToast('Đã lưu định mức giá và cấu hình dung tích thành công!');
+    this.showToast('Đã lưu định mức giá niêm yết & giá khuyến mãi thành công!');
   }
 
   // --- THAO TÁC QUICK REFILL MODAL ---

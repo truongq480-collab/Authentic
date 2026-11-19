@@ -28,3 +28,17 @@ export const GetPerfumeByIdSchema = z.object({
     id: z.string().min(1, 'ID sản phẩm không được để trống'),
   }),
 });
+
+/**
+ * Admin cấu hình giá khuyến mãi cho biến thể (ERD Bảng 2.5: volume.sale_price).
+ * Gửi `salePrice: null` để gỡ khuyến mãi.
+ */
+export const UpdateVariantSalePriceSchema = z.object({
+  params: z.object({
+    id: z.string().min(1, 'ID sản phẩm không được để trống'),
+    variantId: z.string().min(1, 'ID biến thể không được để trống'),
+  }),
+  body: z.object({
+    salePrice: z.number().positive('Giá khuyến mãi phải lớn hơn 0').nullable(),
+  }),
+});

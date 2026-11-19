@@ -41,6 +41,11 @@ export interface PerfumeVariant {
   isDecant: boolean;
   /** Giá bán lẻ niêm yết (VNĐ) */
   price: number;
+  /**
+   * Giá khuyến mãi do Admin cấu hình (ERD Bảng 2.5: volume.sale_price).
+   * Chỉ có hiệu lực khi 0 < salePrice < price; null/undefined = không khuyến mãi.
+   */
+  salePrice?: number | null;
   /** Giá vốn ước tính (VNĐ) */
   costPrice: number;
   /** Mã vạch Barcode dán trên thân chai dùng cho súng quét POS (Ví dụ: 'MFK-BR540-EXT-10ML') */

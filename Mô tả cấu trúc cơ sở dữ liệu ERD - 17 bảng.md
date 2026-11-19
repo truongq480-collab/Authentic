@@ -128,6 +128,7 @@ Biến thể theo dung tích của sản phẩm. Mỗi biến thể có giá và
 | product\_id | BIGINT | FK → product.id, NN | Sản phẩm |
 | volume\_ml | INT | NN, CHECK > 0 | Dung tích tính bằng ml (10, 50, 100...) |
 | price | DECIMAL(12,2) | NN, CHECK ≥ 0 | Giá bán hiện tại |
+| sale\_price | DECIMAL(12,2) | NULL, CHECK 0 < sale\_price < price | Giá khuyến mãi do Admin cấu hình. NULL = không khuyến mãi. Biến thể có `sale_price` sẽ hiển thị trên trang Khuyến mãi |
 | stock | INT | NN, CHECK ≥ 0 | Số lượng tồn kho |
 | sku | VARCHAR(50) | NN, UQ | Mã hàng / mã vạch |
 | is\_active | BOOLEAN | NN, mặc định 1 | Còn bán biến thể này hay không |

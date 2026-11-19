@@ -43,13 +43,68 @@ export class PromotionsPageComponent implements OnInit {
   readonly vouchers = signal<PromoVoucher[]>([]);
 
   /**
-   * Danh sách deal nạp động từ ApiService / MongoDB (Bảng 2.1 & 2.5 ERD),
-   * phân bổ tự động cho cả 4 nhóm ưu đãi: decant, coffret, combo, gifts.
+   * Danh sách deal nạp động từ ApiService / MongoDB (Bảng 2.3 product & Bảng 2.5 volume.sale_price).
+   * - Nếu Admin đã cấu hình `salePrice` (0 < salePrice < price) cho bất kỳ biến thể nào trong `/admin/products`,
+   *   trang Khuyến mãi sẽ hiển thị chính xác danh sách các biến thể và mức giá khuyến mãi do Admin chỉ định.
+   * - Nếu chưa có biến thể nào được gán `salePrice`, hệ thống hiển thị danh mục ưu đãi mặc định theo 4 nhóm tab.
    */
   readonly deals = computed<PromoProductDeal[]>(() => {
     const prods = this.apiService.products().filter((p) => p.isActive);
     if (!prods || prods.length === 0) return [];
 
+    // 1. Quét các biến thể đã được Admin cấu hình trực tiếp `salePrice` (ERD Bảng 2.5: volume.sale_price)
+    const adminConfiguredDeals: PromoProductDeal[] = [];
+    for (const p of prods) {
+      const top = (p.scentNotes?.top || []).slice(0, 2).join(', ');
+      const heart = (p.scentNotes?.middle || []).slice(0, 2).join(', ');
+      const notes = [top, heart].filter(Boolean).join(' · ') || 'Nốt hương Niche độc bản';
+      const imageUrl = p.thumbnail || p.images?.[0] || '';
+
+      for (const v of p.variants || []) {
+        if (typeof v.salePrice === 'number' && v.salePrice > 0 && v.salePrice < v.price) {
+          const discountPercent = Math.max(
+            1,
+            Math.round(((v.price - v.salePrice) / v.price) * 100)
+          );
+          const category: PromoCategory =
+            !v.isDecant || v.volumeMl >= 50
+              ? 'coffret'
+              : v.volumeMl >= 20
+                ? 'combo'
+                : v.volumeMl <= 5
+                  ? 'gifts'
+                  : 'decant';
+
+          adminConfiguredDeals.push({
+            id: `${p.id}_${v.id}_sale`,
+            productId: p.id,
+            productSlug: p.slug,
+            variantId: v.id,
+            brand: p.brand,
+            name: p.name,
+            spec: v.label || (v.isDecant ? `Ống Chiết ${v.volumeMl}ml Vô Trùng` : `Fullbox ${v.volumeMl}ml`),
+            notes,
+            originalPrice: v.price,
+            salePrice: v.salePrice,
+            discountPercent,
+            badgeText: !v.isDecant || v.volumeMl >= 50 ? 'Hộp Quà Sơn Mài' : 'Ưu Đãi Atelier',
+            badgeType: !v.isDecant || v.volumeMl >= 50 ? 'giftset' : 'bestseller',
+            giftBannerText:
+              !v.isDecant || v.volumeMl >= 50
+                ? 'Miễn phí hộp sơn mài & Khắc tên 24K'
+                : 'Tặng kèm 01 Vial 2ml tự chọn',
+            imageUrl,
+            category,
+          });
+        }
+      }
+    }
+
+    if (adminConfiguredDeals.length > 0) {
+      return adminConfiguredDeals;
+    }
+
+    // 2. Fallback khi Admin chưa gán `salePrice` cho biến thể nào
     const result: PromoProductDeal[] = [];
 
     for (let index = 0; index < prods.length; index++) {

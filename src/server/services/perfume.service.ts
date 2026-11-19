@@ -155,6 +155,54 @@ export class PerfumeService {
   calculateRemainingStock(currentStock: number, deductQuantity: number): number {
     return Math.max(0, currentStock - Math.max(0, deductQuantity));
   }
+
+  /**
+   * Kiểm tra giá khuyến mãi theo ràng buộc ERD Bảng 2.5: 0 < sale_price < price.
+   * Trả về null nếu hợp lệ, hoặc thông báo lỗi nếu vi phạm.
+   * `salePrice = null` nghĩa là gỡ khuyến mãi và luôn hợp lệ.
+   */
+  validateSalePrice(price: number, salePrice: number | null): string | null {
+    if (salePrice === null) return null;
+    if (!Number.isFinite(salePrice) || salePrice <= 0) {
+      return 'Giá khuyến mãi phải lớn hơn 0.';
+    }
+    if (salePrice >= price) {
+      return 'Giá khuyến mãi phải nhỏ hơn giá niêm yết.';
+    }
+    return null;
+  }
+
+  /**
+   * Admin cấu hình (hoặc gỡ) giá khuyến mãi cho một biến thể dung tích.
+   * @param productId Mã sản phẩm
+   * @param variantId Mã biến thể dung tích
+   * @param salePrice Giá khuyến mãi mới, hoặc null để gỡ khuyến mãi
+   */
+  async updateVariantSalePrice(
+    productId: string,
+    variantId: string,
+    salePrice: number | null
+  ): Promise<IPerfume> {
+    const perfume = await PerfumeModel.findOne({ id: productId });
+    if (!perfume) {
+      throw new AppError(404, `Không tìm thấy dòng nước hoa với mã: ${productId}`);
+    }
+
+    const variant = perfume.variants.find((v) => v.id === variantId);
+    if (!variant) {
+      throw new AppError(404, `Không tìm thấy biến thể dung tích với mã: ${variantId}`);
+    }
+
+    const error = this.validateSalePrice(variant.price, salePrice);
+    if (error) {
+      throw new AppError(400, error);
+    }
+
+    variant.salePrice = salePrice;
+    perfume.markModified('variants');
+    await perfume.save();
+    return perfume;
+  }
 }
 
 export const perfumeService = new PerfumeService();

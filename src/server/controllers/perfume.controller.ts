@@ -52,6 +52,21 @@ export class PerfumeController {
       next(error);
     }
   }
+
+  async updateVariantSalePrice(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const id = req.params['id'] as string;
+      const variantId = req.params['variantId'] as string;
+      const { salePrice } = req.body as { salePrice: number | null };
+      const perfume = await perfumeService.updateVariantSalePrice(id, variantId, salePrice);
+      res.status(200).json({
+        success: true,
+        data: perfume,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
 }
 
 export const perfumeController = new PerfumeController();

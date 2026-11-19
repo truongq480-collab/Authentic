@@ -618,6 +618,7 @@
                     <th scope="col">Phân Loại Biến Thể</th>
                     <th scope="col">Dung Tích Trừ Kho</th>
                     <th scope="col">Giá Niêm Yết (VND)</th>
+                    <th scope="col">Giá Khuyến Mãi (VND)</th>
                     <th scope="col">Quy Cách Đóng Gói Decant</th>
                     <th scope="col" class="text-center">Bán Chạy (Tag)</th>
                     <th scope="col" class="text-center">Kích Hoạt</th>
@@ -632,6 +633,11 @@
                           @if (v.isBestChoice) {
                             <span class="admin-products__chip-tag">Best Choice</span>
                           }
+                          @if (v.salePrice && v.salePrice > 0 && v.salePrice < v.price) {
+                            <span class="admin-products__chip-tag">
+                              -{{ ((v.price - v.salePrice) / v.price * 100) | number:'1.0-0' }}%
+                            </span>
+                          }
                         </div>
                         <span class="admin-products__variant-cell-sub">{{ v.subtitle }}</span>
                       </td>
@@ -642,6 +648,14 @@
                           class="admin-products__variant-price-input font-mono font-bold"
                           [ngModel]="v.price"
                           (ngModelChange)="v.price = $event" />
+                      </td>
+                      <td>
+                        <input
+                          type="number"
+                          class="admin-products__variant-price-input font-mono font-bold"
+                          placeholder="Để trống = Không KM"
+                          [ngModel]="v.salePrice"
+                          (ngModelChange)="v.salePrice = $event" />
                       </td>
                       <td class="admin-products__variant-spec-col">
                         <input

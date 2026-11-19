@@ -501,6 +501,33 @@ export class ApiService {
   }
 
   /**
+   * Admin cấu hình giá khuyến mãi cho một biến thể dung tích (ERD Bảng 2.5: volume.sale_price)
+   */
+  updateVariantSalePrice(
+    productId: string,
+    variantId: string,
+    salePrice: number | null
+  ): Observable<Product | null> {
+    return this.http
+      .patch<ApiResponse<Product>>(
+        `${environment.apiUrl}/perfumes/${encodeURIComponent(productId)}/variants/${encodeURIComponent(variantId)}/sale-price`,
+        { salePrice }
+      )
+      .pipe(
+        map((response) => (response?.data ? normalizeProduct(response.data) : null)),
+        tap((updated) => {
+          if (updated) {
+            this.updateProduct(updated);
+          }
+        }),
+        catchError((error) => {
+          console.warn('[ApiService] Lỗi cập nhật salePrice cho biến thể:', error?.message || error);
+          return of(null);
+        })
+      );
+  }
+
+  /**
    * Tải danh sách nhà hương Niche từ Backend REST API
    */
   fetchBrands(): Observable<BrandInfo[]> {

@@ -30,3 +30,25 @@ describe('PerfumeService - Quản lý tồn kho biến thể dung tích (ERD Vol
   });
 });
 
+describe('PerfumeService - Giá khuyến mãi biến thể (ERD Bảng 2.5: volume.sale_price)', () => {
+  const service = new PerfumeService();
+
+  it('chấp nhận giá khuyến mãi nằm trong khoảng 0 < sale_price < price', () => {
+    expect(service.validateSalePrice(790000, 650000)).toBeNull();
+  });
+
+  it('chấp nhận null để gỡ khuyến mãi', () => {
+    expect(service.validateSalePrice(790000, null)).toBeNull();
+  });
+
+  it('từ chối giá khuyến mãi bằng 0 hoặc âm', () => {
+    expect(service.validateSalePrice(790000, 0)).toBe('Giá khuyến mãi phải lớn hơn 0.');
+    expect(service.validateSalePrice(790000, -1000)).toBe('Giá khuyến mãi phải lớn hơn 0.');
+  });
+
+  it('từ chối giá khuyến mãi lớn hơn hoặc bằng giá niêm yết', () => {
+    expect(service.validateSalePrice(790000, 790000)).toBe('Giá khuyến mãi phải nhỏ hơn giá niêm yết.');
+    expect(service.validateSalePrice(790000, 900000)).toBe('Giá khuyến mãi phải nhỏ hơn giá niêm yết.');
+  });
+});
+
