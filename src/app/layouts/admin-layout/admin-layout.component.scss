@@ -182,62 +182,6 @@ $motion-spring: 0.25s cubic-bezier(0.16, 1, 0.3, 1);
     flex-shrink: 0;
   }
 
-  &__lab-box {
-    padding: 12px;
-    background-color: $color-surface-low;
-    margin: 12px;
-    border: 1px solid rgba(28, 25, 23, 0.06);
-    flex-shrink: 0;
-    text-decoration: none;
-    display: block;
-    transition: margin $motion-spring, padding $motion-spring, border-color 0.15s ease;
-
-    &:hover {
-      border-color: $color-primary;
-    }
-  }
-
-  &__lab-content {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-
-  &__lab-info {
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-  }
-
-  &__lab-title {
-    font-size: 12px;
-    font-weight: 600;
-    color: $text-primary;
-    margin: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  &__lab-subtitle {
-    font-size: 11px;
-    color: $text-secondary;
-    margin: 2px 0 0 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  // Calm status dot (không chạy vô tận ngốn CPU)
-  &__lab-status-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background-color: $color-success;
-    box-shadow: 0 0 0 2px rgba(46, 125, 50, 0.25);
-    flex-shrink: 0;
-  }
-
   // ----------------------------------------------------------------------------
   // 2. MAIN VIEW AREA
   // ----------------------------------------------------------------------------
@@ -323,20 +267,6 @@ $motion-spring: 0.25s cubic-bezier(0.16, 1, 0.3, 1);
     align-items: center;
     gap: 14px;
     flex-shrink: 0;
-  }
-
-  &__shift-badge {
-    display: none;
-    align-items: center;
-    gap: 8px;
-    padding: 6px 12px;
-    background-color: $color-surface-low;
-    border: 1px solid rgba(28, 25, 23, 0.06);
-    font-size: 12px;
-
-    @media (min-width: $breakpoint-desktop) {
-      display: flex;
-    }
   }
 
   &__icon-btn {

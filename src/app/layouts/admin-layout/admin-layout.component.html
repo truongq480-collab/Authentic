@@ -9,12 +9,12 @@
           width="36" height="36" priority />
         <div class="admin-layout__brand-text">
           <span class="admin-layout__brand-title font-headline">AUTHENTIC</span>
-          <span class="admin-layout__brand-subtitle">Atelier Decant Privé</span>
+          <span class="admin-layout__brand-subtitle">Hệ Thống Quản Trị</span>
         </div>
       </a>
     </div>
 
-    <!-- Navigation Menu (8 Phân hệ theo kiến trúc Atelier) -->
+    <!-- Navigation Menu (Chuẩn hóa 100% theo ERD 17 Bảng) -->
     <div class="admin-layout__menu-wrap">
       <nav class="admin-layout__nav">
         <!-- 1. Tổng Quan -->
@@ -29,9 +29,9 @@
           </div>
         </div>
 
-        <!-- 2. Sản Phẩm & Kho -->
+        <!-- 2. Nhóm Sản Phẩm (ERD: product, product_image, volume, brands, categories, fragrance, product_fragrance) -->
         <div class="admin-layout__nav-group">
-          <p class="admin-layout__group-title">Sản Phẩm & Kho</p>
+          <p class="admin-layout__group-title">Danh Mục &amp; Sản Phẩm</p>
           <div class="admin-layout__group-items">
             <a routerLink="/admin/products" routerLinkActive="admin-layout__link--active" class="admin-layout__link"
               data-path="products">
@@ -41,101 +41,74 @@
             <a routerLink="/admin/categories-and-notes" routerLinkActive="admin-layout__link--active"
               class="admin-layout__link" data-path="categories-and-notes">
               <span class="material-symbols-outlined text-[20px]">category</span>
-              <span>Danh mục & Note hương</span>
-            </a>
-            <a routerLink="/admin/inventory" routerLinkActive="admin-layout__link--active" class="admin-layout__link"
-              data-path="inventory">
-              <span class="material-symbols-outlined text-[20px]">science</span>
-              <span>Kho Flacon & San Chiết</span>
-              @if (flaconAlertCount() > 0) {
-              <span class="admin-layout__badge-alert">{{ flaconAlertCount() }}</span>
-              }
+              <span>Danh mục &amp; Nốt hương</span>
             </a>
           </div>
         </div>
 
-        <!-- 3. Vận Hành -->
+        <!-- 3. Nhóm Đơn Hàng (ERD: orders, order_details) -->
         <div class="admin-layout__nav-group">
-          <p class="admin-layout__group-title">Vận Hành</p>
+          <p class="admin-layout__group-title">Đơn Hàng &amp; Giao Dịch</p>
           <div class="admin-layout__group-items">
             <a routerLink="/admin/orders" routerLinkActive="admin-layout__link--active" class="admin-layout__link"
               data-path="orders">
               <span class="material-symbols-outlined text-[20px]">shopping_bag</span>
               <span>Quản lý đơn hàng</span>
-              @if (pendingDecantCount() > 0) {
-              <span class="admin-layout__badge-alert">{{ pendingDecantCount() }}</span>
+              @if (pendingOrdersCount() > 0) {
+                <span class="admin-layout__badge-alert">{{ pendingOrdersCount() }}</span>
               }
-            </a>
-            <a routerLink="/admin/lab-station" routerLinkActive="admin-layout__link--active" class="admin-layout__link"
-              data-path="lab-station">
-              <span class="material-symbols-outlined text-[20px]">biotech</span>
-              <span>Trạm San Chiết Lab</span>
             </a>
           </div>
         </div>
 
-        <!-- 4. Khách Hàng & Marketing -->
+        <!-- 4. Khách Hàng & Nội Dung (ERD: user, shipping_address, favorites, cart, vouchers, news, reviews, review_image) -->
         <div class="admin-layout__nav-group">
-          <p class="admin-layout__group-title">Khách Hàng & Marketing</p>
+          <p class="admin-layout__group-title">Khách Hàng &amp; Nội Dung</p>
           <div class="admin-layout__group-items">
             <a routerLink="/admin/customers" routerLinkActive="admin-layout__link--active" class="admin-layout__link"
               data-path="customers">
               <span class="material-symbols-outlined text-[20px]">group</span>
-              <span>Khách hàng (CRM)</span>
+              <span>Khách hàng</span>
             </a>
             <a routerLink="/admin/vouchers" routerLinkActive="admin-layout__link--active" class="admin-layout__link"
               data-path="vouchers">
               <span class="material-symbols-outlined text-[20px]">local_offer</span>
-              <span>Khuyến mãi</span>
+              <span>Mã giảm giá (Vouchers)</span>
             </a>
             <a routerLink="/admin/blog-cms" routerLinkActive="admin-layout__link--active" class="admin-layout__link"
               data-path="blog-cms">
               <span class="material-symbols-outlined text-[20px]">auto_stories</span>
-              <span>Bài viết (Blog CMS)</span>
+              <span>Tin tức &amp; Bài viết</span>
             </a>
             <a routerLink="/admin/reviews" routerLinkActive="admin-layout__link--active" class="admin-layout__link"
               data-path="reviews">
               <span class="material-symbols-outlined text-[20px]">rate_review</span>
-              <span>Đánh giá (Reviews)</span>
+              <span>Đánh giá khách hàng</span>
             </a>
           </div>
         </div>
 
-        <!-- 5. Hệ Thống -->
+        <!-- 5. Hệ Thống (ERD: payment_methods) -->
         <div class="admin-layout__nav-group">
-          <p class="admin-layout__group-title">Hệ Thống</p>
+          <p class="admin-layout__group-title">Cấu Hình</p>
           <div class="admin-layout__group-items">
             <a routerLink="/admin/settings" routerLinkActive="admin-layout__link--active" class="admin-layout__link"
               data-path="settings">
               <span class="material-symbols-outlined text-[20px]">settings</span>
-              <span>Cài đặt hệ thống</span>
+              <span>Thanh toán &amp; Cài đặt</span>
             </a>
           </div>
         </div>
       </nav>
     </div>
-
-    <!-- Bottom Atelier Room Status Pill -->
-    <a routerLink="/admin/inventory" class="admin-layout__lab-box"
-      title="Đi tới Phòng Chiết Atelier & Quản Lý Flacon">
-      <div class="admin-layout__lab-content">
-        <span class="material-symbols-outlined text-primary text-[22px]">science</span>
-        <div class="admin-layout__lab-info">
-          <p class="admin-layout__lab-title">Phòng Chiết Atelier</p>
-          <p class="admin-layout__lab-subtitle">Sẵn sàng phối hương</p>
-        </div>
-        <span class="admin-layout__lab-status-dot" title="Trạng thái: Hoạt động bình thường"></span>
-      </div>
-    </a>
   </aside>
 
-  <!-- Main View Area (Responsive padding) -->
+  <!-- Main View Area -->
   <div class="admin-layout__main">
-    <!-- Topbar (h-18, solid Xuan surface) -->
+    <!-- Topbar -->
     <header class="admin-layout__topbar">
       <!-- Left controls: Search -->
       <div class="admin-layout__topbar-left">
-        <!-- Search Input -->
         <div class="admin-layout__search-box">
           <span class="material-symbols-outlined admin-layout__search-icon">search</span>
           <input class="admin-layout__search-input"
@@ -145,19 +118,12 @@
 
       <!-- Topbar Actions & Profile -->
       <div class="admin-layout__topbar-right">
-        <!-- Active Salon Shift Badge -->
-        <div class="admin-layout__shift-badge">
-          <span class="material-symbols-outlined text-primary text-[18px]">store</span>
-          <span class="font-medium text-on-surface">Salon Q.1</span>
-          <span class="text-secondary text-[11px]">/ Ca Sáng</span>
-        </div>
-
-        <!-- Notification Bell with Calm Badge -->
-        <a routerLink="/admin/inventory" class="admin-layout__icon-btn" title="Xem cảnh báo Flacon kho chiết"
-          aria-label="Cảnh báo kho chiết">
+        <!-- Notification Bell pointing to Orders -->
+        <a routerLink="/admin/orders" class="admin-layout__icon-btn" title="Xem đơn hàng chờ xử lý"
+          aria-label="Đơn hàng chờ xử lý">
           <span class="material-symbols-outlined text-[22px]">notifications</span>
-          @if (flaconAlertCount() > 0) {
-          <span class="admin-layout__ping-badge">{{ flaconAlertCount() }}</span>
+          @if (pendingOrdersCount() > 0) {
+            <span class="admin-layout__ping-badge">{{ pendingOrdersCount() }}</span>
           }
         </a>
 

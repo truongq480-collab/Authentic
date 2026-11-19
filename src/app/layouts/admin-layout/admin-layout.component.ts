@@ -22,7 +22,7 @@ export class AdminLayoutComponent {
   private readonly apiService = inject(ApiService);
   private readonly router = inject(Router);
 
-  readonly pendingDecantCount = computed<number>(() => {
+  readonly pendingOrdersCount = computed<number>(() => {
     const orders = this.apiService.orders() || [];
     return orders.filter(
       (o) =>
@@ -30,18 +30,6 @@ export class AdminLayoutComponent {
         o.status === 'DECANTING' ||
         (o.status as string) === 'PENDING'
     ).length;
-  });
-
-  readonly flaconAlertCount = computed<number>(() => {
-    const products = this.apiService.products() || [];
-    let count = 0;
-    for (const p of products) {
-      if (p.isActive === false) continue;
-      if ((p.variants || []).some((v) => (typeof v.stock === 'number' ? v.stock : 20) <= 15)) {
-        count++;
-      }
-    }
-    return count;
   });
 
   readonly isDarkMode = signal<boolean>(false);

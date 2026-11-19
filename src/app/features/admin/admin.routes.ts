@@ -34,28 +34,22 @@ export const ADMIN_ROUTES: Routes = [
         (m) => m.CategoriesAndNotesComponent
       ),
   },
-  // 3. Vận hành
+  // 3. Đơn hàng & Giao dịch (ERD: orders, order_details)
   {
     path: 'orders',
-    title: 'Điều Phối & Giám Sát Đơn Hàng Xe Lạnh • Admin | AUTHENTIC',
+    title: 'Quản Lý Đơn Hàng • Admin | AUTHENTIC',
     loadComponent: () =>
       import('./orders/orders.component').then((m) => m.OrdersComponent),
   },
   {
     path: 'lab-station',
-    title: 'Trạm San Chiết Vật Lý & Điều Phối Đơn Hàng | AUTHENTIC Admin',
-    loadComponent: () =>
-      import('./lab-station/lab-station.component').then(
-        (m) => m.LabStationComponent
-      ),
+    redirectTo: 'orders',
+    pathMatch: 'full',
   },
   {
     path: 'inventory',
-    title: 'Kiểm Soát Dung Tích & Tồn Kho Tinh Dầu • Admin | AUTHENTIC',
-    loadComponent: () =>
-      import('./inventory-management/inventory-management.component').then(
-        (m) => m.InventoryManagementComponent
-      ),
+    redirectTo: 'products',
+    pathMatch: 'full',
   },
   // 4. Khách hàng & Marketing
   {
