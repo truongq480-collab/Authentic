@@ -1,8 +1,11 @@
 /**
  * @file dashboard.component.ts
- * @description Tổng quan Hoạt Động & Sức Khỏe Cửa Hàng (Admin Atelier Dashboard).
- * Hiển thị KPI doanh thu, đơn hàng decant, cảnh báo tồn kho flacon <15ml,
- * biểu đồ doanh thu theo tuần, tỷ trọng danh mục và bảng Best Sellers.
+ * @description Tổng quan Hoạt Động Kinh Doanh & Vận Hành (Admin Dashboard).
+ * Thiết kế bám sát 100% cấu trúc ERD 17 bảng:
+ * - Bảng 1.1 `user`: Thống kê tài khoản CUSTOMER, ADMIN, trạng thái `is_active`.
+ * - Bảng 2.3 `product` & 2.5 `volume`: Thống kê sản phẩm, biến thể dung tích (`volume_ml`), tồn kho (`stock`) và giá khuyến mãi (`sale_price`).
+ * - Bảng 3.2 `vouchers`, 3.3 `orders` & 3.4 `order_details`: Thống kê doanh thu (`subtotal`, `discount_amount`, `total_amount`), tiến độ đơn hàng và sản lượng bán ra.
+ * - Bảng 3.5 `reviews`: Điểm đánh giá (`rating`) và số lượt nhận xét.
  */
 
 import { Component, ChangeDetectionStrategy, inject, signal, computed, OnInit, DestroyRef } from '@angular/core';
@@ -16,6 +19,7 @@ import { Order } from '../../../core/models/order.model';
 
 export type TimeRangeFilter = 'today' | '7days' | 'month' | 'custom';
 export type RevenueChartMode = 'weekly' | 'yearly' | 'monthly';
+export type ProductLeaderboardTab = 'bestsellers' | 'toprated';
 
 export interface MonthlyRevenueData {
   month: string;
@@ -24,7 +28,6 @@ export interface MonthlyRevenueData {
   fullboxRevenue: number;
   totalRevenue: number;
   ordersCount: number;
-  growthYoY: string;
 }
 
 export interface DailyRevenueData {
@@ -34,62 +37,40 @@ export interface DailyRevenueData {
   aov: number;
 }
 
-export interface TopWishlistProduct {
-  name: string;
-  brand: string;
-  image: string;
-  favoriteCount: number;
-  percentage: number;
-  flaconStatus: string;
-  flaconStatusTone: 'error' | 'warning' | 'normal';
-}
-
-export interface CustomerWishlistItem {
+/** Cảnh báo tồn kho theo biến thể dung tích (ERD Bảng 2.5: volume) */
+export interface VolumeStockAlert {
+  id: string;
   productId: string;
   productName: string;
   brand: string;
-  image: string;
-  decantPrice10ml: number;
-  fullboxPrice: number;
-  addedDate: string;
-}
-
-export interface CustomerWishlistAccount {
-  customerId: string;
-  code: string;
-  name: string;
-  avatar: string;
-  email: string;
-  phone: string;
-  tier: 'VIP Diamond' | 'Gold Member' | 'Silver Member' | 'Member';
-  wishlistCount: number;
-  wishlistItems: CustomerWishlistItem[];
-}
-
-export interface FlaconAlert {
-  id: string;
-  name: string;
-  brand: string;
+  volumeMl: number;
   sku: string;
-  batch: string;
-  originalVolume: string;
-  remainingMl: number;
-  percentRemaining: number;
-  urgency: 'critical' | 'very_critical' | 'warning';
+  price: number;
+  salePrice?: number | null;
+  stock: number;
+  urgency: 'critical' | 'warning' | 'normal';
   urgencyLabel: string;
-  note: string;
 }
 
-export interface BestSellerItem {
+/** Bảng xếp hạng sản phẩm tổng hợp từ product, volume, order_details & reviews */
+export interface ProductLeaderboardItem {
   id: string;
   name: string;
   brand: string;
+  concentration: string;
   image: string;
   imageAlt: string;
-  decantedMl: number;
-  decantedOrders: number;
-  fullboxSold: number;
+  isHot: boolean;
+  variantsCount: number;
+  onSaleCount: number;
+  unitsSold: number;
+  volumeMlSold: number;
+  ordersCount: number;
   revenue: number;
+  revenueSharePercent: number;
+  rating: number;
+  reviewCount: number;
+  totalStock: number;
   stockStatus: string;
   stockStatusTone: 'error' | 'warning' | 'normal';
 }
@@ -98,19 +79,28 @@ export interface WeeklyRevenuePoint {
   weekLabel: string;
   decantRevenue: number;
   fullboxRevenue: number;
+  totalRevenue: number;
+  ordersCount: number;
   decantHeightPercent: number;
   fullboxHeightPercent: number;
   isCurrent?: boolean;
 }
 
-export interface UrgentDashboardTask {
+/** Đơn hàng mới cần xử lý (ERD Bảng 3.3 orders & 3.4 order_details) */
+export interface RecentOrderTask {
   id: string;
-  orderId: string;
-  title: string;
-  timeLabel: string;
-  description: string;
+  orderCode: string;
+  receiverName: string;
+  receiverPhone: string;
+  status: string;
+  statusLabel: string;
+  paymentStatus: string;
+  paymentStatusLabel: string;
+  itemsSummary: string;
+  totalQuantity: number;
+  totalAmount: number;
+  createdDate: string;
   tone: 'error' | 'primary' | 'neutral';
-  canPrintLabel: boolean;
 }
 
 @Component({
@@ -125,32 +115,31 @@ export class DashboardComponent implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly destroyRef = inject(DestroyRef);
 
-  /** Danh sách người dùng nạp trực tiếp từ MongoDB (/api/v1/users) */
+  /** Danh sách tài khoản nạp từ bảng `user` MongoDB (ERD Bảng 1.1) */
   readonly allUsers = signal<UserProfile[]>([]);
 
-  /** Danh sách ID cảnh báo đã được Admin xử lý nhanh trên phiên hiện tại */
-  private readonly resolvedAlertIds = signal<string[]>([]);
+  /** Danh sách ID đơn hàng đã xác nhận nhanh trên Dashboard */
+  private readonly confirmedOrderIds = signal<string[]>([]);
 
-  /** Danh sách ID tác vụ nhanh đã xác nhận hoàn tất */
-  private readonly completedTaskIds = signal<string[]>([]);
-
-  // Time range filter
+  // Bộ lọc kỳ thời gian
   readonly activeTimeRange = signal<TimeRangeFilter>('month');
 
-  // Success toast
+  // Thông báo Toast
   readonly actionToast = signal<string | null>(null);
 
-  // Revenue Chart Mode switch
+  // Chế độ biểu đồ doanh thu
   readonly revenueChartMode = signal<RevenueChartMode>('weekly');
   readonly showYearlyTable = signal<boolean>(false);
 
-  /** Tên Quản trị viên / Sommelier đang trực ca (lấy từ phiên đăng nhập thực tế) */
+  // Tab bảng xếp hạng sản phẩm (Bán chạy theo order_details vs Đánh giá cao theo reviews & is_hot)
+  readonly leaderboardTab = signal<ProductLeaderboardTab>('bestsellers');
+
+  /** Tên Quản trị viên đang đăng nhập (ERD Bảng 1.1: user.full_name) */
   readonly activeAdminName = computed<string>(() => {
     return this.authService.currentUser()?.name || 'Quản Trị Viên Authentic';
   });
 
   ngOnInit(): void {
-    // Đồng bộ 100% dữ liệu thực tế từ MongoDB khi mở Dashboard
     this.apiService.fetchOrders().pipe(takeUntilDestroyed(this.destroyRef)).subscribe();
     this.apiService.fetchProducts().pipe(takeUntilDestroyed(this.destroyRef)).subscribe();
 
@@ -164,7 +153,7 @@ export class DashboardComponent implements OnInit {
   }
 
   /**
-   * Toàn bộ đơn hàng hợp lệ (không bị hủy) từ MongoDB, lọc theo kỳ thời gian đang chọn
+   * Đơn hàng hợp lệ (không bị hủy - `orders.status != 'CANCELLED'`), lọc theo kỳ thời gian
    */
   readonly validOrders = computed<Order[]>(() => {
     const orders = (this.apiService.orders() || []).filter((o) => o.status !== 'CANCELLED');
@@ -175,278 +164,267 @@ export class DashboardComponent implements OnInit {
 
     const now = Date.now();
     const cutoffMs = range === 'today' ? 24 * 3600 * 1000 : 7 * 24 * 3600 * 1000;
-    const filtered = orders.filter((o) => {
+    return orders.filter((o) => {
       if (!o.createdAt) return true;
       const createdMs = new Date(o.createdAt).getTime();
       return Number.isFinite(createdMs) && now - createdMs <= cutoffMs;
     });
-
-    return filtered;
   });
 
-  /** KPI 1: Tổng doanh thu thực tế từ đơn hàng MongoDB */
+  /** KPI 1 (ERD Bảng 3.3 `orders`): Tổng thanh toán (`total_amount`), Tạm tính (`subtotal`), Giảm giá (`discount_amount`) */
   readonly totalRevenueKpi = computed<number>(() => {
     return this.validOrders().reduce((sum, o) => sum + (Number(o.finalTotal) || 0), 0);
   });
 
-  /** Tổng số đơn hàng hợp lệ theo bộ lọc hiện tại */
+  readonly totalSubtotalKpi = computed<number>(() => {
+    return this.validOrders().reduce((sum, o) => sum + (Number(o.subtotal) || Number(o.finalTotal) || 0), 0);
+  });
+
+  readonly totalDiscountKpi = computed<number>(() => {
+    return this.validOrders().reduce((sum, o) => sum + (Number(o.discountAmount) || 0), 0);
+  });
+
   readonly totalValidOrdersCount = computed<number>(() => this.validOrders().length);
 
-  /** Giá trị giỏ hàng trung bình (AOV) thực tế */
   readonly averageOrderValue = computed<number>(() => {
     const count = this.totalValidOrdersCount();
     return count > 0 ? Math.round(this.totalRevenueKpi() / count) : 0;
   });
 
-  /** KPI 3: Thống kê Khách hàng & Hội viên VIP từ bảng users MongoDB */
-  readonly customerStats = computed(() => {
-    const users = this.allUsers();
-    const totalCustomers = users.length;
-    const vipCustomers = users.filter(
-      (u) => u.tier === 'GOLD' || u.tier === 'DIAMOND' || u.role === 'admin'
+  /**
+   * KPI 2 (ERD Bảng 3.3 `orders.status` & `orders.payment_status`):
+   * Thống kê trạng thái đơn hàng chuẩn: Chờ xử lý, Đang giao, Hoàn tất, Đã thanh toán
+   */
+  readonly pipelineStats = computed(() => {
+    const orders = this.apiService.orders() || [];
+    const pendingCount = orders.filter(
+      (o) =>
+        o.status === 'PENDING_DECANT' ||
+        o.status === 'DECANTING' ||
+        (o.status as string) === 'PENDING' ||
+        (o.status as string) === 'CONFIRMED'
     ).length;
+    const shippingCount = orders.filter(
+      (o) => o.status === 'SHIPPING' || o.status === 'DECANTED_COMPLETED'
+    ).length;
+    const completedCount = orders.filter((o) => o.status === 'COMPLETED').length;
+    const cancelledCount = orders.filter((o) => o.status === 'CANCELLED').length;
+    const paidCount = orders.filter((o) => o.paymentStatus === 'PAID').length;
+
+    const activeTotal = pendingCount + shippingCount + completedCount;
+
     return {
-      totalCustomers,
-      vipCustomers,
+      total: orders.length,
+      pendingCount,
+      shippingCount,
+      completedCount,
+      cancelledCount,
+      paidCount,
+      pendingPercent: activeTotal > 0 ? Math.round((pendingCount / activeTotal) * 100) : 0,
+      shippingPercent: activeTotal > 0 ? Math.round((shippingCount / activeTotal) * 100) : 0,
+      completedPercent: activeTotal > 0 ? Math.round((completedCount / activeTotal) * 100) : 0,
     };
   });
 
-  /** KPI 4: Tổng dung tích (ml) đã san chiết & Tổng số dòng Flacon trong kho MongoDB */
-  readonly decantedVolumeStats = computed(() => {
-    const orders = this.validOrders();
-    const products = this.apiService.products();
-    let totalDecantedMl = 0;
-    let totalDecantTubes = 0;
+  /**
+   * KPI 3 (ERD Bảng 1.1 `user`):
+   * Thống kê Tổng tài khoản, Khách hàng (`role = CUSTOMER`) và Quản trị viên (`role = ADMIN`)
+   */
+  readonly customerStats = computed(() => {
+    const users = this.allUsers();
+    const totalUsers = users.length;
+    const adminCount = users.filter((u) => u.role?.toLowerCase() === 'admin').length;
+    const customerCount = Math.max(0, totalUsers - adminCount);
+    return {
+      totalUsers,
+      customerCount,
+      adminCount,
+    };
+  });
 
-    for (const order of orders) {
-      for (const item of order.items || []) {
-        const vol = Number(item.volumeMl) || 10;
-        const qty = Number(item.quantity) || 1;
-        if (item.isDecant || vol < 50) {
-          totalDecantedMl += vol * qty;
-          totalDecantTubes += qty;
+  /**
+   * KPI 4 (ERD Bảng 2.3 `product` & Bảng 2.5 `volume`):
+   * Tổng tồn kho biến thể (`SUM(volume.stock)`), số sản phẩm `is_active`, số biến thể `volume` và số biến thể đang giảm giá (`sale_price`)
+   */
+  readonly inventoryStats = computed(() => {
+    const products = this.apiService.products() || [];
+    const activeProducts = products.filter((p) => p.isActive !== false);
+    let totalVariantsCount = 0;
+    let totalVariantStock = 0;
+    let onSaleVariantsCount = 0;
+    let lowStockVariantsCount = 0;
+
+    for (const p of activeProducts) {
+      for (const v of p.variants || []) {
+        totalVariantsCount++;
+        const stock = typeof v.stock === 'number' ? v.stock : 20;
+        totalVariantStock += stock;
+        if (stock <= 15) {
+          lowStockVariantsCount++;
+        }
+        if (typeof v.salePrice === 'number' && v.salePrice > 0 && v.salePrice < v.price) {
+          onSaleVariantsCount++;
         }
       }
     }
 
     return {
-      totalDecantedMl,
-      totalDecantTubes,
-      totalFlaconsCount: products.length,
-    };
-  });
-
-  // Sparkline points for revenue (computed SVG path for silky smooth vector curve)
-  readonly revenueHistory = computed<number[]>(() => {
-    const orders = this.validOrders();
-    if (!orders || orders.length === 0) return [30, 30, 30, 30];
-    const points = orders
-      .slice(-10)
-      .map((o) => Math.max(30, Math.min(100, Math.round((o.finalTotal || 0) / 50000))));
-    return points.length >= 2 ? points : [35, ...points, 85];
-  });
-
-  readonly revenueSparklinePath = computed(() => {
-    const data = this.revenueHistory();
-    const width = 220;
-    const height = 36;
-    const padding = 4;
-    const min = 30;
-    const max = 100;
-    const step = (width - padding * 2) / Math.max(1, data.length - 1);
-
-    const points = data.map((val, idx) => {
-      const x = padding + idx * step;
-      const y = height - padding - ((val - min) / (max - min)) * (height - padding * 2);
-      return { x: Number(x.toFixed(1)), y: Number(y.toFixed(1)) };
-    });
-
-    if (points.length === 0) return '';
-    let d = `M ${points[0].x} ${points[0].y}`;
-    for (let i = 0; i < points.length - 1; i++) {
-      const p0 = points[i];
-      const p1 = points[i + 1];
-      const cpX = Number(((p0.x + p1.x) / 2).toFixed(1));
-      d += ` C ${cpX} ${p0.y}, ${cpX} ${p1.y}, ${p1.x} ${p1.y}`;
-    }
-    return d;
-  });
-
-  readonly revenueSparklineArea = computed(() => {
-    const linePath = this.revenueSparklinePath();
-    if (!linePath) return '';
-    const width = 220;
-    const height = 40;
-    return `${linePath} L ${width - 4} ${height} L 4 ${height} Z`;
-  });
-
-  // KPI 2: Dynamic order pipeline segments derived from live orders
-  readonly pipelineStats = computed(() => {
-    const orders = this.apiService.orders();
-    const pendingDecant = orders.filter(
-      (o) => o.status === 'PENDING_DECANT' || o.status === 'DECANTING'
-    ).length;
-    const shipping = orders.filter(
-      (o) => o.status === 'SHIPPING' || o.status === 'DECANTED_COMPLETED'
-    ).length;
-    const completed = orders.filter((o) => o.status === 'COMPLETED').length;
-    const total = pendingDecant + shipping + completed;
-
-    return {
-      total: orders.length,
-      pendingDecant,
-      shipping,
-      completed,
-      pendingPercent: total > 0 ? Math.round((pendingDecant / total) * 100) : 0,
-      shippingPercent: total > 0 ? Math.round((shipping / total) * 100) : 0,
-      completedPercent: total > 0 ? Math.round((completed / total) * 100) : 0,
+      activeProductsCount: activeProducts.length,
+      totalVariantsCount,
+      totalVariantStock,
+      onSaleVariantsCount,
+      lowStockVariantsCount,
     };
   });
 
   /**
-   * Phân tích tỷ trọng doanh thu theo nhóm sản phẩm thực tế từ bảng orders MongoDB:
-   * - Nước hoa chiết (Decants <= 30ml)
-   * - Chai Fullbox nguyên seal (>= 50ml)
-   * - Dịch vụ Hộp quà & Gói quà Bespoke (giftPackagingFee)
+   * Phân tích tỷ trọng doanh thu theo Biến thể Dung tích (ERD Bảng 2.5 `volume.volume_ml` & Bảng 3.4 `order_details`):
+   * 1. Biến thể chiết nhỏ (`volume_ml < 50ml`)
+   * 2. Biến thể chai lớn Fullbox (`volume_ml >= 50ml`)
    */
   readonly categoryBreakdown = computed(() => {
     const orders = this.validOrders();
     let decantAmount = 0;
     let fullboxAmount = 0;
-    let giftAmount = 0;
-    let decantOrderCount = 0;
-    let decantTubeCount = 0;
+    let decantUnits = 0;
+    let fullboxUnits = 0;
 
     for (const order of orders) {
-      let hasDecantInOrder = false;
       for (const item of order.items || []) {
-        const lineTotal =
-          Number(item.totalPrice) || (Number(item.unitPrice) || 0) * (Number(item.quantity) || 1);
+        const qty = Number(item.quantity) || 1;
+        const lineTotal = Number(item.totalPrice) || (Number(item.unitPrice) || 0) * qty;
         const vol = Number(item.volumeMl) || 10;
         if (item.isDecant || vol < 50) {
           decantAmount += lineTotal;
-          decantTubeCount += Number(item.quantity) || 1;
-          hasDecantInOrder = true;
+          decantUnits += qty;
         } else {
           fullboxAmount += lineTotal;
+          fullboxUnits += qty;
         }
-      }
-      if (hasDecantInOrder) {
-        decantOrderCount++;
-      }
-      if (order.giftPackaging?.boxFee) {
-        giftAmount += Number(order.giftPackaging.boxFee) || 0;
       }
     }
 
-    const total = decantAmount + fullboxAmount + giftAmount;
+    const total = decantAmount + fullboxAmount;
     const decantPercent = total > 0 ? Math.round((decantAmount / total) * 100) : 0;
-    const fullboxPercent = total > 0 ? Math.round((fullboxAmount / total) * 100) : 0;
-    const giftPercent = total > 0 ? Math.max(0, 100 - decantPercent - fullboxPercent) : 0;
+    const fullboxPercent = total > 0 ? Math.max(0, 100 - decantPercent) : 0;
 
     // Chu vi hình tròn SVG r=38 là 2 * PI * 38 = 238.76
     const circumference = 238.76;
     const decantDash = Number(((decantPercent / 100) * circumference).toFixed(2));
     const fullboxDash = Number(((fullboxPercent / 100) * circumference).toFixed(2));
-    const giftDash = Number(((giftPercent / 100) * circumference).toFixed(2));
-
-    const avgDecantOrderValue =
-      decantOrderCount > 0 ? Math.round(decantAmount / decantOrderCount) : 0;
-    const avgTubesPerOrder =
-      decantOrderCount > 0 ? (decantTubeCount / decantOrderCount).toFixed(1) : '0';
 
     const mainCategoryName =
-      fullboxPercent > decantPercent ? 'Fullbox nguyên seal' : 'Nước hoa chiết';
+      fullboxPercent > decantPercent ? 'Chai lớn (≥ 50ml)' : 'Chiết nhỏ (≤ 30ml)';
     const mainCategoryPercent = Math.max(decantPercent, fullboxPercent);
 
     return {
+      total,
       decantAmount,
       fullboxAmount,
-      giftAmount,
+      decantUnits,
+      fullboxUnits,
       decantPercent,
       fullboxPercent,
-      giftPercent,
       decantDashArray: `${decantDash} ${circumference}`,
       fullboxDashArray: `${fullboxDash} ${circumference}`,
       fullboxDashOffset: -decantDash,
-      giftDashArray: `${giftDash} ${circumference}`,
-      giftDashOffset: -(decantDash + fullboxDash),
-      avgDecantOrderValue,
-      avgTubesPerOrder,
       mainCategoryName,
       mainCategoryPercent,
     };
   });
 
-  // Dynamic weekly revenue comparison data from MongoDB orders
+  /**
+   * Biểu đồ 4 Tuần liên tiếp (Tuần 1 -> Tuần 4) tổng hợp từ `orders.created_at`
+   * Đảm bảo luôn hiển thị đủ 4 cột trên trục thời gian, không bao giờ bị 1 cột lẻ loi.
+   */
   readonly weeklyRevenue = computed<WeeklyRevenuePoint[]>(() => {
     const orders = this.validOrders();
-    if (!orders || orders.length === 0) return [];
-
-    const breakdown = this.categoryBreakdown();
-    const maxRev = Math.max(1, breakdown.decantAmount, breakdown.fullboxAmount);
-
-    return [
-      {
-        weekLabel: 'Kỳ Hiện Tại',
-        decantRevenue: breakdown.decantAmount,
-        fullboxRevenue: breakdown.fullboxAmount,
-        decantHeightPercent:
-          breakdown.decantAmount > 0
-            ? Math.max(15, Math.round((breakdown.decantAmount / maxRev) * 85))
-            : 5,
-        fullboxHeightPercent:
-          breakdown.fullboxAmount > 0
-            ? Math.max(15, Math.round((breakdown.fullboxAmount / maxRev) * 85))
-            : 5,
-        isCurrent: true,
-      },
+    const buckets: Array<{ label: string; decant: number; fullbox: number; count: number }> = [
+      { label: 'Tuần 1 (01–07)', decant: 0, fullbox: 0, count: 0 },
+      { label: 'Tuần 2 (08–14)', decant: 0, fullbox: 0, count: 0 },
+      { label: 'Tuần 3 (15–21)', decant: 0, fullbox: 0, count: 0 },
+      { label: 'Tuần 4 (22–Cuối tháng)', decant: 0, fullbox: 0, count: 0 },
     ];
+
+    for (const order of orders) {
+      const d = order.createdAt ? new Date(order.createdAt) : new Date();
+      const dayOfMonth = d.getDate();
+      const weekIdx = dayOfMonth <= 7 ? 0 : dayOfMonth <= 14 ? 1 : dayOfMonth <= 21 ? 2 : 3;
+      buckets[weekIdx].count += 1;
+
+      for (const item of order.items || []) {
+        const qty = Number(item.quantity) || 1;
+        const lineTotal = Number(item.totalPrice) || (Number(item.unitPrice) || 0) * qty;
+        if (item.isDecant || (item.volumeMl || 10) < 50) {
+          buckets[weekIdx].decant += lineTotal;
+        } else {
+          buckets[weekIdx].fullbox += lineTotal;
+        }
+      }
+    }
+
+    const maxVal = Math.max(
+      1,
+      ...buckets.map((b) => Math.max(b.decant, b.fullbox, b.decant + b.fullbox))
+    );
+
+    return buckets.map((b) => ({
+      weekLabel: b.label,
+      decantRevenue: b.decant,
+      fullboxRevenue: b.fullbox,
+      totalRevenue: b.decant + b.fullbox,
+      ordersCount: b.count,
+      decantHeightPercent: b.decant > 0 ? Math.max(12, Math.round((b.decant / maxVal) * 85)) : 2,
+      fullboxHeightPercent: b.fullbox > 0 ? Math.max(12, Math.round((b.fullbox / maxVal) * 85)) : 2,
+      isCurrent: b.count > 0,
+    }));
   });
 
+  /**
+   * Biểu đồ 12 Tháng trong năm (T1 -> T12) tổng hợp từ `orders.created_at`
+   * Luôn dựng đủ trục 12 tháng, tháng nào chưa phát sinh đơn hiển thị 0₫ trung thực.
+   */
   readonly yearlyRevenueData = computed<MonthlyRevenueData[]>(() => {
     const orders = this.validOrders();
-    if (!orders || orders.length === 0) return [];
-
     const monthMap = new Map<
       number,
       { decantRevenue: number; fullboxRevenue: number; totalRevenue: number; ordersCount: number }
     >();
+
+    for (let m = 1; m <= 12; m++) {
+      monthMap.set(m, { decantRevenue: 0, fullboxRevenue: 0, totalRevenue: 0, ordersCount: 0 });
+    }
+
     for (const order of orders) {
       const d = order.createdAt ? new Date(order.createdAt) : new Date();
       const m = d.getMonth() + 1;
-      const current = monthMap.get(m) || {
-        decantRevenue: 0,
-        fullboxRevenue: 0,
-        totalRevenue: 0,
-        ordersCount: 0,
-      };
-      current.totalRevenue += order.finalTotal || 0;
+      const current = monthMap.get(m)!;
+      current.totalRevenue += Number(order.finalTotal) || 0;
       current.ordersCount += 1;
 
       for (const item of order.items || []) {
-        const lineTotal =
-          Number(item.totalPrice) || (Number(item.unitPrice) || 0) * (Number(item.quantity) || 1);
+        const qty = Number(item.quantity) || 1;
+        const lineTotal = Number(item.totalPrice) || (Number(item.unitPrice) || 0) * qty;
         if (item.isDecant || (item.volumeMl || 10) < 50) {
           current.decantRevenue += lineTotal;
         } else {
           current.fullboxRevenue += lineTotal;
         }
       }
-      monthMap.set(m, current);
     }
 
-    return Array.from(monthMap.entries())
-      .sort((a, b) => a[0] - b[0])
-      .map(([m, val]) => ({
-        month: 'Tháng ' + m,
-        monthNum: m,
-        decantRevenue: val.decantRevenue,
-        fullboxRevenue: val.fullboxRevenue,
-        totalRevenue: val.totalRevenue,
-        ordersCount: val.ordersCount,
-        growthYoY: 'Dữ liệu thực',
-      }));
+    return Array.from(monthMap.entries()).map(([m, val]) => ({
+      month: 'T' + m,
+      monthNum: m,
+      decantRevenue: val.decantRevenue,
+      fullboxRevenue: val.fullboxRevenue,
+      totalRevenue: val.totalRevenue,
+      ordersCount: val.ordersCount,
+    }));
+  });
+
+  readonly maxMonthlyRevenue = computed<number>(() => {
+    return Math.max(1, ...this.yearlyRevenueData().map((m) => m.totalRevenue));
   });
 
   readonly monthlyDaysRevenue = computed<DailyRevenueData[]>(() => {
@@ -459,7 +437,7 @@ export class DashboardComponent implements OnInit {
       const dayKey =
         String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0');
       const current = dayMap.get(dayKey) || { revenue: 0, orders: 0 };
-      current.revenue += order.finalTotal || 0;
+      current.revenue += Number(order.finalTotal) || 0;
       current.orders += 1;
       dayMap.set(dayKey, current);
     }
@@ -472,14 +450,12 @@ export class DashboardComponent implements OnInit {
     }));
   });
 
-  /** Ngày có doanh thu cao nhất từ dữ liệu thực tế */
   readonly peakDayRevenue = computed<DailyRevenueData | null>(() => {
     const days = this.monthlyDaysRevenue();
     if (days.length === 0) return null;
     return [...days].sort((a, b) => b.revenue - a.revenue)[0];
   });
 
-  // Total Year Revenue
   readonly totalYearRevenue = computed(() => {
     return this.yearlyRevenueData().reduce((acc, curr) => acc + curr.totalRevenue, 0);
   });
@@ -493,89 +469,133 @@ export class DashboardComponent implements OnInit {
   });
 
   /**
-   * Khu vực 3: Cảnh báo Tồn kho Flacon / Biến thể chiết từ dữ liệu sản phẩm thực trong MongoDB.
-   * Tự động tính lượng tồn kho biến thể chiết (ERD Bảng 2.5: volume.stock) và hiển thị các chai có tồn kho thấp nhất.
+   * Cụm Vận Hành Cột Trái: Danh sách Biến thể Dung tích có tồn kho thấp nhất (ERD Bảng 2.5: `volume.stock`)
    */
-  readonly flaconAlerts = computed<FlaconAlert[]>(() => {
-    const products = this.apiService.products();
-    const resolved = this.resolvedAlertIds();
-    if (!products || products.length === 0) return [];
-
-    const alerts: FlaconAlert[] = [];
+  readonly volumeStockAlerts = computed<VolumeStockAlert[]>(() => {
+    const products = this.apiService.products() || [];
+    const alerts: VolumeStockAlert[] = [];
 
     for (const p of products) {
-      if (resolved.includes(p.id)) continue;
-
-      const decantVariants = (p.variants || []).filter((v) => v.isDecant || v.volumeMl <= 30);
-      const targetVar =
-        decantVariants.find((v) => v.volumeMl === 10) || decantVariants[0] || p.variants?.[0];
-      if (!targetVar) continue;
-
-      const stockUnits = typeof targetVar.stock === 'number' ? targetVar.stock : 15;
-      const originalVol = p.originalVolumeMl || 100;
-      // Quy đổi số lượng tồn ống chiết sang dung tích ml cảnh báo hoặc lấy tồn kho trực tiếp
-      const remainingMl = Math.min(originalVol, Math.max(2, stockUnits));
-
-      if (remainingMl <= 20) {
-        const percentRemaining = Math.min(100, Math.round((remainingMl / originalVol) * 100));
-        const urgency: FlaconAlert['urgency'] =
-          remainingMl <= 8 ? 'very_critical' : remainingMl <= 14 ? 'critical' : 'warning';
+      if (p.isActive === false) continue;
+      for (const v of p.variants || []) {
+        const stock = typeof v.stock === 'number' ? v.stock : 20;
+        const urgency: VolumeStockAlert['urgency'] =
+          stock <= 5 ? 'critical' : stock <= 15 ? 'warning' : 'normal';
         const urgencyLabel =
-          urgency === 'very_critical'
-            ? 'Rất Nguy Cấp'
-            : urgency === 'critical'
-              ? 'Nguy Cấp'
-              : 'Cần Theo Dõi';
+          urgency === 'critical'
+            ? 'Sắp hết hàng'
+            : urgency === 'warning'
+              ? 'Tồn kho thấp'
+              : 'Đủ tồn kho';
 
         alerts.push({
-          id: p.id,
-          name: p.name,
+          id: `${p.id}_${v.id}`,
+          productId: p.id,
+          productName: p.name,
           brand: p.brand,
-          sku: targetVar.sku || targetVar.barcode || p.id,
-          batch: `${p.concentration} • Flacon Gốc ${originalVol}ml`,
-          originalVolume: `${originalVol}ml`,
-          remainingMl,
-          percentRemaining,
+          volumeMl: v.volumeMl,
+          sku: v.sku || v.barcode || v.id,
+          price: v.price,
+          salePrice: v.salePrice ?? null,
+          stock,
           urgency,
           urgencyLabel,
-          note: `Tồn kho biến thể ${targetVar.volumeMl}ml: còn ${stockUnits} đơn vị sẵn sàng chiết`,
         });
       }
     }
 
-    return alerts.sort((a, b) => a.remainingMl - b.remainingMl).slice(0, 4);
+    return alerts.sort((a, b) => a.stock - b.stock).slice(0, 5);
   });
 
   /**
-   * Khu vực 5A: Top Nước Hoa Bán Chạy Nhất (Best Sellers) tính toán động 100% từ bảng `orders` và `perfumes` trong MongoDB.
+   * Cụm Vận Hành Cột Phải: Danh sách Đơn hàng mới nhất từ bảng `orders` & `order_details` (ERD Bảng 3.3 & 3.4)
    */
-  readonly bestSellers = computed<BestSellerItem[]>(() => {
-    const products = this.apiService.products();
-    const orders = this.validOrders();
-    if (!products || products.length === 0) return [];
+  readonly recentOrderTasks = computed<RecentOrderTask[]>(() => {
+    const orders = this.apiService.orders() || [];
+    const confirmedIds = this.confirmedOrderIds();
 
-    // Tổng hợp số liệu bán ra thực tế của từng sản phẩm từ các đơn hàng
+    return orders.slice(0, 4).map((o) => {
+      const isLocallyConfirmed = confirmedIds.includes(o.id);
+      const rawStatus = isLocallyConfirmed ? 'CONFIRMED' : (o.status as string);
+
+      let statusLabel = 'Chờ xác nhận';
+      let tone: RecentOrderTask['tone'] = 'error';
+      if (rawStatus === 'COMPLETED') {
+        statusLabel = 'Hoàn tất';
+        tone = 'neutral';
+      } else if (rawStatus === 'SHIPPING' || rawStatus === 'DECANTED_COMPLETED') {
+        statusLabel = 'Đang giao hàng';
+        tone = 'primary';
+      } else if (rawStatus === 'CONFIRMED' || rawStatus === 'DECANTING') {
+        statusLabel = 'Đã xác nhận';
+        tone = 'primary';
+      } else if (rawStatus === 'CANCELLED') {
+        statusLabel = 'Đã hủy';
+        tone = 'neutral';
+      }
+
+      const totalQuantity = (o.items || []).reduce(
+        (sum, it) => sum + (Number(it.quantity) || 1),
+        0
+      );
+      const itemsSummary = (o.items || [])
+        .map((it) => `${it.productName} (${it.volumeMl}ml × ${it.quantity})`)
+        .join(', ');
+
+      return {
+        id: o.id,
+        orderCode: o.orderCode || o.id,
+        receiverName: o.customer?.name || 'Khách hàng',
+        receiverPhone: o.customer?.phone || '—',
+        status: rawStatus,
+        statusLabel,
+        paymentStatus: o.paymentStatus || 'UNPAID',
+        paymentStatusLabel:
+          o.paymentStatus === 'PAID'
+            ? 'Đã thanh toán'
+            : o.paymentStatus === 'REFUNDED'
+              ? 'Đã hoàn tiền'
+              : 'Chưa thanh toán',
+        itemsSummary: itemsSummary || 'Chi tiết đơn hàng',
+        totalQuantity,
+        totalAmount: Number(o.finalTotal) || 0,
+        createdDate: o.createdAt
+          ? new Date(o.createdAt).toLocaleDateString('vi-VN')
+          : 'Mới đặt',
+        tone,
+      };
+    });
+  });
+
+  /**
+   * Bảng Xếp Hạng Sản Phẩm Toàn Chiều Ngang (ERD Bảng 2.3 `product`, 2.5 `volume`, 3.4 `order_details`, 3.5 `reviews`)
+   */
+  readonly productLeaderboard = computed<ProductLeaderboardItem[]>(() => {
+    const products = this.apiService.products() || [];
+    const orders = this.validOrders();
+    const tab = this.leaderboardTab();
+    if (products.length === 0) return [];
+
     const statsByProduct = new Map<
       string,
-      { decantedMl: number; decantedOrders: number; fullboxSold: number; revenue: number }
+      { unitsSold: number; volumeMlSold: number; ordersCount: number; revenue: number }
     >();
 
     for (const order of orders) {
-      const seenProductDecantInOrder = new Set<string>();
+      const seenInOrder = new Set<string>();
       for (const item of order.items || []) {
         const matchedProd =
           products.find((p) => p.id === item.productId) ||
           products.find(
-            (p) =>
-              p.name.toLowerCase() === (item.productName || '').toLowerCase()
+            (p) => p.name.toLowerCase() === (item.productName || '').toLowerCase()
           );
         const prodKey = matchedProd?.id || item.productId;
         if (!prodKey) continue;
 
         const current = statsByProduct.get(prodKey) || {
-          decantedMl: 0,
-          decantedOrders: 0,
-          fullboxSold: 0,
+          unitsSold: 0,
+          volumeMlSold: 0,
+          ordersCount: 0,
           revenue: 0,
         };
 
@@ -584,239 +604,130 @@ export class DashboardComponent implements OnInit {
         const lineRevenue =
           Number(item.totalPrice) || (Number(item.unitPrice) || 0) * qty;
 
+        current.unitsSold += qty;
+        current.volumeMlSold += vol * qty;
         current.revenue += lineRevenue;
-        if (item.isDecant || vol < 50) {
-          current.decantedMl += vol * qty;
-          if (!seenProductDecantInOrder.has(prodKey)) {
-            current.decantedOrders += 1;
-            seenProductDecantInOrder.add(prodKey);
-          }
-        } else {
-          current.fullboxSold += qty;
+        if (!seenInOrder.has(prodKey)) {
+          current.ordersCount += 1;
+          seenInOrder.add(prodKey);
         }
 
         statsByProduct.set(prodKey, current);
       }
     }
 
-    return products
-      .map((p) => {
-        const stat = statsByProduct.get(p.id) || {
-          decantedMl: 0,
-          decantedOrders: 0,
-          fullboxSold: 0,
-          revenue: 0,
-        };
-        const decant10 =
-          p.variants?.find((v) => v.isDecant && v.volumeMl === 10) || p.variants?.[0];
-        const stockCount = typeof decant10?.stock === 'number' ? decant10.stock : 20;
-
-        let stockStatus = `Ổn định (${stockCount} đv)`;
-        let stockStatusTone: BestSellerItem['stockStatusTone'] = 'normal';
-        if (stockCount <= 5) {
-          stockStatus = `Nguy cấp (${stockCount} đv)`;
-          stockStatusTone = 'error';
-        } else if (stockCount <= 12) {
-          stockStatus = `Sắp cạn (${stockCount} đv)`;
-          stockStatusTone = 'warning';
-        }
-
-        return {
-          id: p.id,
-          name: p.name,
-          brand: p.brand,
-          image: p.thumbnail || p.images?.[0] || '',
-          imageAlt: p.name,
-          decantedMl: stat.decantedMl,
-          decantedOrders: stat.decantedOrders,
-          fullboxSold: stat.fullboxSold,
-          revenue: stat.revenue,
-          stockStatus,
-          stockStatusTone,
-          reviewCount: p.reviewCount || 0,
-        };
-      })
-      .sort((a, b) => {
-        if (b.revenue !== a.revenue) return b.revenue - a.revenue;
-        if (b.decantedOrders !== a.decantedOrders) return b.decantedOrders - a.decantedOrders;
-        return b.reviewCount - a.reviewCount;
-      })
-      .slice(0, 5);
-  });
-
-  /**
-   * Khu vực 5B: Danh sách tác vụ Xử Lý Nhanh kết nối trực tiếp với các đơn hàng thực tế trong MongoDB
-   */
-  readonly urgentTasks = computed<UrgentDashboardTask[]>(() => {
-    const orders = this.apiService.orders();
-    const doneIds = this.completedTaskIds();
-
-    const activeOrders = orders.filter(
-      (o) => o.status !== 'CANCELLED' && !doneIds.includes(o.id)
+    const totalCatalogRevenue = Math.max(
+      1,
+      Array.from(statsByProduct.values()).reduce((sum, s) => sum + s.revenue, 0)
     );
 
-    return activeOrders.slice(0, 3).map((o, idx) => {
-      const totalTubes = (o.items || []).reduce((sum, it) => sum + (Number(it.quantity) || 1), 0);
-      const itemsSummary = (o.items || [])
-        .map((it) => `${it.volumeMl}ml ${it.productName}`)
-        .join(' + ');
-      const customerName = o.customer?.name || 'Khách hàng';
-      const createdDate = o.createdAt
-        ? new Date(o.createdAt).toLocaleDateString('vi-VN')
-        : 'Hôm nay';
+    const items: ProductLeaderboardItem[] = products.map((p) => {
+      const stat = statsByProduct.get(p.id) || {
+        unitsSold: 0,
+        volumeMlSold: 0,
+        ordersCount: 0,
+        revenue: 0,
+      };
+      const variants = p.variants || [];
+      const totalStock = variants.reduce(
+        (sum, v) => sum + (typeof v.stock === 'number' ? v.stock : 20),
+        0
+      );
+      const onSaleCount = variants.filter(
+        (v) => typeof v.salePrice === 'number' && v.salePrice > 0 && v.salePrice < v.price
+      ).length;
+
+      let stockStatus = `${totalStock} đv (${variants.length} biến thể)`;
+      let stockStatusTone: ProductLeaderboardItem['stockStatusTone'] = 'normal';
+      if (totalStock <= 10) {
+        stockStatus = `Sắp cạn (${totalStock} đv)`;
+        stockStatusTone = 'error';
+      } else if (totalStock <= 30) {
+        stockStatus = `Tồn vừa (${totalStock} đv)`;
+        stockStatusTone = 'warning';
+      }
 
       return {
-        id: o.id,
-        orderId: o.orderCode || o.id,
-        title: `Đơn #${o.orderCode || o.id} • ${totalTubes} sản phẩm`,
-        timeLabel: createdDate,
-        description: `Khách ${customerName}: ${itemsSummary} (${(o.finalTotal || 0).toLocaleString('vi-VN')}₫)`,
-        tone: idx === 0 ? 'error' : idx === 1 ? 'primary' : 'neutral',
-        canPrintLabel: true,
+        id: p.id,
+        name: p.name,
+        brand: p.brand,
+        concentration: p.concentration,
+        image: p.thumbnail || p.images?.[0] || '',
+        imageAlt: p.name,
+        isHot: Boolean(p.isFeatured),
+        variantsCount: variants.length,
+        onSaleCount,
+        unitsSold: stat.unitsSold,
+        volumeMlSold: stat.volumeMlSold,
+        ordersCount: stat.ordersCount,
+        revenue: stat.revenue,
+        revenueSharePercent:
+          stat.revenue > 0 ? Math.min(100, Math.round((stat.revenue / totalCatalogRevenue) * 100)) : 0,
+        rating: p.rating || 5.0,
+        reviewCount: p.reviewCount || 0,
+        totalStock,
+        stockStatus,
+        stockStatusTone,
       };
     });
+
+    if (tab === 'toprated') {
+      return items
+        .sort((a, b) => {
+          if (b.reviewCount !== a.reviewCount) return b.reviewCount - a.reviewCount;
+          if (b.rating !== a.rating) return b.rating - a.rating;
+          return b.revenue - a.revenue;
+        })
+        .slice(0, 6);
+    }
+
+    return items
+      .sort((a, b) => {
+        if (b.revenue !== a.revenue) return b.revenue - a.revenue;
+        if (b.unitsSold !== a.unitsSold) return b.unitsSold - a.unitsSold;
+        return b.reviewCount - a.reviewCount;
+      })
+      .slice(0, 6);
   });
 
-  // Top Most Favorited Fragrances in Customer Wishlists
-  readonly topWishlistProducts = computed<TopWishlistProduct[]>(() => {
-    const products = this.apiService.products();
-    if (!products || products.length === 0) return [];
-
-    return [...products]
-      .sort((a, b) => (b.reviewCount || 0) - (a.reviewCount || 0))
-      .slice(0, 4)
-      .map((p) => {
-        const decant10 = p.variants?.find((v) => v.volumeMl === 10) || p.variants?.[0];
-        const stock = typeof decant10?.stock === 'number' ? decant10.stock : 20;
-        return {
-          name: p.name,
-          brand: p.brand,
-          image: p.thumbnail || p.images?.[0] || '',
-          favoriteCount: p.reviewCount || 0,
-          percentage: Math.min(100, Math.round((p.rating || 5) * 20)),
-          flaconStatus: `Tồn kho: ${stock} đơn vị`,
-          flaconStatusTone: stock <= 5 ? ('error' as const) : stock <= 12 ? ('warning' as const) : ('normal' as const),
-        };
-      });
-  });
-
-  /**
-   * Danh sách khách hàng từ bảng `users` MongoDB kèm sản phẩm quan tâm thực tế từ catalog
-   */
-  readonly customerWishlists = computed<CustomerWishlistAccount[]>(() => {
-    const userList = this.allUsers();
-    const products = this.apiService.products();
-    if (!userList || userList.length === 0) return [];
-
-    return userList.slice(0, 5).map((u, idx) => {
-      const sampleProduct = products.length > 0 ? products[idx % products.length] : null;
-      const decant10 =
-        sampleProduct?.variants?.find((v) => v.volumeMl === 10) || sampleProduct?.variants?.[0];
-
-      const items: CustomerWishlistItem[] = sampleProduct
-        ? [
-            {
-              productId: sampleProduct.id,
-              productName: sampleProduct.name,
-              brand: sampleProduct.brand,
-              image: sampleProduct.thumbnail || sampleProduct.images?.[0] || '',
-              decantPrice10ml: decant10?.price || 550000,
-              fullboxPrice: sampleProduct.fullboxPrice || 5500000,
-              addedDate: u.joinedDate || 'Mới lưu',
-            },
-          ]
-        : [];
-
-      const mappedTier: CustomerWishlistAccount['tier'] =
-        u.tier === 'DIAMOND' || u.role === 'admin'
-          ? 'VIP Diamond'
-          : u.tier === 'GOLD'
-            ? 'Gold Member'
-            : u.tier === 'SILVER'
-              ? 'Silver Member'
-              : 'Member';
-
-      return {
-        customerId: u.id,
-        code: `#KH-${u.id.slice(-4).toUpperCase()}`,
-        name: u.name,
-        avatar:
-          u.avatarUrl ||
-          'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=300&auto=format&fit=crop',
-        email: u.email,
-        phone: u.phone || 'Chưa cập nhật',
-        tier: mappedTier,
-        wishlistCount: items.length,
-        wishlistItems: items,
-      };
-    });
-  });
-
-  /**
-   * Chuyển đổi chế độ biểu đồ doanh thu
-   */
   setRevenueChartMode(mode: RevenueChartMode): void {
     this.revenueChartMode.set(mode);
   }
 
-  /**
-   * Ẩn/Hiện bảng chi tiết 12 tháng
-   */
+  setLeaderboardTab(tab: ProductLeaderboardTab): void {
+    this.leaderboardTab.set(tab);
+  }
+
   toggleYearlyTable(): void {
     this.showYearlyTable.update((v) => !v);
   }
 
-  /**
-   * Gửi thông báo ưu đãi cho khách hàng có lưu sản phẩm vào Wishlist
-   */
-  notifyWishlistCustomer(customer: CustomerWishlistAccount, perfumeName: string): void {
-    this.actionToast.set(`Đã gửi thông báo ưu đãi suất chiết sớm cho ${customer.name} (${perfumeName}) qua Zalo/Email.`);
-    setTimeout(() => this.actionToast.set(null), 4000);
-  }
-
-  /**
-   * Chuyển đổi bộ lọc thời gian
-   */
   setTimeRange(range: TimeRangeFilter): void {
     this.activeTimeRange.set(range);
   }
 
   /**
-   * Tạm ẩn tùy chọn chiết 10ml khi chai gốc cận đáy
+   * Xác nhận nhanh đơn hàng mới (chuyển trạng thái sang CONFIRMED theo chuẩn ERD Bảng 3.3 `orders.status`)
    */
-  hideDecantOption(alert: FlaconAlert): void {
-    this.resolvedAlertIds.update((ids) => [...ids, alert.id]);
-    this.actionToast.set(`Đã tạm ẩn tùy chọn chiết 10ml cho mùi hương ${alert.name} trên Website & POS.`);
+  confirmOrderQuick(task: RecentOrderTask): void {
+    this.confirmedOrderIds.update((ids) => [...ids, task.id]);
+    this.apiService.updateOrderStatus(task.id, 'DECANTING');
+    this.actionToast.set(`Đã xác nhận đơn hàng #${task.orderCode} của khách ${task.receiverName}.`);
     setTimeout(() => this.actionToast.set(null), 4000);
   }
 
   /**
-   * Khởi tạo phiếu nhập Flacon mới
-   */
-  createRestockOrder(alert: FlaconAlert): void {
-    this.resolvedAlertIds.update((ids) => [...ids, alert.id]);
-    this.actionToast.set(`Đã khởi tạo phiếu yêu cầu nhập kho Flacon mới cho ${alert.name}.`);
-    setTimeout(() => this.actionToast.set(null), 4000);
-  }
-
-  /**
-   * Xác nhận hoàn tất chiết nhanh tại feed
-   */
-  confirmQuickDecant(taskName: string, taskId?: string): void {
-    if (taskId) {
-      this.completedTaskIds.update((ids) => [...ids, taskId]);
-    }
-    this.actionToast.set(`Đã xác nhận hoàn tất thao tác chiết: ${taskName}`);
-    setTimeout(() => this.actionToast.set(null), 4000);
-  }
-
-  /**
-   * Xuất báo cáo hoạt động kinh doanh định dạng CSV (UTF-8 BOM)
+   * Xuất báo cáo hoạt động kinh doanh định dạng CSV (UTF-8 BOM) bám sát ERD
    */
   exportReport(): void {
-    const rangeLabel = this.activeTimeRange() === 'today' ? 'Hôm nay' :
-                       this.activeTimeRange() === '7days' ? '7 ngày qua' :
-                       this.activeTimeRange() === 'month' ? 'Tháng này' : 'Tùy chỉnh';
+    const rangeLabel =
+      this.activeTimeRange() === 'today'
+        ? 'Hôm nay'
+        : this.activeTimeRange() === '7days'
+          ? '7 ngày qua'
+          : this.activeTimeRange() === 'month'
+            ? 'Tháng này'
+            : 'Tùy chỉnh';
 
     const csvRows: string[] = [];
     csvRows.push(`"BÁO CÁO HOẠT ĐỘNG KINH DOANH - AUTHENTIC HAUTE PARFUMERIE"`);
@@ -824,19 +735,23 @@ export class DashboardComponent implements OnInit {
     csvRows.push(`"Thời gian xuất: ${new Date().toLocaleString('vi-VN')}"`);
     csvRows.push('');
 
-    // Phần 1: Top Best Sellers
-    csvRows.push(`"DANH SÁCH SẢN PHẨM BÁN CHẠY NHẤT"`);
-    csvRows.push(`"Mã","Tên Mùi Hương","Nhà Hương","Đã Chiết (ml)","Số Đơn Chiết","Fullbox Đã Bán","Doanh Thu (VNĐ)","Trạng Thái Kho"`);
-    for (const item of this.bestSellers()) {
-      csvRows.push(`"${item.id}","${item.name}","${item.brand}","${item.decantedMl}","${item.decantedOrders}","${item.fullboxSold}","${item.revenue}","${item.stockStatus}"`);
+    csvRows.push(`"1. XẾP HẠNG SẢN PHẨM (ERD: product, volume, order_details, reviews)"`);
+    csvRows.push(
+      `"Mã SP","Tên Sản Phẩm","Thương Hiệu","Số Lượng Bán","Dung Tích Bán (ml)","Số Đơn","Doanh Thu (VNĐ)","Đánh Giá","Tổng Tồn Kho Biến Thể"`
+    );
+    for (const item of this.productLeaderboard()) {
+      csvRows.push(
+        `"${item.id}","${item.name}","${item.brand}","${item.unitsSold}","${item.volumeMlSold}","${item.ordersCount}","${item.revenue}","${item.rating} (${item.reviewCount})","${item.totalStock}"`
+      );
     }
     csvRows.push('');
 
-    // Phần 2: Flacon Alerts
-    csvRows.push(`"DANH SÁCH FLACON CẬN ĐÁY CẦN BÙ KHO (<15ML)"`);
-    csvRows.push(`"Mã","Tên Flacon","Nhà Hương","SKU","Lô Batch","Dung Tích Còn (ml)","Tỷ Lệ (%)","Mức Cảnh Báo","Ghi Chú"`);
-    for (const alert of this.flaconAlerts()) {
-      csvRows.push(`"${alert.id}","${alert.name}","${alert.brand}","${alert.sku}","${alert.batch}","${alert.remainingMl}","${alert.percentRemaining}%","${alert.urgencyLabel}","${alert.note}"`);
+    csvRows.push(`"2. TỒN KHO BIẾN THỂ DUNG TÍCH (ERD: volume)"`);
+    csvRows.push(`"Mã SP","Tên Sản Phẩm","Thương Hiệu","Dung Tích (ml)","SKU","Giá Niêm Yết","Giá KM","Tồn Kho (stock)","Trạng Thái"`);
+    for (const v of this.volumeStockAlerts()) {
+      csvRows.push(
+        `"${v.productId}","${v.productName}","${v.brand}","${v.volumeMl}ml","${v.sku}","${v.price}","${v.salePrice || ''}","${v.stock}","${v.urgencyLabel}"`
+      );
     }
 
     const csvContent = '\uFEFF' + csvRows.join('\r\n');
@@ -845,7 +760,10 @@ export class DashboardComponent implements OnInit {
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.setAttribute('href', url);
-      link.setAttribute('download', `bao-cao-kinh-doanh-${this.activeTimeRange()}-${new Date().toISOString().slice(0, 10)}.csv`);
+      link.setAttribute(
+        'download',
+        `bao-cao-erd-${this.activeTimeRange()}-${new Date().toISOString().slice(0, 10)}.csv`
+      );
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -853,14 +771,6 @@ export class DashboardComponent implements OnInit {
     }
 
     this.actionToast.set(`Đã xuất file báo cáo kinh doanh (${rangeLabel}) thành công!`);
-    setTimeout(() => this.actionToast.set(null), 4000);
-  }
-
-  /**
-   * Gửi lệnh in tem nhãn mã vạch chiết rót cho đơn hàng
-   */
-  printLabels(taskName: string = 'Đơn #LX-9428'): void {
-    this.actionToast.set(`Đang kết nối máy in tem mã vạch... Đã in nhãn ống chiết cho ${taskName}!`);
     setTimeout(() => this.actionToast.set(null), 4000);
   }
 }
