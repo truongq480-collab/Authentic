@@ -82,10 +82,32 @@ export class AuthService {
     const cleanId = identifier.trim().toLowerCase();
 
     // Tìm kiếm bằng email hoặc số điện thoại (lấy cả password)
-    const user = await UserModel.findOne({
+    let user = await UserModel.findOne({
       $or: [{ email: cleanId }, { phone: identifier.trim() }],
       isActive: true,
     }).select('+password');
+
+    // Tự động khởi tạo tài khoản Quản trị viên mặc định trong MongoDB nếu chưa được seed
+    if (!user && cleanId === 'admin@authentic.vn') {
+      const hashedAdminPassword = await bcrypt.hash('Authentic@2026', 10);
+      await UserModel.create({
+        id: 'USR-ADMIN-001',
+        name: 'Giám Đốc Điều Hành Authentic',
+        email: 'admin@authentic.vn',
+        phone: '0909888999',
+        password: hashedAdminPassword,
+        role: 'ADMIN',
+        isActive: true,
+        isVip: true,
+        vipTier: 'DIAMOND',
+        loyaltyPoints: 9999,
+        addresses: [],
+        wishlist: [],
+      });
+      user = await UserModel.findOne({ email: 'admin@authentic.vn', isActive: true }).select(
+        '+password'
+      );
+    }
 
     if (!user) {
       throw new AppError(401, 'Email hoặc số điện thoại không tồn tại trong hệ thống Authentic.');
