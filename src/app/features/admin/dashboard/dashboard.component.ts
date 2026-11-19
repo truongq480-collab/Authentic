@@ -334,8 +334,8 @@ export class DashboardComponent implements OnInit {
       if (hasDecantInOrder) {
         decantOrderCount++;
       }
-      if (order.giftPackaging?.fee) {
-        giftAmount += Number(order.giftPackaging.fee) || 0;
+      if (order.giftPackaging?.boxFee) {
+        giftAmount += Number(order.giftPackaging.boxFee) || 0;
       }
     }
 
@@ -660,7 +660,7 @@ export class DashboardComponent implements OnInit {
       const itemsSummary = (o.items || [])
         .map((it) => `${it.volumeMl}ml ${it.productName}`)
         .join(' + ');
-      const customerName = o.customer?.fullName || 'Khách hàng';
+      const customerName = o.customer?.name || 'Khách hàng';
       const createdDate = o.createdAt
         ? new Date(o.createdAt).toLocaleDateString('vi-VN')
         : 'Hôm nay';
