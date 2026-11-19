@@ -85,8 +85,14 @@
       </div>
 
       <div class="admin-dashboard__vip-stat-box">
-        <span class="admin-dashboard__vip-type">Tạm tính: <strong>{{ totalSubtotalKpi() | currencyVnd }}</strong></span>
-        <span class="admin-dashboard__vip-type">Giảm Voucher: <strong>-{{ totalDiscountKpi() | currencyVnd }}</strong></span>
+        <div class="admin-dashboard__vip-type">
+          <span>Tạm tính</span>
+          <strong>{{ totalSubtotalKpi() | currencyVnd }}</strong>
+        </div>
+        <div class="admin-dashboard__vip-type admin-dashboard__vip-type--right">
+          <span>Giảm Voucher</span>
+          <strong>-{{ totalDiscountKpi() | currencyVnd }}</strong>
+        </div>
       </div>
     </article>
 
@@ -144,8 +150,14 @@
       </div>
 
       <div class="admin-dashboard__vip-stat-box">
-        <span class="admin-dashboard__vip-type">Khách hàng: <strong>{{ customerStats().customerCount }}</strong></span>
-        <span class="admin-dashboard__vip-type">Quản trị (ADMIN): <strong>{{ customerStats().adminCount }}</strong></span>
+        <div class="admin-dashboard__vip-type">
+          <span>Khách hàng</span>
+          <strong>{{ customerStats().customerCount }}</strong>
+        </div>
+        <div class="admin-dashboard__vip-type admin-dashboard__vip-type--right">
+          <span>Quản trị (ADMIN)</span>
+          <strong>{{ customerStats().adminCount }}</strong>
+        </div>
       </div>
     </article>
 
@@ -164,8 +176,14 @@
       </div>
 
       <div class="admin-dashboard__vip-stat-box">
-        <span class="admin-dashboard__vip-type">Đang giảm giá: <strong>{{ inventoryStats().onSaleVariantsCount }}</strong></span>
-        <span class="admin-dashboard__vip-type">Tồn kho thấp: <strong>{{ inventoryStats().lowStockVariantsCount }}</strong></span>
+        <div class="admin-dashboard__vip-type">
+          <span>Đang giảm giá</span>
+          <strong>{{ inventoryStats().onSaleVariantsCount }}</strong>
+        </div>
+        <div class="admin-dashboard__vip-type admin-dashboard__vip-type--right">
+          <span>Tồn kho thấp</span>
+          <strong>{{ inventoryStats().lowStockVariantsCount }}</strong>
+        </div>
       </div>
     </article>
   </section>
@@ -189,9 +207,8 @@
         <table class="admin-dashboard__table">
           <thead>
             <tr>
-              <th>Sản phẩm &amp; Thương hiệu</th>
+              <th>Sản phẩm &amp; Mã SKU</th>
               <th class="text-right">Dung tích</th>
-              <th>Mã SKU</th>
               <th class="text-right">Giá bán hiện tại</th>
               <th class="text-right">Tồn kho</th>
               <th class="text-right">Trạng thái</th>
@@ -202,10 +219,12 @@
               <tr class="admin-dashboard__table-row">
                 <td>
                   <span class="admin-dashboard__product-name font-headline">{{ v.productName }}</span>
-                  <span class="admin-dashboard__product-brand">{{ v.brand }}</span>
+                  <div class="admin-dashboard__product-meta-line">
+                    <span class="admin-dashboard__product-brand">{{ v.brand }}</span>
+                    <span class="admin-dashboard__sku-chip font-mono">{{ v.sku }}</span>
+                  </div>
                 </td>
                 <td class="text-right font-mono font-medium">{{ v.volumeMl }} ml</td>
-                <td class="font-mono text-secondary">{{ v.sku }}</td>
                 <td class="text-right font-mono">
                   @if (v.salePrice && v.salePrice < v.price) {
                     <strong class="text-primary">{{ v.salePrice | currencyVnd }}</strong>
@@ -225,7 +244,7 @@
               </tr>
             } @empty {
               <tr>
-                <td colspan="6" class="text-center py-8 text-secondary">
+                <td colspan="5" class="text-center py-8 text-secondary">
                   Chưa có dữ liệu biến thể sản phẩm trong kho.
                 </td>
               </tr>
@@ -237,7 +256,7 @@
 
     <!-- Right (5 cols): Recent Orders Action Queue (ERD Bảng 3.3 orders & 3.4 order_details) -->
     <div class="admin-dashboard__quick-feed-card">
-      <div>
+      <div class="admin-dashboard__quick-feed-top">
         <div class="admin-dashboard__quick-header">
           <div>
             <h2 class="admin-dashboard__card-title font-headline">Đơn Hàng Mới Nhất</h2>
@@ -247,6 +266,26 @@
             <span>Tất cả đơn ({{ pipelineStats().total }})</span>
             <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
           </a>
+        </div>
+
+        <!-- Pipeline Summary Mini-Grid (ERD Bảng 3.3 orders.status & payment_status) -->
+        <div class="admin-dashboard__ops-mini-grid">
+          <div class="admin-dashboard__ops-mini-cell">
+            <span class="admin-dashboard__ops-mini-label">Chờ xử lý</span>
+            <strong class="admin-dashboard__ops-mini-val font-mono text-primary">{{ pipelineStats().pendingCount }} đơn</strong>
+          </div>
+          <div class="admin-dashboard__ops-mini-cell">
+            <span class="admin-dashboard__ops-mini-label">Đang giao</span>
+            <strong class="admin-dashboard__ops-mini-val font-mono">{{ pipelineStats().shippingCount }} đơn</strong>
+          </div>
+          <div class="admin-dashboard__ops-mini-cell">
+            <span class="admin-dashboard__ops-mini-label">Hoàn tất</span>
+            <strong class="admin-dashboard__ops-mini-val font-mono">{{ pipelineStats().completedCount }} đơn</strong>
+          </div>
+          <div class="admin-dashboard__ops-mini-cell">
+            <span class="admin-dashboard__ops-mini-label">Đã thanh toán</span>
+            <strong class="admin-dashboard__ops-mini-val font-mono">{{ pipelineStats().paidCount }}/{{ pipelineStats().total }}</strong>
+          </div>
         </div>
 
         <div class="admin-dashboard__tasks-list">
@@ -294,6 +333,27 @@
             </div>
           }
         </div>
+        <!-- Financial Breakdown Strip (ERD Bảng 3.3 orders: subtotal, discount_amount, shipping_fee, total_amount) -->
+        <div class="admin-dashboard__order-fin-card">
+          <div class="admin-dashboard__order-fin-header">
+            <span class="admin-dashboard__order-fin-title">Đối Soát Tài Chính Đơn Hàng (Bảng orders)</span>
+            <span class="admin-dashboard__order-fin-badge font-mono">{{ totalValidOrdersCount() }} đơn hợp lệ</span>
+          </div>
+          <div class="admin-dashboard__order-fin-rows">
+            <div class="admin-dashboard__order-fin-row">
+              <span>Tổng tiền hàng tạm tính (subtotal)</span>
+              <strong class="font-mono">{{ totalSubtotalKpi() | currencyVnd }}</strong>
+            </div>
+            <div class="admin-dashboard__order-fin-row">
+              <span>Tổng chiết khấu mã giảm giá (discount_amount)</span>
+              <strong class="font-mono text-primary">-{{ totalDiscountKpi() | currencyVnd }}</strong>
+            </div>
+            <div class="admin-dashboard__order-fin-row admin-dashboard__order-fin-row--total">
+              <span>Doanh thu thực thu (total_amount)</span>
+              <strong class="font-mono text-primary">{{ totalRevenueKpi() | currencyVnd }}</strong>
+            </div>
+          </div>
+        </div>
       </div>
 
       <footer class="admin-dashboard__atelier-status-bar">
@@ -301,7 +361,7 @@
           <span>Quản trị viên trực: <strong>{{ activeAdminName() }}</strong></span>
         </div>
         <span class="admin-dashboard__temp-indicator font-mono">
-          Đã thanh toán: {{ pipelineStats().paidCount }}/{{ pipelineStats().total }} đơn
+          AOV: {{ averageOrderValue() | currencyVnd }}
         </span>
       </footer>
     </div>
@@ -413,7 +473,7 @@
                     [style.height.%]="m.decantHeightPercent"></div>
                 </div>
                 <span class="admin-dashboard__yearly-label font-label">{{ m.month }}</span>
-                <span class="admin-dashboard__yearly-val font-mono">{{ m.ordersCount }}đ</span>
+                <span class="admin-dashboard__yearly-val font-mono">{{ m.ordersCount }} đơn</span>
               </div>
             }
           </div>

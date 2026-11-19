@@ -69,18 +69,20 @@
     display: flex;
     flex-direction: column;
     gap: 4px;
+    min-width: 0;
   }
 
   &__main-title {
     font-family: $font-serif;
-    font-size: 22px;
+    font-size: 20px;
     font-weight: 700;
     color: $color-obsidian;
     margin: 0;
     line-height: 1.25;
 
     @media (min-width: $breakpoint-tablet) {
-      font-size: 26px;
+      font-size: 22px;
+      white-space: nowrap;
     }
   }
 
@@ -97,6 +99,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: $space-md;
+    flex-shrink: 0;
   }
 
   &__time-pills {
@@ -116,6 +119,8 @@
     font-weight: 500;
     color: $text-secondary;
     cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
     transition:
       background-color 160ms cubic-bezier(0.23, 1, 0.32, 1),
       color 160ms cubic-bezier(0.23, 1, 0.32, 1),
@@ -147,6 +152,7 @@
     display: flex;
     align-items: center;
     gap: $space-xs;
+    flex-shrink: 0;
   }
 
   &__btn {
@@ -162,6 +168,8 @@
     cursor: pointer;
     border: none;
     text-decoration: none;
+    white-space: nowrap;
+    flex-shrink: 0;
     transition:
       background-color 160ms cubic-bezier(0.23, 1, 0.32, 1),
       color 160ms cubic-bezier(0.23, 1, 0.32, 1),
@@ -401,10 +409,10 @@
   }
 
   &__vip-stat-box {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 10px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    padding: 8px 10px;
     background-color: $color-surface-low;
     margin-top: $space-md;
   }
@@ -422,9 +430,25 @@
   }
 
   &__vip-type {
-    font-size: 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 10px;
     font-family: $font-sans;
     color: $text-secondary;
+    white-space: nowrap;
+
+    strong {
+      font-size: 12px;
+      font-weight: 600;
+      color: $color-obsidian;
+      font-variant-numeric: tabular-nums;
+    }
+
+    &--right {
+      text-align: right;
+      align-items: flex-end;
+    }
   }
 
   &__loss-rate-box {
@@ -721,6 +745,11 @@
     border: 1px solid rgba($color-obsidian, 0.05);
   }
 
+  &__evolution-card {
+    justify-content: flex-start;
+    gap: $space-md;
+  }
+
   &__card-header {
     display: flex;
     flex-direction: column;
@@ -761,6 +790,7 @@
     display: flex;
     align-items: center;
     gap: 6px;
+    white-space: nowrap;
   }
 
   &__legend-color {
@@ -776,19 +806,24 @@
   }
 
   &__weekly-chart {
+    flex: 1;
     display: flex;
     flex-direction: column;
+    justify-content: space-between;
     gap: $space-md;
-    margin-top: $space-sm;
+    margin-top: $space-xs;
   }
 
   &__bars-container {
-    height: 180px;
+    flex: 1;
+    min-height: 260px;
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
     gap: $space-sm;
     padding-top: $space-md;
+    background-image: linear-gradient(to bottom, rgba($color-obsidian, 0.05) 1px, transparent 1px);
+    background-size: 100% 25%;
   }
 
   &__week-col {
@@ -861,9 +896,9 @@
   // Donut Card
   &__donut-wrap {
     position: relative;
-    width: 176px;
-    height: 176px;
-    margin: $space-lg auto;
+    width: 152px;
+    height: 152px;
+    margin: $space-md auto;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1008,6 +1043,116 @@
     border: 1px solid rgba($color-obsidian, 0.08);
   }
 
+  &__quick-feed-top {
+    display: flex;
+    flex-direction: column;
+    gap: $space-sm;
+  }
+
+  &__ops-mini-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-bottom: 4px;
+
+    @media (min-width: $breakpoint-tablet) {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  &__ops-mini-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 10px;
+    background-color: $color-surface-low;
+    border-left: 2px solid rgba($color-primary, 0.35);
+  }
+
+  &__ops-mini-label {
+    font-size: 10px;
+    font-family: $font-sans;
+    color: $text-secondary;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+
+  &__ops-mini-val {
+    font-size: 13px;
+    font-weight: 700;
+    color: $color-obsidian;
+    white-space: nowrap;
+  }
+
+  &__order-fin-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 14px;
+    background-color: $color-surface-low;
+    border-top: 1px solid rgba($color-obsidian, 0.06);
+  }
+
+  &__order-fin-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px dashed rgba($color-obsidian, 0.1);
+  }
+
+  &__order-fin-title {
+    font-size: 11px;
+    font-family: $font-sans;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: $color-obsidian;
+  }
+
+  &__order-fin-badge {
+    font-size: 11px;
+    font-weight: 600;
+    color: $color-primary;
+    white-space: nowrap;
+  }
+
+  &__order-fin-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  &__order-fin-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+    font-family: $font-sans;
+    color: $text-secondary;
+
+    strong {
+      color: $color-obsidian;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    &--total {
+      padding-top: 6px;
+      border-top: 1px solid rgba($color-obsidian, 0.08);
+      font-weight: 600;
+      color: $color-obsidian;
+
+      strong {
+        font-size: 13px;
+        color: $color-primary;
+      }
+    }
+  }
+
   &__table-header {
     display: flex;
     flex-direction: column;
@@ -1031,6 +1176,8 @@
     font-weight: 600;
     color: $color-primary;
     text-decoration: none;
+    white-space: nowrap;
+    flex-shrink: 0;
 
     &:hover {
       text-decoration: underline;
@@ -1059,7 +1206,16 @@
 
     th,
     td {
-      padding: 12px;
+      padding: 10px 10px;
+      vertical-align: middle;
+
+      &.text-right {
+        white-space: nowrap;
+      }
+    }
+
+    th {
+      white-space: nowrap;
     }
   }
 
@@ -1106,18 +1262,37 @@
     color: $color-obsidian;
   }
 
+  &__product-meta-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: 2px;
+  }
+
   &__product-brand {
-    display: block;
+    display: inline-block;
     font-size: 11px;
     color: $text-secondary;
   }
 
-  &__status-pill {
+  &__sku-chip {
     display: inline-block;
-    padding: 2px 8px;
+    padding: 1px 6px;
+    background-color: $color-surface-low;
+    color: $text-secondary;
+    font-size: 10px;
+    white-space: nowrap;
+  }
+
+  &__status-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
     font-family: $font-sans;
     font-size: 11px;
     font-weight: 600;
+    white-space: nowrap;
     background-color: $color-surface-container;
     color: $color-obsidian;
 
@@ -1359,20 +1534,25 @@
   }
 
   &__yearly-chart {
+    flex: 1;
     display: flex;
     flex-direction: column;
+    justify-content: space-between;
     gap: $space-md;
-    margin-top: $space-sm;
+    margin-top: $space-xs;
   }
 
   &__yearly-bars {
-    height: 190px;
+    flex: 1;
+    min-height: 260px;
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
     gap: 6px;
     padding-top: $space-md;
     overflow-x: auto;
+    background-image: linear-gradient(to bottom, rgba($color-obsidian, 0.05) 1px, transparent 1px);
+    background-size: 100% 25%;
   }
 
   &__yearly-col {
@@ -1426,6 +1606,7 @@
     font-size: 10px;
     font-weight: 600;
     color: $color-obsidian;
+    white-space: nowrap;
   }
 
   &__table-toggle-btn {
