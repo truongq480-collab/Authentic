@@ -407,10 +407,10 @@
                   [title]="m.month + ' - Tổng: ' + (m.totalRevenue | currencyVnd) + ' (' + m.ordersCount + ' đơn)'">
                   <div
                     class="admin-dashboard__yearly-seg admin-dashboard__yearly-seg--fullbox"
-                    [style.height.%]="m.fullboxRevenue > 0 ? Math.max(10, (m.fullboxRevenue / maxMonthlyRevenue()) * 80) : 0"></div>
+                    [style.height.%]="m.fullboxHeightPercent"></div>
                   <div
                     class="admin-dashboard__yearly-seg admin-dashboard__yearly-seg--decant"
-                    [style.height.%]="m.decantRevenue > 0 ? Math.max(12, (m.decantRevenue / maxMonthlyRevenue()) * 80) : 2"></div>
+                    [style.height.%]="m.decantHeightPercent"></div>
                 </div>
                 <span class="admin-dashboard__yearly-label font-label">{{ m.month }}</span>
                 <span class="admin-dashboard__yearly-val font-mono">{{ m.ordersCount }}đ</span>

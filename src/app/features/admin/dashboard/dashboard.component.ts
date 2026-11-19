@@ -28,6 +28,8 @@ export interface MonthlyRevenueData {
   fullboxRevenue: number;
   totalRevenue: number;
   ordersCount: number;
+  decantHeightPercent: number;
+  fullboxHeightPercent: number;
 }
 
 export interface DailyRevenueData {
@@ -413,13 +415,24 @@ export class DashboardComponent implements OnInit {
       }
     }
 
-    return Array.from(monthMap.entries()).map(([m, val]) => ({
+    const entries = Array.from(monthMap.entries());
+    const maxMonthRev = Math.max(1, ...entries.map(([, val]) => val.totalRevenue));
+
+    return entries.map(([m, val]) => ({
       month: 'T' + m,
       monthNum: m,
       decantRevenue: val.decantRevenue,
       fullboxRevenue: val.fullboxRevenue,
       totalRevenue: val.totalRevenue,
       ordersCount: val.ordersCount,
+      decantHeightPercent:
+        val.decantRevenue > 0
+          ? Math.max(12, Math.round((val.decantRevenue / maxMonthRev) * 80))
+          : 2,
+      fullboxHeightPercent:
+        val.fullboxRevenue > 0
+          ? Math.max(10, Math.round((val.fullboxRevenue / maxMonthRev) * 80))
+          : 0,
     }));
   });
 
