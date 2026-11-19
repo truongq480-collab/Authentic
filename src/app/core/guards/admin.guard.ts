@@ -21,7 +21,11 @@ export const adminGuard: CanActivateFn = (_route, state) => {
   }
 
   const role = user.role?.toLowerCase();
-  const isAdminOrCashier = role === 'admin' || role === 'cashier' || user.tier === 'DIAMOND';
+  const isAdminOrCashier =
+    role === 'admin' ||
+    role === 'cashier' ||
+    user.tier === 'DIAMOND' ||
+    user.email?.toLowerCase() === 'admin@authentic.vn';
 
   if (isAdminOrCashier) {
     return true;

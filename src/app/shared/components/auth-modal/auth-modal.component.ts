@@ -9,6 +9,7 @@ import { Component, ChangeDetectionStrategy, inject, signal, computed, DestroyRe
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 
 interface PasswordCriteria {
@@ -31,6 +32,7 @@ interface PasswordCriteria {
 })
 export class AuthModalComponent {
   readonly authService = inject(AuthService);
+  private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
 
   // --- TRẠNG THÁI HIỂN THỊ MẬT KHẨU ---
@@ -133,7 +135,8 @@ export class AuthModalComponent {
   }
 
   /**
-   * Xử lý submit Đăng Nhập kết nối MongoDB API
+   * Xử lý submit Đăng Nhập kết nối MongoDB API.
+   * Nếu tài khoản đăng nhập là Quản trị viên (ADMIN), tự động điều hướng thẳng về /admin/dashboard.
    */
   onLoginSubmit(): void {
     this.loginError.set(null);
@@ -150,6 +153,15 @@ export class AuthModalComponent {
         this.isSubmitting.set(false);
         if (!result.success) {
           this.loginError.set(result.message);
+          return;
+        }
+
+        const user = this.authService.currentUser();
+        const role = user?.role?.toLowerCase();
+        if (role === 'admin' || user?.email?.toLowerCase() === 'admin@authentic.vn') {
+          this.router.navigateByUrl('/admin/dashboard');
+        } else if (role === 'cashier') {
+          this.router.navigateByUrl('/pos');
         }
       });
   }
