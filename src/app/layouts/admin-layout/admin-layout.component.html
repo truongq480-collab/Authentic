@@ -1,23 +1,28 @@
 <div class="admin-layout" [class.admin-layout--collapsed]="isSidebarCollapsed()">
   <!-- Fixed Left Sidebar (w-72 / 288px or 72px when collapsed) -->
   <aside class="admin-layout__sidebar" aria-label="Thanh điều hướng phân hệ quản trị">
-    <!-- Brand Logo & Name Header -->
-    <a
-      routerLink="/admin/dashboard"
-      class="admin-layout__brand"
-      [title]="isSidebarCollapsed() ? 'L\'ÉLIXIR Atelier Decant Privé' : ''">
-      <img
-        alt="AUTHENTIC Brand Logo"
-        class="admin-layout__logo-img"
-        ngSrc="https://lh3.googleusercontent.com/aida-public/AB6AXuC8iMQZuNkz-jGdCSHCh1yLteTABtLTX9qUNmg_y_RKISL7HEuoeAV4vySkZfgmJCfculiSa3bUgmneDHkclZkc_bT96Bpkt4OV9UcHh0DK12a1703U0qBrVJaYKuxKug73h74Ep_FLevIejNi-oQgklm2hcJxYuKzCVpML5zVsf3L9CI_oX1oFIoYn9MSWPmo1ZWsJUzz8sF_H8uCgCJytlOXk-E9Eqs5sjZ0PZT7yqvUW_DvvN84T2I_PESBV47zLMO0"
-        width="36"
-        height="36"
-        priority />
-      <div class="admin-layout__brand-text">
-        <span class="admin-layout__brand-title font-headline">L'ÉLIXIR</span>
-        <span class="admin-layout__brand-subtitle">Atelier Decant Privé</span>
-      </div>
-    </a>
+    <!-- Brand Logo, Name & Sidebar Toggle Header -->
+    <div class="admin-layout__sidebar-header">
+      <a routerLink="/admin/dashboard" class="admin-layout__brand"
+        [title]="isSidebarCollapsed() ? 'AUTHENTIC Quản Trị' : ''">
+        <img alt="AUTHENTIC Brand Logo" class="admin-layout__logo-img"
+          ngSrc="https://lh3.googleusercontent.com/aida-public/AB6AXuC8iMQZuNkz-jGdCSHCh1yLteTABtLTX9qUNmg_y_RKISL7HEuoeAV4vySkZfgmJCfculiSa3bUgmneDHkclZkc_bT96Bpkt4OV9UcHh0DK12a1703U0qBrVJaYKuxKug73h74Ep_FLevIejNi-oQgklm2hcJxYuKzCVpML5zVsf3L9CI_oX1oFIoYn9MSWPmo1ZWsJUzz8sF_H8uCgCJytlOXk-E9Eqs5sjZ0PZT7yqvUW_DvvN84T2I_PESBV47zLMO0"
+          width="36" height="36" priority />
+        <div class="admin-layout__brand-text">
+          <span class="admin-layout__brand-title font-headline">AUTHENTIC</span>
+          <span class="admin-layout__brand-subtitle">Atelier Decant Privé</span>
+        </div>
+      </a>
+
+      <button type="button" class="admin-layout__toggle-btn" (click)="toggleSidebar()"
+        [attr.aria-expanded]="!isSidebarCollapsed()"
+        [attr.aria-label]="isSidebarCollapsed() ? 'Mở rộng thanh điều hướng (Ctrl+B)' : 'Thu gọn thanh điều hướng (Ctrl+B)'"
+        [title]="isSidebarCollapsed() ? 'Mở rộng sidebar (Ctrl+B)' : 'Thu gọn sidebar (Ctrl+B)'">
+        <span class="material-symbols-outlined text-[20px]">
+          {{ isSidebarCollapsed() ? 'left_panel_open' : 'left_panel_close' }}
+        </span>
+      </button>
+    </div>
 
     <!-- Navigation Menu (8 Phân hệ theo kiến trúc Atelier) -->
     <div class="admin-layout__menu-wrap">
@@ -26,12 +31,8 @@
         <div class="admin-layout__nav-group">
           <p class="admin-layout__group-title">Tổng Quan</p>
           <div class="admin-layout__group-items">
-            <a
-              routerLink="/admin/dashboard"
-              routerLinkActive="admin-layout__link--active"
-              class="admin-layout__link"
-              data-path="dashboard"
-              [title]="isSidebarCollapsed() ? 'Tổng quan' : ''">
+            <a routerLink="/admin/dashboard" routerLinkActive="admin-layout__link--active" class="admin-layout__link"
+              data-path="dashboard" [title]="isSidebarCollapsed() ? 'Tổng quan' : ''">
               <span class="material-symbols-outlined text-[20px]">grid_view</span>
               <span>Tổng quan</span>
             </a>
@@ -42,34 +43,23 @@
         <div class="admin-layout__nav-group">
           <p class="admin-layout__group-title">Sản Phẩm & Kho</p>
           <div class="admin-layout__group-items">
-            <a
-              routerLink="/admin/products"
-              routerLinkActive="admin-layout__link--active"
-              class="admin-layout__link"
-              data-path="products"
-              [title]="isSidebarCollapsed() ? 'Quản lý sản phẩm' : ''">
+            <a routerLink="/admin/products" routerLinkActive="admin-layout__link--active" class="admin-layout__link"
+              data-path="products" [title]="isSidebarCollapsed() ? 'Quản lý sản phẩm' : ''">
               <span class="material-symbols-outlined text-[20px]">liquor</span>
               <span>Quản lý sản phẩm</span>
             </a>
-            <a
-              routerLink="/admin/categories-and-notes"
-              routerLinkActive="admin-layout__link--active"
-              class="admin-layout__link"
-              data-path="categories-and-notes"
+            <a routerLink="/admin/categories-and-notes" routerLinkActive="admin-layout__link--active"
+              class="admin-layout__link" data-path="categories-and-notes"
               [title]="isSidebarCollapsed() ? 'Danh mục & Note hương' : ''">
               <span class="material-symbols-outlined text-[20px]">category</span>
               <span>Danh mục & Note hương</span>
             </a>
-            <a
-              routerLink="/admin/inventory"
-              routerLinkActive="admin-layout__link--active"
-              class="admin-layout__link"
-              data-path="inventory"
-              [title]="isSidebarCollapsed() ? 'Kho Flacon & San Chiết' : ''">
+            <a routerLink="/admin/inventory" routerLinkActive="admin-layout__link--active" class="admin-layout__link"
+              data-path="inventory" [title]="isSidebarCollapsed() ? 'Kho Flacon & San Chiết' : ''">
               <span class="material-symbols-outlined text-[20px]">science</span>
               <span>Kho Flacon & San Chiết</span>
               @if (flaconAlertCount() > 0) {
-                <span class="admin-layout__badge-alert">{{ flaconAlertCount() }}</span>
+              <span class="admin-layout__badge-alert">{{ flaconAlertCount() }}</span>
               }
             </a>
           </div>
@@ -79,24 +69,16 @@
         <div class="admin-layout__nav-group">
           <p class="admin-layout__group-title">Vận Hành</p>
           <div class="admin-layout__group-items">
-            <a
-              routerLink="/admin/orders"
-              routerLinkActive="admin-layout__link--active"
-              class="admin-layout__link"
-              data-path="orders"
-              [title]="isSidebarCollapsed() ? 'Quản lý đơn hàng' : ''">
+            <a routerLink="/admin/orders" routerLinkActive="admin-layout__link--active" class="admin-layout__link"
+              data-path="orders" [title]="isSidebarCollapsed() ? 'Quản lý đơn hàng' : ''">
               <span class="material-symbols-outlined text-[20px]">shopping_bag</span>
               <span>Quản lý đơn hàng</span>
               @if (pendingDecantCount() > 0) {
-                <span class="admin-layout__badge-alert">{{ pendingDecantCount() }}</span>
+              <span class="admin-layout__badge-alert">{{ pendingDecantCount() }}</span>
               }
             </a>
-            <a
-              routerLink="/admin/lab-station"
-              routerLinkActive="admin-layout__link--active"
-              class="admin-layout__link"
-              data-path="lab-station"
-              [title]="isSidebarCollapsed() ? 'Trạm San Chiết Lab' : ''">
+            <a routerLink="/admin/lab-station" routerLinkActive="admin-layout__link--active" class="admin-layout__link"
+              data-path="lab-station" [title]="isSidebarCollapsed() ? 'Trạm San Chiết Lab' : ''">
               <span class="material-symbols-outlined text-[20px]">biotech</span>
               <span>Trạm San Chiết Lab</span>
             </a>
@@ -107,39 +89,23 @@
         <div class="admin-layout__nav-group">
           <p class="admin-layout__group-title">Khách Hàng & Marketing</p>
           <div class="admin-layout__group-items">
-            <a
-              routerLink="/admin/customers"
-              routerLinkActive="admin-layout__link--active"
-              class="admin-layout__link"
-              data-path="customers"
-              [title]="isSidebarCollapsed() ? 'Khách hàng (CRM)' : ''">
+            <a routerLink="/admin/customers" routerLinkActive="admin-layout__link--active" class="admin-layout__link"
+              data-path="customers" [title]="isSidebarCollapsed() ? 'Khách hàng (CRM)' : ''">
               <span class="material-symbols-outlined text-[20px]">group</span>
               <span>Khách hàng (CRM)</span>
             </a>
-            <a
-              routerLink="/admin/vouchers"
-              routerLinkActive="admin-layout__link--active"
-              class="admin-layout__link"
-              data-path="vouchers"
-              [title]="isSidebarCollapsed() ? 'Khuyến mãi' : ''">
+            <a routerLink="/admin/vouchers" routerLinkActive="admin-layout__link--active" class="admin-layout__link"
+              data-path="vouchers" [title]="isSidebarCollapsed() ? 'Khuyến mãi' : ''">
               <span class="material-symbols-outlined text-[20px]">local_offer</span>
               <span>Khuyến mãi</span>
             </a>
-            <a
-              routerLink="/admin/blog-cms"
-              routerLinkActive="admin-layout__link--active"
-              class="admin-layout__link"
-              data-path="blog-cms"
-              [title]="isSidebarCollapsed() ? 'Bài viết (Blog CMS)' : ''">
+            <a routerLink="/admin/blog-cms" routerLinkActive="admin-layout__link--active" class="admin-layout__link"
+              data-path="blog-cms" [title]="isSidebarCollapsed() ? 'Bài viết (Blog CMS)' : ''">
               <span class="material-symbols-outlined text-[20px]">auto_stories</span>
               <span>Bài viết (Blog CMS)</span>
             </a>
-            <a
-              routerLink="/admin/reviews"
-              routerLinkActive="admin-layout__link--active"
-              class="admin-layout__link"
-              data-path="reviews"
-              [title]="isSidebarCollapsed() ? 'Đánh giá (Reviews)' : ''">
+            <a routerLink="/admin/reviews" routerLinkActive="admin-layout__link--active" class="admin-layout__link"
+              data-path="reviews" [title]="isSidebarCollapsed() ? 'Đánh giá (Reviews)' : ''">
               <span class="material-symbols-outlined text-[20px]">rate_review</span>
               <span>Đánh giá (Reviews)</span>
             </a>
@@ -150,12 +116,8 @@
         <div class="admin-layout__nav-group">
           <p class="admin-layout__group-title">Hệ Thống</p>
           <div class="admin-layout__group-items">
-            <a
-              routerLink="/admin/settings"
-              routerLinkActive="admin-layout__link--active"
-              class="admin-layout__link"
-              data-path="settings"
-              [title]="isSidebarCollapsed() ? 'Cài đặt hệ thống' : ''">
+            <a routerLink="/admin/settings" routerLinkActive="admin-layout__link--active" class="admin-layout__link"
+              data-path="settings" [title]="isSidebarCollapsed() ? 'Cài đặt hệ thống' : ''">
               <span class="material-symbols-outlined text-[20px]">settings</span>
               <span>Cài đặt hệ thống</span>
             </a>
@@ -165,9 +127,7 @@
     </div>
 
     <!-- Bottom Atelier Room Status Pill -->
-    <a
-      routerLink="/admin/inventory"
-      class="admin-layout__lab-box"
+    <a routerLink="/admin/inventory" class="admin-layout__lab-box"
       [title]="isSidebarCollapsed() ? 'Phòng Chiết Atelier (Sẵn sàng)' : 'Đi tới Phòng Chiết Atelier & Quản Lý Flacon'">
       <div class="admin-layout__lab-content">
         <span class="material-symbols-outlined text-primary text-[22px]">science</span>
@@ -184,27 +144,13 @@
   <div class="admin-layout__main">
     <!-- Topbar (h-18, solid Xuan surface) -->
     <header class="admin-layout__topbar">
-      <!-- Left controls: Sidebar toggle & Search -->
+      <!-- Left controls: Search -->
       <div class="admin-layout__topbar-left">
-        <button
-          type="button"
-          class="admin-layout__toggle-btn"
-          (click)="toggleSidebar()"
-          [attr.aria-expanded]="!isSidebarCollapsed()"
-          [attr.aria-label]="isSidebarCollapsed() ? 'Mở rộng thanh điều hướng (Ctrl+B)' : 'Thu gọn thanh điều hướng (Ctrl+B)'"
-          [title]="isSidebarCollapsed() ? 'Mở rộng sidebar (Ctrl+B)' : 'Thu gọn sidebar (Ctrl+B)'">
-          <span class="material-symbols-outlined text-[20px]">
-            {{ isSidebarCollapsed() ? 'menu_open' : 'menu' }}
-          </span>
-        </button>
-
         <!-- Search Input -->
         <div class="admin-layout__search-box">
           <span class="material-symbols-outlined admin-layout__search-icon">search</span>
-          <input
-            class="admin-layout__search-input"
-            placeholder="Tìm kiếm mã đơn hàng, flacon gốc, công thức, khách VIP..."
-            type="text" />
+          <input class="admin-layout__search-input"
+            placeholder="Tìm kiếm mã đơn hàng, sản phẩm, biến thể, khách hàng..." type="text" />
         </div>
       </div>
 
@@ -218,32 +164,23 @@
         </div>
 
         <!-- Notification Bell with Calm Badge -->
-        <a
-          routerLink="/admin/inventory"
-          class="admin-layout__icon-btn"
-          title="Xem cảnh báo Flacon kho chiết"
+        <a routerLink="/admin/inventory" class="admin-layout__icon-btn" title="Xem cảnh báo Flacon kho chiết"
           aria-label="Cảnh báo kho chiết">
           <span class="material-symbols-outlined text-[22px]">notifications</span>
           @if (flaconAlertCount() > 0) {
-            <span class="admin-layout__ping-badge">{{ flaconAlertCount() }}</span>
+          <span class="admin-layout__ping-badge">{{ flaconAlertCount() }}</span>
           }
         </a>
 
         <!-- Dark Mode Toggle -->
-        <button
-          type="button"
-          class="admin-layout__icon-btn"
-          title="Chế độ hiển thị"
-          aria-label="Chế độ hiển thị"
+        <button type="button" class="admin-layout__icon-btn" title="Chế độ hiển thị" aria-label="Chế độ hiển thị"
           (click)="toggleDarkMode()">
           <span class="material-symbols-outlined text-[22px]">dark_mode</span>
         </button>
 
         <!-- Profile Card -->
         <div class="admin-layout__profile-card" [title]="adminEmail()">
-          <img
-            alt="Admin Profile"
-            class="admin-layout__profile-img"
+          <img alt="Admin Profile" class="admin-layout__profile-img"
             src="https://lh3.googleusercontent.com/aida-public/AB6AXuC7_ukFxbKs9uR1Sgudi4MXcMd0FNc_FcVAwYxZ_X8k3EA_staIIWyINjHmdeRROu2GZyk_4uzbS7RpraCHigUknIifUM8S4bmUAYpQAKyMIL9LsYzJuvkAH7eg_ZRTOorVAMqUXyO2rpBP4scFGzMvrN77ZwnSWrxXM8h2gwSS2i40JRwiV8ienEr-iun7v1EbrT9_f7Z5Pqei9x_eW-iVRBfzKkEc7CEDkLw573xFoLhxrg8TnNIUDA" />
           <div class="admin-layout__profile-info">
             <span class="admin-layout__profile-name">{{ adminUser() }}</span>
@@ -252,12 +189,8 @@
         </div>
 
         <!-- Logout Button -->
-        <button
-          type="button"
-          class="admin-layout__logout-btn"
-          (click)="onLogout()"
-          title="Đăng xuất phiên làm việc quản trị"
-          aria-label="Đăng xuất">
+        <button type="button" class="admin-layout__logout-btn" (click)="onLogout()"
+          title="Đăng xuất phiên làm việc quản trị" aria-label="Đăng xuất">
           <span class="material-symbols-outlined text-[18px]">logout</span>
           <span>Đăng xuất</span>
         </button>

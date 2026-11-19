@@ -39,18 +39,26 @@ $motion-spring: 0.25s cubic-bezier(0.16, 1, 0.3, 1);
     overflow-x: hidden;
   }
 
-  &__brand {
+  &__sidebar-header {
     height: $topbar-height;
-    padding: 0 24px;
+    padding: 0 16px 0 20px;
     display: flex;
     align-items: center;
-    gap: 12px;
+    justify-content: space-between;
+    gap: 8px;
     background-color: $color-surface-lowest;
     border-bottom: 1px solid rgba(28, 25, 23, 0.08);
     flex-shrink: 0;
+    transition: padding $motion-spring, justify-content $motion-spring;
+  }
+
+  &__brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
     text-decoration: none;
     cursor: pointer;
-    transition: padding $motion-spring, justify-content $motion-spring;
   }
 
   &__logo-img {
@@ -483,12 +491,12 @@ $motion-spring: 0.25s cubic-bezier(0.16, 1, 0.3, 1);
     .admin-layout__sidebar {
       width: $sidebar-mini-width;
 
-      .admin-layout__brand {
+      .admin-layout__sidebar-header {
         padding: 0;
         justify-content: center;
       }
 
-      .admin-layout__brand-text {
+      .admin-layout__brand {
         display: none;
       }
 
@@ -548,9 +556,13 @@ $motion-spring: 0.25s cubic-bezier(0.16, 1, 0.3, 1);
     &__sidebar {
       width: $sidebar-mini-width;
 
-      .admin-layout__brand {
+      .admin-layout__sidebar-header {
         padding: 0;
         justify-content: center;
+      }
+
+      .admin-layout__brand {
+        display: none;
       }
 
       .admin-layout__brand-text,
@@ -606,8 +618,13 @@ $motion-spring: 0.25s cubic-bezier(0.16, 1, 0.3, 1);
       transform: translateX(-100%);
       width: $sidebar-width;
 
+      .admin-layout__sidebar-header {
+        padding: 0 16px 0 20px;
+        justify-content: space-between;
+      }
+
       .admin-layout__brand {
-        padding: 0 24px;
+        display: flex;
         justify-content: flex-start;
       }
 
