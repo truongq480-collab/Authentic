@@ -82,8 +82,8 @@ export class ProductsComponent implements OnInit {
   readonly concentrationFilter = signal<string>('');
   readonly stockStatusFilter = signal<'all' | 'active' | 'low' | 'hidden'>('all');
 
-  /** Trạng thái sắp xếp trực tiếp trên tiêu đề cột bảng */
-  readonly sortColumn = signal<'name' | 'concentration' | 'stock' | 'price' | 'status' | null>(null);
+  /** Trạng thái sắp xếp trực tiếp trên 3 cột tiêu đề cốt lõi (Tên, Tồn kho, Giá bán) */
+  readonly sortColumn = signal<'name' | 'stock' | 'price' | null>(null);
   readonly sortDirection = signal<'asc' | 'desc'>('asc');
 
   /** Thông báo phản hồi Toast */
@@ -252,11 +252,6 @@ export class ProductsComponent implements OnInit {
     if (!col) return filtered;
 
     const factor = dir === 'asc' ? 1 : -1;
-    const statusRank: Record<AdminProductItem['stockStatus'], number> = {
-      active: 1,
-      low: 2,
-      hidden: 3,
-    };
     const getMinPrice = (item: AdminProductItem): number => {
       if (!item.variants.length) return 0;
       return Math.min(
@@ -272,19 +267,11 @@ export class ProductsComponent implements OnInit {
         case 'name':
           diff = a.name.localeCompare(b.name, 'vi');
           break;
-        case 'concentration':
-          diff =
-            a.concentration.localeCompare(b.concentration, 'vi') ||
-            a.genderLabel.localeCompare(b.genderLabel, 'vi');
-          break;
         case 'stock':
           diff = a.totalStock - b.totalStock || a.lowStockVariantsCount - b.lowStockVariantsCount;
           break;
         case 'price':
           diff = getMinPrice(a) - getMinPrice(b);
-          break;
-        case 'status':
-          diff = statusRank[a.stockStatus] - statusRank[b.stockStatus];
           break;
       }
       return diff * factor;
@@ -292,7 +279,7 @@ export class ProductsComponent implements OnInit {
   });
 
   /** Chuyển đổi sắp xếp cột: tăng dần (asc) -> giảm dần (desc) -> mặc định (null) */
-  toggleSort(column: 'name' | 'concentration' | 'stock' | 'price' | 'status'): void {
+  toggleSort(column: 'name' | 'stock' | 'price'): void {
     if (this.sortColumn() !== column) {
       this.sortColumn.set(column);
       this.sortDirection.set('asc');
@@ -305,7 +292,7 @@ export class ProductsComponent implements OnInit {
     this.currentPage.set(1);
   }
 
-  getAriaSort(column: 'name' | 'concentration' | 'stock' | 'price' | 'status'): 'ascending' | 'descending' | 'none' {
+  getAriaSort(column: 'name' | 'stock' | 'price'): 'ascending' | 'descending' | 'none' {
     if (this.sortColumn() !== column) return 'none';
     return this.sortDirection() === 'asc' ? 'ascending' : 'descending';
   }

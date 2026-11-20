@@ -189,18 +189,7 @@
                 </span>
               </button>
             </th>
-            <th scope="col" class="admin-products__th admin-products__th--spec" [attr.aria-sort]="getAriaSort('concentration')">
-              <button
-                type="button"
-                class="admin-products__sort-btn"
-                [class.admin-products__sort-btn--active]="sortColumn() === 'concentration'"
-                (click)="toggleSort('concentration')">
-                <span>Nồng Độ &amp; Giới Tính</span>
-                <span class="material-symbols-outlined admin-products__sort-icon" aria-hidden="true">
-                  {{ sortColumn() === 'concentration' ? (sortDirection() === 'asc' ? 'arrow_upward' : 'arrow_downward') : 'unfold_more' }}
-                </span>
-              </button>
-            </th>
+            <th scope="col" class="admin-products__th admin-products__th--spec">Nồng Độ &amp; Giới Tính</th>
             <th scope="col" class="admin-products__th admin-products__th--stock" [attr.aria-sort]="getAriaSort('stock')">
               <button
                 type="button"
@@ -225,18 +214,7 @@
                 </span>
               </button>
             </th>
-            <th scope="col" class="admin-products__th admin-products__th--center" [attr.aria-sort]="getAriaSort('status')">
-              <button
-                type="button"
-                class="admin-products__sort-btn admin-products__sort-btn--center"
-                [class.admin-products__sort-btn--active]="sortColumn() === 'status'"
-                (click)="toggleSort('status')">
-                <span>Trạng Thái</span>
-                <span class="material-symbols-outlined admin-products__sort-icon" aria-hidden="true">
-                  {{ sortColumn() === 'status' ? (sortDirection() === 'asc' ? 'arrow_upward' : 'arrow_downward') : 'unfold_more' }}
-                </span>
-              </button>
-            </th>
+            <th scope="col" class="admin-products__th admin-products__th--center">Trạng Thái</th>
             <th scope="col" class="admin-products__th admin-products__th--right">Thao Tác</th>
           </tr>
         </thead>
