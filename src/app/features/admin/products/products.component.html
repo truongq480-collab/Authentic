@@ -1,82 +1,10 @@
 <div class="admin-products">
-  <!-- Top Stat Highlights / Quick Analytics Row -->
-  <section class="admin-products__stats-grid" aria-label="Thống kê tổng quan kho chiết">
-    <!-- Card 1: Tổng Dung Tích Chiết -->
-    <div class="admin-products__stat-card">
-      <div class="admin-products__stat-info">
-        <span class="admin-products__stat-label">Tổng Dung Tích Chiết</span>
-        <div class="admin-products__stat-value-group">
-          <span class="admin-products__stat-number font-headline">{{ totalDecantMl() | number }}</span>
-          <span class="admin-products__stat-unit font-semibold">ml khả dụng</span>
-        </div>
-        <p class="admin-products__stat-desc">
-          <span class="material-symbols-outlined text-[14px] text-tertiary">check_circle</span>
-          <span>{{ activeFlaconBottles() }} chai gốc đang chiết</span>
-        </p>
-      </div>
-      <div class="admin-products__stat-icon-wrap admin-products__stat-icon-wrap--primary">
-        <span class="material-symbols-outlined text-[26px]">water_bottle</span>
-      </div>
-    </div>
-
-    <!-- Card 2: Cảnh Báo Cạn ML -->
-    <div class="admin-products__stat-card">
-      <div class="admin-products__stat-info">
-        <span class="admin-products__stat-label">Cảnh Báo Cạn ML</span>
-        <div class="admin-products__stat-value-group">
-          <span class="admin-products__stat-number admin-products__stat-number--error font-headline">
-            {{ lowStockCount() }}
-          </span>
-          <span class="admin-products__stat-unit admin-products__stat-unit--error">chai &lt; 15ml</span>
-        </div>
-        <p class="admin-products__stat-desc text-error">Cần khui thêm flacon mới</p>
-      </div>
-      <div class="admin-products__stat-icon-wrap admin-products__stat-icon-wrap--error">
-        <span class="material-symbols-outlined text-[26px]">warning</span>
-      </div>
-    </div>
-
-    <!-- Card 3: Sản Phẩm Đang Bán -->
-    <div class="admin-products__stat-card">
-      <div class="admin-products__stat-info">
-        <span class="admin-products__stat-label">Sản Phẩm Đang Bán</span>
-        <div class="admin-products__stat-value-group">
-          <span class="admin-products__stat-number font-headline">{{ totalSkuCount() }}</span>
-          <span class="admin-products__stat-unit text-secondary">mã SKU</span>
-        </div>
-        <p class="admin-products__stat-desc">38 Nhà hương Niche</p>
-      </div>
-      <div class="admin-products__stat-icon-wrap admin-products__stat-icon-wrap--secondary">
-        <span class="material-symbols-outlined text-[26px]">inventory_2</span>
-      </div>
-    </div>
-
-    <!-- Card 4: Tỷ Suất Chiết Trung Bình -->
-    <div class="admin-products__stat-card">
-      <div class="admin-products__stat-info">
-        <span class="admin-products__stat-label">Tỷ Suất Chiết Trung Bình</span>
-        <div class="admin-products__stat-value-group">
-          <span class="admin-products__stat-number admin-products__stat-number--tertiary font-headline">
-            {{ averageMargin() }}%
-          </span>
-          <span class="admin-products__stat-unit text-tertiary">Biên lợi nhuận</span>
-        </div>
-        <p class="admin-products__stat-desc">Decant 10ml dẫn đầu doanh số</p>
-      </div>
-      <div class="admin-products__stat-icon-wrap admin-products__stat-icon-wrap--tertiary">
-        <span class="material-symbols-outlined text-[26px]">trending_up</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- Page Action Bar & Header -->
+  <!-- 1. Top Header Toolbar (Editorial Style, aligned with Dashboard) -->
   <header class="admin-products__header-bar">
     <div class="admin-products__header-left">
-      <h1 class="admin-products__page-title font-headline">
-        Quản Lý Sản Phẩm &amp; Định Cấu Hình Biến Thể Chiết
-      </h1>
+      <h1 class="admin-products__page-title font-headline">Quản Lý Sản Phẩm &amp; Biến Thể Dung Tích</h1>
       <p class="admin-products__page-desc font-body">
-        Kiểm soát lượng ml thực tế từ chai gốc, quản lý tỷ lệ san chiết Vial 2ml, Decant 5ml, 10ml và flacon fullbox nguyên bản.
+        Quản trị danh mục nước hoa (product), bảng giá niêm yết &amp; khuyến mãi (sale_price) và tồn kho biến thể (volume.stock).
       </p>
     </div>
 
@@ -84,31 +12,90 @@
       <button
         type="button"
         class="admin-products__btn-secondary"
-        (click)="exportDataNotification()">
-        <span class="material-symbols-outlined text-[18px]">download</span>
-        <span>Xuất File Excel</span>
-      </button>
-
-      <button
-        type="button"
-        class="admin-products__btn-secondary"
-        (click)="openBulkDrawer()">
-        <span class="material-symbols-outlined text-[18px]">post_add</span>
-        <span>Nhập Kho Chai Gốc Hàng Loạt</span>
+        (click)="exportProductsCsv()">
+        <span class="material-symbols-outlined text-[16px]">file_download</span>
+        <span>Xuất CSV</span>
       </button>
 
       <button
         type="button"
         class="admin-products__btn-primary font-label"
         (click)="openProductDrawer('new')">
-        <span class="material-symbols-outlined text-[18px]">add</span>
-        <span>Thêm Nước Hoa Mới</span>
+        <span class="material-symbols-outlined text-[16px]">add</span>
+        <span>Thêm Sản Phẩm</span>
       </button>
     </div>
   </header>
 
-  <!-- Intelligent Filter Bar -->
-  <section class="admin-products__filter-bar" aria-label="Bộ lọc tìm kiếm và trạng thái kho">
+  <!-- 2. 4 KPI Cards (100% Real Data from ERD product & volume) -->
+  <section class="admin-products__stats-grid" aria-label="Thống kê danh mục sản phẩm">
+    <!-- KPI 1: Tổng sản phẩm (Bảng 2.3 product) -->
+    <article class="admin-products__stat-card">
+      <div class="admin-products__stat-info">
+        <span class="admin-products__stat-label">Sản Phẩm Đang Bán</span>
+        <div class="admin-products__stat-value-group">
+          <span class="admin-products__stat-number font-headline font-mono">{{ activeProductsCount() }}</span>
+          <span class="admin-products__stat-unit">/ {{ totalProductsCount() }} dòng</span>
+        </div>
+        <p class="admin-products__stat-desc">Thuộc {{ uniqueBrandsCount() }} thương hiệu (brands)</p>
+      </div>
+      <div class="admin-products__stat-icon-wrap admin-products__stat-icon-wrap--primary">
+        <span class="material-symbols-outlined text-[24px]">inventory_2</span>
+      </div>
+    </article>
+
+    <!-- KPI 2: Tổng tồn kho biến thể (Bảng 2.5 volume.stock) -->
+    <article class="admin-products__stat-card">
+      <div class="admin-products__stat-info">
+        <span class="admin-products__stat-label">Tổng Tồn Kho Biến Thể</span>
+        <div class="admin-products__stat-value-group">
+          <span class="admin-products__stat-number font-headline font-mono">{{ totalVariantStock() | number }}</span>
+          <span class="admin-products__stat-unit">đơn vị</span>
+        </div>
+        <p class="admin-products__stat-desc">Tổng hợp từ {{ totalVariantsCount() }} biến thể dung tích</p>
+      </div>
+      <div class="admin-products__stat-icon-wrap admin-products__stat-icon-wrap--secondary">
+        <span class="material-symbols-outlined text-[24px]">warehouse</span>
+      </div>
+    </article>
+
+    <!-- KPI 3: Cảnh báo tồn kho thấp (volume.stock <= 15) -->
+    <article class="admin-products__stat-card">
+      <div class="admin-products__stat-info">
+        <span class="admin-products__stat-label">Biến Thể Tồn Thấp</span>
+        <div class="admin-products__stat-value-group">
+          <span class="admin-products__stat-number admin-products__stat-number--error font-headline font-mono">
+            {{ lowStockVariantsCount() }}
+          </span>
+          <span class="admin-products__stat-unit admin-products__stat-unit--error">biến thể ≤ 15 đv</span>
+        </div>
+        <p class="admin-products__stat-desc">Thuộc {{ lowStockProductsCount() }} sản phẩm cần theo dõi</p>
+      </div>
+      <div class="admin-products__stat-icon-wrap admin-products__stat-icon-wrap--error">
+        <span class="material-symbols-outlined text-[24px]">warning</span>
+      </div>
+    </article>
+
+    <!-- KPI 4: Biến thể đang khuyến mãi (volume.sale_price) -->
+    <article class="admin-products__stat-card">
+      <div class="admin-products__stat-info">
+        <span class="admin-products__stat-label">Đang Khuyến Mãi</span>
+        <div class="admin-products__stat-value-group">
+          <span class="admin-products__stat-number admin-products__stat-number--tertiary font-headline font-mono">
+            {{ onSaleVariantsCount() }}
+          </span>
+          <span class="admin-products__stat-unit">biến thể KM</span>
+        </div>
+        <p class="admin-products__stat-desc">Hiển thị tự động trên trang Ưu đãi</p>
+      </div>
+      <div class="admin-products__stat-icon-wrap admin-products__stat-icon-wrap--tertiary">
+        <span class="material-symbols-outlined text-[24px]">sell</span>
+      </div>
+    </article>
+  </section>
+
+  <!-- 3. Filter Bar (Search + Brand + Concentration + Status) -->
+  <section class="admin-products__filter-bar" aria-label="Bộ lọc sản phẩm">
     <div class="admin-products__filter-grid">
       <!-- Search Input -->
       <div class="admin-products__search-field">
@@ -116,87 +103,84 @@
         <input
           type="text"
           class="admin-products__input-search"
-          placeholder="Tìm theo tên nước hoa, thương hiệu, nhóm hương, mã SKU..."
+          placeholder="Tìm theo tên nước hoa, thương hiệu, mã SKU..."
           [ngModel]="searchQuery()"
-          (ngModelChange)="searchQuery.set($event)" />
+          (ngModelChange)="searchQuery.set($event); onFilterChange()" />
       </div>
 
-      <!-- Concentration Dropdown -->
+      <!-- Brand Filter (ERD Bảng 2.1 brands) -->
       <div class="admin-products__filter-select-wrap">
         <select
           class="admin-products__filter-select"
+          aria-label="Lọc theo thương hiệu"
+          [ngModel]="brandFilter()"
+          (ngModelChange)="brandFilter.set($event); onFilterChange()">
+          <option value="">Tất cả thương hiệu ({{ uniqueBrandsCount() }})</option>
+          @for (b of availableBrands(); track b) {
+            <option [value]="b">{{ b }}</option>
+          }
+        </select>
+      </div>
+
+      <!-- Concentration Filter (ERD Bảng 2.3 product.concentration) -->
+      <div class="admin-products__filter-select-wrap">
+        <select
+          class="admin-products__filter-select"
+          aria-label="Lọc theo nồng độ"
           [ngModel]="concentrationFilter()"
-          (ngModelChange)="concentrationFilter.set($event)">
+          (ngModelChange)="concentrationFilter.set($event); onFilterChange()">
           <option value="">Tất cả nồng độ</option>
-          <option value="extrait">Extrait de Parfum (Tinh khiết &gt;25%)</option>
+          <option value="extrait">Extrait de Parfum</option>
           <option value="edp">Eau de Parfum (EDP)</option>
           <option value="edt">Eau de Toilette (EDT)</option>
           <option value="cologne">Eau de Cologne</option>
         </select>
       </div>
 
-      <!-- Scent Family Dropdown -->
-      <div class="admin-products__filter-select-wrap">
-        <select
-          class="admin-products__filter-select"
-          [ngModel]="scentFilter()"
-          (ngModelChange)="scentFilter.set($event)">
-          <option value="">Mọi nhóm hương</option>
-          <option value="woody">Boisé / Hương Gỗ</option>
-          <option value="oriental">Oriental / Phương Đông</option>
-          <option value="floral">Floral / Hoa Cỏ Quý</option>
-          <option value="gourmand">Gourmand / Vị Ngọt Sang Trọng</option>
-          <option value="amber">Ambre / Hổ Phách &amp; Nhựa Cây</option>
-        </select>
-      </div>
-
-      <!-- Stock Status Quick Filter Pills -->
+      <!-- Status Quick Filter Pills -->
       <div class="admin-products__status-pills">
         <button
           type="button"
           class="admin-products__pill-btn"
           [class.admin-products__pill-btn--active]="stockStatusFilter() === 'all'"
-          (click)="stockStatusFilter.set('all')">
-          Tất cả ({{ products().length }})
+          (click)="stockStatusFilter.set('all'); onFilterChange()">
+          Tất cả ({{ totalProductsCount() }})
         </button>
         <button
           type="button"
           class="admin-products__pill-btn"
           [class.admin-products__pill-btn--active]="stockStatusFilter() === 'active'"
-          (click)="stockStatusFilter.set('active')">
+          (click)="stockStatusFilter.set('active'); onFilterChange()">
           Đang bán
         </button>
         <button
           type="button"
           class="admin-products__pill-btn admin-products__pill-btn--warning"
           [class.admin-products__pill-btn--active]="stockStatusFilter() === 'low'"
-          (click)="stockStatusFilter.set('low')">
-          <span class="admin-products__dot-indicator admin-products__dot-indicator--error"></span>
-          <span>&lt;15ml ({{ lowStockCount() }})</span>
+          (click)="stockStatusFilter.set('low'); onFilterChange()">
+          Tồn thấp ({{ lowStockProductsCount() }})
         </button>
         <button
           type="button"
           class="admin-products__pill-btn"
           [class.admin-products__pill-btn--active]="stockStatusFilter() === 'hidden'"
-          (click)="stockStatusFilter.set('hidden')">
+          (click)="stockStatusFilter.set('hidden'); onFilterChange()">
           Tạm ẩn
         </button>
       </div>
     </div>
   </section>
 
-  <!-- Specialized Decant Inventory Table -->
-  <section class="admin-products__table-card" aria-label="Bảng tồn kho chai gốc và biến thể chiết">
+  <!-- 4. ERD-Compliant Products & Volume Variants Table (Fits 100% width with 0 horizontal overflow) -->
+  <section class="admin-products__table-card" aria-label="Bảng danh mục sản phẩm và biến thể dung tích">
     <div class="admin-products__table-container">
       <table class="admin-products__table">
         <thead>
           <tr class="admin-products__thead-tr">
-            <th scope="col" class="admin-products__th">Sản Phẩm &amp; Mã SKU</th>
-            <th scope="col" class="admin-products__th">Nhà Hương &amp; Nồng Độ</th>
-            <th scope="col" class="admin-products__th admin-products__th--inventory">
-              Quản Lý Kho Chai Gốc &amp; Lượng ML
-            </th>
-            <th scope="col" class="admin-products__th">Biến Thể Kích Hoạt &amp; Giá San Chiết</th>
+            <th scope="col" class="admin-products__th admin-products__th--product">Sản Phẩm &amp; Thương Hiệu</th>
+            <th scope="col" class="admin-products__th admin-products__th--spec">Nồng Độ &amp; Giới Tính</th>
+            <th scope="col" class="admin-products__th admin-products__th--stock">Tồn Kho (volume)</th>
+            <th scope="col" class="admin-products__th admin-products__th--variants">Biến Thể &amp; Giá Bán</th>
             <th scope="col" class="admin-products__th admin-products__th--center">Trạng Thái</th>
             <th scope="col" class="admin-products__th admin-products__th--right">Thao Tác</th>
           </tr>
@@ -205,128 +189,91 @@
           @for (p of pagedProducts(); track p.id) {
             <tr
               class="admin-products__tr"
-              [class.admin-products__tr--warning]="p.stockStatus === 'low'"
-              [class.admin-products__tr--hidden]="p.stockStatus === 'hidden'">
-              <!-- Cột 1: Thông tin sản phẩm -->
+              [class.admin-products__tr--hidden]="!p.isActive">
+              <!-- Cột 1: Sản phẩm & Thương hiệu -->
               <td class="admin-products__td">
                 <div class="admin-products__item-row">
-                  <div class="admin-products__thumb-wrap" [class.admin-products__thumb-wrap--grayscale]="p.stockStatus === 'hidden'">
+                  <div class="admin-products__thumb-wrap" [class.admin-products__thumb-wrap--grayscale]="!p.isActive">
                     <img [src]="p.image" [alt]="p.name" class="admin-products__thumb-img" />
-                    @if (p.stockStatus === 'low') {
-                      <span class="admin-products__tag-overlay admin-products__tag-overlay--error">&lt;15ml</span>
-                    } @else if (p.isNiche) {
-                      <span class="admin-products__tag-overlay admin-products__tag-overlay--niche">Niche</span>
-                    }
                   </div>
                   <div class="admin-products__item-meta">
-                    <button
-                      type="button"
-                      class="admin-products__item-title font-headline"
-                      (click)="openProductDrawer('edit', p)">
-                      {{ p.name }}
-                    </button>
-                    <p class="admin-products__item-sku font-mono">SKU: {{ p.sku }}</p>
-                    <p class="admin-products__item-notes italic">{{ p.scentFamilyLabel }}</p>
+                    <div class="admin-products__title-line">
+                      <button
+                        type="button"
+                        class="admin-products__item-title font-headline"
+                        (click)="openProductDrawer('edit', p)">
+                        {{ p.name }}
+                      </button>
+                      @if (p.isHot) {
+                        <span class="admin-products__hot-tag">Nổi bật</span>
+                      }
+                    </div>
+                    <p class="admin-products__item-brand">{{ p.brand }}</p>
+                    <p class="admin-products__item-sku font-mono">{{ p.sku }}</p>
                   </div>
                 </div>
               </td>
 
-              <!-- Cột 2: Nhà hương & Nồng độ -->
+              <!-- Cột 2: Nồng độ & Giới tính -->
               <td class="admin-products__td">
-                <span class="admin-products__brand-name">{{ p.brand }}</span>
                 <span
                   class="admin-products__concentration-badge"
                   [class.admin-products__concentration-badge--extrait]="p.concentrationKey === 'extrait'">
                   {{ p.concentration }}
                 </span>
+                <span class="admin-products__gender-meta">{{ p.genderLabel }}</span>
               </td>
 
-              <!-- Cột 3: Quản lý kho chai gốc & thể tích ML -->
+              <!-- Cột 3: Tồn kho biến thể (ERD Bảng 2.5 volume.stock) -->
               <td class="admin-products__td">
-                <div class="admin-products__juice-manager">
-                  <div class="admin-products__juice-header">
-                    <span
-                      class="admin-products__bottle-count-label"
-                      [class.text-error]="p.stockStatus === 'low'">
-                      @if (p.stockStatus === 'low') {
-                        <span class="material-symbols-outlined text-[14px]">report</span>
-                      }
-                      {{ p.bottleCount }} chai gốc ({{ p.bottleCapacityMl }}ml)
+                <div class="admin-products__stock-summary">
+                  <strong class="admin-products__stock-total font-mono">{{ p.totalStock | number }} đv</strong>
+                  <span class="admin-products__stock-sub">{{ p.variants.length }} biến thể dung tích</span>
+                  @if (p.lowStockVariantsCount > 0) {
+                    <span class="admin-products__stock-warn">
+                      {{ p.lowStockVariantsCount }} biến thể tồn ≤ 15
                     </span>
-                    <span
-                      class="admin-products__juice-ml-ratio font-mono font-bold"
-                      [class.text-error]="p.stockStatus === 'low'"
-                      [class.text-primary]="p.stockStatus !== 'low'">
-                      {{ p.currentJuiceMl }} / {{ p.totalCapacityMl }} ml
-                    </span>
-                  </div>
-
-                  <!-- Thanh tiến trình ML chính xác -->
-                  <div class="admin-products__progress-track">
-                    <div
-                      class="admin-products__progress-fill"
-                      [class.admin-products__progress-fill--error]="p.stockStatus === 'low'"
-                      [class.admin-products__progress-fill--hidden]="p.stockStatus === 'hidden'"
-                      [style.width.%]="p.totalCapacityMl > 0 ? (p.currentJuiceMl / p.totalCapacityMl * 100) : 0">
-                    </div>
-                  </div>
-
-                  <div class="admin-products__juice-subinfo">
-                    <span>{{ p.flaconBreakdown }}</span>
-                    @if (p.stockStatus === 'low') {
-                      <button
-                        type="button"
-                        class="admin-products__refill-link"
-                        (click)="openQuickRefillModal(p)">
-                        + Khui chai mới
-                      </button>
-                    }
-                  </div>
+                  }
                 </div>
               </td>
 
-              <!-- Cột 4: Biến thể kích hoạt & Giá chiết -->
+              <!-- Cột 4: Biến thể & Giá bán (price / sale_price) -->
               <td class="admin-products__td">
                 <div class="admin-products__variants-chip-list">
-                  @for (v of p.variants; track v.name) {
+                  @for (v of p.variants; track v.sku) {
                     <span
                       class="admin-products__variant-chip"
-                      [class.admin-products__variant-chip--disabled]="!v.isActive || v.isOutOfStock">
+                      [class.admin-products__variant-chip--disabled]="!v.isActive"
+                      [class.admin-products__variant-chip--sale]="v.salePrice && v.salePrice < v.price">
                       <span class="admin-products__variant-name">{{ v.volumeMl }}ml:</span>
-                      @if (v.isOutOfStock) {
-                        <strong class="admin-products__variant-price line-through text-secondary">Hết hàng</strong>
+                      @if (v.salePrice && v.salePrice > 0 && v.salePrice < v.price) {
+                        <strong class="admin-products__variant-price text-primary">
+                          {{ v.salePrice | currencyVnd }}
+                        </strong>
+                        <span class="admin-products__chip-sale-tag">KM</span>
                       } @else {
-                        <strong class="admin-products__variant-price font-semibold" [class.text-primary]="v.isActive">
+                        <strong class="admin-products__variant-price">
                           {{ v.price | currencyVnd }}
                         </strong>
-                      }
-                      @if (v.isBestChoice) {
-                        <span class="admin-products__chip-tag">Best</span>
-                      }
-                      @if (!v.isActive && !v.isOutOfStock) {
-                        <span class="text-secondary text-[9px] ml-1">(Khóa)</span>
                       }
                     </span>
                   }
                 </div>
               </td>
 
-              <!-- Cột 5: Trạng thái bán -->
+              <!-- Cột 5: Trạng thái (ERD product.is_active & volume.stock) -->
               <td class="admin-products__td admin-products__td--center">
-                @if (p.stockStatus === 'active') {
-                  <span class="admin-products__status-pill admin-products__status-pill--active">
-                    <span class="admin-products__dot admin-products__dot--primary"></span>
-                    <span>Đang bán</span>
+                @if (!p.isActive) {
+                  <span class="admin-products__status-pill admin-products__status-pill--hidden">
+                    Tạm ẩn
                   </span>
                 } @else if (p.stockStatus === 'low') {
-                  <span class="admin-products__status-pill admin-products__status-pill--error">
-                    <span class="admin-products__dot admin-products__dot--ping"></span>
-                    <span>Sắp hết ml</span>
+                  <span class="admin-products__status-pill admin-products__status-pill--warning">
+                    Tồn thấp
                   </span>
                 } @else {
-                  <span class="admin-products__status-pill admin-products__status-pill--hidden">
-                    <span class="admin-products__dot admin-products__dot--gray"></span>
-                    <span>Tạm ẩn</span>
+                  <span class="admin-products__status-pill admin-products__status-pill--active">
+                    Đang bán
                   </span>
                 }
               </td>
@@ -337,27 +284,18 @@
                   <button
                     type="button"
                     class="admin-products__icon-btn"
-                    title="Cấu hình &amp; Chi tiết"
+                    title="Chỉnh sửa sản phẩm &amp; giá biến thể"
                     (click)="openProductDrawer('edit', p)">
-                    <span class="material-symbols-outlined text-[18px]">tune</span>
+                    <span class="material-symbols-outlined text-[18px]">edit</span>
                   </button>
 
                   <button
                     type="button"
                     class="admin-products__icon-btn"
-                    [class.admin-products__icon-btn--error]="p.stockStatus === 'low'"
-                    title="Cập nhật dung tích khui chiết"
-                    (click)="openQuickRefillModal(p)">
-                    <span class="material-symbols-outlined text-[18px]">colorize</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    class="admin-products__icon-btn"
-                    [title]="p.stockStatus === 'hidden' ? 'Mở hiển thị' : 'Ẩn khỏi catalog'"
+                    [title]="p.isActive ? 'Tạm ẩn sản phẩm' : 'Bật hiển thị sản phẩm'"
                     (click)="toggleProductVisibility(p)">
                     <span class="material-symbols-outlined text-[18px]">
-                      {{ p.stockStatus === 'hidden' ? 'visibility_off' : 'visibility' }}
+                      {{ p.isActive ? 'visibility' : 'visibility_off' }}
                     </span>
                   </button>
                 </div>
@@ -370,7 +308,7 @@
                   <span class="material-symbols-outlined text-[36px] text-muted">search_off</span>
                   <h3 class="admin-products__empty-title font-headline">Không tìm thấy sản phẩm phù hợp</h3>
                   <p class="admin-products__empty-desc">
-                    Không có sản phẩm nào khớp với từ khóa tìm kiếm hoặc bộ lọc hiện tại. Thử xóa bộ lọc để hiển thị lại danh sách.
+                    Không có sản phẩm nào khớp với từ khóa hoặc bộ lọc hiện tại.
                   </p>
                   <button
                     type="button"
@@ -386,13 +324,12 @@
       </table>
     </div>
 
-    <!-- Table Pagination & Decant Summary Footnote -->
+    <!-- Table Footer & Accurate Pagination Summary -->
     <footer class="admin-products__table-footer">
       <div class="admin-products__footer-note">
-        <span>Hiển thị <strong>1 - {{ filteredProducts().length }}</strong> trên tổng số <strong>{{ totalSkuCount() }}</strong> hương thơm</span>
-        <span class="admin-products__footer-divider">|</span>
-        <span class="admin-products__footer-formula italic">
-          Quy tắc trừ kho: Mỗi đơn đặt chiết sẽ tự động trừ ml tương ứng vào chai gốc đang mở.
+        <span>
+          Hiển thị <strong>{{ pageStartIndex() }} – {{ pageEndIndex() }}</strong> trên tổng số
+          <strong>{{ filteredProducts().length }}</strong> sản phẩm ({{ totalVariantsCount() }} biến thể)
         </span>
       </div>
 
@@ -408,27 +345,21 @@
     </footer>
   </section>
 
-  <!-- SLIDE-OVER DRAWER: Thêm / Chỉnh Sửa Biến Thể & Định Mức Giá San Chiết -->
+  <!-- 5. SLIDE-OVER DRAWER: Cấu Hình Sản Phẩm & Biến Thể Dung Tích (Chuẩn ERD) -->
   @if (isDrawerOpen()) {
     <div
       class="admin-products__drawer-portal"
       role="dialog"
       aria-modal="true"
       aria-labelledby="drawer-title">
-      <!-- Backdrop -->
-      <div
-        class="admin-products__drawer-backdrop"
-        (click)="closeProductDrawer()">
-      </div>
+      <div class="admin-products__drawer-backdrop" (click)="closeProductDrawer()"></div>
 
-      <!-- Drawer Content -->
       <div class="admin-products__drawer-container">
-        <!-- Header -->
         <header class="admin-products__drawer-header">
           <div>
-            <span class="admin-products__drawer-eyebrow">Atelier Formulation • Cấu Hình Chi Tiết</span>
+            <span class="admin-products__drawer-eyebrow">ERD: product • volume • product_fragrance</span>
             <h2 class="admin-products__drawer-title font-headline" id="drawer-title">
-              {{ drawerMode() === 'new' ? 'Thêm Nước Hoa Mới & Định Cấu Hình Chiết' : 'Định Cấu Hình Biến Thể & Giá Chiết' }}
+              {{ drawerMode() === 'new' ? 'Thêm Sản Phẩm Nước Hoa Mới' : 'Chỉnh Sửa Sản Phẩm & Biến Thể Dung Tích' }}
             </h2>
           </div>
           <button
@@ -440,13 +371,22 @@
           </button>
         </header>
 
-        <!-- Body (Scrollable) -->
         <div class="admin-products__drawer-body">
-          <!-- Phân Khu 1: Thông Tin Cơ Bản Nước Hoa -->
+          <!-- Phân Khu 1: Thông Tin Chung (Bảng 2.3 product) -->
           <section class="admin-products__drawer-section">
-            <div class="admin-products__section-title-wrap">
-              <span class="admin-products__section-indicator"></span>
-              <h3 class="admin-products__section-title font-headline">1. Hồ Sơ Nước Hoa Cơ Bản</h3>
+            <div class="admin-products__section-title-wrap admin-products__section-title-wrap--between">
+              <div class="admin-products__section-title-wrap">
+                <span class="admin-products__section-indicator"></span>
+                <h3 class="admin-products__section-title font-headline">1. Thông Tin Sản Phẩm (product)</h3>
+              </div>
+              <label class="admin-products__hot-toggle">
+                <input
+                  type="checkbox"
+                  class="admin-products__checkbox"
+                  [checked]="drawerIsHot()"
+                  (change)="drawerIsHot.set(!drawerIsHot())" />
+                <span>Đánh dấu Nổi bật (is_hot)</span>
+              </label>
             </div>
 
             <div class="admin-products__form-grid-2">
@@ -460,154 +400,78 @@
                   placeholder="Ví dụ: Baccarat Rouge 540 Extrait" />
               </div>
               <div>
-                <label class="admin-products__form-label">Nhà Hương (Maison / Brand) *</label>
+                <label class="admin-products__form-label">Thương Hiệu (brands) *</label>
                 <input
                   type="text"
                   class="admin-products__form-input"
                   [ngModel]="drawerBrand()"
                   (ngModelChange)="drawerBrand.set($event)"
-                  placeholder="Ví dụ: Maison Francis Kurkdjian Paris" />
+                  placeholder="Ví dụ: Maison Francis Kurkdjian" />
               </div>
               <div>
-                <label class="admin-products__form-label">Nồng Độ Tinh Dầu *</label>
+                <label class="admin-products__form-label">Nồng Độ (concentration) *</label>
                 <select
                   class="admin-products__form-select"
                   [ngModel]="drawerConcentration()"
                   (ngModelChange)="drawerConcentration.set($event)">
-                  <option>Extrait de Parfum (25% - 40%)</option>
-                  <option>Eau de Parfum (EDP)</option>
-                  <option>Eau de Toilette (EDT)</option>
-                  <option>Parfum Cologne</option>
+                  <option value="Extrait de Parfum">Extrait de Parfum</option>
+                  <option value="Eau de Parfum (EDP)">Eau de Parfum (EDP)</option>
+                  <option value="Eau de Toilette (EDT)">Eau de Toilette (EDT)</option>
+                  <option value="Eau de Cologne">Eau de Cologne</option>
                 </select>
               </div>
               <div>
-                <label class="admin-products__form-label">Phân Loại Giới Tính</label>
+                <label class="admin-products__form-label">Giới Tính (gender)</label>
                 <div class="admin-products__gender-grid">
                   <button
                     type="button"
                     class="admin-products__gender-btn"
-                    [class.admin-products__gender-btn--active]="drawerGender() === 'Homme'"
-                    (click)="drawerGender.set('Homme')">
-                    Nam (Homme)
+                    [class.admin-products__gender-btn--active]="drawerGender() === 'MALE'"
+                    (click)="drawerGender.set('MALE')">
+                    Nam
                   </button>
                   <button
                     type="button"
                     class="admin-products__gender-btn"
-                    [class.admin-products__gender-btn--active]="drawerGender() === 'Femme'"
-                    (click)="drawerGender.set('Femme')">
-                    Nữ (Femme)
+                    [class.admin-products__gender-btn--active]="drawerGender() === 'FEMALE'"
+                    (click)="drawerGender.set('FEMALE')">
+                    Nữ
                   </button>
                   <button
                     type="button"
                     class="admin-products__gender-btn"
-                    [class.admin-products__gender-btn--active]="drawerGender() === 'Unisex'"
-                    (click)="drawerGender.set('Unisex')">
-                    Unisex (Phi giới)
+                    [class.admin-products__gender-btn--active]="drawerGender() === 'UNISEX'"
+                    (click)="drawerGender.set('UNISEX')">
+                    Unisex
                   </button>
                 </div>
               </div>
             </div>
 
             <div>
-              <label class="admin-products__form-label">Mô Tả Cảm Xúc &amp; Phong Cách Hương</label>
+              <label class="admin-products__form-label">Mô Tả Chi Tiết (description)</label>
               <textarea
                 class="admin-products__form-textarea"
                 rows="3"
                 [ngModel]="drawerDescription()"
                 (ngModelChange)="drawerDescription.set($event)"
-                placeholder="Mô tả phong thái, độ bám tỏa, hoàn cảnh xịt phù hợp..."></textarea>
+                placeholder="Mô tả phong thái, độ lưu hương và cảm hứng sáng tạo..."></textarea>
             </div>
           </section>
 
-          <!-- Phân Khu 2: Quản Lý Quy Đổi Kho San Chiết (Inventory Formula) -->
-          <section class="admin-products__drawer-section admin-products__drawer-section--highlight">
-            <div class="admin-products__section-title-wrap admin-products__section-title-wrap--between">
-              <div class="admin-products__section-title-wrap">
-                <span class="admin-products__section-indicator"></span>
-                <h3 class="admin-products__section-title font-headline">
-                  2. Quản Lý Quy Đổi Kho Khui Chiết (Inventory Formula)
-                </h3>
-              </div>
-              <span class="admin-products__tag-auto-deduct font-mono">Tự Động Trừ Dung Tích</span>
-            </div>
-
-            <p class="admin-products__formula-note">
-              Nhập số chai flacon gốc đang dùng trong phòng lab. Hệ thống tự động nhân với thể tích chai để ra tổng số ml khả dụng cho các biến thể decant.
-            </p>
-
-            <div class="admin-products__calc-box">
-              <div class="admin-products__calc-col">
-                <label class="admin-products__form-label">Số Chai Gốc Đang Chiết</label>
-                <div class="admin-products__input-addon-group">
-                  <input
-                    type="number"
-                    min="1"
-                    class="admin-products__form-input font-semibold"
-                    [ngModel]="drawerBottles()"
-                    (ngModelChange)="drawerBottles.set($event)" />
-                  <span class="admin-products__input-addon">Chai</span>
-                </div>
-              </div>
-
-              <div class="admin-products__calc-col">
-                <label class="admin-products__form-label">Dung Tích Chuẩn Chai Gốc</label>
-                <select
-                  class="admin-products__form-select font-semibold"
-                  [ngModel]="drawerBottleMl()"
-                  (ngModelChange)="drawerBottleMl.set($event)">
-                  <option [value]="50">50 ml (Flacon Nhỏ)</option>
-                  <option [value]="70">70 ml (MFK Standard)</option>
-                  <option [value]="100">100 ml (Standard)</option>
-                  <option [value]="250">250 ml (Flacon Thao Tác)</option>
-                </select>
-              </div>
-
-              <div class="admin-products__calc-col">
-                <label class="admin-products__form-label">Tổng Thể Tích Gốc</label>
-                <div class="admin-products__total-ml-box">
-                  <span class="admin-products__total-ml-number font-headline">{{ drawerTotalMl() }} ml</span>
-                  <span class="admin-products__total-ml-tag font-label">Đầy chai</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Hao hụt & Đã chiết thực tế -->
-            <div class="admin-products__deduct-preview-grid">
-              <div class="admin-products__deduct-card">
-                <div>
-                  <span class="admin-products__deduct-title font-semibold">Lượng ML Đã Bán / Chiết:</span>
-                  <span class="admin-products__deduct-subtitle">Ghi nhận từ các đơn 2ml/5ml/10ml</span>
-                </div>
-                <span class="admin-products__deduct-val admin-products__deduct-val--negative font-mono">
-                  -{{ drawerSoldMl() }} ml
-                </span>
-              </div>
-
-              <div class="admin-products__deduct-card">
-                <div>
-                  <span class="admin-products__deduct-title font-semibold">Lượng ML Còn Lại Thực Tế:</span>
-                  <span class="admin-products__deduct-subtitle text-primary">Sẵn sàng chiết tiếp</span>
-                </div>
-                <span class="admin-products__deduct-val admin-products__deduct-val--positive font-mono">
-                  {{ drawerRemainingMl() }} ml
-                </span>
-              </div>
-            </div>
-          </section>
-
-          <!-- Phân Khu 3: Bảng Cài Đặt Biến Thể (Variants) & Tỷ Lệ Giá Chiết -->
+          <!-- Phân Khu 2: Bảng Biến Thể Dung Tích (Bảng 2.5 volume) -->
           <section class="admin-products__drawer-section">
             <div class="admin-products__section-title-wrap admin-products__section-title-wrap--between">
               <div class="admin-products__section-title-wrap">
                 <span class="admin-products__section-indicator"></span>
-                <h3 class="admin-products__section-title font-headline">3. Cài Đặt Biến Thể &amp; Tỷ Lệ Giá Bán</h3>
+                <h3 class="admin-products__section-title font-headline">2. Biến Thể Dung Tích, Giá &amp; Tồn Kho (volume)</h3>
               </div>
               <button
                 type="button"
                 class="admin-products__btn-text"
                 (click)="addNewVariantRow()">
                 <span class="material-symbols-outlined text-[16px]">add_circle</span>
-                <span>Thêm Dung Tích Khác</span>
+                <span>Thêm biến thể</span>
               </button>
             </div>
 
@@ -615,62 +479,66 @@
               <table class="admin-products__drawer-table">
                 <thead>
                   <tr>
-                    <th scope="col">Phân Loại Biến Thể</th>
-                    <th scope="col">Dung Tích Trừ Kho</th>
-                    <th scope="col">Giá Niêm Yết (VND)</th>
-                    <th scope="col">Giá Khuyến Mãi (VND)</th>
-                    <th scope="col">Quy Cách Đóng Gói Decant</th>
-                    <th scope="col" class="text-center">Bán Chạy (Tag)</th>
-                    <th scope="col" class="text-center">Kích Hoạt</th>
+                    <th scope="col">Dung tích (ml)</th>
+                    <th scope="col">Mã SKU</th>
+                    <th scope="col">Giá niêm yết (₫)</th>
+                    <th scope="col">Giá KM (sale_price)</th>
+                    <th scope="col">Tồn kho</th>
+                    <th scope="col" class="text-center">Bán</th>
                   </tr>
                 </thead>
                 <tbody>
-                  @for (v of drawerVariants(); track v.name; let idx = $index) {
-                    <tr [class.admin-products__drawer-tr--best]="v.isBestChoice">
+                  @for (v of drawerVariants(); track v.sku; let idx = $index) {
+                    <tr>
                       <td>
-                        <div class="admin-products__variant-cell-title font-semibold">
-                          {{ v.name }}
-                          @if (v.isBestChoice) {
-                            <span class="admin-products__chip-tag">Best Choice</span>
-                          }
-                          @if (v.salePrice && v.salePrice > 0 && v.salePrice < v.price) {
-                            <span class="admin-products__chip-tag">
-                              -{{ ((v.price - v.salePrice) / v.price * 100) | number:'1.0-0' }}%
-                            </span>
-                          }
+                        <div class="admin-products__vol-input-wrap">
+                          <input
+                            type="number"
+                            min="1"
+                            class="admin-products__variant-num-input font-mono font-semibold"
+                            [ngModel]="v.volumeMl"
+                            (ngModelChange)="v.volumeMl = $event" />
+                          <span>ml</span>
                         </div>
-                        <span class="admin-products__variant-cell-sub">{{ v.subtitle }}</span>
                       </td>
-                      <td class="font-mono font-semibold">{{ v.deductLabel }}</td>
+                      <td>
+                        <input
+                          type="text"
+                          class="admin-products__variant-sku-input font-mono"
+                          [ngModel]="v.sku"
+                          (ngModelChange)="v.sku = $event" />
+                      </td>
                       <td>
                         <input
                           type="number"
+                          min="0"
                           class="admin-products__variant-price-input font-mono font-bold"
                           [ngModel]="v.price"
                           (ngModelChange)="v.price = $event" />
                       </td>
                       <td>
+                        <div class="admin-products__sale-cell">
+                          <input
+                            type="number"
+                            min="0"
+                            class="admin-products__variant-price-input font-mono font-bold"
+                            placeholder="Không KM"
+                            [ngModel]="v.salePrice"
+                            (ngModelChange)="v.salePrice = $event" />
+                          @if (v.salePrice && v.salePrice > 0 && v.salePrice < v.price) {
+                            <span class="admin-products__chip-sale-tag">
+                              -{{ ((v.price - v.salePrice) / v.price * 100) | number:'1.0-0' }}%
+                            </span>
+                          }
+                        </div>
+                      </td>
+                      <td>
                         <input
                           type="number"
-                          class="admin-products__variant-price-input font-mono font-bold"
-                          placeholder="Để trống = Không KM"
-                          [ngModel]="v.salePrice"
-                          (ngModelChange)="v.salePrice = $event" />
-                      </td>
-                      <td class="admin-products__variant-spec-col">
-                        <input
-                          type="text"
-                          class="admin-products__variant-spec-input"
-                          [ngModel]="v.packagingSpec"
-                          (ngModelChange)="v.packagingSpec = $event" />
-                      </td>
-                      <td class="text-center">
-                        <input
-                          type="radio"
-                          name="best_choice_group"
-                          [checked]="v.isBestChoice"
-                          (change)="setBestChoice(idx)"
-                          class="admin-products__radio" />
+                          min="0"
+                          class="admin-products__variant-num-input font-mono font-semibold"
+                          [ngModel]="v.stock"
+                          (ngModelChange)="v.stock = $event" />
                       </td>
                       <td class="text-center">
                         <input
@@ -686,28 +554,24 @@
             </div>
           </section>
 
-          <!-- Phân Khu 4: Kim Tự Tháp Note Hương Trực Quan -->
+          <!-- Phân Khu 3: Kim Tự Tháp Tầng Hương (Bảng 2.7 product_fragrance) -->
           <section class="admin-products__drawer-section">
             <div class="admin-products__section-title-wrap">
               <span class="admin-products__section-indicator"></span>
-              <h3 class="admin-products__section-title font-headline">4. Kim Tự Tháp Tầng Hương (Olfactory Notes)</h3>
+              <h3 class="admin-products__section-title font-headline">3. Tầng Hương Sản Phẩm (product_fragrance)</h3>
             </div>
 
             <div class="admin-products__pyramid-wrap">
-              <!-- Top Notes -->
               <div class="admin-products__tier-box">
                 <div class="admin-products__tier-header">
                   <span class="material-symbols-outlined text-primary text-[18px]">wb_twilight</span>
-                  <span class="admin-products__tier-label font-label">Hương Đầu (Top Notes) - Bay hơi sau 15-30 phút</span>
+                  <span class="admin-products__tier-label font-label">Hương Đầu (TOP)</span>
                 </div>
                 <div class="admin-products__tags-container">
                   @for (note of drawerTopNotes(); track note; let idx = $index) {
                     <span class="admin-products__note-tag">
                       <span>{{ note }}</span>
-                      <button
-                        type="button"
-                        class="admin-products__tag-remove-btn"
-                        (click)="removeNote('top', idx)">
+                      <button type="button" class="admin-products__tag-remove-btn" (click)="removeNote('top', idx)">
                         <span class="material-symbols-outlined text-[14px]">close</span>
                       </button>
                     </span>
@@ -716,25 +580,21 @@
                     #topInput
                     type="text"
                     class="admin-products__add-tag-input"
-                    placeholder="+ Thêm note hương..."
+                    placeholder="+ Thêm nốt hương (Enter)..."
                     (keydown)="addNote('top', $event, topInput)" />
                 </div>
               </div>
 
-              <!-- Heart Notes -->
               <div class="admin-products__tier-box">
                 <div class="admin-products__tier-header">
                   <span class="material-symbols-outlined text-primary text-[18px]">spa</span>
-                  <span class="admin-products__tier-label font-label">Hương Giữa (Heart Notes) - Tâm hồn mùi hương, lưu 3-6 giờ</span>
+                  <span class="admin-products__tier-label font-label">Hương Giữa (HEART)</span>
                 </div>
                 <div class="admin-products__tags-container">
                   @for (note of drawerHeartNotes(); track note; let idx = $index) {
                     <span class="admin-products__note-tag">
                       <span>{{ note }}</span>
-                      <button
-                        type="button"
-                        class="admin-products__tag-remove-btn"
-                        (click)="removeNote('heart', idx)">
+                      <button type="button" class="admin-products__tag-remove-btn" (click)="removeNote('heart', idx)">
                         <span class="material-symbols-outlined text-[14px]">close</span>
                       </button>
                     </span>
@@ -743,25 +603,21 @@
                     #heartInput
                     type="text"
                     class="admin-products__add-tag-input"
-                    placeholder="+ Thêm note hương..."
+                    placeholder="+ Thêm nốt hương (Enter)..."
                     (keydown)="addNote('heart', $event, heartInput)" />
                 </div>
               </div>
 
-              <!-- Base Notes -->
               <div class="admin-products__tier-box">
                 <div class="admin-products__tier-header">
                   <span class="material-symbols-outlined text-primary text-[18px]">forest</span>
-                  <span class="admin-products__tier-label font-label">Hương Cuối (Base Notes) - Lưu hương bền bỉ 8-16 giờ</span>
+                  <span class="admin-products__tier-label font-label">Hương Cuối (BASE)</span>
                 </div>
                 <div class="admin-products__tags-container">
                   @for (note of drawerBaseNotes(); track note; let idx = $index) {
                     <span class="admin-products__note-tag">
                       <span>{{ note }}</span>
-                      <button
-                        type="button"
-                        class="admin-products__tag-remove-btn"
-                        (click)="removeNote('base', idx)">
+                      <button type="button" class="admin-products__tag-remove-btn" (click)="removeNote('base', idx)">
                         <span class="material-symbols-outlined text-[14px]">close</span>
                       </button>
                     </span>
@@ -770,46 +626,39 @@
                     #baseInput
                     type="text"
                     class="admin-products__add-tag-input"
-                    placeholder="+ Thêm note hương..."
+                    placeholder="+ Thêm nốt hương (Enter)..."
                     (keydown)="addNote('base', $event, baseInput)" />
                 </div>
               </div>
             </div>
           </section>
 
-          <!-- Phân Khu 5: Hình Ảnh Chai Gốc & Decant Thực Tế -->
+          <!-- Phân Khu 4: Hình Ảnh Sản Phẩm (Bảng 2.4 product_image) -->
           <section class="admin-products__drawer-section">
             <div class="admin-products__section-title-wrap">
               <span class="admin-products__section-indicator"></span>
-              <h3 class="admin-products__section-title font-headline">5. Hình Ảnh Chai Gốc &amp; Decant Thực Tế</h3>
+              <h3 class="admin-products__section-title font-headline">4. Hình Ảnh Sản Phẩm (product_image)</h3>
             </div>
 
             <div class="admin-products__gallery-grid">
-              <div class="admin-products__gallery-item">
-                <img
-                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuANjy0PMQrgNBra8mYpGfWCwNYKWcimhn324SfzakwAyHH8IO2raOWRugf2x13MdB8S0W0HpN1--a8W7vIArYgBaPoLSSK0R3vgt6Iz-Cs1AVIksvXN5zTYP8xHoesRB2ieFWP6xa5hcfScX_3-ARFAcxP254xWBjSlAkMousRj_V2c0gw0_9cUgRwFop4tKROAx9zk3DlX2Q1UNUUlp36vL9lD0egsQ39cjS9SFeoCYUq4QYmWMSzf0A"
-                  alt="Ảnh chụp chai flacon chính"
-                  class="admin-products__gallery-img" />
-                <span class="admin-products__gallery-badge font-label">Ảnh chính</span>
-              </div>
-
-              <div class="admin-products__gallery-item">
-                <img
-                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuAhy4vqTKJS75puwPHM7hUdTom6EJitOCpP3wBKM2TVsCGnI7avbUOvusoMJHNTRMFC1To_ppRcsYNt5puKOk0Nnk2sPcwxLXxP768KBotb1JopQ5E2LWirZ8p1SR1aorTsLdDs2fvIYN4U_22a9SbAYU7wHqA3huM3gVFMwjoCcaj6I5FhhXgf4drfdfrQk3cP0-MEKTwmT1LPo-e2xAF6hU3rtT3b_jCGT-Mfyvk7FOE38PXxCGF9mw"
-                  alt="Ảnh chụp mẫu ống chiết hoàn thiện"
-                  class="admin-products__gallery-img" />
-              </div>
-
-              <div class="admin-products__upload-tile" (click)="showToast('Chọn ảnh flacon từ thiết bị...')">
-                <span class="material-symbols-outlined text-[28px]">add_photo_alternate</span>
-                <span class="admin-products__upload-label">Tải ảnh mới</span>
-                <span class="admin-products__upload-sub">Tối đa 5MB (PNG/JPG)</span>
-              </div>
+              @for (imgUrl of drawerImages(); track imgUrl; let imgIdx = $index) {
+                <div class="admin-products__gallery-item">
+                  <img [src]="imgUrl" [alt]="drawerName() + ' - ảnh ' + (imgIdx + 1)" class="admin-products__gallery-img" />
+                  @if (imgIdx === 0) {
+                    <span class="admin-products__gallery-badge font-label">Ảnh chính</span>
+                  }
+                </div>
+              } @empty {
+                <div class="admin-products__upload-tile" (click)="showToast('Chọn ảnh sản phẩm từ thiết bị...')">
+                  <span class="material-symbols-outlined text-[28px]">add_photo_alternate</span>
+                  <span class="admin-products__upload-label">Chưa có ảnh</span>
+                  <span class="admin-products__upload-sub">Tải lên PNG/JPG</span>
+                </div>
+              }
             </div>
           </section>
         </div>
 
-        <!-- Drawer Footer Actions -->
         <footer class="admin-products__drawer-footer">
           <button
             type="button"
@@ -818,160 +667,20 @@
             Hủy Thay Đổi
           </button>
 
-          <div class="admin-products__drawer-footer-right">
-            <button
-              type="button"
-              class="admin-products__drawer-btn-preview font-label"
-              (click)="showAtelierPreview()">
-              Xem Trước Catalog
-            </button>
-            <button
-              type="button"
-              class="admin-products__drawer-btn-save font-label"
-              (click)="saveProductConfiguration()">
-              Lưu &amp; Áp Dụng Kho
-            </button>
-          </div>
-        </footer>
-      </div>
-    </div>
-  }
-
-  <!-- MODAL: Cập Nhật Nhanh Dung Tích Chai Gốc / Khui Chai Mới -->
-  @if (isRefillModalOpen()) {
-    <div
-      class="admin-products__modal-portal"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="refill-title">
-      <!-- Backdrop -->
-      <div
-        class="admin-products__modal-backdrop"
-        (click)="closeQuickRefillModal()">
-      </div>
-
-      <!-- Modal Card -->
-      <div class="admin-products__modal-card">
-        <header class="admin-products__modal-header">
-          <div class="admin-products__modal-title-wrap">
-            <div class="admin-products__modal-icon-box">
-              <span class="material-symbols-outlined text-[20px]">colorize</span>
-            </div>
-            <div>
-              <span class="admin-products__modal-eyebrow">Atelier Lab Refill</span>
-              <h3 class="admin-products__modal-title font-headline" id="refill-title">Cập Nhật ML Chai Gốc</h3>
-            </div>
-          </div>
           <button
             type="button"
-            class="admin-products__modal-close-btn"
-            aria-label="Đóng hộp thoại"
-            (click)="closeQuickRefillModal()">
-            <span class="material-symbols-outlined text-[20px]">close</span>
-          </button>
-        </header>
-
-        <p class="admin-products__modal-desc">
-          Thao tác dành cho Chuyên viên Chiết (Sommelier) khi khui thêm flacon mới hoặc hiệu chỉnh thể tích thực tế sau ca làm việc.
-        </p>
-
-        @if (refillProduct(); as item) {
-          <div class="admin-products__modal-body">
-            <!-- Product Brief -->
-            <div class="admin-products__refill-brief">
-              <div class="admin-products__brief-row">
-                <span class="admin-products__brief-label">Sản phẩm:</span>
-                <strong class="admin-products__brief-val">{{ item.name }}</strong>
-              </div>
-              <div class="admin-products__brief-row">
-                <span class="admin-products__brief-label">Mã SKU:</span>
-                <span class="admin-products__brief-val font-mono">{{ item.sku }}</span>
-              </div>
-              <div class="admin-products__brief-row">
-                <span class="admin-products__brief-label">ML hiện hành:</span>
-                <span class="admin-products__brief-val font-mono font-bold text-primary">
-                  {{ item.currentJuiceMl }} / {{ item.totalCapacityMl }} ml
-                </span>
-              </div>
-            </div>
-
-            <!-- Action Switcher -->
-            <div class="admin-products__refill-action-switch">
-              <label class="admin-products__form-label">Hành Động Khui Thêm / Hiệu Chỉnh</label>
-              <div class="admin-products__action-btn-grid">
-                <button
-                  type="button"
-                  class="admin-products__action-toggle-btn"
-                  [class.admin-products__action-toggle-btn--active]="refillAction() === 'add'"
-                  (click)="setRefillAction('add')">
-                  + Khui Chai Mới
-                </button>
-                <button
-                  type="button"
-                  class="admin-products__action-toggle-btn"
-                  [class.admin-products__action-toggle-btn--active]="refillAction() === 'adjust'"
-                  (click)="setRefillAction('adjust')">
-                  Hiệu Chỉnh Hao Hụt
-                </button>
-              </div>
-            </div>
-
-            <!-- Quantity & ML Preview -->
-            @if (refillAction() === 'add') {
-              <div class="admin-products__refill-add-section">
-                <label class="admin-products__form-label">Số Chai Khui Mới</label>
-                <div class="admin-products__refill-qty-row">
-                  <input
-                    type="number"
-                    min="1"
-                    class="admin-products__form-input font-bold"
-                    [ngModel]="refillBottleCount()"
-                    (ngModelChange)="refillBottleCount.set($event)" />
-                  <span class="admin-products__refill-spec-text">x {{ item.bottleCapacityMl }}ml / chai</span>
-                </div>
-                <p class="admin-products__refill-calc-preview text-tertiary">
-                  <span class="material-symbols-outlined text-[14px]">info</span>
-                  <span>Kho sẽ cộng thêm <strong>+{{ refillBottleCount() * item.bottleCapacityMl }} ml</strong> vào lượng sẵn sàng chiết.</span>
-                </p>
-              </div>
-            }
-
-            <!-- Sommelier Note -->
-            <div>
-              <label class="admin-products__form-label">Ghi Chú Ca Chiết / Người Thực Hiện</label>
-              <input
-                type="text"
-                class="admin-products__form-input"
-                [ngModel]="refillNote()"
-                (ngModelChange)="refillNote.set($event)" />
-            </div>
-          </div>
-        }
-
-        <footer class="admin-products__modal-footer">
-          <button
-            type="button"
-            class="admin-products__modal-btn-cancel font-label"
-            (click)="closeQuickRefillModal()">
-            Hủy Bỏ
-          </button>
-          <button
-            type="button"
-            class="admin-products__modal-btn-confirm font-label"
-            (click)="confirmRefillAction()">
-            Xác Nhận Nhập Kho
+            class="admin-products__drawer-btn-save font-label"
+            (click)="saveProductConfiguration()">
+            Lưu Cấu Hình Sản Phẩm
           </button>
         </footer>
       </div>
     </div>
   }
 
-  <!-- Toast / Feedback Toast Notification -->
+  <!-- Toast Feedback -->
   @if (toastMessage()) {
-    <div
-      class="admin-products__toast-portal"
-      role="status"
-      aria-live="polite">
+    <div class="admin-products__toast-portal" role="status" aria-live="polite">
       <span class="material-symbols-outlined text-[20px] text-tertiary">check_circle</span>
       <span class="admin-products__toast-msg">{{ toastMessage() }}</span>
     </div>

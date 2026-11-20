@@ -44,14 +44,16 @@
     font-size: 11px;
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.15em;
+    letter-spacing: 0.12em;
     color: $color-secondary;
+    white-space: nowrap;
   }
 
   &__stat-value-group {
     display: flex;
     align-items: baseline;
-    gap: 8px;
+    gap: 6px;
+    white-space: nowrap;
   }
 
   &__stat-number {
@@ -59,19 +61,22 @@
     font-weight: 700;
     line-height: 1.1;
     color: $color-obsidian;
+    font-variant-numeric: tabular-nums;
 
     &--error {
       color: $color-error;
     }
 
     &--tertiary {
-      color: $color-tertiary;
+      color: $color-primary;
     }
   }
 
   &__stat-unit {
     font-size: 12px;
     color: $color-primary;
+    font-weight: 500;
+    white-space: nowrap;
 
     &--error {
       color: $color-error;
@@ -86,11 +91,12 @@
     display: flex;
     align-items: center;
     gap: 4px;
+    white-space: nowrap;
   }
 
   &__stat-icon-wrap {
-    width: 48px;
-    height: 48px;
+    width: 44px;
+    height: 44px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -108,7 +114,7 @@
 
     &--secondary {
       background-color: $color-surface-container;
-      color: $color-primary-container;
+      color: $color-obsidian;
     }
 
     &--tertiary {
@@ -121,113 +127,96 @@
   &__header-bar {
     display: flex;
     flex-direction: column;
+    justify-content: space-between;
     align-items: flex-start;
-    gap: 16px;
+    gap: $space-md;
     width: 100%;
+    padding: $space-lg;
+    background-color: $color-surface-lowest;
+    box-shadow: $shadow-sm;
+
+    @media (min-width: $breakpoint-desktop) {
+      flex-direction: row;
+      align-items: center;
+    }
   }
 
   &__header-left {
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    width: 100%;
-  }
-
-  &__eyebrow-wrap {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  &__eyebrow-text {
-    font-family: $font-sans;
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.2em;
-    color: $color-primary;
-  }
-
-  &__badge-realtime {
-    padding: 2px 8px;
-    background-color: rgba(140, 94, 40, 0.1);
-    color: $color-primary;
-    font-size: 10px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
+    gap: 4px;
+    flex: 1;
+    min-width: 0;
   }
 
   &__page-title {
-    font-size: 26px;
-    font-weight: 500;
-    letter-spacing: -0.02em;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
     color: $color-obsidian;
-    margin: 2px 0 0 0;
-    white-space: nowrap;
+    margin: 0;
+    line-height: 1.25;
 
-    @media (min-width: $breakpoint-desktop) {
-      font-size: 28px;
+    @media (min-width: $breakpoint-tablet) {
+      font-size: 24px;
     }
   }
 
   &__page-desc {
-    font-size: 12px;
+    font-size: 13px;
     color: $text-secondary;
     margin: 0;
-    max-width: 850px;
     line-height: 1.5;
   }
 
   &__header-actions {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
     gap: 10px;
-    width: 100%;
+    flex-shrink: 0;
   }
 
   &__btn-secondary {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    padding: 10px 16px;
-    background-color: $color-surface-low;
+    gap: 6px;
+    padding: 9px 14px;
+    background-color: $color-surface-container;
     color: $color-obsidian;
     font-family: $font-sans;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.08em;
-    border: 1px solid rgba($color-obsidian, 0.06);
-    box-shadow: $shadow-sm;
+    letter-spacing: 0.06em;
+    border: none;
     cursor: pointer;
+    white-space: nowrap;
     transition: background-color 0.2s ease;
 
     &:hover {
-      background-color: $color-surface-container;
+      background-color: $color-surface-high;
     }
   }
 
   &__btn-primary {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    padding: 10px 20px;
-    background-color: $color-obsidian;
+    gap: 6px;
+    padding: 9px 16px;
+    background-color: $color-primary;
     color: $color-surface-lowest;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.06em;
     border: none;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
     cursor: pointer;
-    transition: all 0.2s ease;
+    white-space: nowrap;
+    transition: background-color 0.2s ease;
 
     &:hover {
-      background-color: $color-primary-container;
-      transform: translateY(-1px);
+      background-color: $color-primary-hover;
     }
   }
 
@@ -377,6 +366,7 @@
 
   &__table {
     width: 100%;
+    table-layout: fixed;
     border-collapse: collapse;
     font-size: 12px;
     text-align: left;
@@ -389,12 +379,12 @@
     font-size: 11px;
     font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.05em;
     border-bottom: 1px solid rgba($color-obsidian, 0.06);
   }
 
   &__th {
-    padding: 10px 14px;
+    padding: 10px 10px;
     font-weight: 600;
     position: sticky;
     top: 0;
@@ -403,43 +393,48 @@
     border-bottom: 1px solid rgba($color-obsidian, 0.08);
     white-space: nowrap;
 
-    &--inventory {
-      min-width: 260px;
-      width: 270px;
+    &--product {
+      width: 28%;
+    }
+
+    &--spec {
+      width: 14%;
+    }
+
+    &--stock {
+      width: 13%;
+    }
+
+    &--variants {
+      width: 28%;
     }
 
     &--center {
       text-align: center;
+      width: 9%;
     }
 
     &--right {
       text-align: right;
+      width: 8%;
     }
   }
 
   &__tr {
-    border-bottom: 1px solid rgba($color-obsidian, 0.04);
+    border-bottom: 1px solid rgba($color-obsidian, 0.05);
     transition: background-color 0.15s ease;
 
     &:hover {
       background-color: rgba($color-surface-low, 0.6);
     }
 
-    &--warning {
-      background-color: rgba(186, 26, 26, 0.04);
-
-      &:hover {
-        background-color: rgba(186, 26, 26, 0.08);
-      }
-    }
-
     &--hidden {
-      opacity: 0.75;
+      opacity: 0.72;
     }
   }
 
   &__td {
-    padding: 9px 14px;
+    padding: 10px 10px;
     vertical-align: middle;
     font-variant-numeric: tabular-nums;
 
@@ -456,12 +451,13 @@
   &__item-row {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
+    min-width: 0;
   }
 
   &__thumb-wrap {
-    width: 42px;
-    height: 48px;
+    width: 40px;
+    height: 44px;
     background-color: $color-surface-container;
     position: relative;
     flex-shrink: 0;
@@ -478,33 +474,19 @@
     object-fit: cover;
   }
 
-  &__tag-overlay {
-    position: absolute;
-    top: 0;
-    left: 0;
-    font-size: 8px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    padding: 1px 3px;
-
-    &--niche {
-      background-color: $color-primary;
-      color: $color-surface-lowest;
-    }
-
-    &--error {
-      background-color: $color-error;
-      color: $color-surface-lowest;
-    }
-  }
-
   &__item-meta {
     display: flex;
     flex-direction: column;
     gap: 2px;
     min-width: 0;
-    max-width: 250px;
+    flex: 1;
+  }
+
+  &__title-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
   }
 
   &__item-title {
@@ -520,7 +502,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
     display: block;
-    width: 100%;
+    min-width: 0;
     transition: color 0.15s ease;
 
     &:hover {
@@ -528,11 +510,68 @@
     }
   }
 
+  &__hot-tag {
+    padding: 1px 5px;
+    background-color: $color-primary-container;
+    color: $color-primary-dark;
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  &__item-brand {
+    font-size: 11px;
+    font-weight: 500;
+    color: $text-secondary;
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
   &__item-sku {
     font-size: 10px;
     color: $color-secondary;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.03em;
     margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__gender-meta {
+    display: block;
+    margin-top: 4px;
+    font-size: 11px;
+    color: $text-secondary;
+    white-space: nowrap;
+  }
+
+  &__stock-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    white-space: nowrap;
+  }
+
+  &__stock-total {
+    font-size: 13px;
+    font-weight: 700;
+    color: $color-obsidian;
+  }
+
+  &__stock-sub {
+    font-size: 11px;
+    color: $text-secondary;
+  }
+
+  &__stock-warn {
+    font-size: 10px;
+    font-weight: 600;
+    color: #8a5a00;
   }
 
   &__empty-cell {
@@ -665,21 +704,26 @@
   &__variants-chip-list {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
-    max-width: 420px;
+    gap: 4px;
   }
 
   &__variant-chip {
     display: inline-flex;
     align-items: center;
-    padding: 4px 8px;
+    padding: 3px 7px;
     background-color: $color-surface-low;
     font-size: 11px;
     color: $color-obsidian;
-    border: 1px solid rgba($color-obsidian, 0.04);
+    border: 1px solid rgba($color-obsidian, 0.05);
+    white-space: nowrap;
 
     &--disabled {
-      opacity: 0.6;
+      opacity: 0.55;
+    }
+
+    &--sale {
+      border-color: rgba($color-primary, 0.3);
+      background-color: rgba($color-primary, 0.05);
     }
   }
 
@@ -689,24 +733,26 @@
   }
 
   &__variant-price {
-    letter-spacing: 0.02em;
+    letter-spacing: 0.01em;
+    font-weight: 600;
   }
 
-  &__chip-tag {
-    margin-left: 6px;
+  &__chip-sale-tag {
+    margin-left: 5px;
     padding: 1px 4px;
     background-color: $color-primary;
     color: $color-surface-lowest;
     font-size: 9px;
     font-weight: 700;
     text-transform: uppercase;
+    white-space: nowrap;
   }
 
   // Status pills
   &__status-pill {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    justify-content: center;
     padding: 4px 10px;
     font-size: 11px;
     font-weight: 600;
@@ -715,6 +761,11 @@
     &--active {
       background-color: $color-surface-container;
       color: $color-primary;
+    }
+
+    &--warning {
+      background-color: rgba(204, 167, 48, 0.22);
+      color: #6b5200;
     }
 
     &--error {
@@ -1206,8 +1257,13 @@
 
     th,
     td {
-      padding: 10px 12px;
+      padding: 10px 10px;
       border-bottom: 1px solid rgba($color-obsidian, 0.04);
+      vertical-align: middle;
+    }
+
+    th {
+      white-space: nowrap;
     }
   }
 
@@ -1228,8 +1284,61 @@
     display: block;
   }
 
+  &__hot-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    color: $color-obsidian;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  &__vol-input-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    color: $text-secondary;
+  }
+
+  &__variant-num-input {
+    width: 64px;
+    padding: 6px 8px;
+    background-color: $color-surface-low;
+    border: 1px solid rgba($color-obsidian, 0.1);
+    font-size: 12px;
+    color: $color-obsidian;
+
+    &:focus {
+      outline: none;
+      border-color: $color-primary;
+    }
+  }
+
+  &__variant-sku-input {
+    width: 165px;
+    padding: 6px 8px;
+    background-color: $color-surface-low;
+    border: 1px solid rgba($color-obsidian, 0.1);
+    font-size: 11px;
+    color: $color-obsidian;
+
+    &:focus {
+      outline: none;
+      border-color: $color-primary;
+    }
+  }
+
+  &__sale-cell {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
   &__variant-price-input {
-    width: 110px;
+    width: 116px;
     padding: 6px 8px;
     background-color: $color-surface-low;
     border: 1px solid rgba($color-obsidian, 0.1);
