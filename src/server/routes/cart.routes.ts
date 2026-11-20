@@ -5,10 +5,12 @@
 
 import { Router } from 'express';
 import { cartController } from '../controllers/cart.controller';
+import { optionalAuth } from '../middlewares/auth.middleware';
 import { validate } from '../middlewares/validate.middleware';
 import { AddToCartSchema, UpdateCartItemSchema, SyncCartSchema } from '../validations/cart.validation';
 
 const router = Router();
+router.use(optionalAuth);
 
 // GET /api/v1/cart - Lấy giỏ hàng
 router.get('/', (req, res, next) => {

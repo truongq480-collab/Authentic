@@ -53,6 +53,24 @@ export function requireAuth(req: AuthenticatedRequest, _res: Response, next: Nex
 }
 
 /**
+ * Middleware giải mã JWT tùy chọn: nếu có Bearer Token hợp lệ thì gắn req.user,
+ * nếu không có hoặc token hết hạn thì tiếp tục để controller tự kiểm tra fallback.
+ */
+export function optionalAuth(req: AuthenticatedRequest, _res: Response, next: NextFunction): void {
+  const authHeader = req.headers.authorization;
+  if (authHeader && authHeader.startsWith('Bearer ')) {
+    const token = authHeader.split(' ')[1];
+    try {
+      const decoded = jwt.verify(token, JWT_SECRET) as AuthJwtPayload;
+      req.user = decoded;
+    } catch {
+      // Bỏ qua token không hợp lệ ở chế độ optionalAuth
+    }
+  }
+  next();
+}
+
+/**
  * Middleware phân quyền theo vai trò (Role-based Guard)
  * @param allowedRoles Mảng các vai trò được phép truy cập
  */

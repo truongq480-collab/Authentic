@@ -5,10 +5,12 @@
 
 import { Router } from 'express';
 import { favoriteController } from '../controllers/favorite.controller';
+import { optionalAuth } from '../middlewares/auth.middleware';
 import { validate } from '../middlewares/validate.middleware';
 import { AddFavoriteSchema, SyncFavoritesSchema } from '../validations/favorite.validation';
 
 const router = Router();
+router.use(optionalAuth);
 
 // GET /api/v1/favorites - Lấy danh sách yêu thích
 router.get('/', (req, res, next) => {

@@ -75,8 +75,7 @@
               [ngSrc]="heroMainImage"
               alt="Baccarat Rouge 540 Extrait de Parfum trên đá Travertine"
               class="editorial-hero__main-img"
-              width="500"
-              height="625"
+              fill
               priority
             />
 
@@ -106,8 +105,7 @@
               [ngSrc]="heroAccentImage"
               alt="Ống chiết thủy tinh nghệ nhân phun sương"
               class="editorial-hero__accent-img"
-              width="240"
-              height="300"
+              fill
             />
           </div>
         </div>
@@ -272,7 +270,7 @@
         @for (cat of categories; track cat.id) {
           <a [routerLink]="['/products']" [queryParams]="cat.queryParam" class="cat-spotlight__card">
             <div class="cat-spotlight__media">
-              <img [ngSrc]="cat.image" [alt]="cat.name" class="cat-spotlight__img" width="380" height="475" />
+              <img [ngSrc]="cat.image" [alt]="cat.name" class="cat-spotlight__img" fill />
               <div class="cat-spotlight__overlay"></div>
               @if (cat.tag) {
                 <span class="cat-spotlight__badge">{{ cat.tag }}</span>
@@ -348,7 +346,7 @@
           <article class="bestseller-card" (click)="navigateToProduct(item)">
             <!-- Khung ảnh sản phẩm -->
             <div class="bestseller-card__media">
-              <img [ngSrc]="item.image" [alt]="item.name" class="bestseller-card__img" width="300" height="400" />
+              <img [ngSrc]="item.image" [alt]="item.name" class="bestseller-card__img" fill />
 
               <!-- Badges -->
               <div class="bestseller-card__badges">

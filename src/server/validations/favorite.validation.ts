@@ -7,6 +7,7 @@ import { z } from 'zod';
 
 export const AddFavoriteSchema = z.object({
   body: z.object({
+    userId: z.string().optional(),
     productId: z.string().min(1, 'Mã sản phẩm không được để trống'),
     perfumeId: z.string().optional(),
     name: z.string().min(1, 'Tên sản phẩm không được để trống'),
@@ -20,6 +21,7 @@ export const AddFavoriteSchema = z.object({
 
 export const SyncFavoritesSchema = z.object({
   body: z.object({
+    userId: z.string().optional(),
     items: z.array(
       z.object({
         productId: z.string().min(1),
