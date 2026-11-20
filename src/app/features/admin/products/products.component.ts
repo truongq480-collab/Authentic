@@ -92,9 +92,6 @@ export class ProductsComponent implements OnInit {
   readonly toastMessage = signal<string | null>(null);
   readonly isSaving = signal<boolean>(false);
 
-  /** Xác nhận xóa sản phẩm */
-  readonly deletingProduct = signal<AdminProductItem | null>(null);
-
   /** Phân trang */
   readonly currentPage = signal<number>(1);
   readonly pageSize = signal<number>(5);
@@ -628,40 +625,6 @@ export class ProductsComponent implements OnInit {
           );
         } else {
           this.showToast('Không thể cập nhật trạng thái trên máy chủ.');
-        }
-      });
-  }
-
-  /** Mở hộp thoại xác nhận xóa sản phẩm */
-  openDeleteModal(item: AdminProductItem): void {
-    this.deletingProduct.set(item);
-  }
-
-  closeDeleteModal(): void {
-    this.deletingProduct.set(null);
-  }
-
-  /** Thực thi xóa sản phẩm khỏi MongoDB (DELETE /api/v1/perfumes/:id) */
-  confirmDeleteProduct(): void {
-    const target = this.deletingProduct();
-    if (!target || this.isSaving()) return;
-
-    this.isSaving.set(true);
-    this.apiService
-      .deletePerfumeApi(target.id)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((ok) => {
-        this.isSaving.set(false);
-        this.deletingProduct.set(null);
-        if (ok) {
-          this.products.update((list) => list.filter((p) => p.id !== target.id));
-          const maxPage = Math.max(1, Math.ceil(this.filteredProducts().length / this.pageSize()));
-          if (this.currentPage() > maxPage) {
-            this.currentPage.set(maxPage);
-          }
-          this.showToast(`Đã xóa sản phẩm "${target.name}" khỏi cơ sở dữ liệu.`);
-        } else {
-          this.showToast('Không thể xóa sản phẩm trên máy chủ. Vui lòng thử lại.');
         }
       });
   }

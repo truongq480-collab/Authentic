@@ -331,14 +331,6 @@
                       {{ p.isActive ? 'visibility' : 'visibility_off' }}
                     </span>
                   </button>
-
-                  <button
-                    type="button"
-                    class="admin-products__icon-btn admin-products__icon-btn--error"
-                    title="Xóa sản phẩm"
-                    (click)="openDeleteModal(p)">
-                    <span class="material-symbols-outlined text-[18px]">delete_outline</span>
-                  </button>
                 </div>
               </td>
             </tr>
@@ -777,40 +769,6 @@
             [disabled]="isSaving()"
             (click)="saveProductConfiguration()">
             {{ isSaving() ? 'Đang lưu vào MongoDB...' : 'Lưu Cấu Hình Sản Phẩm' }}
-          </button>
-        </footer>
-      </div>
-    </div>
-  }
-
-  <!-- 6. MODAL XÁC NHẬN XÓA SẢN PHẨM -->
-  @if (deletingProduct(); as target) {
-    <div
-      class="admin-products__modal-portal"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="delete-prod-title">
-      <div class="admin-products__modal-backdrop" (click)="closeDeleteModal()"></div>
-      <div class="admin-products__modal-card">
-        <header class="admin-products__modal-header">
-          <h3 class="admin-products__modal-title font-headline" id="delete-prod-title">Xác Nhận Xóa Sản Phẩm</h3>
-          <button type="button" class="admin-products__modal-close-btn" aria-label="Đóng" (click)="closeDeleteModal()">
-            <span class="material-symbols-outlined text-[20px]">close</span>
-          </button>
-        </header>
-        <p class="admin-products__modal-desc">
-          Bạn có chắc chắn muốn xóa vĩnh viễn <strong>{{ target.name }}</strong> ({{ target.brand }} — {{ target.variants.length }} biến thể) khỏi cơ sở dữ liệu MongoDB? Thao tác này không thể hoàn tác.
-        </p>
-        <footer class="admin-products__modal-footer">
-          <button type="button" class="admin-products__modal-btn-cancel font-label" (click)="closeDeleteModal()">
-            Hủy Bỏ
-          </button>
-          <button
-            type="button"
-            class="admin-products__modal-btn-danger font-label"
-            [disabled]="isSaving()"
-            (click)="confirmDeleteProduct()">
-            {{ isSaving() ? 'Đang xóa...' : 'Xác Nhận Xóa' }}
           </button>
         </footer>
       </div>
