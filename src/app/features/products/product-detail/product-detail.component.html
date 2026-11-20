@@ -311,7 +311,8 @@
       </div>
     </section>
 
-    <!-- 3. CẤU TRÚC KHỨU GIÁC: KIM TỰ THÁP 3 TẦNG HƯƠNG & ĐẶC TÍNH HIỆU NĂNG -->
+    <!-- 3. CẤU TRÚC KHỨU GIÁC: KIM TỰ THÁP 3 TẦNG HƯƠNG & ĐẶC TÍNH HIỆU NĂNG (Chỉ hiển thị cho sản phẩm có tầng hương) -->
+    @if (item.scentNotes.top.length > 0 || item.scentNotes.middle.length > 0 || item.scentNotes.base.length > 0) {
     <section class="pdp-pyramid-section">
       <div class="pdp-container">
         <div class="pdp-section-header">
@@ -437,6 +438,7 @@
         </div>
       </div>
     </section>
+    }
 
     <!-- 4. NGHỆ THUẬT SAN CHIẾT: 4 BƯỚC CHIẾT VÔ TRÙNG KHÉP KÍN -->
     <section class="pdp-sterile-section">

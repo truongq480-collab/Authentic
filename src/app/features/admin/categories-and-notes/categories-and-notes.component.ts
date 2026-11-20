@@ -200,9 +200,12 @@ export class CategoriesAndNotesComponent implements OnInit {
         counts[catId] = (counts[catId] || 0) + 1;
       }
 
-      const hasFullboxVariant = (p.variants || []).some(
-        (v) => v.isDecant === false || (typeof v.volumeMl === 'number' && v.volumeMl >= 50)
-      );
+      const isPerfumeItem = catId !== 'CAT-COFFRET' && catId !== 'CAT-ACCESSORY';
+      const hasFullboxVariant =
+        isPerfumeItem &&
+        (p.variants || []).some(
+          (v) => v.isDecant === false || (typeof v.volumeMl === 'number' && v.volumeMl >= 50)
+        );
       if (catId === 'CAT-FULLBOX' || hasFullboxVariant) {
         fullboxCount += 1;
       }

@@ -61,6 +61,8 @@ export interface AdminProductItem {
 
 const LOW_STOCK_THRESHOLD = 15;
 
+export type AdminProductTab = 'perfumes' | 'coffret' | 'accessories';
+
 @Component({
   selector: 'app-admin-products',
   imports: [CommonModule, FormsModule, CurrencyVndPipe, PaginationComponent],
@@ -72,8 +74,11 @@ export class ProductsComponent implements OnInit {
   private readonly apiService = inject(ApiService);
   private readonly destroyRef = inject(DestroyRef);
 
-  /** Danh sách sản phẩm nước hoa nạp từ MongoDB REST API (/api/v1/perfumes?includeInactive=true) */
+  /** Danh sách sản phẩm nạp từ MongoDB REST API (/api/v1/perfumes?includeInactive=true) */
   readonly products = signal<AdminProductItem[]>([]);
+
+  /** Tab quản trị hiện tại: Nước hoa | Bộ Quà Tặng Discovery | Phụ Kiện San Chiết */
+  readonly activeTab = signal<AdminProductTab>('perfumes');
 
   /** Danh sách danh mục nạp từ MongoDB (ERD Bảng 2.2 categories) */
   readonly categories = signal<Category[]>([]);
@@ -215,14 +220,53 @@ export class ProductsComponent implements OnInit {
     };
   }
 
-  /** Danh sách thương hiệu thực tế từ MongoDB để lọc (ERD Bảng 2.1 brands) */
+  /** Phân tách 3 nhóm hàng theo ERD `categoryId` */
+  readonly perfumeItems = computed<AdminProductItem[]>(() =>
+    this.products().filter((p) => p.categoryId !== 'CAT-COFFRET' && p.categoryId !== 'CAT-ACCESSORY')
+  );
+
+  readonly coffretItems = computed<AdminProductItem[]>(() =>
+    this.products().filter((p) => p.categoryId === 'CAT-COFFRET')
+  );
+
+  readonly accessoryItems = computed<AdminProductItem[]>(() =>
+    this.products().filter((p) => p.categoryId === 'CAT-ACCESSORY')
+  );
+
+  readonly activeTabItems = computed<AdminProductItem[]>(() => {
+    const tab = this.activeTab();
+    if (tab === 'coffret') return this.coffretItems();
+    if (tab === 'accessories') return this.accessoryItems();
+    return this.perfumeItems();
+  });
+
+  readonly activeTabLowStockCount = computed(() =>
+    this.activeTabItems().filter((p) => p.stockStatus === 'low').length
+  );
+
+  readonly activeTabVariantsCount = computed(() =>
+    this.activeTabItems().reduce((sum, p) => sum + p.variants.length, 0)
+  );
+
+  /** Danh sách thương hiệu thực tế từ nhóm nước hoa để lọc (ERD Bảng 2.1 brands) */
   readonly availableBrands = computed<string[]>(() => {
     const set = new Set<string>();
-    for (const p of this.products()) {
+    for (const p of this.perfumeItems()) {
       if (p.brand) set.add(p.brand);
     }
     return Array.from(set).sort((a, b) => a.localeCompare(b));
   });
+
+  setActiveTab(tab: AdminProductTab): void {
+    if (this.activeTab() === tab) return;
+    this.activeTab.set(tab);
+    this.searchQuery.set('');
+    this.brandFilter.set('');
+    this.concentrationFilter.set('');
+    this.stockStatusFilter.set('all');
+    this.sortColumn.set(null);
+    this.currentPage.set(1);
+  }
 
   // --- 4 CHỈ SỐ KPI THỰC TẾ TỪ ERD (Bảng 2.3 product & 2.5 volume) ---
   readonly totalProductsCount = computed(() => this.products().length);
@@ -249,22 +293,24 @@ export class ProductsComponent implements OnInit {
     this.products().reduce((sum, p) => sum + p.onSaleVariantsCount, 0)
   );
 
-  /** Danh sách sản phẩm sau khi lọc & sắp xếp */
+  /** Danh sách sản phẩm sau khi lọc & sắp xếp theo Tab hiện tại */
   readonly filteredProducts = computed<AdminProductItem[]>(() => {
+    const tab = this.activeTab();
     const q = this.searchQuery().toLowerCase().trim();
-    const brand = this.brandFilter();
-    const conc = this.concentrationFilter();
+    const brand = tab === 'perfumes' ? this.brandFilter() : '';
+    const conc = tab === 'perfumes' ? this.concentrationFilter() : '';
     const status = this.stockStatusFilter();
     const col = this.sortColumn();
     const dir = this.sortDirection();
 
-    const filtered = this.products().filter((p) => {
+    const filtered = this.activeTabItems().filter((p) => {
       const matchQuery =
         !q ||
         p.name.toLowerCase().includes(q) ||
         p.brand.toLowerCase().includes(q) ||
+        p.description.toLowerCase().includes(q) ||
         p.sku.toLowerCase().includes(q) ||
-        p.variants.some((v) => v.sku.toLowerCase().includes(q));
+        p.variants.some((v) => v.sku.toLowerCase().includes(q) || v.name.toLowerCase().includes(q));
 
       const matchBrand = !brand || p.brand === brand;
       const matchConc = !conc || p.concentrationKey === conc;
@@ -352,9 +398,10 @@ export class ProductsComponent implements OnInit {
     this.currentPage.set(1);
   }
 
-  // --- SLIDE-OVER DRAWER (CẤU HÌNH SẢN PHẨM & BIẾN THỂ VOLUME) ---
+  // --- SLIDE-OVER DRAWER (CẤU HÌNH SẢN PHẨM / BỘ QUÀ TẶNG / PHỤ KIỆN) ---
   readonly isDrawerOpen = signal<boolean>(false);
   readonly drawerMode = signal<'new' | 'edit'>('new');
+  readonly drawerType = signal<AdminProductTab>('perfumes');
   readonly editingProductId = signal<string | null>(null);
 
   readonly drawerName = signal<string>('');
@@ -368,30 +415,76 @@ export class ProductsComponent implements OnInit {
   readonly drawerTopNotes = signal<string[]>([]);
   readonly drawerHeartNotes = signal<string[]>([]);
   readonly drawerBaseNotes = signal<string[]>([]);
+  readonly drawerSelectedPerfumeNames = signal<string[]>([]);
   readonly drawerImages = signal<string[]>([]);
   readonly newImageUrl = signal<string>('');
+
+  toggleCoffretPerfume(perfumeName: string): void {
+    this.drawerSelectedPerfumeNames.update((list) =>
+      list.includes(perfumeName) ? list.filter((n) => n !== perfumeName) : [...list, perfumeName]
+    );
+  }
 
   openProductDrawer(mode: 'new' | 'edit', item?: AdminProductItem): void {
     this.drawerMode.set(mode);
     this.newImageUrl.set('');
+
+    const targetType: AdminProductTab =
+      mode === 'edit' && item
+        ? item.categoryId === 'CAT-COFFRET'
+          ? 'coffret'
+          : item.categoryId === 'CAT-ACCESSORY'
+            ? 'accessories'
+            : 'perfumes'
+        : this.activeTab();
+    this.drawerType.set(targetType);
+
     if (mode === 'new' || !item) {
       this.editingProductId.set(null);
       this.drawerName.set('');
-      this.drawerBrand.set('');
-      this.drawerCategoryId.set(this.categories()[0]?.id || '');
-      this.drawerConcentration.set('EDP');
-      this.drawerGender.set('UNISEX');
       this.drawerIsHot.set(false);
       this.drawerDescription.set('');
-      this.drawerVariants.set([
-        { sku: 'NEW-10ML', name: '10ml', volumeMl: 10, price: 790000, salePrice: null, stock: 25, isActive: true },
-        { sku: 'NEW-50ML', name: '50ml', volumeMl: 50, price: 3200000, salePrice: null, stock: 15, isActive: true },
-        { sku: 'NEW-100ML', name: '100ml', volumeMl: 100, price: 5400000, salePrice: null, stock: 10, isActive: true },
-      ]);
-      this.drawerTopNotes.set(['Cam Bergamot']);
-      this.drawerHeartNotes.set(['Hoa diên vĩ']);
-      this.drawerBaseNotes.set(['Gỗ tuyết tùng']);
       this.drawerImages.set([]);
+      this.drawerSelectedPerfumeNames.set([]);
+
+      if (targetType === 'coffret') {
+        this.drawerBrand.set('Authentic Atelier');
+        this.drawerCategoryId.set('CAT-COFFRET');
+        this.drawerConcentration.set('EDP');
+        this.drawerGender.set('UNISEX');
+        this.drawerVariants.set([
+          { sku: 'COFFRET-3X2ML', name: 'Hộp 3×2ml', volumeMl: 6, price: 420000, salePrice: null, stock: 25, isActive: true },
+          { sku: 'COFFRET-3X5ML', name: 'Hộp 3×5ml', volumeMl: 15, price: 890000, salePrice: null, stock: 15, isActive: true },
+        ]);
+        this.drawerTopNotes.set([]);
+        this.drawerHeartNotes.set([]);
+        this.drawerBaseNotes.set([]);
+      } else if (targetType === 'accessories') {
+        this.drawerBrand.set('Authentic Atelier');
+        this.drawerCategoryId.set('CAT-ACCESSORY');
+        this.drawerConcentration.set('EDP');
+        this.drawerGender.set('UNISEX');
+        this.drawerVariants.set([
+          { sku: 'ACC-5ML', name: 'Vỏ chiết 5ml Mạ Vàng', volumeMl: 5, price: 95000, salePrice: null, stock: 50, isActive: true },
+          { sku: 'ACC-10ML', name: 'Vỏ chiết 10ml Mạ Vàng', volumeMl: 10, price: 120000, salePrice: null, stock: 50, isActive: true },
+        ]);
+        this.drawerTopNotes.set([]);
+        this.drawerHeartNotes.set([]);
+        this.drawerBaseNotes.set([]);
+      } else {
+        this.drawerBrand.set('');
+        this.drawerCategoryId.set('CAT-DECANT');
+        this.drawerConcentration.set('EDP');
+        this.drawerGender.set('UNISEX');
+        this.drawerVariants.set([
+          { sku: 'NEW-10ML', name: '10ml', volumeMl: 10, price: 790000, salePrice: null, stock: 25, isActive: true },
+          { sku: 'NEW-50ML', name: '50ml', volumeMl: 50, price: 3200000, salePrice: null, stock: 15, isActive: true },
+          { sku: 'NEW-100ML', name: '100ml', volumeMl: 100, price: 5400000, salePrice: null, stock: 10, isActive: true },
+        ]);
+        this.drawerTopNotes.set(['Cam Bergamot']);
+        this.drawerHeartNotes.set(['Hoa diên vĩ']);
+        this.drawerBaseNotes.set(['Gỗ tuyết tùng']);
+      }
     } else {
       this.editingProductId.set(item.id);
       this.drawerName.set(item.name);
@@ -406,6 +499,15 @@ export class ProductsComponent implements OnInit {
       this.drawerHeartNotes.set([...item.heartNotes]);
       this.drawerBaseNotes.set([...item.baseNotes]);
       this.drawerImages.set([...item.images]);
+
+      if (targetType === 'coffret') {
+        const matchedNames = this.perfumeItems()
+          .map((p) => p.name)
+          .filter((name) => item.description.toLowerCase().includes(name.toLowerCase()));
+        this.drawerSelectedPerfumeNames.set(matchedNames);
+      } else {
+        this.drawerSelectedPerfumeNames.set([]);
+      }
     }
     this.isDrawerOpen.set(true);
   }
@@ -419,6 +521,40 @@ export class ProductsComponent implements OnInit {
       .toUpperCase()
       .replace(/[^A-Z0-9]/g, '')
       .slice(0, 8);
+    const type = this.drawerType();
+
+    if (type === 'coffret') {
+      this.drawerVariants.update((vars) => [
+        ...vars,
+        {
+          sku: `${baseSku || 'COF'}-${vars.length + 1}`,
+          name: 'Hộp 5×2ml',
+          volumeMl: 10,
+          price: 650000,
+          salePrice: null,
+          stock: 20,
+          isActive: true,
+        },
+      ]);
+      return;
+    }
+
+    if (type === 'accessories') {
+      this.drawerVariants.update((vars) => [
+        ...vars,
+        {
+          sku: `${baseSku || 'ACC'}-${vars.length + 1}`,
+          name: 'Phân loại mới (10ml)',
+          volumeMl: 10,
+          price: 150000,
+          salePrice: null,
+          stock: 30,
+          isActive: true,
+        },
+      ]);
+      return;
+    }
+
     this.drawerVariants.update((vars) => [
       ...vars,
       {
@@ -504,9 +640,12 @@ export class ProductsComponent implements OnInit {
       return;
     }
 
+    const type = this.drawerType();
     const cleanedVariants: AdminProductVariant[] = [];
     for (const v of this.drawerVariants()) {
-      const volumeMl = Number(v.volumeMl) || 10;
+      const rawVol = Number(v.volumeMl) || 10;
+      const volumeMl = type === 'perfumes' ? Math.max(1, rawVol) : Math.min(Math.max(1, rawVol), 49);
+      const labelText = (v.name || '').trim() || `${volumeMl}ml`;
       const price = Number(v.price) || 0;
       const stock = Math.max(0, Math.floor(Number(v.stock) || 0));
       const rawSale = v.salePrice;
@@ -517,12 +656,12 @@ export class ProductsComponent implements OnInit {
 
       if (numericSale !== null) {
         if (!Number.isFinite(numericSale) || numericSale <= 0) {
-          this.showToast(`Giá khuyến mãi của biến thể ${volumeMl}ml phải lớn hơn 0!`);
+          this.showToast(`Giá khuyến mãi của biến thể ${labelText} phải lớn hơn 0!`);
           return;
         }
         if (numericSale >= price) {
           this.showToast(
-            `Giá khuyến mãi của biến thể ${volumeMl}ml phải nhỏ hơn giá niêm yết (${price.toLocaleString('vi-VN')}₫)!`
+            `Giá khuyến mãi của biến thể ${labelText} phải nhỏ hơn giá niêm yết (${price.toLocaleString('vi-VN')}₫)!`
           );
           return;
         }
@@ -531,7 +670,7 @@ export class ProductsComponent implements OnInit {
       cleanedVariants.push({
         ...v,
         volumeMl,
-        name: `${volumeMl}ml`,
+        name: type === 'perfumes' ? `${volumeMl}ml` : labelText,
         price,
         stock,
         salePrice: numericSale,
@@ -541,28 +680,56 @@ export class ProductsComponent implements OnInit {
     const apiGender =
       this.drawerGender() === 'MALE' ? 'Men' : this.drawerGender() === 'FEMALE' ? 'Women' : 'Unisex';
 
+    let finalDescription = this.drawerDescription().trim();
+    if (type === 'coffret') {
+      const picked = this.drawerSelectedPerfumeNames();
+      const pickedText = picked.length > 0 ? `Tuyển tập gồm: ${picked.join(', ')}.` : '';
+      if (pickedText && !finalDescription.includes('Tuyển tập gồm:')) {
+        finalDescription = finalDescription ? `${pickedText} ${finalDescription}` : pickedText;
+      }
+      if (!finalDescription) {
+        finalDescription = 'Hộp quà tặng tuyển tập trải nghiệm mùi hương kèm hộp nhung & thiệp sáp Authentic.';
+      }
+    } else if (type === 'accessories') {
+      if (!finalDescription) {
+        finalDescription = 'Phụ kiện san chiết & bảo vệ ống chiết chế tác thủ công cao cấp từ Authentic Atelier.';
+      }
+    } else if (!finalDescription) {
+      finalDescription = 'Hương thơm chế tác cao cấp.';
+    }
+
+    const finalCategoryId =
+      type === 'coffret'
+        ? 'CAT-COFFRET'
+        : type === 'accessories'
+          ? 'CAT-ACCESSORY'
+          : this.drawerCategoryId() || 'CAT-DECANT';
+
     const payload: Record<string, unknown> = {
       name: this.drawerName().trim(),
       brand: this.drawerBrand().trim(),
-      categoryId: this.drawerCategoryId() || undefined,
-      concentration: this.drawerConcentration(),
-      gender: apiGender,
-      description: this.drawerDescription().trim() || 'Hương thơm chế tác cao cấp.',
+      categoryId: finalCategoryId,
+      concentration: type === 'perfumes' ? this.drawerConcentration() : 'EDP',
+      gender: type === 'perfumes' ? apiGender : 'Unisex',
+      description: finalDescription,
       isFeatured: this.drawerIsHot(),
       images: this.drawerImages(),
       thumbnail: this.drawerImages()[0] || 'assets/images/default-perfume.jpg',
-      scentNotes: {
-        topNotes: this.drawerTopNotes(),
-        heartNotes: this.drawerHeartNotes(),
-        baseNotes: this.drawerBaseNotes(),
-      },
+      scentNotes:
+        type === 'perfumes'
+          ? {
+              topNotes: this.drawerTopNotes(),
+              heartNotes: this.drawerHeartNotes(),
+              baseNotes: this.drawerBaseNotes(),
+            }
+          : { topNotes: [], heartNotes: [], baseNotes: [] },
       variants: cleanedVariants.map((v) => ({
         id: v.id,
         sku: v.sku.trim(),
         barcode: v.sku.trim(),
-        label: `${v.volumeMl}ml ${v.volumeMl < 50 ? 'Chiết' : 'Fullbox'}`,
+        label: type === 'perfumes' ? `${v.volumeMl}ml ${v.volumeMl < 50 ? 'Chiết' : 'Fullbox'}` : v.name,
         volumeMl: v.volumeMl,
-        isDecant: v.volumeMl < 50,
+        isDecant: type === 'perfumes' ? v.volumeMl < 50 : true,
         price: v.price,
         salePrice: v.salePrice ?? null,
         stock: v.stock,

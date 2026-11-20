@@ -1968,4 +1968,117 @@
   &__toast-msg {
     letter-spacing: 0.02em;
   }
+
+  // 8. HYBRID 3-TAB NAVIGATION & SPECIALIZED DRAWER CONTROLS
+  &__tabs-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid rgba($color-obsidian, 0.1);
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  &__tab-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 18px;
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: $color-secondary;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 0.18s ease, border-color 0.18s ease;
+
+    &:hover {
+      color: $color-obsidian;
+    }
+
+    &--active {
+      color: $color-primary;
+      border-bottom-color: $color-primary;
+    }
+  }
+
+  &__tab-badge {
+    padding: 2px 7px;
+    font-size: 11px;
+    font-weight: 600;
+    background-color: $color-surface-container;
+    color: $color-obsidian;
+  }
+
+  &__filter-grid--compact {
+    @media (min-width: 1024px) {
+      grid-template-columns: minmax(260px, 1fr) auto;
+    }
+  }
+
+  &__category-chip {
+    display: inline-block;
+    padding: 3px 8px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    background-color: $color-surface-container;
+    color: $color-primary;
+    margin-bottom: 4px;
+  }
+
+  &__coffret-picker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px;
+    background-color: $color-surface-low;
+    border: 1px solid rgba($color-obsidian, 0.08);
+  }
+
+  &__coffret-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 10px;
+    background-color: $color-surface-lowest;
+    border: 1px solid rgba($color-obsidian, 0.14);
+    font-size: 12px;
+    color: $color-obsidian;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+
+    &:hover {
+      border-color: $color-primary;
+    }
+
+    &--selected {
+      background-color: $color-obsidian;
+      border-color: $color-obsidian;
+      color: $color-surface-lowest;
+    }
+  }
+
+  &__variant-label-input {
+    width: 100%;
+    min-width: 130px;
+    padding: 6px 8px;
+    border: 1px solid rgba($color-obsidian, 0.16);
+    background-color: $color-surface-lowest;
+    font-size: 12px;
+    color: $color-obsidian;
+
+    &:focus {
+      outline: none;
+      border-color: $color-primary;
+    }
+  }
 }
