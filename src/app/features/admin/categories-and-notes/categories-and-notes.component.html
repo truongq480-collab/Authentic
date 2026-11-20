@@ -337,7 +337,13 @@
                 <td>
                   <span class="admin-categories__cat-desc">{{ cat.description || 'Danh mục sản phẩm thương mại' }}</span>
                 </td>
-                <td class="text-center">
+                <td
+                  class="text-center"
+                  [title]="
+                    cat.id === 'CAT-FULLBOX'
+                      ? 'Tổng hợp sản phẩm có biến thể nguyên chai (50ml / 100ml Fullbox)'
+                      : 'Số sản phẩm đang gắn vào danh mục này'
+                  ">
                   <strong
                     class="font-mono"
                     [class.admin-categories__zero-val]="getCategoryProductCount(cat.id) === 0">

@@ -182,16 +182,33 @@ export class CategoriesAndNotesComponent implements OnInit {
   readonly categorySearchQuery = signal<string>('');
   readonly categoryStatusFilter = signal<'all' | 'active' | 'hidden'>('all');
 
-  /** Đếm số sản phẩm thực tế thuộc từng danh mục theo `product.categoryId` */
+  /**
+   * Đếm số sản phẩm thực tế thuộc từng danh mục:
+   * - Các danh mục chuẩn: đếm theo khóa ngoại `product.categoryId`.
+   * - Riêng `CAT-FULLBOX` (Nước Hoa Nguyên Seal): tổng hợp tất cả sản phẩm có
+   *   `categoryId === 'CAT-FULLBOX'` HOẶC sở hữu biến thể nguyên chai (`!v.isDecant` hoặc `volumeMl >= 50`, như 50ml / 100ml),
+   *   đồng bộ hoàn toàn với logic lọc Fullbox trên Storefront (`ProductListComponent`).
+   */
   readonly categoryProductCounts = computed<Record<string, number>>(() => {
     const counts: Record<string, number> = {};
+    let fullboxCount = 0;
+
     for (const p of this.rawProducts()) {
       const raw = p as unknown as Record<string, unknown>;
       const catId = typeof raw['categoryId'] === 'string' ? raw['categoryId'] : '';
-      if (catId) {
+      if (catId && catId !== 'CAT-FULLBOX') {
         counts[catId] = (counts[catId] || 0) + 1;
       }
+
+      const hasFullboxVariant = (p.variants || []).some(
+        (v) => v.isDecant === false || (typeof v.volumeMl === 'number' && v.volumeMl >= 50)
+      );
+      if (catId === 'CAT-FULLBOX' || hasFullboxVariant) {
+        fullboxCount += 1;
+      }
     }
+
+    counts['CAT-FULLBOX'] = fullboxCount;
     return counts;
   });
 
