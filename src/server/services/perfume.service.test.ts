@@ -3,8 +3,9 @@
  * @description Unit tests cho tính toán tồn kho biến thể dung tích (Volume Variant Stock theo ERD Bảng 2.5).
  */
 
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { PerfumeService } from './perfume.service';
+import { PerfumeModel } from '../models';
 
 describe('PerfumeService - Quản lý tồn kho biến thể dung tích (ERD Volume Stock)', () => {
   const service = new PerfumeService();
@@ -49,6 +50,59 @@ describe('PerfumeService - Giá khuyến mãi biến thể (ERD Bảng 2.5: volu
   it('từ chối giá khuyến mãi lớn hơn hoặc bằng giá niêm yết', () => {
     expect(service.validateSalePrice(790000, 790000)).toBe('Giá khuyến mãi phải nhỏ hơn giá niêm yết.');
     expect(service.validateSalePrice(790000, 900000)).toBe('Giá khuyến mãi phải nhỏ hơn giá niêm yết.');
+  });
+});
+
+describe('PerfumeService - Admin CRUD sản phẩm & biến thể (POST / PUT / DELETE)', () => {
+  const service = new PerfumeService();
+
+  beforeEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('tạo slug chuẩn URL từ tên nước hoa tiếng Việt và ký tự đặc biệt', () => {
+    expect(service.generateSlug("Angels' Share — Phiên Bản Đặc Biệt")).toBe(
+      'angels-share-phien-ban-dac-biet'
+    );
+  });
+
+  it('createPerfume phải từ chối khi biến thể có salePrice >= price', async () => {
+    await expect(
+      service.createPerfume({
+        name: 'Test Oud',
+        brand: 'Authentic',
+        variants: [{ volumeMl: 10, price: 500000, salePrice: 550000, stock: 10 }],
+      })
+    ).rejects.toThrow('Giá khuyến mãi phải nhỏ hơn giá niêm yết');
+  });
+
+  it('createPerfume tạo sản phẩm hợp lệ kèm Olfactory Pyramid và gọi PerfumeModel.create', async () => {
+    const createSpy = vi
+      .spyOn(PerfumeModel, 'create')
+      .mockImplementation((async (doc: unknown) => doc) as never);
+
+    const created = await service.createPerfume({
+      name: 'Oud Royale',
+      brand: 'Creed',
+      concentration: 'EDP',
+      gender: 'Unisex',
+      scentNotes: { topNotes: ['Cam Bergamot'], heartNotes: ['Trầm hương'], baseNotes: ['Xạ hương'] },
+      variants: [
+        { volumeMl: 10, price: 890000, salePrice: 750000, stock: 20 },
+        { volumeMl: 100, price: 6500000, salePrice: null, stock: 5 },
+      ],
+    });
+
+    expect(createSpy).toHaveBeenCalledTimes(1);
+    expect(created.name).toBe('Oud Royale');
+    expect(created.fullboxPrice).toBe(6500000);
+    expect(created.variants).toHaveLength(2);
+    expect(created.scentNotes.topNotes).toEqual(['Cam Bergamot']);
+  });
+
+  it('deletePerfume ném lỗi 404 khi không tìm thấy sản phẩm', async () => {
+    vi.spyOn(PerfumeModel, 'findOneAndDelete').mockResolvedValueOnce(null as never);
+    await expect(service.deletePerfume('PROD-MISSING')).rejects.toThrow('Không tìm thấy dòng nước hoa');
   });
 });
 

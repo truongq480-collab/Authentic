@@ -9,8 +9,19 @@ import { perfumeService } from '../services/perfume.service';
 export class PerfumeController {
   async getPerfumes(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
-      const { search, brand, concentration, gender, minPrice, maxPrice, isFeatured, sortBy, page, limit } =
-        req.query as Record<string, string | undefined>;
+      const {
+        search,
+        brand,
+        concentration,
+        gender,
+        minPrice,
+        maxPrice,
+        isFeatured,
+        includeInactive,
+        sortBy,
+        page,
+        limit,
+      } = req.query as Record<string, string | undefined>;
 
       const result = await perfumeService.getPerfumes({
         search,
@@ -20,6 +31,7 @@ export class PerfumeController {
         minPrice: minPrice ? Number(minPrice) : undefined,
         maxPrice: maxPrice ? Number(maxPrice) : undefined,
         isFeatured: isFeatured !== undefined ? isFeatured === 'true' : undefined,
+        includeInactive: includeInactive === 'true',
         sortBy: sortBy as 'price-asc' | 'price-desc' | 'rating' | 'name' | 'newest',
         page: page ? Number(page) : 1,
         limit: limit ? Number(limit) : 50,
@@ -62,6 +74,44 @@ export class PerfumeController {
       res.status(200).json({
         success: true,
         data: perfume,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async createPerfume(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const perfume = await perfumeService.createPerfume(req.body);
+      res.status(201).json({
+        success: true,
+        data: perfume,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async updatePerfume(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const id = req.params['id'] as string;
+      const perfume = await perfumeService.updatePerfume(id, req.body);
+      res.status(200).json({
+        success: true,
+        data: perfume,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async deletePerfume(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const id = req.params['id'] as string;
+      const result = await perfumeService.deletePerfume(id);
+      res.status(200).json({
+        success: true,
+        data: result,
       });
     } catch (error) {
       next(error);

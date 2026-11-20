@@ -331,6 +331,14 @@
                       {{ p.isActive ? 'visibility' : 'visibility_off' }}
                     </span>
                   </button>
+
+                  <button
+                    type="button"
+                    class="admin-products__icon-btn admin-products__icon-btn--error"
+                    title="Xóa sản phẩm"
+                    (click)="openDeleteModal(p)">
+                    <span class="material-symbols-outlined text-[18px]">delete_outline</span>
+                  </button>
                 </div>
               </td>
             </tr>
@@ -436,10 +444,28 @@
                 <label class="admin-products__form-label">Thương Hiệu (brands) *</label>
                 <input
                   type="text"
+                  list="admin-brand-suggestions"
                   class="admin-products__form-input"
                   [ngModel]="drawerBrand()"
                   (ngModelChange)="drawerBrand.set($event)"
                   placeholder="Ví dụ: Maison Francis Kurkdjian" />
+                <datalist id="admin-brand-suggestions">
+                  @for (b of availableBrands(); track b) {
+                    <option [value]="b"></option>
+                  }
+                </datalist>
+              </div>
+              <div>
+                <label class="admin-products__form-label">Danh Mục (categories)</label>
+                <select
+                  class="admin-products__form-select"
+                  [ngModel]="drawerCategoryId()"
+                  (ngModelChange)="drawerCategoryId.set($event)">
+                  <option value="">-- Chọn danh mục --</option>
+                  @for (cat of categories(); track cat.id) {
+                    <option [value]="cat.id">{{ cat.name }}</option>
+                  }
+                </select>
               </div>
               <div>
                 <label class="admin-products__form-label">Nồng Độ (concentration) *</label>
@@ -447,13 +473,14 @@
                   class="admin-products__form-select"
                   [ngModel]="drawerConcentration()"
                   (ngModelChange)="drawerConcentration.set($event)">
-                  <option value="Extrait de Parfum">Extrait de Parfum</option>
-                  <option value="Eau de Parfum (EDP)">Eau de Parfum (EDP)</option>
-                  <option value="Eau de Toilette (EDT)">Eau de Toilette (EDT)</option>
-                  <option value="Eau de Cologne">Eau de Cologne</option>
+                  <option value="Extrait">Extrait de Parfum</option>
+                  <option value="Parfum">Parfum</option>
+                  <option value="EDP">Eau de Parfum (EDP)</option>
+                  <option value="EDT">Eau de Toilette (EDT)</option>
+                  <option value="EDC">Eau de Cologne (EDC)</option>
                 </select>
               </div>
-              <div>
+              <div class="admin-products__form-col-full">
                 <label class="admin-products__form-label">Giới Tính (gender)</label>
                 <div class="admin-products__gender-grid">
                   <button
@@ -518,10 +545,11 @@
                     <th scope="col">Giá KM (sale_price)</th>
                     <th scope="col">Tồn kho</th>
                     <th scope="col" class="text-center">Bán</th>
+                    <th scope="col" class="text-center">Xóa</th>
                   </tr>
                 </thead>
                 <tbody>
-                  @for (v of drawerVariants(); track v.sku; let idx = $index) {
+                  @for (v of drawerVariants(); track $index; let idx = $index) {
                     <tr>
                       <td>
                         <div class="admin-products__vol-input-wrap">
@@ -579,6 +607,16 @@
                           [checked]="v.isActive"
                           (change)="v.isActive = !v.isActive"
                           class="admin-products__checkbox" />
+                      </td>
+                      <td class="text-center">
+                        <button
+                          type="button"
+                          class="admin-products__icon-btn admin-products__icon-btn--error"
+                          title="Xóa biến thể này"
+                          [disabled]="drawerVariants().length <= 1"
+                          (click)="removeVariantRow(idx)">
+                          <span class="material-symbols-outlined text-[16px]">delete_outline</span>
+                        </button>
                       </td>
                     </tr>
                   }
@@ -673,19 +711,51 @@
               <h3 class="admin-products__section-title font-headline">4. Hình Ảnh Sản Phẩm (product_image)</h3>
             </div>
 
+            <div class="admin-products__image-add-row">
+              <input
+                type="url"
+                class="admin-products__form-input"
+                placeholder="Nhập đường dẫn ảnh (https://... hoặc assets/...)"
+                [ngModel]="newImageUrl()"
+                (ngModelChange)="newImageUrl.set($event)"
+                (keydown.enter)="$event.preventDefault(); addDrawerImage()" />
+              <button
+                type="button"
+                class="admin-products__btn-secondary"
+                (click)="addDrawerImage()">
+                <span class="material-symbols-outlined text-[16px]">add_photo_alternate</span>
+                <span>Thêm ảnh</span>
+              </button>
+            </div>
+
             <div class="admin-products__gallery-grid">
-              @for (imgUrl of drawerImages(); track imgUrl; let imgIdx = $index) {
+              @for (imgUrl of drawerImages(); track $index; let imgIdx = $index) {
                 <div class="admin-products__gallery-item">
                   <img [src]="imgUrl" [alt]="drawerName() + ' - ảnh ' + (imgIdx + 1)" class="admin-products__gallery-img" />
                   @if (imgIdx === 0) {
                     <span class="admin-products__gallery-badge font-label">Ảnh chính</span>
+                  } @else {
+                    <button
+                      type="button"
+                      class="admin-products__gallery-set-primary"
+                      title="Đặt làm ảnh đại diện chính"
+                      (click)="setPrimaryDrawerImage(imgIdx)">
+                      Đặt chính
+                    </button>
                   }
+                  <button
+                    type="button"
+                    class="admin-products__gallery-remove-btn"
+                    title="Gỡ ảnh này"
+                    (click)="removeDrawerImage(imgIdx)">
+                    <span class="material-symbols-outlined text-[14px]">close</span>
+                  </button>
                 </div>
               } @empty {
-                <div class="admin-products__upload-tile" (click)="showToast('Chọn ảnh sản phẩm từ thiết bị...')">
-                  <span class="material-symbols-outlined text-[28px]">add_photo_alternate</span>
+                <div class="admin-products__upload-tile">
+                  <span class="material-symbols-outlined text-[24px]">image</span>
                   <span class="admin-products__upload-label">Chưa có ảnh</span>
-                  <span class="admin-products__upload-sub">Tải lên PNG/JPG</span>
+                  <span class="admin-products__upload-sub">Dán URL ở ô phía trên</span>
                 </div>
               }
             </div>
@@ -696,6 +766,7 @@
           <button
             type="button"
             class="admin-products__drawer-btn-cancel font-label"
+            [disabled]="isSaving()"
             (click)="closeProductDrawer()">
             Hủy Thay Đổi
           </button>
@@ -703,8 +774,43 @@
           <button
             type="button"
             class="admin-products__drawer-btn-save font-label"
+            [disabled]="isSaving()"
             (click)="saveProductConfiguration()">
-            Lưu Cấu Hình Sản Phẩm
+            {{ isSaving() ? 'Đang lưu vào MongoDB...' : 'Lưu Cấu Hình Sản Phẩm' }}
+          </button>
+        </footer>
+      </div>
+    </div>
+  }
+
+  <!-- 6. MODAL XÁC NHẬN XÓA SẢN PHẨM -->
+  @if (deletingProduct(); as target) {
+    <div
+      class="admin-products__modal-portal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="delete-prod-title">
+      <div class="admin-products__modal-backdrop" (click)="closeDeleteModal()"></div>
+      <div class="admin-products__modal-card">
+        <header class="admin-products__modal-header">
+          <h3 class="admin-products__modal-title font-headline" id="delete-prod-title">Xác Nhận Xóa Sản Phẩm</h3>
+          <button type="button" class="admin-products__modal-close-btn" aria-label="Đóng" (click)="closeDeleteModal()">
+            <span class="material-symbols-outlined text-[20px]">close</span>
+          </button>
+        </header>
+        <p class="admin-products__modal-desc">
+          Bạn có chắc chắn muốn xóa vĩnh viễn <strong>{{ target.name }}</strong> ({{ target.brand }} — {{ target.variants.length }} biến thể) khỏi cơ sở dữ liệu MongoDB? Thao tác này không thể hoàn tác.
+        </p>
+        <footer class="admin-products__modal-footer">
+          <button type="button" class="admin-products__modal-btn-cancel font-label" (click)="closeDeleteModal()">
+            Hủy Bỏ
+          </button>
+          <button
+            type="button"
+            class="admin-products__modal-btn-danger font-label"
+            [disabled]="isSaving()"
+            (click)="confirmDeleteProduct()">
+            {{ isSaving() ? 'Đang xóa...' : 'Xác Nhận Xóa' }}
           </button>
         </footer>
       </div>

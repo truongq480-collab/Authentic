@@ -1,8 +1,9 @@
 /**
  * @file products.component.ts
  * @description Quản lý Danh mục Sản Phẩm & Biến Thể Dung Tích (Admin Products & Volume Variants).
- * Tuân thủ 100% Sơ đồ ERD 17 bảng:
+ * Tuân thủ 100% Sơ đồ ERD 17 bảng & lưu trực tiếp vào MongoDB qua REST API /api/v1/perfumes:
  * - Bảng 2.1 `brands`: Thương hiệu
+ * - Bảng 2.2 `categories`: Danh mục sản phẩm (`category_id`)
  * - Bảng 2.3 `product`: Thông tin chung sản phẩm (name, gender, concentration, description, is_hot, is_active)
  * - Bảng 2.4 `product_image`: Hình ảnh sản phẩm
  * - Bảng 2.5 `volume`: Biến thể dung tích (volume_ml, price, sale_price, stock, sku, is_active)
@@ -14,13 +15,12 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Product } from '../../../core/models/product.model';
+import { Category } from '../../../core/models/category.model';
 import { ApiService } from '../../../core/services/api.service';
 import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
 import { PaginationComponent } from '../../../shared/components/pagination/pagination.component';
 
-/**
- * Biến thể dung tích theo chuẩn Bảng 2.5 `volume`
- */
+/** Biến thể dung tích theo chuẩn Bảng 2.5 `volume` */
 export interface AdminProductVariant {
   id?: string;
   sku: string;
@@ -33,15 +33,14 @@ export interface AdminProductVariant {
   isActive: boolean;
 }
 
-/**
- * Hồ sơ sản phẩm nước hoa chuẩn Bảng 2.3 `product` & quan hệ `volume`, `product_image`, `product_fragrance`
- */
+/** Hồ sơ sản phẩm nước hoa chuẩn Bảng 2.3 `product` & quan hệ `volume`, `product_image`, `product_fragrance` */
 export interface AdminProductItem {
   id: string;
   sku: string;
   name: string;
   brand: string;
-  concentration: string;
+  categoryId: string;
+  concentration: 'EDC' | 'EDT' | 'EDP' | 'Parfum' | 'Extrait';
   concentrationKey: 'extrait' | 'edp' | 'edt' | 'cologne';
   gender: 'MALE' | 'FEMALE' | 'UNISEX';
   genderLabel: string;
@@ -73,8 +72,11 @@ export class ProductsComponent implements OnInit {
   private readonly apiService = inject(ApiService);
   private readonly destroyRef = inject(DestroyRef);
 
-  /** Danh sách sản phẩm nước hoa nạp từ MongoDB REST API (/api/v1/perfumes) */
+  /** Danh sách sản phẩm nước hoa nạp từ MongoDB REST API (/api/v1/perfumes?includeInactive=true) */
   readonly products = signal<AdminProductItem[]>([]);
+
+  /** Danh sách danh mục nạp từ MongoDB (ERD Bảng 2.2 categories) */
+  readonly categories = signal<Category[]>([]);
 
   /** Bộ lọc tìm kiếm chuẩn ERD */
   readonly searchQuery = signal<string>('');
@@ -86,8 +88,12 @@ export class ProductsComponent implements OnInit {
   readonly sortColumn = signal<'name' | 'stock' | 'price' | null>(null);
   readonly sortDirection = signal<'asc' | 'desc'>('asc');
 
-  /** Thông báo phản hồi Toast */
+  /** Thông báo phản hồi Toast & trạng thái đang lưu */
   readonly toastMessage = signal<string | null>(null);
+  readonly isSaving = signal<boolean>(false);
+
+  /** Xác nhận xóa sản phẩm */
+  readonly deletingProduct = signal<AdminProductItem | null>(null);
 
   /** Phân trang */
   readonly currentPage = signal<number>(1);
@@ -100,24 +106,45 @@ export class ProductsComponent implements OnInit {
     }
 
     this.apiService
-      .fetchProducts()
+      .fetchProducts({ includeInactive: true })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((prods) => {
-        if (prods && prods.length > 0) {
+        if (prods) {
           this.products.set(prods.map((p) => this.mapProductToAdminItem(p)));
+        }
+      });
+
+    this.apiService
+      .getCategories()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((cats) => {
+        if (cats && cats.length > 0) {
+          this.categories.set(cats);
         }
       });
   }
 
   private mapProductToAdminItem(p: Product): AdminProductItem {
-    const concLower = (p.concentration || '').toLowerCase();
-    const concKey: 'extrait' | 'edp' | 'edt' | 'cologne' = concLower.includes('extrait')
-      ? 'extrait'
-      : concLower.includes('cologne')
-        ? 'cologne'
-        : concLower.includes('toilette') || concLower === 'edt'
-          ? 'edt'
-          : 'edp';
+    const rawConc = (p.concentration || 'EDP').trim();
+    const concLower = rawConc.toLowerCase();
+    const concentration: AdminProductItem['concentration'] = concLower.includes('extrait')
+      ? 'Extrait'
+      : concLower === 'parfum'
+        ? 'Parfum'
+        : concLower.includes('cologne') || concLower === 'edc'
+          ? 'EDC'
+          : concLower.includes('toilette') || concLower === 'edt'
+            ? 'EDT'
+            : 'EDP';
+
+    const concKey: 'extrait' | 'edp' | 'edt' | 'cologne' =
+      concentration === 'Extrait'
+        ? 'extrait'
+        : concentration === 'EDC'
+          ? 'cologne'
+          : concentration === 'EDT'
+            ? 'edt'
+            : 'edp';
 
     const rawGender = (p.gender || 'Unisex').toLowerCase();
     const gender: 'MALE' | 'FEMALE' | 'UNISEX' =
@@ -162,12 +189,16 @@ export class ProductsComponent implements OnInit {
           ? [p.thumbnail]
           : ['assets/images/default-perfume.jpg'];
 
+    const rawRecord = p as unknown as Record<string, unknown>;
+    const categoryId = typeof rawRecord['categoryId'] === 'string' ? rawRecord['categoryId'] : '';
+
     return {
       id: p.id,
       sku: variants[0]?.sku || `AUT-${p.id.slice(-6).toUpperCase()}`,
       name: p.name,
       brand: p.brand,
-      concentration: p.concentration || 'EDP',
+      categoryId,
+      concentration,
       concentrationKey: concKey,
       gender,
       genderLabel,
@@ -303,7 +334,6 @@ export class ProductsComponent implements OnInit {
     return this.filteredProducts().slice(start, start + this.pageSize());
   });
 
-  /** Chỉ số bản ghi hiển thị chính xác ở chân bảng */
   readonly pageStartIndex = computed(() => {
     if (this.filteredProducts().length === 0) return 0;
     return (this.currentPage() - 1) * this.pageSize() + 1;
@@ -332,7 +362,8 @@ export class ProductsComponent implements OnInit {
 
   readonly drawerName = signal<string>('');
   readonly drawerBrand = signal<string>('');
-  readonly drawerConcentration = signal<string>('Eau de Parfum (EDP)');
+  readonly drawerCategoryId = signal<string>('');
+  readonly drawerConcentration = signal<'EDC' | 'EDT' | 'EDP' | 'Parfum' | 'Extrait'>('EDP');
   readonly drawerGender = signal<'MALE' | 'FEMALE' | 'UNISEX'>('UNISEX');
   readonly drawerIsHot = signal<boolean>(false);
   readonly drawerDescription = signal<string>('');
@@ -341,14 +372,17 @@ export class ProductsComponent implements OnInit {
   readonly drawerHeartNotes = signal<string[]>([]);
   readonly drawerBaseNotes = signal<string[]>([]);
   readonly drawerImages = signal<string[]>([]);
+  readonly newImageUrl = signal<string>('');
 
   openProductDrawer(mode: 'new' | 'edit', item?: AdminProductItem): void {
     this.drawerMode.set(mode);
+    this.newImageUrl.set('');
     if (mode === 'new' || !item) {
       this.editingProductId.set(null);
       this.drawerName.set('');
       this.drawerBrand.set('');
-      this.drawerConcentration.set('Eau de Parfum (EDP)');
+      this.drawerCategoryId.set(this.categories()[0]?.id || '');
+      this.drawerConcentration.set('EDP');
       this.drawerGender.set('UNISEX');
       this.drawerIsHot.set(false);
       this.drawerDescription.set('');
@@ -365,15 +399,8 @@ export class ProductsComponent implements OnInit {
       this.editingProductId.set(item.id);
       this.drawerName.set(item.name);
       this.drawerBrand.set(item.brand);
-      this.drawerConcentration.set(
-        item.concentrationKey === 'extrait'
-          ? 'Extrait de Parfum'
-          : item.concentrationKey === 'edt'
-            ? 'Eau de Toilette (EDT)'
-            : item.concentrationKey === 'cologne'
-              ? 'Eau de Cologne'
-              : 'Eau de Parfum (EDP)'
-      );
+      this.drawerCategoryId.set(item.categoryId || '');
+      this.drawerConcentration.set(item.concentration);
       this.drawerGender.set(item.gender);
       this.drawerIsHot.set(item.isHot);
       this.drawerDescription.set(item.description);
@@ -398,7 +425,7 @@ export class ProductsComponent implements OnInit {
     this.drawerVariants.update((vars) => [
       ...vars,
       {
-        sku: `${baseSku || 'AUT'}-30ML`,
+        sku: `${baseSku || 'AUT'}-${vars.length + 1}-30ML`,
         name: '30ml',
         volumeMl: 30,
         price: 1850000,
@@ -410,7 +437,35 @@ export class ProductsComponent implements OnInit {
   }
 
   removeVariantRow(index: number): void {
+    if (this.drawerVariants().length <= 1) {
+      this.showToast('Mỗi sản phẩm cần có ít nhất 1 biến thể dung tích.');
+      return;
+    }
     this.drawerVariants.update((vars) => vars.filter((_, i) => i !== index));
+  }
+
+  addDrawerImage(): void {
+    const url = this.newImageUrl().trim();
+    if (!url) return;
+    if (!/^https?:\/\/|^assets\//i.test(url)) {
+      this.showToast('Vui lòng nhập đường dẫn ảnh hợp lệ (bắt đầu bằng https:// hoặc assets/).');
+      return;
+    }
+    this.drawerImages.update((imgs) => [...imgs, url]);
+    this.newImageUrl.set('');
+  }
+
+  setPrimaryDrawerImage(index: number): void {
+    this.drawerImages.update((imgs) => {
+      if (index <= 0 || index >= imgs.length) return imgs;
+      const copy = [...imgs];
+      const [chosen] = copy.splice(index, 1);
+      return [chosen, ...copy];
+    });
+  }
+
+  removeDrawerImage(index: number): void {
+    this.drawerImages.update((imgs) => imgs.filter((_, i) => i !== index));
   }
 
   addNote(tier: 'top' | 'heart' | 'base', event: KeyboardEvent, inputEl: HTMLInputElement): void {
@@ -439,11 +494,16 @@ export class ProductsComponent implements OnInit {
   }
 
   /**
-   * Lưu cấu hình sản phẩm và đồng bộ giá khuyến mãi `volume.sale_price` xuống MongoDB
+   * Lưu cấu hình sản phẩm, tồn kho & giá biến thể trực tiếp xuống MongoDB (POST / PUT /api/v1/perfumes)
    */
   saveProductConfiguration(): void {
+    if (this.isSaving()) return;
     if (!this.drawerName().trim() || !this.drawerBrand().trim()) {
       this.showToast('Vui lòng nhập đầy đủ Tên sản phẩm và Thương hiệu!');
+      return;
+    }
+    if (this.drawerVariants().length === 0) {
+      this.showToast('Sản phẩm cần có ít nhất 1 biến thể dung tích!');
       return;
     }
 
@@ -481,137 +541,129 @@ export class ProductsComponent implements OnInit {
       });
     }
 
-    const totalStock = cleanedVariants.reduce((sum, v) => sum + v.stock, 0);
-    const lowStockVariantsCount = cleanedVariants.filter((v) => v.stock <= LOW_STOCK_THRESHOLD).length;
-    const onSaleVariantsCount = cleanedVariants.filter(
-      (v) => typeof v.salePrice === 'number' && v.salePrice > 0 && v.salePrice < v.price
-    ).length;
-    const genderLabel =
-      this.drawerGender() === 'MALE' ? 'Nam' : this.drawerGender() === 'FEMALE' ? 'Nữ' : 'Unisex';
+    const apiGender =
+      this.drawerGender() === 'MALE' ? 'Men' : this.drawerGender() === 'FEMALE' ? 'Women' : 'Unisex';
 
-    const id = this.editingProductId();
-    if (id) {
-      this.products.update((list) =>
-        list.map((p) => {
-          if (p.id !== id) return p;
-          return {
-            ...p,
-            name: this.drawerName().trim(),
-            brand: this.drawerBrand().trim(),
-            concentration: this.drawerConcentration(),
-            gender: this.drawerGender(),
-            genderLabel,
-            isHot: this.drawerIsHot(),
-            description: this.drawerDescription().trim(),
-            totalStock,
-            lowStockVariantsCount,
-            onSaleVariantsCount,
-            stockStatus: !p.isActive
-              ? 'hidden'
-              : lowStockVariantsCount > 0 || totalStock === 0
-                ? 'low'
-                : 'active',
-            variants: cleanedVariants,
-            topNotes: this.drawerTopNotes(),
-            heartNotes: this.drawerHeartNotes(),
-            baseNotes: this.drawerBaseNotes(),
-          };
-        })
-      );
-
-      // Đồng bộ tức thì vào ApiService.products & lưu sale_price xuống MongoDB
-      const existingApiProd = this.apiService.getProductById(id);
-      if (existingApiProd) {
-        const updatedApiVariants = existingApiProd.variants.map((apiVar) => {
-          const matched = cleanedVariants.find(
-            (dv) => dv.id === apiVar.id || dv.volumeMl === apiVar.volumeMl
-          );
-          if (!matched) return apiVar;
-          return {
-            ...apiVar,
-            sku: matched.sku,
-            price: matched.price,
-            stock: matched.stock,
-            salePrice: matched.salePrice ?? null,
-            isAvailable: matched.isActive,
-          };
-        });
-        this.apiService.updateProduct({
-          ...existingApiProd,
-          name: this.drawerName().trim(),
-          brand: this.drawerBrand().trim(),
-          description: this.drawerDescription().trim(),
-          isFeatured: this.drawerIsHot(),
-          variants: updatedApiVariants,
-        });
-      }
-
-      for (const v of cleanedVariants) {
-        if (v.id) {
-          this.apiService
-            .updateVariantSalePrice(id, v.id, v.salePrice ?? null)
-            .pipe(takeUntilDestroyed(this.destroyRef))
-            .subscribe();
-        }
-      }
-    } else {
-      const newProd: AdminProductItem = {
-        id: `PROD-${Date.now()}`,
-        sku: cleanedVariants[0]?.sku || `AUT-${Date.now().toString().slice(-4)}`,
-        name: this.drawerName().trim(),
-        brand: this.drawerBrand().trim(),
-        concentration: this.drawerConcentration(),
-        concentrationKey: this.drawerConcentration().toLowerCase().includes('extrait') ? 'extrait' : 'edp',
-        gender: this.drawerGender(),
-        genderLabel,
-        description: this.drawerDescription().trim(),
-        image: this.drawerImages()[0] || 'assets/images/default-perfume.jpg',
-        images: this.drawerImages(),
-        isHot: this.drawerIsHot(),
-        isActive: true,
-        stockStatus: lowStockVariantsCount > 0 ? 'low' : 'active',
-        totalStock,
-        lowStockVariantsCount,
-        onSaleVariantsCount,
-        variants: cleanedVariants,
+    const payload: Record<string, unknown> = {
+      name: this.drawerName().trim(),
+      brand: this.drawerBrand().trim(),
+      categoryId: this.drawerCategoryId() || undefined,
+      concentration: this.drawerConcentration(),
+      gender: apiGender,
+      description: this.drawerDescription().trim() || 'Hương thơm chế tác cao cấp.',
+      isFeatured: this.drawerIsHot(),
+      images: this.drawerImages(),
+      thumbnail: this.drawerImages()[0] || 'assets/images/default-perfume.jpg',
+      scentNotes: {
         topNotes: this.drawerTopNotes(),
         heartNotes: this.drawerHeartNotes(),
         baseNotes: this.drawerBaseNotes(),
-      };
-      this.products.update((list) => [newProd, ...list]);
-    }
+      },
+      variants: cleanedVariants.map((v) => ({
+        id: v.id,
+        sku: v.sku.trim(),
+        barcode: v.sku.trim(),
+        label: `${v.volumeMl}ml ${v.volumeMl < 50 ? 'Chiết' : 'Fullbox'}`,
+        volumeMl: v.volumeMl,
+        isDecant: v.volumeMl < 50,
+        price: v.price,
+        salePrice: v.salePrice ?? null,
+        stock: v.stock,
+        isAvailable: v.isActive,
+        isActive: v.isActive,
+      })),
+    };
 
-    this.closeProductDrawer();
-    this.showToast('Đã lưu thông tin sản phẩm, tồn kho và giá biến thể thành công!');
+    const id = this.editingProductId();
+    this.isSaving.set(true);
+
+    if (id) {
+      this.apiService
+        .updatePerfumeApi(id, payload)
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe((updated) => {
+          this.isSaving.set(false);
+          if (updated) {
+            const mapped = this.mapProductToAdminItem(updated);
+            this.products.update((list) => list.map((p) => (p.id === id ? mapped : p)));
+            this.closeProductDrawer();
+            this.showToast(`Đã lưu cập nhật "${mapped.name}" vào MongoDB thành công!`);
+          } else {
+            this.showToast('Không thể lưu lên máy chủ. Vui lòng kiểm tra kết nối Backend và thử lại.');
+          }
+        });
+    } else {
+      this.apiService
+        .createPerfumeApi(payload)
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe((created) => {
+          this.isSaving.set(false);
+          if (created) {
+            const mapped = this.mapProductToAdminItem(created);
+            this.products.update((list) => [mapped, ...list]);
+            this.currentPage.set(1);
+            this.closeProductDrawer();
+            this.showToast(`Đã thêm mới "${mapped.name}" vào cơ sở dữ liệu thành công!`);
+          } else {
+            this.showToast('Không thể tạo sản phẩm mới trên máy chủ. Vui lòng kiểm tra kết nối Backend.');
+          }
+        });
+    }
   }
 
+  /** Bật / Tắt hiển thị sản phẩm và lưu trực tiếp `isActive` xuống MongoDB */
   toggleProductVisibility(item: AdminProductItem): void {
     const nextActive = !item.isActive;
-    this.products.update((list) =>
-      list.map((p) => {
-        if (p.id !== item.id) return p;
-        return {
-          ...p,
-          isActive: nextActive,
-          stockStatus: !nextActive
-            ? 'hidden'
-            : p.lowStockVariantsCount > 0 || p.totalStock === 0
-              ? 'low'
-              : 'active',
-        };
-      })
-    );
+    this.apiService
+      .updatePerfumeApi(item.id, { isActive: nextActive })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((updated) => {
+        if (updated) {
+          const mapped = this.mapProductToAdminItem(updated);
+          this.products.update((list) => list.map((p) => (p.id === item.id ? mapped : p)));
+          this.showToast(
+            nextActive
+              ? `Đã bật hiển thị "${item.name}" và lưu vào hệ thống.`
+              : `Đã tạm ẩn "${item.name}" và lưu vào hệ thống.`
+          );
+        } else {
+          this.showToast('Không thể cập nhật trạng thái trên máy chủ.');
+        }
+      });
+  }
 
-    const existingApiProd = this.apiService.getProductById(item.id);
-    if (existingApiProd) {
-      this.apiService.updateProduct({ ...existingApiProd, isActive: nextActive });
-    }
+  /** Mở hộp thoại xác nhận xóa sản phẩm */
+  openDeleteModal(item: AdminProductItem): void {
+    this.deletingProduct.set(item);
+  }
 
-    this.showToast(
-      nextActive
-        ? `Đã bật hiển thị "${item.name}" trên cửa hàng.`
-        : `Đã tạm ẩn "${item.name}" khỏi danh mục cửa hàng.`
-    );
+  closeDeleteModal(): void {
+    this.deletingProduct.set(null);
+  }
+
+  /** Thực thi xóa sản phẩm khỏi MongoDB (DELETE /api/v1/perfumes/:id) */
+  confirmDeleteProduct(): void {
+    const target = this.deletingProduct();
+    if (!target || this.isSaving()) return;
+
+    this.isSaving.set(true);
+    this.apiService
+      .deletePerfumeApi(target.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((ok) => {
+        this.isSaving.set(false);
+        this.deletingProduct.set(null);
+        if (ok) {
+          this.products.update((list) => list.filter((p) => p.id !== target.id));
+          const maxPage = Math.max(1, Math.ceil(this.filteredProducts().length / this.pageSize()));
+          if (this.currentPage() > maxPage) {
+            this.currentPage.set(maxPage);
+          }
+          this.showToast(`Đã xóa sản phẩm "${target.name}" khỏi cơ sở dữ liệu.`);
+        } else {
+          this.showToast('Không thể xóa sản phẩm trên máy chủ. Vui lòng thử lại.');
+        }
+      });
   }
 
   /** Xuất danh sách sản phẩm & biến thể dung tích ra tệp CSV chuẩn UTF-8 */

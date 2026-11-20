@@ -30,6 +30,7 @@ export interface ProductFilter {
   minPrice?: number;
   maxPrice?: number;
   isFeatured?: boolean;
+  includeInactive?: boolean;
   sortBy?: 'price-asc' | 'price-desc' | 'rating' | 'name' | 'newest';
 }
 
@@ -471,6 +472,7 @@ export class ApiService {
       if (filter.minPrice !== undefined && filter.minPrice > 0) params = params.set('minPrice', filter.minPrice.toString());
       if (filter.maxPrice !== undefined && filter.maxPrice > 0) params = params.set('maxPrice', filter.maxPrice.toString());
       if (filter.isFeatured) params = params.set('isFeatured', 'true');
+      if (filter.includeInactive) params = params.set('includeInactive', 'true');
       if (filter.sortBy) params = params.set('sortBy', filter.sortBy);
     }
 
@@ -523,6 +525,71 @@ export class ApiService {
         catchError((error) => {
           console.warn('[ApiService] Lỗi cập nhật salePrice cho biến thể:', error?.message || error);
           return of(null);
+        })
+      );
+  }
+
+  /**
+   * Admin tạo mới sản phẩm nước hoa & biến thể dung tích xuống MongoDB (POST /api/v1/perfumes)
+   */
+  createPerfumeApi(payload: Record<string, unknown>): Observable<Product | null> {
+    return this.http
+      .post<ApiResponse<Product>>(`${environment.apiUrl}/perfumes`, payload)
+      .pipe(
+        map((response) => (response?.data ? normalizeProduct(response.data) : null)),
+        tap((created) => {
+          if (created) {
+            this.products.update((list) => [created, ...list]);
+          }
+        }),
+        catchError((error) => {
+          console.warn('[ApiService] Lỗi tạo mới sản phẩm (/api/v1/perfumes):', error?.message || error);
+          return of(null);
+        })
+      );
+  }
+
+  /**
+   * Admin cập nhật toàn bộ sản phẩm, biến thể, tồn kho & trạng thái xuống MongoDB (PUT /api/v1/perfumes/:id)
+   */
+  updatePerfumeApi(productId: string, payload: Record<string, unknown>): Observable<Product | null> {
+    return this.http
+      .put<ApiResponse<Product>>(
+        `${environment.apiUrl}/perfumes/${encodeURIComponent(productId)}`,
+        payload
+      )
+      .pipe(
+        map((response) => (response?.data ? normalizeProduct(response.data) : null)),
+        tap((updated) => {
+          if (updated) {
+            this.updateProduct(updated);
+          }
+        }),
+        catchError((error) => {
+          console.warn('[ApiService] Lỗi cập nhật sản phẩm (/api/v1/perfumes/:id):', error?.message || error);
+          return of(null);
+        })
+      );
+  }
+
+  /**
+   * Admin xóa sản phẩm khỏi MongoDB (DELETE /api/v1/perfumes/:id)
+   */
+  deletePerfumeApi(productId: string): Observable<boolean> {
+    return this.http
+      .delete<ApiResponse<{ id: string }>>(
+        `${environment.apiUrl}/perfumes/${encodeURIComponent(productId)}`
+      )
+      .pipe(
+        map((response) => Boolean(response?.success)),
+        tap((ok) => {
+          if (ok) {
+            this.products.update((list) => list.filter((p) => p.id !== productId));
+          }
+        }),
+        catchError((error) => {
+          console.warn('[ApiService] Lỗi xóa sản phẩm (/api/v1/perfumes/:id):', error?.message || error);
+          return of(false);
         })
       );
   }

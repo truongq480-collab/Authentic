@@ -10,6 +10,8 @@ import { requireRole } from '../middlewares/auth.middleware';
 import {
   GetPerfumesQuerySchema,
   GetPerfumeByIdSchema,
+  CreatePerfumeSchema,
+  UpdatePerfumeSchema,
   UpdateVariantSalePriceSchema,
 } from '../validations/perfume.validation';
 
@@ -21,6 +23,19 @@ router.get('/', validate(GetPerfumesQuerySchema), (req, res, next) => {
 
 router.get('/:id', validate(GetPerfumeByIdSchema), (req, res, next) => {
   perfumeController.getPerfumeById(req, res, next);
+});
+
+// Admin CRUD sản phẩm & biến thể dung tích (ERD Bảng 2.3 product, 2.4 product_image, 2.5 volume)
+router.post('/', requireRole(['admin']), validate(CreatePerfumeSchema), (req, res, next) => {
+  perfumeController.createPerfume(req, res, next);
+});
+
+router.put('/:id', requireRole(['admin']), validate(UpdatePerfumeSchema), (req, res, next) => {
+  perfumeController.updatePerfume(req, res, next);
+});
+
+router.delete('/:id', requireRole(['admin']), validate(GetPerfumeByIdSchema), (req, res, next) => {
+  perfumeController.deletePerfume(req, res, next);
 });
 
 // Admin cấu hình giá khuyến mãi biến thể (ERD Bảng 2.5: volume.sale_price)
