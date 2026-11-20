@@ -12,6 +12,7 @@ import { Observable, of, catchError, tap, map, fromEvent, take } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { Product, normalizeProduct } from '../models/product.model';
 import { Category } from '../models/category.model';
+import { FragranceNote } from '../models/fragrance.model';
 import { CustomerReview } from '../models/review.model';
 import { Article } from '../models/article.model';
 import { Voucher } from '../models/voucher.model';
@@ -832,6 +833,51 @@ export class ApiService {
         map((res) => res?.data || null),
         catchError((err) => {
           console.warn('[ApiService] Lỗi cập nhật danh mục:', err?.message || err);
+          return of(null);
+        })
+      );
+  }
+
+  /** Lấy danh mục nốt hương chuẩn từ MongoDB (ERD Bảng 2.6: fragrance) */
+  getFragrances(includeInactive = false): Observable<FragranceNote[]> {
+    const url = includeInactive
+      ? `${environment.apiUrl}/fragrances?includeInactive=true`
+      : `${environment.apiUrl}/fragrances`;
+    return this.http
+      .get<ApiResponse<FragranceNote[]>>(url)
+      .pipe(
+        map((res) => res?.data || []),
+        catchError((err) => {
+          console.warn('[ApiService] Không thể lấy danh mục nốt hương (/api/v1/fragrances):', err?.message || err);
+          return of([]);
+        })
+      );
+  }
+
+  /** Admin tạo mới nốt hương xuống MongoDB (POST /api/v1/fragrances) */
+  createFragranceApi(payload: Record<string, unknown>): Observable<FragranceNote | null> {
+    return this.http
+      .post<ApiResponse<FragranceNote>>(`${environment.apiUrl}/fragrances`, payload)
+      .pipe(
+        map((res) => res?.data || null),
+        catchError((err) => {
+          console.warn('[ApiService] Lỗi tạo nốt hương:', err?.message || err);
+          return of(null);
+        })
+      );
+  }
+
+  /** Admin cập nhật nốt hương xuống MongoDB (PUT /api/v1/fragrances/:id) */
+  updateFragranceApi(id: string, payload: Record<string, unknown>): Observable<FragranceNote | null> {
+    return this.http
+      .put<ApiResponse<FragranceNote>>(
+        `${environment.apiUrl}/fragrances/${encodeURIComponent(id)}`,
+        payload
+      )
+      .pipe(
+        map((res) => res?.data || null),
+        catchError((err) => {
+          console.warn('[ApiService] Lỗi cập nhật nốt hương:', err?.message || err);
           return of(null);
         })
       );

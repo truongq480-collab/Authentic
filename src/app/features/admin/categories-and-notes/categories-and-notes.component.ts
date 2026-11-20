@@ -4,7 +4,7 @@
  * Tuân thủ 100% Sơ đồ ERD 17 bảng:
  * - Bảng 2.1 `brands`: Thương hiệu (id, name, country, logo, is_active)
  * - Bảng 2.2 `categories`: Danh mục sản phẩm (id, name, slug, is_active)
- * - Bảng 2.6 `fragrance` & 2.7 `product_fragrance`: Thư viện nốt hương 3 tầng (TOP, HEART, BASE)
+ * - Bảng 2.6 `fragrance` & 2.7 `product_fragrance`: Danh mục nốt hương độc lập (id, name, is_active) & phân tầng TOP/HEART/BASE
  */
 
 import {
@@ -23,6 +23,7 @@ import { PaginationComponent } from '../../../shared/components/pagination/pagin
 import { ApiService } from '../../../core/services/api.service';
 import { BrandInfo } from '../../../core/models/brand.model';
 import { Category } from '../../../core/models/category.model';
+import { FragranceNote, FragranceLayer } from '../../../core/models/fragrance.model';
 import { Product } from '../../../core/models/product.model';
 
 /** Hồ sơ thương hiệu theo chuẩn Bảng 2.1 `brands` */
@@ -33,18 +34,22 @@ export interface AdminBrandItem {
   country: string;
   description: string;
   logo: string;
+  hasLogoImage: boolean;
   isActive: boolean;
   productCount: number;
   totalVariantStock: number;
   topProductsText: string;
 }
 
-/** Nốt hương 3 tầng trích xuất từ `product_fragrance` (TOP / HEART / BASE) */
+/** Nốt hương chuẩn Bảng 2.6 `fragrance` kết hợp thống kê liên kết từ `product_fragrance` */
 export interface AdminScentNote {
   id: string;
   symbol: string;
   name: string;
   tier: 'top' | 'heart' | 'base';
+  defaultLayer: FragranceLayer;
+  isActive: boolean;
+  isPersisted: boolean;
   productCount: number;
   productNames: string[];
 }
@@ -63,15 +68,19 @@ export class CategoriesAndNotesComponent implements OnInit {
   /** Tab điều hướng 3 thực thể chuẩn ERD: brands | categories | notes */
   readonly activeTab = signal<'brands' | 'categories' | 'notes'>('brands');
 
-  /** Modal thêm/sửa thương hiệu hoặc danh mục */
-  readonly activeModal = signal<'brand' | 'category' | null>(null);
+  /** Modal thêm/sửa thương hiệu, danh mục hoặc nốt hương */
+  readonly activeModal = signal<'brand' | 'category' | 'note' | null>(null);
   readonly isSaving = signal<boolean>(false);
   readonly toastMessage = signal<string | null>(null);
 
   /** Dữ liệu gốc nạp từ MongoDB */
   private readonly rawBrands = signal<BrandInfo[]>([]);
   private readonly rawProducts = signal<Product[]>([]);
+  private readonly rawFragrances = signal<FragranceNote[]>([]);
   readonly categories = signal<Category[]>([]);
+
+  /** Theo dõi các logo bị lỗi tải ảnh để fallback sang chữ viết tắt */
+  readonly brokenLogoIds = signal<Set<string>>(new Set());
 
   // --- TAB 1: THƯƠNG HIỆU (BRANDS) ---
   readonly brandSearchQuery = signal<string>('');
@@ -82,6 +91,7 @@ export class CategoriesAndNotesComponent implements OnInit {
 
   readonly brands = computed<AdminBrandItem[]>(() => {
     const prods = this.rawProducts();
+    const broken = this.brokenLogoIds();
     return this.rawBrands().map((b) => {
       const brandProds = prods.filter(
         (p) =>
@@ -103,6 +113,12 @@ export class CategoriesAndNotesComponent implements OnInit {
 
       const rawObj = b as unknown as Record<string, unknown>;
       const isActive = rawObj['isActive'] !== false;
+      const logo = (b.logo || '').trim();
+      const hasLogoImage =
+        Boolean(logo) &&
+        !logo.includes('default-brand') &&
+        /^https?:\/\/|^assets\//i.test(logo) &&
+        !broken.has(b.id);
 
       return {
         id: b.id,
@@ -110,7 +126,8 @@ export class CategoriesAndNotesComponent implements OnInit {
         name: b.name,
         country: b.country || 'Quốc tế',
         description: b.description || '',
-        logo: b.logo || '',
+        logo,
+        hasLogoImage,
         isActive,
         productCount: brandProds.length,
         totalVariantStock,
@@ -119,7 +136,6 @@ export class CategoriesAndNotesComponent implements OnInit {
     });
   });
 
-  /** Danh sách quốc gia động từ dữ liệu thật trong DB */
   readonly availableCountries = computed<string[]>(() => {
     const set = new Set<string>();
     for (const b of this.brands()) {
@@ -166,6 +182,19 @@ export class CategoriesAndNotesComponent implements OnInit {
   readonly categorySearchQuery = signal<string>('');
   readonly categoryStatusFilter = signal<'all' | 'active' | 'hidden'>('all');
 
+  /** Đếm số sản phẩm thực tế thuộc từng danh mục theo `product.categoryId` */
+  readonly categoryProductCounts = computed<Record<string, number>>(() => {
+    const counts: Record<string, number> = {};
+    for (const p of this.rawProducts()) {
+      const raw = p as unknown as Record<string, unknown>;
+      const catId = typeof raw['categoryId'] === 'string' ? raw['categoryId'] : '';
+      if (catId) {
+        counts[catId] = (counts[catId] || 0) + 1;
+      }
+    }
+    return counts;
+  });
+
   readonly filteredCategories = computed<Category[]>(() => {
     const q = this.categorySearchQuery().toLowerCase().trim();
     const st = this.categoryStatusFilter();
@@ -186,26 +215,72 @@ export class CategoriesAndNotesComponent implements OnInit {
   readonly noteStageFilter = signal<'all' | 'top' | 'heart' | 'base'>('all');
   readonly selectedNotePreview = signal<AdminScentNote | null>(null);
 
+  /**
+   * Tổng hợp thư viện nốt hương:
+   * - Ưu tiên bản ghi thực tế từ bảng `fragrances` (/api/v1/fragrances)
+   * - Gắn kèm thống kê sản phẩm sử dụng từ `perfumes.scentNotes` (product_fragrance)
+   */
   readonly notes = computed<AdminScentNote[]>(() => {
     const prods = this.rawProducts();
-    const noteMap = new Map<string, AdminScentNote>();
+    const dbFragrances = this.rawFragrances();
 
-    const registerNote = (tier: 'top' | 'heart' | 'base', rawName: string, productName: string) => {
+    const usageMap = new Map<string, string[]>();
+    const addUsage = (rawName: string, productName: string) => {
+      const key = rawName.trim().toLowerCase();
+      if (!key) return;
+      const list = usageMap.get(key) || [];
+      if (!list.includes(productName)) list.push(productName);
+      usageMap.set(key, list);
+    };
+
+    for (const p of prods) {
+      p.scentNotes?.top?.forEach((n) => addUsage(n, p.name));
+      p.scentNotes?.middle?.forEach((n) => addUsage(n, p.name));
+      p.scentNotes?.base?.forEach((n) => addUsage(n, p.name));
+    }
+
+    if (dbFragrances.length > 0) {
+      return dbFragrances
+        .map((f) => {
+          const linked = usageMap.get(f.name.trim().toLowerCase()) || [];
+          const tier: 'top' | 'heart' | 'base' =
+            f.defaultLayer === 'TOP' ? 'top' : f.defaultLayer === 'BASE' ? 'base' : 'heart';
+          return {
+            id: f.id,
+            symbol: this.buildCleanInitials(f.name),
+            name: f.name,
+            tier,
+            defaultLayer: f.defaultLayer,
+            isActive: f.isActive !== false,
+            isPersisted: true,
+            productCount: linked.length,
+            productNames: linked,
+          };
+        })
+        .sort((a, b) => b.productCount - a.productCount || a.name.localeCompare(b.name, 'vi'));
+    }
+
+    // Fallback khi backend chưa khởi động lại route /api/v1/fragrances
+    const fallbackMap = new Map<string, AdminScentNote>();
+    const registerFallback = (tier: 'top' | 'heart' | 'base', rawName: string, productName: string) => {
       const cleanName = rawName.trim();
       if (!cleanName) return;
       const key = `${tier}-${cleanName.toLowerCase()}`;
-      const existing = noteMap.get(key);
+      const existing = fallbackMap.get(key);
       if (existing) {
         if (!existing.productNames.includes(productName)) {
           existing.productNames.push(productName);
           existing.productCount = existing.productNames.length;
         }
       } else {
-        noteMap.set(key, {
+        fallbackMap.set(key, {
           id: `${tier}-${cleanName.toLowerCase().replace(/[^a-z0-9]/g, '-')}`,
           symbol: this.buildCleanInitials(cleanName),
           name: cleanName,
           tier,
+          defaultLayer: tier === 'top' ? 'TOP' : tier === 'base' ? 'BASE' : 'HEART',
+          isActive: true,
+          isPersisted: false,
           productCount: 1,
           productNames: [productName],
         });
@@ -213,13 +288,20 @@ export class CategoriesAndNotesComponent implements OnInit {
     };
 
     for (const p of prods) {
-      p.scentNotes?.top?.forEach((n) => registerNote('top', n, p.name));
-      p.scentNotes?.middle?.forEach((n) => registerNote('heart', n, p.name));
-      p.scentNotes?.base?.forEach((n) => registerNote('base', n, p.name));
+      p.scentNotes?.top?.forEach((n) => registerFallback('top', n, p.name));
+      p.scentNotes?.middle?.forEach((n) => registerFallback('heart', n, p.name));
+      p.scentNotes?.base?.forEach((n) => registerFallback('base', n, p.name));
     }
 
-    return Array.from(noteMap.values()).sort((a, b) => b.productCount - a.productCount || a.name.localeCompare(b.name, 'vi'));
+    return Array.from(fallbackMap.values()).sort(
+      (a, b) => b.productCount - a.productCount || a.name.localeCompare(b.name, 'vi')
+    );
   });
+
+  /** Tổng số nốt theo tầng cố định cho KPI Card (KHÔNG thay đổi khi tìm kiếm) */
+  readonly totalTopNotesCount = computed(() => this.notes().filter((n) => n.tier === 'top').length);
+  readonly totalHeartNotesCount = computed(() => this.notes().filter((n) => n.tier === 'heart').length);
+  readonly totalBaseNotesCount = computed(() => this.notes().filter((n) => n.tier === 'base').length);
 
   readonly filteredTopNotes = computed(() => {
     const q = this.noteSearchQuery().toLowerCase().trim();
@@ -244,18 +326,23 @@ export class CategoriesAndNotesComponent implements OnInit {
     this.rawProducts().reduce((sum, p) => sum + (p.variants?.length || 0), 0)
   );
 
-  // --- FORM MODAL: BRAND (CREATE / EDIT) ---
+  // --- FORM MODAL: BRAND ---
   readonly editingBrandId = signal<string | null>(null);
   readonly formBrandName = signal<string>('');
   readonly formBrandCountry = signal<string>('Pháp');
   readonly formBrandLogo = signal<string>('');
   readonly formBrandDescription = signal<string>('');
 
-  // --- FORM MODAL: CATEGORY (CREATE / EDIT) ---
+  // --- FORM MODAL: CATEGORY ---
   readonly editingCategoryId = signal<string | null>(null);
   readonly formCategoryName = signal<string>('');
   readonly formCategorySlug = signal<string>('');
   readonly formCategoryDescription = signal<string>('');
+
+  // --- FORM MODAL: FRAGRANCE NOTE (ERD Bảng 2.6) ---
+  readonly editingNoteId = signal<string | null>(null);
+  readonly formNoteName = signal<string>('');
+  readonly formNoteLayer = signal<FragranceLayer>('TOP');
 
   ngOnInit(): void {
     this.apiService
@@ -272,11 +359,13 @@ export class CategoriesAndNotesComponent implements OnInit {
       .getCategories(true)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((cats) => this.categories.set(cats || []));
+
+    this.apiService
+      .getFragrances(true)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((frags) => this.rawFragrances.set(frags || []));
   }
 
-  /**
-   * Tạo ký tự viết tắt sạch (loại bỏ dấu ngoặc đơn, ký tự đặc biệt để không bao giờ sinh "Q(")
-   */
   private buildCleanInitials(text: string): string {
     const words = text
       .replace(/[()[\]{}.,/\\-]/g, ' ')
@@ -286,6 +375,18 @@ export class CategoriesAndNotesComponent implements OnInit {
     if (words.length === 0) return 'AU';
     if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
     return (words[0][0] + words[1][0]).toUpperCase();
+  }
+
+  onLogoError(brandId: string): void {
+    this.brokenLogoIds.update((prev) => {
+      const next = new Set(prev);
+      next.add(brandId);
+      return next;
+    });
+  }
+
+  getCategoryProductCount(catId: string): number {
+    return this.categoryProductCounts()[catId] || 0;
   }
 
   switchTab(tab: 'brands' | 'categories' | 'notes'): void {
@@ -459,6 +560,85 @@ export class CategoriesAndNotesComponent implements OnInit {
           );
         } else {
           this.showToast('Không thể cập nhật trạng thái danh mục.');
+        }
+      });
+  }
+
+  // --- MODAL HANDLERS: FRAGRANCE NOTE (ERD Bảng 2.6 fragrance) ---
+  openNoteModal(note?: AdminScentNote): void {
+    if (note && note.isPersisted) {
+      this.editingNoteId.set(note.id);
+      this.formNoteName.set(note.name);
+      this.formNoteLayer.set(note.defaultLayer);
+    } else {
+      this.editingNoteId.set(null);
+      this.formNoteName.set(note?.name || '');
+      this.formNoteLayer.set(note?.defaultLayer || 'TOP');
+    }
+    this.activeModal.set('note');
+  }
+
+  saveNote(): void {
+    if (this.isSaving()) return;
+    const name = this.formNoteName().trim();
+    if (!name) {
+      this.showToast('Vui lòng nhập tên nốt hương!');
+      return;
+    }
+
+    const payload = { name, defaultLayer: this.formNoteLayer() };
+    const editId = this.editingNoteId();
+    this.isSaving.set(true);
+
+    if (editId) {
+      this.apiService
+        .updateFragranceApi(editId, payload)
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe((updated) => {
+          this.isSaving.set(false);
+          if (updated) {
+            this.rawFragrances.update((list) => list.map((f) => (f.id === editId ? updated : f)));
+            this.closeModal();
+            this.showToast(`Đã cập nhật nốt hương "${updated.name}" vào MongoDB!`);
+          } else {
+            this.showToast('Không thể cập nhật nốt hương (có thể trùng tên hoặc lỗi Backend).');
+          }
+        });
+    } else {
+      this.apiService
+        .createFragranceApi(payload)
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe((created) => {
+          this.isSaving.set(false);
+          if (created) {
+            this.rawFragrances.update((list) => [created, ...list]);
+            this.closeModal();
+            this.showToast(`Đã thêm nốt hương "${created.name}" vào bảng fragrance!`);
+          } else {
+            this.showToast('Không thể tạo nốt hương (có thể tên đã tồn tại hoặc cần khởi động lại Backend).');
+          }
+        });
+    }
+  }
+
+  toggleNoteVisibility(note: AdminScentNote, event: Event): void {
+    event.stopPropagation();
+    if (!note.isPersisted) {
+      this.showToast('Vui lòng khởi động lại Backend để bật quản trị bảng fragrance.');
+      return;
+    }
+    const nextActive = !note.isActive;
+    this.apiService
+      .updateFragranceApi(note.id, { isActive: nextActive })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((updated) => {
+        if (updated) {
+          this.rawFragrances.update((list) => list.map((f) => (f.id === note.id ? updated : f)));
+          this.showToast(
+            nextActive ? `Đã bật sử dụng nốt "${note.name}".` : `Đã tạm ẩn nốt "${note.name}".`
+          );
+        } else {
+          this.showToast('Không thể cập nhật trạng thái nốt hương.');
         }
       });
   }

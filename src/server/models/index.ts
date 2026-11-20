@@ -6,6 +6,7 @@
 export * from './user.model';
 export * from './brand.model';
 export * from './category.model';
+export * from './fragrance.model';
 export * from './perfume.model';
 export * from './order.model';
 export * from './voucher.model';
