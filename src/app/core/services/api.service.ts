@@ -597,9 +597,12 @@ export class ApiService {
   /**
    * Tải danh sách nhà hương Niche từ Backend REST API
    */
-  fetchBrands(): Observable<BrandInfo[]> {
+  fetchBrands(includeInactive = false): Observable<BrandInfo[]> {
+    const url = includeInactive
+      ? `${environment.apiUrl}/brands?includeInactive=true`
+      : `${environment.apiUrl}/brands`;
     return this.http
-      .get<ApiResponse<BrandInfo[]>>(`${environment.apiUrl}/brands`)
+      .get<ApiResponse<BrandInfo[]>>(url)
       .pipe(
         map((response) => {
           const raw = response?.data || [];
@@ -617,6 +620,40 @@ export class ApiService {
           );
           this.brands.set([]);
           return of([]);
+        })
+      );
+  }
+
+  /** Admin tạo mới thương hiệu xuống MongoDB (POST /api/v1/brands) */
+  createBrandApi(payload: Record<string, unknown>): Observable<BrandInfo | null> {
+    return this.http
+      .post<ApiResponse<BrandInfo>>(`${environment.apiUrl}/brands`, payload)
+      .pipe(
+        map((res) => (res?.data ? normalizeBrand(res.data as Partial<BrandInfo> & Record<string, unknown>) : null)),
+        tap((created) => {
+          if (created) this.brands.update((list) => [created, ...list]);
+        }),
+        catchError((err) => {
+          console.warn('[ApiService] Lỗi tạo thương hiệu:', err?.message || err);
+          return of(null);
+        })
+      );
+  }
+
+  /** Admin cập nhật thương hiệu xuống MongoDB (PUT /api/v1/brands/:id) */
+  updateBrandApi(id: string, payload: Record<string, unknown>): Observable<BrandInfo | null> {
+    return this.http
+      .put<ApiResponse<BrandInfo>>(`${environment.apiUrl}/brands/${encodeURIComponent(id)}`, payload)
+      .pipe(
+        map((res) => (res?.data ? normalizeBrand(res.data as Partial<BrandInfo> & Record<string, unknown>) : null)),
+        tap((updated) => {
+          if (updated) {
+            this.brands.update((list) => list.map((b) => (b.id === id ? updated : b)));
+          }
+        }),
+        catchError((err) => {
+          console.warn('[ApiService] Lỗi cập nhật thương hiệu:', err?.message || err);
+          return of(null);
         })
       );
   }
@@ -757,22 +794,45 @@ export class ApiService {
   }
 
   /**
-   * Lấy danh sách danh mục định dạng sản phẩm thương mại
+   * Lấy danh sách danh mục định dạng sản phẩm thương mại (ERD Bảng 2.2: categories)
    */
-  getCategories(): Observable<Category[]> {
+  getCategories(includeInactive = false): Observable<Category[]> {
+    const url = includeInactive
+      ? `${environment.apiUrl}/categories?includeInactive=true`
+      : `${environment.apiUrl}/categories`;
     return this.http
-      .get<ApiResponse<Category[]>>(`${environment.apiUrl}/categories`)
+      .get<ApiResponse<Category[]>>(url)
       .pipe(
         map((res) => res?.data || []),
         catchError((error) => {
           console.warn('[ApiService] Không thể lấy danh mục từ API:', error);
-          return of([
-            { id: 'CAT-DECANT', name: 'Nước Hoa Chiết Cao Cấp (Decant Privé)', slug: 'nuoc-hoa-chiet', isActive: true },
-            { id: 'CAT-FULLBOX', name: 'Nước Hoa Nguyên Seal (Fullbox Flacon)', slug: 'nuoc-hoa-fullbox', isActive: true },
-            { id: 'CAT-COFFRET', name: 'Bộ Quà Tặng Discovery (Curated Coffret Sets)', slug: 'discovery-set', isActive: true },
-            { id: 'CAT-NICHE', name: 'Nước Hoa Niche Độc Bản (Haute Niche)', slug: 'haute-niche', isActive: true },
-            { id: 'CAT-ACCESSORY', name: 'Phụ Kiện San Chiết & Bao Da (Atelier Accessories)', slug: 'phu-kien-chiet', isActive: true },
-          ]);
+          return of([]);
+        })
+      );
+  }
+
+  /** Admin tạo mới danh mục xuống MongoDB (POST /api/v1/categories) */
+  createCategoryApi(payload: Record<string, unknown>): Observable<Category | null> {
+    return this.http
+      .post<ApiResponse<Category>>(`${environment.apiUrl}/categories`, payload)
+      .pipe(
+        map((res) => res?.data || null),
+        catchError((err) => {
+          console.warn('[ApiService] Lỗi tạo danh mục:', err?.message || err);
+          return of(null);
+        })
+      );
+  }
+
+  /** Admin cập nhật danh mục xuống MongoDB (PUT /api/v1/categories/:id) */
+  updateCategoryApi(id: string, payload: Record<string, unknown>): Observable<Category | null> {
+    return this.http
+      .put<ApiResponse<Category>>(`${environment.apiUrl}/categories/${encodeURIComponent(id)}`, payload)
+      .pipe(
+        map((res) => res?.data || null),
+        catchError((err) => {
+          console.warn('[ApiService] Lỗi cập nhật danh mục:', err?.message || err);
+          return of(null);
         })
       );
   }
