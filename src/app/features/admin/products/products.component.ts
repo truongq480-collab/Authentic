@@ -82,6 +82,10 @@ export class ProductsComponent implements OnInit {
   readonly concentrationFilter = signal<string>('');
   readonly stockStatusFilter = signal<'all' | 'active' | 'low' | 'hidden'>('all');
 
+  /** Trạng thái sắp xếp trực tiếp trên tiêu đề cột bảng */
+  readonly sortColumn = signal<'name' | 'concentration' | 'stock' | 'price' | 'status' | null>(null);
+  readonly sortDirection = signal<'asc' | 'desc'>('asc');
+
   /** Thông báo phản hồi Toast */
   readonly toastMessage = signal<string | null>(null);
 
@@ -217,14 +221,16 @@ export class ProductsComponent implements OnInit {
     this.products().reduce((sum, p) => sum + p.onSaleVariantsCount, 0)
   );
 
-  /** Danh sách sản phẩm sau khi lọc */
+  /** Danh sách sản phẩm sau khi lọc & sắp xếp */
   readonly filteredProducts = computed<AdminProductItem[]>(() => {
     const q = this.searchQuery().toLowerCase().trim();
     const brand = this.brandFilter();
     const conc = this.concentrationFilter();
     const status = this.stockStatusFilter();
+    const col = this.sortColumn();
+    const dir = this.sortDirection();
 
-    return this.products().filter((p) => {
+    const filtered = this.products().filter((p) => {
       const matchQuery =
         !q ||
         p.name.toLowerCase().includes(q) ||
@@ -242,7 +248,67 @@ export class ProductsComponent implements OnInit {
 
       return matchQuery && matchBrand && matchConc && matchStatus;
     });
+
+    if (!col) return filtered;
+
+    const factor = dir === 'asc' ? 1 : -1;
+    const statusRank: Record<AdminProductItem['stockStatus'], number> = {
+      active: 1,
+      low: 2,
+      hidden: 3,
+    };
+    const getMinPrice = (item: AdminProductItem): number => {
+      if (!item.variants.length) return 0;
+      return Math.min(
+        ...item.variants.map((v) =>
+          typeof v.salePrice === 'number' && v.salePrice > 0 && v.salePrice < v.price ? v.salePrice : v.price
+        )
+      );
+    };
+
+    return [...filtered].sort((a, b) => {
+      let diff = 0;
+      switch (col) {
+        case 'name':
+          diff = a.name.localeCompare(b.name, 'vi');
+          break;
+        case 'concentration':
+          diff =
+            a.concentration.localeCompare(b.concentration, 'vi') ||
+            a.genderLabel.localeCompare(b.genderLabel, 'vi');
+          break;
+        case 'stock':
+          diff = a.totalStock - b.totalStock || a.lowStockVariantsCount - b.lowStockVariantsCount;
+          break;
+        case 'price':
+          diff = getMinPrice(a) - getMinPrice(b);
+          break;
+        case 'status':
+          diff = statusRank[a.stockStatus] - statusRank[b.stockStatus];
+          break;
+      }
+      return diff * factor;
+    });
   });
+
+  /** Chuyển đổi sắp xếp cột: tăng dần (asc) -> giảm dần (desc) -> mặc định (null) */
+  toggleSort(column: 'name' | 'concentration' | 'stock' | 'price' | 'status'): void {
+    if (this.sortColumn() !== column) {
+      this.sortColumn.set(column);
+      this.sortDirection.set('asc');
+    } else if (this.sortDirection() === 'asc') {
+      this.sortDirection.set('desc');
+    } else {
+      this.sortColumn.set(null);
+      this.sortDirection.set('asc');
+    }
+    this.currentPage.set(1);
+  }
+
+  getAriaSort(column: 'name' | 'concentration' | 'stock' | 'price' | 'status'): 'ascending' | 'descending' | 'none' {
+    if (this.sortColumn() !== column) return 'none';
+    return this.sortDirection() === 'asc' ? 'ascending' : 'descending';
+  }
 
   /** Danh sách cắt theo trang hiện tại */
   readonly pagedProducts = computed<AdminProductItem[]>(() => {

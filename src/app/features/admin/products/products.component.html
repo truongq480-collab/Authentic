@@ -177,11 +177,66 @@
       <table class="admin-products__table">
         <thead>
           <tr class="admin-products__thead-tr">
-            <th scope="col" class="admin-products__th admin-products__th--product">Sản Phẩm &amp; Thương Hiệu</th>
-            <th scope="col" class="admin-products__th admin-products__th--spec">Nồng Độ &amp; Giới Tính</th>
-            <th scope="col" class="admin-products__th admin-products__th--stock">Tồn Kho (volume)</th>
-            <th scope="col" class="admin-products__th admin-products__th--variants">Biến Thể &amp; Giá Bán</th>
-            <th scope="col" class="admin-products__th admin-products__th--center">Trạng Thái</th>
+            <th scope="col" class="admin-products__th admin-products__th--product" [attr.aria-sort]="getAriaSort('name')">
+              <button
+                type="button"
+                class="admin-products__sort-btn"
+                [class.admin-products__sort-btn--active]="sortColumn() === 'name'"
+                (click)="toggleSort('name')">
+                <span>Sản Phẩm &amp; Thương Hiệu</span>
+                <span class="material-symbols-outlined admin-products__sort-icon" aria-hidden="true">
+                  {{ sortColumn() === 'name' ? (sortDirection() === 'asc' ? 'arrow_upward' : 'arrow_downward') : 'unfold_more' }}
+                </span>
+              </button>
+            </th>
+            <th scope="col" class="admin-products__th admin-products__th--spec" [attr.aria-sort]="getAriaSort('concentration')">
+              <button
+                type="button"
+                class="admin-products__sort-btn"
+                [class.admin-products__sort-btn--active]="sortColumn() === 'concentration'"
+                (click)="toggleSort('concentration')">
+                <span>Nồng Độ &amp; Giới Tính</span>
+                <span class="material-symbols-outlined admin-products__sort-icon" aria-hidden="true">
+                  {{ sortColumn() === 'concentration' ? (sortDirection() === 'asc' ? 'arrow_upward' : 'arrow_downward') : 'unfold_more' }}
+                </span>
+              </button>
+            </th>
+            <th scope="col" class="admin-products__th admin-products__th--stock" [attr.aria-sort]="getAriaSort('stock')">
+              <button
+                type="button"
+                class="admin-products__sort-btn"
+                [class.admin-products__sort-btn--active]="sortColumn() === 'stock'"
+                (click)="toggleSort('stock')">
+                <span>Tồn Kho (volume)</span>
+                <span class="material-symbols-outlined admin-products__sort-icon" aria-hidden="true">
+                  {{ sortColumn() === 'stock' ? (sortDirection() === 'asc' ? 'arrow_upward' : 'arrow_downward') : 'unfold_more' }}
+                </span>
+              </button>
+            </th>
+            <th scope="col" class="admin-products__th admin-products__th--variants" [attr.aria-sort]="getAriaSort('price')">
+              <button
+                type="button"
+                class="admin-products__sort-btn"
+                [class.admin-products__sort-btn--active]="sortColumn() === 'price'"
+                (click)="toggleSort('price')">
+                <span>Biến Thể &amp; Giá Bán</span>
+                <span class="material-symbols-outlined admin-products__sort-icon" aria-hidden="true">
+                  {{ sortColumn() === 'price' ? (sortDirection() === 'asc' ? 'arrow_upward' : 'arrow_downward') : 'unfold_more' }}
+                </span>
+              </button>
+            </th>
+            <th scope="col" class="admin-products__th admin-products__th--center" [attr.aria-sort]="getAriaSort('status')">
+              <button
+                type="button"
+                class="admin-products__sort-btn admin-products__sort-btn--center"
+                [class.admin-products__sort-btn--active]="sortColumn() === 'status'"
+                (click)="toggleSort('status')">
+                <span>Trạng Thái</span>
+                <span class="material-symbols-outlined admin-products__sort-icon" aria-hidden="true">
+                  {{ sortColumn() === 'status' ? (sortDirection() === 'asc' ? 'arrow_upward' : 'arrow_downward') : 'unfold_more' }}
+                </span>
+              </button>
+            </th>
             <th scope="col" class="admin-products__th admin-products__th--right">Thao Tác</th>
           </tr>
         </thead>
