@@ -644,7 +644,8 @@
     flex-direction: column;
     gap: 5px;
 
-    label {
+    > label,
+    .admin-blog__field-label-row label {
       font-size: 12px;
       font-weight: 600;
       color: $color-obsidian;
