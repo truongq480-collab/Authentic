@@ -6,6 +6,8 @@
 import { Router } from 'express';
 import { authController } from '../controllers/auth.controller';
 import { requireRole } from '../middlewares/auth.middleware';
+import { validate } from '../middlewares/validate.middleware';
+import { CreateStaffSchema } from '../validations/user.validation';
 
 const router = Router();
 
@@ -15,7 +17,7 @@ router.get('/', requireRole(['admin', 'cashier']), (req, res, next) => {
 });
 
 // Tạo tài khoản nhân viên POS (chỉ Admin — ERD Bảng 1.1: user)
-router.post('/staff', requireRole(['admin']), (req, res, next) => {
+router.post('/staff', requireRole(['admin']), validate(CreateStaffSchema), (req, res, next) => {
   authController.createStaff(req, res, next);
 });
 

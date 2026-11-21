@@ -4,7 +4,7 @@
     <div class="admin-customers__header-left">
       <h1 class="admin-customers__title font-headline">Khách Hàng &amp; Nhân Viên</h1>
       <p class="admin-customers__subtitle font-body">
-        Quản lý tài khoản bảng user (ERD 1.1): khách hàng thành viên, lịch sử chi tiêu và đội ngũ thu ngân POS.
+        Quản lý hồ sơ khách hàng thành viên, lịch sử chi tiêu và tài khoản đội ngũ thu ngân tại quầy POS.
       </p>
     </div>
 
@@ -104,7 +104,7 @@
           </span>
           <span class="admin-customers__kpi-unit">tài khoản</span>
         </div>
-        <p class="admin-customers__kpi-sub">Đồng bộ theo trường user.is_active</p>
+        <p class="admin-customers__kpi-sub">Tài khoản đang bị chặn đăng nhập</p>
       </div>
       <div class="admin-customers__kpi-icon-box admin-customers__kpi-icon-box--error">
         <span class="material-symbols-outlined text-[22px]">lock_person</span>
@@ -204,7 +204,7 @@
               <td>
                 <div class="admin-customers__member-cell">
                   @if (c.avatarUrl) {
-                    <img [src]="c.avatarUrl" [alt]="c.name" class="admin-customers__avatar-img" />
+                    <img [src]="c.avatarUrl" [alt]="c.name" width="38" height="38" loading="lazy" class="admin-customers__avatar-img" />
                   } @else {
                     <div class="admin-customers__avatar-initials font-mono">{{ c.initials }}</div>
                   }
@@ -491,7 +491,7 @@
             </button>
           } @else {
             <span class="admin-customers__muted-note">
-              Hồ sơ phát sinh từ đơn hàng cũ (chưa có tài khoản CUSTOMER trong bảng user).
+              Hồ sơ phát sinh từ đơn hàng trước đây (khách chưa đăng ký tài khoản thành viên).
             </span>
           }
         </footer>
@@ -599,20 +599,22 @@
       <div class="admin-customers__table-title-wrap">
         <span class="material-symbols-outlined text-primary text-[19px]">point_of_sale</span>
         <h2 class="admin-customers__table-title font-headline">Đội Ngũ Thu Ngân POS</h2>
-        <span class="admin-customers__table-count font-mono">{{ filteredStaff().length }} nhân viên</span>
       </div>
+      <span class="admin-customers__table-counter font-label">
+        Hiển thị {{ filteredStaff().length }} / {{ totalStaffCount() }} nhân viên
+      </span>
     </header>
 
     <div class="admin-customers__table-wrap">
       <table class="admin-customers__table">
         <thead>
-          <tr>
-            <th>Nhân Viên</th>
-            <th>Liên Hệ</th>
-            <th>Vai Trò</th>
-            <th class="text-right">Doanh Số POS</th>
-            <th>Trạng Thái</th>
-            <th class="text-right">Thao Tác</th>
+          <tr class="font-label">
+            <th scope="col" style="width: 26%">Nhân Viên</th>
+            <th scope="col" style="width: 22%">Liên Hệ</th>
+            <th scope="col" style="width: 17%">Vai Trò</th>
+            <th scope="col" class="text-right" style="width: 14%">Doanh Số POS</th>
+            <th scope="col" class="text-center" style="width: 11%">Trạng Thái</th>
+            <th scope="col" class="text-right" style="width: 10%">Thao Tác</th>
           </tr>
         </thead>
         <tbody>
@@ -624,39 +626,37 @@
             </tr>
           } @else {
             @for (staff of filteredStaff(); track staff.id) {
-              <tr class="admin-customers__row">
+              <tr class="admin-customers__tr" [class.admin-customers__tr--locked]="!staff.isActive">
                 <td>
-                  <div class="admin-customers__person">
-                    <div class="admin-customers__avatar admin-customers__avatar--staff">
-                      <span>{{ staff.initials }}</span>
+                  <div class="admin-customers__member-cell">
+                    <div class="admin-customers__avatar-initials admin-customers__avatar--staff font-mono">
+                      {{ staff.initials }}
                     </div>
-                    <div class="admin-customers__person-info">
-                      <span class="admin-customers__person-name">{{ staff.name }}</span>
-                      <span class="admin-customers__person-meta font-mono">{{ staff.id }}</span>
+                    <div class="admin-customers__member-text">
+                      <span class="admin-customers__member-name">{{ staff.name }}</span>
+                      <span class="admin-customers__member-code font-mono">{{ staff.id }}</span>
                     </div>
                   </div>
                 </td>
                 <td>
-                  <div class="admin-customers__contact">
-                    <span class="font-mono">{{ staff.phone }}</span>
-                    <span class="admin-customers__contact-email">{{ staff.email }}</span>
-                  </div>
+                  <div class="admin-customers__contact-phone font-mono">{{ staff.phone }}</div>
+                  <div class="admin-customers__contact-email" [title]="staff.email">{{ staff.email }}</div>
                 </td>
                 <td>
-                  <span class="admin-customers__staff-role-pill">{{ staff.roleLabel }}</span>
+                  <span class="admin-customers__staff-role-pill">Thu Ngân POS</span>
                 </td>
                 <td class="text-right">
-                  <div class="admin-customers__ltv-col">
-                    <strong class="font-mono">{{ staff.posRevenue | currencyVnd }}</strong>
-                    <span class="admin-customers__ltv-sub font-mono">{{ staff.posOrderCount }} đơn POS</span>
-                  </div>
+                  <strong class="admin-customers__ltv font-mono" [class.admin-customers__ltv--zero]="staff.posRevenue === 0">
+                    {{ staff.posRevenue | currencyVnd }}
+                  </strong>
+                  <div class="admin-customers__order-breakdown font-mono">{{ staff.posOrderCount }} đơn POS</div>
                 </td>
-                <td>
+                <td class="text-center">
                   <span
-                    class="admin-customers__status-pill"
-                    [class.admin-customers__status-pill--active]="staff.isActive"
-                    [class.admin-customers__status-pill--locked]="!staff.isActive">
-                    {{ staff.isActive ? 'Đang hoạt động' : 'Tạm khóa' }}
+                    class="admin-customers__status-badge font-label"
+                    [class.admin-customers__status-badge--active]="staff.isActive"
+                    [class.admin-customers__status-badge--locked]="!staff.isActive">
+                    {{ staff.isActive ? 'Hoạt động' : 'Tạm khóa' }}
                   </span>
                 </td>
                 <td class="text-right">
@@ -681,7 +681,7 @@
   </section>
   }
 
-  <!-- Create Staff Modal -->
+  <!-- Create Staff Modal (Reactive Forms) -->
   @if (isCreateStaffModalOpen()) {
     <div class="admin-customers__modal-backdrop" (click)="closeCreateStaffModal()" role="presentation">
       <section
@@ -692,7 +692,7 @@
         (click)="$event.stopPropagation()">
         <header class="admin-customers__modal-header">
           <div>
-            <span class="admin-customers__modal-eyebrow font-label">BẢNG USER · ROLE = CASHIER</span>
+            <span class="admin-customers__modal-eyebrow font-label">CẤP QUYỀN THU NGÂN QUẦY POS</span>
             <h2 id="createStaffTitle" class="admin-customers__modal-title font-headline">Tạo Tài Khoản Nhân Viên POS</h2>
           </div>
           <button
@@ -704,7 +704,7 @@
           </button>
         </header>
 
-        <form class="admin-customers__modal-form" (ngSubmit)="submitCreateStaff()">
+        <form class="admin-customers__modal-form" [formGroup]="staffForm" (ngSubmit)="submitCreateStaff()">
           @if (staffFormError()) {
             <div class="admin-customers__modal-error" role="alert">{{ staffFormError() }}</div>
           }
@@ -715,10 +715,7 @@
               id="staffNameInput"
               type="text"
               placeholder="VD: Nguyễn Minh Anh (POS #02)"
-              [ngModel]="staffFormName()"
-              (ngModelChange)="staffFormName.set($event)"
-              name="staffName"
-              required />
+              formControlName="name" />
           </div>
 
           <div class="admin-customers__modal-field">
@@ -727,10 +724,7 @@
               id="staffEmailInput"
               type="email"
               placeholder="VD: pos02@authentic.vn"
-              [ngModel]="staffFormEmail()"
-              (ngModelChange)="staffFormEmail.set($event)"
-              name="staffEmail"
-              required />
+              formControlName="email" />
           </div>
 
           <div class="admin-customers__modal-field">
@@ -739,9 +733,7 @@
               id="staffPhoneInput"
               type="text"
               placeholder="VD: 0908 111 222"
-              [ngModel]="staffFormPhone()"
-              (ngModelChange)="staffFormPhone.set($event)"
-              name="staffPhone" />
+              formControlName="phone" />
           </div>
 
           <div class="admin-customers__modal-field">
@@ -750,10 +742,7 @@
               id="staffPasswordInput"
               type="password"
               placeholder="Tối thiểu 6 ký tự"
-              [ngModel]="staffFormPassword()"
-              (ngModelChange)="staffFormPassword.set($event)"
-              name="staffPassword"
-              required />
+              formControlName="password" />
           </div>
 
           <footer class="admin-customers__modal-footer">

@@ -149,21 +149,21 @@
                   <img
                     [src]="perfume.image"
                     [alt]="perfume.name"
+                    width="72"
+                    height="72"
+                    loading="lazy"
                     class="pos-card__img group-hover:scale-105 transition-transform duration-500" />
                 } @else {
                   <div class="pos-card__img-fallback">
                     <span class="material-symbols-outlined">liquor</span>
                   </div>
                 }
-                <span class="pos-card__brand-badge font-label font-semibold">
-                  {{ perfume.brandShort }}
-                </span>
               </div>
 
               <div class="pos-card__info">
                 <div class="pos-card__header-row font-label">
                   <span class="pos-card__concentration font-bold">
-                    {{ perfume.concentration }}
+                    {{ perfume.concentration }} · {{ perfume.brand }}
                   </span>
 
                   <div class="pos-card__stock-tag" [title]="'Tổng tồn kho các biến thể: ' + perfume.totalStock + ' sp'">
@@ -499,6 +499,8 @@
               <img
                 [src]="'https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=NAPAS247_MB_090123456789_' + grandTotal()"
                 alt="VietQR code"
+                width="64"
+                height="64"
                 class="w-16 h-16 object-contain bg-white p-1 border border-surface-container" />
               <div class="text-xs space-y-0.5">
                 <span class="font-semibold text-primary block">Quét VietQR Thanh Toán Tại Quầy</span>

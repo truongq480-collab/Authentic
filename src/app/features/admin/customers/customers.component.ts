@@ -17,7 +17,7 @@ import {
   DestroyRef,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
@@ -82,7 +82,7 @@ export interface AdminStaffRecord {
 
 @Component({
   selector: 'app-admin-customers',
-  imports: [CommonModule, FormsModule, RouterLink, CurrencyVndPipe, PaginationComponent],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterLink, CurrencyVndPipe, PaginationComponent],
   templateUrl: './customers.component.html',
   styleUrl: './customers.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -94,6 +94,7 @@ export class CustomersComponent implements OnInit {
   private readonly apiService = inject(ApiService);
   private readonly authService = inject(AuthService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly fb = inject(FormBuilder);
 
   readonly activeTab = signal<'customers' | 'staff'>('customers');
 
@@ -109,16 +110,18 @@ export class CustomersComponent implements OnInit {
   readonly currentPage = signal<number>(1);
   readonly pageSize = signal<number>(6);
 
-  // Bộ lọc & modal tạo nhân viên POS
+  // Bộ lọc & modal tạo nhân viên POS (Reactive Forms)
   readonly staffSearchQuery = signal<string>('');
   readonly staffStatusFilter = signal<'all' | 'active' | 'locked'>('all');
   readonly isCreateStaffModalOpen = signal<boolean>(false);
   readonly isCreatingStaff = signal<boolean>(false);
-  readonly staffFormName = signal<string>('');
-  readonly staffFormEmail = signal<string>('');
-  readonly staffFormPhone = signal<string>('');
-  readonly staffFormPassword = signal<string>('');
   readonly staffFormError = signal<string | null>(null);
+  readonly staffForm = this.fb.nonNullable.group({
+    name: ['', [Validators.required, Validators.minLength(2)]],
+    email: ['', [Validators.required, Validators.email]],
+    phone: [''],
+    password: ['', [Validators.required, Validators.minLength(6)]],
+  });
 
   // Drawer chi tiết & thao tác
   readonly selectedCustomerId = signal<string>('');
@@ -528,10 +531,7 @@ export class CustomersComponent implements OnInit {
   }
 
   openCreateStaffModal(): void {
-    this.staffFormName.set('');
-    this.staffFormEmail.set('');
-    this.staffFormPhone.set('');
-    this.staffFormPassword.set('');
+    this.staffForm.reset({ name: '', email: '', phone: '', password: '' });
     this.staffFormError.set(null);
     this.isCreateStaffModalOpen.set(true);
   }
@@ -541,28 +541,22 @@ export class CustomersComponent implements OnInit {
   }
 
   submitCreateStaff(): void {
-    const name = this.staffFormName().trim();
-    const email = this.staffFormEmail().trim();
-    const phone = this.staffFormPhone().trim();
-    const password = this.staffFormPassword();
-
     this.staffFormError.set(null);
-    if (name.length < 2) {
-      this.staffFormError.set('Vui lòng nhập họ tên nhân viên (tối thiểu 2 ký tự).');
-      return;
-    }
-    if (!email || !email.includes('@')) {
-      this.staffFormError.set('Vui lòng nhập địa chỉ email hợp lệ.');
-      return;
-    }
-    if (password.length < 6) {
-      this.staffFormError.set('Mật khẩu đăng nhập POS cần tối thiểu 6 ký tự.');
+    if (this.staffForm.invalid) {
+      this.staffForm.markAllAsTouched();
+      this.staffFormError.set('Vui lòng kiểm tra lại họ tên (≥ 2 ký tự), email hợp lệ và mật khẩu (≥ 6 ký tự).');
       return;
     }
 
+    const { name, email, phone, password } = this.staffForm.getRawValue();
     this.isCreatingStaff.set(true);
     this.authService
-      .createStaff({ name, email, phone, password })
+      .createStaff({
+        name: name.trim(),
+        email: email.trim(),
+        phone: phone.trim(),
+        password,
+      })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((res) => {
         this.isCreatingStaff.set(false);
@@ -638,7 +632,8 @@ export class CustomersComponent implements OnInit {
   }
 
   private buildInitials(name: string): string {
-    const parts = (name || 'KH').trim().split(/\s+/).filter(Boolean);
+    const cleaned = (name || 'KH').replace(/\([^)]*\)/g, '').trim();
+    const parts = cleaned.split(/\s+/).filter(Boolean);
     if (parts.length >= 2) {
       return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
     }

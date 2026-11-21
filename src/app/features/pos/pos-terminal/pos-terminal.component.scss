@@ -45,6 +45,7 @@
       opacity: 0;
       transform: translateY(-12px);
     }
+
     to {
       opacity: 1;
       transform: translateY(0);
@@ -593,8 +594,15 @@
   }
 
   @keyframes pulseAnimation {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.4; }
+
+    0%,
+    100% {
+      opacity: 1;
+    }
+
+    50% {
+      opacity: 0.4;
+    }
   }
 
   &__stock-val {
@@ -1158,6 +1166,12 @@
     height: 6px;
     border-radius: 50%;
     background-color: #059669;
+  }
+
+  &__btn-checkout:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+    filter: grayscale(0.25);
   }
 }
 
