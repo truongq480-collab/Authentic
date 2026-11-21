@@ -14,7 +14,12 @@ router.get('/', requireRole(['admin', 'cashier']), (req, res, next) => {
   authController.getUsers(req, res, next);
 });
 
-// Khóa / Mở khóa tài khoản khách hàng (chỉ Admin — ERD Bảng 1.1: user.is_active)
+// Tạo tài khoản nhân viên POS (chỉ Admin — ERD Bảng 1.1: user)
+router.post('/staff', requireRole(['admin']), (req, res, next) => {
+  authController.createStaff(req, res, next);
+});
+
+// Khóa / Mở khóa tài khoản người dùng (chỉ Admin — ERD Bảng 1.1: user.is_active)
 router.patch('/:id/status', requireRole(['admin']), (req, res, next) => {
   authController.updateUserStatus(req, res, next);
 });

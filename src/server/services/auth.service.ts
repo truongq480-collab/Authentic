@@ -247,6 +247,63 @@ export class AuthService {
   }
 
   /**
+   * Tạo tài khoản Nhân viên Thu ngân POS (role = CASHIER) — chỉ dành cho Admin
+   */
+  async createStaff(data: {
+    name: string;
+    email: string;
+    phone: string;
+    password: string;
+  }): Promise<UserResponseDto> {
+    const nameClean = (data.name || '').trim();
+    const emailClean = (data.email || '').trim().toLowerCase();
+    const phoneClean = (data.phone || '').trim();
+    const passwordRaw = data.password || '';
+
+    if (nameClean.length < 2) {
+      throw new AppError(400, 'Họ tên nhân viên phải có tối thiểu 2 ký tự.');
+    }
+    if (!emailClean || !emailClean.includes('@')) {
+      throw new AppError(400, 'Email nhân viên không đúng định dạng.');
+    }
+    if (passwordRaw.length < 6) {
+      throw new AppError(400, 'Mật khẩu nhân viên phải có tối thiểu 6 ký tự.');
+    }
+
+    const existingEmail = await UserModel.findOne({ email: emailClean });
+    if (existingEmail) {
+      throw new AppError(409, 'Email này đã tồn tại trong hệ thống.');
+    }
+
+    if (phoneClean) {
+      const existingPhone = await UserModel.findOne({ phone: phoneClean });
+      if (existingPhone) {
+        throw new AppError(409, 'Số điện thoại này đã được sử dụng cho tài khoản khác.');
+      }
+    }
+
+    const hashedPassword = await bcrypt.hash(passwordRaw, 10);
+    const timestamp = Date.now().toString().slice(-6);
+    const userId = `USR-CASHIER-${timestamp}`;
+
+    const newStaff = await UserModel.create({
+      id: userId,
+      name: nameClean,
+      email: emailClean,
+      phone: phoneClean,
+      password: hashedPassword,
+      role: 'CASHIER',
+      isActive: true,
+      vipTier: 'STANDARD',
+      loyaltyPoints: 0,
+      addresses: [],
+      wishlist: [],
+    });
+
+    return this.formatUserResponse(newStaff);
+  }
+
+  /**
    * Khóa / Mở khóa tài khoản người dùng (ERD Bảng 1.1: user.is_active)
    */
   async updateUserStatus(userId: string, isActive: boolean): Promise<UserResponseDto> {

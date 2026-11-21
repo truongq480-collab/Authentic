@@ -117,6 +117,27 @@ export class AuthController {
   }
 
   /**
+   * Tạo tài khoản Nhân viên Thu ngân POS (Admin only — ERD Bảng 1.1: user)
+   * POST /api/v1/users/staff
+   */
+  async createStaff(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const staff = await authService.createStaff({
+        name: req.body?.name,
+        email: req.body?.email,
+        phone: req.body?.phone || '',
+        password: req.body?.password,
+      });
+      res.status(201).json({
+        success: true,
+        data: staff,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  /**
    * Khóa / Mở khóa tài khoản khách hàng (ERD Bảng 1.1: user.is_active)
    * PATCH /api/v1/users/:id/status
    */

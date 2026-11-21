@@ -346,6 +346,33 @@ export class AuthService {
   }
 
   /**
+   * Tạo tài khoản Nhân viên Thu ngân POS (CASHIER) — Admin only
+   */
+  createStaff(dto: {
+    name: string;
+    email: string;
+    phone: string;
+    password: string;
+  }): Observable<{ success: boolean; data?: UserProfile; message?: string }> {
+    return this.http
+      .post<{ success: boolean; data?: UserProfile; error?: string }>(
+        `${environment.apiUrl}/users/staff`,
+        dto
+      )
+      .pipe(
+        map((res) => ({
+          success: Boolean(res?.success && res?.data),
+          data: res?.data,
+          message: res?.success ? 'Đã tạo tài khoản Nhân viên POS thành công!' : res?.error,
+        })),
+        catchError((err) => {
+          const msg = err?.error?.error || err?.error?.message || 'Không thể tạo tài khoản nhân viên.';
+          return of({ success: false, message: msg });
+        })
+      );
+  }
+
+  /**
    * Khóa / Mở khóa tài khoản người dùng trên MongoDB (ERD Bảng 1.1: user.is_active)
    */
   updateUserStatus(userId: string, isActive: boolean): Observable<UserProfile | null> {

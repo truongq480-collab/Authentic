@@ -67,6 +67,19 @@ export interface AdminCustomerRecord {
   orders: CustomerOrderSummary[];
 }
 
+export interface AdminStaffRecord {
+  id: string;
+  name: string;
+  initials: string;
+  email: string;
+  phone: string;
+  roleLabel: string;
+  isActive: boolean;
+  joinedDate: string;
+  posOrderCount: number;
+  posRevenue: number;
+}
+
 @Component({
   selector: 'app-admin-customers',
   imports: [CommonModule, FormsModule, RouterLink, CurrencyVndPipe, PaginationComponent],
@@ -82,16 +95,30 @@ export class CustomersComponent implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly destroyRef = inject(DestroyRef);
 
+  readonly activeTab = signal<'customers' | 'staff'>('customers');
+
   readonly rawUsers = signal<UserProfile[]>([]);
+  readonly rawStaff = signal<UserProfile[]>([]);
   readonly rawOrders = signal<Order[]>([]);
   readonly productsCatalog = signal<Product[]>([]);
 
-  // Bộ lọc & phân trang
+  // Bộ lọc & phân trang khách hàng
   readonly searchQuery = signal<string>('');
   readonly tierFilter = signal<'all' | 'diamond' | 'gold' | 'member'>('all');
   readonly statusFilter = signal<'all' | 'active' | 'locked'>('all');
   readonly currentPage = signal<number>(1);
   readonly pageSize = signal<number>(6);
+
+  // Bộ lọc & modal tạo nhân viên POS
+  readonly staffSearchQuery = signal<string>('');
+  readonly staffStatusFilter = signal<'all' | 'active' | 'locked'>('all');
+  readonly isCreateStaffModalOpen = signal<boolean>(false);
+  readonly isCreatingStaff = signal<boolean>(false);
+  readonly staffFormName = signal<string>('');
+  readonly staffFormEmail = signal<string>('');
+  readonly staffFormPhone = signal<string>('');
+  readonly staffFormPassword = signal<string>('');
+  readonly staffFormError = signal<string | null>(null);
 
   // Drawer chi tiết & thao tác
   readonly selectedCustomerId = signal<string>('');
@@ -122,6 +149,13 @@ export class CustomersComponent implements OnInit {
         this.rawUsers.set(res.items || []);
       });
 
+    this.authService
+      .getUsers({ role: 'CASHIER', limit: 100 })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((res) => {
+        this.rawStaff.set(res.items || []);
+      });
+
     this.apiService
       .fetchOrders()
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -129,11 +163,72 @@ export class CustomersComponent implements OnInit {
         if (orders) {
           this.rawOrders.set(orders);
           if (showFeedback) {
-            this.showToast(`Đã đồng bộ ${this.customersList().length} hồ sơ khách hàng từ MongoDB.`);
+            this.showToast(
+              `Đã đồng bộ ${this.customersList().length} khách hàng & ${this.staffList().length} nhân viên từ MongoDB.`
+            );
           }
         }
       });
   }
+
+  /**
+   * Tổng hợp danh sách Nhân viên Thu ngân POS (role = CASHIER) + doanh số POS thực tế
+   */
+  readonly staffList = computed<AdminStaffRecord[]>(() => {
+    const staffUsers = this.rawStaff();
+    const posOrders = this.rawOrders().filter(
+      (o) => o.orderChannel === 'POS' && o.status !== 'CANCELLED'
+    );
+
+    return staffUsers.map((u) => {
+      const staffOrders = posOrders.filter(
+        (o) =>
+          (o.cashierName && o.cashierName.toLowerCase() === u.name.toLowerCase()) ||
+          o.userId === u.id
+      );
+      const posRevenue = staffOrders.reduce((sum, o) => sum + (o.finalTotal ?? 0), 0);
+      return {
+        id: u.id,
+        name: u.name,
+        initials: this.buildInitials(u.name),
+        email: u.email,
+        phone: u.phone || '—',
+        roleLabel: 'Thu Ngân POS (CASHIER)',
+        isActive: u.isActive !== false,
+        joinedDate: u.joinedDate || 'Hệ thống',
+        posOrderCount: staffOrders.length,
+        posRevenue,
+      };
+    });
+  });
+
+  readonly filteredStaff = computed<AdminStaffRecord[]>(() => {
+    const q = this.staffSearchQuery().toLowerCase().trim();
+    const st = this.staffStatusFilter();
+
+    return this.staffList().filter((s) => {
+      const matchQuery =
+        !q ||
+        s.name.toLowerCase().includes(q) ||
+        s.email.toLowerCase().includes(q) ||
+        s.phone.toLowerCase().includes(q) ||
+        s.id.toLowerCase().includes(q);
+      const matchStatus =
+        st === 'all' || (st === 'active' && s.isActive) || (st === 'locked' && !s.isActive);
+      return matchQuery && matchStatus;
+    });
+  });
+
+  readonly totalStaffCount = computed<number>(() => this.staffList().length);
+  readonly activeStaffCount = computed<number>(
+    () => this.staffList().filter((s) => s.isActive).length
+  );
+  readonly lockedStaffCount = computed<number>(
+    () => this.staffList().filter((s) => !s.isActive).length
+  );
+  readonly totalStaffPosRevenue = computed<number>(() =>
+    this.staffList().reduce((sum, s) => sum + s.posRevenue, 0)
+  );
 
   /**
    * Tổng hợp hồ sơ khách hàng 100% từ dữ liệu thật (`users` + `orders` + `perfumes`),
@@ -428,6 +523,79 @@ export class CustomersComponent implements OnInit {
           );
         } else {
           this.showToast('Không thể cập nhật trạng thái tài khoản. Hãy khởi động lại Backend nếu vừa thêm API.');
+        }
+      });
+  }
+
+  openCreateStaffModal(): void {
+    this.staffFormName.set('');
+    this.staffFormEmail.set('');
+    this.staffFormPhone.set('');
+    this.staffFormPassword.set('');
+    this.staffFormError.set(null);
+    this.isCreateStaffModalOpen.set(true);
+  }
+
+  closeCreateStaffModal(): void {
+    this.isCreateStaffModalOpen.set(false);
+  }
+
+  submitCreateStaff(): void {
+    const name = this.staffFormName().trim();
+    const email = this.staffFormEmail().trim();
+    const phone = this.staffFormPhone().trim();
+    const password = this.staffFormPassword();
+
+    this.staffFormError.set(null);
+    if (name.length < 2) {
+      this.staffFormError.set('Vui lòng nhập họ tên nhân viên (tối thiểu 2 ký tự).');
+      return;
+    }
+    if (!email || !email.includes('@')) {
+      this.staffFormError.set('Vui lòng nhập địa chỉ email hợp lệ.');
+      return;
+    }
+    if (password.length < 6) {
+      this.staffFormError.set('Mật khẩu đăng nhập POS cần tối thiểu 6 ký tự.');
+      return;
+    }
+
+    this.isCreatingStaff.set(true);
+    this.authService
+      .createStaff({ name, email, phone, password })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((res) => {
+        this.isCreatingStaff.set(false);
+        if (res.success && res.data) {
+          this.rawStaff.update((list) => [res.data!, ...list]);
+          this.isCreateStaffModalOpen.set(false);
+          this.showToast(`Đã tạo tài khoản Nhân viên POS "${res.data.name}" (${res.data.email}).`);
+        } else {
+          this.staffFormError.set(res.message || 'Không thể tạo tài khoản nhân viên.');
+        }
+      });
+  }
+
+  toggleStaffStatus(staff: AdminStaffRecord): void {
+    const nextActive = !staff.isActive;
+    this.isUpdating.set(true);
+
+    this.authService
+      .updateUserStatus(staff.id, nextActive)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((updated) => {
+        this.isUpdating.set(false);
+        if (updated) {
+          this.rawStaff.update((list) =>
+            list.map((u) => (u.id === staff.id ? { ...u, isActive: nextActive } : u))
+          );
+          this.showToast(
+            nextActive
+              ? `Đã mở khóa quyền POS cho nhân viên "${staff.name}".`
+              : `Đã khóa quyền đăng nhập POS của nhân viên "${staff.name}".`
+          );
+        } else {
+          this.showToast('Không thể cập nhật trạng thái nhân viên.');
         }
       });
   }

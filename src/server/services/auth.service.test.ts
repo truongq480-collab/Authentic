@@ -97,4 +97,40 @@ describe('AuthService', () => {
       'Không thể khóa tài khoản Quản trị viên'
     );
   });
+
+  it('phải tạo tài khoản Nhân viên POS (CASHIER) thành công và từ chối email trùng lặp', async () => {
+    vi.spyOn(UserModel, 'findOne').mockResolvedValueOnce(null).mockResolvedValueOnce(null);
+    vi.spyOn(UserModel, 'create').mockResolvedValue({
+      id: 'USR-CASHIER-999999',
+      name: 'Nguyễn Thu Ngân',
+      email: 'cashier2@authentic.vn',
+      phone: '0909888777',
+      role: 'CASHIER',
+      isActive: true,
+      vipTier: 'STANDARD',
+      loyaltyPoints: 0,
+      addresses: [],
+      createdAt: new Date(),
+    } as any);
+
+    const created = await service.createStaff({
+      name: 'Nguyễn Thu Ngân',
+      email: 'cashier2@authentic.vn',
+      phone: '0909888777',
+      password: 'Password@123',
+    });
+
+    expect(created.role).toBe('cashier');
+    expect(created.email).toBe('cashier2@authentic.vn');
+
+    vi.spyOn(UserModel, 'findOne').mockResolvedValueOnce({ id: 'USR-EXISTING' } as any);
+    await expect(
+      service.createStaff({
+        name: 'Trùng Email',
+        email: 'cashier2@authentic.vn',
+        phone: '0909000111',
+        password: 'Password@123',
+      })
+    ).rejects.toThrow('Email này đã tồn tại');
+  });
 });
