@@ -1073,4 +1073,334 @@
     font-size: 12px;
     font-weight: 500;
   }
+
+  // 7. FULL-WIDTH TABLE EXTRAS & SLIDE-OVER DETAIL DRAWER
+  &__code-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  &__channel-tag {
+    padding: 1px 5px;
+    font-size: 9px;
+    font-weight: 700;
+    background-color: $color-surface-container;
+    color: $color-secondary;
+    flex-shrink: 0;
+  }
+
+  &__btn-view {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 5px 10px;
+    background-color: $color-surface-container;
+    color: $color-obsidian;
+    border: 1px solid rgba($color-obsidian, 0.08);
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.16s ease, color 0.16s ease;
+
+    &:hover {
+      background-color: $color-obsidian;
+      color: $color-surface-lowest;
+    }
+  }
+
+  &__drawer-portal {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  &__drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    background-color: rgba($color-obsidian, 0.45);
+    animation: fadeInBackdrop 0.2s ease-out forwards;
+  }
+
+  &__drawer-container {
+    position: relative;
+    z-index: 101;
+    width: 100%;
+    max-width: 560px;
+    height: 100vh;
+    background-color: $color-surface-lowest;
+    box-shadow: -8px 0 32px rgba(0, 0, 0, 0.18);
+    display: flex;
+    flex-direction: column;
+    animation: slideInDrawer 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  @keyframes fadeInBackdrop {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes slideInDrawer {
+    from { transform: translateX(36px); opacity: 0.4; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+
+  &__slip-code-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  &__drawer-close {
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(255, 255, 255, 0.1);
+    color: $color-surface-lowest;
+    border: none;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.15s ease;
+
+    &:hover {
+      background-color: rgba(255, 255, 255, 0.22);
+    }
+  }
+
+  &__drawer-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  &__drawer-footer {
+    padding: 14px 20px;
+    background-color: $color-surface-low;
+    border-top: 1px solid $color-surface-container;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  // 4-Step Visual Order Stepper
+  &__stepper {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 14px 12px;
+    background-color: $color-surface-low;
+    border: 1px solid rgba($color-obsidian, 0.06);
+  }
+
+  &__step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    min-width: 72px;
+    text-align: center;
+    color: $text-secondary;
+
+    &--active {
+      color: $color-primary-dark;
+      font-weight: 700;
+
+      .admin-orders__step-dot {
+        background-color: $color-primary;
+        border-color: $color-primary;
+        color: $color-surface-lowest;
+      }
+    }
+
+    &--done {
+      color: #15803d;
+      font-weight: 600;
+
+      .admin-orders__step-dot {
+        background-color: #15803d;
+        border-color: #15803d;
+        color: $color-surface-lowest;
+      }
+    }
+  }
+
+  &__step-dot {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1.5px solid rgba($color-obsidian, 0.25);
+    background-color: $color-surface-lowest;
+    font-size: 11px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  &__step-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+
+  &__step-line {
+    flex: 1;
+    height: 2px;
+    background-color: rgba($color-obsidian, 0.12);
+    margin-top: 11px;
+
+    &--done {
+      background-color: #15803d;
+    }
+  }
+
+  // Copy buttons & Receiver rows
+  &__client-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+
+  &__copy-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 8px;
+    background-color: $color-surface-lowest;
+    border: 1px solid rgba($color-obsidian, 0.12);
+    font-size: 12px;
+    color: $color-obsidian;
+    cursor: pointer;
+
+    &:hover {
+      border-color: $color-primary;
+      color: $color-primary;
+    }
+  }
+
+  &__address-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  &__copy-btn {
+    width: 26px;
+    height: 26px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    border: 1px solid rgba($color-obsidian, 0.12);
+    color: $color-secondary;
+    cursor: pointer;
+    flex-shrink: 0;
+
+    &:hover {
+      border-color: $color-primary;
+      color: $color-primary;
+    }
+
+    &--light {
+      border-color: rgba(255, 255, 255, 0.25);
+      color: rgba(255, 255, 255, 0.85);
+
+      &:hover {
+        border-color: $color-surface-lowest;
+        color: $color-surface-lowest;
+      }
+    }
+  }
+
+  // Smart Parsed Notes
+  &__parsed-notes {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed rgba($color-obsidian, 0.14);
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  &__note-chip-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 7px 9px;
+    background-color: $color-surface-lowest;
+    border: 1px solid rgba($color-obsidian, 0.06);
+  }
+
+  &__note-chip-icon {
+    font-size: 16px;
+    color: $color-primary;
+    margin-top: 1px;
+    flex-shrink: 0;
+  }
+
+  &__note-chip-content {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+
+  &__note-chip-label {
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: $color-secondary;
+  }
+
+  &__note-chip-text {
+    font-size: 12px;
+    color: $color-obsidian;
+    line-height: 1.4;
+  }
+}
+
+@media print {
+  .admin-orders__header,
+  .admin-orders__metrics-grid,
+  .admin-orders__lifecycle-bar,
+  .admin-orders__filter-card,
+  .admin-orders__table-panel,
+  .admin-orders__drawer-backdrop,
+  .admin-orders__drawer-close,
+  .admin-orders__copy-btn,
+  .admin-orders__copy-inline,
+  .admin-orders__no-print,
+  .admin-orders__toast-portal {
+    display: none !important;
+  }
+
+  .admin-orders__drawer-portal {
+    position: static !important;
+    display: block !important;
+  }
+
+  .admin-orders__drawer-container {
+    max-width: 100% !important;
+    height: auto !important;
+    box-shadow: none !important;
+  }
+
+  .admin-orders__drawer-body {
+    overflow: visible !important;
+  }
 }

@@ -195,371 +195,478 @@
     </div>
   </section>
 
-  <!-- 5. Main Split Layout: Spacious Orders Table + ERD Order Detail Panel -->
-  <div class="admin-orders__split-layout">
-    <!-- Left Area: Orders Table (5 clean, non-wrapping columns) -->
-    <section class="admin-orders__table-panel" aria-label="Danh sách đơn hàng">
-      <header class="admin-orders__table-panel-head">
-        <div class="admin-orders__table-title-group">
-          <span class="material-symbols-outlined text-primary text-[19px]">receipt_long</span>
-          <h2 class="admin-orders__table-title font-headline">Danh Sách Đơn Hàng</h2>
-        </div>
-        <span class="admin-orders__table-counter font-label">
-          Hiển thị {{ filteredOrders().length }} / {{ totalOrdersCount() }} đơn
-        </span>
-      </header>
-
-      <div class="admin-orders__table-wrap">
-        <table class="admin-orders__table">
-          <thead>
-            <tr class="font-label">
-              <th scope="col" style="width: 23%">Mã Đơn</th>
-              <th scope="col" style="width: 18%">Khách Hàng</th>
-              <th scope="col" style="width: 21%">Sản Phẩm</th>
-              <th scope="col" style="width: 18%">Tổng Tiền</th>
-              <th scope="col" class="text-center" style="width: 20%">Trạng Thái</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (o of pagedOrders(); track o.id) {
-              <tr
-                class="admin-orders__tr"
-                [class.admin-orders__tr--selected]="o.id === selectedOrder()?.id"
-                (click)="selectOrder(o.id)">
-                <td>
-                  <span
-                    class="admin-orders__order-code font-mono"
-                    [class.text-primary]="o.id === selectedOrder()?.id">
-                    {{ o.code }}
-                  </span>
-                  <span class="admin-orders__time-label">{{ o.timeString }}</span>
-                </td>
-
-                <td>
-                  <p class="admin-orders__cust-name">{{ o.customerName }}</p>
-                  <span class="admin-orders__cust-phone font-mono">{{ o.customerPhone }}</span>
-                </td>
-
-                <td>
-                  <p class="admin-orders__item-summary" [title]="o.itemsSummary">{{ o.itemsSummary }}</p>
-                  @if (o.isUrgent) {
-                    <span class="admin-orders__urgent-tag font-label">Hỏa tốc</span>
-                  }
-                </td>
-
-                <td>
-                  <p class="admin-orders__price font-mono">{{ o.totalAmount | currencyVnd }}</p>
-                  <div class="admin-orders__pay-meta">
-                    <span class="admin-orders__pay-method">{{ o.paymentMethodLabel }}</span>
-                    <span
-                      class="admin-orders__pay-pill"
-                      [class.admin-orders__pay-pill--paid]="o.paymentStatus === 'PAID'"
-                      [class.admin-orders__pay-pill--refunded]="o.paymentStatus === 'REFUNDED'">
-                      {{ o.paymentStatus === 'PAID' ? 'Đã TT' : o.paymentStatus === 'REFUNDED' ? 'Hoàn tiền' : 'Chưa TT' }}
-                    </span>
-                  </div>
-                </td>
-
-                <td class="text-center">
-                  <span
-                    class="admin-orders__status-pill font-label"
-                    [class.admin-orders__status-pill--pending]="o.statusKey === 'pending'"
-                    [class.admin-orders__status-pill--preparing]="o.statusKey === 'preparing'"
-                    [class.admin-orders__status-pill--shipping]="o.statusKey === 'shipping'"
-                    [class.admin-orders__status-pill--completed]="o.statusKey === 'completed'"
-                    [class.admin-orders__status-pill--cancelled]="o.statusKey === 'cancelled'">
-                    {{ o.statusLabel }}
-                  </span>
-                </td>
-              </tr>
-            } @empty {
-              <tr>
-                <td colspan="5" class="admin-orders__empty-cell">
-                  <div class="admin-orders__empty-state">
-                    <span class="material-symbols-outlined text-[36px] text-muted">inbox</span>
-                    <h3 class="admin-orders__empty-title font-headline">Không có đơn hàng phù hợp</h3>
-                    <p class="admin-orders__empty-desc">
-                      Không tìm thấy đơn hàng nào khớp với từ khóa hoặc bộ lọc hiện tại.
-                    </p>
-                    <button
-                      type="button"
-                      class="admin-orders__btn-secondary font-label"
-                      (click)="resetFilters()">
-                      Đặt lại bộ lọc
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
+  <!-- 5. Full-Width 100% Orders Table (Zero truncated codes/names; opens Slide-over Detail Drawer) -->
+  <section class="admin-orders__table-panel" aria-label="Danh sách đơn hàng">
+    <header class="admin-orders__table-panel-head">
+      <div class="admin-orders__table-title-group">
+        <span class="material-symbols-outlined text-primary text-[19px]">receipt_long</span>
+        <h2 class="admin-orders__table-title font-headline">Danh Sách Đơn Hàng</h2>
       </div>
+      <span class="admin-orders__table-counter font-label">
+        Hiển thị {{ filteredOrders().length }} / {{ totalOrdersCount() }} đơn · Bấm vào đơn để mở chi tiết
+      </span>
+    </header>
 
-      <footer class="admin-orders__table-footer">
-        <app-pagination
-          [currentPage]="currentPage()"
-          [totalItems]="filteredOrders().length"
-          [pageSize]="pageSize()"
-          (pageChange)="currentPage.set($event)"
-        ></app-pagination>
-      </footer>
-    </section>
+    <div class="admin-orders__table-wrap">
+      <table class="admin-orders__table">
+        <thead>
+          <tr class="font-label">
+            <th scope="col" style="width: 21%">Mã Đơn &amp; Thời Gian</th>
+            <th scope="col" style="width: 18%">Khách Hàng</th>
+            <th scope="col" style="width: 24%">Sản Phẩm</th>
+            <th scope="col" style="width: 16%">Tổng Tiền</th>
+            <th scope="col" class="text-center" style="width: 13%">Trạng Thái</th>
+            <th scope="col" class="text-right" style="width: 8%">Chi Tiết</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (o of pagedOrders(); track o.id) {
+            <tr
+              class="admin-orders__tr"
+              [class.admin-orders__tr--selected]="isDetailDrawerOpen() && o.id === selectedOrder()?.id"
+              (click)="openOrderDrawer(o.id)">
+              <td>
+                <div class="admin-orders__code-line">
+                  <span class="admin-orders__order-code font-mono">{{ o.code }}</span>
+                  <span class="admin-orders__channel-tag font-label">{{ o.channel }}</span>
+                </div>
+                <span class="admin-orders__time-label">{{ o.timeString }}</span>
+              </td>
 
-    <!-- Right Area: ERD Order Detail & Fulfillment Control Panel -->
-    <aside class="admin-orders__detail-panel" aria-label="Chi tiết và xử lý đơn hàng">
-      @if (selectedOrder(); as cur) {
-        <div class="admin-orders__detail-card">
-          <!-- Slip Header -->
-          <header class="admin-orders__slip-header">
-            <div class="admin-orders__slip-header-main">
-              <span class="admin-orders__slip-eyebrow font-label">
-                HỒ SƠ ĐƠN HÀNG · {{ cur.channel === 'POS' ? 'TẠI QUẦY POS' : 'TRỰC TUYẾN ONLINE' }}
-              </span>
-              <h3 class="admin-orders__slip-title font-mono">{{ cur.code }}</h3>
-              <span class="admin-orders__slip-time">{{ cur.timeString }}</span>
-            </div>
-            <span
-              class="admin-orders__status-pill admin-orders__status-pill--header font-label"
-              [class.admin-orders__status-pill--pending]="cur.statusKey === 'pending'"
-              [class.admin-orders__status-pill--preparing]="cur.statusKey === 'preparing'"
-              [class.admin-orders__status-pill--shipping]="cur.statusKey === 'shipping'"
-              [class.admin-orders__status-pill--completed]="cur.statusKey === 'completed'"
-              [class.admin-orders__status-pill--cancelled]="cur.statusKey === 'cancelled'">
-              {{ cur.statusLabel }}
+              <td>
+                <p class="admin-orders__cust-name">{{ o.customerName }}</p>
+                <span class="admin-orders__cust-phone font-mono">{{ o.customerPhone }}</span>
+              </td>
+
+              <td>
+                <p class="admin-orders__item-summary" [title]="o.itemsSummary">{{ o.itemsSummary }}</p>
+                @if (o.isUrgent) {
+                  <span class="admin-orders__urgent-tag font-label">Hỏa tốc</span>
+                }
+              </td>
+
+              <td>
+                <p class="admin-orders__price font-mono">{{ o.totalAmount | currencyVnd }}</p>
+                <div class="admin-orders__pay-meta">
+                  <span class="admin-orders__pay-method">{{ o.paymentMethodLabel }}</span>
+                  <span
+                    class="admin-orders__pay-pill"
+                    [class.admin-orders__pay-pill--paid]="o.paymentStatus === 'PAID'"
+                    [class.admin-orders__pay-pill--refunded]="o.paymentStatus === 'REFUNDED'">
+                    {{ o.paymentStatus === 'PAID' ? 'Đã TT' : o.paymentStatus === 'REFUNDED' ? 'Hoàn tiền' : 'Chưa TT' }}
+                  </span>
+                </div>
+              </td>
+
+              <td class="text-center">
+                <span
+                  class="admin-orders__status-pill font-label"
+                  [class.admin-orders__status-pill--pending]="o.statusKey === 'pending'"
+                  [class.admin-orders__status-pill--preparing]="o.statusKey === 'preparing'"
+                  [class.admin-orders__status-pill--shipping]="o.statusKey === 'shipping'"
+                  [class.admin-orders__status-pill--completed]="o.statusKey === 'completed'"
+                  [class.admin-orders__status-pill--cancelled]="o.statusKey === 'cancelled'">
+                  {{ o.statusLabel }}
+                </span>
+              </td>
+
+              <td class="text-right">
+                <button
+                  type="button"
+                  class="admin-orders__btn-view font-label"
+                  title="Xem &amp; xử lý chi tiết đơn hàng"
+                  (click)="$event.stopPropagation(); openOrderDrawer(o.id)">
+                  <span>Xem</span>
+                  <span class="material-symbols-outlined text-[15px]">chevron_right</span>
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6" class="admin-orders__empty-cell">
+                <div class="admin-orders__empty-state">
+                  <span class="material-symbols-outlined text-[36px] text-muted">inbox</span>
+                  <h3 class="admin-orders__empty-title font-headline">Không có đơn hàng phù hợp</h3>
+                  <p class="admin-orders__empty-desc">
+                    Không tìm thấy đơn hàng nào khớp với từ khóa hoặc bộ lọc hiện tại.
+                  </p>
+                  <button
+                    type="button"
+                    class="admin-orders__btn-secondary font-label"
+                    (click)="resetFilters()">
+                    Đặt lại bộ lọc
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <footer class="admin-orders__table-footer">
+      <app-pagination
+        [currentPage]="currentPage()"
+        [totalItems]="filteredOrders().length"
+        [pageSize]="pageSize()"
+        (pageChange)="currentPage.set($event)"
+      ></app-pagination>
+    </footer>
+  </section>
+
+  <!-- 6. SLIDE-OVER DRAWER: Chi Tiết & Xử Lý Đơn Hàng (ERD 3.3 & 3.4) -->
+  @if (isDetailDrawerOpen() && selectedOrder(); as cur) {
+    <div
+      class="admin-orders__drawer-portal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="order-detail-title">
+      <div class="admin-orders__drawer-backdrop" (click)="closeOrderDrawer()"></div>
+
+      <aside class="admin-orders__drawer-container">
+        <!-- Drawer Header -->
+        <header class="admin-orders__slip-header">
+          <div class="admin-orders__slip-header-main">
+            <span class="admin-orders__slip-eyebrow font-label">
+              CHI TIẾT ĐƠN HÀNG · {{ cur.channel === 'POS' ? 'TẠI QUẦY POS' : 'TRỰC TUYẾN ONLINE' }}
             </span>
-          </header>
+            <div class="admin-orders__slip-code-row">
+              <h2 class="admin-orders__slip-title font-mono" id="order-detail-title">{{ cur.code }}</h2>
+              <button
+                type="button"
+                class="admin-orders__copy-btn admin-orders__copy-btn--light"
+                title="Sao chép mã đơn"
+                (click)="copyText(cur.code, 'mã đơn')">
+                <span class="material-symbols-outlined text-[15px]">content_copy</span>
+              </button>
+            </div>
+            <span class="admin-orders__slip-time">Đặt lúc {{ cur.timeString }}</span>
+          </div>
 
-          <div class="admin-orders__slip-body">
-            <!-- 1. Receiver Snapshot (ERD orders.receiver_*) -->
-            <div class="admin-orders__section-box">
-              <div class="admin-orders__section-head">
-                <span class="admin-orders__section-label font-label">Thông Tin Người Nhận</span>
-                <span class="admin-orders__pay-method-tag font-label">{{ cur.paymentMethodLabel }}</span>
+          <button
+            type="button"
+            class="admin-orders__drawer-close"
+            aria-label="Đóng chi tiết đơn hàng"
+            (click)="closeOrderDrawer()">
+            <span class="material-symbols-outlined text-[22px]">close</span>
+          </button>
+        </header>
+
+        <div class="admin-orders__drawer-body">
+          <!-- 1. 4-Step Visual Order Stepper (or Cancelled Banner) -->
+          @if (cur.statusKey !== 'cancelled') {
+            <div class="admin-orders__stepper" aria-label="Tiến trình đơn hàng">
+              <div
+                class="admin-orders__step"
+                [class.admin-orders__step--done]="cur.stepIndex > 1"
+                [class.admin-orders__step--active]="cur.stepIndex === 1">
+                <span class="admin-orders__step-dot">
+                  @if (cur.stepIndex > 1) {
+                    <span class="material-symbols-outlined text-[14px]">check</span>
+                  } @else {
+                    1
+                  }
+                </span>
+                <span class="admin-orders__step-label">Chờ xác nhận</span>
               </div>
-              <p class="admin-orders__client-name font-headline">{{ cur.customerName }}</p>
-              <p class="admin-orders__client-meta">
-                <span class="font-mono">{{ cur.customerPhone }}</span> · {{ cur.customerAddress }}
-              </p>
-              @if (cur.customerNote) {
-                <p class="admin-orders__client-note">
-                  <strong>Ghi chú:</strong> {{ cur.customerNote }}
-                </p>
-              }
+
+              <div class="admin-orders__step-line" [class.admin-orders__step-line--done]="cur.stepIndex > 1"></div>
+
+              <div
+                class="admin-orders__step"
+                [class.admin-orders__step--done]="cur.stepIndex > 2"
+                [class.admin-orders__step--active]="cur.stepIndex === 2">
+                <span class="admin-orders__step-dot">
+                  @if (cur.stepIndex > 2) {
+                    <span class="material-symbols-outlined text-[14px]">check</span>
+                  } @else {
+                    2
+                  }
+                </span>
+                <span class="admin-orders__step-label">Chuẩn bị</span>
+              </div>
+
+              <div class="admin-orders__step-line" [class.admin-orders__step-line--done]="cur.stepIndex > 2"></div>
+
+              <div
+                class="admin-orders__step"
+                [class.admin-orders__step--done]="cur.stepIndex > 3"
+                [class.admin-orders__step--active]="cur.stepIndex === 3">
+                <span class="admin-orders__step-dot">
+                  @if (cur.stepIndex > 3) {
+                    <span class="material-symbols-outlined text-[14px]">check</span>
+                  } @else {
+                    3
+                  }
+                </span>
+                <span class="admin-orders__step-label">Đang giao</span>
+              </div>
+
+              <div class="admin-orders__step-line" [class.admin-orders__step-line--done]="cur.stepIndex > 3"></div>
+
+              <div
+                class="admin-orders__step"
+                [class.admin-orders__step--done]="cur.stepIndex >= 4">
+                <span class="admin-orders__step-dot">
+                  @if (cur.stepIndex >= 4) {
+                    <span class="material-symbols-outlined text-[14px]">check</span>
+                  } @else {
+                    4
+                  }
+                </span>
+                <span class="admin-orders__step-label">Hoàn thành</span>
+              </div>
+            </div>
+          } @else {
+            <div class="admin-orders__cancelled-notice">
+              <span class="material-symbols-outlined text-[18px]">cancel</span>
+              <div>
+                <strong>Đơn hàng đã hủy</strong>
+                <p>{{ cur.cancelReason || 'Đã hủy theo yêu cầu quản trị và hoàn trả tồn kho.' }}</p>
+              </div>
+            </div>
+          }
+
+          <!-- 2. Receiver Snapshot + 1-Click Copy -->
+          <div class="admin-orders__section-box">
+            <div class="admin-orders__section-head">
+              <span class="admin-orders__section-label font-label">Thông Tin Người Nhận</span>
+              <span class="admin-orders__pay-method-tag font-label">{{ cur.paymentMethodLabel }}</span>
             </div>
 
-            <!-- 2. Order Items List (ERD 3.4 order_details) -->
-            <div class="admin-orders__items-block">
-              <span class="admin-orders__section-label font-label">
-                Chi Tiết Sản Phẩm ({{ cur.items.length }} dòng)
-              </span>
-              <div class="admin-orders__items-list">
-                @for (item of cur.items; track item.id) {
-                  <div class="admin-orders__line-item">
-                    @if (item.image) {
-                      <img
-                        [src]="item.image"
-                        [alt]="item.productName"
-                        class="admin-orders__item-thumb"
-                        (error)="onItemImageError(item.id)" />
-                    } @else {
-                      <div class="admin-orders__item-avatar font-mono">{{ item.initials }}</div>
-                    }
+            <div class="admin-orders__client-row">
+              <p class="admin-orders__client-name font-headline">{{ cur.customerName }}</p>
+              <button
+                type="button"
+                class="admin-orders__copy-inline"
+                title="Sao chép số điện thoại"
+                (click)="copyText(cur.customerPhone, 'SĐT')">
+                <span class="font-mono">{{ cur.customerPhone }}</span>
+                <span class="material-symbols-outlined text-[14px]">content_copy</span>
+              </button>
+            </div>
 
-                    <div class="admin-orders__item-info">
-                      <p class="admin-orders__item-name">{{ item.productName }}</p>
-                      <p class="admin-orders__item-meta">
-                        {{ item.brand }} · {{ item.volumeMl }}ml {{ item.isDecant ? 'Chiết' : 'Fullbox' }} × {{ item.quantity }}
-                      </p>
-                    </div>
+            <div class="admin-orders__address-row">
+              <p class="admin-orders__client-meta">{{ cur.customerAddress }}</p>
+              <button
+                type="button"
+                class="admin-orders__copy-btn"
+                title="Sao chép địa chỉ giao hàng"
+                (click)="copyText(cur.customerAddress, 'địa chỉ')">
+                <span class="material-symbols-outlined text-[15px]">content_copy</span>
+              </button>
+            </div>
 
-                    <div class="admin-orders__item-price font-mono">
-                      {{ item.totalPrice | currencyVnd }}
+            <!-- 3. Smart Parsed Customer Notes (Packing Checklist) -->
+            @if (cur.parsedNotes.length > 0) {
+              <div class="admin-orders__parsed-notes">
+                @for (n of cur.parsedNotes; track $index) {
+                  <div class="admin-orders__note-chip-row">
+                    <span class="material-symbols-outlined admin-orders__note-chip-icon">{{ n.icon }}</span>
+                    <div class="admin-orders__note-chip-content">
+                      <span class="admin-orders__note-chip-label font-label">{{ n.label }}</span>
+                      <span class="admin-orders__note-chip-text">{{ n.text }}</span>
                     </div>
                   </div>
                 }
               </div>
-            </div>
-
-            <!-- 3. Financial Reconciliation (ERD 3.3 orders + 3.2 vouchers) -->
-            <div class="admin-orders__finance-box">
-              <div class="admin-orders__finance-row">
-                <span>Tạm tính (subtotal)</span>
-                <span class="font-mono">{{ cur.subtotal | currencyVnd }}</span>
-              </div>
-              <div class="admin-orders__finance-row">
-                <span>
-                  Giảm giá
-                  @if (cur.voucherCode) {
-                    <code class="admin-orders__voucher-chip font-mono">{{ cur.voucherCode }}</code>
-                  }
-                </span>
-                <span class="font-mono" [class.text-primary]="cur.discountAmount > 0">
-                  -{{ cur.discountAmount | currencyVnd }}
-                </span>
-              </div>
-              <div class="admin-orders__finance-row">
-                <span>Phí vận chuyển</span>
-                <span class="font-mono">{{ cur.shippingFee === 0 ? 'Miễn phí' : (cur.shippingFee | currencyVnd) }}</span>
-              </div>
-              <div class="admin-orders__finance-row admin-orders__finance-row--total">
-                <span>Tổng thanh toán</span>
-                <strong class="font-mono text-primary">{{ cur.totalAmount | currencyVnd }}</strong>
-              </div>
-            </div>
-
-            <!-- 4. Payment Status Control (ERD 3.3 orders.payment_status) -->
-            <div class="admin-orders__control-block">
-              <span class="admin-orders__section-label font-label">Trạng Thái Thanh Toán (payment_status)</span>
-              <div class="admin-orders__payment-segment">
-                <button
-                  type="button"
-                  class="admin-orders__seg-btn"
-                  [class.admin-orders__seg-btn--active]="cur.paymentStatus === 'UNPAID'"
-                  [disabled]="isUpdating()"
-                  (click)="updatePaymentStatus(cur, 'UNPAID')">
-                  Chưa TT
-                </button>
-                <button
-                  type="button"
-                  class="admin-orders__seg-btn admin-orders__seg-btn--paid"
-                  [class.admin-orders__seg-btn--active]="cur.paymentStatus === 'PAID'"
-                  [disabled]="isUpdating()"
-                  (click)="updatePaymentStatus(cur, 'PAID')">
-                  Đã thanh toán
-                </button>
-                <button
-                  type="button"
-                  class="admin-orders__seg-btn admin-orders__seg-btn--refund"
-                  [class.admin-orders__seg-btn--active]="cur.paymentStatus === 'REFUNDED'"
-                  [disabled]="isUpdating()"
-                  (click)="updatePaymentStatus(cur, 'REFUNDED')">
-                  Hoàn tiền
-                </button>
-              </div>
-            </div>
-
-            <!-- 5. Tracking Number Input (when preparing or shipping) -->
-            @if (cur.statusKey === 'preparing' || cur.statusKey === 'shipping') {
-              <div class="admin-orders__control-block">
-                <span class="admin-orders__section-label font-label">Mã Vận Đơn (tracking_number)</span>
-                <div class="admin-orders__tracking-row">
-                  <input
-                    type="text"
-                    class="admin-orders__tracking-input font-mono"
-                    placeholder="VD: GHN-AUT-20261122-01"
-                    [ngModel]="trackingInput()"
-                    (ngModelChange)="trackingInput.set($event)" />
-                  <button
-                    type="button"
-                    class="admin-orders__btn-save-track font-label"
-                    [disabled]="isUpdating()"
-                    (click)="saveTrackingNumber(cur)">
-                    Lưu mã
-                  </button>
-                </div>
-              </div>
             }
+          </div>
 
-            <!-- 6. Cancelled Reason Display (ERD 3.3 orders.cancel_reason) -->
-            @if (cur.statusKey === 'cancelled') {
-              <div class="admin-orders__cancelled-notice">
-                <span class="material-symbols-outlined text-[18px]">cancel</span>
-                <div>
-                  <strong>Đơn hàng đã hủy</strong>
-                  <p>{{ cur.cancelReason || 'Đã hủy theo yêu cầu quản trị và hoàn trả tồn kho.' }}</p>
-                </div>
-              </div>
-            }
-
-            <!-- 7. Completed Notice -->
-            @if (cur.statusKey === 'completed') {
-              <div class="admin-orders__completed-notice">
-                <span class="material-symbols-outlined text-[18px]">verified</span>
-                <span>Đơn hàng đã hoàn tất giao nhận — khách hàng đã có thể gửi đánh giá sản phẩm.</span>
-              </div>
-            }
-
-            <!-- 8. Workflow Action Buttons -->
-            <div class="admin-orders__actions-stack">
-              @if (cur.statusKey === 'pending' || cur.statusKey === 'preparing' || cur.statusKey === 'shipping') {
-                <button
-                  type="button"
-                  class="admin-orders__btn-advance font-label"
-                  [disabled]="isUpdating()"
-                  (click)="advanceOrderStatus(cur)">
-                  <span class="material-symbols-outlined text-[18px]">
-                    {{ cur.statusKey === 'pending' ? 'check_circle' : cur.statusKey === 'preparing' ? 'local_shipping' : 'done_all' }}
-                  </span>
-                  @if (cur.statusKey === 'pending') {
-                    <span>Xác Nhận Đơn → Chuẩn Bị Hàng</span>
-                  } @else if (cur.statusKey === 'preparing') {
-                    <span>Xác Nhận Đóng Gói → Bàn Giao Shipper</span>
+          <!-- 4. Order Items List (ERD 3.4 order_details) -->
+          <div class="admin-orders__items-block">
+            <span class="admin-orders__section-label font-label">
+              Chi Tiết Sản Phẩm ({{ cur.items.length }} dòng)
+            </span>
+            <div class="admin-orders__items-list">
+              @for (item of cur.items; track item.id) {
+                <div class="admin-orders__line-item">
+                  @if (item.image) {
+                    <img
+                      [src]="item.image"
+                      [alt]="item.productName"
+                      class="admin-orders__item-thumb"
+                      (error)="onItemImageError(item.id)" />
                   } @else {
-                    <span>Xác Nhận Đã Giao Thành Công</span>
+                    <div class="admin-orders__item-avatar font-mono">{{ item.initials }}</div>
                   }
-                </button>
-              }
 
-              <div class="admin-orders__secondary-pair">
-                <button
-                  type="button"
-                  class="admin-orders__btn-outline font-label"
-                  (click)="printOrderSlip()">
-                  <span class="material-symbols-outlined text-[16px]">print</span>
-                  <span>In Phiếu Đơn</span>
-                </button>
+                  <div class="admin-orders__item-info">
+                    <p class="admin-orders__item-name">{{ item.productName }}</p>
+                    <p class="admin-orders__item-meta">
+                      {{ item.brand }} · {{ item.volumeMl }}ml {{ item.isDecant ? 'Chiết' : 'Fullbox' }} × {{ item.quantity }}
+                    </p>
+                  </div>
 
-                @if (cur.statusKey !== 'completed' && cur.statusKey !== 'cancelled') {
-                  <button
-                    type="button"
-                    class="admin-orders__btn-danger-outline font-label"
-                    [disabled]="isUpdating()"
-                    (click)="showCancelBox.set(!showCancelBox())">
-                    <span class="material-symbols-outlined text-[16px]">close</span>
-                    <span>Hủy Đơn Hàng</span>
-                  </button>
-                }
-              </div>
-
-              <!-- Inline Cancel Reason Form (ERD orders.cancel_reason) -->
-              @if (showCancelBox()) {
-                <div class="admin-orders__cancel-box">
-                  <label class="admin-orders__section-label font-label">Lý do hủy đơn (bắt buộc) *</label>
-                  <input
-                    type="text"
-                    class="admin-orders__tracking-input"
-                    placeholder="VD: Khách yêu cầu đổi dung tích / Không liên hệ được..."
-                    [ngModel]="cancelReasonInput()"
-                    (ngModelChange)="cancelReasonInput.set($event)" />
-                  <div class="admin-orders__cancel-actions">
-                    <button
-                      type="button"
-                      class="admin-orders__btn-outline font-label"
-                      (click)="showCancelBox.set(false)">
-                      Đóng
-                    </button>
-                    <button
-                      type="button"
-                      class="admin-orders__btn-danger font-label"
-                      [disabled]="isUpdating()"
-                      (click)="confirmCancelOrder(cur)">
-                      Xác Nhận Hủy &amp; Hoàn Kho
-                    </button>
+                  <div class="admin-orders__item-price font-mono">
+                    {{ item.totalPrice | currencyVnd }}
                   </div>
                 </div>
               }
             </div>
           </div>
+
+          <!-- 5. Financial Reconciliation (ERD 3.3 orders + 3.2 vouchers) -->
+          <div class="admin-orders__finance-box">
+            <div class="admin-orders__finance-row">
+              <span>Tạm tính (subtotal)</span>
+              <span class="font-mono">{{ cur.subtotal | currencyVnd }}</span>
+            </div>
+            <div class="admin-orders__finance-row">
+              <span>
+                Giảm giá
+                @if (cur.voucherCode) {
+                  <code class="admin-orders__voucher-chip font-mono">{{ cur.voucherCode }}</code>
+                }
+              </span>
+              <span class="font-mono" [class.text-primary]="cur.discountAmount > 0">
+                -{{ cur.discountAmount | currencyVnd }}
+              </span>
+            </div>
+            <div class="admin-orders__finance-row">
+              <span>Phí vận chuyển</span>
+              <span class="font-mono">{{ cur.shippingFee === 0 ? 'Miễn phí' : (cur.shippingFee | currencyVnd) }}</span>
+            </div>
+            <div class="admin-orders__finance-row admin-orders__finance-row--total">
+              <span>Tổng thanh toán</span>
+              <strong class="font-mono text-primary">{{ cur.totalAmount | currencyVnd }}</strong>
+            </div>
+          </div>
+
+          <!-- 6. Payment Status Control (ERD 3.3 orders.payment_status) -->
+          <div class="admin-orders__control-block admin-orders__no-print">
+            <span class="admin-orders__section-label font-label">Trạng Thái Thanh Toán (payment_status)</span>
+            <div class="admin-orders__payment-segment">
+              <button
+                type="button"
+                class="admin-orders__seg-btn"
+                [class.admin-orders__seg-btn--active]="cur.paymentStatus === 'UNPAID'"
+                [disabled]="isUpdating()"
+                (click)="updatePaymentStatus(cur, 'UNPAID')">
+                Chưa TT
+              </button>
+              <button
+                type="button"
+                class="admin-orders__seg-btn admin-orders__seg-btn--paid"
+                [class.admin-orders__seg-btn--active]="cur.paymentStatus === 'PAID'"
+                [disabled]="isUpdating()"
+                (click)="updatePaymentStatus(cur, 'PAID')">
+                Đã thanh toán
+              </button>
+              <button
+                type="button"
+                class="admin-orders__seg-btn admin-orders__seg-btn--refund"
+                [class.admin-orders__seg-btn--active]="cur.paymentStatus === 'REFUNDED'"
+                [disabled]="isUpdating()"
+                (click)="updatePaymentStatus(cur, 'REFUNDED')">
+                Hoàn tiền
+              </button>
+            </div>
+          </div>
+
+          <!-- 7. Tracking Number Input -->
+          @if (cur.statusKey === 'preparing' || cur.statusKey === 'shipping') {
+            <div class="admin-orders__control-block admin-orders__no-print">
+              <span class="admin-orders__section-label font-label">Mã Vận Đơn (tracking_number)</span>
+              <div class="admin-orders__tracking-row">
+                <input
+                  type="text"
+                  class="admin-orders__tracking-input font-mono"
+                  placeholder="VD: GHN-AUT-20261122-01"
+                  [ngModel]="trackingInput()"
+                  (ngModelChange)="trackingInput.set($event)" />
+                <button
+                  type="button"
+                  class="admin-orders__btn-save-track font-label"
+                  [disabled]="isUpdating()"
+                  (click)="saveTrackingNumber(cur)">
+                  Lưu mã
+                </button>
+              </div>
+            </div>
+          }
+
+          @if (cur.statusKey === 'completed') {
+            <div class="admin-orders__completed-notice">
+              <span class="material-symbols-outlined text-[18px]">verified</span>
+              <span>Đơn hàng đã hoàn tất giao nhận — khách hàng đã có thể gửi đánh giá sản phẩm.</span>
+            </div>
+          }
+
+          <!-- Inline Cancel Reason Form -->
+          @if (showCancelBox()) {
+            <div class="admin-orders__cancel-box admin-orders__no-print">
+              <label class="admin-orders__section-label font-label">Lý do hủy đơn (bắt buộc) *</label>
+              <input
+                type="text"
+                class="admin-orders__tracking-input"
+                placeholder="VD: Khách yêu cầu đổi dung tích / Không liên hệ được..."
+                [ngModel]="cancelReasonInput()"
+                (ngModelChange)="cancelReasonInput.set($event)" />
+              <div class="admin-orders__cancel-actions">
+                <button
+                  type="button"
+                  class="admin-orders__btn-outline font-label"
+                  (click)="showCancelBox.set(false)">
+                  Đóng
+                </button>
+                <button
+                  type="button"
+                  class="admin-orders__btn-danger font-label"
+                  [disabled]="isUpdating()"
+                  (click)="confirmCancelOrder(cur)">
+                  Xác Nhận Hủy &amp; Hoàn Kho
+                </button>
+              </div>
+            </div>
+          }
         </div>
-      } @else {
-        <div class="admin-orders__detail-card admin-orders__detail-empty">
-          <span class="material-symbols-outlined text-[40px] text-muted">receipt_long</span>
-          <h3 class="font-headline">Chưa có đơn hàng được chọn</h3>
-          <p>Chọn một đơn hàng ở bảng bên trái để xem chi tiết tài chính và xử lý giao nhận.</p>
-        </div>
-      }
-    </aside>
-  </div>
+
+        <!-- Drawer Sticky Footer Actions -->
+        <footer class="admin-orders__drawer-footer admin-orders__no-print">
+          @if (cur.statusKey === 'pending' || cur.statusKey === 'preparing' || cur.statusKey === 'shipping') {
+            <button
+              type="button"
+              class="admin-orders__btn-advance font-label"
+              [disabled]="isUpdating()"
+              (click)="advanceOrderStatus(cur)">
+              <span class="material-symbols-outlined text-[18px]">
+                {{ cur.statusKey === 'pending' ? 'check_circle' : cur.statusKey === 'preparing' ? 'local_shipping' : 'done_all' }}
+              </span>
+              @if (cur.statusKey === 'pending') {
+                <span>Xác Nhận Đơn → Chuẩn Bị Hàng</span>
+              } @else if (cur.statusKey === 'preparing') {
+                <span>Xác Nhận Đóng Gói → Bàn Giao Shipper</span>
+              } @else {
+                <span>Xác Nhận Đã Giao Thành Công</span>
+              }
+            </button>
+          }
+
+          <div class="admin-orders__secondary-pair">
+            <button
+              type="button"
+              class="admin-orders__btn-outline font-label"
+              (click)="printOrderSlip()">
+              <span class="material-symbols-outlined text-[16px]">print</span>
+              <span>In Phiếu Đơn</span>
+            </button>
+
+            @if (cur.statusKey !== 'completed' && cur.statusKey !== 'cancelled') {
+              <button
+                type="button"
+                class="admin-orders__btn-danger-outline font-label"
+                [disabled]="isUpdating()"
+                (click)="showCancelBox.set(!showCancelBox())">
+                <span class="material-symbols-outlined text-[16px]">close</span>
+                <span>Hủy Đơn Hàng</span>
+              </button>
+            }
+          </div>
+        </footer>
+      </aside>
+    </div>
+  }
 
   @if (toastMessage()) {
     <div class="admin-orders__toast-portal" role="status" aria-live="polite">

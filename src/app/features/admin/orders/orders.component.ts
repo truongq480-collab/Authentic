@@ -35,6 +35,12 @@ export interface AdminOrderLineItem {
   initials: string;
 }
 
+export interface ParsedOrderNote {
+  label: string;
+  text: string;
+  icon: string;
+}
+
 export interface AdminOrderRecord {
   id: string;
   code: string;
@@ -45,6 +51,7 @@ export interface AdminOrderRecord {
   customerPhone: string;
   customerAddress: string;
   customerNote: string;
+  parsedNotes: ParsedOrderNote[];
   paymentMethodCode: string;
   paymentMethodLabel: string;
   paymentStatus: PaymentStatus;
@@ -57,6 +64,7 @@ export interface AdminOrderRecord {
   rawStatus: OrderDecantStatus;
   statusKey: AdminOrderStatusKey;
   statusLabel: string;
+  stepIndex: number;
   trackingNumber: string;
   cancelReason: string;
   isUrgent: boolean;
@@ -70,6 +78,9 @@ export interface AdminOrderRecord {
   templateUrl: './orders.component.html',
   styleUrl: './orders.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '(document:keydown.escape)': 'closeOrderDrawer()',
+  },
 })
 export class OrdersComponent implements OnInit {
   private readonly apiService = inject(ApiService);
@@ -81,6 +92,7 @@ export class OrdersComponent implements OnInit {
 
   // Bộ lọc & phân trang
   readonly selectedOrderId = signal<string>('');
+  readonly isDetailDrawerOpen = signal<boolean>(false);
   readonly lifecycleTab = signal<'all' | AdminOrderStatusKey>('all');
   readonly searchQuery = signal<string>('');
   readonly paymentMethodFilter = signal<string>('all');
@@ -218,6 +230,18 @@ export class OrdersComponent implements OnInit {
         (part) => Boolean(part && part.trim())
       );
 
+      const customerNote = (order.customer?.customerNote || '').trim();
+      const stepIndex =
+        statusKey === 'pending'
+          ? 1
+          : statusKey === 'preparing'
+            ? 2
+            : statusKey === 'shipping'
+              ? 3
+              : statusKey === 'completed'
+                ? 4
+                : 0;
+
       return {
         id: order.id,
         code,
@@ -227,7 +251,8 @@ export class OrdersComponent implements OnInit {
         customerName: order.customer?.name || 'Khách hàng',
         customerPhone: order.customer?.phone || 'Chưa có SĐT',
         customerAddress: addressParts.join(', ') || 'Nhận trực tiếp tại Salon',
-        customerNote: (order.customer?.customerNote || '').trim(),
+        customerNote,
+        parsedNotes: this.parseCustomerNote(customerNote),
         paymentMethodCode: pmRaw,
         paymentMethodLabel,
         paymentStatus,
@@ -240,11 +265,12 @@ export class OrdersComponent implements OnInit {
         rawStatus: order.status || 'PENDING_DECANT',
         statusKey,
         statusLabel,
+        stepIndex,
         trackingNumber: order.trackingNumber || '',
         cancelReason: order.cancelReason || '',
         isUrgent:
           order.shippingMethod === 'express_2h' ||
-          (order.customer?.customerNote || '').toUpperCase().includes('HỎA TỐC'),
+          customerNote.toUpperCase().includes('HỎA TỐC'),
         itemsSummary,
         items,
       };
@@ -313,6 +339,53 @@ export class OrdersComponent implements OnInit {
     this.cancelReasonInput.set('');
     const found = this.rawOrders().find((o) => o.id === orderId);
     this.trackingInput.set(found?.trackingNumber || '');
+  }
+
+  openOrderDrawer(orderId: string): void {
+    this.selectOrder(orderId);
+    this.isDetailDrawerOpen.set(true);
+  }
+
+  closeOrderDrawer(): void {
+    this.isDetailDrawerOpen.set(false);
+    this.showCancelBox.set(false);
+  }
+
+  copyText(value: string, label: string): void {
+    if (!value) return;
+    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+      navigator.clipboard.writeText(value).catch(() => {});
+    }
+    this.showToast(`Đã sao chép ${label}: ${value}`);
+  }
+
+  /** Tách chuỗi ghi chú checkout (phân tách bởi `|`) thành các thẻ nghiệp vụ trực quan cho khâu đóng gói */
+  private parseCustomerNote(note: string): ParsedOrderNote[] {
+    if (!note) return [];
+    return note
+      .split('|')
+      .map((part) => part.trim())
+      .filter(Boolean)
+      .map((part) => {
+        const clean = part.replace(/^\[|\]$/g, '').trim();
+        const upper = clean.toUpperCase();
+        if (upper.includes('HỎA TỐC') || upper.includes('BẢO ÔN')) {
+          return { label: 'Vận chuyển', text: clean, icon: 'bolt' };
+        }
+        if (upper.includes('GÓI QUÀ') || upper.includes('HỘP NHUNG')) {
+          return { label: 'Gói quà', text: clean, icon: 'redeem' };
+        }
+        if (upper.startsWith('THIỆP')) {
+          return { label: 'Thiệp chúc', text: clean.replace(/^Thiệp[^:]*:\s*/i, '').trim() || clean, icon: 'mail' };
+        }
+        if (upper.startsWith('MẪU THỬ')) {
+          return { label: 'Mẫu thử tặng kèm', text: clean.replace(/^Mẫu thử[^:]*:\s*/i, '').trim() || clean, icon: 'science' };
+        }
+        if (upper.startsWith('DẶN DÒ')) {
+          return { label: 'Dặn dò giao hàng', text: clean.replace(/^Dặn dò:\s*/i, '').trim() || clean, icon: 'sticky_note_2' };
+        }
+        return { label: 'Ghi chú', text: clean, icon: 'notes' };
+      });
   }
 
   setLifecycleTab(tab: 'all' | AdminOrderStatusKey): void {
