@@ -58,10 +58,6 @@
                 <span class="admin-layout__badge-alert">{{ pendingOrdersCount() }}</span>
               }
             </a>
-            <a routerLink="/pos" class="admin-layout__link" data-path="pos">
-              <span class="material-symbols-outlined text-[20px]">point_of_sale</span>
-              <span>Mở Quầy POS</span>
-            </a>
           </div>
         </div>
 
@@ -137,22 +133,78 @@
           <span class="material-symbols-outlined text-[22px]">dark_mode</span>
         </button>
 
-        <!-- Profile Card -->
-        <div class="admin-layout__profile-card" [title]="adminEmail()">
-          <img alt="Admin Profile" class="admin-layout__profile-img"
-            src="https://lh3.googleusercontent.com/aida-public/AB6AXuC7_ukFxbKs9uR1Sgudi4MXcMd0FNc_FcVAwYxZ_X8k3EA_staIIWyINjHmdeRROu2GZyk_4uzbS7RpraCHigUknIifUM8S4bmUAYpQAKyMIL9LsYzJuvkAH7eg_ZRTOorVAMqUXyO2rpBP4scFGzMvrN77ZwnSWrxXM8h2gwSS2i40JRwiV8ienEr-iun7v1EbrT9_f7Z5Pqei9x_eW-iVRBfzKkEc7CEDkLw573xFoLhxrg8TnNIUDA" />
-          <div class="admin-layout__profile-info">
-            <span class="admin-layout__profile-name">{{ adminUser() }}</span>
-            <span class="admin-layout__profile-role font-label">{{ adminRole() }}</span>
-          </div>
-        </div>
+        <!-- Open POS Terminal Button (Replaces standalone Logout) -->
+        <a routerLink="/pos" class="admin-layout__pos-btn" title="Mở màn hình Quầy Thu Ngân POS">
+          <span class="material-symbols-outlined text-[18px]">point_of_sale</span>
+          <span>Mở Máy POS</span>
+        </a>
 
-        <!-- Logout Button -->
-        <button type="button" class="admin-layout__logout-btn" (click)="onLogout()"
-          title="Đăng xuất phiên làm việc quản trị" aria-label="Đăng xuất">
-          <span class="material-symbols-outlined text-[18px]">logout</span>
-          <span>Đăng xuất</span>
-        </button>
+        <!-- Profile Avatar Dropdown (Contains Logout) -->
+        <div class="admin-layout__profile-wrap">
+          <button
+            type="button"
+            class="admin-layout__profile-card"
+            [class.admin-layout__profile-card--open]="isProfileMenuOpen()"
+            [attr.aria-expanded]="isProfileMenuOpen()"
+            aria-haspopup="menu"
+            [title]="adminEmail()"
+            (click)="toggleProfileMenu($event)"
+          >
+            <img alt="Admin Profile" class="admin-layout__profile-img"
+              src="https://lh3.googleusercontent.com/aida-public/AB6AXuC7_ukFxbKs9uR1Sgudi4MXcMd0FNc_FcVAwYxZ_X8k3EA_staIIWyINjHmdeRROu2GZyk_4uzbS7RpraCHigUknIifUM8S4bmUAYpQAKyMIL9LsYzJuvkAH7eg_ZRTOorVAMqUXyO2rpBP4scFGzMvrN77ZwnSWrxXM8h2gwSS2i40JRwiV8ienEr-iun7v1EbrT9_f7Z5Pqei9x_eW-iVRBfzKkEc7CEDkLw573xFoLhxrg8TnNIUDA" />
+            <div class="admin-layout__profile-info">
+              <span class="admin-layout__profile-name">{{ adminUser() }}</span>
+              <span class="admin-layout__profile-role font-label">{{ adminRole() }}</span>
+            </div>
+            <span
+              class="material-symbols-outlined admin-layout__profile-chevron"
+              [class.admin-layout__profile-chevron--open]="isProfileMenuOpen()"
+              aria-hidden="true"
+            >expand_more</span>
+          </button>
+
+          @if (isProfileMenuOpen()) {
+            <div class="admin-layout__profile-dropdown" role="menu" aria-label="Menu tài khoản quản trị">
+              <div class="admin-layout__dropdown-header">
+                <span class="admin-layout__dropdown-name">{{ adminUser() }}</span>
+                <span class="admin-layout__dropdown-email">{{ adminEmail() }}</span>
+              </div>
+
+              <div class="admin-layout__dropdown-body">
+                <a
+                  routerLink="/admin/settings"
+                  class="admin-layout__dropdown-item"
+                  role="menuitem"
+                  (click)="closeProfileMenu()"
+                >
+                  <span class="material-symbols-outlined text-[18px]">settings</span>
+                  <span>Cài đặt hệ thống</span>
+                </a>
+                <a
+                  routerLink="/"
+                  class="admin-layout__dropdown-item"
+                  role="menuitem"
+                  (click)="closeProfileMenu()"
+                >
+                  <span class="material-symbols-outlined text-[18px]">storefront</span>
+                  <span>Xem trang bán lẻ</span>
+                </a>
+              </div>
+
+              <div class="admin-layout__dropdown-footer">
+                <button
+                  type="button"
+                  class="admin-layout__dropdown-item admin-layout__dropdown-item--danger"
+                  role="menuitem"
+                  (click)="onLogout()"
+                >
+                  <span class="material-symbols-outlined text-[18px]">logout</span>
+                  <span>Đăng xuất</span>
+                </button>
+              </div>
+            </div>
+          }
+        </div>
       </div>
     </header>
 
