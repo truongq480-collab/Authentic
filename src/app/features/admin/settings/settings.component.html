@@ -204,7 +204,6 @@
               </thead>
               <tbody>
                 @for (method of filteredPaymentMethods(); track method.id) {
-                  @let usage = getUsageForMethod(method);
                   <tr
                     class="admin-settings__tr"
                     [class.admin-settings__tr--inactive]="!method.isActive">
@@ -253,10 +252,10 @@
                     <td class="admin-settings__td admin-settings__td--right">
                       <div class="admin-settings__usage">
                         <span class="admin-settings__usage-count">
-                          {{ usage.orderCount }} đơn
+                          {{ getUsageForMethod(method).orderCount }} đơn
                         </span>
                         <span class="admin-settings__usage-rev">
-                          {{ usage.totalRevenue | number: '1.0-0' }}đ
+                          {{ getUsageForMethod(method).totalRevenue | number: '1.0-0' }}đ
                         </span>
                       </div>
                     </td>
