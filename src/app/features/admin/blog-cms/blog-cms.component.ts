@@ -14,6 +14,8 @@ import {
   inject,
   OnInit,
   DestroyRef,
+  ElementRef,
+  viewChild,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
@@ -41,6 +43,24 @@ export interface AdminArticleView {
   updatedAtStr: string;
 }
 
+export interface SafePreviewBlock {
+  type: 'h2' | 'h3' | 'quote' | 'list' | 'image' | 'paragraph';
+  text: string;
+}
+
+export const STANDARD_ARTICLE_CATEGORIES = [
+  'Kiến Thức Mùi Hương',
+  'Cẩm Nang Lưu Hương',
+  'Xu Hướng Nước Hoa',
+  'Review & So Sánh',
+] as const;
+
+const LEGACY_CATEGORY_MAP: Record<string, string> = {
+  'trends-2025': 'Xu Hướng Nước Hoa',
+  'guide-sillage': 'Cẩm Nang Lưu Hương',
+  'review-battle': 'Review & So Sánh',
+};
+
 @Component({
   selector: 'app-admin-blog-cms',
   imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterLink, PaginationComponent],
@@ -57,6 +77,9 @@ export class BlogCmsComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly destroyRef = inject(DestroyRef);
 
+  readonly contentEditorRef = viewChild<ElementRef<HTMLTextAreaElement>>('contentEditor');
+  readonly standardCategories = STANDARD_ARTICLE_CATEGORIES;
+
   readonly rawArticles = signal<Article[]>([]);
 
   // Bộ lọc & phân trang
@@ -68,9 +91,11 @@ export class BlogCmsComponent implements OnInit {
 
   // Slide-over Drawer (Tạo mới / Chỉnh sửa)
   readonly isDrawerOpen = signal<boolean>(false);
+  readonly drawerTab = signal<'write' | 'preview'>('write');
   readonly editingArticleId = signal<string | null>(null);
   readonly isSaving = signal<boolean>(false);
   readonly formError = signal<string | null>(null);
+  readonly uploadError = signal<string | null>(null);
 
   // Modal xác nhận xóa
   readonly pendingDeleteArticle = signal<AdminArticleView | null>(null);
@@ -123,7 +148,7 @@ export class BlogCmsComponent implements OnInit {
       id: a.id,
       title: a.title,
       slug: (a.slug || '').replace(/^\/+/, ''),
-      category: a.category || 'Kiến Thức Mùi Hương',
+      category: LEGACY_CATEGORY_MAP[a.category] || a.category || 'Kiến Thức Mùi Hương',
       excerpt: a.excerpt || '',
       content: a.content || '',
       author: a.author || 'Authentic Editorial',
@@ -136,6 +161,35 @@ export class BlogCmsComponent implements OnInit {
         ? new Date(a.publishedAt).toLocaleDateString('vi-VN')
         : 'Chưa cập nhật',
     }));
+  });
+
+  /** Parse nội dung Markdown cơ bản thành các khối an toàn (Zero innerHTML / Zero XSS) */
+  readonly safePreviewBlocks = computed<SafePreviewBlock[]>(() => {
+    const raw = this.formPreview().content || '';
+    const lines = raw.split(/\r?\n/);
+    const blocks: SafePreviewBlock[] = [];
+
+    for (const line of lines) {
+      const trimmed = line.trim();
+      if (!trimmed) continue;
+      if (trimmed.startsWith('### ')) {
+        blocks.push({ type: 'h3', text: trimmed.slice(4) });
+      } else if (trimmed.startsWith('## ')) {
+        blocks.push({ type: 'h2', text: trimmed.slice(3) });
+      } else if (trimmed.startsWith('> ')) {
+        blocks.push({ type: 'quote', text: trimmed.slice(2) });
+      } else if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
+        blocks.push({ type: 'list', text: trimmed.slice(2) });
+      } else if (/^!\[[^\]]*\]\((https?:\/\/[^)]+|data:image\/[^)]+)\)$/.test(trimmed)) {
+        const match = trimmed.match(/\(([^)]+)\)/);
+        if (match?.[1]) {
+          blocks.push({ type: 'image', text: match[1] });
+        }
+      } else {
+        blocks.push({ type: 'paragraph', text: trimmed.replace(/\*\*|__/g, '') });
+      }
+    }
+    return blocks;
   });
 
   readonly availableCategories = computed<string[]>(() => {
@@ -202,7 +256,9 @@ export class BlogCmsComponent implements OnInit {
 
   openCreateDrawer(): void {
     this.editingArticleId.set(null);
+    this.drawerTab.set('write');
     this.formError.set(null);
+    this.uploadError.set(null);
     const defaultAuthor = this.authService.currentUser()?.name || 'Authentic Editorial';
     this.articleForm.reset({
       title: '',
@@ -222,7 +278,9 @@ export class BlogCmsComponent implements OnInit {
 
   openEditDrawer(art: AdminArticleView): void {
     this.editingArticleId.set(art.id);
+    this.drawerTab.set('write');
     this.formError.set(null);
+    this.uploadError.set(null);
     this.articleForm.reset({
       title: art.title,
       slug: art.slug,
@@ -237,6 +295,62 @@ export class BlogCmsComponent implements OnInit {
     });
     this.formPreview.set(this.articleForm.getRawValue());
     this.isDrawerOpen.set(true);
+  }
+
+  /** Chèn nhanh cú pháp định dạng tại vị trí con trỏ trong ô nội dung */
+  insertMarkdown(kind: 'h2' | 'h3' | 'bold' | 'italic' | 'quote' | 'list' | 'image'): void {
+    const el = this.contentEditorRef()?.nativeElement;
+    const current = this.articleForm.controls.content.value || '';
+    const start = el ? el.selectionStart : current.length;
+    const end = el ? el.selectionEnd : current.length;
+    const selected = current.slice(start, end);
+
+    const snippets: Record<typeof kind, string> = {
+      h2: `\n## ${selected || 'Tiêu đề mục chính'}\n`,
+      h3: `\n### ${selected || 'Tiêu đề mục phụ'}\n`,
+      bold: `**${selected || 'chữ in đậm'}**`,
+      italic: `*${selected || 'chữ in nghiêng'}*`,
+      quote: `\n> ${selected || 'Trích dẫn nhận định chuyên gia mùi hương'}\n`,
+      list: `\n- ${selected || 'Ý chính thứ nhất'}\n- Ý chính thứ hai\n`,
+      image: `\n![Mô tả ảnh minh họa](https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?w=900)\n`,
+    };
+
+    const next = current.slice(0, start) + snippets[kind] + current.slice(end);
+    this.articleForm.controls.content.setValue(next);
+    if (el) {
+      el.focus();
+    }
+  }
+
+  /** Tải ảnh bìa trực tiếp từ máy tính (kiểm tra định dạng & giới hạn ≤ 2MB) */
+  onThumbnailFileSelected(event: Event): void {
+    this.uploadError.set(null);
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+
+    const allowed = ['image/jpeg', 'image/png', 'image/webp'];
+    if (!allowed.includes(file.type)) {
+      this.uploadError.set('Chỉ hỗ trợ ảnh định dạng JPG, PNG hoặc WebP.');
+      input.value = '';
+      return;
+    }
+
+    if (file.size > 2 * 1024 * 1024) {
+      this.uploadError.set('Dung lượng ảnh vượt quá 2MB. Vui lòng chọn ảnh nhẹ hơn.');
+      input.value = '';
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        this.articleForm.controls.thumbnail.setValue(reader.result);
+        this.showToast(`Đã tải ảnh bìa "${file.name}" lên biểu mẫu.`);
+      }
+    };
+    reader.readAsDataURL(file);
+    input.value = '';
   }
 
   closeDrawer(): void {
