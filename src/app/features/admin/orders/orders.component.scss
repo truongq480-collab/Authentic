@@ -858,18 +858,25 @@
   }
 
   &__seg-btn {
-    padding: 8px 6px;
+    padding: 9px 10px;
     font-size: 11px;
     font-weight: 600;
     background-color: $color-surface-low;
     color: $color-secondary;
     border: 1px solid rgba($color-obsidian, 0.1);
     cursor: pointer;
+    white-space: nowrap;
     transition: all 0.15s ease;
 
     &:hover:not(:disabled) {
       border-color: $color-obsidian;
       color: $color-obsidian;
+    }
+
+    &:disabled:not(.admin-orders__seg-btn--active) {
+      opacity: 0.42;
+      cursor: not-allowed;
+      background-color: $color-surface-container;
     }
 
     &--active {
@@ -887,6 +894,18 @@
         border-color: $color-error;
       }
     }
+  }
+
+  &__refund-alert {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 12px;
+    background-color: rgba(180, 83, 9, 0.1);
+    border-left: 3px solid #b45309;
+    color: #92400e;
+    font-size: 12px;
+    line-height: 1.4;
   }
 
   &__tracking-row {
@@ -1131,7 +1150,7 @@
     position: relative;
     z-index: 101;
     width: 100%;
-    max-width: 560px;
+    max-width: 620px;
     height: 100vh;
     background-color: $color-surface-lowest;
     box-shadow: -8px 0 32px rgba(0, 0, 0, 0.18);

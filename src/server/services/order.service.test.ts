@@ -233,4 +233,36 @@ describe('OrderService - Xác thực tính toán tiền đơn hàng (Cart Calcul
     );
     expect(mockSave).toHaveBeenCalledTimes(1);
   });
+
+  it('phải chặn chuyển sang REFUNDED nếu đơn chưa từng thanh toán (UNPAID)', async () => {
+    const mockOrder: any = {
+      id: 'ORD-ONL-20261122-003',
+      status: 'CANCELLED',
+      paymentStatus: 'UNPAID',
+      items: [],
+      save: vi.fn(),
+    };
+    vi.spyOn(OrderModel, 'findOne').mockResolvedValue(mockOrder);
+
+    await expect(
+      service.updateOrderStatus('ORD-ONL-20261122-003', { paymentStatus: 'REFUNDED' })
+    ).rejects.toThrow('Chỉ có thể hoàn tiền cho đơn hàng đã thanh toán');
+  });
+
+  it('phải tự động chuyển paymentStatus sang PAID khi xác nhận giao thành công (COMPLETED) đơn UNPAID', async () => {
+    const mockSave = vi.fn().mockResolvedValue(true);
+    const mockOrder: any = {
+      id: 'ORD-ONL-20261122-004',
+      status: 'SHIPPING',
+      paymentStatus: 'UNPAID',
+      items: [],
+      save: mockSave,
+    };
+    vi.spyOn(OrderModel, 'findOne').mockResolvedValue(mockOrder);
+
+    const updated = await service.updateOrderStatus('ORD-ONL-20261122-004', { status: 'COMPLETED' });
+    expect(updated.status).toBe('COMPLETED');
+    expect(updated.paymentStatus).toBe('PAID');
+    expect(mockSave).toHaveBeenCalledTimes(1);
+  });
 });

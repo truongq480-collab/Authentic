@@ -268,12 +268,38 @@ export class OrderService {
 
     const payload = typeof update === 'string' ? { status: update } : update;
     const prevStatus = order.status;
+    const nextStatus = payload.status || prevStatus;
+    const prevPayment = order.paymentStatus || 'UNPAID';
+
+    // Guardrails nghiệp vụ cho trạng thái thanh toán (payment_status)
+    if (payload.paymentStatus && payload.paymentStatus !== prevPayment) {
+      if (prevPayment === 'REFUNDED') {
+        throw new AppError(400, 'Đơn hàng đã chốt hoàn tiền (REFUNDED), không thể đổi ngược trạng thái thanh toán.');
+      }
+      if (payload.paymentStatus === 'REFUNDED') {
+        if (prevPayment !== 'PAID') {
+          throw new AppError(400, 'Chỉ có thể hoàn tiền cho đơn hàng đã thanh toán (PAID).');
+        }
+        if (nextStatus !== 'CANCELLED' && nextStatus !== 'COMPLETED') {
+          throw new AppError(400, 'Chỉ hỗ trợ hoàn tiền khi đơn hàng đã hủy hoặc đã hoàn thành (đổi trả).');
+        }
+      }
+      if (payload.paymentStatus === 'UNPAID' && nextStatus === 'COMPLETED') {
+        throw new AppError(400, 'Đơn hàng đã hoàn thành giao nhận không thể chuyển về Chưa thanh toán.');
+      }
+      if (payload.paymentStatus === 'PAID' && nextStatus === 'CANCELLED') {
+        throw new AppError(400, 'Không thể xác nhận Đã thanh toán cho đơn hàng đã hủy.');
+      }
+    }
 
     if (payload.status) {
       order.status = payload.status;
     }
     if (payload.paymentStatus) {
       order.paymentStatus = payload.paymentStatus;
+    } else if (payload.status === 'COMPLETED' && prevPayment === 'UNPAID') {
+      // Tự động đánh dấu Đã thanh toán khi giao thành công đơn COD / chưa thu tiền
+      order.paymentStatus = 'PAID';
     }
     if (payload.cancelReason !== undefined) {
       order.cancelReason = payload.cancelReason.trim() || undefined;

@@ -75,13 +75,15 @@
 
     <article class="admin-orders__metric-tile">
       <div class="admin-orders__tile-info">
-        <span class="admin-orders__tile-label font-label">Doanh Thu Ghi Nhận</span>
+        <span class="admin-orders__tile-label font-label">Doanh Thu Thực Thu</span>
         <div class="admin-orders__tile-value-group">
           <span class="admin-orders__tile-value font-headline font-mono text-primary">
-            {{ activeRevenue() | currencyVnd }}
+            {{ paidRevenue() | currencyVnd }}
           </span>
         </div>
-        <p class="admin-orders__tile-sub">Từ {{ validOrdersCount() }} đơn hợp lệ (trừ đơn hủy)</p>
+        <p class="admin-orders__tile-sub">
+          Đã thu {{ paidOrdersCount() }} đơn · Chờ thu: {{ unpaidPendingRevenue() | currencyVnd }}
+        </p>
       </div>
       <div class="admin-orders__tile-icon-box admin-orders__tile-icon-box--tertiary">
         <span class="material-symbols-outlined text-[22px]">payments</span>
@@ -533,23 +535,31 @@
             </div>
           </div>
 
-          <!-- 6. Payment Status Control (ERD 3.3 orders.payment_status) -->
+          <!-- 6. Payment Status Control (ERD 3.3 orders.payment_status + Business Guardrails) -->
           <div class="admin-orders__control-block admin-orders__no-print">
             <span class="admin-orders__section-label font-label">Trạng Thái Thanh Toán (payment_status)</span>
+            @if (cur.statusKey === 'cancelled' && cur.paymentStatus === 'PAID') {
+              <div class="admin-orders__refund-alert">
+                <span class="material-symbols-outlined text-[16px]">warning</span>
+                <span>Đơn đã thanh toán trước khi hủy — vui lòng hoàn tiền cho khách và bấm <strong>Đã hoàn tiền</strong>.</span>
+              </div>
+            }
             <div class="admin-orders__payment-segment">
               <button
                 type="button"
                 class="admin-orders__seg-btn"
                 [class.admin-orders__seg-btn--active]="cur.paymentStatus === 'UNPAID'"
-                [disabled]="isUpdating()"
+                [disabled]="isUpdating() || !canSetPaymentStatus(cur, 'UNPAID')"
+                [title]="getPaymentStatusTooltip(cur, 'UNPAID')"
                 (click)="updatePaymentStatus(cur, 'UNPAID')">
-                Chưa TT
+                Chưa thanh toán
               </button>
               <button
                 type="button"
                 class="admin-orders__seg-btn admin-orders__seg-btn--paid"
                 [class.admin-orders__seg-btn--active]="cur.paymentStatus === 'PAID'"
-                [disabled]="isUpdating()"
+                [disabled]="isUpdating() || !canSetPaymentStatus(cur, 'PAID')"
+                [title]="getPaymentStatusTooltip(cur, 'PAID')"
                 (click)="updatePaymentStatus(cur, 'PAID')">
                 Đã thanh toán
               </button>
@@ -557,9 +567,10 @@
                 type="button"
                 class="admin-orders__seg-btn admin-orders__seg-btn--refund"
                 [class.admin-orders__seg-btn--active]="cur.paymentStatus === 'REFUNDED'"
-                [disabled]="isUpdating()"
+                [disabled]="isUpdating() || !canSetPaymentStatus(cur, 'REFUNDED')"
+                [title]="getPaymentStatusTooltip(cur, 'REFUNDED')"
                 (click)="updatePaymentStatus(cur, 'REFUNDED')">
-                Hoàn tiền
+                Đã hoàn tiền
               </button>
             </div>
           </div>

@@ -293,6 +293,24 @@ export class OrdersComponent implements OnInit {
 
   readonly validOrdersCount = computed(() => this.ordersList().filter((o) => o.statusKey !== 'cancelled').length);
 
+  /** Doanh thu thực thu (chỉ tính đơn PAID và chưa hủy) */
+  readonly paidOrdersCount = computed(
+    () => this.ordersList().filter((o) => o.statusKey !== 'cancelled' && o.paymentStatus === 'PAID').length
+  );
+
+  readonly paidRevenue = computed(() =>
+    this.ordersList()
+      .filter((o) => o.statusKey !== 'cancelled' && o.paymentStatus === 'PAID')
+      .reduce((sum, o) => sum + o.totalAmount, 0)
+  );
+
+  /** Số tiền chờ thu (đơn hợp lệ chưa hủy nhưng đang UNPAID, chủ yếu COD / chờ CK) */
+  readonly unpaidPendingRevenue = computed(() =>
+    this.ordersList()
+      .filter((o) => o.statusKey !== 'cancelled' && o.paymentStatus === 'UNPAID')
+      .reduce((sum, o) => sum + o.totalAmount, 0)
+  );
+
   readonly activeRevenue = computed(() =>
     this.ordersList()
       .filter((o) => o.statusKey !== 'cancelled')
@@ -466,8 +484,46 @@ export class OrdersComponent implements OnInit {
     }
   }
 
+  /**
+   * Kiểm tra luật chuyển trạng thái thanh toán hợp lệ theo ma trận nghiệp vụ (Payment Guardrails)
+   */
+  canSetPaymentStatus(order: AdminOrderRecord, target: PaymentStatus): boolean {
+    if (order.paymentStatus === target) return true;
+    if (order.paymentStatus === 'REFUNDED') return false;
+
+    if (target === 'REFUNDED') {
+      return order.paymentStatus === 'PAID' && (order.statusKey === 'cancelled' || order.statusKey === 'completed');
+    }
+    if (target === 'UNPAID') {
+      return order.statusKey !== 'completed' && order.statusKey !== 'cancelled';
+    }
+    if (target === 'PAID') {
+      return order.statusKey !== 'cancelled';
+    }
+    return false;
+  }
+
+  getPaymentStatusTooltip(order: AdminOrderRecord, target: PaymentStatus): string {
+    if (order.paymentStatus === target) return 'Trạng thái thanh toán hiện tại';
+    if (order.paymentStatus === 'REFUNDED') return 'Đơn đã chốt hoàn tiền, không thể đổi ngược';
+    if (target === 'REFUNDED') {
+      if (order.paymentStatus !== 'PAID') return 'Chỉ hoàn tiền khi đơn đã thanh toán';
+      if (order.statusKey !== 'cancelled' && order.statusKey !== 'completed') {
+        return 'Chỉ hoàn tiền khi đơn đã hủy hoặc đã hoàn thành';
+      }
+      return 'Xác nhận đã hoàn tiền lại cho khách hàng';
+    }
+    if (target === 'UNPAID' && order.statusKey === 'completed') {
+      return 'Đơn đã hoàn thành không thể chuyển về Chưa thanh toán';
+    }
+    if (target === 'PAID' && order.statusKey === 'cancelled') {
+      return 'Không thể đánh dấu Đã thanh toán trên đơn đã hủy';
+    }
+    return '';
+  }
+
   updatePaymentStatus(order: AdminOrderRecord, nextPaymentStatus: PaymentStatus): void {
-    if (order.paymentStatus === nextPaymentStatus) return;
+    if (order.paymentStatus === nextPaymentStatus || !this.canSetPaymentStatus(order, nextPaymentStatus)) return;
     const label =
       nextPaymentStatus === 'PAID'
         ? 'Đã thanh toán'
