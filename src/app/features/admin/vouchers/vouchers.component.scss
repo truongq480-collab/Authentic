@@ -565,35 +565,40 @@
     border-top: 1px solid rgba($color-obsidian, 0.06);
   }
 
-  // 5. SLIDE-OVER DRAWER (580px)
+  // 5. CENTERED MODAL DIALOG (600px)
   &__drawer-backdrop {
     position: fixed;
     inset: 0;
     z-index: 1100;
-    background-color: rgba(20, 16, 13, 0.52);
+    background-color: rgba(20, 16, 13, 0.56);
     display: flex;
-    justify-content: flex-end;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
   }
 
   &__drawer {
     width: 100%;
-    max-width: 580px;
-    height: 100vh;
+    max-width: 600px;
+    max-height: calc(100vh - 48px);
+    height: auto;
     background-color: #fcf9f4;
-    box-shadow: -16px 0 48px rgba(0, 0, 0, 0.22);
+    border: 1px solid rgba($color-obsidian, 0.12);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.28);
     display: flex;
     flex-direction: column;
-    animation: voucherDrawerIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    overflow: hidden;
+    animation: voucherDrawerIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   }
 
   @keyframes voucherDrawerIn {
     from {
-      opacity: 0.6;
-      transform: translateX(36px);
+      opacity: 0;
+      transform: scale(0.96) translateY(8px);
     }
     to {
       opacity: 1;
-      transform: translateX(0);
+      transform: scale(1) translateY(0);
     }
   }
 

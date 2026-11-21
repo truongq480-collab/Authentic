@@ -769,35 +769,40 @@
     inset: 0;
     z-index: 100;
     display: flex;
-    justify-content: flex-end;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
   }
 
   &__drawer-backdrop {
     position: fixed;
     inset: 0;
-    background-color: rgba($color-obsidian, 0.45);
+    background-color: rgba($color-obsidian, 0.52);
   }
 
   &__drawer-container {
     position: relative;
     z-index: 101;
     width: 100%;
-    max-width: 600px;
-    height: 100vh;
+    max-width: 640px;
+    max-height: calc(100vh - 48px);
+    height: auto;
     background-color: $color-surface-lowest;
-    box-shadow: -8px 0 32px rgba(0, 0, 0, 0.18);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.26);
+    border: 1px solid rgba($color-obsidian, 0.12);
     display: flex;
     flex-direction: column;
-    animation: slideInCustDrawer 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    overflow: hidden;
+    animation: slideInCustDrawer 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   }
 
   @keyframes slideInCustDrawer {
     from {
-      transform: translateX(36px);
-      opacity: 0.4;
+      transform: scale(0.96) translateY(8px);
+      opacity: 0;
     }
     to {
-      transform: translateX(0);
+      transform: scale(1) translateY(0);
       opacity: 1;
     }
   }

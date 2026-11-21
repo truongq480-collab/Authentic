@@ -1136,13 +1136,15 @@
     inset: 0;
     z-index: 100;
     display: flex;
-    justify-content: flex-end;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
   }
 
   &__drawer-backdrop {
     position: fixed;
     inset: 0;
-    background-color: rgba($color-obsidian, 0.45);
+    background-color: rgba($color-obsidian, 0.52);
     animation: fadeInBackdrop 0.2s ease-out forwards;
   }
 
@@ -1150,13 +1152,16 @@
     position: relative;
     z-index: 101;
     width: 100%;
-    max-width: 620px;
-    height: 100vh;
+    max-width: 680px;
+    max-height: calc(100vh - 48px);
+    height: auto;
     background-color: $color-surface-lowest;
-    box-shadow: -8px 0 32px rgba(0, 0, 0, 0.18);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.26);
+    border: 1px solid rgba($color-obsidian, 0.12);
     display: flex;
     flex-direction: column;
-    animation: slideInDrawer 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    overflow: hidden;
+    animation: slideInDrawer 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   }
 
   @keyframes fadeInBackdrop {
@@ -1165,8 +1170,8 @@
   }
 
   @keyframes slideInDrawer {
-    from { transform: translateX(36px); opacity: 0.4; }
-    to { transform: translateX(0); opacity: 1; }
+    from { transform: scale(0.96) translateY(8px); opacity: 0; }
+    to { transform: scale(1) translateY(0); opacity: 1; }
   }
 
   &__slip-code-row {
