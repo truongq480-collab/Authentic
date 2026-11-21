@@ -34,12 +34,16 @@ export class AdminLoginComponent implements OnInit {
   readonly successMessage = signal<string | null>(null);
 
   ngOnInit(): void {
-    // Nếu phiên hiện tại đã là Admin/Cashier, tự động điều hướng vào Dashboard
+    // Nếu phiên hiện tại đã là Admin hoặc Cashier, tự động điều hướng đúng phân hệ
     const user = this.authService.currentUser();
     const role = user?.role?.toLowerCase();
-    if (role === 'admin' || role === 'cashier' || user?.tier === 'DIAMOND') {
+    if (role === 'admin') {
       const returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/admin/dashboard';
       this.router.navigateByUrl(returnUrl);
+    } else if (role === 'cashier') {
+      const returnUrl = this.route.snapshot.queryParams['returnUrl'];
+      const target = typeof returnUrl === 'string' && returnUrl.startsWith('/pos') ? returnUrl : '/pos';
+      this.router.navigateByUrl(target);
     }
   }
 
@@ -47,9 +51,14 @@ export class AdminLoginComponent implements OnInit {
     this.showPassword.update((v) => !v);
   }
 
-  fillDemoCredentials(): void {
-    this.email.set('admin@authentic.vn');
-    this.password.set('Authentic@2026');
+  fillDemoCredentials(targetRole: 'admin' | 'cashier' = 'admin'): void {
+    if (targetRole === 'cashier') {
+      this.email.set('pos@authentic.vn');
+      this.password.set('Authentic@2026');
+    } else {
+      this.email.set('admin@authentic.vn');
+      this.password.set('Authentic@2026');
+    }
     this.errorMessage.set(null);
   }
 
@@ -61,7 +70,7 @@ export class AdminLoginComponent implements OnInit {
     const passwordVal = this.password().trim();
 
     if (!emailVal || !passwordVal) {
-      this.errorMessage.set('Vui lòng nhập đầy đủ Email và Mật khẩu quản trị!');
+      this.errorMessage.set('Vui lòng nhập đầy đủ Email và Mật khẩu nhân viên!');
       return;
     }
 
@@ -80,19 +89,19 @@ export class AdminLoginComponent implements OnInit {
         if (result.success) {
           const user = this.authService.currentUser();
           const role = user?.role?.toLowerCase();
-          const isAuthorized =
-            role === 'admin' ||
-            role === 'cashier' ||
-            user?.tier === 'DIAMOND' ||
-            user?.email?.toLowerCase() === 'admin@authentic.vn';
 
-          if (isAuthorized) {
-            this.successMessage.set('Xác thực thành công! Đang chuyển hướng vào Không Gian Quản Trị...');
+          if (role === 'admin') {
+            this.successMessage.set('Xác thực Quản trị viên thành công! Đang mở Bảng Điều Hành...');
             const returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/admin/dashboard';
             this.router.navigateByUrl(returnUrl);
+          } else if (role === 'cashier') {
+            this.successMessage.set('Xác thực Thu ngân thành công! Đang mở Quầy POS...');
+            const returnUrl = this.route.snapshot.queryParams['returnUrl'];
+            const target = typeof returnUrl === 'string' && returnUrl.startsWith('/pos') ? returnUrl : '/pos';
+            this.router.navigateByUrl(target);
           } else {
             this.authService.logout();
-            this.errorMessage.set('Tài khoản này là Khách hàng thông thường, không có thẩm quyền truy cập hệ thống Quản Trị!');
+            this.errorMessage.set('Tài khoản này là Khách hàng thông thường, không có thẩm quyền truy cập hệ thống nội bộ!');
           }
         } else {
           this.errorMessage.set(result.message);

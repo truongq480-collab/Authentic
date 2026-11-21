@@ -50,6 +50,7 @@ export interface CreateOrderDto {
   paymentMethod: 'CASH' | 'VIETQR' | 'CARD' | 'COD' | 'MOMO' | 'VNPAY' | string;
   paymentMethodId?: string;
   paymentStatus?: PaymentStatus;
+  status?: OrderDecantStatus;
   cashierName?: string;
   shippingMethod?: 'express_2h' | 'standard';
   /** Thông tin xuất hóa đơn VAT điện tử */
@@ -324,7 +325,7 @@ export class ApiService {
       id: orderId,
       orderChannel: dto.orderChannel,
       userId: dto.userId,
-      status: 'PENDING_DECANT',
+      status: dto.status ?? (dto.orderChannel === 'POS' ? 'COMPLETED' : 'PENDING_DECANT'),
       customer: dto.customer,
       items: dto.items,
       subtotal: dto.subtotal,
@@ -345,7 +346,7 @@ export class ApiService {
       carrierName,
       shippingMethod: isExpress ? 'express_2h' : 'standard',
       estimatedDelivery: eta,
-      timelineStep: 1, // Bắt đầu ở bước 1: Tiếp Nhận & Ghi Sổ Boutique [Chờ xác nhận]
+      timelineStep: dto.orderChannel === 'POS' ? 5 : 1, // POS hoàn tất tại quầy; Online bắt đầu bước 1
       packageWeightGrams: 350 + dto.items.length * 45,
       packageSpec:
         'Chai Borosilicate vô trùng, Hộp sơn mài lót nhung, Túi gel giữ lạnh bảo ôn & Niêm phong sáp đỏ',

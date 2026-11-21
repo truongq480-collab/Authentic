@@ -1,34 +1,26 @@
 <div class="pos-layout">
-  <!-- POS Top Bar -->
+  <!-- POS Single Unified Top Bar -->
   <header class="pos-layout__header">
     <div class="pos-layout__brand">
-      <div class="pos-layout__logo">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="pos-layout__logo-svg">
-          <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
-          <line x1="8" y1="21" x2="16" y2="21"></line>
-          <line x1="12" y1="17" x2="12" y2="21"></line>
-        </svg>
+      <div class="pos-layout__logo" aria-hidden="true">
+        <span class="material-symbols-outlined text-[18px]">point_of_sale</span>
       </div>
       <div class="pos-layout__brand-info">
         <span class="pos-layout__brand-title">AUTHENTIC POS</span>
-        <span class="pos-layout__brand-badge">{{ boutiqueLocation() }} &bull; Quầy 01</span>
+        <span class="pos-layout__brand-badge">{{ boutiqueLocation() }} · Quầy 01</span>
       </div>
     </div>
 
     <!-- POS Navigation Tabs -->
-    <nav class="pos-layout__nav">
+    <nav class="pos-layout__nav" aria-label="Điều hướng quầy POS">
       <a
         routerLink="/pos"
         [routerLinkActiveOptions]="{ exact: true }"
         routerLinkActive="pos-layout__nav-btn--active"
         class="pos-layout__nav-btn"
       >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="pos-layout__nav-icon">
-          <circle cx="9" cy="21" r="1"></circle>
-          <circle cx="20" cy="21" r="1"></circle>
-          <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
-        </svg>
-        <span>Màn Hình Bán Hàng</span>
+        <span class="material-symbols-outlined text-[16px]">storefront</span>
+        <span>Bán Hàng</span>
       </a>
 
       <a
@@ -36,13 +28,22 @@
         routerLinkActive="pos-layout__nav-btn--active"
         class="pos-layout__nav-btn"
       >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="pos-layout__nav-icon">
-          <circle cx="12" cy="12" r="10"></circle>
-          <polyline points="12 6 12 12 16 14"></polyline>
-        </svg>
+        <span class="material-symbols-outlined text-[16px]">pause_circle</span>
         <span>Đơn Tạm Giữ</span>
         @if (heldOrderCount() > 0) {
           <span class="pos-layout__nav-badge">{{ heldOrderCount() }}</span>
+        }
+      </a>
+
+      <a
+        routerLink="/pos/shift-orders"
+        routerLinkActive="pos-layout__nav-btn--active"
+        class="pos-layout__nav-btn"
+      >
+        <span class="material-symbols-outlined text-[16px]">receipt_long</span>
+        <span>Đơn Trong Ca</span>
+        @if (todayPosOrders().length > 0) {
+          <span class="pos-layout__nav-badge pos-layout__nav-badge--subtle">{{ todayPosOrders().length }}</span>
         }
       </a>
     </nav>
@@ -63,33 +64,47 @@
 
       <div class="pos-layout__meta-divider"></div>
 
-      <!-- Network Connectivity Indicator (Online Cloud Sync / Offline Buffer) -->
       <div
         class="pos-layout__meta-item pos-layout__meta-item--net"
         [class.pos-layout__meta-item--offline]="!isOnline()"
-        [title]="isOnline() ? 'Đã kết nối máy chủ Cloud - Đồng bộ Realtime' : 'Mất kết nối mạng - Đang lưu ngoại tuyến an toàn vào bộ nhớ POS'"
+        [title]="isOnline() ? 'Đã kết nối máy chủ Cloud' : 'Mất kết nối mạng - Đang lưu tạm cục bộ'"
       >
-        <span class="pos-layout__net-dot" [class.pos-layout__net-dot--offline]="!isOnline()"></span>
+        <span class="material-symbols-outlined text-[14px]">{{ isOnline() ? 'cloud_done' : 'cloud_off' }}</span>
         <span class="pos-layout__meta-val pos-layout__meta-val--net">
           {{ isOnline() ? 'Online' : 'Offline' }}
         </span>
       </div>
 
-      <div class="pos-layout__meta-divider"></div>
-
       <div class="pos-layout__meta-item pos-layout__meta-item--clock">
         <span class="pos-layout__clock">{{ currentTime() }}</span>
       </div>
 
-      <!-- Quick back to client or admin -->
-      <a routerLink="/home" class="pos-layout__exit-btn" title="Quay lại cửa hàng trực tuyến">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="pos-layout__exit-svg">
-          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-          <polyline points="16 17 21 12 16 7"></polyline>
-          <line x1="21" y1="12" x2="9" y2="12"></line>
-        </svg>
-        <span>Về Web Shop</span>
-      </a>
+      <button
+        type="button"
+        class="pos-layout__shift-btn"
+        (click)="openShiftModal()"
+        title="Tổng kết doanh thu ca bán và bàn giao két tiền"
+      >
+        <span class="material-symbols-outlined text-[15px]">summarize</span>
+        <span>Chốt Ca</span>
+      </button>
+
+      @if (isAdmin()) {
+        <a routerLink="/admin/dashboard" class="pos-layout__exit-btn" title="Quay lại Bảng Điều Hành Quản Trị">
+          <span class="material-symbols-outlined text-[15px]">admin_panel_settings</span>
+          <span>Admin</span>
+        </a>
+      }
+
+      <button
+        type="button"
+        class="pos-layout__exit-btn"
+        (click)="onLogout()"
+        title="Đăng xuất phiên thu ngân"
+      >
+        <span class="material-symbols-outlined text-[15px]">logout</span>
+        <span>Thoát</span>
+      </button>
     </div>
   </header>
 
@@ -97,4 +112,80 @@
   <main class="pos-layout__content">
     <router-outlet />
   </main>
+
+  <!-- End-of-Shift (Chốt Ca) Modal -->
+  @if (isShiftModalOpen()) {
+    <div class="pos-shift-backdrop" (click)="closeShiftModal()" role="presentation">
+      <section
+        class="pos-shift-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="shiftModalTitle"
+        (click)="$event.stopPropagation()"
+      >
+        <header class="pos-shift-modal__header">
+          <div>
+            <p class="pos-shift-modal__eyebrow">BÁO CÁO BÀN GIAO QUẦY · {{ shiftCode() }}</p>
+            <h2 id="shiftModalTitle" class="pos-shift-modal__title">Tổng Kết Chốt Ca Làm Việc</h2>
+          </div>
+          <button
+            type="button"
+            class="pos-shift-modal__close"
+            (click)="closeShiftModal()"
+            aria-label="Đóng bảng chốt ca"
+          >
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </header>
+
+        <div class="pos-shift-modal__meta">
+          <div>
+            <span>Thu ngân trực ca</span>
+            <strong>{{ cashierName() }}</strong>
+          </div>
+          <div>
+            <span>Thời điểm đối soát</span>
+            <strong class="font-mono">{{ currentTime() }}</strong>
+          </div>
+        </div>
+
+        <div class="pos-shift-modal__grid">
+          <div class="pos-shift-modal__card">
+            <span class="pos-shift-modal__label">Đơn POS thành công</span>
+            <strong class="pos-shift-modal__val font-mono">{{ shiftSummary().orderCount }} đơn</strong>
+          </div>
+          <div class="pos-shift-modal__card">
+            <span class="pos-shift-modal__label">Đơn hủy trong ngày</span>
+            <strong class="pos-shift-modal__val font-mono">{{ shiftSummary().cancelledCount }} đơn</strong>
+          </div>
+          <div class="pos-shift-modal__card pos-shift-modal__card--highlight">
+            <span class="pos-shift-modal__label">Tiền mặt trong két (CASH)</span>
+            <strong class="pos-shift-modal__val font-mono">{{ shiftSummary().cashTotal | currencyVnd }}</strong>
+          </div>
+          <div class="pos-shift-modal__card">
+            <span class="pos-shift-modal__label">Chuyển khoản (VietQR)</span>
+            <strong class="pos-shift-modal__val font-mono">{{ shiftSummary().vietQrTotal | currencyVnd }}</strong>
+          </div>
+          <div class="pos-shift-modal__card">
+            <span class="pos-shift-modal__label">Quẹt thẻ (CARD/POS)</span>
+            <strong class="pos-shift-modal__val font-mono">{{ shiftSummary().cardTotal | currencyVnd }}</strong>
+          </div>
+          <div class="pos-shift-modal__card pos-shift-modal__card--total">
+            <span class="pos-shift-modal__label">Tổng doanh thu ca</span>
+            <strong class="pos-shift-modal__val font-mono">{{ shiftSummary().grandTotal | currencyVnd }}</strong>
+          </div>
+        </div>
+
+        <footer class="pos-shift-modal__footer">
+          <button type="button" class="pos-shift-modal__btn-cancel" (click)="closeShiftModal()">
+            Tiếp Tục Bán Hàng
+          </button>
+          <button type="button" class="pos-shift-modal__btn-confirm" (click)="confirmCloseShiftAndLogout()">
+            <span class="material-symbols-outlined text-[16px]">lock</span>
+            <span>Xác Nhận Chốt Ca &amp; Đăng Xuất</span>
+          </button>
+        </footer>
+      </section>
+    </div>
+  }
 </div>

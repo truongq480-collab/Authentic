@@ -218,11 +218,18 @@ export class OrderService {
       }
     }
 
+    const defaultStatus: OrderDecantStatus =
+      orderData.status || (orderData.orderChannel === 'POS' ? 'COMPLETED' : 'PENDING_DECANT');
+    const defaultPaymentStatus =
+      orderData.paymentStatus || (orderData.orderChannel === 'POS' ? 'PAID' : 'UNPAID');
+
     const newOrder = await OrderModel.create({
       ...orderData,
       id: orderId,
       userId: orderData.userId,
       orderCode,
+      status: defaultStatus,
+      paymentStatus: defaultPaymentStatus,
       voucherId: finalVoucherId,
       voucherCode: finalVoucherCode,
       items: enrichedItems,

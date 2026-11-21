@@ -51,6 +51,16 @@ export const CreateOrderSchema = z.object({
     paymentMethod: z.string().min(1, 'Phương thức thanh toán là bắt buộc (Bảng 3.1 & 3.3 ERD)'),
     paymentMethodId: z.string().optional(),
     paymentStatus: z.enum(['UNPAID', 'PAID', 'REFUNDED']).default('UNPAID'),
+    status: z
+      .enum([
+        'PENDING_DECANT',
+        'DECANTING',
+        'DECANTED_COMPLETED',
+        'SHIPPING',
+        'COMPLETED',
+        'CANCELLED',
+      ])
+      .optional(),
     cashierName: z.string().optional(),
     trackingNumber: z.string().optional(),
   }),

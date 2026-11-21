@@ -5,6 +5,7 @@ import { PosLayoutComponent } from './layouts/pos-layout/pos-layout.component';
 import { AdminLayoutComponent } from './layouts/admin-layout/admin-layout.component';
 import { authGuard } from './core/guards/auth.guard';
 import { adminGuard } from './core/guards/admin.guard';
+import { posGuard } from './core/guards/pos.guard';
 
 export const routes: Routes = [
   // 1. Client Storefront Shell
@@ -119,7 +120,7 @@ export const routes: Routes = [
   {
     path: 'pos',
     component: PosLayoutComponent,
-    canActivate: [adminGuard],
+    canActivate: [posGuard],
     title: 'Quầy Thu Ngân POS Boutique Flagship | AUTHENTIC',
     loadChildren: () => import('./features/pos/pos.routes').then((m) => m.POS_ROUTES),
   },

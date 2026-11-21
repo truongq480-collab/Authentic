@@ -23,28 +23,37 @@
       </header>
 
       <!-- Account Hint Card for user convenient testing -->
-      <aside class="admin-login-hint" aria-label="Tài khoản quản trị demo">
+      <aside class="admin-login-hint" aria-label="Tài khoản nội bộ">
         <div class="admin-login-hint__header">
           <span class="material-symbols-outlined text-amber-400 text-[18px]">verified_user</span>
-          <span class="admin-login-hint__title">Tài khoản quản trị mặc định:</span>
+          <span class="admin-login-hint__title">Tài khoản nội bộ (Quản trị &amp; Thu ngân POS):</span>
         </div>
         <div class="admin-login-hint__body">
           <div class="admin-login-hint__item">
-            <span class="admin-login-hint__label">Email:</span>
-            <code class="admin-login-hint__code">admin&#64;shop.com</code>
+            <span class="admin-login-hint__label">Admin:</span>
+            <code class="admin-login-hint__code">admin&#64;authentic.vn</code>
           </div>
           <div class="admin-login-hint__item">
-            <span class="admin-login-hint__label">Mật khẩu:</span>
-            <code class="admin-login-hint__code">123</code>
+            <span class="admin-login-hint__label">Thu ngân POS:</span>
+            <code class="admin-login-hint__code">pos&#64;authentic.vn</code>
           </div>
         </div>
-        <button
-          type="button"
-          class="admin-login-hint__action"
-          (click)="fillDemoCredentials()">
-          <span class="material-symbols-outlined text-[16px]">bolt</span>
-          <span>Tự động điền tài khoản mẫu</span>
-        </button>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+          <button
+            type="button"
+            class="admin-login-hint__action"
+            (click)="fillDemoCredentials('admin')">
+            <span class="material-symbols-outlined text-[16px]">admin_panel_settings</span>
+            <span>Điền Admin</span>
+          </button>
+          <button
+            type="button"
+            class="admin-login-hint__action"
+            (click)="fillDemoCredentials('cashier')">
+            <span class="material-symbols-outlined text-[16px]">point_of_sale</span>
+            <span>Điền Thu Ngân POS</span>
+          </button>
+        </div>
       </aside>
 
       <!-- Feedback Alerts -->
