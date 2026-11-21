@@ -69,23 +69,26 @@ export class ReviewService {
     });
 
     // 4. Tự động tính toán lại điểm rating trung bình và reviewCount trên Perfume
+    await this.recalculateProductRating(data.productId);
+
+    return review;
+  }
+
+  private async recalculateProductRating(productId: string): Promise<void> {
+    if (!productId) return;
     try {
-      const allProductReviews = await ReviewModel.find({ productId: data.productId, isActive: true });
-      if (allProductReviews.length > 0) {
-        const avg = allProductReviews.reduce((sum, r) => sum + r.rating, 0) / allProductReviews.length;
-        await PerfumeModel.updateOne(
-          { id: data.productId },
-          {
-            rating: Number(avg.toFixed(1)),
-            reviewCount: allProductReviews.length,
-          },
-        );
-      }
+      const allProductReviews = await ReviewModel.find({ productId, isActive: true }).lean();
+      const count = allProductReviews.length;
+      const avg =
+        count > 0
+          ? Number(
+              (allProductReviews.reduce((sum, r) => sum + (r.rating || 0), 0) / count).toFixed(1)
+            )
+          : 0;
+      await PerfumeModel.updateOne({ id: productId }, { rating: avg, reviewCount: count });
     } catch {
       // Ignore background rating recalculation error
     }
-
-    return review;
   }
 
   async getAllReviews(status?: string): Promise<IReview[]> {
@@ -112,6 +115,7 @@ export class ReviewService {
       throw new AppError(404, `Không tìm thấy đánh giá với mã: ${id}`);
     }
 
+    await this.recalculateProductRating(review.productId);
     return review as unknown as IReview;
   }
 
@@ -130,10 +134,12 @@ export class ReviewService {
   }
 
   async deleteReview(id: string): Promise<void> {
-    const result = await ReviewModel.deleteOne({ id });
-    if (result.deletedCount === 0) {
+    const existing = await ReviewModel.findOne({ id }).lean();
+    if (!existing) {
       throw new AppError(404, `Không tìm thấy đánh giá với mã: ${id}`);
     }
+    await ReviewModel.deleteOne({ id });
+    await this.recalculateProductRating(existing.productId);
   }
 }
 

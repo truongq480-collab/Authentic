@@ -5,6 +5,7 @@
 
 import { Router } from 'express';
 import { reviewController } from '../controllers/review.controller';
+import { requireRole } from '../middlewares/auth.middleware';
 import { validate } from '../middlewares/validate.middleware';
 import {
   CreateReviewSchema,
@@ -26,15 +27,15 @@ router.post('/', validate(CreateReviewSchema), (req, res, next) => {
   reviewController.createReview(req, res, next);
 });
 
-router.patch('/:id/status', validate(UpdateReviewStatusSchema), (req, res, next) => {
+router.patch('/:id/status', requireRole(['admin']), validate(UpdateReviewStatusSchema), (req, res, next) => {
   reviewController.updateStatus(req, res, next);
 });
 
-router.patch('/:id/reply', validate(ReplyReviewSchema), (req, res, next) => {
+router.patch('/:id/reply', requireRole(['admin']), validate(ReplyReviewSchema), (req, res, next) => {
   reviewController.replyReview(req, res, next);
 });
 
-router.delete('/:id', (req, res, next) => {
+router.delete('/:id', requireRole(['admin']), (req, res, next) => {
   reviewController.deleteReview(req, res, next);
 });
 
