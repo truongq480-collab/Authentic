@@ -304,7 +304,7 @@ export class OrderService {
       }
     }
 
-    await order.save();
+    await order.save({ validateModifiedOnly: true });
     return order;
   }
 }
