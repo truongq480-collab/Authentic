@@ -38,8 +38,8 @@ const VoucherSchema = new Schema<IVoucher>(
       trim: true,
       index: true,
     },
-    title: { type: String, required: true },
-    description: { type: String, required: true },
+    title: { type: String, required: true, trim: true },
+    description: { type: String, default: '', trim: true },
     discountType: {
       type: String,
       enum: ['PERCENTAGE', 'FIXED_AMOUNT'],

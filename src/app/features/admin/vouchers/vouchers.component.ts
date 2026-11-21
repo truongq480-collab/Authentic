@@ -1,8 +1,9 @@
 /**
  * @file vouchers.component.ts
- * @description Quản Lý Chiến Dịch Khuyến Mãi & Mã Giảm Giá (Admin Vouchers & Campaign Management).
- * Phân hệ Haute Parfumerie Privilege: Quản lý hạn mức voucher chiết rót, theo dõi tỷ suất ROI,
- * phân quyền áp dụng danh mục và chính sách chống lạm dụng mã giảm giá.
+ * @description Quản Lý Mã Giảm Giá (Admin Vouchers Management).
+ * Tuân thủ 100% Sơ đồ ERD Bảng 3.2 `vouchers` & liên kết thực tế với Bảng 3.3 `orders`.
+ * Hỗ trợ CRUD đầy đủ (Tạo, Sửa, Bật/Tắt, Xóa có xác nhận), Reactive Forms, xem trước mã trực tiếp,
+ * danh sách đơn hàng đã áp dụng và xuất báo cáo CSV chuẩn UTF-8.
  */
 
 import {
@@ -15,299 +16,559 @@ import {
   DestroyRef,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { take } from 'rxjs';
 import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
 import { PaginationComponent } from '../../../shared/components/pagination/pagination.component';
 import { ApiService } from '../../../core/services/api.service';
 import { Voucher } from '../../../core/models/voucher.model';
+import { Order } from '../../../core/models/order.model';
 
-export type VoucherDiscountType = 'percent' | 'fixed' | 'shipping' | 'gift';
-export type VoucherStatus = 'active' | 'almost_full' | 'upcoming' | 'paused' | 'expired';
+export type VoucherComputedStatus = 'active' | 'upcoming' | 'paused' | 'exhausted' | 'expired';
 
-export interface VoucherCampaign {
+export interface AdminVoucherView {
+  raw: Voucher;
   id: string;
   code: string;
-  name: string;
-  iconType: 'percent' | 'fixed' | 'shipping' | 'gift';
-  iconText?: string;
-  materialIcon?: string;
-  discountType: VoucherDiscountType;
-  discountTitle: string;
-  discountSub: string;
-  conditionTitle: string;
-  conditionSub: string;
-  expireTitle: string;
-  expireSub: string;
-  isExpiringSoon?: boolean;
-  isPermanent?: boolean;
-  isUpcoming?: boolean;
+  title: string;
+  description: string;
+  discountType: 'PERCENTAGE' | 'FIXED_AMOUNT';
+  discountValue: number;
+  minOrderValue: number;
+  maxDiscount?: number;
+  usageLimit: number;
   usedCount: number;
-  totalLimit: number;
-  status: VoucherStatus;
+  usagePercent: number;
+  startDateStr: string;
+  endDateStr: string;
+  daysLeft: number | null;
+  status: VoucherComputedStatus;
   statusLabel: string;
+  isActive: boolean;
+  appliedOrders: Order[];
+  appliedRevenue: number;
+  appliedDiscountTotal: number;
 }
 
 @Component({
   selector: 'app-admin-vouchers',
-  imports: [CommonModule, FormsModule, PaginationComponent],
+  imports: [
+    CommonModule,
+    FormsModule,
+    ReactiveFormsModule,
+    RouterLink,
+    CurrencyVndPipe,
+    PaginationComponent,
+  ],
   templateUrl: './vouchers.component.html',
   styleUrl: './vouchers.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '(document:keydown.escape)': 'handleEscape()',
+  },
 })
 export class VouchersComponent implements OnInit {
   private readonly apiService = inject(ApiService);
+  private readonly fb = inject(FormBuilder);
   private readonly destroyRef = inject(DestroyRef);
 
-  // Danh sách chiến dịch voucher (kết nối trực tiếp API MongoDB)
-  readonly campaigns = signal<VoucherCampaign[]>([]);
+  readonly rawVouchers = signal<Voucher[]>([]);
+  readonly rawOrders = signal<Order[]>([]);
 
-  readonly totalCampaignsCount = computed(() => this.campaigns().length);
-  readonly activeCampaignsCount = computed(
-    () => this.campaigns().filter((c) => c.status === 'active' || c.status === 'almost_full').length
-  );
-  readonly totalUsedCount = computed(() => this.campaigns().reduce((sum, c) => sum + (c.usedCount || 0), 0));
-  readonly totalLimitQuota = computed(() => this.campaigns().reduce((sum, c) => sum + (c.totalLimit || 0), 0));
-  readonly usageRate = computed(() => {
-    const limit = this.totalLimitQuota();
-    return limit > 0 ? Math.round((this.totalUsedCount() / limit) * 100) : 0;
+  // Bộ lọc & phân trang
+  readonly searchQuery = signal<string>('');
+  readonly statusFilter = signal<'all' | VoucherComputedStatus>('all');
+  readonly typeFilter = signal<'all' | 'PERCENTAGE' | 'FIXED_AMOUNT'>('all');
+  readonly currentPage = signal<number>(1);
+  readonly pageSize = signal<number>(6);
+
+  // Slide-over Drawer (Tạo mới / Chỉnh sửa)
+  readonly isDrawerOpen = signal<boolean>(false);
+  readonly editingVoucherId = signal<string | null>(null);
+  readonly isSaving = signal<boolean>(false);
+  readonly formError = signal<string | null>(null);
+
+  // Modal xác nhận xóa
+  readonly pendingDeleteVoucher = signal<AdminVoucherView | null>(null);
+  readonly isDeleting = signal<boolean>(false);
+
+  // Toast phản hồi
+  readonly toastMessage = signal<string | null>(null);
+
+  // Reactive Form chuẩn 12 cột ERD Bảng 3.2 `vouchers`
+  readonly voucherForm = this.fb.nonNullable.group({
+    code: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(50)]],
+    title: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(150)]],
+    description: ['', [Validators.maxLength(255)]],
+    discountType: ['PERCENTAGE' as 'PERCENTAGE' | 'FIXED_AMOUNT', [Validators.required]],
+    discountValue: [15, [Validators.required, Validators.min(1)]],
+    maxDiscount: [300000, [Validators.min(0)]],
+    minOrderValue: [1000000, [Validators.min(0)]],
+    usageLimit: [100, [Validators.required, Validators.min(1)]],
+    startDate: [this.toDateInputValue(new Date()), [Validators.required]],
+    endDate: [
+      this.toDateInputValue(new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)),
+      [Validators.required],
+    ],
+    isActive: [true],
   });
 
+  // Preview signal đồng bộ theo form
+  readonly formPreview = signal(this.voucherForm.getRawValue());
+
   ngOnInit(): void {
+    this.voucherForm.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        this.formPreview.set(this.voucherForm.getRawValue());
+      });
+
+    this.refreshData(false);
+  }
+
+  refreshData(showFeedback = true): void {
     this.apiService
       .fetchVouchers()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((list) => {
-        if (list) {
-          const mapped = list.map((v) => this.mapToCampaign(v));
-          this.campaigns.set(mapped);
+        this.rawVouchers.set(list || []);
+        if (showFeedback) {
+          this.showToast(`Đã đồng bộ ${(list || []).length} mã giảm giá từ máy chủ.`);
+        }
+      });
+
+    this.apiService
+      .fetchOrders()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((orders) => {
+        if (orders) {
+          this.rawOrders.set(orders);
         }
       });
   }
 
-  private mapToCampaign(v: Voucher): VoucherCampaign {
-    const isPercent = v.discountType === 'PERCENTAGE';
-    const isExpired = v.endDate && new Date(v.endDate) < new Date();
-    const isPaused = !v.isActive;
+  /**
+   * Chuẩn hóa dữ liệu voucher kết hợp đơn hàng thực tế (ERD 3.2 × 3.3)
+   */
+  readonly vouchersList = computed<AdminVoucherView[]>(() => {
+    const vouchers = this.rawVouchers();
+    const orders = this.rawOrders().filter((o) => o.status !== 'CANCELLED');
+    const now = Date.now();
 
-    let status: VoucherStatus = 'active';
-    let statusLabel = 'Đang Kích Hoạt';
-    if (isPaused) {
-      status = 'paused';
-      statusLabel = 'Tạm Dừng';
-    } else if (isExpired) {
-      status = 'expired';
-      statusLabel = 'Đã Hết Hạn';
-    } else if (v.usageLimit && v.usedCount >= v.usageLimit) {
-      status = 'almost_full';
-      statusLabel = 'Sắp Cháy Suất';
-    }
+    return vouchers.map((v) => {
+      const startMs = v.startDate ? new Date(v.startDate).getTime() : 0;
+      const endMs = v.endDate ? new Date(v.endDate).getTime() : Number.MAX_SAFE_INTEGER;
+      const limit = Math.max(1, v.usageLimit || 100);
+      const used = Math.max(0, v.usedCount || 0);
 
-    return {
-      id: v.id,
-      code: v.code,
-      name: v.title,
-      iconType: isPercent ? 'percent' : 'fixed',
-      iconText: isPercent ? `${v.discountValue}%` : '₫',
-      discountType: isPercent ? 'percent' : 'fixed',
-      discountTitle: isPercent ? `Giảm ${v.discountValue}%` : `Giảm ${v.discountValue.toLocaleString('vi-VN')}₫`,
-      discountSub: v.isDecantOffset
-        ? '100% Khấu trừ chai chiết khi lên Fullbox'
-        : isPercent
-          ? `Tối đa ${(v.maxDiscount || 200000).toLocaleString('vi-VN')}₫`
-          : 'Khấu trừ tiền mặt trực tiếp',
-      conditionTitle:
-        v.minOrderValue > 0
-          ? `Đơn từ ${v.minOrderValue.toLocaleString('vi-VN')}₫`
-          : 'Không yêu cầu đơn tối thiểu',
-      conditionSub: v.isDecantOffset ? 'Đặc quyền bù trừ chiết' : 'Toàn bộ danh mục Salon',
-      expireTitle: v.endDate
-        ? isExpired
-          ? 'Đã hết hạn'
-          : 'Đang áp dụng'
-        : 'Vô thời hạn',
-      expireSub: v.endDate
-        ? `Hết hạn: ${new Date(v.endDate).toLocaleDateString('vi-VN')}`
-        : 'Chương trình vĩnh viễn',
-      usedCount: v.usedCount || 0,
-      totalLimit: v.usageLimit || 100,
-      status,
-      statusLabel,
-    };
-  }
+      let status: VoucherComputedStatus = 'active';
+      let statusLabel = 'Đang hoạt động';
 
-  // Bộ lọc bảng
-  readonly statusFilter = signal<string>('all');
-  readonly categoryFilter = signal<string>('all');
-  readonly toastMessage = signal<string | null>(null);
+      if (!v.isActive) {
+        status = 'paused';
+        statusLabel = 'Tạm dừng';
+      } else if (endMs < now) {
+        status = 'expired';
+        statusLabel = 'Đã hết hạn';
+      } else if (startMs > now) {
+        status = 'upcoming';
+        statusLabel = 'Sắp diễn ra';
+      } else if (used >= limit) {
+        status = 'exhausted';
+        statusLabel = 'Đã hết lượt';
+      }
 
-  // Form tạo mã mới
-  readonly newCode = signal<string>('ROSEAMBER25');
-  readonly newDiscountType = signal<'percent' | 'fixed'>('percent');
-  readonly newDiscountValue = signal<string>('25%');
-  readonly newMaxDiscount = signal<string>('350.000');
-  readonly newMinSpend = signal<string>('1.200.000');
-  readonly newLimitQuota = signal<number>(100);
-  readonly newStartDate = signal<string>('00:00 - 15/05/2025');
-  readonly newEndDate = signal<string>('23:59 - 31/05/2025');
-  readonly applyDecant = signal<boolean>(true);
-  readonly applyFullbox = signal<boolean>(true);
-  readonly applyDiscovery = signal<boolean>(false);
+      const daysLeft =
+        v.endDate && endMs >= now ? Math.ceil((endMs - now) / (1000 * 60 * 60 * 24)) : null;
 
-  // Danh sách chiến dịch đã lọc
-  readonly filteredCampaigns = computed(() => {
-    const s = this.statusFilter();
-    const c = this.categoryFilter();
+      const appliedOrders = orders.filter(
+        (o) =>
+          o.voucherId === v.id ||
+          (o.voucherCode && o.voucherCode.trim().toUpperCase() === v.code.trim().toUpperCase())
+      );
 
-    return this.campaigns().filter((item) => {
-      let matchStatus = true;
-      if (s === 'active') matchStatus = item.status === 'active' || item.status === 'almost_full';
-      else if (s === 'upcoming') matchStatus = item.status === 'upcoming';
-      else if (s === 'paused') matchStatus = item.status === 'paused';
-      else if (s === 'expired') matchStatus = item.status === 'expired';
+      const appliedRevenue = appliedOrders.reduce((sum, o) => sum + (o.finalTotal ?? 0), 0);
+      const appliedDiscountTotal = appliedOrders.reduce(
+        (sum, o) => sum + (o.discountAmount ?? 0),
+        0
+      );
 
-      let matchCategory = true;
-      if (c === 'percent') matchCategory = item.discountType === 'percent';
-      else if (c === 'fixed') matchCategory = item.discountType === 'fixed';
-      else if (c === 'shipping') matchCategory = item.discountType === 'shipping';
-      else if (c === 'gift') matchCategory = item.discountType === 'gift';
-
-      return matchStatus && matchCategory;
+      return {
+        raw: v,
+        id: v.id,
+        code: v.code,
+        title: v.title || v.code,
+        description: v.description || '',
+        discountType: v.discountType,
+        discountValue: v.discountValue,
+        minOrderValue: v.minOrderValue || 0,
+        maxDiscount: v.maxDiscount,
+        usageLimit: limit,
+        usedCount: used,
+        usagePercent: Math.min(100, Math.round((used / limit) * 100)),
+        startDateStr: v.startDate ? new Date(v.startDate).toLocaleDateString('vi-VN') : '—',
+        endDateStr: v.endDate ? new Date(v.endDate).toLocaleDateString('vi-VN') : '—',
+        daysLeft,
+        status,
+        statusLabel,
+        isActive: v.isActive,
+        appliedOrders,
+        appliedRevenue,
+        appliedDiscountTotal,
+      };
     });
   });
 
-  // --- PHÂN TRANG (PAGINATION) ---
-  readonly currentPage = signal<number>(1);
-  readonly pageSize = signal<number>(4);
+  // 4 KPI thực tế 100% từ MongoDB `vouchers` × `orders`
+  readonly totalVouchersCount = computed(() => this.vouchersList().length);
+  readonly activeVouchersCount = computed(
+    () => this.vouchersList().filter((v) => v.status === 'active').length
+  );
+  readonly attentionCount = computed(
+    () =>
+      this.vouchersList().filter(
+        (v) =>
+          v.status === 'exhausted' ||
+          v.status === 'expired' ||
+          (v.status === 'active' && v.daysLeft !== null && v.daysLeft <= 7)
+      ).length
+  );
+  readonly expiringSoonCount = computed(
+    () =>
+      this.vouchersList().filter(
+        (v) => v.status === 'active' && v.daysLeft !== null && v.daysLeft <= 7
+      ).length
+  );
+  readonly totalUsedCount = computed(() =>
+    this.vouchersList().reduce((sum, v) => sum + v.usedCount, 0)
+  );
+  readonly totalLimitQuota = computed(() =>
+    this.vouchersList().reduce((sum, v) => sum + v.usageLimit, 0)
+  );
+  readonly overallUsageRate = computed(() => {
+    const limit = this.totalLimitQuota();
+    return limit > 0 ? Math.round((this.totalUsedCount() / limit) * 100) : 0;
+  });
+  readonly realVoucherOrders = computed(() =>
+    this.rawOrders().filter(
+      (o) => o.status !== 'CANCELLED' && Boolean(o.voucherId || o.voucherCode)
+    )
+  );
+  readonly realVoucherRevenue = computed(() =>
+    this.realVoucherOrders().reduce((sum, o) => sum + (o.finalTotal ?? 0), 0)
+  );
+  readonly realVoucherDiscountTotal = computed(() =>
+    this.realVoucherOrders().reduce((sum, o) => sum + (o.discountAmount ?? 0), 0)
+  );
 
-  /** Danh sách voucher cắt theo trang */
-  readonly pagedCampaigns = computed<VoucherCampaign[]>(() => {
-    const start = (this.currentPage() - 1) * this.pageSize();
-    return this.filteredCampaigns().slice(start, start + this.pageSize());
+  // Danh sách đã lọc & phân trang
+  readonly filteredVouchers = computed<AdminVoucherView[]>(() => {
+    const q = this.searchQuery().toLowerCase().trim();
+    const st = this.statusFilter();
+    const tp = this.typeFilter();
+
+    return this.vouchersList().filter((v) => {
+      const matchQuery =
+        !q ||
+        v.code.toLowerCase().includes(q) ||
+        v.title.toLowerCase().includes(q) ||
+        v.description.toLowerCase().includes(q);
+      const matchStatus = st === 'all' || v.status === st;
+      const matchType = tp === 'all' || v.discountType === tp;
+      return matchQuery && matchStatus && matchType;
+    });
   });
 
-  copyCode(code: string): void {
-    if (typeof navigator !== 'undefined' && navigator.clipboard) {
-      navigator.clipboard.writeText(code).then(() => {
-        this.showToast(`Đã sao chép mã ưu đãi ${code}!`);
-      });
-    } else {
-      this.showToast(`Đã ghi nhận mã ưu đãi ${code}!`);
+  readonly pagedVouchers = computed<AdminVoucherView[]>(() => {
+    const start = (this.currentPage() - 1) * this.pageSize();
+    return this.filteredVouchers().slice(start, start + this.pageSize());
+  });
+
+  readonly editingVoucher = computed<AdminVoucherView | null>(() => {
+    const id = this.editingVoucherId();
+    if (!id) return null;
+    return this.vouchersList().find((v) => v.id === id) || null;
+  });
+
+  onFilterChange(): void {
+    this.currentPage.set(1);
+  }
+
+  resetFilters(): void {
+    this.searchQuery.set('');
+    this.statusFilter.set('all');
+    this.typeFilter.set('all');
+    this.currentPage.set(1);
+  }
+
+  openCreateDrawer(): void {
+    this.editingVoucherId.set(null);
+    this.formError.set(null);
+    const today = new Date();
+    const nextMonth = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+    this.voucherForm.reset({
+      code: '',
+      title: '',
+      description: '',
+      discountType: 'PERCENTAGE',
+      discountValue: 15,
+      maxDiscount: 300000,
+      minOrderValue: 1000000,
+      usageLimit: 100,
+      startDate: this.toDateInputValue(today),
+      endDate: this.toDateInputValue(nextMonth),
+      isActive: true,
+    });
+    this.formPreview.set(this.voucherForm.getRawValue());
+    this.isDrawerOpen.set(true);
+  }
+
+  openEditDrawer(v: AdminVoucherView): void {
+    this.editingVoucherId.set(v.id);
+    this.formError.set(null);
+    this.voucherForm.reset({
+      code: v.code,
+      title: v.title,
+      description: v.description,
+      discountType: v.discountType,
+      discountValue: v.discountValue,
+      maxDiscount: v.maxDiscount ?? 0,
+      minOrderValue: v.minOrderValue,
+      usageLimit: v.usageLimit,
+      startDate: this.toDateInputValue(v.raw.startDate ? new Date(v.raw.startDate) : new Date()),
+      endDate: this.toDateInputValue(
+        v.raw.endDate ? new Date(v.raw.endDate) : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
+      ),
+      isActive: v.isActive,
+    });
+    this.formPreview.set(this.voucherForm.getRawValue());
+    this.isDrawerOpen.set(true);
+  }
+
+  closeDrawer(): void {
+    this.isDrawerOpen.set(false);
+    this.editingVoucherId.set(null);
+    this.formError.set(null);
+  }
+
+  handleEscape(): void {
+    if (this.pendingDeleteVoucher()) {
+      this.pendingDeleteVoucher.set(null);
+    } else if (this.isDrawerOpen()) {
+      this.closeDrawer();
     }
   }
 
-  toggleCampaignStatus(c: VoucherCampaign): void {
-    const nextStatus = c.status === 'active' || c.status === 'almost_full' ? 'paused' : 'active';
-    const nextLabel = nextStatus === 'active' ? 'Đang Kích Hoạt' : 'Tạm Dừng';
-
-    this.campaigns.update((list) =>
-      list.map((item) => (item.id === c.id ? { ...item, status: nextStatus, statusLabel: nextLabel } : item))
-    );
-
-    this.showToast(`Đã ${nextStatus === 'active' ? 'kích hoạt lại' : 'tạm dừng'} chiến dịch ${c.code}.`);
+  generateRandomCode(): void {
+    const prefixes = ['AUT', 'PRIVE', 'NICHE', 'SCENT', 'ELIXIR'];
+    const prefix = prefixes[Math.floor(Math.random() * prefixes.length)];
+    const suffix = Math.random().toString(36).substring(2, 6).toUpperCase();
+    this.voucherForm.controls.code.setValue(`${prefix}${suffix}`);
   }
 
-  deleteCampaign(c: VoucherCampaign): void {
-    this.campaigns.update((list) => list.filter((item) => item.id !== c.id));
-    this.apiService.deleteVoucher(c.id).pipe(take(1)).subscribe();
-    this.showToast(`Đã gỡ bỏ chiến dịch ${c.code} khỏi danh sách.`);
+  setDiscountType(type: 'PERCENTAGE' | 'FIXED_AMOUNT'): void {
+    this.voucherForm.controls.discountType.setValue(type);
+    if (type === 'PERCENTAGE' && this.voucherForm.controls.discountValue.value > 100) {
+      this.voucherForm.controls.discountValue.setValue(15);
+    } else if (type === 'FIXED_AMOUNT' && this.voucherForm.controls.discountValue.value <= 100) {
+      this.voucherForm.controls.discountValue.setValue(200000);
+    }
   }
 
-  createVoucher(): void {
-    const code = this.newCode().trim().toUpperCase();
-    if (!code) {
-      this.showToast('Vui lòng nhập mã Voucher hợp lệ.');
+  submitVoucherForm(): void {
+    this.formError.set(null);
+    if (this.voucherForm.invalid) {
+      this.voucherForm.markAllAsTouched();
+      this.formError.set('Vui lòng kiểm tra lại các trường bắt buộc (mã ≥ 3 ký tự, tên chương trình, giá trị > 0).');
       return;
     }
 
-    const isPercent = this.newDiscountType() === 'percent';
-    const cleanNum = (str: string) => Number(str.replace(/[^0-9]/g, '')) || 0;
-    const discountVal = cleanNum(this.newDiscountValue());
-    const maxDisc = cleanNum(this.newMaxDiscount());
-    const minSpend = cleanNum(this.newMinSpend());
+    const val = this.voucherForm.getRawValue();
+    const cleanCode = val.code.trim().toUpperCase().replace(/\s+/g, '');
+    if (!/^[A-Z0-9_-]{3,50}$/.test(cleanCode)) {
+      this.formError.set('Mã voucher chỉ gồm chữ in hoa không dấu, số, dấu gạch ngang (-) hoặc gạch dưới (_).');
+      return;
+    }
 
-    const newCamp: VoucherCampaign = {
-      id: `VOUCHER-${Date.now()}`,
-      code,
-      name: `Chiến Dịch Đặc Quyền ${code}`,
-      iconType: isPercent ? 'percent' : 'fixed',
-      iconText: isPercent ? this.newDiscountValue() : '₫',
-      discountType: isPercent ? 'percent' : 'fixed',
-      discountTitle: isPercent ? `Giảm ${this.newDiscountValue()}` : `Giảm ${this.newDiscountValue()}₫`,
-      discountSub: isPercent ? `Tối đa ${this.newMaxDiscount()}₫` : 'Khấu trừ tiền mặt trực tiếp',
-      conditionTitle: `Đơn từ ${this.newMinSpend()}₫`,
-      conditionSub:
-        this.applyDecant() && this.applyFullbox()
-          ? 'Nước hoa chiết & Fullbox'
-          : 'Theo danh mục chọn lọc',
-      expireTitle: 'Vừa kích hoạt',
-      expireSub: `Hết hạn: ${this.newEndDate()}`,
-      usedCount: 0,
-      totalLimit: this.newLimitQuota(),
-      status: 'active',
-      statusLabel: 'Đang Kích Hoạt',
+    if (val.discountType === 'PERCENTAGE' && val.discountValue > 100) {
+      this.formError.set('Mức giảm theo phần trăm không được vượt quá 100%.');
+      return;
+    }
+
+    const startIso = new Date(`${val.startDate}T00:00:00`).toISOString();
+    const endIso = new Date(`${val.endDate}T23:59:59`).toISOString();
+    if (new Date(endIso).getTime() <= new Date(startIso).getTime()) {
+      this.formError.set('Ngày hết hạn phải sau ngày bắt đầu hiệu lực.');
+      return;
+    }
+
+    const payload: Partial<Voucher> = {
+      code: cleanCode,
+      title: val.title.trim(),
+      description: val.description.trim(),
+      discountType: val.discountType,
+      discountValue: Number(val.discountValue),
+      minOrderValue: Math.max(0, Number(val.minOrderValue) || 0),
+      maxDiscount:
+        val.discountType === 'PERCENTAGE' && Number(val.maxDiscount) > 0
+          ? Number(val.maxDiscount)
+          : undefined,
+      usageLimit: Math.max(1, Number(val.usageLimit) || 100),
+      startDate: startIso,
+      endDate: endIso,
+      isActive: val.isActive,
     };
 
-    this.campaigns.update((list) => [newCamp, ...list]);
+    this.isSaving.set(true);
+    const editId = this.editingVoucherId();
 
-    // Gửi lên REST API MongoDB
+    if (editId) {
+      this.apiService
+        .updateVoucher(editId, payload)
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe((updated) => {
+          this.isSaving.set(false);
+          if (updated) {
+            this.rawVouchers.update((list) =>
+              list.map((item) => (item.id === editId ? updated : item))
+            );
+            this.closeDrawer();
+            this.showToast(`Đã cập nhật mã giảm giá ${updated.code} thành công.`);
+          } else {
+            this.formError.set('Không thể cập nhật mã. Hãy kiểm tra quyền Admin hoặc khởi động lại Backend.');
+          }
+        });
+    } else {
+      this.apiService
+        .createVoucher(payload)
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe((created) => {
+          this.isSaving.set(false);
+          if (created) {
+            this.rawVouchers.update((list) => [created, ...list]);
+            this.closeDrawer();
+            this.showToast(`Đã tạo mã giảm giá ${created.code} và lưu vào cơ sở dữ liệu.`);
+          } else {
+            this.formError.set('Không thể tạo mã (mã có thể đã tồn tại hoặc Backend cần khởi động lại).');
+          }
+        });
+    }
+  }
+
+  toggleVoucherStatus(v: AdminVoucherView): void {
+    const nextActive = !v.isActive;
     this.apiService
-      .createVoucher({
-        id: newCamp.id,
-        code,
-        title: newCamp.name,
-        discountType: isPercent ? 'PERCENTAGE' : 'FIXED_AMOUNT',
-        discountValue: discountVal,
-        maxDiscount: maxDisc,
-        minOrderValue: minSpend,
-        usageLimit: this.newLimitQuota(),
-        isActive: true,
-      })
-      .pipe(take(1))
-      .subscribe();
-
-    this.showToast(`Mã khuyến mãi ${code} đã được khởi tạo và lưu thành công vào cơ sở dữ liệu Atelier!`);
+      .updateVoucher(v.id, { isActive: nextActive })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((updated) => {
+        if (updated) {
+          this.rawVouchers.update((list) =>
+            list.map((item) => (item.id === v.id ? updated : item))
+          );
+          this.showToast(
+            nextActive
+              ? `Đã kích hoạt mã giảm giá ${v.code}.`
+              : `Đã tạm dừng mã giảm giá ${v.code}.`
+          );
+        } else {
+          this.showToast('Không thể cập nhật trạng thái mã. Hãy khởi động lại Backend nếu vừa thêm API.');
+        }
+      });
   }
 
-  applyOlfactorySuggestion(): void {
-    this.newCode.set('SUMMERBERGAMOT');
-    this.newDiscountType.set('fixed');
-    this.newDiscountValue.set('300.000');
-    this.newMaxDiscount.set('300.000');
-    this.newMinSpend.set('3.000.000');
-    this.newLimitQuota.set(80);
-    this.applyDecant.set(true);
-    this.applyFullbox.set(true);
-    this.applyDiscovery.set(true);
-    this.showToast('Đã áp dụng thông số gợi ý chiến lược mùa nắng hạ (Bergamot & Aquatic) vào form tạo mã!');
+  requestDelete(v: AdminVoucherView): void {
+    this.pendingDeleteVoucher.set(v);
+  }
 
-    // Cuộn nhẹ tới form
-    if (typeof document !== 'undefined') {
-      const el = document.getElementById('quick-create-section');
-      if (el) el.scrollIntoView({ behavior: 'smooth' });
+  cancelDelete(): void {
+    this.pendingDeleteVoucher.set(null);
+  }
+
+  confirmDelete(): void {
+    const target = this.pendingDeleteVoucher();
+    if (!target || this.isDeleting()) return;
+
+    this.isDeleting.set(true);
+    this.apiService
+      .deleteVoucher(target.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((res) => {
+        this.isDeleting.set(false);
+        if (res.success) {
+          this.rawVouchers.update((list) => list.filter((item) => item.id !== target.id));
+          this.pendingDeleteVoucher.set(null);
+          this.showToast(`Đã xóa vĩnh viễn mã giảm giá ${target.code}.`);
+        } else {
+          this.showToast('Không thể xóa mã giảm giá. Vui lòng thử lại.');
+        }
+      });
+  }
+
+  copyCode(code: string): void {
+    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+      navigator.clipboard.writeText(code).catch(() => {});
     }
+    this.showToast(`Đã sao chép mã ${code}.`);
   }
 
-  exportCampaignReport(): void {
-    this.showToast('Đang kết xuất báo cáo hiệu suất & tỷ suất ROI chiến dịch (Excel/PDF)... (0.3s)');
+  exportVouchersCsv(): void {
+    const list = this.filteredVouchers();
+    const rows = [
+      [
+        'Mã Voucher',
+        'Tên Chương Trình',
+        'Mô Tả',
+        'Loại Giảm',
+        'Giá Trị Giảm',
+        'Giảm Tối Đa',
+        'Đơn Tối Thiểu',
+        'Đã Dùng',
+        'Giới Hạn',
+        'Bắt Đầu',
+        'Hết Hạn',
+        'Trạng Thái',
+      ],
+      ...list.map((v) => [
+        v.code,
+        v.title,
+        v.description,
+        v.discountType === 'PERCENTAGE' ? 'Phần trăm (%)' : 'Tiền cố định (VNĐ)',
+        String(v.discountValue),
+        v.maxDiscount ? String(v.maxDiscount) : '',
+        String(v.minOrderValue),
+        String(v.usedCount),
+        String(v.usageLimit),
+        v.startDateStr,
+        v.endDateStr,
+        v.statusLabel,
+      ]),
+    ];
+
+    const csv = '\uFEFF' + rows.map((r) => r.map((c) => `"${c.replace(/"/g, '""')}"`).join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `authentic-vouchers-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    this.showToast(`Đã xuất file CSV gồm ${list.length} mã giảm giá.`);
   }
 
-  viewApplicationHistory(): void {
-    this.showToast('Đang tải nhật ký lịch sử áp dụng voucher thời gian thực từ POS và Online Store...');
-  }
-
-  scrollToCreate(): void {
-    if (typeof document !== 'undefined') {
-      const el = document.getElementById('quick-create-section');
-      if (el) el.scrollIntoView({ behavior: 'smooth' });
-    }
+  private toDateInputValue(d: Date): string {
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
   }
 
   showToast(msg: string): void {
     this.toastMessage.set(msg);
     setTimeout(() => {
-      this.toastMessage.set(null);
+      if (this.toastMessage() === msg) {
+        this.toastMessage.set(null);
+      }
     }, 3500);
   }
 }

@@ -44,6 +44,19 @@ export class VoucherController {
     }
   }
 
+  async updateVoucher(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const id = req.params['id'] as string;
+      const voucher = await voucherService.updateVoucher(id, req.body);
+      res.status(200).json({
+        success: true,
+        data: voucher,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
   async deleteVoucher(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       const id = req.params['id'] as string;

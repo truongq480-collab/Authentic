@@ -1062,6 +1062,19 @@ export class ApiService {
   }
 
   /**
+   * Cập nhật thông tin hoặc bật/tắt trạng thái voucher trên MongoDB
+   */
+  updateVoucher(id: string, voucher: Partial<Voucher>): Observable<Voucher | null> {
+    return this.http.patch<ApiResponse<Voucher>>(`${environment.apiUrl}/vouchers/${id}`, voucher).pipe(
+      map((res) => res?.data || null),
+      catchError((error) => {
+        console.warn(`[ApiService] Không thể cập nhật voucher #${id}:`, error);
+        return of(null);
+      })
+    );
+  }
+
+  /**
    * Xóa mã ưu đãi
    */
   deleteVoucher(id: string): Observable<{ success: boolean }> {
