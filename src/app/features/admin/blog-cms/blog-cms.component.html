@@ -1,799 +1,461 @@
-<div class="admin-blog-cms">
-  <!-- Toast Notification -->
-  @if (toastMessage()) {
-    <div class="admin-blog-cms__toast" role="status" aria-live="polite">
-      <span class="material-symbols-outlined text-[18px]">verified</span>
-      <span>{{ toastMessage() }}</span>
-    </div>
-  }
-
-  <!-- 1. Top Breadcrumb & Action Banner -->
-  <header class="admin-blog-cms__header">
-    <div class="admin-blog-cms__header-left">
-      <div class="admin-blog-cms__eyebrow font-label">
-        <span>Content Marketing</span>
-        <span class="admin-blog-cms__eyebrow-bullet">•</span>
-        <span>Kiến Thức Nước Hoa</span>
-        <span class="admin-blog-cms__eyebrow-sep">/</span>
-        <span class="admin-blog-cms__eyebrow-active">Quản Trị Bài Viết &amp; Blog Chuyên Gia</span>
-      </div>
-
-      <div class="admin-blog-cms__title-row">
-        <h1 class="admin-blog-cms__title font-headline">Atelier Journal CMS</h1>
-        <span class="admin-blog-cms__title-badge font-label">Editorial Suite</span>
-      </div>
-
-      <p class="admin-blog-cms__subtitle font-body">
-        Quản trị ấn phẩm chuyên môn, cẩm nang thưởng thức nốt hương và tối ưu phễu chuyển đổi cho các bộ sưu tập lọ chiết cao cấp.
+<div class="admin-blog">
+  <!-- 1. Editorial Header Toolbar (Unified with Products, Orders, Customers & Vouchers) -->
+  <header class="admin-blog__header">
+    <div class="admin-blog__header-left">
+      <h1 class="admin-blog__title font-headline">Tin Tức &amp; Bài Viết</h1>
+      <p class="admin-blog__subtitle font-body">
+        Biên tập cẩm nang mùi hương, quản lý đường dẫn chuẩn SEO và kiểm soát trạng thái hiển thị trên chuyên trang kiến thức.
       </p>
     </div>
 
-    <!-- Quick Tool Action Bar -->
-    <div class="admin-blog-cms__header-actions font-label">
-      <a
-        routerLink="/knowledge"
-        class="admin-blog-cms__btn-secondary">
-        <span class="material-symbols-outlined text-[16px] text-secondary">visibility</span>
-        <span>Xem Blog Khách Hàng</span>
+    <div class="admin-blog__header-actions font-label">
+      <a routerLink="/knowledge" class="admin-blog__btn-secondary">
+        <span class="material-symbols-outlined text-[16px]">open_in_new</span>
+        <span>Xem Trang Độc Giả</span>
       </a>
 
-      <button
-        type="button"
-        class="admin-blog-cms__btn-secondary"
-        (click)="showToast('Mở trình quản lý cấu trúc chuyên mục khứu giác')">
-        <span class="material-symbols-outlined text-[16px] text-secondary">folder_special</span>
-        <span>Quản Lý Chuyên Mục</span>
+      <button type="button" class="admin-blog__btn-secondary" (click)="refreshData(true)">
+        <span class="material-symbols-outlined text-[16px]">refresh</span>
+        <span>Làm Mới</span>
       </button>
 
-      <button
-        type="button"
-        class="admin-blog-cms__btn-primary font-semibold"
-        (click)="openEditorDrawer()">
-        <span class="material-symbols-outlined text-[18px]">edit_note</span>
+      <button type="button" class="admin-blog__btn-primary" (click)="openCreateDrawer()">
+        <span class="material-symbols-outlined text-[17px]">edit_note</span>
         <span>Viết Bài Mới</span>
       </button>
     </div>
   </header>
 
-  <!-- 2. Workspace Content -->
-  <div class="admin-blog-cms__workspace">
-    <!-- 4 High-Impact Perfumerie Metrics -->
-    <section class="admin-blog-cms__metrics-grid" aria-label="Chỉ số hiệu quả nội dung">
-      <!-- KPI 1 -->
-      <div class="admin-blog-cms__kpi-card">
-        <div class="admin-blog-cms__kpi-watermark font-headline">{{ totalArticlesCount() }}</div>
-        <div class="admin-blog-cms__kpi-top">
-          <span class="admin-blog-cms__kpi-label font-label">Tủ Ấn Phẩm</span>
-          <span class="material-symbols-outlined admin-blog-cms__kpi-icon">auto_stories</span>
+  <!-- 2. 4 Real-Data KPI Cards (100% MongoDB `articles`, zero fake numbers) -->
+  <section class="admin-blog__kpi-grid" aria-label="Thống kê bài viết">
+    <article class="admin-blog__kpi-card">
+      <div class="admin-blog__kpi-info">
+        <span class="admin-blog__kpi-label font-label">Tổng Bài Viết</span>
+        <div class="admin-blog__kpi-val-group">
+          <span class="admin-blog__kpi-value font-headline font-mono">{{ totalArticlesCount() }}</span>
+          <span class="admin-blog__kpi-unit">bài viết</span>
         </div>
-        <div class="admin-blog-cms__kpi-mid">
-          <div class="admin-blog-cms__kpi-val font-headline">
-            {{ totalArticlesCount() }} <span class="admin-blog-cms__kpi-unit font-body">bài viết</span>
-          </div>
-          <p class="admin-blog-cms__kpi-desc">
-            <strong class="text-primary font-medium">100%</strong> bản quyền chuyên gia Sommelier
-          </p>
+        <p class="admin-blog__kpi-sub">Thuộc {{ availableCategories().length }} chuyên mục nội dung</p>
+      </div>
+      <div class="admin-blog__kpi-icon-box admin-blog__kpi-icon-box--primary">
+        <span class="material-symbols-outlined text-[22px]">auto_stories</span>
+      </div>
+    </article>
+
+    <article class="admin-blog__kpi-card">
+      <div class="admin-blog__kpi-info">
+        <span class="admin-blog__kpi-label font-label">Đang Công Khai</span>
+        <div class="admin-blog__kpi-val-group">
+          <span class="admin-blog__kpi-value font-headline font-mono">{{ publishedCount() }}</span>
+          <span class="admin-blog__kpi-unit">/ {{ totalArticlesCount() }} bài</span>
         </div>
-        <div class="admin-blog-cms__kpi-foot font-label">
-          <span>Đã duyệt xuất bản</span>
-          <strong class="text-primary font-semibold">{{ publishedArticlesCount() }} Công Khai / {{ draftArticlesCount() }} Nháp</strong>
+        <p class="admin-blog__kpi-sub">Hiển thị trực tiếp tại mục Kiến thức</p>
+      </div>
+      <div class="admin-blog__kpi-icon-box admin-blog__kpi-icon-box--success">
+        <span class="material-symbols-outlined text-[22px]">public</span>
+      </div>
+    </article>
+
+    <article class="admin-blog__kpi-card">
+      <div class="admin-blog__kpi-info">
+        <span class="admin-blog__kpi-label font-label">Bản Nháp / Đang Ẩn</span>
+        <div class="admin-blog__kpi-val-group">
+          <span class="admin-blog__kpi-value font-headline font-mono">{{ draftCount() }}</span>
+          <span class="admin-blog__kpi-unit">bài viết</span>
         </div>
+        <p class="admin-blog__kpi-sub">Chưa hiển thị với khách truy cập</p>
+      </div>
+      <div class="admin-blog__kpi-icon-box admin-blog__kpi-icon-box--muted">
+        <span class="material-symbols-outlined text-[22px]">draft</span>
+      </div>
+    </article>
+
+    <article class="admin-blog__kpi-card">
+      <div class="admin-blog__kpi-info">
+        <span class="admin-blog__kpi-label font-label">Tổng Lượt Đọc</span>
+        <div class="admin-blog__kpi-val-group">
+          <span class="admin-blog__kpi-value font-headline font-mono text-primary">
+            {{ totalViewsCount() | number }}
+          </span>
+          <span class="admin-blog__kpi-unit">lượt</span>
+        </div>
+        <p class="admin-blog__kpi-sub">Trung bình {{ avgViewsPerArticle() | number }} lượt / bài</p>
+      </div>
+      <div class="admin-blog__kpi-icon-box admin-blog__kpi-icon-box--tertiary">
+        <span class="material-symbols-outlined text-[22px]">visibility</span>
+      </div>
+    </article>
+  </section>
+
+  <!-- 3. Search & Filter Bar -->
+  <section class="admin-blog__filter-bar" aria-label="Bộ lọc bài viết">
+    <div class="admin-blog__filter-grid">
+      <div class="admin-blog__search-wrap">
+        <span class="material-symbols-outlined admin-blog__search-icon">search</span>
+        <input
+          type="text"
+          class="admin-blog__search-input"
+          placeholder="Tìm theo tiêu đề, đường dẫn slug, tóm tắt hoặc tác giả..."
+          [ngModel]="searchQuery()"
+          (ngModelChange)="searchQuery.set($event); onFilterChange()" />
       </div>
 
-      <!-- KPI 2 -->
-      <div class="admin-blog-cms__kpi-card">
-        <div class="admin-blog-cms__kpi-top">
-          <span class="admin-blog-cms__kpi-label font-label">Lượng Đọc Tổng</span>
-          <span class="material-symbols-outlined admin-blog-cms__kpi-icon admin-blog-cms__kpi-icon--trend">trending_up</span>
-        </div>
-        <div class="admin-blog-cms__kpi-mid">
-          <div class="admin-blog-cms__kpi-val font-headline">
-            {{ totalViewsCount() | number }} <span class="admin-blog-cms__kpi-unit font-body">lượt</span>
-          </div>
-          <p class="admin-blog-cms__kpi-growth text-primary font-semibold">
-            <span class="material-symbols-outlined text-[14px]">north_east</span>
-            <span>Organic Sommelier Readers</span>
-          </p>
-        </div>
-        <div class="admin-blog-cms__kpi-foot font-label">
-          <span>Thời gian đọc TB</span>
-          <strong class="text-on-surface font-medium">4 phút 18 giây</strong>
-        </div>
+      <select
+        class="admin-blog__select"
+        aria-label="Lọc theo chuyên mục"
+        [ngModel]="categoryFilter()"
+        (ngModelChange)="categoryFilter.set($event); onFilterChange()">
+        <option value="all">Tất cả chuyên mục</option>
+        @for (cat of availableCategories(); track cat) {
+          <option [value]="cat">{{ cat }}</option>
+        }
+      </select>
+
+      <select
+        class="admin-blog__select"
+        aria-label="Lọc theo trạng thái hiển thị"
+        [ngModel]="statusFilter()"
+        (ngModelChange)="statusFilter.set($event); onFilterChange()">
+        <option value="all">Tất cả trạng thái</option>
+        <option value="published">Đang công khai</option>
+        <option value="draft">Bản nháp / Đang ẩn</option>
+      </select>
+
+      <button type="button" class="admin-blog__btn-reset font-label" (click)="resetFilters()">
+        Đặt Lại
+      </button>
+    </div>
+  </section>
+
+  <!-- 4. Full-Width 100% Articles Table (Zero cramped split, zero clipped columns) -->
+  <section class="admin-blog__table-section" aria-label="Danh sách bài viết">
+    <header class="admin-blog__table-bar">
+      <div class="admin-blog__table-title-wrap">
+        <span class="material-symbols-outlined text-primary text-[19px]">article</span>
+        <h2 class="admin-blog__table-title font-headline">Danh Sách Bài Viết</h2>
       </div>
+      <span class="admin-blog__table-counter font-label">
+        Hiển thị {{ filteredArticles().length }} / {{ totalArticlesCount() }} bài viết · Bấm vào dòng để biên tập
+      </span>
+    </header>
 
-      <!-- KPI 3 -->
-      <div class="admin-blog-cms__kpi-card">
-        <div class="admin-blog-cms__kpi-top">
-          <span class="admin-blog-cms__kpi-label font-label">Chuyển Đổi Mua Lọ Chiết</span>
-          <span class="material-symbols-outlined admin-blog-cms__kpi-icon admin-blog-cms__kpi-icon--tertiary">science</span>
-        </div>
-        <div class="admin-blog-cms__kpi-mid">
-          <div class="admin-blog-cms__kpi-val font-headline text-primary">8.6%</div>
-          <p class="admin-blog-cms__kpi-desc">
-            <span>Tỷ lệ click link chai chiết từ Blog</span>
-          </p>
-        </div>
-        <div class="admin-blog-cms__kpi-foot font-label">
-          <span>Đơn phát sinh từ bài viết</span>
-          <strong class="text-primary font-semibold">Gắn link trực tiếp</strong>
-        </div>
-      </div>
-
-      <!-- KPI 4 -->
-      <div class="admin-blog-cms__kpi-card">
-        <div class="admin-blog-cms__kpi-top">
-          <span class="admin-blog-cms__kpi-label font-label">SEO Điểm Chuẩn Google</span>
-          <div class="admin-blog-cms__kpi-pill-badge font-label">Niche Index</div>
-        </div>
-        <div class="admin-blog-cms__kpi-mid">
-          <div class="admin-blog-cms__kpi-val-group">
-            <span class="admin-blog-cms__kpi-val font-headline">{{ averageSeoScore() }}</span>
-            <span class="admin-blog-cms__kpi-unit font-body">/ 100</span>
-          </div>
-          <p class="admin-blog-cms__kpi-growth text-primary font-medium">
-            <span class="material-symbols-outlined text-[14px]">verified</span>
-            <span>Tối ưu hóa đoạn trích nốt hương Rich Snippet</span>
-          </p>
-        </div>
-        <div class="admin-blog-cms__kpi-foot font-label">
-          <span>Chuẩn SEO</span>
-          <strong class="text-on-surface font-semibold">Google Index Ready</strong>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. Filter & Search Toolbar -->
-    <section class="admin-blog-cms__filter-card" aria-label="Bộ lọc ấn phẩm">
-      <div class="admin-blog-cms__filter-grid">
-        <!-- Search Keyword -->
-        <div class="admin-blog-cms__search-wrap">
-          <span class="material-symbols-outlined admin-blog-cms__search-icon">search</span>
-          <input
-            type="text"
-            class="admin-blog-cms__search-input"
-            placeholder="Tìm theo tiêu đề, slug, mùi hương hoặc nốt hương..."
-            [ngModel]="searchKeyword()"
-            (ngModelChange)="searchKeyword.set($event)" />
-        </div>
-
-        <!-- Filter Category -->
-        <div class="admin-blog-cms__select-wrap admin-blog-cms__select-wrap--cat">
-          <select
-            class="admin-blog-cms__select"
-            [ngModel]="selectedCategory()"
-            (ngModelChange)="selectedCategory.set($event)">
-            <option value="">Tất cả Chuyên mục</option>
-            <option value="preservation">Hướng dẫn bảo quản nước hoa chiết</option>
-            <option value="authenticity">Phân biệt Thật / Giả chi tiết</option>
-            <option value="niche-reviews">Review &amp; Đánh giá mùi hương Niche</option>
-            <option value="layering">Nghệ thuật phối hương Layering</option>
-          </select>
-          <span class="material-symbols-outlined admin-blog-cms__select-arrow">expand_more</span>
-        </div>
-
-        <!-- Filter Status -->
-        <div class="admin-blog-cms__select-wrap admin-blog-cms__select-wrap--status">
-          <select
-            class="admin-blog-cms__select"
-            [ngModel]="selectedStatus()"
-            (ngModelChange)="selectedStatus.set($event)">
-            <option value="">Mọi trạng thái</option>
-            <option value="published">Đã xuất bản (Public)</option>
-            <option value="draft">Bản nháp (Draft)</option>
-            <option value="pending">Chờ phê duyệt</option>
-          </select>
-          <span class="material-symbols-outlined admin-blog-cms__select-arrow">expand_more</span>
-        </div>
-
-        <!-- Filter Author -->
-        <div class="admin-blog-cms__select-wrap admin-blog-cms__select-wrap--author">
-          <select
-            class="admin-blog-cms__select"
-            [ngModel]="selectedAuthor()"
-            (ngModelChange)="selectedAuthor.set($event)">
-            <option value="">Tác giả: Mọi Sommelier</option>
-            @for (auth of availableAuthors(); track auth) {
-              <option [value]="auth">{{ auth }}</option>
-            }
-          </select>
-          <span class="material-symbols-outlined admin-blog-cms__select-arrow">expand_more</span>
-        </div>
-      </div>
-
-      <!-- Active Filters / Quick Tags -->
-      <div class="admin-blog-cms__quick-tags-row font-label">
-        <div class="admin-blog-cms__tags-group">
-          <span class="admin-blog-cms__tags-label">Gợi ý lọc nhanh:</span>
-          <button
-            type="button"
-            class="admin-blog-cms__tag-btn"
-            [class.admin-blog-cms__tag-btn--active]="activeQuickTag() === 'decant'"
-            (click)="toggleQuickTag('decant')">
-            Gắn kèm Chai Chiết 10ml
-          </button>
-          <button
-            type="button"
-            class="admin-blog-cms__tag-btn"
-            [class.admin-blog-cms__tag-btn--active]="activeQuickTag() === 'seo90'"
-            (click)="toggleQuickTag('seo90')">
-            SEO &gt; 90 điểm
-          </button>
-          <button
-            type="button"
-            class="admin-blog-cms__tag-btn"
-            [class.admin-blog-cms__tag-btn--active]="activeQuickTag() === 'amber'"
-            (click)="toggleQuickTag('amber')">
-            Nốt Amber / Oudh
-          </button>
-          <button
-            type="button"
-            class="admin-blog-cms__tag-btn admin-blog-cms__tag-btn--highlight"
-            [class.admin-blog-cms__tag-btn--active]="activeQuickTag() === 'bestseller'"
-            (click)="toggleQuickTag('bestseller')">
-            Bestseller Cẩm Nang
-          </button>
-        </div>
-        <span class="admin-blog-cms__counter font-body">
-          Hiển thị <strong class="text-on-surface">{{ filteredArticles().length }}</strong> kết quả
-        </span>
-      </div>
-    </section>
-
-    <!-- 4. Asymmetrical Editorial CMS Layout (8 Cols Table + 4 Cols SEO Panel) -->
-    <div class="admin-blog-cms__split-layout">
-      <!-- Left Column: Articles Table (8 Cols) -->
-      <section class="admin-blog-cms__table-panel" aria-label="Bảng ấn phẩm chuyên sâu">
-        <div class="admin-blog-cms__table-card">
-          <!-- Table Header -->
-          <header class="admin-blog-cms__table-head">
-            <div class="admin-blog-cms__table-title-wrap">
-              <h2 class="admin-blog-cms__table-title font-headline">Danh Sách Ấn Phẩm Chuyên Sâu</h2>
-              <span class="admin-blog-cms__pub-badge font-label">31 Xuất bản</span>
-            </div>
-            <div class="admin-blog-cms__table-actions">
-              <button
-                type="button"
-                class="admin-blog-cms__btn-icon-action"
-                title="Sắp xếp thời gian"
-                (click)="showToast('Đã sắp xếp theo thời gian mới nhất')">
-                <span class="material-symbols-outlined text-[16px]">swap_vert</span>
-              </button>
-              <button
-                type="button"
-                class="admin-blog-cms__btn-icon-action"
-                title="Tải báo cáo đọc"
-                (click)="showToast('Đang kết xuất báo cáo thống kê độc giả...')">
-                <span class="material-symbols-outlined text-[16px]">download</span>
-              </button>
-            </div>
-          </header>
-
-          <!-- Table Content -->
-          <div class="admin-blog-cms__table-wrap">
-            <table class="admin-blog-cms__table">
-              <thead>
-                <tr class="font-label font-semibold">
-                  <th scope="col" class="py-3.5 px-4 w-12 text-center">#</th>
-                  <th scope="col" class="py-3.5 px-4 min-w-[280px]">Nội Dung &amp; Slug</th>
-                  <th scope="col" class="py-3.5 px-3 min-w-[130px]">Chuyên Mục</th>
-                  <th scope="col" class="py-3.5 px-3 min-w-[110px]">Tác Giả</th>
-                  <th scope="col" class="py-3.5 px-3 text-center">Gắn Chiết</th>
-                  <th scope="col" class="py-3.5 px-3 text-center">Lượt Đọc</th>
-                  <th scope="col" class="py-3.5 px-3">Trạng Thái</th>
-                  <th scope="col" class="py-3.5 px-4 text-right">Thao Tác</th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (art of pagedArticles(); track art.id) {
-                  <tr
-                    class="admin-blog-cms__tr"
-                    [class.admin-blog-cms__tr--selected]="art.id === selectedArticleId()"
-                    (click)="selectArticleForSeo(art)">
-                    <!-- Index -->
-                    <td class="py-4 px-4 text-center font-label text-outline text-[11px]">
-                      {{ art.index }}
-                    </td>
-
-                    <!-- Content & Slug -->
-                    <td class="py-4 px-4">
-                      <div class="admin-blog-cms__content-cell">
-                        @if (art.coverImage) {
-                          <img [src]="art.coverImage" [alt]="art.title" class="admin-blog-cms__thumb-img" />
-                        } @else {
-                          <div class="admin-blog-cms__thumb-placeholder">
-                            <span class="material-symbols-outlined text-2xl text-outline">science</span>
-                          </div>
-                        }
-
-                        <div class="admin-blog-cms__content-meta">
-                          <h3 class="admin-blog-cms__item-title font-headline">{{ art.title }}</h3>
-                          <div class="admin-blog-cms__item-slug font-mono">{{ art.slug }}</div>
-                          <div class="admin-blog-cms__item-subline font-label">
-                            <span>Cập nhật: {{ art.updatedAt }}</span>
-                            <span>•</span>
-                            <span class="text-primary font-medium">SEO: {{ art.seoScore }}/100</span>
-                          </div>
-                        </div>
-                      </div>
-                    </td>
-
-                    <!-- Category -->
-                    <td class="py-4 px-3">
-                      <span class="admin-blog-cms__category-pill font-label">
-                        {{ art.category }}
-                      </span>
-                    </td>
-
-                    <!-- Author -->
-                    <td class="py-4 px-3">
-                      <div class="admin-blog-cms__author-box">
-                        <span class="font-medium text-xs">{{ art.author }}</span>
-                        <span class="text-[10px] text-outline font-label">{{ art.authorRole }}</span>
-                      </div>
-                    </td>
-
-                    <!-- Attached Decant -->
-                    <td class="py-4 px-3 text-center">
-                      @if (art.attachedDecant) {
-                        <div class="admin-blog-cms__decant-badge font-label" [title]="art.attachedDecant">
-                          <span class="material-symbols-outlined text-[13px]">science</span>
-                          <span>{{ art.attachedDecant }}</span>
-                        </div>
-                      } @else {
-                        <span class="text-[10px] text-outline font-label">Chưa ghim</span>
-                      }
-                    </td>
-
-                    <!-- Views -->
-                    <td class="py-4 px-3 text-center">
-                      @if (art.views === '--' || !art.views) {
-                        <span class="font-semibold text-xs text-outline">--</span>
-                      } @else {
-                        <span class="font-semibold text-xs">{{ art.views | number }}</span>
-                      }
-                      @if (art.viewsGrowth) {
-                        <span class="admin-blog-cms__views-sub font-label text-primary">{{ art.viewsGrowth }}</span>
-                      }
-                    </td>
-
-                    <!-- Status -->
-                    <td class="py-4 px-3">
-                      @if (art.status === 'published') {
-                        <span class="admin-blog-cms__status-pill admin-blog-cms__status-pill--published font-label">
-                          <span class="admin-blog-cms__status-dot admin-blog-cms__status-dot--pulse"></span>
-                          <span>{{ art.statusLabel }}</span>
-                        </span>
-                      } @else {
-                        <span class="admin-blog-cms__status-pill admin-blog-cms__status-pill--draft font-label">
-                          <span>{{ art.statusLabel }}</span>
-                        </span>
-                      }
-                    </td>
-
-                    <!-- Actions -->
-                    <td class="py-4 px-4 text-right">
-                      <div class="admin-blog-cms__row-actions" (click)="$event.stopPropagation()">
-                        <button
-                          type="button"
-                          class="admin-blog-cms__action-btn"
-                          title="Sửa nội dung"
-                          (click)="selectArticleForSeo(art)">
-                          <span class="material-symbols-outlined text-[16px]">stylus</span>
-                        </button>
-                        <button
-                          type="button"
-                          class="admin-blog-cms__action-btn"
-                          title="Xem trước trang"
-                          (click)="showToast('Mở cửa sổ xem trước ấn phẩm trên giao diện khách')">
-                          <span class="material-symbols-outlined text-[16px]">visibility</span>
-                        </button>
-                        <button
-                          type="button"
-                          class="admin-blog-cms__action-btn"
-                          title="Tùy chọn khác"
-                          (click)="showToast('Mở menu tùy chọn bổ sung cho bài viết')">
-                          <span class="material-symbols-outlined text-[16px]">more_vert</span>
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                } @empty {
-                  <tr>
-                    <td colspan="7" class="py-12 text-center text-outline">
-                      <div class="flex flex-col items-center justify-center gap-2">
-                        <span class="material-symbols-outlined text-[36px]">auto_stories</span>
-                        <p class="font-body text-sm">Chưa có bài viết nào trong hệ thống Atelier Journal.</p>
-                      </div>
-                    </td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          </div>
-
-          <!-- Pagination Footer -->
-          <app-pagination
-            [currentPage]="currentPage()"
-            [totalItems]="filteredArticles().length"
-            [pageSize]="pageSize()"
-            (pageChange)="currentPage.set($event)">
-          </app-pagination>
-        </div>
-
-        <!-- Conversion Attribution Banner -->
-        <div class="admin-blog-cms__attribution-card">
-          <div class="admin-blog-cms__attribution-left">
-            <div class="admin-blog-cms__attribution-eyebrow font-label">
-              <span class="material-symbols-outlined text-[14px]">hub</span>
-              <span>L'Élixir Smart Attribution Funnel</span>
-            </div>
-            <h3 class="admin-blog-cms__attribution-title font-headline">
-              Mỗi bài review tạo trung bình 14 đơn chiết thử nghiệm
-            </h3>
-            <p class="admin-blog-cms__attribution-desc font-body">
-              Người đọc blog có thời gian lưu trang cao gấp 3.4 lần so với khách vãng lai, chuyển đổi 8.6% sang giỏ hàng lọ chiết 10ml trải nghiệm trước khi mua Full Flacon.
-            </p>
-          </div>
-          <button
-            type="button"
-            class="admin-blog-cms__btn-funnel font-label font-semibold"
-            (click)="showToast('Đang kết xuất biểu đồ phễu chuyển đổi bài viết → giỏ hàng lọ chiết (0.3s)')">
-            <span>Báo Cáo Phễu Chi Tiết</span>
-            <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
-          </button>
-        </div>
-      </section>
-
-      <!-- Right Column: SEO Inspector & Quick Product Pinning Panel (4 Cols) -->
-      <aside class="admin-blog-cms__inspector-panel" aria-label="Bộ công cụ SEO và gắn lọ chiết">
-        <!-- Interactive Panel Box -->
-        @if (selectedArticle(); as curArt) {
-          <div class="admin-blog-cms__inspector-card">
-            <header class="admin-blog-cms__inspector-head">
-              <div class="admin-blog-cms__inspector-title-wrap">
-                <span class="material-symbols-outlined text-primary text-[20px]">tune</span>
-                <h3 class="admin-blog-cms__inspector-title font-headline">Bộ Công Cụ SEO &amp; Gắn Lọ Chiết</h3>
-              </div>
-              <span class="admin-blog-cms__live-tag font-label">Live Assistant</span>
-            </header>
-
-            <!-- SEO Score Pill Gauge -->
-            <div class="admin-blog-cms__seo-gauge-box">
-              <div class="admin-blog-cms__seo-gauge-left">
-                <span class="admin-blog-cms__seo-gauge-label font-label">Bài Đang Chọn Sửa</span>
-                <div class="admin-blog-cms__seo-gauge-title font-headline truncate">
-                  {{ curArt.title }}
-                </div>
-              </div>
-              <div class="admin-blog-cms__seo-gauge-score-wrap">
-                <div class="text-right">
-                  <span class="admin-blog-cms__seo-score-sub font-label">SEO Score</span>
-                  <span class="admin-blog-cms__seo-score-val font-headline text-primary font-bold">
-                    {{ curArt.seoScore }}/100
-                  </span>
-                </div>
-                <div class="admin-blog-cms__seo-check-icon">
-                  <span class="material-symbols-outlined text-[20px]">verified</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Google SERP Live Simulation -->
-            <div class="admin-blog-cms__serp-simulation-box">
-              <div class="admin-blog-cms__serp-head font-label">
-                <span>Xem Trước Hiển Thị SERP (Google Snippet)</span>
-                <span class="admin-blog-cms__serp-sub text-primary">mobile &amp; desktop</span>
-              </div>
-              <div class="admin-blog-cms__serp-card font-body">
-                <div class="admin-blog-cms__serp-url-row font-label">
-                  <span class="admin-blog-cms__serp-favicon">L</span>
-                  <span class="admin-blog-cms__serp-url truncate">
-                    lelixir.vn › blog › {{ curArt.slug.replace('/blog/', '') }}
-                  </span>
-                </div>
-                <div class="admin-blog-cms__serp-title line-clamp-1">
-                  {{ seoTitleInput() }}
-                </div>
-                <p class="admin-blog-cms__serp-desc line-clamp-2">
-                  {{ metaDescInput() }}
-                </p>
-              </div>
-            </div>
-
-            <!-- SEO Metadata Form Inputs -->
-            <div class="admin-blog-cms__seo-form">
-              <div class="admin-blog-cms__form-field">
-                <div class="admin-blog-cms__field-header font-label">
-                  <span>Tiêu Đề SEO (Title Tag)</span>
-                  <span class="text-primary font-semibold">{{ seoTitleInput().length }} / 60 ký tự</span>
-                </div>
-                <input
-                  type="text"
-                  class="admin-blog-cms__field-input font-body"
-                  [ngModel]="seoTitleInput()"
-                  (ngModelChange)="seoTitleInput.set($event)" />
-              </div>
-
-              <div class="admin-blog-cms__form-field">
-                <div class="admin-blog-cms__field-header font-label">
-                  <span>Thẻ Meta Description</span>
-                  <span class="text-primary font-semibold">{{ metaDescInput().length }} / 160 ký tự</span>
-                </div>
-                <textarea
-                  class="admin-blog-cms__field-textarea font-body"
-                  rows="3"
-                  [ngModel]="metaDescInput()"
-                  (ngModelChange)="metaDescInput.set($event)">
-                </textarea>
-              </div>
-
-              <div class="admin-blog-cms__form-field">
-                <div class="admin-blog-cms__field-header font-label">
-                  <span>Từ Khóa Trọng Tâm (Focus Keyword)</span>
-                  <span class="text-outline">Mật độ: 1.8%</span>
-                </div>
-                <div class="admin-blog-cms__keyword-row">
-                  <input
-                    type="text"
-                    class="admin-blog-cms__field-input font-body"
-                    [ngModel]="focusKeywordInput()"
-                    (ngModelChange)="focusKeywordInput.set($event)" />
-                  <span class="admin-blog-cms__keyword-badge font-label">Hợp Lệ</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Product Linking Widget (Chiết Pinning CTA) -->
-            <div class="admin-blog-cms__product-linking-box">
-              <div class="admin-blog-cms__linking-head">
-                <div class="admin-blog-cms__linking-title-group">
-                  <span class="material-symbols-outlined text-primary text-[18px]">local_mall</span>
-                  <span class="admin-blog-cms__linking-title font-headline font-semibold">Gắn Chai Chiết Trực Tiếp Trong Bài</span>
-                </div>
-                <span class="admin-blog-cms__cta-tag font-label">CTA Widget</span>
-              </div>
-
-              <p class="admin-blog-cms__linking-desc font-body">
-                Hệ thống sẽ render thẻ sản phẩm kèm nút "Thêm vào giỏ hàng chiết 10ml" ngay dưới đoạn phân tích nốt hương.
-              </p>
-
-              <!-- Linked Product Item -->
-              @if (curArt.linkedProduct) {
-                <div class="admin-blog-cms__linked-item">
-                  <img
-                    [src]="curArt.linkedProduct.image"
-                    [alt]="curArt.linkedProduct.name"
-                    class="admin-blog-cms__linked-thumb" />
-                  <div class="admin-blog-cms__linked-info">
-                    <div class="admin-blog-cms__linked-name font-semibold truncate">
-                      {{ curArt.linkedProduct.name }}
+    <div class="admin-blog__table-wrap">
+      <table class="admin-blog__table">
+        <thead>
+          <tr class="font-label">
+            <th scope="col" style="width: 38%">Bài Viết &amp; Đường Dẫn</th>
+            <th scope="col" style="width: 14%">Chuyên Mục</th>
+            <th scope="col" style="width: 13%">Tác Giả</th>
+            <th scope="col" class="text-right" style="width: 10%">Lượt Đọc</th>
+            <th scope="col" class="text-center" style="width: 12%">Trạng Thái</th>
+            <th scope="col" class="text-right" style="width: 13%">Thao Tác</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (art of pagedArticles(); track art.id) {
+            <tr
+              class="admin-blog__tr"
+              [class.admin-blog__tr--draft]="!art.isPublished"
+              (click)="openEditDrawer(art)">
+              <!-- Col 1: Thumbnail + Title + Slug -->
+              <td>
+                <div class="admin-blog__article-cell">
+                  @if (art.thumbnail) {
+                    <img
+                      [src]="art.thumbnail"
+                      [alt]="art.title"
+                      width="64"
+                      height="44"
+                      loading="lazy"
+                      class="admin-blog__thumb" />
+                  } @else {
+                    <div class="admin-blog__thumb-fallback">
+                      <span class="material-symbols-outlined text-[20px]">article</span>
                     </div>
-                    <div class="admin-blog-cms__linked-stock font-label text-primary">
-                      {{ curArt.linkedProduct.price }} • {{ curArt.linkedProduct.stock }}
-                    </div>
+                  }
+                  <div class="admin-blog__article-text">
+                    <strong class="admin-blog__article-title">{{ art.title }}</strong>
+                    <span class="admin-blog__article-slug font-mono">/knowledge/{{ art.slug }}</span>
+                    <span class="admin-blog__article-date">Đăng ngày {{ art.updatedAtStr }}</span>
                   </div>
+                </div>
+              </td>
+
+              <!-- Col 2: Category -->
+              <td>
+                <span class="admin-blog__cat-pill">{{ art.category }}</span>
+              </td>
+
+              <!-- Col 3: Author -->
+              <td>
+                <span class="admin-blog__author-name">{{ art.author }}</span>
+              </td>
+
+              <!-- Col 4: Views + Read Time -->
+              <td class="text-right">
+                <strong class="font-mono">{{ art.views | number }}</strong>
+                <div class="admin-blog__read-time">{{ art.readTimeMinutes }} phút đọc</div>
+              </td>
+
+              <!-- Col 5: Status Pill (Zero fake pulsing dot) -->
+              <td class="text-center">
+                <span
+                  class="admin-blog__status-pill font-label"
+                  [class.admin-blog__status-pill--published]="art.isPublished"
+                  [class.admin-blog__status-pill--draft]="!art.isPublished">
+                  {{ art.isPublished ? 'Công khai' : 'Bản nháp' }}
+                </span>
+              </td>
+
+              <!-- Col 6: Actions -->
+              <td class="text-right">
+                <div class="admin-blog__actions-group" (click)="$event.stopPropagation()">
                   <button
                     type="button"
-                    class="admin-blog-cms__btn-remove-link"
-                    title="Gỡ sản phẩm"
-                    (click)="removeLinkedProduct()">
-                    <span class="material-symbols-outlined text-[16px]">close</span>
+                    class="admin-blog__icon-btn"
+                    title="Chỉnh sửa bài viết"
+                    (click)="openEditDrawer(art)">
+                    <span class="material-symbols-outlined text-[17px]">edit</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    class="admin-blog__icon-btn"
+                    [title]="art.isPublished ? 'Ẩn bài viết (chuyển bản nháp)' : 'Công khai bài viết'"
+                    (click)="togglePublishStatus(art)">
+                    <span class="material-symbols-outlined text-[17px]">
+                      {{ art.isPublished ? 'visibility_off' : 'visibility' }}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    class="admin-blog__icon-btn admin-blog__icon-btn--danger"
+                    title="Xóa bài viết"
+                    (click)="requestDelete(art)">
+                    <span class="material-symbols-outlined text-[17px]">delete</span>
                   </button>
                 </div>
-              }
-
-              <button
-                type="button"
-                class="admin-blog-cms__btn-add-link font-label"
-                (click)="showToast('Mở danh mục chọn chai chiết / tester từ kho Salon Q.1...')">
-                <span class="material-symbols-outlined text-[14px]">add</span>
-                <span>Thêm Chai Chiết Hoặc Flacon Tester</span>
-              </button>
-            </div>
-
-            <!-- Quick Action Buttons -->
-            <div class="admin-blog-cms__seo-actions font-label">
-              <button
-                type="button"
-                class="admin-blog-cms__btn-save-seo font-semibold"
-                (click)="saveSeoConfig()">
-                Lưu Cấu Hình SEO
-              </button>
-              <button
-                type="button"
-                class="admin-blog-cms__btn-revert-seo"
-                (click)="selectArticleForSeo(curArt)">
-                Hoàn Tác
-              </button>
-            </div>
-          </div>
-        } @else {
-          <div class="admin-blog-cms__inspector-card flex flex-col items-center justify-center py-16 px-6 text-center text-outline">
-            <span class="material-symbols-outlined text-[42px] mb-3 text-secondary">tune</span>
-            <h3 class="font-headline text-base text-on-surface mb-1">Chưa có bài viết nào được chọn</h3>
-            <p class="font-body text-xs">Vui lòng chọn một bài viết từ danh sách bên trái hoặc tạo bài viết mới để chỉnh sửa SEO & liên kết lọ chiết.</p>
-          </div>
-        }
-
-        <!-- Sommelier Editorial Guide Box -->
-        <div class="admin-blog-cms__editorial-guide-box">
-          <div class="admin-blog-cms__guide-head">
-            <span class="material-symbols-outlined text-primary text-[18px]">menu_book</span>
-            <span class="admin-blog-cms__guide-title font-headline font-semibold">Quy Chuẩn Bài Viết Atelier</span>
-          </div>
-          <ul class="admin-blog-cms__guide-list font-body">
-            <li class="admin-blog-cms__guide-item">
-              <span class="admin-blog-cms__guide-num font-bold">1.</span>
-              <span>Luôn ghi chú đủ 3 tầng hương: Hương Đầu, Hương Giữa, Hương Cuối chuẩn tiếng Pháp.</span>
-            </li>
-            <li class="admin-blog-cms__guide-item">
-              <span class="admin-blog-cms__guide-num font-bold">2.</span>
-              <span>Kèm hình chụp thực tế dung tích chiết 10ml độc quyền từ phòng thí nghiệm Atelier.</span>
-            </li>
-            <li class="admin-blog-cms__guide-item">
-              <span class="admin-blog-cms__guide-num font-bold">3.</span>
-              <span>Tuyệt đối không sử dụng nhận định cảm tính không qua kiểm chứng của Sommelier.</span>
-            </li>
-          </ul>
-        </div>
-      </aside>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6" class="admin-blog__empty-cell">
+                <span class="material-symbols-outlined text-[32px]">auto_stories</span>
+                <p>Không tìm thấy bài viết nào phù hợp với bộ lọc.</p>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
     </div>
-  </div>
 
-  <!-- 5. Interactive Quick Writer Drawer Modal -->
+    <div class="admin-blog__pagination-wrap">
+      <app-pagination
+        [currentPage]="currentPage()"
+        [totalItems]="filteredArticles().length"
+        [pageSize]="pageSize()"
+        (pageChange)="currentPage.set($event)">
+      </app-pagination>
+    </div>
+  </section>
+
+  <!-- 5. SLIDE-OVER EDITOR DRAWER (660px — Reactive Forms, 100% ERD Table 4.1 `news`) -->
   @if (isDrawerOpen()) {
-    <div
-      class="admin-blog-cms__drawer-overlay"
-      (click)="closeEditorDrawer()">
-      <div
-        class="admin-blog-cms__drawer-panel"
+    <div class="admin-blog__drawer-backdrop" (click)="closeDrawer()" role="presentation">
+      <aside
+        class="admin-blog__drawer"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="blogDrawerTitle"
         (click)="$event.stopPropagation()">
-        <!-- Modal Header -->
-        <header class="admin-blog-cms__drawer-head">
+        <header class="admin-blog__drawer-header">
           <div>
-            <span class="admin-blog-cms__drawer-eyebrow font-label">Fast Composition</span>
-            <h2 class="admin-blog-cms__drawer-title font-headline">Khởi Tạo Bài Viết Kiến Thức Mới</h2>
+            <span class="admin-blog__drawer-eyebrow font-label">
+              {{ editingArticleId() ? 'BIÊN TẬP BÀI VIẾT' : 'SOẠN THẢO BÀI VIẾT MỚI' }}
+            </span>
+            <h2 id="blogDrawerTitle" class="admin-blog__drawer-title font-headline">
+              {{ editingArticleId() ? 'Chỉnh Sửa Nội Dung' : 'Viết Bài Mới' }}
+            </h2>
           </div>
-          <button
-            type="button"
-            class="admin-blog-cms__btn-close-drawer"
-            (click)="closeEditorDrawer()">
-            <span class="material-symbols-outlined text-[20px]">close</span>
+          <button type="button" class="admin-blog__drawer-close" (click)="closeDrawer()" aria-label="Đóng">
+            <span class="material-symbols-outlined">close</span>
           </button>
         </header>
 
-        <!-- Modal Body -->
-        <div class="admin-blog-cms__drawer-body">
-          <!-- Title Input -->
-          <div class="admin-blog-cms__drawer-field">
-            <label class="admin-blog-cms__drawer-label font-label">Tiêu Đề Ấn Phẩm</label>
+        <form class="admin-blog__drawer-body" [formGroup]="articleForm" (ngSubmit)="submitArticleForm()">
+          <!-- Live Google SERP Preview (Brand-correct: authentic.vn) -->
+          <div class="admin-blog__serp-card">
+            <div class="admin-blog__serp-url font-mono">
+              authentic.vn › knowledge › {{ formPreview().slug || 'duong-dan-bai-viet' }}
+            </div>
+            <div class="admin-blog__serp-title">
+              {{ formPreview().title || 'Tiêu đề bài viết hiển thị trên Google' }}
+            </div>
+            <p class="admin-blog__serp-desc">
+              {{ formPreview().excerpt || 'Đoạn tóm tắt nội dung bài viết giúp độc giả nắm bắt nhanh chủ đề...' }}
+            </p>
+          </div>
+
+          @if (formError()) {
+            <div class="admin-blog__form-error" role="alert">{{ formError() }}</div>
+          }
+
+          <!-- Title -->
+          <div class="admin-blog__field">
+            <div class="admin-blog__field-label-row">
+              <label for="artTitleInput">Tiêu đề bài viết *</label>
+              <span class="admin-blog__char-count font-mono">{{ (formPreview().title || '').length }} / 255</span>
+            </div>
             <input
+              id="artTitleInput"
               type="text"
-              class="admin-blog-cms__drawer-input font-headline"
-              placeholder="Nhập tiêu đề mang phong cách Haute Parfumerie..."
-              [ngModel]="newTitle()"
-              (ngModelChange)="newTitle.set($event)" />
+              placeholder="VD: Cách phân biệt nồng độ EDP và Extrait de Parfum"
+              formControlName="title" />
           </div>
 
-          <!-- Category & Author Row -->
-          <div class="admin-blog-cms__drawer-row-2">
-            <div class="admin-blog-cms__drawer-field">
-              <label class="admin-blog-cms__drawer-label font-label">Chuyên Mục Bài Viết</label>
-              <select
-                class="admin-blog-cms__drawer-select font-body"
-                [ngModel]="newCategory()"
-                (ngModelChange)="newCategory.set($event)">
-                <option value="Nghệ thuật phối hương Layering">Nghệ thuật phối hương Layering</option>
-                <option value="Hướng dẫn bảo quản nước hoa chiết">Hướng dẫn bảo quản nước hoa chiết</option>
-                <option value="Phân biệt Thật / Giả">Phân biệt Thật / Giả</option>
-                <option value="Review &amp; Đánh giá mùi hương Niche">Review &amp; Đánh giá mùi hương Niche</option>
-              </select>
-            </div>
-
-            <div class="admin-blog-cms__drawer-field">
-              <label class="admin-blog-cms__drawer-label font-label">Sommelier Phụ Trách</label>
-              <select
-                class="admin-blog-cms__drawer-select font-body"
-                [ngModel]="newAuthor()"
-                (ngModelChange)="newAuthor.set($event)">
-                <option [value]="newAuthor()">{{ newAuthor() }}</option>
-                <option value="Trần Khắc Tuấn (Lead Sommelier)">Trần Khắc Tuấn (Lead Sommelier)</option>
-                <option value="Ban Biên Tập AUTHENTIC">Ban Biên Tập AUTHENTIC</option>
-              </select>
-            </div>
-          </div>
-
-          <!-- Featured Media Picker -->
-          <div class="admin-blog-cms__drawer-field">
-            <label class="admin-blog-cms__drawer-label font-label">Ảnh Bìa Bài Viết (Hero Decant Image)</label>
-            <div
-              class="admin-blog-cms__media-dropzone"
-              (click)="showToast('Mở trình chọn tệp hình ảnh từ máy tính hoặc thư viện Atelier Media...')">
-              <span class="material-symbols-outlined text-[32px] text-outline mb-2">add_photo_alternate</span>
-              <span class="text-xs font-semibold text-on-surface">Kéo thả ảnh flacon nước hoa hoặc tải từ máy</span>
-              <span class="text-[10px] text-outline mt-1 font-mono">Tỷ lệ 16:9 • Tối đa 8MB • Định dạng WebP, JPG</span>
-            </div>
-          </div>
-
-          <!-- Olfactory Fast Tagging -->
-          <div class="admin-blog-cms__drawer-field">
-            <label class="admin-blog-cms__drawer-label font-label">Gắn Thẻ Nhóm Hương (Fragrance Families)</label>
-            <div class="admin-blog-cms__fragrance-pills font-body">
-              <button
-                type="button"
-                class="admin-blog-cms__fragrance-pill"
-                [class.admin-blog-cms__fragrance-pill--active]="selectedFragranceFamilies().includes('Gỗ (Woody)')"
-                (click)="toggleFragranceFamily('Gỗ (Woody)')">
-                Gỗ (Woody)
-              </button>
-              <button
-                type="button"
-                class="admin-blog-cms__fragrance-pill"
-                [class.admin-blog-cms__fragrance-pill--active]="selectedFragranceFamilies().includes('Phương Đông (Amber/Oriental)')"
-                (click)="toggleFragranceFamily('Phương Đông (Amber/Oriental)')">
-                Phương Đông (Amber/Oriental)
-              </button>
-              <button
-                type="button"
-                class="admin-blog-cms__fragrance-pill"
-                [class.admin-blog-cms__fragrance-pill--active]="selectedFragranceFamilies().includes('Hoa Trắng (Floral)')"
-                (click)="toggleFragranceFamily('Hoa Trắng (Floral)')">
-                Hoa Trắng (Floral)
-              </button>
-              <button
-                type="button"
-                class="admin-blog-cms__fragrance-pill"
-                [class.admin-blog-cms__fragrance-pill--active]="selectedFragranceFamilies().includes('Cam Chanh (Citrus Gourmand)')"
-                (click)="toggleFragranceFamily('Cam Chanh (Citrus Gourmand)')">
-                Cam Chanh (Citrus Gourmand)
-              </button>
-              <button
-                type="button"
-                class="admin-blog-cms__fragrance-pill"
-                [class.admin-blog-cms__fragrance-pill--active]="selectedFragranceFamilies().includes('Trầm Hương Oudh')"
-                (click)="toggleFragranceFamily('Trầm Hương Oudh)')">
-                Trầm Hương Oudh
+          <!-- Slug + Auto-generate -->
+          <div class="admin-blog__field">
+            <label for="artSlugInput">Đường dẫn (Slug URL)</label>
+            <div class="admin-blog__slug-row">
+              <input
+                id="artSlugInput"
+                type="text"
+                class="font-mono"
+                placeholder="tu-dong-tao-tu-tieu-de"
+                formControlName="slug" />
+              <button type="button" class="admin-blog__slug-btn font-label" (click)="generateSlugFromTitle()">
+                Tạo Slug
               </button>
             </div>
           </div>
 
-          <!-- Rich Summary -->
-          <div class="admin-blog-cms__drawer-field">
-            <label class="admin-blog-cms__drawer-label font-label">Đoạn Mở Đầu (Scent Introduction Hook)</label>
+          <!-- Category + Author + Read time -->
+          <div class="admin-blog__field-row-3">
+            <div class="admin-blog__field">
+              <label for="artCategoryInput">Chuyên mục *</label>
+              <input id="artCategoryInput" type="text" formControlName="category" />
+            </div>
+
+            <div class="admin-blog__field">
+              <label for="artAuthorInput">Tác giả *</label>
+              <input id="artAuthorInput" type="text" formControlName="author" />
+            </div>
+
+            <div class="admin-blog__field">
+              <label for="artReadTimeInput">Phút đọc</label>
+              <input id="artReadTimeInput" type="number" class="font-mono" min="1" max="60" formControlName="readTimeMinutes" />
+            </div>
+          </div>
+
+          <!-- Thumbnail URL + Preview -->
+          <div class="admin-blog__field">
+            <label for="artThumbInput">Ảnh đại diện (URL)</label>
+            <div class="admin-blog__thumb-input-row">
+              <input
+                id="artThumbInput"
+                type="url"
+                placeholder="https://images.unsplash.com/..."
+                formControlName="thumbnail" />
+              @if (formPreview().thumbnail) {
+                <img
+                  [src]="formPreview().thumbnail"
+                  alt="Xem trước ảnh đại diện"
+                  width="56"
+                  height="38"
+                  class="admin-blog__thumb-mini" />
+              }
+            </div>
+          </div>
+
+          <!-- Summary / Excerpt (ERD `summary`) -->
+          <div class="admin-blog__field">
+            <div class="admin-blog__field-label-row">
+              <label for="artExcerptInput">Tóm tắt ngắn</label>
+              <span class="admin-blog__char-count font-mono">{{ (formPreview().excerpt || '').length }} / 500</span>
+            </div>
             <textarea
-              class="admin-blog-cms__drawer-textarea font-body"
-              placeholder="Mở đầu bằng cảm xúc khứu giác hoặc bối cảnh lịch sử của flacon mùi hương..."
-              rows="4"
-              [ngModel]="newHook()"
-              (ngModelChange)="newHook.set($event)">
-            </textarea>
+              id="artExcerptInput"
+              rows="2"
+              placeholder="Đoạn mở đầu tóm tắt hiển thị trên thẻ bài viết và kết quả tìm kiếm..."
+              formControlName="excerpt"></textarea>
           </div>
-        </div>
 
-        <!-- Modal Footer -->
-        <footer class="admin-blog-cms__drawer-foot font-label">
+          <!-- Full Content (ERD `content`) -->
+          <div class="admin-blog__field">
+            <label for="artContentInput">Nội dung bài viết *</label>
+            <textarea
+              id="artContentInput"
+              rows="8"
+              placeholder="Nhập toàn bộ nội dung bài viết (hỗ trợ phân đoạn rõ ràng)..."
+              formControlName="content"></textarea>
+          </div>
+
+          <!-- Tags -->
+          <div class="admin-blog__field">
+            <label for="artTagsInput">Thẻ từ khóa (phân cách bằng dấu phẩy)</label>
+            <input
+              id="artTagsInput"
+              type="text"
+              placeholder="VD: nước hoa niche, lưu hương, layering"
+              formControlName="tagsText" />
+          </div>
+
+          <!-- Publish Toggle (ERD `is_active`) -->
+          <label class="admin-blog__switch-row">
+            <input type="checkbox" formControlName="isPublished" />
+            <span>Công khai bài viết ngay trên chuyên trang Kiến thức</span>
+          </label>
+
+          <footer class="admin-blog__drawer-footer">
+            <button type="button" class="admin-blog__btn-secondary" (click)="closeDrawer()">
+              Hủy Bỏ
+            </button>
+            <button type="submit" class="admin-blog__btn-primary" [disabled]="isSaving()">
+              <span class="material-symbols-outlined text-[17px]">save</span>
+              <span>{{ isSaving() ? 'Đang Lưu...' : (editingArticleId() ? 'Lưu Thay Đổi' : 'Xuất Bản Bài Viết') }}</span>
+            </button>
+          </footer>
+        </form>
+      </aside>
+    </div>
+  }
+
+  <!-- 6. Delete Confirmation Modal -->
+  @if (pendingDeleteArticle(); as del) {
+    <div class="admin-blog__modal-backdrop" (click)="cancelDelete()" role="presentation">
+      <section
+        class="admin-blog__confirm-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="deleteArticleTitle"
+        (click)="$event.stopPropagation()">
+        <h2 id="deleteArticleTitle" class="admin-blog__confirm-title font-headline">
+          Xác nhận xóa bài viết?
+        </h2>
+        <p class="admin-blog__confirm-desc">
+          Bài viết <strong>"{{ del.title }}"</strong> sẽ bị xóa khỏi hệ thống. Bạn có thể chuyển sang trạng thái <em>Bản nháp (Ẩn)</em> nếu muốn lưu giữ lại nội dung.
+        </p>
+        <footer class="admin-blog__confirm-actions">
+          <button type="button" class="admin-blog__btn-secondary" (click)="cancelDelete()">
+            Giữ Lại
+          </button>
           <button
             type="button"
-            class="admin-blog-cms__btn-drawer-cancel uppercase"
-            (click)="closeEditorDrawer()">
-            Hủy Bỏ
+            class="admin-blog__btn-danger"
+            [disabled]="isDeleting()"
+            (click)="confirmDelete()">
+            {{ isDeleting() ? 'Đang Xóa...' : 'Xác Nhận Xóa' }}
           </button>
-          <div class="admin-blog-cms__drawer-foot-actions">
-            <button
-              type="button"
-              class="admin-blog-cms__btn-drawer-draft uppercase"
-              (click)="saveQuickDraft()">
-              Lưu Bản Nháp
-            </button>
-            <button
-              type="button"
-              class="admin-blog-cms__btn-drawer-editor uppercase font-semibold"
-              (click)="saveQuickDraft()">
-              Mở Trình Biên Tập Đầy Đủ
-            </button>
-          </div>
         </footer>
-      </div>
+      </section>
+    </div>
+  }
+
+  @if (toastMessage()) {
+    <div class="admin-blog__toast" role="status" aria-live="polite">
+      <span class="material-symbols-outlined text-[18px]">check_circle</span>
+      <span>{{ toastMessage() }}</span>
     </div>
   }
 </div>

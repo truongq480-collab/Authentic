@@ -1036,6 +1036,47 @@ export class ApiService {
   }
 
   /**
+   * Tạo mới bài viết Tin tức / Blog trên MongoDB (Admin only)
+   */
+  createArticle(payload: Partial<Article>): Observable<Article | null> {
+    return this.http.post<ApiResponse<Article>>(`${environment.apiUrl}/articles`, payload).pipe(
+      map((res) => res?.data || null),
+      catchError((error) => {
+        console.warn('[ApiService] Không thể tạo bài viết trên API:', error);
+        return of(null);
+      })
+    );
+  }
+
+  /**
+   * Cập nhật nội dung hoặc trạng thái ẩn/hiện bài viết trên MongoDB (Admin only)
+   */
+  updateArticle(id: string, payload: Partial<Article>): Observable<Article | null> {
+    return this.http
+      .patch<ApiResponse<Article>>(`${environment.apiUrl}/articles/${id}`, payload)
+      .pipe(
+        map((res) => res?.data || null),
+        catchError((error) => {
+          console.warn(`[ApiService] Không thể cập nhật bài viết #${id}:`, error);
+          return of(null);
+        })
+      );
+  }
+
+  /**
+   * Xóa bài viết khỏi MongoDB (Admin only)
+   */
+  deleteArticle(id: string): Observable<{ success: boolean }> {
+    return this.http.delete<ApiResponse<unknown>>(`${environment.apiUrl}/articles/${id}`).pipe(
+      map((res) => ({ success: res?.success ?? true })),
+      catchError((error) => {
+        console.warn(`[ApiService] Không thể xóa bài viết #${id}:`, error);
+        return of({ success: false });
+      })
+    );
+  }
+
+  /**
    * Tải danh sách mã ưu đãi & chính sách voucher
    */
   fetchVouchers(): Observable<Voucher[]> {
