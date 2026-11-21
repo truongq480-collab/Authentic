@@ -744,6 +744,35 @@ export class ApiService {
   }
 
   /**
+   * Cập nhật trạng thái đơn hàng, trạng thái thanh toán, mã vận đơn hoặc lý do hủy lên REST API (ERD Bảng 3.3)
+   */
+  updateOrderWorkflowApi(
+    orderId: string,
+    payload: {
+      status?: OrderDecantStatus;
+      paymentStatus?: 'UNPAID' | 'PAID' | 'REFUNDED';
+      cancelReason?: string;
+      trackingNumber?: string;
+    }
+  ): Observable<Order | null> {
+    return this.http
+      .patch<ApiResponse<Order>>(`${environment.apiUrl}/orders/${orderId}/status`, payload)
+      .pipe(
+        map((res) => res?.data || null),
+        tap((updated) => {
+          if (updated) {
+            this.orders.update((list) => list.map((o) => (o.id === orderId ? updated : o)));
+            this.storage.setItem(STORAGE_KEYS.ORDERS_HISTORY, this.orders());
+          }
+        }),
+        catchError((error) => {
+          console.warn(`[ApiService] Không thể cập nhật đơn hàng #${orderId}:`, error?.message || error);
+          return of(null);
+        })
+      );
+  }
+
+  /**
    * Cập nhật trạng thái đơn hàng lên REST API
    */
   syncOrderStatusToApi(orderId: string, status: OrderDecantStatus): Observable<{ success: boolean }> {

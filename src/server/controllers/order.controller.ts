@@ -81,8 +81,13 @@ export class OrderController {
   async updateOrderStatus(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       const id = req.params['id'] as string;
-      const { status } = req.body;
-      const order = await orderService.updateOrderStatus(id, status as OrderDecantStatus);
+      const { status, paymentStatus, cancelReason, trackingNumber } = req.body;
+      const order = await orderService.updateOrderStatus(id, {
+        status: status as OrderDecantStatus | undefined,
+        paymentStatus,
+        cancelReason,
+        trackingNumber,
+      });
       res.status(200).json({
         success: true,
         data: order,

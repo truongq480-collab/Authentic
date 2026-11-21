@@ -184,4 +184,53 @@ describe('OrderService - Xác thực tính toán tiền đơn hàng (Cart Calcul
       'Vui lòng cung cấp mã đơn hàng'
     );
   });
+
+  it('phải cập nhật được trạng thái thanh toán (paymentStatus) và mã vận đơn', async () => {
+    const mockSave = vi.fn().mockResolvedValue(true);
+    const mockOrder: any = {
+      id: 'ORD-ONL-20261122-001',
+      status: 'PENDING_DECANT',
+      paymentStatus: 'UNPAID',
+      items: [],
+      save: mockSave,
+    };
+    vi.spyOn(OrderModel, 'findOne').mockResolvedValue(mockOrder);
+
+    const updated = await service.updateOrderStatus('ORD-ONL-20261122-001', {
+      status: 'SHIPPING',
+      paymentStatus: 'PAID',
+      trackingNumber: 'GHN-AUT-9988',
+    });
+
+    expect(updated.status).toBe('SHIPPING');
+    expect(updated.paymentStatus).toBe('PAID');
+    expect(updated.trackingNumber).toBe('GHN-AUT-9988');
+    expect(mockSave).toHaveBeenCalledTimes(1);
+  });
+
+  it('phải lưu cancelReason và tự động hoàn trả tồn kho volume.stock khi hủy đơn', async () => {
+    const mockSave = vi.fn().mockResolvedValue(true);
+    const mockOrder: any = {
+      id: 'ORD-ONL-20261122-002',
+      status: 'PENDING_DECANT',
+      paymentStatus: 'UNPAID',
+      items: [{ productId: 'PROD-CREED-AVENTUS', volumeMl: 10, quantity: 2, isDecant: true }],
+      save: mockSave,
+    };
+    vi.spyOn(OrderModel, 'findOne').mockResolvedValue(mockOrder);
+    const perfumeUpdateSpy = vi.spyOn(PerfumeModel, 'updateOne').mockResolvedValue({ modifiedCount: 1 } as any);
+
+    const updated = await service.updateOrderStatus('ORD-ONL-20261122-002', {
+      status: 'CANCELLED',
+      cancelReason: 'Khách yêu cầu đổi sang chai 50ml',
+    });
+
+    expect(updated.status).toBe('CANCELLED');
+    expect(updated.cancelReason).toBe('Khách yêu cầu đổi sang chai 50ml');
+    expect(perfumeUpdateSpy).toHaveBeenCalledWith(
+      { id: 'PROD-CREED-AVENTUS', 'variants.volumeMl': 10 },
+      { $inc: { 'variants.$.stock': 2 } }
+    );
+    expect(mockSave).toHaveBeenCalledTimes(1);
+  });
 });

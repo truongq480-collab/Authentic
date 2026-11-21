@@ -71,6 +71,8 @@ export interface IOrder extends Document {
   receiptPrintedAt?: Date;
   receiptPrintCount: number;
   trackingNumber?: string;
+  /** Lý do hủy đơn (ERD Bảng 3.3: orders.cancel_reason VARCHAR(255)) */
+  cancelReason?: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -164,6 +166,7 @@ const OrderSchema = new Schema<IOrder>(
     receiptPrintedAt: { type: Date },
     receiptPrintCount: { type: Number, default: 0 },
     trackingNumber: { type: String, index: true },
+    cancelReason: { type: String, trim: true, maxlength: 255 },
   },
   {
     timestamps: true,

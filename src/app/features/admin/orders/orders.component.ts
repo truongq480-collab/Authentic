@@ -1,340 +1,495 @@
 /**
  * @file orders.component.ts
- * @description Quản Lý Đơn Hàng & Điều Phối San Chiết (Admin Orders & Decanting Fulfillment).
- * Bàn điều phối trung tâm: Giám sát chu trình chiết rót vô trùng, trừ kho dung tích thực tế,
- * quản lý kỹ thuật viên Sommelier và phát hành vận đơn thời gian thực.
+ * @description Quản Lý Đơn Hàng & Giao Nhận (Admin Orders Management).
+ * Tuân thủ 100% Sơ đồ ERD 17 bảng:
+ * - Bảng 3.1 `payment_methods`: Phương thức thanh toán
+ * - Bảng 3.2 `vouchers`: Mã ưu đãi áp dụng
+ * - Bảng 3.3 `orders`: Vòng đời trạng thái, thanh toán (`payment_status`), tài chính, `cancel_reason`
+ * - Bảng 3.4 `order_details`: Danh sách món snapshot (đơn giá, dung tích, số lượng)
  */
 
 import { Component, ChangeDetectionStrategy, inject, signal, computed, OnInit, DestroyRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ApiService } from '../../../core/services/api.service';
-import { InventoryService } from '../../../core/services/inventory.service';
-import { AuthService } from '../../../core/services/auth.service';
-import { Order, OrderDecantStatus } from '../../../core/models/order.model';
+import { Order, OrderDecantStatus, PaymentStatus } from '../../../core/models/order.model';
+import { Product } from '../../../core/models/product.model';
 import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
 import { PaginationComponent } from '../../../shared/components/pagination/pagination.component';
 
-/**
- * Mục sản phẩm chiết trong đơn hàng
- */
-export interface AdminDecantOrderItem {
+export type AdminOrderStatusKey = 'pending' | 'preparing' | 'shipping' | 'completed' | 'cancelled';
+
+export interface AdminOrderLineItem {
   id: string;
+  productId: string;
   productName: string;
   brand: string;
   concentration: string;
   volumeMl: number;
+  isDecant: boolean;
   quantity: number;
-  batchCode: string;
+  unitPrice: number;
+  totalPrice: number;
   image: string;
-  vialSpec: string;
-  personalizedLabel?: string;
-  instructions: string[];
-  currentJuiceMl: number;
-  maxFlaconMl: number;
-  remainingAfterDeductMl: number;
+  initials: string;
 }
 
-/**
- * Bản ghi đơn hàng trong hàng đợi san chiết
- */
-export interface AdminOrderQueueItem {
+export interface AdminOrderRecord {
   id: string;
   code: string;
+  channel: 'ONLINE' | 'POS';
+  createdAtIso: string;
   timeString: string;
   customerName: string;
   customerPhone: string;
-  customerRank: 'VIP Diamond' | 'Gold Member' | 'Thành viên mới';
   customerAddress: string;
+  customerNote: string;
+  paymentMethodCode: string;
   paymentMethodLabel: string;
-  paymentType: 'vip_transfer' | 'vietqr' | 'cod';
-  orderType: 'decant_only' | 'with_fullbox' | 'discovery_set';
-  itemsSummary: string;
+  paymentStatus: PaymentStatus;
+  paymentStatusLabel: string;
+  subtotal: number;
+  discountAmount: number;
+  voucherCode: string;
+  shippingFee: number;
   totalAmount: number;
-  status: 'pending' | 'decanting' | 'shipping' | 'completed' | 'cancelled';
+  rawStatus: OrderDecantStatus;
+  statusKey: AdminOrderStatusKey;
   statusLabel: string;
-  isUrgent?: boolean;
-  decantItems: AdminDecantOrderItem[];
+  trackingNumber: string;
+  cancelReason: string;
+  isUrgent: boolean;
+  itemsSummary: string;
+  items: AdminOrderLineItem[];
 }
 
 @Component({
   selector: 'app-admin-orders',
-  imports: [CommonModule, FormsModule, RouterLink, CurrencyVndPipe, PaginationComponent],
+  imports: [CommonModule, FormsModule, CurrencyVndPipe, PaginationComponent],
   templateUrl: './orders.component.html',
   styleUrl: './orders.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class OrdersComponent implements OnInit {
   private readonly apiService = inject(ApiService);
-  private readonly inventoryService = inject(InventoryService);
-  private readonly authService = inject(AuthService);
   private readonly destroyRef = inject(DestroyRef);
 
-  // Danh sách đơn hàng trong trạm điều phối (đồng bộ trực tiếp từ MongoDB API)
-  readonly ordersList = signal<AdminOrderQueueItem[]>([]);
+  readonly rawOrders = signal<Order[]>([]);
+  readonly productsCatalog = signal<Product[]>([]);
+  readonly brokenImageIds = signal<Set<string>>(new Set());
 
-  // Bộ lọc
+  // Bộ lọc & phân trang
   readonly selectedOrderId = signal<string>('');
-  readonly lifecycleTab = signal<'all' | 'pending' | 'decanting' | 'shipping' | 'completed' | 'cancelled'>('all');
+  readonly lifecycleTab = signal<'all' | AdminOrderStatusKey>('all');
   readonly searchQuery = signal<string>('');
-  readonly paymentFilter = signal<string>('all');
-  readonly orderTypeFilter = signal<string>('all');
+  readonly paymentMethodFilter = signal<string>('all');
+  readonly paymentStatusFilter = signal<'all' | PaymentStatus>('all');
+  readonly currentPage = signal<number>(1);
+  readonly pageSize = signal<number>(6);
 
-  // Trạng thái thao tác
-  readonly isCompleting = signal<boolean>(false);
-  readonly isCompletedDone = signal<boolean>(false);
+  // Thao tác cập nhật trạng thái / hủy đơn / mã vận đơn
+  readonly isUpdating = signal<boolean>(false);
+  readonly trackingInput = signal<string>('');
+  readonly showCancelBox = signal<boolean>(false);
+  readonly cancelReasonInput = signal<string>('');
   readonly toastMessage = signal<string | null>(null);
 
-  // Thống kê động cho trạm điều phối
-  readonly totalOrdersCount = computed(() => this.ordersList().length);
-  readonly pendingCount = computed(() => this.ordersList().filter((o) => o.status === 'pending').length);
-  readonly decantingCount = computed(() => this.ordersList().filter((o) => o.status === 'decanting').length);
-  readonly shippingCount = computed(() => this.ordersList().filter((o) => o.status === 'shipping').length);
-  readonly completedCount = computed(() => this.ordersList().filter((o) => o.status === 'completed').length);
-  readonly cancelledCount = computed(() => this.ordersList().filter((o) => o.status === 'cancelled').length);
-
-  readonly shiftDecantVolumeMl = computed(() => {
-    return this.ordersList()
-      .filter((o) => o.status === 'decanting' || o.status === 'shipping' || o.status === 'completed')
-      .reduce((sum, o) => sum + o.decantItems.reduce((iSum, it) => iSum + it.volumeMl * it.quantity, 0), 0);
-  });
-
-  readonly shiftDecantRevenue = computed(() => {
-    return this.ordersList().reduce((sum, o) => sum + o.totalAmount, 0);
-  });
-
-  // Đơn hàng đang chọn hiển thị ở bảng điều phối
-  readonly selectedOrder = computed(() => {
-    const list = this.ordersList();
-    if (list.length === 0) return null;
-    return list.find((o) => o.id === this.selectedOrderId()) || list[0];
-  });
-
   ngOnInit(): void {
-    // Nạp đơn hàng từ API và đồng bộ liên tục
-    const currentOrders = this.apiService.orders();
-    if (currentOrders && currentOrders.length > 0) {
-      this.ordersList.set(this.mapOrdersToQueueItems(currentOrders));
-      this.selectedOrderId.set(currentOrders[0].id);
+    const cachedProducts = this.apiService.products();
+    if (cachedProducts?.length) {
+      this.productsCatalog.set(cachedProducts);
+    }
+    this.apiService
+      .fetchProducts({ includeInactive: true })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((prods) => {
+        if (prods?.length) {
+          this.productsCatalog.set(prods);
+        }
+      });
+
+    const cachedOrders = this.apiService.orders();
+    if (cachedOrders?.length) {
+      this.rawOrders.set(cachedOrders);
+      this.selectOrder(cachedOrders[0].id);
     }
 
+    this.refreshOrders(false);
+  }
+
+  refreshOrders(showFeedback = true): void {
     this.apiService
       .fetchOrders()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((orders) => {
-        if (orders && orders.length > 0) {
-          this.ordersList.set(this.mapOrdersToQueueItems(orders));
-          if (!this.selectedOrderId()) {
-            this.selectedOrderId.set(orders[0].id);
+        if (orders) {
+          this.rawOrders.set(orders);
+          if (orders.length > 0 && !orders.some((o) => o.id === this.selectedOrderId())) {
+            this.selectOrder(orders[0].id);
+          }
+          if (showFeedback) {
+            this.showToast(`Đã đồng bộ ${orders.length} đơn hàng mới nhất từ MongoDB.`);
           }
         }
       });
   }
 
-  private mapOrdersToQueueItems(orders: Order[]): AdminOrderQueueItem[] {
-    return orders.map((order) => {
-      const code = order.orderCode || `#${order.id.replace('ORD-ONL-', 'LX-').replace('HD-POS-', 'POS-')}`;
+  /** Map dữ liệu đơn hàng MongoDB sang ViewModel chuẩn ERD Bảng 3.3 & 3.4 */
+  readonly ordersList = computed<AdminOrderRecord[]>(() => {
+    const catalog = this.productsCatalog();
+    const broken = this.brokenImageIds();
+
+    return this.rawOrders().map((order) => {
+      const code = order.orderCode || order.id;
       const timeDate = order.createdAt ? new Date(order.createdAt) : new Date();
-      const timeString = `${timeDate.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })} ${timeDate.toLocaleDateString('vi-VN')}`;
+      const timeString = `${timeDate.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })} · ${timeDate.toLocaleDateString('vi-VN')}`;
 
-      const customerRank: 'VIP Diamond' | 'Gold Member' | 'Thành viên mới' =
-        order.finalTotal >= 5000000 ? 'VIP Diamond' : order.finalTotal >= 2000000 ? 'Gold Member' : 'Thành viên mới';
-
-      const paymentType: 'vip_transfer' | 'vietqr' | 'cod' =
-        order.paymentMethod === 'VIETQR' ? 'vietqr' : order.paymentMethod === 'COD' ? 'cod' : 'vip_transfer';
-
+      const pmRaw = (order.paymentMethod || 'COD').toUpperCase();
       const paymentMethodLabel =
-        order.paymentMethod === 'VIETQR'
-          ? 'VietQR MoMo / VNPAY'
-          : order.paymentMethod === 'COD'
-            ? 'COD Thu tiền khi giao'
-            : 'Chuyển khoản VIP';
+        pmRaw === 'COD'
+          ? 'COD (Tiền mặt)'
+          : pmRaw === 'VIETQR'
+            ? 'VietQR'
+            : pmRaw === 'MOMO'
+              ? 'Ví MoMo'
+              : pmRaw === 'VNPAY'
+                ? 'VNPay'
+                : pmRaw === 'CARD'
+                  ? 'Thẻ ngân hàng'
+                  : pmRaw === 'CASH'
+                    ? 'Tiền mặt tại quầy'
+                    : order.paymentMethod;
 
-      const hasFullbox = (order.items || []).some((i) => !i.isDecant || i.volumeMl >= 50);
-      const hasDiscovery = (order.items || []).some(
-        (i) => i.productName.toLowerCase().includes('discovery') || i.productName.toLowerCase().includes('coffret')
-      );
-      const orderType: 'decant_only' | 'with_fullbox' | 'discovery_set' = hasDiscovery
-        ? 'discovery_set'
-        : hasFullbox
-          ? 'with_fullbox'
-          : 'decant_only';
+      const paymentStatus: PaymentStatus = order.paymentStatus || 'UNPAID';
+      const paymentStatusLabel =
+        paymentStatus === 'PAID'
+          ? 'Đã thanh toán'
+          : paymentStatus === 'REFUNDED'
+            ? 'Đã hoàn tiền'
+            : 'Chưa thanh toán';
 
-      const itemsSummary =
-        (order.items || [])
-          .map((i) => `${i.quantity}x ${i.productName} (${i.volumeMl}ml)`)
-          .join(' • ') || 'Đơn hàng Niche';
-
-      let status: 'pending' | 'decanting' | 'shipping' | 'completed' | 'cancelled' = 'pending';
-      let statusLabel = 'Chờ rút mẫu';
-
-      if (order.status === 'DECANTING') {
-        status = 'decanting';
-        statusLabel = 'Đang chiết';
-      } else if (order.status === 'DECANTED_COMPLETED' || order.status === 'SHIPPING') {
-        status = 'shipping';
+      let statusKey: AdminOrderStatusKey = 'pending';
+      let statusLabel = 'Chờ xác nhận';
+      if (order.status === 'DECANTING' || order.status === 'DECANTED_COMPLETED') {
+        statusKey = 'preparing';
+        statusLabel = 'Đang chuẩn bị';
+      } else if (order.status === 'SHIPPING') {
+        statusKey = 'shipping';
         statusLabel = 'Đang giao hàng';
       } else if (order.status === 'COMPLETED') {
-        status = 'completed';
+        statusKey = 'completed';
         statusLabel = 'Đã hoàn thành';
       } else if (order.status === 'CANCELLED') {
-        status = 'cancelled';
+        statusKey = 'cancelled';
         statusLabel = 'Đã hủy';
       }
 
-      const isUrgent = order.shippingMethod === 'express_2h' || (order.customer?.customerNote || '').includes('HỎA TỐC');
+      const items: AdminOrderLineItem[] = (order.items || []).map((item, idx) => {
+        const matchedProd = catalog.find(
+          (p) =>
+            p.id === item.productId ||
+            p.name.trim().toLowerCase() === (item.productName || '').trim().toLowerCase()
+        );
+        const itemId = item.itemId || `${order.id}-item-${idx + 1}`;
+        const candidateImg = matchedProd?.thumbnail || matchedProd?.images?.[0] || '';
+        const image = candidateImg && !broken.has(itemId) ? candidateImg : '';
 
-      const decantItems: AdminDecantOrderItem[] = (order.items || []).map((item, idx) => ({
-        id: item.itemId || `item-${idx + 1}`,
-        productName: item.productName,
-        brand: item.brand,
-        concentration: item.concentration,
-        volumeMl: item.volumeMl,
-        quantity: item.quantity,
-        batchCode: item.sourceBatchCode || '#AUT-2026',
-        image: 'assets/images/default-perfume.jpg',
-        vialSpec: item.requiredVialType || `Ống Borosilicate nắp vàng ${item.volumeMl}ml`,
-        personalizedLabel: order.giftPackaging?.cardMessage
-          ? `Specially Curated: ${order.giftPackaging.cardRecipientName || order.customer?.name || 'VIP Client'}`
-          : undefined,
-        instructions: [
-          `Rút đúng ${item.volumeMl} ml bằng xi lanh vô trùng mới (Kim số 14G)`,
-          `Bơm vào ống ${item.requiredVialType || 'thủy tinh Borosilicate vô trùng'}`,
-          'Niêm phong tem Void Tamper-Evident & dán nhãn khắc QR',
-        ],
-        currentJuiceMl: 100,
-        maxFlaconMl: 100,
-        remainingAfterDeductMl: Math.max(0, 100 - item.volumeMl * item.quantity),
-      }));
+        return {
+          id: itemId,
+          productId: item.productId,
+          productName: item.productName,
+          brand: item.brand || matchedProd?.brand || 'Authentic',
+          concentration: item.concentration || 'EDP',
+          volumeMl: item.volumeMl,
+          isDecant: item.isDecant !== false && item.volumeMl < 50,
+          quantity: item.quantity,
+          unitPrice: item.unitPrice || 0,
+          totalPrice: item.totalPrice || (item.unitPrice || 0) * item.quantity,
+          image,
+          initials: this.buildInitials(item.productName),
+        };
+      });
+
+      const itemsSummary =
+        items.map((i) => `${i.quantity}× ${i.productName} (${i.volumeMl}ml)`).join(', ') || 'Đơn hàng Authentic';
+
+      const addressParts = [order.customer?.shippingAddress, order.customer?.district, order.customer?.city].filter(
+        (part) => Boolean(part && part.trim())
+      );
 
       return {
         id: order.id,
         code,
+        channel: order.orderChannel || 'ONLINE',
+        createdAtIso: order.createdAt || new Date().toISOString(),
         timeString,
-        customerName: order.customer?.name || 'Khách Vãng Lai',
+        customerName: order.customer?.name || 'Khách hàng',
         customerPhone: order.customer?.phone || 'Chưa có SĐT',
-        customerRank,
-        customerAddress:
-          [order.customer?.shippingAddress, order.customer?.city].filter(Boolean).join(', ') ||
-          'Nhận tại quầy Salon',
+        customerAddress: addressParts.join(', ') || 'Nhận trực tiếp tại Salon',
+        customerNote: (order.customer?.customerNote || '').trim(),
+        paymentMethodCode: pmRaw,
         paymentMethodLabel,
-        paymentType,
-        orderType,
-        itemsSummary,
-        totalAmount: order.finalTotal || order.subtotal || 0,
-        status,
+        paymentStatus,
+        paymentStatusLabel,
+        subtotal: order.subtotal || 0,
+        discountAmount: order.discountAmount || 0,
+        voucherCode: order.voucherCode || '',
+        shippingFee: order.shippingFee || 0,
+        totalAmount: order.finalTotal ?? Math.max(0, (order.subtotal || 0) - (order.discountAmount || 0) + (order.shippingFee || 0)),
+        rawStatus: order.status || 'PENDING_DECANT',
+        statusKey,
         statusLabel,
-        isUrgent,
-        decantItems,
+        trackingNumber: order.trackingNumber || '',
+        cancelReason: order.cancelReason || '',
+        isUrgent:
+          order.shippingMethod === 'express_2h' ||
+          (order.customer?.customerNote || '').toUpperCase().includes('HỎA TỐC'),
+        itemsSummary,
+        items,
       };
     });
-  }
+  });
 
-  // Danh sách đơn hàng đã lọc
-  readonly filteredOrders = computed(() => {
+  // --- 4 CHỈ SỐ KPI THỰC TẾ TỪ MONGODB `orders` ---
+  readonly totalOrdersCount = computed(() => this.ordersList().length);
+  readonly pendingCount = computed(() => this.ordersList().filter((o) => o.statusKey === 'pending').length);
+  readonly preparingCount = computed(() => this.ordersList().filter((o) => o.statusKey === 'preparing').length);
+  readonly shippingCount = computed(() => this.ordersList().filter((o) => o.statusKey === 'shipping').length);
+  readonly completedCount = computed(() => this.ordersList().filter((o) => o.statusKey === 'completed').length);
+  readonly cancelledCount = computed(() => this.ordersList().filter((o) => o.statusKey === 'cancelled').length);
+
+  readonly completionRate = computed(() => {
+    const total = this.totalOrdersCount();
+    if (total === 0) return 0;
+    return Math.round((this.completedCount() / total) * 100);
+  });
+
+  readonly validOrdersCount = computed(() => this.ordersList().filter((o) => o.statusKey !== 'cancelled').length);
+
+  readonly activeRevenue = computed(() =>
+    this.ordersList()
+      .filter((o) => o.statusKey !== 'cancelled')
+      .reduce((sum, o) => sum + o.totalAmount, 0)
+  );
+
+  // --- DANH SÁCH LỌC & PHÂN TRANG ---
+  readonly filteredOrders = computed<AdminOrderRecord[]>(() => {
     const q = this.searchQuery().toLowerCase().trim();
     const tab = this.lifecycleTab();
-    const payment = this.paymentFilter();
-    const type = this.orderTypeFilter();
+    const pm = this.paymentMethodFilter();
+    const ps = this.paymentStatusFilter();
 
     return this.ordersList().filter((order) => {
       const matchQ =
         !q ||
         order.code.toLowerCase().includes(q) ||
         order.customerName.toLowerCase().includes(q) ||
-        order.customerPhone.toLowerCase().includes(q);
+        order.customerPhone.toLowerCase().includes(q) ||
+        order.trackingNumber.toLowerCase().includes(q);
 
-      const matchTab =
-        tab === 'all' ||
-        (tab === 'decanting' && order.status === 'decanting') ||
-        (tab === 'pending' && order.status === 'pending') ||
-        (tab === 'shipping' && order.status === 'shipping') ||
-        (tab === 'completed' && order.status === 'completed') ||
-        (tab === 'cancelled' && order.status === 'cancelled');
+      const matchTab = tab === 'all' || order.statusKey === tab;
+      const matchMethod = pm === 'all' || order.paymentMethodCode === pm;
+      const matchPaymentStatus = ps === 'all' || order.paymentStatus === ps;
 
-      const matchPayment = payment === 'all' || order.paymentType === payment;
-      const matchType = type === 'all' || order.orderType === type;
-
-      return matchQ && matchTab && matchPayment && matchType;
+      return matchQ && matchTab && matchMethod && matchPaymentStatus;
     });
   });
 
-  // --- PHÂN TRANG (PAGINATION) ---
-  readonly currentPage = signal<number>(1);
-  readonly pageSize = signal<number>(5);
-
-  /** Danh sách đơn hàng theo trang hiện tại */
-  readonly pagedOrders = computed<AdminOrderQueueItem[]>(() => {
+  readonly pagedOrders = computed<AdminOrderRecord[]>(() => {
     const start = (this.currentPage() - 1) * this.pageSize();
     return this.filteredOrders().slice(start, start + this.pageSize());
   });
 
+  readonly selectedOrder = computed<AdminOrderRecord | null>(() => {
+    const list = this.ordersList();
+    if (list.length === 0) return null;
+    return list.find((o) => o.id === this.selectedOrderId()) || list[0];
+  });
+
   selectOrder(orderId: string): void {
     this.selectedOrderId.set(orderId);
-    this.isCompletedDone.set(false);
+    this.showCancelBox.set(false);
+    this.cancelReasonInput.set('');
+    const found = this.rawOrders().find((o) => o.id === orderId);
+    this.trackingInput.set(found?.trackingNumber || '');
   }
 
-  setLifecycleTab(tab: 'all' | 'pending' | 'decanting' | 'shipping' | 'completed' | 'cancelled'): void {
+  setLifecycleTab(tab: 'all' | AdminOrderStatusKey): void {
     this.lifecycleTab.set(tab);
+    this.currentPage.set(1);
+  }
+
+  onFilterChange(): void {
+    this.currentPage.set(1);
   }
 
   resetFilters(): void {
     this.searchQuery.set('');
-    this.paymentFilter.set('all');
-    this.orderTypeFilter.set('all');
+    this.paymentMethodFilter.set('all');
+    this.paymentStatusFilter.set('all');
     this.lifecycleTab.set('all');
-    this.showToast('Đã thiết lập lại bộ lọc đơn hàng!');
+    this.currentPage.set(1);
   }
 
-  completeOrderDecanting(): void {
-    if (this.isCompleting() || this.isCompletedDone()) return;
+  onItemImageError(itemId: string): void {
+    this.brokenImageIds.update((prev) => {
+      const next = new Set(prev);
+      next.add(itemId);
+      return next;
+    });
+  }
 
-    this.isCompleting.set(true);
-    setTimeout(() => {
-      this.isCompleting.set(false);
-      this.isCompletedDone.set(true);
+  /** Cập nhật trạng thái đơn hàng hoặc thanh toán xuống MongoDB (PATCH /api/v1/orders/:id/status) */
+  updateOrderWorkflow(
+    order: AdminOrderRecord,
+    payload: {
+      status?: OrderDecantStatus;
+      paymentStatus?: PaymentStatus;
+      cancelReason?: string;
+      trackingNumber?: string;
+    },
+    successMsg: string
+  ): void {
+    if (this.isUpdating()) return;
+    this.isUpdating.set(true);
 
-      const current = this.selectedOrder();
-      if (current) {
-        // Cập nhật trạng thái đơn sang shipping trên API & Store
-        this.apiService.updateOrderStatus(current.id, 'SHIPPING');
-        this.ordersList.update((list) =>
-          list.map((o) => (o.id === current.id ? { ...o, status: 'shipping', statusLabel: 'Đang giao hàng' } : o))
-        );
+    this.apiService
+      .updateOrderWorkflowApi(order.id, payload)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((updated) => {
+        this.isUpdating.set(false);
+        if (updated) {
+          this.rawOrders.update((list) => list.map((o) => (o.id === order.id ? updated : o)));
+          this.showCancelBox.set(false);
+          this.cancelReasonInput.set('');
+          this.showToast(successMsg);
+        } else {
+          this.showToast('Không thể cập nhật đơn hàng lên máy chủ. Vui lòng kiểm tra kết nối Backend.');
+        }
+      });
+  }
 
-        // Khấu trừ thực tế vào InventoryService với tên Sommelier đang trực
-        const sommelierName = this.authService.currentUser()?.name || 'Chuyên viên Điều phối';
-        current.decantItems.forEach((item) => {
-          this.inventoryService.deductMlForDecant(current.code, item.id, item.volumeMl, item.quantity, sommelierName);
-        });
-      }
-
-      this.showToast(
-        `Đã hoàn tất san chiết đơn ${current?.code}! Tự động trừ kho & gửi tin Zalo ZNS cho khách.`
+  advanceOrderStatus(order: AdminOrderRecord): void {
+    if (order.statusKey === 'pending') {
+      this.updateOrderWorkflow(
+        order,
+        { status: 'DECANTING' },
+        `Đã xác nhận đơn ${order.code} → chuyển sang Đang chuẩn bị hàng.`
       );
-    }, 900);
+    } else if (order.statusKey === 'preparing') {
+      const tracking = this.trackingInput().trim() || undefined;
+      this.updateOrderWorkflow(
+        order,
+        { status: 'SHIPPING', trackingNumber: tracking },
+        `Đơn ${order.code} đã đóng gói xong → chuyển sang Đang giao hàng.`
+      );
+    } else if (order.statusKey === 'shipping') {
+      this.updateOrderWorkflow(
+        order,
+        { status: 'COMPLETED', paymentStatus: order.paymentStatus === 'UNPAID' ? 'PAID' : order.paymentStatus },
+        `Đơn ${order.code} đã giao thành công! Khách hàng đã có thể gửi đánh giá sản phẩm.`
+      );
+    }
   }
 
-  printReceipt(): void {
-    this.showToast(`Đang in Hóa đơn bán lẻ & Phiếu chiết K80 cho đơn ${this.selectedOrder()?.code}...`);
+  updatePaymentStatus(order: AdminOrderRecord, nextPaymentStatus: PaymentStatus): void {
+    if (order.paymentStatus === nextPaymentStatus) return;
+    const label =
+      nextPaymentStatus === 'PAID'
+        ? 'Đã thanh toán'
+        : nextPaymentStatus === 'REFUNDED'
+          ? 'Đã hoàn tiền'
+          : 'Chưa thanh toán';
+    this.updateOrderWorkflow(
+      order,
+      { paymentStatus: nextPaymentStatus },
+      `Đã cập nhật thanh toán đơn ${order.code} sang "${label}".`
+    );
   }
 
-  printShippingLabel(): void {
-    this.showToast(`Đang in tem vận đơn ViettelPost / GHTK có mã QR niêm phong sáp...`);
+  saveTrackingNumber(order: AdminOrderRecord): void {
+    const code = this.trackingInput().trim();
+    if (!code) {
+      this.showToast('Vui lòng nhập mã vận đơn trước khi lưu.');
+      return;
+    }
+    this.updateOrderWorkflow(
+      order,
+      { trackingNumber: code },
+      `Đã lưu mã vận đơn "${code}" cho đơn ${order.code}.`
+    );
   }
 
-  printBatchSlips(): void {
-    this.showToast('Đang kết xuất phiếu chiết loạt cho ca làm việc hiện tại (0.3s)...');
+  confirmCancelOrder(order: AdminOrderRecord): void {
+    const reason = this.cancelReasonInput().trim();
+    if (!reason) {
+      this.showToast('Vui lòng nhập lý do hủy đơn (ERD orders.cancel_reason).');
+      return;
+    }
+    this.updateOrderWorkflow(
+      order,
+      { status: 'CANCELLED', cancelReason: reason },
+      `Đã hủy đơn ${order.code} và tự động hoàn trả tồn kho biến thể.`
+    );
   }
 
-  exportWaybillsCsv(): void {
-    this.showToast('Đang xuất danh sách vận đơn CSV gửi đơn vị chuyển phát (0.4s)...');
+  printOrderSlip(): void {
+    if (typeof window !== 'undefined') {
+      window.print();
+    }
   }
 
-  openCreateOrderModal(): void {
-    this.showToast('Mở cửa sổ tạo đơn mới tại Salon Q.1 hoặc Hotline concierge...');
+  /** Xuất danh sách đơn hàng đã lọc ra tệp CSV chuẩn UTF-8 */
+  exportOrdersCsv(): void {
+    const list = this.filteredOrders();
+    const rows = [
+      [
+        'Mã đơn',
+        'Ngày đặt',
+        'Kênh',
+        'Khách hàng',
+        'SĐT',
+        'Phương thức TT',
+        'Trạng thái TT',
+        'Trạng thái đơn',
+        'Tạm tính',
+        'Giảm giá',
+        'Phí ship',
+        'Tổng thanh toán',
+      ],
+      ...list.map((o) => [
+        o.code,
+        o.timeString,
+        o.channel,
+        o.customerName,
+        o.customerPhone,
+        o.paymentMethodLabel,
+        o.paymentStatusLabel,
+        o.statusLabel,
+        String(o.subtotal),
+        String(o.discountAmount),
+        String(o.shippingFee),
+        String(o.totalAmount),
+      ]),
+    ];
+    const csv = '\uFEFF' + rows.map((r) => r.map((c) => `"${c.replace(/"/g, '""')}"`).join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `authentic-orders-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    this.showToast(`Đã xuất file CSV gồm ${list.length} đơn hàng!`);
+  }
+
+  private buildInitials(name: string): string {
+    const parts = (name || 'AU').trim().split(/\s+/).filter(Boolean);
+    if (parts.length >= 2) {
+      return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+    }
+    return (parts[0] || 'AU').slice(0, 2).toUpperCase();
   }
 
   showToast(msg: string): void {

@@ -247,24 +247,61 @@ export class OrderService {
   }
 
   /**
-   * Cập nhật trạng thái quy trình Trạm San Chiết / Giao Hàng của đơn hàng
+   * Cập nhật trạng thái đơn hàng, trạng thái thanh toán, mã vận đơn và lý do hủy (ERD Bảng 3.3 orders).
+   * Tự động hoàn trả tồn kho `volume.stock` khi chuyển sang trạng thái `CANCELLED`.
    */
-  async updateOrderStatus(id: string, status: OrderDecantStatus): Promise<IOrder> {
+  async updateOrderStatus(
+    id: string,
+    update:
+      | OrderDecantStatus
+      | {
+          status?: OrderDecantStatus;
+          paymentStatus?: 'UNPAID' | 'PAID' | 'REFUNDED';
+          cancelReason?: string;
+          trackingNumber?: string;
+        }
+  ): Promise<IOrder> {
     const order = await OrderModel.findOne({ id });
     if (!order) {
       throw new AppError(404, `Không tìm thấy đơn hàng với mã: ${id}`);
     }
 
-    order.status = status;
+    const payload = typeof update === 'string' ? { status: update } : update;
+    const prevStatus = order.status;
+
+    if (payload.status) {
+      order.status = payload.status;
+    }
+    if (payload.paymentStatus) {
+      order.paymentStatus = payload.paymentStatus;
+    }
+    if (payload.cancelReason !== undefined) {
+      order.cancelReason = payload.cancelReason.trim() || undefined;
+    }
+    if (payload.trackingNumber !== undefined) {
+      order.trackingNumber = payload.trackingNumber.trim() || undefined;
+    }
     order.updatedAt = new Date();
 
-    if (status === 'DECANTED_COMPLETED') {
+    if (payload.status === 'DECANTED_COMPLETED') {
       order.items.forEach((it) => {
         if (it.isDecant) {
           it.isExtracted = true;
           it.extractedAt = new Date();
         }
       });
+    }
+
+    // Hoàn trả tồn kho biến thể (volume.stock) khi hủy đơn từ trạng thái chưa hủy
+    if (payload.status === 'CANCELLED' && prevStatus !== 'CANCELLED') {
+      for (const item of order.items || []) {
+        if (item.productId && item.volumeMl) {
+          await PerfumeModel.updateOne(
+            { id: item.productId, 'variants.volumeMl': item.volumeMl },
+            { $inc: { 'variants.$.stock': Math.max(1, item.quantity) } }
+          ).catch(() => {});
+        }
+      }
     }
 
     await order.save();

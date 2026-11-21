@@ -105,6 +105,8 @@ export interface Order {
   // --- THÔNG TIN VẬN ĐƠN & TIẾN TRÌNH HÀNH TRÌNH (WAYBILL & TRACKING) ---
   /** Mã vận đơn bưu chính (Ví dụ: 'GRAB-AUT-20261015-9921' hoặc 'GHN-AUT-20261015-4412') */
   trackingNumber?: string;
+  /** Lý do hủy đơn hàng (ERD Bảng 3.3: orders.cancel_reason) */
+  cancelReason?: string;
   /** Đơn vị vận chuyển (Ví dụ: 'Giao Hàng Hỏa Tốc Bảo Ôn 2H' hoặc 'GHN Express Niêm Phong Sáp Đỏ') */
   carrierName?: string;
   /** Phương thức vận chuyển */

@@ -60,14 +60,28 @@ export const UpdateOrderStatusSchema = z.object({
   params: z.object({
     id: z.string().min(1),
   }),
-  body: z.object({
-    status: z.enum([
-      'PENDING_DECANT',
-      'DECANTING',
-      'DECANTED_COMPLETED',
-      'SHIPPING',
-      'COMPLETED',
-      'CANCELLED',
-    ]),
-  }),
+  body: z
+    .object({
+      status: z
+        .enum([
+          'PENDING_DECANT',
+          'DECANTING',
+          'DECANTED_COMPLETED',
+          'SHIPPING',
+          'COMPLETED',
+          'CANCELLED',
+        ])
+        .optional(),
+      paymentStatus: z.enum(['UNPAID', 'PAID', 'REFUNDED']).optional(),
+      cancelReason: z.string().trim().max(255, 'Lý do hủy tối đa 255 ký tự').optional(),
+      trackingNumber: z.string().trim().max(100, 'Mã vận đơn tối đa 100 ký tự').optional(),
+    })
+    .refine(
+      (data) =>
+        data.status !== undefined ||
+        data.paymentStatus !== undefined ||
+        data.cancelReason !== undefined ||
+        data.trackingNumber !== undefined,
+      { message: 'Cần cung cấp ít nhất một trường để cập nhật đơn hàng' }
+    ),
 });
