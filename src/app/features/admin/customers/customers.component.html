@@ -1,666 +1,470 @@
 <div class="admin-customers">
-  <!-- Toast Notification -->
-  @if (toastMessage()) {
-    <div class="admin-customers__toast" role="status" aria-live="polite">
-      <span class="material-symbols-outlined text-[18px]">verified</span>
-      <span>{{ toastMessage() }}</span>
-    </div>
-  }
-
-  <!-- 1. Breadcrumb & Action Header -->
+  <!-- 1. Editorial Header Toolbar (Consistent with Products & Orders) -->
   <header class="admin-customers__header">
     <div class="admin-customers__header-left">
-      <div class="admin-customers__eyebrow font-label">
-        <span class="admin-customers__eyebrow-dot"></span>
-        <span>Atelier CRM • Haute Parfumerie Khứu Giác</span>
-        <span class="admin-customers__eyebrow-sep">/</span>
-        <span class="admin-customers__eyebrow-sub">Quản Lý Hồ Sơ Khách Hàng &amp; Gu Mùi Hương</span>
-      </div>
-      <div class="admin-customers__title-row">
-        <h1 class="admin-customers__title font-headline">Hồ Sơ Giác Quan Khách Hàng</h1>
-        <span class="admin-customers__title-sub font-label">Clientèle &amp; Olfactory Scent Codex</span>
-      </div>
+      <h1 class="admin-customers__title font-headline">Quản Lý Khách Hàng</h1>
+      <p class="admin-customers__subtitle font-body">
+        Theo dõi tài khoản thành viên (user), sổ địa chỉ giao hàng (shipping_address) và lịch sử chi tiêu thực tế.
+      </p>
     </div>
 
-    <!-- Actions -->
     <div class="admin-customers__header-actions font-label">
       <button
         type="button"
         class="admin-customers__btn-secondary"
-        (click)="exportVipExcel()">
-        <span class="material-symbols-outlined text-[16px] text-primary">download</span>
-        <span>Xuất VIP (Excel)</span>
+        (click)="refreshData(true)">
+        <span class="material-symbols-outlined text-[16px]">refresh</span>
+        <span>Làm Mới</span>
       </button>
 
       <button
         type="button"
-        class="admin-customers__btn-secondary"
-        (click)="sendPrivateSaleNotice()">
-        <span class="material-symbols-outlined text-[16px] text-tertiary">diamond</span>
-        <span>Gửi Thông Báo Private Sale</span>
-      </button>
-
-      <button
-        type="button"
-        class="admin-customers__btn-primary font-semibold"
-        (click)="openAddCustomerModal()">
-        <span class="material-symbols-outlined text-[16px]">person_add</span>
-        <span>Thêm Khách Hàng</span>
+        class="admin-customers__btn-primary"
+        (click)="exportCustomersCsv()">
+        <span class="material-symbols-outlined text-[16px]">file_download</span>
+        <span>Xuất CSV ({{ filteredCustomers().length }})</span>
       </button>
     </div>
   </header>
 
-  <!-- 2. KPI Summary Cards -->
-  <section class="admin-customers__kpi-grid" aria-label="Các chỉ số hội viên và chuyển đổi">
-    <!-- KPI 1 -->
-    <div class="admin-customers__kpi-card">
-      <div class="admin-customers__kpi-top">
-        <span class="admin-customers__kpi-label font-label">Tổng Khách Hàng Thành Viên</span>
-        <div class="admin-customers__kpi-icon-box">
-          <span class="material-symbols-outlined text-[20px]">groups_3</span>
-        </div>
-      </div>
-      <div class="admin-customers__kpi-middle">
-        <span class="admin-customers__kpi-value font-headline">1,842</span>
-        <span class="admin-customers__kpi-growth text-primary">
-          <span class="material-symbols-outlined text-[14px]">trending_up</span>
-          +18.4% tháng này
-        </span>
-      </div>
-      <div class="admin-customers__kpi-bottom font-label">
-        <span>Khách chiết kích hoạt mới</span>
-        <span class="font-semibold text-on-surface">+128 tuần này</span>
-      </div>
-    </div>
-
-    <!-- KPI 2 -->
-    <div class="admin-customers__kpi-card">
-      <div class="admin-customers__kpi-top">
-        <span class="admin-customers__kpi-label font-label">Thành Viên VIP Diamond &amp; Gold</span>
-        <div class="admin-customers__kpi-icon-box admin-customers__kpi-icon-box--tertiary">
-          <span class="material-symbols-outlined text-[20px]">workspace_premium</span>
-        </div>
-      </div>
-      <div class="admin-customers__kpi-middle">
-        <span class="admin-customers__kpi-value font-headline">246</span>
-        <span class="admin-customers__kpi-sub-tag font-label text-primary">13.3% tỷ trọng LTV</span>
-      </div>
-      <div class="admin-customers__kpi-bottom font-label">
-        <span>Diamond: <strong class="text-on-surface">82</strong></span>
-        <span>Gold Privé: <strong class="text-on-surface">164</strong></span>
-      </div>
-    </div>
-
-    <!-- KPI 3 -->
-    <div class="admin-customers__kpi-card">
-      <div class="admin-customers__kpi-top">
-        <span class="admin-customers__kpi-label font-label">Chuyển Đổi Chiết Sang Fullbox</span>
-        <div class="admin-customers__kpi-icon-box">
-          <span class="material-symbols-outlined text-[20px]">autorenew</span>
-        </div>
-      </div>
-      <div class="admin-customers__kpi-middle">
+  <!-- 2. 4 Real-Data KPI Cards (100% MongoDB `users` + `orders`, zero fake numbers) -->
+  <section class="admin-customers__kpi-grid" aria-label="Thống kê khách hàng">
+    <article class="admin-customers__kpi-card">
+      <div class="admin-customers__kpi-info">
+        <span class="admin-customers__kpi-label font-label">Tổng Khách Hàng</span>
         <div class="admin-customers__kpi-val-group">
-          <span class="admin-customers__kpi-value font-headline">42.8%</span>
-          <span class="admin-customers__kpi-unit">/ 30 ngày</span>
+          <span class="admin-customers__kpi-value font-headline font-mono">{{ totalCustomersCount() }}</span>
+          <span class="admin-customers__kpi-unit">hồ sơ</span>
         </div>
-        <span class="admin-customers__kpi-growth text-primary">
-          <span class="material-symbols-outlined text-[14px]">arrow_upward</span> +4.2%
-        </span>
+        <p class="admin-customers__kpi-sub">{{ activeCustomersCount() }} tài khoản đang hoạt động</p>
       </div>
-      <!-- Miniature Progress Bar -->
-      <div class="admin-customers__mini-bar-track">
-        <div class="admin-customers__mini-bar-fill" [style.width.%]="42.8"></div>
+      <div class="admin-customers__kpi-icon-box admin-customers__kpi-icon-box--primary">
+        <span class="material-symbols-outlined text-[22px]">groups</span>
       </div>
-    </div>
+    </article>
 
-    <!-- KPI 4 -->
-    <div class="admin-customers__kpi-card">
-      <div class="admin-customers__kpi-top">
-        <span class="admin-customers__kpi-label font-label">Cảnh Báo Rủi Ro &amp; Bom Hàng</span>
-        <div class="admin-customers__kpi-icon-box admin-customers__kpi-icon-box--error">
-          <span class="material-symbols-outlined text-[20px]">gpp_maybe</span>
+    <article class="admin-customers__kpi-card">
+      <div class="admin-customers__kpi-info">
+        <span class="admin-customers__kpi-label font-label">Khách Đã Mua Hàng</span>
+        <div class="admin-customers__kpi-val-group">
+          <span class="admin-customers__kpi-value font-headline font-mono">{{ buyingCustomersCount() }}</span>
+          <span class="admin-customers__kpi-unit">/ {{ totalCustomersCount() }} khách</span>
         </div>
+        <p class="admin-customers__kpi-sub">Tỷ lệ phát sinh đơn {{ conversionRate() }}%</p>
       </div>
-      <div class="admin-customers__kpi-middle">
-        <span class="admin-customers__kpi-value font-headline text-error">03</span>
-        <span class="admin-customers__risk-tag font-label">Tài Khoản Khóa</span>
+      <div class="admin-customers__kpi-icon-box admin-customers__kpi-icon-box--success">
+        <span class="material-symbols-outlined text-[22px]">shopping_bag</span>
       </div>
-      <div class="admin-customers__kpi-bottom font-label">
-        <span>Tỷ lệ hoàn đơn hủy cọc:</span>
-        <span class="font-semibold text-error">0.4% (An toàn)</span>
+    </article>
+
+    <article class="admin-customers__kpi-card">
+      <div class="admin-customers__kpi-info">
+        <span class="admin-customers__kpi-label font-label">Tài Khoản Tạm Khóa</span>
+        <div class="admin-customers__kpi-val-group">
+          <span class="admin-customers__kpi-value font-headline font-mono" [class.text-error]="lockedCustomersCount() > 0">
+            {{ lockedCustomersCount() }}
+          </span>
+          <span class="admin-customers__kpi-unit">tài khoản</span>
+        </div>
+        <p class="admin-customers__kpi-sub">Đồng bộ theo trường user.is_active</p>
       </div>
-    </div>
+      <div class="admin-customers__kpi-icon-box admin-customers__kpi-icon-box--error">
+        <span class="material-symbols-outlined text-[22px]">lock_person</span>
+      </div>
+    </article>
+
+    <article class="admin-customers__kpi-card">
+      <div class="admin-customers__kpi-info">
+        <span class="admin-customers__kpi-label font-label">Tổng Chi Tiêu (LTV)</span>
+        <div class="admin-customers__kpi-val-group">
+          <span class="admin-customers__kpi-value font-headline font-mono text-primary">
+            {{ totalCustomersLtv() | currencyVnd }}
+          </span>
+        </div>
+        <p class="admin-customers__kpi-sub">TB {{ averageCustomerLtv() | currencyVnd }} / khách có đơn</p>
+      </div>
+      <div class="admin-customers__kpi-icon-box admin-customers__kpi-icon-box--tertiary">
+        <span class="material-symbols-outlined text-[22px]">payments</span>
+      </div>
+    </article>
   </section>
 
-  <!-- 3. Filter Bar & Search Toolbar -->
-  <section class="admin-customers__filter-bar" aria-label="Bộ lọc tìm kiếm khách hàng">
+  <!-- 3. Filter & Search Bar -->
+  <section class="admin-customers__filter-bar" aria-label="Bộ lọc khách hàng">
     <div class="admin-customers__filter-grid">
-      <!-- Search Input -->
       <div class="admin-customers__search-wrap">
         <span class="material-symbols-outlined admin-customers__search-icon">search</span>
         <input
           type="text"
           class="admin-customers__search-input"
-          placeholder="Tìm tên, SĐT, email, mã VIP (#KH-8921)..."
+          placeholder="Tìm theo họ tên, SĐT, email hoặc mã tài khoản..."
           [ngModel]="searchQuery()"
-          (ngModelChange)="searchQuery.set($event)" />
+          (ngModelChange)="searchQuery.set($event); onFilterChange()" />
       </div>
 
-      <!-- Segment Tier Filter -->
-      <div class="admin-customers__select-wrap">
-        <select
-          class="admin-customers__select"
-          [ngModel]="segmentFilter()"
-          (ngModelChange)="segmentFilter.set($event)">
-          <option value="all">Phân hạng: Tất cả hạng mức</option>
-          <option value="diamond">Diamond VIP (Hạn mức &gt; 50 triệu)</option>
-          <option value="gold">Gold Member (15 - 50 triệu)</option>
-          <option value="new">Thành viên mới (Discovery Tier)</option>
-        </select>
-        <span class="material-symbols-outlined admin-customers__select-arrow">expand_more</span>
-      </div>
+      <select
+        class="admin-customers__select"
+        aria-label="Lọc theo hạng thành viên"
+        [ngModel]="tierFilter()"
+        (ngModelChange)="tierFilter.set($event); onFilterChange()">
+        <option value="all">Tất cả hạng thành viên</option>
+        <option value="diamond">VIP Diamond (≥ 10 triệu)</option>
+        <option value="gold">Gold Member (3 – 10 triệu)</option>
+        <option value="member">Thành viên (&lt; 3 triệu)</option>
+      </select>
 
-      <!-- Olfactory Main Note Filter -->
-      <div class="admin-customers__select-wrap">
-        <select
-          class="admin-customers__select"
-          [ngModel]="olfactoryFilter()"
-          (ngModelChange)="olfactoryFilter.set($event)">
-          <option value="all">Gu mùi hương: Tất cả nhóm khứu giác</option>
-          <option value="woody">Woody &amp; Amber (Gỗ, Hổ phách, Trầm hương)</option>
-          <option value="floral">Floral Grasse (Hoa linh lan, Hoa hồng Damask)</option>
-          <option value="gourmand">Gourmand &amp; Tobacco (Vani, Khói thuốc)</option>
-          <option value="citrus">Citrus &amp; Aquatic (Cam chanh tươi, Biển khơi)</option>
-        </select>
-        <span class="material-symbols-outlined admin-customers__select-arrow">expand_more</span>
-      </div>
-
-      <!-- Status Filter -->
-      <div class="admin-customers__select-wrap">
-        <select
-          class="admin-customers__select"
-          [ngModel]="statusFilter()"
-          (ngModelChange)="statusFilter.set($event)">
-          <option value="all">Tình trạng: Tất cả</option>
-          <option value="active">Đang hoạt động</option>
-          <option value="locked">Đang tạm khóa / Cảnh báo</option>
-        </select>
-        <span class="material-symbols-outlined admin-customers__select-arrow">expand_more</span>
-      </div>
-    </div>
-
-    <!-- Active Scent Tags Pills -->
-    <div class="admin-customers__scent-pills-row font-label">
-      <span class="admin-customers__pills-label">Bộ lọc khứu giác nhanh:</span>
+      <select
+        class="admin-customers__select"
+        aria-label="Lọc theo trạng thái tài khoản"
+        [ngModel]="statusFilter()"
+        (ngModelChange)="statusFilter.set($event); onFilterChange()">
+        <option value="all">Tất cả trạng thái</option>
+        <option value="active">Đang hoạt động</option>
+        <option value="locked">Đang tạm khóa</option>
+      </select>
 
       <button
         type="button"
-        class="admin-customers__scent-pill"
-        [class.admin-customers__scent-pill--active]="activeQuickTag() === 'Amber Boisé'"
-        (click)="filterByQuickTag('Amber Boisé')">
-        <span class="admin-customers__pill-dot admin-customers__pill-dot--primary"></span>
-        <span>Amber Boisé (618)</span>
-      </button>
-
-      <button
-        type="button"
-        class="admin-customers__scent-pill"
-        [class.admin-customers__scent-pill--active]="activeQuickTag() === 'Smoky Oudh'"
-        (click)="filterByQuickTag('Smoky Oudh')">
-        <span class="admin-customers__pill-dot admin-customers__pill-dot--secondary"></span>
-        <span>Smoky Oudh (342)</span>
-      </button>
-
-      <button
-        type="button"
-        class="admin-customers__scent-pill"
-        [class.admin-customers__scent-pill--active]="activeQuickTag() === 'Rose Grasse'"
-        (click)="filterByQuickTag('Rose Grasse')">
-        <span class="admin-customers__pill-dot admin-customers__pill-dot--tertiary"></span>
-        <span>Rose Grasse Absolue (290)</span>
-      </button>
-
-      <button
-        type="button"
-        class="admin-customers__scent-pill"
-        [class.admin-customers__scent-pill--active]="activeQuickTag() === 'Cuir'"
-        (click)="filterByQuickTag('Cuir')">
-        <span class="admin-customers__pill-dot admin-customers__pill-dot--outline"></span>
-        <span>Cuir Vénitien / Da Thuộc (115)</span>
-      </button>
-
-      <button
-        type="button"
-        class="admin-customers__btn-reset-filter"
+        class="admin-customers__btn-reset font-label"
         (click)="resetFilters()">
-        Đặt lại bộ lọc
+        Đặt Lại
       </button>
     </div>
   </section>
 
-  <!-- 4. Two-Column Asymmetrical Grid Layout -->
-  <div class="admin-customers__split-grid">
-    <!-- Left Column: Customer Table (65% / 8 Cols) -->
-    <section class="admin-customers__table-section" aria-label="Danh mục khách hàng">
-      <!-- Table Header Bar -->
-      <header class="admin-customers__table-bar">
-        <div class="admin-customers__table-title-wrap">
-          <h2 class="admin-customers__table-title font-headline">Danh Mục Khách Hàng Thượng Khách</h2>
-          <span class="admin-customers__table-badge font-label">
-            {{ filteredCustomers().length }} / 1,842 hiển thị
-          </span>
-        </div>
-        <div class="admin-customers__table-sort font-label">
-          <span class="material-symbols-outlined text-[14px]">swap_vert</span>
-          <span>Sắp xếp: Chi tiêu trọn đời (LTV Cao - Thấp)</span>
-        </div>
-      </header>
-
-      <!-- Customers Table -->
-      <div class="admin-customers__table-wrap">
-        <table class="admin-customers__table">
-          <thead>
-            <tr class="font-label font-semibold">
-              <th scope="col" class="py-3.5 px-4">Thành Viên &amp; Mã KH</th>
-              <th scope="col" class="py-3.5 px-3">Liên Hệ</th>
-              <th scope="col" class="py-3.5 px-3">Tổng Chi Tiêu (LTV)</th>
-              <th scope="col" class="py-3.5 px-3">Đơn Chiết / Full</th>
-              <th scope="col" class="py-3.5 px-3">Gu Khứu Giác</th>
-              <th scope="col" class="py-3.5 px-3">Giao Dịch Cuối</th>
-              <th scope="col" class="py-3.5 px-3">Trạng Thái</th>
-              <th scope="col" class="py-3.5 px-4 text-right">Thao Tác</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (c of pagedCustomers(); track c.id) {
-              <tr
-                class="admin-customers__tr"
-                [class.admin-customers__tr--selected]="c.id === selectedCustomerId()"
-                [class.admin-customers__tr--blacklisted]="c.isBlacklisted"
-                (click)="selectCustomer(c)">
-                <!-- Thành viên & Mã KH -->
-                <td class="py-4 px-4">
-                  <div class="admin-customers__member-cell">
-                    <div class="admin-customers__avatar-container">
-                      @if (c.avatar) {
-                        <img [src]="c.avatar" [alt]="c.name" class="admin-customers__avatar-img" />
-                      } @else {
-                        <div class="admin-customers__avatar-initials font-headline">
-                          {{ c.initials }}
-                        </div>
-                      }
-                      @if (c.tier === 'VIP Diamond') {
-                        <span class="admin-customers__avatar-star" title="VIP Diamond">★</span>
-                      }
-                    </div>
-
-                    <div class="admin-customers__member-text">
-                      <div class="admin-customers__member-name-row font-headline">
-                        <span class="admin-customers__member-name">{{ c.name }}</span>
-                        @if (c.tier === 'VIP Diamond') {
-                          <span class="admin-customers__tier-tag admin-customers__tier-tag--diamond font-label">
-                            VIP Diamond
-                          </span>
-                        } @else if (c.tier === 'Gold Member') {
-                          <span class="admin-customers__tier-tag admin-customers__tier-tag--gold font-label">
-                            Gold Member
-                          </span>
-                        } @else if (c.tier === 'Thành viên mới') {
-                          <span class="admin-customers__tier-tag admin-customers__tier-tag--new font-label">
-                            Thành viên mới
-                          </span>
-                        } @else if (c.tier === 'Đã Khóa') {
-                          <span class="admin-customers__tier-tag admin-customers__tier-tag--locked font-label">
-                            Đã Khóa
-                          </span>
-                        }
-                      </div>
-
-                      <div class="admin-customers__member-code font-label" [class.text-error]="c.isBlacklisted">
-                        {{ c.code }} • {{ c.city }}
-                      </div>
-                    </div>
-                  </div>
-                </td>
-
-                <!-- Liên hệ -->
-                <td class="py-4 px-3">
-                  <div class="admin-customers__contact-phone">{{ c.phone }}</div>
-                  <div class="admin-customers__contact-email">{{ c.email }}</div>
-                </td>
-
-                <!-- Tổng Chi Tiêu (LTV) -->
-                <td class="py-4 px-3 font-semibold" [class.text-primary]="!c.isBlacklisted" [class.text-error]="c.isBlacklisted">
-                  @if (c.isBlacklisted) {
-                    <span>0 ₫ (Hủy cọc)</span>
-                  } @else {
-                    <span>{{ c.ltv | currencyVnd }}</span>
-                  }
-                </td>
-
-                <!-- Đơn Chiết / Full -->
-                <td class="py-4 px-3">
-                  @if (c.isBlacklisted) {
-                    <span class="text-error font-medium">3 Đơn bom</span>
-                    <span class="admin-customers__sep mx-1">/</span>
-                    <span class="text-muted">0 Nhận</span>
-                  } @else {
-                    <span class="font-semibold text-on-surface">{{ c.decantCount }} Chiết</span>
-                    <span class="admin-customers__sep mx-1">/</span>
-                    <span class="font-semibold text-tertiary">{{ c.fullboxCount }} Fullbox</span>
-                  }
-                </td>
-
-                <!-- Gu Khứu Giác -->
-                <td class="py-4 px-3">
-                  <div class="admin-customers__families-list">
-                    @for (fam of c.olfactoryFamilies; track fam) {
-                      <span class="admin-customers__family-tag font-label">{{ fam }}</span>
-                    }
-                  </div>
-                </td>
-
-                <!-- Giao Dịch Cuối -->
-                <td class="py-4 px-3 whitespace-nowrap" [class.text-error]="c.isBlacklisted">
-                  {{ c.lastActive }}
-                </td>
-
-                <!-- Trạng Thái -->
-                <td class="py-4 px-3">
-                  @if (c.status === 'active') {
-                    <span class="admin-customers__status-badge admin-customers__status-badge--active font-label">
-                      <span class="admin-customers__status-dot admin-customers__status-dot--pulse"></span>
-                      <span>{{ c.statusLabel }}</span>
-                    </span>
-                  } @else if (c.status === 'new') {
-                    <span class="admin-customers__status-badge admin-customers__status-badge--new font-label">
-                      <span>{{ c.statusLabel }}</span>
-                    </span>
-                  } @else {
-                    <span class="admin-customers__status-badge admin-customers__status-badge--locked font-label font-semibold">
-                      <span class="material-symbols-outlined text-[13px]">warning</span>
-                      <span>{{ c.statusLabel }}</span>
-                    </span>
-                  }
-                </td>
-
-                <!-- Thao Tác -->
-                <td class="py-4 px-4 text-right">
-                  <div class="admin-customers__actions-group" (click)="$event.stopPropagation()">
-                    <button
-                      type="button"
-                      class="admin-customers__action-btn admin-customers__action-btn--primary"
-                      title="Xem hồ sơ chuyên sâu"
-                      (click)="selectCustomer(c)">
-                      <span class="material-symbols-outlined text-[15px]">visibility</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      class="admin-customers__action-btn"
-                      title="Gửi mã ưu đãi riêng"
-                      (click)="sendExclusiveVoucher(c)">
-                      <span class="material-symbols-outlined text-[15px]">redeem</span>
-                    </button>
-
-                    @if (c.isBlacklisted) {
-                      <button
-                        type="button"
-                        class="admin-customers__action-btn admin-customers__action-btn--unlock"
-                        title="Mở khóa tài khoản"
-                        (click)="toggleAccountLock(c)">
-                        <span class="material-symbols-outlined text-[15px]">lock_open</span>
-                      </button>
-                    } @else {
-                      <button
-                        type="button"
-                        class="admin-customers__action-btn admin-customers__action-btn--lock"
-                        title="Khóa tài khoản"
-                        (click)="toggleAccountLock(c)">
-                        <span class="material-symbols-outlined text-[15px]">block</span>
-                      </button>
-                    }
-                  </div>
-                </td>
-              </tr>
-            } @empty {
-              <tr>
-                <td colspan="8" class="text-center py-12 text-secondary font-body">
-                  <div class="flex flex-col items-center justify-center">
-                    <span class="material-symbols-outlined text-[36px] text-muted">person_off</span>
-                    <p class="font-headline font-semibold text-sm mt-2">Chưa có khách hàng nào</p>
-                    <p class="text-xs text-secondary mt-1">Dữ liệu khách hàng sẽ hiển thị khi có tài khoản đăng ký hoặc đơn hàng phát sinh.</p>
-                  </div>
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
+  <!-- 4. Full-Width 100% Customer Table (6 spacious, non-wrapping columns) -->
+  <section class="admin-customers__table-section" aria-label="Danh sách khách hàng">
+    <header class="admin-customers__table-bar">
+      <div class="admin-customers__table-title-wrap">
+        <span class="material-symbols-outlined text-primary text-[19px]">badge</span>
+        <h2 class="admin-customers__table-title font-headline">Danh Sách Khách Hàng</h2>
       </div>
+      <span class="admin-customers__table-counter font-label">
+        Hiển thị {{ filteredCustomers().length }} / {{ totalCustomersCount() }} hồ sơ · Bấm vào khách để xem chi tiết
+      </span>
+    </header>
 
-      <!-- Pagination Footer -->
-      <footer class="admin-customers__pagination-footer font-body">
-        <app-pagination
-          [currentPage]="currentPage()"
-          [totalItems]="filteredCustomers().length"
-          [pageSize]="pageSize()"
-          (pageChange)="currentPage.set($event)"
-        ></app-pagination>
-      </footer>
-    </section>
+    <div class="admin-customers__table-wrap">
+      <table class="admin-customers__table">
+        <thead>
+          <tr class="font-label">
+            <th scope="col" style="width: 26%">Khách Hàng</th>
+            <th scope="col" style="width: 23%">Liên Hệ</th>
+            <th scope="col" style="width: 14%">Đơn Hàng</th>
+            <th scope="col" class="text-right" style="width: 14%">Tổng Chi Tiêu</th>
+            <th scope="col" class="text-center" style="width: 13%">Trạng Thái</th>
+            <th scope="col" class="text-right" style="width: 10%">Thao Tác</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (c of pagedCustomers(); track c.id) {
+            <tr
+              class="admin-customers__tr"
+              [class.admin-customers__tr--selected]="isDrawerOpen() && c.id === selectedCustomer()?.id"
+              [class.admin-customers__tr--locked]="!c.isActive"
+              (click)="openCustomerDrawer(c)">
+              <td>
+                <div class="admin-customers__member-cell">
+                  @if (c.avatarUrl) {
+                    <img [src]="c.avatarUrl" [alt]="c.name" class="admin-customers__avatar-img" />
+                  } @else {
+                    <div class="admin-customers__avatar-initials font-mono">{{ c.initials }}</div>
+                  }
+                  <div class="admin-customers__member-text">
+                    <div class="admin-customers__member-name-row">
+                      <span class="admin-customers__member-name">{{ c.name }}</span>
+                      <span
+                        class="admin-customers__tier-tag font-label"
+                        [class.admin-customers__tier-tag--diamond]="c.tierKey === 'diamond'"
+                        [class.admin-customers__tier-tag--gold]="c.tierKey === 'gold'">
+                        {{ c.tierLabel }}
+                      </span>
+                    </div>
+                    <span class="admin-customers__member-code font-mono">{{ c.id }}</span>
+                  </div>
+                </div>
+              </td>
 
-    <!-- Right Column: Single Customer Profile Inspection (35% / 4 Cols - Sticky) -->
-    <aside class="admin-customers__inspection-panel" aria-label="Chi tiết hồ sơ khách hàng">
-      @if (selectedCustomer(); as cust) {
-        <!-- Section Title & Status Tag -->
-        <header class="admin-customers__panel-header">
-          <div class="admin-customers__panel-title-wrap">
-            <span class="admin-customers__panel-icon-dot"></span>
-            <h3 class="admin-customers__panel-title font-headline">Hồ Sơ Chuyên Sâu</h3>
-          </div>
-          <span class="admin-customers__panel-tag font-label">
-            Khách Hàng Đang Chọn
-          </span>
-        </header>
+              <td>
+                <div class="admin-customers__contact-phone font-mono">{{ c.phone }}</div>
+                <div class="admin-customers__contact-email" [title]="c.email">{{ c.email }}</div>
+              </td>
 
-        <!-- Identity Header -->
-        <div class="admin-customers__identity-box">
-          <div class="admin-customers__id-avatar-wrap">
-            @if (cust.avatar) {
-              <img
-                [src]="cust.avatar"
-                [alt]="cust.name"
-                class="admin-customers__id-avatar-img" />
-            } @else {
-              <div class="admin-customers__avatar-initials font-headline">
-                {{ cust.initials }}
-              </div>
-            }
-            @if (cust.tier === 'VIP Diamond') {
-              <div class="admin-customers__id-vip-badge font-label">VIP</div>
-            }
-          </div>
+              <td>
+                <strong class="font-mono">{{ c.totalOrders }} đơn</strong>
+                <div class="admin-customers__order-breakdown">
+                  {{ c.decantCount }} chiết · {{ c.fullboxCount }} fullbox
+                </div>
+              </td>
 
-          <div class="admin-customers__id-meta">
-            <h4 class="admin-customers__id-name font-headline">{{ cust.name }}</h4>
-            <p class="admin-customers__id-code font-label">Mã khách: {{ cust.code }}</p>
-            <div class="admin-customers__id-tags font-label">
-              <span>Tham gia: {{ cust.joinDate }}</span>
-              <span class="admin-customers__sep">•</span>
-              <span>Chi nhánh: {{ cust.branch }}</span>
+              <td class="text-right">
+                <strong class="admin-customers__ltv font-mono" [class.admin-customers__ltv--zero]="c.ltv === 0">
+                  {{ c.ltv | currencyVnd }}
+                </strong>
+              </td>
+
+              <td class="text-center">
+                <span
+                  class="admin-customers__status-badge font-label"
+                  [class.admin-customers__status-badge--active]="c.isActive"
+                  [class.admin-customers__status-badge--locked]="!c.isActive">
+                  {{ c.isActive ? 'Hoạt động' : 'Tạm khóa' }}
+                </span>
+              </td>
+
+              <td class="text-right">
+                <div class="admin-customers__actions-group" (click)="$event.stopPropagation()">
+                  <button
+                    type="button"
+                    class="admin-customers__icon-btn"
+                    title="Xem hồ sơ chi tiết khách hàng"
+                    (click)="openCustomerDrawer(c)">
+                    <span class="material-symbols-outlined text-[18px]">visibility</span>
+                  </button>
+
+                  @if (c.isRegisteredUser) {
+                    <button
+                      type="button"
+                      class="admin-customers__icon-btn"
+                      [class.admin-customers__icon-btn--danger]="c.isActive"
+                      [title]="c.isActive ? 'Khóa tài khoản này' : 'Mở khóa tài khoản này'"
+                      [disabled]="isUpdating()"
+                      (click)="toggleAccountLock(c)">
+                      <span class="material-symbols-outlined text-[18px]">
+                        {{ c.isActive ? 'lock' : 'lock_open' }}
+                      </span>
+                    </button>
+                  }
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6" class="admin-customers__empty-cell">
+                <div class="admin-customers__empty-state">
+                  <span class="material-symbols-outlined text-[36px] text-muted">person_off</span>
+                  <h3 class="font-headline">Không có khách hàng phù hợp</h3>
+                  <p>Dữ liệu khách hàng sẽ hiển thị từ bảng user và các đơn hàng phát sinh trong MongoDB.</p>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <footer class="admin-customers__pagination-footer">
+      <app-pagination
+        [currentPage]="currentPage()"
+        [totalItems]="filteredCustomers().length"
+        [pageSize]="pageSize()"
+        (pageChange)="currentPage.set($event)"
+      ></app-pagination>
+    </footer>
+  </section>
+
+  <!-- 5. SLIDE-OVER DRAWER: Hồ Sơ Chi Tiết Khách Hàng (600px, 100% Real ERD Data) -->
+  @if (isDrawerOpen() && selectedCustomer(); as cust) {
+    <div
+      class="admin-customers__drawer-portal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="customer-drawer-title">
+      <div class="admin-customers__drawer-backdrop" (click)="closeCustomerDrawer()"></div>
+
+      <aside class="admin-customers__drawer-container">
+        <!-- Drawer Header -->
+        <header class="admin-customers__drawer-header">
+          <div class="admin-customers__drawer-header-left">
+            <div class="admin-customers__drawer-avatar font-mono">{{ cust.initials }}</div>
+            <div>
+              <span class="admin-customers__drawer-eyebrow font-label">
+                HỒ SƠ CHI TIẾT KHÁCH HÀNG · ERD USER
+              </span>
+              <h2 class="admin-customers__drawer-title font-headline" id="customer-drawer-title">
+                {{ cust.name }}
+              </h2>
+              <span class="admin-customers__drawer-sub font-mono">
+                {{ cust.id }} · Tham gia {{ cust.joinedDate }}
+              </span>
             </div>
           </div>
-        </div>
 
-        <!-- Loyalty & Financial Metrics Grid -->
-        <div class="admin-customers__metrics-tile-grid">
-          <div class="admin-customers__tile-item">
-            <span class="admin-customers__tile-label font-label">Hạng Mức Hiện Tại</span>
-            <span class="admin-customers__tile-value font-headline text-primary">
-              {{ cust.loyaltyTierLabel }}
-            </span>
+          <button
+            type="button"
+            class="admin-customers__drawer-close"
+            aria-label="Đóng hồ sơ khách hàng"
+            (click)="closeCustomerDrawer()">
+            <span class="material-symbols-outlined text-[22px]">close</span>
+          </button>
+        </header>
+
+        <div class="admin-customers__drawer-body">
+          <!-- 1. Contact Info with 1-Click Copy -->
+          <div class="admin-customers__section-box">
+            <div class="admin-customers__section-head">
+              <span class="admin-customers__section-label font-label">Thông Tin Liên Hệ</span>
+              <span
+                class="admin-customers__status-badge font-label"
+                [class.admin-customers__status-badge--active]="cust.isActive"
+                [class.admin-customers__status-badge--locked]="!cust.isActive">
+                {{ cust.isActive ? 'Đang hoạt động' : 'Đang tạm khóa' }}
+              </span>
+            </div>
+
+            <div class="admin-customers__contact-row">
+              <span class="admin-customers__contact-key">Điện thoại</span>
+              <button
+                type="button"
+                class="admin-customers__copy-chip font-mono"
+                (click)="copyText(cust.phone, 'SĐT')">
+                <span>{{ cust.phone }}</span>
+                <span class="material-symbols-outlined text-[14px]">content_copy</span>
+              </button>
+            </div>
+
+            <div class="admin-customers__contact-row">
+              <span class="admin-customers__contact-key">Email</span>
+              <button
+                type="button"
+                class="admin-customers__copy-chip"
+                (click)="copyText(cust.email, 'Email')">
+                <span>{{ cust.email }}</span>
+                <span class="material-symbols-outlined text-[14px]">content_copy</span>
+              </button>
+            </div>
           </div>
 
-          <div class="admin-customers__tile-item">
-            <span class="admin-customers__tile-label font-label">Điểm Thưởng Tích Lũy</span>
-            <span class="admin-customers__tile-value font-headline text-tertiary">
-              {{ cust.rewardPoints }} Điểm
-            </span>
+          <!-- 2. 4 Real Financial & Behavior Metrics -->
+          <div class="admin-customers__mini-metrics">
+            <div class="admin-customers__mini-tile">
+              <span class="admin-customers__section-label font-label">Tổng Chi Tiêu (LTV)</span>
+              <strong class="font-mono text-primary">{{ cust.ltv | currencyVnd }}</strong>
+            </div>
+            <div class="admin-customers__mini-tile">
+              <span class="admin-customers__section-label font-label">Giá Trị Đơn TB (AOV)</span>
+              <strong class="font-mono">{{ cust.aov | currencyVnd }}</strong>
+            </div>
+            <div class="admin-customers__mini-tile">
+              <span class="admin-customers__section-label font-label">Đơn Hàng</span>
+              <strong class="font-mono">{{ cust.completedOrders }} / {{ cust.totalOrders }} hoàn thành</strong>
+            </div>
+            <div class="admin-customers__mini-tile">
+              <span class="admin-customers__section-label font-label">Thói Quen Mua</span>
+              <strong class="font-mono">{{ cust.decantCount }} chiết · {{ cust.fullboxCount }} fullbox</strong>
+            </div>
           </div>
 
-          <div class="admin-customers__tile-item admin-customers__tile-item--border-top">
-            <span class="admin-customers__tile-label font-label">Tổng Chi Trả (LTV)</span>
-            <span class="admin-customers__tile-num font-semibold text-on-surface">
-              {{ cust.ltv | currencyVnd }}
-            </span>
-          </div>
+          <!-- 3. Real Scent Family Preferences (Computed from actual orders × perfumes) -->
+          <div class="admin-customers__section-box">
+            <div class="admin-customers__section-head">
+              <span class="admin-customers__section-label font-label">Nhóm Hương Đã Mua (Dữ Liệu Thật)</span>
+              <span class="admin-customers__tier-tag font-label">{{ cust.tierLabel }}</span>
+            </div>
 
-          <div class="admin-customers__tile-item admin-customers__tile-item--border-top">
-            <span class="admin-customers__tile-label font-label">Giá Trị Đơn Trung Bình</span>
-            <span class="admin-customers__tile-num font-semibold text-on-surface">
-              {{ cust.aov | currencyVnd }}
-            </span>
-          </div>
-        </div>
-
-        <!-- Olfactory Radar / Distribution Visual -->
-        <div class="admin-customers__radar-box">
-          <div class="admin-customers__radar-header">
-            <span class="admin-customers__radar-title font-label font-bold">
-              <span class="material-symbols-outlined text-[16px] text-primary">grain</span>
-              <span>Phân Bổ Gu Mùi Hương (Olfactory Signature)</span>
-            </span>
-            <span class="admin-customers__radar-sub font-label">Thuật toán AI Atelier</span>
-          </div>
-
-          <div class="admin-customers__radar-bars-card">
-            @for (item of cust.olfactoryDistribution; track item.name) {
-              <div class="admin-customers__bar-row">
-                <div class="admin-customers__bar-labels font-body">
-                  <span class="admin-customers__bar-name">{{ item.name }}</span>
-                  <span
-                    class="admin-customers__bar-pct font-semibold"
-                    [class.text-primary]="item.colorType === 'primary'"
-                    [class.text-tertiary]="item.colorType === 'tertiary'"
-                    [class.text-secondary]="item.colorType === 'secondary'"
-                    [class.text-outline]="item.colorType === 'outline'">
-                    {{ item.percent }}%
-                  </span>
-                </div>
-                <div class="admin-customers__bar-track">
-                  <div
-                    class="admin-customers__bar-fill"
-                    [class.admin-customers__bar-fill--primary]="item.colorType === 'primary'"
-                    [class.admin-customers__bar-fill--tertiary]="item.colorType === 'tertiary'"
-                    [class.admin-customers__bar-fill--secondary]="item.colorType === 'secondary'"
-                    [class.admin-customers__bar-fill--outline]="item.colorType === 'outline'"
-                    [style.width.%]="item.percent">
+            @if (cust.scentPreferences.length > 0) {
+              <div class="admin-customers__pref-list">
+                @for (pref of cust.scentPreferences; track pref.family) {
+                  <div class="admin-customers__pref-row">
+                    <div class="admin-customers__pref-head">
+                      <span>{{ pref.family }}</span>
+                      <span class="font-mono">{{ pref.percent }}% ({{ pref.count }} sp)</span>
+                    </div>
+                    <div class="admin-customers__pref-track">
+                      <div class="admin-customers__pref-fill" [style.width.%]="pref.percent"></div>
+                    </div>
                   </div>
-                </div>
+                }
               </div>
+            } @else {
+              <p class="admin-customers__muted-note">Chưa phát sinh đơn hàng nước hoa để thống kê nhóm hương.</p>
+            }
+          </div>
+
+          <!-- 4. Shipping Addresses (ERD 1.2 shipping_address + latest order) -->
+          <div class="admin-customers__section-box">
+            <span class="admin-customers__section-label font-label">Sổ Địa Chỉ Giao Hàng</span>
+            @if (cust.addresses.length > 0) {
+              <div class="admin-customers__addr-list">
+                @for (addr of cust.addresses; track addr; let idx = $index) {
+                  <div class="admin-customers__addr-row">
+                    <span class="admin-customers__addr-text">{{ addr }}</span>
+                    <button
+                      type="button"
+                      class="admin-customers__icon-btn"
+                      title="Sao chép địa chỉ"
+                      (click)="copyText(addr, 'địa chỉ')">
+                      <span class="material-symbols-outlined text-[15px]">content_copy</span>
+                    </button>
+                  </div>
+                }
+              </div>
+            } @else {
+              <p class="admin-customers__muted-note">Khách hàng chưa lưu địa chỉ giao hàng.</p>
+            }
+          </div>
+
+          <!-- 5. Real Order History (ERD 3.3 orders) -->
+          <div class="admin-customers__section-box">
+            <div class="admin-customers__section-head">
+              <span class="admin-customers__section-label font-label">Lịch Sử Đơn Hàng ({{ cust.orders.length }})</span>
+              <a routerLink="/admin/orders" class="admin-customers__orders-link font-label">
+                Mở Quản Lý Đơn ➔
+              </a>
+            </div>
+
+            @if (cust.orders.length > 0) {
+              <div class="admin-customers__order-list">
+                @for (ord of cust.orders; track ord.id) {
+                  <div class="admin-customers__order-card">
+                    <div class="admin-customers__order-card-top">
+                      <strong class="font-mono">{{ ord.code }}</strong>
+                      <span class="font-mono text-primary font-semibold">{{ ord.totalAmount | currencyVnd }}</span>
+                    </div>
+                    <p class="admin-customers__order-items">{{ ord.itemsText }}</p>
+                    <div class="admin-customers__order-card-meta">
+                      <span>{{ ord.dateStr }} · {{ ord.paymentStatusLabel }}</span>
+                      <span class="admin-customers__order-pill">{{ ord.statusLabel }}</span>
+                    </div>
+                  </div>
+                }
+              </div>
+            } @else {
+              <p class="admin-customers__muted-note">Khách hàng chưa có đơn hàng nào.</p>
             }
           </div>
         </div>
 
-        <!-- Purchase Decant & Bottle Journey -->
-        <div class="admin-customers__journey-box">
-          <div class="admin-customers__journey-header font-label">
-            <span class="admin-customers__journey-title font-bold">
-              <span class="material-symbols-outlined text-[16px] text-primary">history_edu</span>
-              <span>Lịch Sử Mùi Hương &amp; Chuyển Đổi Chiết</span>
-            </span>
+        <!-- Drawer Sticky Footer: Lock / Unlock User Account (ERD user.is_active) -->
+        <footer class="admin-customers__drawer-footer">
+          @if (cust.isRegisteredUser) {
             <button
               type="button"
-              class="admin-customers__journey-all-btn font-label"
-              (click)="viewAllCustomerOrders(cust.id)">
-              Xem chi tiết
-            </button>
-          </div>
-
-          <div class="admin-customers__journey-list">
-            @for (j of cust.journeyHistory; track j.perfume) {
-              <div class="admin-customers__journey-item">
-                <div class="admin-customers__journey-item-info">
-                  <div class="admin-customers__journey-brand font-headline">{{ j.brand }}</div>
-                  <div class="admin-customers__journey-perfume font-medium">{{ j.perfume }}</div>
-                  <div class="admin-customers__journey-stages font-label">
-                    <span class="admin-customers__stage-pill">{{ j.stageBadge1 }}</span>
-                    @if (j.hasConversionArrow) {
-                      <span class="material-symbols-outlined text-[14px] text-primary">arrow_forward</span>
-                      <span class="admin-customers__stage-pill admin-customers__stage-pill--gold font-bold">
-                        {{ j.stageBadge2 }}
-                      </span>
-                    }
-                  </div>
-                </div>
-                <span class="admin-customers__journey-time font-label">{{ j.timeAgo }}</span>
-              </div>
-            }
-          </div>
-        </div>
-
-        <!-- Sommelier Consultation Private Notes -->
-        <div class="admin-customers__sommelier-box">
-          <div class="admin-customers__sommelier-header font-label">
-            <span class="admin-customers__sommelier-title font-bold">
-              <span class="material-symbols-outlined text-[16px] text-primary">psychology</span>
-              <span>Ghi Chú Chuyên Gia Sommelier</span>
-            </span>
-            <span class="admin-customers__sommelier-author">Bởi: {{ cust.sommelierNotes.author }}</span>
-          </div>
-
-          <div class="admin-customers__quote-card">
-            <span class="admin-customers__quote-mark font-headline">”</span>
-            <p class="admin-customers__quote-content font-body italic">
-              “{{ cust.sommelierNotes.quote }}”
-            </p>
-          </div>
-        </div>
-
-        <!-- Action Panel Buttons -->
-        <div class="admin-customers__panel-actions font-label">
-          <button
-            type="button"
-            class="admin-customers__btn-action-primary font-semibold"
-            (click)="createSalonBooking()">
-            <span class="material-symbols-outlined text-[16px]">calendar_month</span>
-            <span>Tạo Lịch Hẹn Thử Mùi Salon Privé</span>
-          </button>
-
-          <button
-            type="button"
-            class="admin-customers__btn-action-secondary"
-            (click)="sendExclusiveVoucher(cust)">
-            <span class="material-symbols-outlined text-[16px] text-tertiary">card_giftcard</span>
-            <span>Tặng Mã Voucher Độc Quyền (15%)</span>
-          </button>
-
-          @if (cust.isBlacklisted) {
-            <button
-              type="button"
-              class="admin-customers__btn-action-unlock"
+              class="admin-customers__btn-lock-toggle font-label"
+              [class.admin-customers__btn-lock-toggle--unlock]="!cust.isActive"
+              [disabled]="isUpdating()"
               (click)="toggleAccountLock(cust)">
-              <span class="material-symbols-outlined text-[16px]">lock_open</span>
-              <span>Mở Khóa Tài Khoản Này</span>
+              <span class="material-symbols-outlined text-[18px]">
+                {{ cust.isActive ? 'lock' : 'lock_open' }}
+              </span>
+              <span>
+                {{ cust.isActive ? 'Khóa Tài Khoản (Chặn Đăng Nhập)' : 'Mở Khóa Tài Khoản Khách Hàng' }}
+              </span>
             </button>
           } @else {
-            <button
-              type="button"
-              class="admin-customers__btn-action-danger"
-              (click)="toggleAccountLock(cust)">
-              <span class="material-symbols-outlined text-[16px]">warning</span>
-              <span>Khóa Tài Khoản (Cảnh Báo Gian Lận / Bom Hàng)</span>
-            </button>
+            <span class="admin-customers__muted-note">
+              Hồ sơ phát sinh từ đơn hàng cũ (chưa có tài khoản CUSTOMER trong bảng user).
+            </span>
           }
-        </div>
-      } @else {
-        <div class="admin-customers__empty-detail flex flex-col items-center justify-center py-20 text-center text-secondary">
-          <span class="material-symbols-outlined text-[48px] text-muted">account_circle</span>
-          <h4 class="font-headline font-semibold text-base mt-2">Chưa chọn khách hàng</h4>
-          <p class="font-body text-xs text-secondary mt-1">Chọn một khách hàng từ danh sách để xem hồ sơ chuyên sâu.</p>
-        </div>
-      }
-    </aside>
-  </div>
+        </footer>
+      </aside>
+    </div>
+  }
+
+  @if (toastMessage()) {
+    <div class="admin-customers__toast" role="status" aria-live="polite">
+      <span class="material-symbols-outlined text-[18px] text-tertiary">check_circle</span>
+      <span>{{ toastMessage() }}</span>
+    </div>
+  }
 </div>

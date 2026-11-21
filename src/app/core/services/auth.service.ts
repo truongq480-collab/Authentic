@@ -27,6 +27,14 @@ export interface UserProfile {
   memberCode?: string;
   primaryAddress?: string;
   city?: string;
+  isActive?: boolean;
+  addresses?: Array<{
+    street?: string;
+    ward?: string;
+    district?: string;
+    city?: string;
+    address?: string;
+  }>;
   twoFactorEnabled?: boolean;
   tierTargetPoints?: number;
   nextTierName?: string;
@@ -320,13 +328,34 @@ export class AuthService {
     if (params?.limit) httpParams = httpParams.set('limit', params.limit.toString());
 
     return this.http
-      .get<{ success: boolean; data: { items: UserProfile[]; total: number } }>(
-        `${environment.apiUrl}/users`,
-        { params: httpParams }
-      )
+      .get<{
+        success: boolean;
+        data: UserProfile[] | { items: UserProfile[]; total: number };
+        pagination?: { total: number };
+      }>(`${environment.apiUrl}/users`, { params: httpParams })
       .pipe(
-        map((res) => res?.data || { items: [], total: 0 }),
+        map((res) => {
+          const raw = res?.data;
+          if (Array.isArray(raw)) {
+            return { items: raw, total: res?.pagination?.total ?? raw.length };
+          }
+          return raw || { items: [], total: 0 };
+        }),
         catchError(() => of({ items: [], total: 0 }))
+      );
+  }
+
+  /**
+   * Khóa / Mở khóa tài khoản người dùng trên MongoDB (ERD Bảng 1.1: user.is_active)
+   */
+  updateUserStatus(userId: string, isActive: boolean): Observable<UserProfile | null> {
+    return this.http
+      .patch<{ success: boolean; data?: UserProfile }>(`${environment.apiUrl}/users/${userId}/status`, {
+        isActive,
+      })
+      .pipe(
+        map((res) => (res?.success && res?.data ? res.data : null)),
+        catchError(() => of(null))
       );
   }
 

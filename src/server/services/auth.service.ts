@@ -24,6 +24,7 @@ export interface UserResponseDto {
   points: number;
   joinedDate: string;
   addresses: unknown[];
+  isActive?: boolean;
   twoFactorEnabled?: boolean;
 }
 
@@ -81,6 +82,7 @@ export class AuthService {
       points: user.loyaltyPoints ?? 0,
       joinedDate: user.createdAt ? new Date(user.createdAt).toLocaleDateString('vi-VN') : 'Mới tham gia',
       addresses: user.addresses || [],
+      isActive: user.isActive !== false,
       twoFactorEnabled: false,
     };
   }
@@ -242,6 +244,29 @@ export class AuthService {
       throw new AppError(404, 'Không tìm thấy người dùng để cập nhật.');
     }
     return this.formatUserResponse(user);
+  }
+
+  /**
+   * Khóa / Mở khóa tài khoản người dùng (ERD Bảng 1.1: user.is_active)
+   */
+  async updateUserStatus(userId: string, isActive: boolean): Promise<UserResponseDto> {
+    const existing = await UserModel.findOne({ id: userId });
+    if (!existing) {
+      throw new AppError(404, `Không tìm thấy tài khoản với mã: ${userId}`);
+    }
+    if (String(existing.role || '').toUpperCase() === 'ADMIN' && !isActive) {
+      throw new AppError(400, 'Không thể khóa tài khoản Quản trị viên (ADMIN).');
+    }
+
+    const updated = await UserModel.findOneAndUpdate(
+      { id: userId },
+      { $set: { isActive } },
+      { new: true }
+    );
+    if (!updated) {
+      throw new AppError(404, `Không tìm thấy tài khoản với mã: ${userId}`);
+    }
+    return this.formatUserResponse(updated);
   }
 
   /**

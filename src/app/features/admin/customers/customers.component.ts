@@ -1,8 +1,10 @@
 /**
  * @file customers.component.ts
- * @description Quản Lý Hồ Sơ Giác Quan Khách Hàng (Clientèle & Olfactory Scent Codex).
- * Phân hệ Atelier CRM Haute Parfumerie: Theo dõi tập tính khứu giác, tỷ lệ chuyển đổi chiết sang Fullbox,
- * quản lý phân tầng VIP Privé và ghi chú chuyên môn của Sommelier nước hoa.
+ * @description Quản Lý Khách Hàng (Admin Customers Management).
+ * Tuân thủ 100% Sơ đồ ERD 17 bảng:
+ * - Bảng 1.1 `user`: Tài khoản khách hàng (`id`, `full_name`, `email`, `phone`, `role`, `is_active`, `created_at`)
+ * - Bảng 1.2 `shipping_address`: Sổ địa chỉ giao hàng
+ * - Bảng 3.3 `orders` & 3.4 `order_details`: Lịch sử đơn hàng, LTV thực tế & phân bổ nhóm hương từ sản phẩm đã mua
  */
 
 import {
@@ -16,452 +18,463 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
 import { PaginationComponent } from '../../../shared/components/pagination/pagination.component';
 import { ApiService } from '../../../core/services/api.service';
 import { AuthService, UserProfile } from '../../../core/services/auth.service';
 import { Order } from '../../../core/models/order.model';
+import { Product } from '../../../core/models/product.model';
 
-/**
- * Phân bổ nốt hương theo thuật toán AI Atelier
- */
-export interface OlfactoryRadarItem {
-  name: string;
+export interface CustomerScentPref {
+  family: string;
+  count: number;
   percent: number;
-  colorType: 'primary' | 'tertiary' | 'secondary' | 'outline';
 }
 
-/**
- * Lịch sử mua sắm chuyển đổi chiết sang chai nguyên
- */
-export interface CustomerJourneyItem {
-  brand: string;
-  perfume: string;
-  stageBadge1: string;
-  stageBadge2?: string;
-  hasConversionArrow?: boolean;
-  timeAgo: string;
-}
-
-/**
- * Hồ sơ khách hàng thượng khách Haute Parfumerie
- */
-export interface HauteCustomer {
+export interface CustomerOrderSummary {
   id: string;
   code: string;
+  dateStr: string;
+  itemsText: string;
+  totalAmount: number;
+  statusLabel: string;
+  statusKey: 'pending' | 'preparing' | 'shipping' | 'completed' | 'cancelled';
+  paymentStatusLabel: string;
+}
+
+export interface AdminCustomerRecord {
+  id: string;
+  isRegisteredUser: boolean;
   name: string;
-  avatar?: string;
-  initials?: string;
-  tier: 'VIP Diamond' | 'Gold Member' | 'Thành viên mới' | 'Đã Khóa';
-  city: string;
-  phone: string;
+  initials: string;
+  avatarUrl: string;
   email: string;
+  phone: string;
+  tierKey: 'diamond' | 'gold' | 'member';
+  tierLabel: string;
+  isActive: boolean;
+  joinedDate: string;
+  addresses: string[];
+  totalOrders: number;
+  completedOrders: number;
   ltv: number;
+  aov: number;
   decantCount: number;
   fullboxCount: number;
-  isBlacklisted?: boolean;
-  riskNote?: string;
-  olfactoryFamilies: string[];
-  lastActive: string;
-  status: 'active' | 'new' | 'blacklisted';
-  statusLabel: string;
-  joinDate: string;
-  branch: string;
-  loyaltyTierLabel: string;
-  rewardPoints: number;
-  aov: number;
-  olfactoryDistribution: OlfactoryRadarItem[];
-  journeyHistory: CustomerJourneyItem[];
-  sommelierNotes: {
-    author: string;
-    quote: string;
-  };
+  scentPreferences: CustomerScentPref[];
+  orders: CustomerOrderSummary[];
 }
 
 @Component({
   selector: 'app-admin-customers',
-  imports: [CommonModule, FormsModule, CurrencyVndPipe, PaginationComponent],
+  imports: [CommonModule, FormsModule, RouterLink, CurrencyVndPipe, PaginationComponent],
   templateUrl: './customers.component.html',
   styleUrl: './customers.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '(document:keydown.escape)': 'closeCustomerDrawer()',
+  },
 })
 export class CustomersComponent implements OnInit {
   private readonly apiService = inject(ApiService);
   private readonly authService = inject(AuthService);
   private readonly destroyRef = inject(DestroyRef);
 
-  // Danh sách khách hàng Atelier CRM (kết nối trực tiếp dữ liệu người dùng & đơn hàng MongoDB)
-  readonly customersList = signal<HauteCustomer[]>([]);
+  readonly rawUsers = signal<UserProfile[]>([]);
+  readonly rawOrders = signal<Order[]>([]);
+  readonly productsCatalog = signal<Product[]>([]);
 
-  // Bộ lọc & Tìm kiếm
-  readonly selectedCustomerId = signal<string>('');
+  // Bộ lọc & phân trang
   readonly searchQuery = signal<string>('');
-  readonly segmentFilter = signal<string>('all');
-  readonly olfactoryFilter = signal<string>('all');
-  readonly statusFilter = signal<string>('all');
-  readonly activeQuickTag = signal<string | null>(null);
+  readonly tierFilter = signal<'all' | 'diamond' | 'gold' | 'member'>('all');
+  readonly statusFilter = signal<'all' | 'active' | 'locked'>('all');
+  readonly currentPage = signal<number>(1);
+  readonly pageSize = signal<number>(6);
 
-  // Thông báo Toast tương tác
+  // Drawer chi tiết & thao tác
+  readonly selectedCustomerId = signal<string>('');
+  readonly isDrawerOpen = signal<boolean>(false);
+  readonly isUpdating = signal<boolean>(false);
   readonly toastMessage = signal<string | null>(null);
 
-  // Thượng khách đang được chọn xem hồ sơ chuyên sâu
-  readonly selectedCustomer = computed(() => {
-    const list = this.customersList();
-    if (list.length === 0) return null;
-    return (
-      list.find((c) => c.id === this.selectedCustomerId()) ||
-      list[0]
-    );
+  ngOnInit(): void {
+    const cachedProducts = this.apiService.products();
+    if (cachedProducts?.length) {
+      this.productsCatalog.set(cachedProducts);
+    }
+    this.apiService
+      .fetchProducts({ includeInactive: true })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((prods) => {
+        if (prods?.length) this.productsCatalog.set(prods);
+      });
+
+    this.refreshData(false);
+  }
+
+  refreshData(showFeedback = true): void {
+    this.authService
+      .getUsers({ role: 'CUSTOMER', limit: 100 })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((res) => {
+        this.rawUsers.set(res.items || []);
+      });
+
+    this.apiService
+      .fetchOrders()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((orders) => {
+        if (orders) {
+          this.rawOrders.set(orders);
+          if (showFeedback) {
+            this.showToast(`Đã đồng bộ ${this.customersList().length} hồ sơ khách hàng từ MongoDB.`);
+          }
+        }
+      });
+  }
+
+  /**
+   * Tổng hợp hồ sơ khách hàng 100% từ dữ liệu thật (`users` + `orders` + `perfumes`),
+   * không sinh email/mã ảo hay số phần trăm AI giả.
+   */
+  readonly customersList = computed<AdminCustomerRecord[]>(() => {
+    const users = this.rawUsers();
+    const orders = this.rawOrders();
+    const catalog = this.productsCatalog();
+
+    const records: AdminCustomerRecord[] = [];
+    const matchedOrderIds = new Set<string>();
+
+    const buildMetricsFromOrders = (custOrders: Order[]) => {
+      const validOrders = custOrders.filter((o) => o.status !== 'CANCELLED');
+      const ltv = validOrders.reduce((sum, o) => sum + (o.finalTotal ?? o.subtotal ?? 0), 0);
+      const completedOrders = custOrders.filter((o) => o.status === 'COMPLETED').length;
+      const aov = validOrders.length > 0 ? Math.round(ltv / validOrders.length) : 0;
+
+      let decantCount = 0;
+      let fullboxCount = 0;
+      const familyCounts = new Map<string, number>();
+      const addressSet = new Set<string>();
+
+      for (const o of custOrders) {
+        const addr = [o.customer?.shippingAddress, o.customer?.district, o.customer?.city]
+          .filter((x) => Boolean(x && x.trim()))
+          .join(', ');
+        if (addr) addressSet.add(addr);
+
+        for (const item of o.items || []) {
+          const isFullbox = item.isDecant === false || item.volumeMl >= 50;
+          if (isFullbox) fullboxCount += item.quantity;
+          else decantCount += item.quantity;
+
+          const prod = catalog.find(
+            (p) =>
+              p.id === item.productId ||
+              p.name.trim().toLowerCase() === (item.productName || '').trim().toLowerCase()
+          );
+          for (const fam of prod?.scentFamily || []) {
+            familyCounts.set(fam, (familyCounts.get(fam) || 0) + item.quantity);
+          }
+        }
+      }
+
+      const totalFamilyHits = Array.from(familyCounts.values()).reduce((a, b) => a + b, 0);
+      const scentPreferences: CustomerScentPref[] =
+        totalFamilyHits > 0
+          ? Array.from(familyCounts.entries())
+              .sort((a, b) => b[1] - a[1])
+              .slice(0, 4)
+              .map(([family, count]) => ({
+                family,
+                count,
+                percent: Math.round((count / totalFamilyHits) * 100),
+              }))
+          : [];
+
+      const orderSummaries: CustomerOrderSummary[] = [...custOrders]
+        .sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime())
+        .map((o) => {
+          const statusMap: Record<string, { key: CustomerOrderSummary['statusKey']; label: string }> = {
+            PENDING_DECANT: { key: 'pending', label: 'Chờ xác nhận' },
+            DECANTING: { key: 'preparing', label: 'Đang chuẩn bị' },
+            DECANTED_COMPLETED: { key: 'preparing', label: 'Đang chuẩn bị' },
+            SHIPPING: { key: 'shipping', label: 'Đang giao' },
+            COMPLETED: { key: 'completed', label: 'Hoàn thành' },
+            CANCELLED: { key: 'cancelled', label: 'Đã hủy' },
+          };
+          const st = statusMap[o.status] || { key: 'pending', label: 'Chờ xác nhận' };
+          return {
+            id: o.id,
+            code: o.orderCode || o.id,
+            dateStr: o.createdAt ? new Date(o.createdAt).toLocaleDateString('vi-VN') : '—',
+            itemsText: (o.items || []).map((i) => `${i.quantity}× ${i.productName} (${i.volumeMl}ml)`).join(', '),
+            totalAmount: o.finalTotal ?? o.subtotal ?? 0,
+            statusKey: st.key,
+            statusLabel: st.label,
+            paymentStatusLabel:
+              o.paymentStatus === 'PAID'
+                ? 'Đã thanh toán'
+                : o.paymentStatus === 'REFUNDED'
+                  ? 'Đã hoàn tiền'
+                  : 'Chưa thanh toán',
+          };
+        });
+
+      return {
+        ltv,
+        aov,
+        completedOrders,
+        decantCount,
+        fullboxCount,
+        scentPreferences,
+        addresses: Array.from(addressSet),
+        orders: orderSummaries,
+      };
+    };
+
+    const resolveTier = (ltv: number): { tierKey: 'diamond' | 'gold' | 'member'; tierLabel: string } => {
+      if (ltv >= 10000000) return { tierKey: 'diamond', tierLabel: 'VIP Diamond' };
+      if (ltv >= 3000000) return { tierKey: 'gold', tierLabel: 'Gold Member' };
+      return { tierKey: 'member', tierLabel: 'Thành viên' };
+    };
+
+    // 1. Nạp từ bảng `user` (ERD 1.1)
+    for (const u of users) {
+      const custOrders = orders.filter(
+        (o) =>
+          o.userId === u.id ||
+          (u.phone && o.customer?.phone?.replace(/\s+/g, '') === u.phone.replace(/\s+/g, '')) ||
+          (u.email && o.customer?.email?.toLowerCase() === u.email.toLowerCase())
+      );
+      custOrders.forEach((o) => matchedOrderIds.add(o.id));
+
+      const metrics = buildMetricsFromOrders(custOrders);
+      const userAddresses = (u.addresses || [])
+        .map((a) => [a.street, a.ward, a.district, a.city].filter(Boolean).join(', '))
+        .filter(Boolean);
+      const mergedAddresses = Array.from(new Set([...userAddresses, ...metrics.addresses]));
+      const { tierKey, tierLabel } = resolveTier(metrics.ltv);
+
+      records.push({
+        id: u.id,
+        isRegisteredUser: true,
+        name: u.name,
+        initials: this.buildInitials(u.name),
+        avatarUrl: u.avatarUrl || '',
+        email: u.email || '—',
+        phone: u.phone || 'Chưa cập nhật',
+        tierKey,
+        tierLabel,
+        isActive: u.isActive !== false,
+        joinedDate: u.joinedDate || '—',
+        addresses: mergedAddresses,
+        totalOrders: custOrders.length,
+        completedOrders: metrics.completedOrders,
+        ltv: metrics.ltv,
+        aov: metrics.aov,
+        decantCount: metrics.decantCount,
+        fullboxCount: metrics.fullboxCount,
+        scentPreferences: metrics.scentPreferences,
+        orders: metrics.orders,
+      });
+    }
+
+    // 2. Gom các đơn hàng phát sinh có người nhận chưa có bản ghi CUSTOMER riêng trong `users`
+    const orphanGroups = new Map<string, Order[]>();
+    for (const o of orders) {
+      if (matchedOrderIds.has(o.id)) continue;
+      const key =
+        o.customer?.phone?.replace(/\s+/g, '') ||
+        o.customer?.email?.trim().toLowerCase() ||
+        o.customer?.name?.trim().toLowerCase() ||
+        o.id;
+      const list = orphanGroups.get(key) || [];
+      list.push(o);
+      orphanGroups.set(key, list);
+    }
+
+    for (const [key, groupOrders] of orphanGroups) {
+      const sample = groupOrders[0];
+      const metrics = buildMetricsFromOrders(groupOrders);
+      const { tierKey, tierLabel } = resolveTier(metrics.ltv);
+      const name = sample.customer?.name || 'Khách đặt hàng';
+
+      records.push({
+        id: sample.userId || `GUEST-${key.slice(-6).toUpperCase()}`,
+        isRegisteredUser: false,
+        name,
+        initials: this.buildInitials(name),
+        avatarUrl: '',
+        email: sample.customer?.email || 'Chưa cung cấp email',
+        phone: sample.customer?.phone || 'Chưa cập nhật',
+        tierKey,
+        tierLabel,
+        isActive: true,
+        joinedDate: sample.createdAt ? new Date(sample.createdAt).toLocaleDateString('vi-VN') : '—',
+        addresses: metrics.addresses,
+        totalOrders: groupOrders.length,
+        completedOrders: metrics.completedOrders,
+        ltv: metrics.ltv,
+        aov: metrics.aov,
+        decantCount: metrics.decantCount,
+        fullboxCount: metrics.fullboxCount,
+        scentPreferences: metrics.scentPreferences,
+        orders: metrics.orders,
+      });
+    }
+
+    return records.sort((a, b) => b.ltv - a.ltv || b.totalOrders - a.totalOrders);
   });
 
-  // Danh sách khách hàng đã lọc
-  readonly filteredCustomers = computed(() => {
+  // --- 4 KPI THẬT 100% TỪ MONGODB ---
+  readonly totalCustomersCount = computed(() => this.customersList().length);
+  readonly activeCustomersCount = computed(() => this.customersList().filter((c) => c.isActive).length);
+  readonly lockedCustomersCount = computed(() => this.customersList().filter((c) => !c.isActive).length);
+  readonly buyingCustomersCount = computed(() => this.customersList().filter((c) => c.totalOrders > 0).length);
+
+  readonly conversionRate = computed(() => {
+    const total = this.totalCustomersCount();
+    if (total === 0) return 0;
+    return Math.round((this.buyingCustomersCount() / total) * 100);
+  });
+
+  readonly totalCustomersLtv = computed(() =>
+    this.customersList().reduce((sum, c) => sum + c.ltv, 0)
+  );
+
+  readonly averageCustomerLtv = computed(() => {
+    const buyers = this.buyingCustomersCount();
+    if (buyers === 0) return 0;
+    return Math.round(this.totalCustomersLtv() / buyers);
+  });
+
+  // --- LỌC & PHÂN TRANG ---
+  readonly filteredCustomers = computed<AdminCustomerRecord[]>(() => {
     const q = this.searchQuery().toLowerCase().trim();
-    const seg = this.segmentFilter();
-    const olf = this.olfactoryFilter();
+    const tier = this.tierFilter();
     const status = this.statusFilter();
-    const quickTag = this.activeQuickTag();
 
     return this.customersList().filter((c) => {
-      // 1. Tìm kiếm text
       const matchQ =
         !q ||
         c.name.toLowerCase().includes(q) ||
-        c.code.toLowerCase().includes(q) ||
-        c.phone.includes(q) ||
-        c.email.toLowerCase().includes(q) ||
-        c.city.toLowerCase().includes(q);
-
-      // 2. Phân hạng VIP
-      let matchSeg = true;
-      if (seg === 'diamond') matchSeg = c.tier === 'VIP Diamond';
-      else if (seg === 'gold') matchSeg = c.tier === 'Gold Member';
-      else if (seg === 'new') matchSeg = c.tier === 'Thành viên mới';
-
-      // 3. Nhóm khứu giác
-      let matchOlf = true;
-      if (olf === 'woody') {
-        matchOlf = c.olfactoryFamilies.some((f) =>
-          /amber|boisé|oud|gỗ|trầm|smoky/i.test(f)
-        );
-      } else if (olf === 'floral') {
-        matchOlf = c.olfactoryFamilies.some((f) => /rose|iris|hoa/i.test(f));
-      } else if (olf === 'gourmand') {
-        matchOlf = c.olfactoryFamilies.some((f) => /gourmand|vanille|khói thuốc/i.test(f));
-      } else if (olf === 'citrus') {
-        matchOlf = c.olfactoryFamilies.some((f) => /citrus|aquatic|cam chanh/i.test(f));
-      }
-
-      // 4. Trạng thái hoạt động
-      let matchStatus = true;
-      if (status === 'active') matchStatus = c.status === 'active' || c.status === 'new';
-      else if (status === 'locked') matchStatus = c.status === 'blacklisted';
-
-      // 5. Quick Scent Tag
-      let matchQuick = true;
-      if (quickTag) {
-        matchQuick = c.olfactoryFamilies.some((f) =>
-          f.toLowerCase().includes(quickTag.toLowerCase())
-        );
-      }
-
-      return matchQ && matchSeg && matchOlf && matchStatus && matchQuick;
+        c.id.toLowerCase().includes(q) ||
+        c.phone.toLowerCase().includes(q) ||
+        c.email.toLowerCase().includes(q);
+      const matchTier = tier === 'all' || c.tierKey === tier;
+      const matchStatus =
+        status === 'all' || (status === 'active' && c.isActive) || (status === 'locked' && !c.isActive);
+      return matchQ && matchTier && matchStatus;
     });
   });
 
-  // --- PHÂN TRANG (PAGINATION) ---
-  readonly currentPage = signal<number>(1);
-  readonly pageSize = signal<number>(5);
-
-  /** Danh sách khách hàng cắt theo trang */
-  readonly pagedCustomers = computed<HauteCustomer[]>(() => {
+  readonly pagedCustomers = computed<AdminCustomerRecord[]>(() => {
     const start = (this.currentPage() - 1) * this.pageSize();
     return this.filteredCustomers().slice(start, start + this.pageSize());
   });
 
-  ngOnInit(): void {
-    // 1. Tải danh sách người dùng khách hàng từ API MongoDB
-    this.authService
-      .getUsers({ role: 'CUSTOMER' })
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((res) => {
-        if (res.items && res.items.length > 0) {
-          const mapped = res.items.map((u) => this.mapUserToCustomer(u));
-          this.customersList.set(mapped);
-          if (!this.selectedCustomerId()) {
-            this.selectedCustomerId.set(mapped[0].id);
-          }
-        }
-        // 2. Đồng bộ đơn hàng để cập nhật LTV và hành trình mua hàng
-        this.apiService
-          .fetchOrders()
-          .pipe(takeUntilDestroyed(this.destroyRef))
-          .subscribe((orders) => {
-            if (orders && orders.length > 0) {
-              this.syncCustomersFromOrders(orders);
-            }
-          });
-      });
-  }
+  readonly selectedCustomer = computed<AdminCustomerRecord | null>(() => {
+    const id = this.selectedCustomerId();
+    if (!id) return null;
+    return this.customersList().find((c) => c.id === id) || null;
+  });
 
-  private mapUserToCustomer(u: UserProfile): HauteCustomer {
-    const initials = (u.name || 'KH')
-      .split(' ')
-      .map((w) => w[0])
-      .join('')
-      .slice(0, 2)
-      .toUpperCase();
-
-    const tier: 'VIP Diamond' | 'Gold Member' | 'Thành viên mới' =
-      u.tier === 'DIAMOND'
-        ? 'VIP Diamond'
-        : u.tier === 'GOLD'
-          ? 'Gold Member'
-          : 'Thành viên mới';
-
-    return {
-      id: u.id,
-      code: u.memberCode || `#KH-${u.id.slice(-4)}`,
-      name: u.name,
-      avatar: u.avatarUrl,
-      initials,
-      tier,
-      city: u.city || 'TP. Hồ Chí Minh',
-      phone: u.phone,
-      email: u.email,
-      ltv: 0,
-      decantCount: 0,
-      fullboxCount: 0,
-      isBlacklisted: false,
-      olfactoryFamilies: ['Hổ phách', 'Gỗ quý'],
-      lastActive: 'Hôm nay',
-      status: 'active',
-      statusLabel: 'Hoạt động',
-      joinDate: u.joinedDate
-        ? new Date(u.joinedDate).toLocaleDateString('vi-VN', { month: '2-digit', year: 'numeric' })
-        : '10/2026',
-      branch: 'Salon Privé Q.1',
-      loyaltyTierLabel: u.tierLabel || 'Privé Member',
-      rewardPoints: u.points || 0,
-      aov: 0,
-      olfactoryDistribution: [
-        { name: 'Hổ phách & Gỗ (Amber & Woody)', percent: 50, colorType: 'primary' },
-        { name: 'Gia vị phương Đông (Spicy Oriental)', percent: 30, colorType: 'tertiary' },
-        { name: 'Cam chanh tươi mát (Citrus Fresh)', percent: 20, colorType: 'outline' },
-      ],
-      journeyHistory: [],
-      sommelierNotes: {
-        author: 'Sommelier Atelier',
-        quote: 'Hội viên đăng ký tài khoản trải nghiệm mùi hương tại Authentic.',
-      },
-    };
-  }
-
-  private syncCustomersFromOrders(orders: Order[]): void {
-    const orderGroups = new Map<string, Order[]>();
-    for (const ord of orders) {
-      const key =
-        ord.customer?.phone?.trim() ||
-        ord.customer?.email?.trim() ||
-        ord.customer?.name?.trim();
-      if (!key) continue;
-      const existing = orderGroups.get(key) || [];
-      existing.push(ord);
-      orderGroups.set(key, existing);
-    }
-
-    this.customersList.update((current) => {
-      const updated = [...current];
-
-      for (const [, custOrders] of orderGroups) {
-        const first = custOrders[0];
-        const custInfo = first.customer;
-        const totalSpent = custOrders.reduce((sum, o) => sum + (o.finalTotal || o.subtotal || 0), 0);
-        let decantCount = 0;
-        let fullboxCount = 0;
-        const journeys: CustomerJourneyItem[] = [];
-
-        for (const o of custOrders) {
-          for (const item of o.items || []) {
-            const isFullbox = !item.isDecant || item.volumeMl >= 50;
-            if (isFullbox) {
-              fullboxCount += item.quantity;
-            } else {
-              decantCount += item.quantity;
-            }
-            if (journeys.length < 3) {
-              journeys.push({
-                brand: item.brand || 'Niche Brand',
-                perfume: item.productName || 'Nước hoa Niche',
-                stageBadge1: isFullbox ? 'Fullbox Seal' : `Chiết ${item.volumeMl}ml`,
-                timeAgo: o.createdAt
-                  ? new Date(o.createdAt).toLocaleDateString('vi-VN')
-                  : 'Đơn mới',
-              });
-            }
-          }
-        }
-
-        const matchIdx = updated.findIndex(
-          (c) =>
-            (custInfo.phone && c.phone === custInfo.phone) ||
-            (custInfo.email && c.email.toLowerCase() === custInfo.email.toLowerCase()) ||
-            c.name.toLowerCase() === (custInfo.name || '').toLowerCase()
-        );
-
-        if (matchIdx !== -1) {
-          const c = updated[matchIdx];
-          updated[matchIdx] = {
-            ...c,
-            ltv: Math.max(c.ltv, totalSpent),
-            decantCount: Math.max(c.decantCount, decantCount),
-            fullboxCount: Math.max(c.fullboxCount, fullboxCount),
-            aov: Math.round(totalSpent / custOrders.length),
-            journeyHistory: journeys.length > 0 ? journeys : c.journeyHistory,
-          };
-        } else {
-          const custName = custInfo.name || 'Khách Hàng Mới';
-          const initials =
-            custName
-              .split(' ')
-              .map((w) => w[0])
-              .join('')
-              .slice(0, 2)
-              .toUpperCase() || 'KH';
-
-          const tier: HauteCustomer['tier'] =
-            totalSpent >= 50000000
-              ? 'VIP Diamond'
-              : totalSpent >= 10000000
-                ? 'Gold Member'
-                : 'Thành viên mới';
-
-          updated.unshift({
-            id: `cust-${Date.now()}-${Math.floor(Math.random() * 100)}`,
-            code: `#KH-${Math.floor(1000 + Math.random() * 9000)}`,
-            name: custName,
-            initials,
-            tier,
-            city: custInfo.city || custInfo.district || custInfo.shippingAddress || 'Hà Nội / TP.HCM',
-            phone: custInfo.phone || '0900 000 000',
-            email: custInfo.email || `${initials.toLowerCase()}@client.vn`,
-            ltv: totalSpent,
-            decantCount,
-            fullboxCount,
-            olfactoryFamilies: ['Haute Niche', 'Atelier Decant'],
-            lastActive: 'Hôm nay',
-            status: 'active',
-            statusLabel: 'Hoạt động',
-            joinDate: new Date().toLocaleDateString('vi-VN'),
-            branch: 'Online Store & Salon Privé',
-            loyaltyTierLabel: tier === 'VIP Diamond' ? 'Diamond Privé' : 'Member Privé',
-            rewardPoints: Math.floor(totalSpent / 10000),
-            aov: Math.round(totalSpent / custOrders.length),
-            olfactoryDistribution: [
-              { name: 'Nước hoa Niche Privé', percent: 60, colorType: 'primary' },
-              { name: 'Hương gỗ & Hổ phách', percent: 40, colorType: 'secondary' },
-            ],
-            journeyHistory: journeys,
-            sommelierNotes: {
-              author: 'Atelier CRM Synchronizer',
-              quote: 'Khách hàng thượng lưu phát sinh đơn mua hàng thực tế qua hệ thống Authentic.',
-            },
-          });
-        }
-      }
-
-      return updated;
-    });
-  }
-
-  selectCustomer(cust: HauteCustomer): void {
+  openCustomerDrawer(cust: AdminCustomerRecord): void {
     this.selectedCustomerId.set(cust.id);
+    this.isDrawerOpen.set(true);
   }
 
-  filterByQuickTag(tag: string): void {
-    if (this.activeQuickTag() === tag) {
-      this.activeQuickTag.set(null);
-    } else {
-      this.activeQuickTag.set(tag);
-      this.showToast(`Đã lọc danh sách theo nốt hương "${tag}"`);
-    }
+  closeCustomerDrawer(): void {
+    this.isDrawerOpen.set(false);
+  }
+
+  onFilterChange(): void {
+    this.currentPage.set(1);
   }
 
   resetFilters(): void {
     this.searchQuery.set('');
-    this.segmentFilter.set('all');
-    this.olfactoryFilter.set('all');
+    this.tierFilter.set('all');
     this.statusFilter.set('all');
-    this.activeQuickTag.set(null);
-    this.showToast('Đã thiết lập lại toàn bộ bộ lọc hồ sơ khách hàng!');
+    this.currentPage.set(1);
   }
 
-  exportVipExcel(): void {
-    this.showToast('Đang kết xuất danh sách Thượng Khách VIP (Excel mã hóa)... (0.3s)');
-  }
-
-  viewAllCustomerOrders(customerId?: string): void {
-    const cust = this.selectedCustomer();
-    if (!cust) return;
-    this.showToast(`Đang tải toàn bộ lịch sử 10 đơn hàng của thượng khách ${cust.name} (#${cust.code})`);
-  }
-
-  sendPrivateSaleNotice(): void {
-    this.showToast('Đã mở cổng gửi thư mời Private Sale kín qua Zalo ZNS & Email cá nhân!');
-  }
-
-  openAddCustomerModal(): void {
-    this.showToast('Mở biểu mẫu tiếp nhận & ghi nhận Thượng Khách mới tại Salon...');
-  }
-
-  createSalonBooking(): void {
-    const cust = this.selectedCustomer();
-    if (!cust) return;
-    this.showToast(`Đã tạo lịch hẹn thẩm hương tại Salon Privé Q.1 cho quý khách ${cust.name}!`);
-  }
-
-  sendExclusiveVoucher(cust?: HauteCustomer): void {
-    const target = cust || this.selectedCustomer();
-    if (!target) return;
-    this.showToast(`Đã phát hành mã Voucher độc quyền -15% gửi đến ${target.name} (${target.phone})!`);
-  }
-
-  toggleAccountLock(cust?: HauteCustomer): void {
-    const target = cust || this.selectedCustomer();
-    if (!target) return;
-    const isCurrentlyBlacklisted = target.status === 'blacklisted';
-
-    this.customersList.update((list) =>
-      list.map((c) => {
-        if (c.id === target.id) {
-          if (isCurrentlyBlacklisted) {
-            return {
-              ...c,
-              status: 'active',
-              statusLabel: 'Hoạt động',
-              tier: 'Gold Member',
-              isBlacklisted: false,
-            };
-          } else {
-            return {
-              ...c,
-              status: 'blacklisted',
-              statusLabel: 'Blacklist',
-              tier: 'Đã Khóa',
-              isBlacklisted: true,
-            };
-          }
-        }
-        return c;
-      })
-    );
-
-    if (isCurrentlyBlacklisted) {
-      this.showToast(`Đã gỡ khóa tài khoản cho khách hàng ${target.name}.`);
-    } else {
-      this.showToast(`Đã khóa tài khoản và đưa khách hàng ${target.name} vào danh sách Blacklist.`);
+  /** Khóa / Mở khóa tài khoản khách hàng trực tiếp xuống MongoDB (`PATCH /api/v1/users/:id/status`) */
+  toggleAccountLock(cust: AdminCustomerRecord): void {
+    if (this.isUpdating()) return;
+    if (!cust.isRegisteredUser) {
+      this.showToast('Hồ sơ này chưa đăng ký tài khoản thành viên (chỉ phát sinh từ đơn cũ).');
+      return;
     }
+
+    const nextActive = !cust.isActive;
+    this.isUpdating.set(true);
+
+    this.authService
+      .updateUserStatus(cust.id, nextActive)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((updated) => {
+        this.isUpdating.set(false);
+        if (updated) {
+          this.rawUsers.update((list) =>
+            list.map((u) => (u.id === cust.id ? { ...u, isActive: nextActive } : u))
+          );
+          this.showToast(
+            nextActive
+              ? `Đã mở khóa tài khoản "${cust.name}" và lưu vào MongoDB.`
+              : `Đã khóa tài khoản "${cust.name}" (chặn đăng nhập) và lưu vào MongoDB.`
+          );
+        } else {
+          this.showToast('Không thể cập nhật trạng thái tài khoản. Hãy khởi động lại Backend nếu vừa thêm API.');
+        }
+      });
+  }
+
+  copyText(value: string, label: string): void {
+    if (!value || value === '—') return;
+    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+      navigator.clipboard.writeText(value).catch(() => {});
+    }
+    this.showToast(`Đã sao chép ${label}: ${value}`);
+  }
+
+  /** Xuất danh sách khách hàng thật ra file CSV chuẩn UTF-8 */
+  exportCustomersCsv(): void {
+    const list = this.filteredCustomers();
+    const rows = [
+      ['Mã KH', 'Họ tên', 'SĐT', 'Email', 'Hạng', 'Số đơn', 'Chiết', 'Fullbox', 'Tổng chi tiêu (LTV)', 'Trạng thái'],
+      ...list.map((c) => [
+        c.id,
+        c.name,
+        c.phone,
+        c.email,
+        c.tierLabel,
+        String(c.totalOrders),
+        String(c.decantCount),
+        String(c.fullboxCount),
+        String(c.ltv),
+        c.isActive ? 'Đang hoạt động' : 'Tạm khóa',
+      ]),
+    ];
+    const csv = '\uFEFF' + rows.map((r) => r.map((v) => `"${v.replace(/"/g, '""')}"`).join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `authentic-customers-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    this.showToast(`Đã xuất file CSV gồm ${list.length} khách hàng!`);
+  }
+
+  private buildInitials(name: string): string {
+    const parts = (name || 'KH').trim().split(/\s+/).filter(Boolean);
+    if (parts.length >= 2) {
+      return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+    }
+    return (parts[0] || 'KH').slice(0, 2).toUpperCase();
   }
 
   showToast(msg: string): void {

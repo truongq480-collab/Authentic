@@ -3,13 +3,18 @@
  * @description Unit tests cho AuthService (Xác thực, JWT, Đăng ký, Đăng nhập).
  */
 
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import jwt from 'jsonwebtoken';
 import { AuthService } from './auth.service';
 import { AuthJwtPayload } from '../middlewares/auth.middleware';
+import { UserModel } from '../models';
 
 describe('AuthService', () => {
   const service = new AuthService();
+
+  beforeEach(() => {
+    vi.restoreAllMocks();
+  });
 
   it('phải tạo AuthService instance thành công với các phương thức cốt lõi', () => {
     expect(service).toBeDefined();
@@ -61,5 +66,35 @@ describe('AuthService', () => {
     expect(formatted.tierLabel).toBe('VIP Gold');
     expect(formatted.points).toBe(1500);
     expect(formatted.phone).toBe('0912345678');
+  });
+
+  it('phải cập nhật được trạng thái khóa/mở khóa tài khoản khách hàng (isActive)', async () => {
+    const mockCustomer: any = {
+      id: 'USR-CUST-100',
+      name: 'Trần Thị Khách',
+      email: 'khach@authentic.vn',
+      phone: '0911222333',
+      role: 'CUSTOMER',
+      isActive: true,
+      addresses: [],
+    };
+    vi.spyOn(UserModel, 'findOne').mockResolvedValue(mockCustomer);
+    vi.spyOn(UserModel, 'findOneAndUpdate').mockResolvedValue({ ...mockCustomer, isActive: false });
+
+    const updated = await service.updateUserStatus('USR-CUST-100', false);
+    expect(updated.id).toBe('USR-CUST-100');
+    expect((updated as unknown as Record<string, unknown>)['isActive']).toBe(false);
+  });
+
+  it('phải chặn khóa tài khoản Quản trị viên (ADMIN)', async () => {
+    vi.spyOn(UserModel, 'findOne').mockResolvedValue({
+      id: 'USR-ADMIN-01',
+      role: 'ADMIN',
+      isActive: true,
+    } as any);
+
+    await expect(service.updateUserStatus('USR-ADMIN-01', false)).rejects.toThrow(
+      'Không thể khóa tài khoản Quản trị viên'
+    );
   });
 });

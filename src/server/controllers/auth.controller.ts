@@ -115,6 +115,24 @@ export class AuthController {
       next(error);
     }
   }
+
+  /**
+   * Khóa / Mở khóa tài khoản khách hàng (ERD Bảng 1.1: user.is_active)
+   * PATCH /api/v1/users/:id/status
+   */
+  async updateUserStatus(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const id = req.params['id'] as string;
+      const isActive = Boolean(req.body?.isActive);
+      const updated = await authService.updateUserStatus(id, isActive);
+      res.status(200).json({
+        success: true,
+        data: updated,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
 }
 
 export const authController = new AuthController();

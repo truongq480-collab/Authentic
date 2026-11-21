@@ -6,137 +6,80 @@
   flex-direction: column;
   gap: $space-lg;
   width: 100%;
-  max-width: 1720px;
-  margin: 0 auto;
   color: $text-primary;
 
-  // TOAST POPUP
-  &__toast {
-    position: fixed;
-    bottom: 24px;
-    right: 24px;
-    z-index: 1000;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 12px 20px;
-    background-color: $color-obsidian;
-    color: $color-gold-light;
-    border-left: 3px solid $color-primary;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-    font-size: 13px;
-    font-weight: 500;
-    animation: toastSlideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  // 1. HEADER & BREADCRUMB
+  // 1. EDITORIAL HEADER (Consistent with Products & Orders)
   &__header {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+    align-items: flex-start;
     gap: $space-md;
-    padding-bottom: $space-sm;
-    border-bottom: 1px solid $color-surface-high;
+    padding: $space-lg;
+    background-color: $color-surface-lowest;
+    box-shadow: $shadow-sm;
+    border: 1px solid rgba($color-obsidian, 0.04);
 
-    @media (min-width: 1280px) {
+    @media (min-width: $breakpoint-desktop) {
       flex-direction: row;
-      align-items: flex-end;
+      align-items: center;
     }
   }
 
   &__header-left {
     display: flex;
     flex-direction: column;
-    gap: 8px;
-  }
-
-  &__eyebrow {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 11px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.2em;
-    color: $color-primary;
-  }
-
-  &__eyebrow-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background-color: $color-primary;
-  }
-
-  &__eyebrow-sep {
-    color: $color-surface-dim;
-  }
-
-  &__eyebrow-sub {
-    color: $text-secondary;
-    font-weight: 400;
-    text-transform: none;
-    letter-spacing: normal;
-  }
-
-  &__title-row {
-    display: flex;
-    align-items: baseline;
-    gap: 16px;
-    flex-wrap: wrap;
+    gap: 4px;
+    min-width: 0;
   }
 
   &__title {
-    font-size: 28px;
-    font-weight: 400;
-    letter-spacing: -0.02em;
-    color: $text-primary;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: $color-obsidian;
     margin: 0;
-
-    @media (min-width: 1280px) {
-      font-size: 36px;
-    }
+    line-height: 1.25;
   }
 
-  &__title-sub {
-    font-size: 11px;
-    color: $text-muted;
-    text-transform: uppercase;
-    letter-spacing: 0.15em;
+  &__subtitle {
+    font-size: 12px;
+    color: $text-secondary;
+    margin: 0;
   }
 
   &__header-actions {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
     gap: 10px;
+    flex-shrink: 0;
   }
 
   &__btn-secondary {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    padding: 10px 16px;
-    background-color: $color-surface-container-low;
-    color: $text-primary;
+    gap: 6px;
+    padding: 9px 14px;
+    background-color: $color-surface-container;
+    color: $color-obsidian;
     font-size: 11px;
-    font-weight: 500;
-    letter-spacing: 0.05em;
-    border: none;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    border: 1px solid rgba($color-obsidian, 0.08);
     cursor: pointer;
-    box-shadow: $shadow-xs;
-    transition: background-color 0.2s ease;
+    white-space: nowrap;
 
     &:hover {
-      background-color: $color-surface-container;
+      background-color: $color-surface-high;
     }
   }
 
   &__btn-primary {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    padding: 10px 20px;
+    gap: 6px;
+    padding: 9px 16px;
     background-color: $color-primary;
     color: $color-surface-lowest;
     font-size: 11px;
@@ -145,156 +88,122 @@
     letter-spacing: 0.08em;
     border: none;
     cursor: pointer;
-    box-shadow: 0 4px 12px rgba(140, 94, 40, 0.2);
-    transition: all 0.2s ease;
+    white-space: nowrap;
 
     &:hover {
       background-color: $color-primary-dark;
-      box-shadow: 0 6px 16px rgba(140, 94, 40, 0.3);
     }
   }
 
-  // 2. KPI GRID
+  // 2. 4 EQUALIZED KPI CARDS
   &__kpi-grid {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 16px;
+    gap: $space-md;
 
-    @media (min-width: 640px) {
-      grid-template-columns: repeat(2, 1fr);
+    @media (min-width: $breakpoint-mobile) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    @media (min-width: 1280px) {
-      grid-template-columns: repeat(4, 1fr);
+    @media (min-width: 1024px) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
     }
   }
 
   &__kpi-card {
     background-color: $color-surface-lowest;
-    padding: 22px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
+    padding: 18px 20px;
     box-shadow: $shadow-sm;
-    border: 1px solid rgba(220, 218, 213, 0.3);
-  }
-
-  &__kpi-top {
+    border: 1px solid rgba($color-obsidian, 0.04);
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-between;
     gap: 12px;
+    min-width: 0;
+  }
+
+  &__kpi-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
   }
 
   &__kpi-label {
-    font-size: 10px;
-    font-weight: 600;
-    letter-spacing: 0.16em;
+    font-size: 11px;
+    font-weight: 700;
     text-transform: uppercase;
-    color: $text-muted;
-  }
-
-  &__kpi-icon-box {
-    width: 36px;
-    height: 36px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background-color: $color-surface-container;
-    color: $color-primary;
-
-    &--tertiary {
-      color: $color-tertiary;
-    }
-
-    &--error {
-      background-color: $color-error-container;
-      color: $color-error;
-    }
-  }
-
-  &__kpi-middle {
-    margin-top: 14px;
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-  }
-
-  &__kpi-value {
-    font-size: 30px;
-    font-weight: 500;
-    color: $text-primary;
-    line-height: 1;
-  }
-
-  &__kpi-growth {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    font-size: 11px;
-    font-weight: 600;
-  }
-
-  &__kpi-sub-tag {
-    font-size: 11px;
-    font-weight: 500;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.1em;
+    color: $color-secondary;
+    white-space: nowrap;
   }
 
   &__kpi-val-group {
     display: flex;
     align-items: baseline;
     gap: 6px;
+    white-space: nowrap;
+  }
+
+  &__kpi-value {
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.15;
+    color: $color-obsidian;
+    font-variant-numeric: tabular-nums;
   }
 
   &__kpi-unit {
-    font-size: 11px;
-    color: $text-muted;
+    font-size: 12px;
+    color: $color-primary;
+    font-weight: 500;
   }
 
-  &__risk-tag {
-    padding: 2px 8px;
-    background-color: $color-error-container;
-    color: $color-error;
-    font-size: 10px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-  }
-
-  &__kpi-bottom {
-    margin-top: 14px;
-    padding: 8px 10px;
-    background-color: $color-surface-container-low;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+  &__kpi-sub {
     font-size: 11px;
     color: $text-secondary;
-  }
-
-  &__mini-bar-track {
-    margin-top: 14px;
-    width: 100%;
-    height: 6px;
-    background-color: $color-surface-container;
+    margin: 0;
+    white-space: nowrap;
     overflow: hidden;
+    text-overflow: ellipsis;
   }
 
-  &__mini-bar-fill {
-    height: 100%;
-    background-color: $color-primary;
-    transition: width 0.6s ease;
+  &__kpi-icon-box {
+    width: 42px;
+    height: 42px;
+    background-color: $color-surface-container;
+    color: $color-obsidian;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    &--primary {
+      color: $color-primary;
+    }
+
+    &--success {
+      background-color: rgba(21, 128, 61, 0.1);
+      color: #15803d;
+    }
+
+    &--error {
+      background-color: rgba(186, 26, 26, 0.1);
+      color: $color-error;
+    }
+
+    &--tertiary {
+      background-color: rgba(204, 167, 48, 0.18);
+      color: #574500;
+    }
   }
 
   // 3. FILTER BAR
   &__filter-bar {
     background-color: $color-surface-lowest;
-    padding: 16px 20px;
+    padding: 14px 18px;
     box-shadow: $shadow-sm;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
+    border: 1px solid rgba($color-obsidian, 0.04);
   }
 
   &__filter-grid {
@@ -302,278 +211,154 @@
     grid-template-columns: 1fr;
     gap: 12px;
 
-    @media (min-width: 768px) {
-      grid-template-columns: repeat(12, 1fr);
+    @media (min-width: 1024px) {
+      grid-template-columns: minmax(260px, 1.8fr) minmax(180px, 1fr) minmax(180px, 1fr) auto;
+      align-items: center;
     }
   }
 
   &__search-wrap {
     position: relative;
-    grid-column: span 1;
-
-    @media (min-width: 768px) {
-      grid-column: span 4;
-    }
+    display: flex;
+    align-items: center;
   }
 
   &__search-icon {
     position: absolute;
     left: 12px;
-    top: 50%;
-    transform: translateY(-50%);
-    color: $text-muted;
     font-size: 18px;
+    color: $color-secondary;
     pointer-events: none;
   }
 
   &__search-input {
     width: 100%;
-    background-color: $color-surface-container-low;
-    border: 1px solid transparent;
     padding: 9px 12px 9px 38px;
+    background-color: $color-surface-low;
+    border: 1px solid rgba($color-obsidian, 0.08);
     font-size: 12px;
-    color: $text-primary;
-    transition: all 0.2s ease;
-
-    &::placeholder {
-      color: $text-muted;
-    }
+    color: $color-obsidian;
 
     &:focus {
       outline: none;
-      background-color: $color-surface-lowest;
       border-color: $color-primary;
-    }
-  }
-
-  &__select-wrap {
-    position: relative;
-    grid-column: span 1;
-
-    @media (min-width: 768px) {
-      &:nth-child(2), &:nth-child(3) {
-        grid-column: span 3;
-      }
-      &:nth-child(4) {
-        grid-column: span 2;
-      }
     }
   }
 
   &__select {
     width: 100%;
-    appearance: none;
-    background-color: $color-surface-container-low;
-    border: 1px solid transparent;
-    padding: 9px 32px 9px 12px;
+    padding: 9px 12px;
+    background-color: $color-surface-low;
+    border: 1px solid rgba($color-obsidian, 0.08);
     font-size: 12px;
-    color: $text-primary;
+    color: $color-obsidian;
     cursor: pointer;
-    transition: background-color 0.2s ease;
 
     &:focus {
       outline: none;
-      background-color: $color-surface-container;
       border-color: $color-primary;
     }
   }
 
-  &__select-arrow {
-    position: absolute;
-    right: 10px;
-    top: 50%;
-    transform: translateY(-50%);
-    color: $text-muted;
-    font-size: 18px;
-    pointer-events: none;
-  }
-
-  &__scent-pills-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-    padding-top: 6px;
-    font-size: 11px;
-  }
-
-  &__pills-label {
-    font-size: 10px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.15em;
-    color: $text-muted;
-    margin-right: 4px;
-  }
-
-  &__scent-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 4px 10px;
-    background-color: $color-surface-container-low;
-    color: $text-secondary;
-    border: none;
-    font-size: 11px;
-    cursor: pointer;
-    transition: all 0.2s ease;
-
-    &:hover {
-      background-color: $color-surface-container;
-      color: $text-primary;
-    }
-
-    &--active {
-      background-color: $color-surface-container-high;
-      color: $color-obsidian;
-      font-weight: 600;
-      box-shadow: $shadow-xs;
-    }
-  }
-
-  &__pill-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-
-    &--primary {
-      background-color: $color-primary;
-    }
-    &--secondary {
-      background-color: $color-secondary;
-    }
-    &--tertiary {
-      background-color: $color-tertiary;
-    }
-    &--outline {
-      background-color: $text-muted;
-    }
-  }
-
-  &__btn-reset-filter {
-    margin-left: auto;
-    background: none;
-    border: none;
+  &__btn-reset {
+    padding: 9px 16px;
+    background-color: $color-surface-container;
+    color: $color-obsidian;
+    border: 1px solid rgba($color-obsidian, 0.08);
     font-size: 11px;
     font-weight: 600;
-    color: $color-primary;
     text-transform: uppercase;
     letter-spacing: 0.08em;
     cursor: pointer;
+    white-space: nowrap;
 
     &:hover {
-      text-decoration: underline;
+      background-color: $color-surface-high;
     }
   }
 
-  // 4. TWO-COLUMN ASYMMETRICAL GRID
-  &__split-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 24px;
-    align-items: start;
-
-    @media (min-width: 1024px) {
-      grid-template-columns: repeat(12, 1fr);
-    }
-  }
-
-  // LEFT COLUMN: TABLE (8 COLS)
+  // 4. FULL-WIDTH TABLE
   &__table-section {
-    grid-column: span 1;
     background-color: $color-surface-lowest;
     box-shadow: $shadow-sm;
-    display: flex;
-    flex-direction: column;
-
-    @media (min-width: 1024px) {
-      grid-column: span 8;
-    }
+    border: 1px solid rgba($color-obsidian, 0.04);
   }
 
   &__table-bar {
-    padding: 16px 20px;
-    background-color: $color-surface-container-low;
+    padding: 14px 18px;
+    border-bottom: 1px solid $color-surface-container;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    flex-wrap: wrap;
     gap: 12px;
   }
 
   &__table-title-wrap {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 8px;
   }
 
   &__table-title {
-    font-size: 16px;
-    font-weight: 500;
-    color: $text-primary;
     margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: $color-obsidian;
   }
 
-  &__table-badge {
-    padding: 2px 8px;
-    background-color: $color-surface-container;
-    color: $color-primary;
-    font-size: 10px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-  }
-
-  &__table-sort {
-    display: flex;
-    align-items: center;
-    gap: 6px;
+  &__table-counter {
     font-size: 11px;
-    color: $text-muted;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: $color-secondary;
   }
 
   &__table-wrap {
+    width: 100%;
     overflow-x: auto;
   }
 
   &__table {
     width: 100%;
     border-collapse: collapse;
-    text-align: left;
-    font-size: 12px;
+    table-layout: fixed;
 
-    thead tr {
-      background-color: $color-surface-container;
-      font-size: 10px;
+    th {
+      padding: 11px 14px;
+      text-align: left;
+      font-size: 11px;
+      font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.14em;
-      color: $text-muted;
+      letter-spacing: 0.08em;
+      color: $color-secondary;
+      background-color: $color-surface-low;
+      border-bottom: 1px solid $color-surface-container;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 13px 14px;
+      vertical-align: middle;
+      border-bottom: 1px solid rgba($color-obsidian, 0.05);
+      font-size: 12px;
     }
   }
 
   &__tr {
     cursor: pointer;
-    transition: background-color 0.2s ease;
-    border-bottom: 1px solid rgba(220, 218, 213, 0.25);
+    transition: background-color 0.15s ease;
 
     &:hover {
-      background-color: $color-surface-container-low;
+      background-color: rgba($color-surface-low, 0.8);
     }
 
     &--selected {
       background-color: rgba($color-primary, 0.06);
-
-      &:hover {
-        background-color: rgba($color-primary, 0.09);
-      }
+      box-shadow: inset 3px 0 0 $color-primary;
     }
 
-    &--blacklisted {
-      background-color: rgba($color-error, 0.05);
-
-      &:hover {
-        background-color: rgba($color-error, 0.08);
-      }
+    &--locked {
+      opacity: 0.72;
     }
   }
 
@@ -581,50 +366,27 @@
     display: flex;
     align-items: center;
     gap: 12px;
+    min-width: 0;
   }
 
-  &__avatar-container {
-    position: relative;
-    flex-shrink: 0;
-  }
-
-  &__avatar-img {
-    width: 40px;
-    height: 40px;
-    object-fit: cover;
-  }
-
+  &__avatar-img,
   &__avatar-initials {
-    width: 40px;
-    height: 40px;
-    background-color: $color-error-container;
-    color: $color-error;
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    object-fit: cover;
+    background-color: $color-surface-container;
+    color: $color-primary;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 14px;
-    font-weight: 700;
-  }
-
-  &__avatar-star {
-    position: absolute;
-    bottom: -3px;
-    right: -3px;
-    width: 14px;
-    height: 14px;
-    background-color: $color-tertiary;
-    color: $color-surface-lowest;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 8px;
+    font-size: 12px;
     font-weight: 700;
   }
 
   &__member-text {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
+    min-width: 0;
+    flex: 1;
   }
 
   &__member-name-row {
@@ -636,711 +398,510 @@
   &__member-name {
     font-size: 13px;
     font-weight: 600;
-    color: $text-primary;
-  }
-
-  &__tier-tag {
-    padding: 1px 6px;
-    font-size: 9px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-
-    &--diamond {
-      background-color: $color-primary;
-      color: $color-surface-lowest;
-    }
-
-    &--gold {
-      background-color: $color-gold-accent;
-      color: $color-obsidian;
-    }
-
-    &--new {
-      background-color: $color-surface-container-high;
-      color: $text-secondary;
-    }
-
-    &--locked {
-      background-color: $color-error;
-      color: $color-surface-lowest;
-    }
+    color: $color-obsidian;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   &__member-code {
-    font-size: 10px;
-    color: $text-muted;
-    letter-spacing: 0.05em;
+    display: block;
+    font-size: 11px;
+    color: $text-secondary;
+    margin-top: 2px;
+  }
+
+  &__tier-tag {
+    padding: 2px 6px;
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    background-color: $color-surface-container;
+    color: $color-secondary;
+    white-space: nowrap;
+    flex-shrink: 0;
+
+    &--diamond {
+      background-color: $color-obsidian;
+      color: #e7c979;
+    }
+
+    &--gold {
+      background-color: rgba(204, 167, 48, 0.22);
+      color: #6b5200;
+    }
   }
 
   &__contact-phone {
-    font-weight: 500;
-    color: $text-primary;
-    font-size: 11px;
-  }
-
-  &__contact-email {
-    font-size: 10px;
-    color: $text-muted;
-    max-width: 130px;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    font-size: 12px;
+    font-weight: 600;
+    color: $color-obsidian;
     white-space: nowrap;
   }
 
-  &__families-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
+  &__contact-email {
+    font-size: 11px;
+    color: $text-secondary;
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
-  &__family-tag {
-    padding: 2px 6px;
-    background-color: $color-surface-container;
-    font-size: 10px;
+  &__order-breakdown {
+    font-size: 11px;
     color: $text-secondary;
-    font-weight: 500;
+    margin-top: 2px;
+    white-space: nowrap;
+  }
+
+  &__ltv {
+    font-size: 13px;
+    color: $color-obsidian;
+    white-space: nowrap;
+
+    &--zero {
+      color: $text-secondary;
+      font-weight: 500;
+    }
   }
 
   &__status-badge {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    padding: 2px 8px;
+    justify-content: center;
+    padding: 4px 10px;
     font-size: 10px;
-    letter-spacing: 0.05em;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
 
     &--active {
-      background-color: $color-surface-container-high;
-      color: $color-primary;
-      font-weight: 500;
-    }
-
-    &--new {
-      background-color: $color-surface-container;
-      color: $text-secondary;
-      font-weight: 500;
+      background-color: rgba(21, 128, 61, 0.12);
+      color: #15803d;
     }
 
     &--locked {
-      background-color: $color-error;
-      color: $color-surface-lowest;
-    }
-  }
-
-  &__status-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background-color: $color-primary;
-
-    &--pulse {
-      animation: pulseDot 1.5s infinite;
+      background-color: rgba(186, 26, 26, 0.12);
+      color: $color-error;
     }
   }
 
   &__actions-group {
-    display: flex;
+    display: inline-flex;
     align-items: center;
     justify-content: flex-end;
     gap: 6px;
   }
 
-  &__action-btn {
-    padding: 6px;
-    background-color: $color-surface-container;
-    color: $text-secondary;
-    border: none;
-    cursor: pointer;
-    display: flex;
+  &__icon-btn {
+    width: 30px;
+    height: 30px;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    transition: all 0.2s ease;
+    background: none;
+    border: 1px solid rgba($color-obsidian, 0.1);
+    color: $color-secondary;
+    cursor: pointer;
+    transition: all 0.15s ease;
 
-    &:hover {
-      color: $text-primary;
-      background-color: $color-surface-high;
-    }
-
-    &--primary {
-      background-color: $color-primary;
-      color: $color-surface-lowest;
-
-      &:hover {
-        background-color: $color-primary-dark;
-      }
-    }
-
-    &--lock {
-      &:hover {
-        color: $color-error;
-      }
-    }
-
-    &--unlock {
+    &:hover:not(:disabled) {
+      border-color: $color-obsidian;
+      color: $color-obsidian;
       background-color: $color-surface-container;
-      color: $text-primary;
+    }
 
-      &:hover {
-        background-color: $color-surface-high;
-      }
+    &--danger:hover:not(:disabled) {
+      border-color: $color-error;
+      color: $color-error;
+      background-color: rgba(186, 26, 26, 0.08);
     }
   }
 
   &__pagination-footer {
-    padding: 14px 20px;
-    background-color: $color-surface-container-low;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-size: 11px;
-    color: $text-secondary;
-    flex-wrap: wrap;
-    gap: 10px;
+    padding: 12px 16px;
+    background-color: $color-surface-low;
+    border-top: 1px solid $color-surface-container;
   }
 
-  &__pagination-controls {
-    display: flex;
-    align-items: center;
-    gap: 4px;
+  &__empty-cell {
+    padding: 40px 20px;
+    text-align: center;
   }
 
-  &__p-btn {
-    width: 28px;
-    height: 28px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background-color: $color-surface-container;
-    color: $text-primary;
-    border: none;
-    font-size: 11px;
-    cursor: pointer;
-    transition: background-color 0.2s ease;
-
-    &:hover:not(:disabled) {
-      background-color: $color-surface-high;
-    }
-
-    &:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-    }
-
-    &--active {
-      background-color: $color-primary;
-      color: $color-surface-lowest;
-      font-weight: 700;
-    }
-  }
-
-  &__p-dots {
-    padding: 0 4px;
-    color: $text-muted;
-  }
-
-  // RIGHT COLUMN: INSPECTION PANEL (4 COLS - STICKY)
-  &__inspection-panel {
-    grid-column: span 1;
-    background-color: $color-surface-lowest;
-    box-shadow: $shadow-sm;
-    padding: 24px;
+  &__empty-state {
     display: flex;
     flex-direction: column;
-    gap: 22px;
-    position: sticky;
-    top: 96px;
+    align-items: center;
+    gap: 6px;
 
-    @media (min-width: 1024px) {
-      grid-column: span 4;
+    h3 {
+      margin: 0;
+      font-size: 16px;
+      color: $color-obsidian;
+    }
+
+    p {
+      margin: 0;
+      font-size: 12px;
+      color: $text-secondary;
     }
   }
 
-  &__panel-header {
+  // 5. SLIDE-OVER DETAIL DRAWER (600px)
+  &__drawer-portal {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin: -24px -24px 0 -24px;
-    padding: 16px 24px;
-    background-color: $color-surface-container-low;
-    border-bottom: 1px solid rgba(220, 218, 213, 0.4);
+    justify-content: flex-end;
   }
 
-  &__panel-title-wrap {
+  &__drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    background-color: rgba($color-obsidian, 0.45);
+  }
+
+  &__drawer-container {
+    position: relative;
+    z-index: 101;
+    width: 100%;
+    max-width: 600px;
+    height: 100vh;
+    background-color: $color-surface-lowest;
+    box-shadow: -8px 0 32px rgba(0, 0, 0, 0.18);
     display: flex;
-    align-items: center;
-    gap: 8px;
+    flex-direction: column;
+    animation: slideInCustDrawer 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   }
 
-  &__panel-icon-dot {
-    width: 8px;
-    height: 8px;
-    background-color: $color-primary;
+  @keyframes slideInCustDrawer {
+    from {
+      transform: translateX(36px);
+      opacity: 0.4;
+    }
+    to {
+      transform: translateX(0);
+      opacity: 1;
+    }
   }
 
-  &__panel-title {
-    font-size: 15px;
-    font-weight: 600;
-    color: $text-primary;
-    margin: 0;
-  }
-
-  &__panel-tag {
-    padding: 2px 8px;
-    background-color: $color-primary;
+  &__drawer-header {
+    padding: 18px 20px;
+    background-color: $color-obsidian;
     color: $color-surface-lowest;
-    font-size: 9px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
-  }
-
-  &__identity-box {
     display: flex;
     align-items: flex-start;
-    gap: 14px;
-  }
-
-  &__id-avatar-wrap {
-    position: relative;
-    flex-shrink: 0;
-  }
-
-  &__id-avatar-img {
-    width: 64px;
-    height: 64px;
-    object-fit: cover;
-    box-shadow: $shadow-sm;
-  }
-
-  &__id-vip-badge {
-    position: absolute;
-    bottom: -3px;
-    right: -3px;
-    background-color: $color-tertiary;
-    color: $color-surface-lowest;
-    padding: 1px 4px;
-    font-size: 8px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-  }
-
-  &__id-meta {
-    flex: 1;
-    min-width: 0;
-  }
-
-  &__id-name {
-    font-size: 18px;
-    font-weight: 600;
-    color: $text-primary;
-    margin: 0;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  &__id-code {
-    font-size: 11px;
-    color: $color-primary;
-    font-weight: 500;
-    letter-spacing: 0.05em;
-    margin: 2px 0 0 0;
-  }
-
-  &__id-tags {
-    margin-top: 6px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    font-size: 10px;
-    color: $text-muted;
-    text-transform: uppercase;
-  }
-
-  &__metrics-tile-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 10px;
-    background-color: $color-surface-container-low;
-    padding: 14px;
-  }
-
-  &__tile-item {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-
-    &--border-top {
-      padding-top: 8px;
-      border-top: 1px dashed rgba(220, 218, 213, 0.7);
-    }
-  }
-
-  &__tile-label {
-    font-size: 9px;
-    color: $text-muted;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-  }
-
-  &__tile-value {
-    font-size: 14px;
-    font-weight: 600;
-  }
-
-  &__tile-num {
-    font-size: 12px;
-  }
-
-  // RADAR BARS
-  &__radar-box {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  &__radar-header {
-    display: flex;
-    align-items: center;
     justify-content: space-between;
-  }
-
-  &__radar-title {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: $text-primary;
-  }
-
-  &__radar-sub {
-    font-size: 10px;
-    font-weight: 600;
-    color: $text-muted;
-  }
-
-  &__radar-bars-card {
-    background-color: $color-surface-container-low;
-    padding: 16px;
-    display: flex;
-    flex-direction: column;
     gap: 12px;
   }
 
-  &__bar-row {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  &__bar-labels {
+  &__drawer-header-left {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  &__drawer-avatar {
+    width: 46px;
+    height: 46px;
+    background-color: rgba(255, 255, 255, 0.12);
+    color: #e7c979;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  &__drawer-eyebrow {
+    display: block;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    color: rgba(255, 255, 255, 0.65);
+  }
+
+  &__drawer-title {
+    margin: 2px 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: $color-surface-lowest;
+  }
+
+  &__drawer-sub {
     font-size: 11px;
+    color: rgba(255, 255, 255, 0.72);
   }
 
-  &__bar-name {
-    font-weight: 500;
-    color: $text-primary;
-  }
+  &__drawer-close {
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(255, 255, 255, 0.1);
+    color: $color-surface-lowest;
+    border: none;
+    cursor: pointer;
 
-  &__bar-pct {
-    font-size: 11px;
-  }
-
-  &__bar-track {
-    width: 100%;
-    height: 7px;
-    background-color: $color-surface-container;
-    overflow: hidden;
-  }
-
-  &__bar-fill {
-    height: 100%;
-    transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-
-    &--primary {
-      background-color: $color-primary;
-    }
-    &--tertiary {
-      background-color: $color-tertiary;
-    }
-    &--secondary {
-      background-color: $color-secondary;
-    }
-    &--outline {
-      background-color: $text-muted;
+    &:hover {
+      background-color: rgba(255, 255, 255, 0.22);
     }
   }
 
-  // JOURNEY BOX
-  &__journey-box {
+  &__drawer-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  &__section-box {
+    padding: 14px;
+    background-color: $color-surface-low;
+    border: 1px solid rgba($color-obsidian, 0.06);
     display: flex;
     flex-direction: column;
     gap: 10px;
   }
 
-  &__journey-header {
+  &__section-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 8px;
   }
 
-  &__journey-title {
+  &__section-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: $color-secondary;
+  }
+
+  &__contact-row {
     display: flex;
     align-items: center;
-    gap: 6px;
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: $text-primary;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 12px;
   }
 
-  &__journey-all-btn {
-    background: none;
-    border: none;
-    font-size: 10px;
-    color: $color-primary;
+  &__contact-key {
+    color: $text-secondary;
+  }
+
+  &__copy-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    background-color: $color-surface-lowest;
+    border: 1px solid rgba($color-obsidian, 0.12);
+    font-size: 12px;
+    color: $color-obsidian;
     cursor: pointer;
+
+    &:hover {
+      border-color: $color-primary;
+      color: $color-primary;
+    }
+  }
+
+  &__mini-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  &__mini-tile {
+    padding: 12px 14px;
+    background-color: $color-surface-low;
+    border: 1px solid rgba($color-obsidian, 0.06);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    strong {
+      font-size: 14px;
+      color: $color-obsidian;
+    }
+  }
+
+  &__pref-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  &__pref-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  &__pref-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: $color-obsidian;
+  }
+
+  &__pref-track {
+    height: 6px;
+    background-color: $color-surface-container;
+    overflow: hidden;
+  }
+
+  &__pref-fill {
+    height: 100%;
+    background-color: $color-primary;
+  }
+
+  &__addr-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  &__addr-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 10px;
+    background-color: $color-surface-lowest;
+    border: 1px solid rgba($color-obsidian, 0.06);
+    font-size: 12px;
+    color: $color-obsidian;
+  }
+
+  &__addr-text {
+    line-height: 1.4;
+  }
+
+  &__orders-link {
+    font-size: 11px;
+    font-weight: 600;
+    color: $color-primary;
+    text-decoration: none;
 
     &:hover {
       text-decoration: underline;
     }
   }
 
-  &__journey-list {
+  &__order-list {
     display: flex;
     flex-direction: column;
     gap: 8px;
   }
 
-  &__journey-item {
-    padding: 12px;
-    background-color: $color-surface-container-low;
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 10px;
-  }
-
-  &__journey-item-info {
+  &__order-card {
+    padding: 10px 12px;
+    background-color: $color-surface-lowest;
+    border: 1px solid rgba($color-obsidian, 0.06);
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 4px;
   }
 
-  &__journey-brand {
-    font-size: 11px;
-    font-weight: 600;
-    color: $text-primary;
-  }
-
-  &__journey-perfume {
-    font-size: 11px;
-    color: $text-secondary;
-  }
-
-  &__journey-stages {
-    margin-top: 4px;
+  &__order-card-top {
     display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 9px;
-  }
-
-  &__stage-pill {
-    padding: 2px 6px;
-    background-color: $color-surface-container;
-    color: $text-secondary;
-
-    &--gold {
-      background-color: $color-primary;
-      color: $color-surface-lowest;
-    }
-  }
-
-  &__journey-time {
-    font-size: 10px;
-    color: $text-muted;
-    white-space: nowrap;
-  }
-
-  // SOMMELIER QUOTE
-  &__sommelier-box {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  &__sommelier-header {
-    display: flex;
-    align-items: center;
     justify-content: space-between;
-  }
-
-  &__sommelier-title {
-    display: flex;
     align-items: center;
-    gap: 6px;
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: $text-primary;
+    font-size: 12px;
   }
 
-  &__sommelier-author {
-    font-size: 10px;
-    color: $text-muted;
-  }
-
-  &__quote-card {
-    padding: 14px;
-    background-color: $color-surface-container-low;
-    position: relative;
-  }
-
-  &__quote-mark {
-    position: absolute;
-    top: 4px;
-    right: 8px;
-    font-size: 26px;
-    color: rgba(140, 94, 40, 0.2);
-    line-height: 1;
-    pointer-events: none;
-  }
-
-  &__quote-content {
+  &__order-items {
     margin: 0;
-    font-size: 11px;
-    line-height: 1.6;
+    font-size: 12px;
     color: $text-secondary;
   }
 
-  // PANEL ACTIONS
-  &__panel-actions {
+  &__order-card-meta {
     display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding-top: 6px;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: $text-secondary;
   }
 
-  &__btn-action-primary {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    width: 100%;
-    padding: 12px;
-    background-color: $color-primary;
-    color: $color-surface-lowest;
-    font-size: 11px;
+  &__order-pill {
+    padding: 2px 7px;
+    font-size: 10px;
     font-weight: 600;
+    background-color: $color-surface-container;
+    color: $color-obsidian;
+  }
+
+  &__muted-note {
+    margin: 0;
+    font-size: 12px;
+    color: $text-secondary;
+    font-style: italic;
+  }
+
+  &__drawer-footer {
+    padding: 14px 20px;
+    background-color: $color-surface-low;
+    border-top: 1px solid $color-surface-container;
+  }
+
+  &__btn-lock-toggle {
+    width: 100%;
+    padding: 11px 16px;
+    background-color: $color-surface-lowest;
+    color: $color-error;
+    border: 1px solid rgba(186, 26, 26, 0.35);
+    font-size: 11px;
+    font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    border: none;
-    cursor: pointer;
-    box-shadow: 0 2px 8px rgba(140, 94, 40, 0.2);
-    transition: all 0.2s ease;
-
-    &:hover {
-      background-color: $color-primary-dark;
-      box-shadow: 0 4px 12px rgba(140, 94, 40, 0.3);
-    }
-  }
-
-  &__btn-action-secondary {
-    display: flex;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    width: 100%;
-    padding: 10px;
-    background-color: $color-surface-container;
-    color: $text-primary;
-    font-size: 11px;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      background-color: rgba(186, 26, 26, 0.08);
+    }
+
+    &--unlock {
+      background-color: #15803d;
+      border-color: #15803d;
+      color: $color-surface-lowest;
+
+      &:hover:not(:disabled) {
+        background-color: #166534;
+      }
+    }
+  }
+
+  &__toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 120;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 20px;
+    background-color: $color-obsidian;
+    color: $color-surface-lowest;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+    border-left: 4px solid $color-primary;
+    font-size: 12px;
     font-weight: 500;
-    letter-spacing: 0.05em;
-    border: none;
-    cursor: pointer;
-    transition: background-color 0.2s ease;
-
-    &:hover {
-      background-color: $color-surface-high;
-    }
-  }
-
-  &__btn-action-danger {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    width: 100%;
-    padding: 8px;
-    background-color: transparent;
-    color: $color-error;
-    font-size: 11px;
-    border: 1px dashed rgba($color-error, 0.4);
-    cursor: pointer;
-    transition: all 0.2s ease;
-
-    &:hover {
-      background-color: rgba($color-error, 0.08);
-      border-color: $color-error;
-    }
-  }
-
-  &__btn-action-unlock {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    width: 100%;
-    padding: 8px;
-    background-color: $color-surface-container;
-    color: $text-primary;
-    font-size: 11px;
-    font-weight: 600;
-    border: none;
-    cursor: pointer;
-    transition: background-color 0.2s ease;
-
-    &:hover {
-      background-color: $color-surface-high;
-    }
-  }
-
-  &__sep {
-    color: $text-muted;
-  }
-}
-
-@keyframes pulseDot {
-  0% {
-    transform: scale(0.95);
-    opacity: 0.8;
-  }
-  50% {
-    transform: scale(1.3);
-    opacity: 1;
-  }
-  100% {
-    transform: scale(0.95);
-    opacity: 0.8;
-  }
-}
-
-@keyframes toastSlideIn {
-  from {
-    transform: translateY(20px);
-    opacity: 0;
-  }
-  to {
-    transform: translateY(0);
-    opacity: 1;
   }
 }
