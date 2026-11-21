@@ -1,824 +1,823 @@
 <div class="admin-settings">
   <!-- Toast Notification -->
   @if (toastMessage()) {
-    <div class="admin-settings__toast" role="status" aria-live="polite">
-      <span class="material-symbols-outlined text-[18px]">verified</span>
+    <div
+      class="admin-settings__toast"
+      [class.admin-settings__toast--error]="toastType() === 'error'"
+      role="status"
+      aria-live="polite">
+      <span class="material-symbols-outlined">
+        {{ toastType() === 'error' ? 'error' : 'check_circle' }}
+      </span>
       <span>{{ toastMessage() }}</span>
     </div>
   }
 
-  <!-- 1. Top Operational Banner & Visual Anchor -->
-  <header class="admin-settings__banner">
-    <!-- Breadcrumb & Status Row -->
-    <div class="admin-settings__breadcrumb-row">
-      <div class="admin-settings__breadcrumb font-label">
-        <span class="admin-settings__breadcrumb-segment">Hệ Thống</span>
-        <span class="admin-settings__breadcrumb-bullet">•</span>
-        <span class="admin-settings__breadcrumb-segment">Cấu Hình Vận Hành</span>
-        <span class="admin-settings__breadcrumb-sep">/</span>
-        <span class="admin-settings__breadcrumb-active font-semibold">Cài Đặt Chung &amp; Chính Sách Vận Chuyển</span>
-      </div>
-
-      <div class="admin-settings__status-pill font-label">
-        <span class="admin-settings__ping-dot"></span>
-        <span class="admin-settings__status-text">
-          Bản ghi cấu hình: <strong>{{ configVersion() }}</strong> (Cập nhật {{ lastUpdated() }})
-        </span>
-      </div>
+  <!-- 1. Unified Editorial White Header Card -->
+  <header class="admin-settings__header">
+    <div class="admin-settings__header-info">
+      <h1 class="admin-settings__title">Thanh Toán &amp; Cài Đặt Hệ Thống</h1>
+      <p class="admin-settings__subtitle">
+        Quản trị danh mục cổng thanh toán trực tuyến &amp; tại quầy, thông tin pháp lý showroom và biểu phí vận chuyển bảo ôn.
+      </p>
     </div>
 
-    <!-- Page Title & Primary Actions Header -->
-    <div class="admin-settings__header-main">
-      <div class="admin-settings__header-info">
-        <p class="admin-settings__eyebrow font-label">Atelier Core Engine</p>
-        <h1 class="admin-settings__title font-headline">Cài Đặt Hệ Thống &amp; Cước Vận Chuyển</h1>
-        <p class="admin-settings__subtitle font-body">
-          Thiết lập danh tính số, chính sách điều phối logistics, bảo ôn vi khí hậu cho tinh dầu extrait và địa chỉ showroom trực thuộc.
-        </p>
-      </div>
+    <div class="admin-settings__header-actions">
+      <button
+        type="button"
+        class="admin-settings__btn admin-settings__btn--outline"
+        [disabled]="isLoading()"
+        (click)="loadPaymentMethods()">
+        <span class="material-symbols-outlined">refresh</span>
+        <span>Làm Mới</span>
+      </button>
 
-      <div class="admin-settings__header-actions font-label">
+      @if (activeTab() === 'payments') {
         <button
           type="button"
-          class="admin-settings__btn-secondary"
-          (click)="resetDefaults()">
-          <span class="material-symbols-outlined text-[16px]">history</span>
-          <span>Khôi Phục Mặc Định</span>
+          class="admin-settings__btn admin-settings__btn--primary"
+          (click)="openCreateModal()">
+          <span class="material-symbols-outlined">add</span>
+          <span>Thêm Phương Thức</span>
         </button>
-
+      } @else {
         <button
           type="button"
-          class="admin-settings__btn-primary font-bold"
-          (click)="saveAllChanges()">
-          <span class="material-symbols-outlined text-[16px]">save</span>
-          <span>Lưu Toàn Bộ Thay Đổi</span>
+          class="admin-settings__btn admin-settings__btn--primary"
+          (click)="saveStoreConfig()">
+          <span class="material-symbols-outlined">save</span>
+          <span>Lưu Cấu Hình</span>
         </button>
-      </div>
+      }
     </div>
-
-    <!-- Navigation Setting Horizontal Tabs -->
-    <nav class="admin-settings__tabs font-label" aria-label="Các phân hệ cài đặt">
-      <button
-        type="button"
-        class="admin-settings__tab-btn"
-        [class.admin-settings__tab-btn--active]="activeTab() === 'store'"
-        (click)="setTab('store')">
-        <span class="material-symbols-outlined text-[18px]">store</span>
-        <span>Cài Đặt Cửa Hàng &amp; Thương Hiệu</span>
-      </button>
-
-      <button
-        type="button"
-        class="admin-settings__tab-btn"
-        [class.admin-settings__tab-btn--active]="activeTab() === 'shipping'"
-        (click)="setTab('shipping')">
-        <span class="material-symbols-outlined text-[18px]">local_shipping</span>
-        <span>Cấu Hình Phí Ship &amp; Vận Chuyển</span>
-        <span class="admin-settings__tab-badge">Mới</span>
-      </button>
-
-      <button
-        type="button"
-        class="admin-settings__tab-btn"
-        [class.admin-settings__tab-btn--active]="activeTab() === 'payments'"
-        (click)="setTab('payments')">
-        <span class="material-symbols-outlined text-[18px]">payments</span>
-        <span>Cổng Thanh Toán &amp; Ngân Hàng</span>
-      </button>
-
-      <button
-        type="button"
-        class="admin-settings__tab-btn"
-        [class.admin-settings__tab-btn--active]="activeTab() === 'sms'"
-        (click)="setTab('sms')">
-        <span class="material-symbols-outlined text-[18px]">sms</span>
-        <span>Thông Báo SMS / Zalo ZNS</span>
-      </button>
-
-      <button
-        type="button"
-        class="admin-settings__tab-btn"
-        [class.admin-settings__tab-btn--active]="activeTab() === 'security'"
-        (click)="setTab('security')">
-        <span class="material-symbols-outlined text-[18px]">security</span>
-        <span>Phân Quyền &amp; Bảo Mật API</span>
-      </button>
-    </nav>
   </header>
 
-  <!-- 2. Main Workspace Layout -->
-  <main class="admin-settings__workspace">
-    <!-- View 1: Cửa Hàng & Phí Ship (Default 2-Column Bento Grid) -->
-    @if (activeTab() === 'store' || activeTab() === 'shipping') {
-      <div class="admin-settings__grid">
-        <!-- Column 1: Store & Footer Identity (7 Cols) -->
-        <div class="admin-settings__col admin-settings__col--left">
-          <!-- General Store Identity Card -->
-          <section class="admin-settings__card" aria-labelledby="store-identity-title">
-            <div class="admin-settings__card-top">
-              <div class="admin-settings__card-heading">
-                <span class="material-symbols-outlined admin-settings__card-icon">account_balance</span>
-                <div>
-                  <h2 id="store-identity-title" class="admin-settings__card-title font-headline">
-                    Thông Tin Cửa Hàng &amp; Hiển Thị Footer
-                  </h2>
-                  <p class="admin-settings__card-subtitle font-body">
-                    Thông tin nhận diện pháp lý, hotline concierge và mạng lưới phân phối salon.
-                  </p>
-                </div>
-              </div>
-              <span class="admin-settings__id-badge font-label">Store ID #LX-PARFUM-VN</span>
-            </div>
+  <!-- 2. 4 Real KPI Cards Computed from MongoDB -->
+  <section class="admin-settings__kpis" aria-label="Thống kê phương thức thanh toán">
+    <article class="admin-settings__kpi-card">
+      <div class="admin-settings__kpi-top">
+        <span class="admin-settings__kpi-label">TỔNG PHƯƠNG THỨC</span>
+        <span class="material-symbols-outlined admin-settings__kpi-icon">payments</span>
+      </div>
+      <div class="admin-settings__kpi-value">{{ totalMethodsCount() }}</div>
+      <div class="admin-settings__kpi-meta">Danh mục cổng thanh toán hệ thống</div>
+    </article>
 
-            <!-- Brand Name & Tax -->
-            <div class="admin-settings__row-2">
-              <div class="admin-settings__field">
-                <label class="admin-settings__label font-label">Tên Cửa Hàng / Brand Name</label>
-                <input
-                  type="text"
-                  class="admin-settings__input admin-settings__input--brand font-headline"
-                  [ngModel]="brandName()"
-                  (ngModelChange)="brandName.set($event)" />
-              </div>
-              <div class="admin-settings__field">
-                <label class="admin-settings__label font-label">Mã Số Thuế Doanh Nghiệp (MST)</label>
-                <input
-                  type="text"
-                  class="admin-settings__input font-body"
-                  [ngModel]="taxCode()"
-                  (ngModelChange)="taxCode.set($event)" />
-              </div>
-            </div>
+    <article class="admin-settings__kpi-card">
+      <div class="admin-settings__kpi-top">
+        <span class="admin-settings__kpi-label">ĐANG KÍCH HOẠT</span>
+        <span class="material-symbols-outlined admin-settings__kpi-icon admin-settings__kpi-icon--success">
+          verified
+        </span>
+      </div>
+      <div class="admin-settings__kpi-value">{{ activeMethodsCount() }} cổng</div>
+      <div class="admin-settings__kpi-meta">Hiển thị tại màn hình Checkout &amp; POS</div>
+    </article>
 
-            <div class="admin-settings__field">
-              <label class="admin-settings__label font-label">Số GPĐKKD &amp; Cơ Quan Cấp Phép</label>
-              <input
-                type="text"
-                class="admin-settings__input font-body"
-                [ngModel]="businessLicense()"
-                (ngModelChange)="businessLicense.set($event)" />
-            </div>
+    <article class="admin-settings__kpi-card">
+      <div class="admin-settings__kpi-top">
+        <span class="admin-settings__kpi-label">ĐANG TẠM TẮT</span>
+        <span class="material-symbols-outlined admin-settings__kpi-icon admin-settings__kpi-icon--muted">
+          visibility_off
+        </span>
+      </div>
+      <div class="admin-settings__kpi-value">{{ inactiveMethodsCount() }} cổng</div>
+      <div class="admin-settings__kpi-meta">Tạm ẩn khỏi lựa chọn khách hàng</div>
+    </article>
 
-            <!-- Logo Preview and Uploader Box -->
-            <div class="admin-settings__logo-section">
-              <label class="admin-settings__label font-label">
-                Biểu Trưng Thương Hiệu &amp; Huy Hiệu Favicon (Vector / PNG Trong Suốt)
-              </label>
+    <article class="admin-settings__kpi-card">
+      <div class="admin-settings__kpi-top">
+        <span class="admin-settings__kpi-label">PHƯƠNG THỨC PHỔ BIẾN</span>
+        <span class="material-symbols-outlined admin-settings__kpi-icon">trending_up</span>
+      </div>
+      <div class="admin-settings__kpi-value admin-settings__kpi-value--code">
+        {{ topPaymentMethodStat().code }}
+      </div>
+      <div class="admin-settings__kpi-meta">
+        @if (topPaymentMethodStat().orderCount > 0) {
+          {{ topPaymentMethodStat().orderCount }} đơn hàng hoàn tất
+        } @else {
+          Chưa phát sinh đơn thanh toán
+        }
+      </div>
+    </article>
+  </section>
 
-              <div class="admin-settings__logo-grid">
-                <!-- Dark Canvas Preview -->
-                <div class="admin-settings__canvas admin-settings__canvas--dark">
-                  <span class="admin-settings__canvas-tag font-label">Nền Tối (Dark Scrim)</span>
-                  <div class="admin-settings__canvas-symbol font-headline">L'ÉLIXIR</div>
-                  <span class="admin-settings__canvas-sub font-label">Logo Vàng Đồng Gold Foil</span>
-                </div>
+  <!-- 3. Navigation Tabs (2 Focused, Real Functional Tabs) -->
+  <nav class="admin-settings__tabs" role="tablist" aria-label="Phân hệ thanh toán và cài đặt">
+    <button
+      type="button"
+      role="tab"
+      class="admin-settings__tab"
+      [class.admin-settings__tab--active]="activeTab() === 'payments'"
+      [attr.aria-selected]="activeTab() === 'payments'"
+      (click)="setTab('payments')">
+      <span class="material-symbols-outlined">account_balance_wallet</span>
+      <span>Phương Thức Thanh Toán</span>
+      <span class="admin-settings__tab-count">{{ totalMethodsCount() }}</span>
+    </button>
 
-                <!-- Light Canvas Preview -->
-                <div class="admin-settings__canvas admin-settings__canvas--light">
-                  <span class="admin-settings__canvas-tag font-label">Nền Sáng (Alabaster)</span>
-                  <div class="admin-settings__canvas-symbol font-headline admin-settings__canvas-symbol--amber">
-                    L'ÉLIXIR
-                  </div>
-                  <span class="admin-settings__canvas-sub font-label">Logo Warm Amber Tone</span>
-                </div>
+    <button
+      type="button"
+      role="tab"
+      class="admin-settings__tab"
+      [class.admin-settings__tab--active]="activeTab() === 'store'"
+      [attr.aria-selected]="activeTab() === 'store'"
+      (click)="setTab('store')">
+      <span class="material-symbols-outlined">storefront</span>
+      <span>Thông Tin Cửa Hàng &amp; Biểu Phí Vận Chuyển</span>
+    </button>
+  </nav>
 
-                <!-- Upload Drop Area -->
-                <div
-                  class="admin-settings__upload-box"
-                  role="button"
-                  tabindex="0"
-                  (click)="onLogoUploadClick()"
-                  (keydown.enter)="onLogoUploadClick()">
-                  <span class="material-symbols-outlined admin-settings__upload-icon">cloud_upload</span>
-                  <span class="admin-settings__upload-text font-label">Thay Đổi File Ảnh</span>
-                  <span class="admin-settings__upload-hint font-body">SVG, PNG tối đa 5MB</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Contact Channels -->
-            <div class="admin-settings__row-3">
-              <div class="admin-settings__field">
-                <label class="admin-settings__label font-label">Hotline CSKH / Concierge</label>
-                <div class="admin-settings__input-wrap">
-                  <span class="material-symbols-outlined admin-settings__input-icon">call</span>
-                  <input
-                    type="text"
-                    class="admin-settings__input admin-settings__input--with-icon font-body font-semibold"
-                    [ngModel]="hotline()"
-                    (ngModelChange)="hotline.set($event)" />
-                </div>
-              </div>
-
-              <div class="admin-settings__field">
-                <label class="admin-settings__label font-label">Email Chuyên Viên Scent</label>
-                <div class="admin-settings__input-wrap">
-                  <span class="material-symbols-outlined admin-settings__input-icon">alternate_email</span>
-                  <input
-                    type="email"
-                    class="admin-settings__input admin-settings__input--with-icon font-body"
-                    [ngModel]="email()"
-                    (ngModelChange)="email.set($event)" />
-                </div>
-              </div>
-
-              <div class="admin-settings__field">
-                <label class="admin-settings__label font-label">Giờ Tiếp Đón Khách</label>
-                <div class="admin-settings__input-wrap">
-                  <span class="material-symbols-outlined admin-settings__input-icon">schedule</span>
-                  <input
-                    type="text"
-                    class="admin-settings__input admin-settings__input--with-icon font-body"
-                    [ngModel]="visitingHours()"
-                    (ngModelChange)="visitingHours.set($event)" />
-                </div>
-              </div>
-            </div>
-
-            <!-- Boutique Physical Addresses -->
-            <div class="admin-settings__field">
-              <label class="admin-settings__label font-label">
-                Địa Chỉ Flagship Salon &amp; Phòng Chiết Thử Nghiệm
-              </label>
-
-              <div class="admin-settings__address-box">
-                <span class="material-symbols-outlined text-primary text-[20px] mt-0.5">location_on</span>
-                <div class="admin-settings__address-content">
-                  <div class="admin-settings__address-meta font-label">
-                    <span class="admin-settings__address-name font-bold">Flagship Boutique TP.HCM (Salon Quận 1)</span>
-                    <span class="admin-settings__address-badge font-semibold">Kho Điều Phối Chính</span>
-                  </div>
-                  <input
-                    type="text"
-                    class="admin-settings__input-clean font-body"
-                    [ngModel]="hcmAddress()"
-                    (ngModelChange)="hcmAddress.set($event)" />
-                </div>
-              </div>
-
-              <div class="admin-settings__address-box">
-                <span class="material-symbols-outlined text-primary text-[20px] mt-0.5">location_on</span>
-                <div class="admin-settings__address-content">
-                  <div class="admin-settings__address-meta font-label">
-                    <span class="admin-settings__address-name font-bold">Boutique Hà Nội (Tràng Tiền Salon)</span>
-                    <span class="admin-settings__address-badge admin-settings__address-badge--secondary font-medium">
-                      Kho Phụ Miền Bắc
-                    </span>
-                  </div>
-                  <input
-                    type="text"
-                    class="admin-settings__input-clean font-body"
-                    [ngModel]="hnAddress()"
-                    (ngModelChange)="hnAddress.set($event)" />
-                </div>
-              </div>
-            </div>
-
-            <!-- Social Media Integrations (Social Concierge) -->
-            <div class="admin-settings__field">
-              <label class="admin-settings__label font-label">
-                Kênh Kết Nối Thương Hiệu (Social Concierge)
-              </label>
-
-              <div class="admin-settings__social-grid">
-                <div class="admin-settings__social-item">
-                  <span class="admin-settings__social-prefix font-label font-bold">FB:</span>
-                  <input
-                    type="text"
-                    class="admin-settings__social-input font-body"
-                    [ngModel]="facebook()"
-                    (ngModelChange)="facebook.set($event)" />
-                </div>
-
-                <div class="admin-settings__social-item">
-                  <span class="admin-settings__social-prefix font-label font-bold">IG:</span>
-                  <input
-                    type="text"
-                    class="admin-settings__social-input font-body"
-                    [ngModel]="instagram()"
-                    (ngModelChange)="instagram.set($event)" />
-                </div>
-
-                <div class="admin-settings__social-item">
-                  <span class="admin-settings__social-prefix font-label font-bold">TIK:</span>
-                  <input
-                    type="text"
-                    class="admin-settings__social-input font-body"
-                    [ngModel]="tiktok()"
-                    (ngModelChange)="tiktok.set($event)" />
-                </div>
-
-                <div class="admin-settings__social-item">
-                  <span class="admin-settings__social-prefix font-label font-bold">YT:</span>
-                  <input
-                    type="text"
-                    class="admin-settings__social-input font-body"
-                    [ngModel]="youtube()"
-                    (ngModelChange)="youtube.set($event)" />
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <!-- Atelier Packaging Visual Feature -->
-          <article class="admin-settings__visual-card">
-            <div class="admin-settings__visual-media">
-              <img
-                src="https://lh3.googleusercontent.com/aida-public/AB6AXuDtMf81qz1mTOBCERglBkVZkOqlR2Fc6zv65A9AGrK2-dYWGNJsgBGnW_1bfKoGz7iymaRGyRl33Fq-rtocXbTh52UAioSnmymiRwLfv-9mkNOZPkrxFW1oOVmhEd7DB4Kz8utmU26p-lzC9Swdv8G4M_UUe4X2s4DtVvmzb1LkMqAaKBpSlBNWTizZIKwO53q0fVAR4mmBlFVGW18gULf9VxI2O6Ccpst9RJeowKI2vhtgmIb8piK-XA"
-                alt="High-end amber glass perfume decant bottles in velvet packaging luxury presentation"
-                class="admin-settings__visual-img" />
-              <div class="admin-settings__visual-overlay"></div>
-            </div>
-
-            <div class="admin-settings__visual-body">
-              <div class="admin-settings__visual-pill font-label">
-                <span class="material-symbols-outlined text-[13px]">verified</span>
-                <span>Quy Chuẩn Phòng Chiết Khép Kín</span>
-              </div>
-              <h3 class="admin-settings__visual-title font-headline">
-                Ống Thủy Tinh Borosilicate &amp; Tem Niêm Phong Sáp
-              </h3>
-              <p class="admin-settings__visual-text font-body">
-                Mọi lọ chiết 10ml đều được rút chân không bằng kim xi-lanh vô trùng, đóng seal tem kim loại vàng đồng và kiểm định áp suất trước khi đối tác vận chuyển nhận bàn giao.
-              </p>
-            </div>
-          </article>
+  <!-- TAB 1: QUẢN TRỊ PHƯƠNG THỨC THANH TOÁN ĐỘNG (ERD BẢNG 3.1) -->
+  @if (activeTab() === 'payments') {
+    <section class="admin-settings__panel" aria-label="Danh mục phương thức thanh toán">
+      <!-- Filter Bar -->
+      <div class="admin-settings__toolbar">
+        <div class="admin-settings__search-box">
+          <span class="material-symbols-outlined admin-settings__search-icon">search</span>
+          <input
+            type="search"
+            id="payment-search-input"
+            class="admin-settings__search-input"
+            placeholder="Tìm theo mã code (VIETQR, COD, MOMO...), tên phương thức hoặc hướng dẫn..."
+            aria-label="Tìm kiếm phương thức thanh toán"
+            [value]="searchQuery()"
+            (input)="onSearchInput($event)" />
         </div>
 
-        <!-- Column 2: Decant Shipping & Logistics Spec (5 Cols) -->
-        <div class="admin-settings__col admin-settings__col--right">
-          <!-- Specialized Fragrance Shipping Matrix -->
-          <section class="admin-settings__card" aria-labelledby="shipping-matrix-title">
-            <div class="admin-settings__card-top">
-              <div class="admin-settings__card-heading">
-                <span class="material-symbols-outlined admin-settings__card-icon">local_shipping</span>
-                <div>
-                  <h2 id="shipping-matrix-title" class="admin-settings__card-title font-headline">
-                    Cấu Hình Vận Chuyển Lọ Chiết
-                  </h2>
-                  <p class="admin-settings__card-subtitle font-body">
-                    Biểu phí chuyên biệt bảo quản chống sốc và giao xe lạnh.
-                  </p>
-                </div>
-              </div>
-              <span class="material-symbols-outlined text-primary text-[20px]">tune</span>
-            </div>
+        <div class="admin-settings__toolbar-controls">
+          <select
+            id="payment-status-filter"
+            class="admin-settings__select"
+            aria-label="Lọc theo trạng thái kích hoạt"
+            [value]="statusFilter()"
+            (change)="onStatusFilterChange($event)">
+            <option value="ALL">Tất cả trạng thái ({{ totalMethodsCount() }})</option>
+            <option value="ACTIVE">Đang kích hoạt ({{ activeMethodsCount() }})</option>
+            <option value="INACTIVE">Đang tạm tắt ({{ inactiveMethodsCount() }})</option>
+          </select>
 
-            <!-- Freeship Threshold Highlight -->
-            <div class="admin-settings__freeship-box">
-              <div class="admin-settings__freeship-glow"></div>
-              <div class="admin-settings__freeship-header font-label">
-                <span class="admin-settings__freeship-label font-bold">
-                  <span class="material-symbols-outlined text-tertiary text-[18px]">workspace_premium</span>
-                  <span>Mức Miễn Phí Vận Chuyển (Freeship)</span>
+          <button
+            type="button"
+            class="admin-settings__btn admin-settings__btn--ghost"
+            (click)="resetFilters()">
+            Đặt Lại
+          </button>
+        </div>
+      </div>
+
+      <!-- Payment Methods Table -->
+      <div class="admin-settings__table-card">
+        @if (filteredPaymentMethods().length === 0) {
+          <div class="admin-settings__empty">
+            <span class="material-symbols-outlined admin-settings__empty-icon">
+              credit_card_off
+            </span>
+            <h3 class="admin-settings__empty-title">
+              Không tìm thấy phương thức thanh toán phù hợp
+            </h3>
+            <p class="admin-settings__empty-text">
+              Thử thay đổi từ khóa tìm kiếm hoặc tạo mới một phương thức thanh toán cho cửa hàng.
+            </p>
+            <button
+              type="button"
+              class="admin-settings__btn admin-settings__btn--primary"
+              (click)="openCreateModal()">
+              <span class="material-symbols-outlined">add</span>
+              <span>Thêm Phương Thức Mới</span>
+            </button>
+          </div>
+        } @else {
+          <div class="admin-settings__table-wrap">
+            <table class="admin-settings__table">
+              <thead>
+                <tr>
+                  <th class="admin-settings__th admin-settings__th--order">Thứ Tự</th>
+                  <th class="admin-settings__th">Phương Thức &amp; Mã Code</th>
+                  <th class="admin-settings__th">Mô Tả &amp; Hướng Dẫn Checkout</th>
+                  <th class="admin-settings__th">Kênh Áp Dụng</th>
+                  <th class="admin-settings__th admin-settings__th--right">Đơn Hàng Đã Dùng</th>
+                  <th class="admin-settings__th admin-settings__th--center">Trạng Thái</th>
+                  <th class="admin-settings__th admin-settings__th--right">Thao Tác</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (method of filteredPaymentMethods(); track method.id) {
+                  @let usage = getUsageForMethod(method);
+                  <tr
+                    class="admin-settings__tr"
+                    [class.admin-settings__tr--inactive]="!method.isActive">
+                    <!-- Display Order -->
+                    <td class="admin-settings__td admin-settings__td--order">
+                      <span class="admin-settings__order-badge">
+                        #{{ method.displayOrder }}
+                      </span>
+                    </td>
+
+                    <!-- Method Identity -->
+                    <td class="admin-settings__td">
+                      <div class="admin-settings__method-cell">
+                        <div class="admin-settings__method-icon-box">
+                          <span class="material-symbols-outlined">
+                            {{ method.icon || 'payments' }}
+                          </span>
+                        </div>
+                        <div class="admin-settings__method-info">
+                          <div class="admin-settings__method-name-row">
+                            <span class="admin-settings__method-name">{{ method.name }}</span>
+                            <span class="admin-settings__code-pill">{{ method.code }}</span>
+                          </div>
+                        </div>
+                      </div>
+                    </td>
+
+                    <!-- Description & Instructions -->
+                    <td class="admin-settings__td admin-settings__td--desc">
+                      <p class="admin-settings__desc-text">{{ method.description }}</p>
+                      @if (method.instructions) {
+                        <p class="admin-settings__inst-text">
+                          <strong>Hướng dẫn:</strong> {{ method.instructions }}
+                        </p>
+                      }
+                    </td>
+
+                    <!-- Channel -->
+                    <td class="admin-settings__td">
+                      <span class="admin-settings__channel-badge">
+                        {{ getChannelBadgeLabel(method.code) }}
+                      </span>
+                    </td>
+
+                    <!-- Usage Stat from Orders -->
+                    <td class="admin-settings__td admin-settings__td--right">
+                      <div class="admin-settings__usage">
+                        <span class="admin-settings__usage-count">
+                          {{ usage.orderCount }} đơn
+                        </span>
+                        <span class="admin-settings__usage-rev">
+                          {{ usage.totalRevenue | number: '1.0-0' }}đ
+                        </span>
+                      </div>
+                    </td>
+
+                    <!-- Toggle Active Switch -->
+                    <td class="admin-settings__td admin-settings__td--center">
+                      <div class="admin-settings__status-cell">
+                        <label
+                          class="admin-settings__switch"
+                          [attr.aria-label]="'Bật hoặc tắt phương thức ' + method.name">
+                          <input
+                            type="checkbox"
+                            class="admin-settings__switch-input"
+                            [checked]="method.isActive"
+                            [disabled]="togglingId() === method.id"
+                            (change)="onToggleMethodStatus(method)" />
+                          <span class="admin-settings__switch-track"></span>
+                        </label>
+                        <span
+                          class="admin-settings__status-badge"
+                          [class.admin-settings__status-badge--active]="method.isActive"
+                          [class.admin-settings__status-badge--inactive]="!method.isActive">
+                          {{ method.isActive ? 'Đang bật' : 'Tạm tắt' }}
+                        </span>
+                      </div>
+                    </td>
+
+                    <!-- Actions -->
+                    <td class="admin-settings__td admin-settings__td--right">
+                      <button
+                        type="button"
+                        class="admin-settings__action-btn"
+                        [attr.aria-label]="'Chỉnh sửa phương thức ' + method.name"
+                        (click)="openEditModal(method)">
+                        <span class="material-symbols-outlined">edit</span>
+                        <span>Cấu Hình</span>
+                      </button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </div>
+    </section>
+  }
+
+  <!-- TAB 2: THÔNG TIN CỬA HÀNG AUTHENTIC & BIỂU PHÍ VẬN CHUYỂN -->
+  @if (activeTab() === 'store') {
+    <form
+      class="admin-settings__store-grid"
+      [formGroup]="storeForm"
+      (ngSubmit)="saveStoreConfig()">
+      <!-- Left Column: Store Identity & Showroom Addresses -->
+      <section class="admin-settings__card" aria-labelledby="store-info-heading">
+        <div class="admin-settings__card-header">
+          <div class="admin-settings__card-title-group">
+            <span class="material-symbols-outlined admin-settings__card-icon">
+              account_balance
+            </span>
+            <div>
+              <h2 id="store-info-heading" class="admin-settings__card-title">
+                Danh Tính Pháp Lý &amp; Hệ Thống Showroom
+              </h2>
+              <p class="admin-settings__card-subtitle">
+                Thông tin hiển thị trên hóa đơn K80 tại quầy POS, chân trang Website và phiếu xuất kho.
+              </p>
+            </div>
+          </div>
+          <span class="admin-settings__card-tag">AUTHENTIC.VN</span>
+        </div>
+
+        <div class="admin-settings__form-row-2">
+          <div class="admin-settings__field">
+            <label for="store-brand-name" class="admin-settings__label">
+              Tên Thương Hiệu / Cửa Hàng <span class="admin-settings__req">*</span>
+            </label>
+            <input
+              id="store-brand-name"
+              type="text"
+              class="admin-settings__input admin-settings__input--bold"
+              formControlName="brandName" />
+          </div>
+
+          <div class="admin-settings__field">
+            <label for="store-tax-code" class="admin-settings__label">
+              Mã Số Thuế Doanh Nghiệp <span class="admin-settings__req">*</span>
+            </label>
+            <input
+              id="store-tax-code"
+              type="text"
+              class="admin-settings__input"
+              formControlName="taxCode" />
+          </div>
+        </div>
+
+        <div class="admin-settings__field">
+          <label for="store-license" class="admin-settings__label">
+            Giấy Phép Đăng Ký Kinh Doanh <span class="admin-settings__req">*</span>
+          </label>
+          <input
+            id="store-license"
+            type="text"
+            class="admin-settings__input"
+            formControlName="businessLicense" />
+        </div>
+
+        <div class="admin-settings__form-row-2">
+          <div class="admin-settings__field">
+            <label for="store-hotline" class="admin-settings__label">
+              Hotline Concierge CSKH <span class="admin-settings__req">*</span>
+            </label>
+            <input
+              id="store-hotline"
+              type="text"
+              class="admin-settings__input"
+              formControlName="hotline" />
+          </div>
+
+          <div class="admin-settings__field">
+            <label for="store-hours" class="admin-settings__label">
+              Khung Giờ Tiếp Đón Khách <span class="admin-settings__req">*</span>
+            </label>
+            <input
+              id="store-hours"
+              type="text"
+              class="admin-settings__input"
+              formControlName="visitingHours" />
+          </div>
+        </div>
+
+        <div class="admin-settings__field">
+          <label for="store-email" class="admin-settings__label">
+            Email Chuyên Viên Tư Vấn Hương <span class="admin-settings__req">*</span>
+          </label>
+          <input
+            id="store-email"
+            type="email"
+            class="admin-settings__input"
+            formControlName="email" />
+        </div>
+
+        <div class="admin-settings__field">
+          <label for="store-hcm-address" class="admin-settings__label">
+            Flagship Boutique TP. Hồ Chí Minh (Kho Điều Phối Chính)
+          </label>
+          <input
+            id="store-hcm-address"
+            type="text"
+            class="admin-settings__input"
+            formControlName="hcmAddress" />
+        </div>
+
+        <div class="admin-settings__field">
+          <label for="store-hn-address" class="admin-settings__label">
+            Boutique Hà Nội (Salon Tràng Tiền)
+          </label>
+          <input
+            id="store-hn-address"
+            type="text"
+            class="admin-settings__input"
+            formControlName="hnAddress" />
+        </div>
+
+        <!-- Bank Account for VietQR -->
+        <div class="admin-settings__divider"></div>
+
+        <div class="admin-settings__section-head">
+          <h3 class="admin-settings__section-title">
+            Tài Khoản Thụ Hưởng VietQR &amp; Chuyển Khoản Ngân Hàng
+          </h3>
+          <p class="admin-settings__section-desc">
+            Dùng để sinh mã QR thanh toán tại trang Checkout và máy thu ngân POS.
+          </p>
+        </div>
+
+        <div class="admin-settings__form-row-2">
+          <div class="admin-settings__field">
+            <label for="store-bank-name" class="admin-settings__label">
+              Ngân Hàng &amp; Chi Nhánh
+            </label>
+            <input
+              id="store-bank-name"
+              type="text"
+              class="admin-settings__input"
+              formControlName="bankName" />
+          </div>
+
+          <div class="admin-settings__field">
+            <label for="store-bank-account" class="admin-settings__label">
+              Số Tài Khoản Thụ Hưởng
+            </label>
+            <input
+              id="store-bank-account"
+              type="text"
+              class="admin-settings__input admin-settings__input--mono"
+              formControlName="bankAccountNumber" />
+          </div>
+        </div>
+
+        <div class="admin-settings__field">
+          <label for="store-bank-holder" class="admin-settings__label">
+            Tên Chủ Tài Khoản (In Hoa Không Dấu)
+          </label>
+          <input
+            id="store-bank-holder"
+            type="text"
+            class="admin-settings__input admin-settings__input--mono"
+            formControlName="bankAccountHolder" />
+        </div>
+      </section>
+
+      <!-- Right Column: Shipping Fee Matrix & Packaging Standards -->
+      <section class="admin-settings__card" aria-labelledby="shipping-config-heading">
+        <div class="admin-settings__card-header">
+          <div class="admin-settings__card-title-group">
+            <span class="material-symbols-outlined admin-settings__card-icon">
+              local_shipping
+            </span>
+            <div>
+              <h2 id="shipping-config-heading" class="admin-settings__card-title">
+                Biểu Phí Vận Chuyển &amp; Quy Chuẩn Bảo Ôn
+              </h2>
+              <p class="admin-settings__card-subtitle">
+                Tham số tự động tính phí giao hàng và miễn phí vận chuyển tại bước thanh toán đơn hàng.
+              </p>
+            </div>
+          </div>
+          <span class="admin-settings__card-tag">LOGISTICS</span>
+        </div>
+
+        <!-- Freeship Threshold -->
+        <div class="admin-settings__highlight-box">
+          <div class="admin-settings__highlight-top">
+            <label for="store-freeship" class="admin-settings__highlight-label">
+              NGƯỠNG MIỄN PHÍ VẬN CHUYỂN (FREESHIP)
+            </label>
+            <span class="admin-settings__inline-pill">Toàn Quốc</span>
+          </div>
+
+          <div class="admin-settings__currency-input-wrap">
+            <input
+              id="store-freeship"
+              type="number"
+              min="0"
+              step="50000"
+              class="admin-settings__currency-input"
+              formControlName="freeshipThreshold" />
+            <span class="admin-settings__currency-unit">VNĐ</span>
+          </div>
+          <p class="admin-settings__field-hint">
+            Đơn hàng có tổng tiền hàng đạt từ mức này trở lên được tự động miễn phí giao hàng (0đ).
+          </p>
+        </div>
+
+        <!-- Standard & Express Rates -->
+        <div class="admin-settings__form-row-2">
+          <div class="admin-settings__field">
+            <label for="store-standard-ship" class="admin-settings__label">
+              Phí Giao Tiêu Chuẩn Toàn Quốc (VNĐ)
+            </label>
+            <input
+              id="store-standard-ship"
+              type="number"
+              min="0"
+              step="5000"
+              class="admin-settings__input"
+              formControlName="standardShippingRate" />
+          </div>
+
+          <div class="admin-settings__field">
+            <label for="store-express-ship" class="admin-settings__label">
+              Phí Giao Hỏa Tốc Bảo Ôn 2H (VNĐ)
+            </label>
+            <input
+              id="store-express-ship"
+              type="number"
+              min="0"
+              step="5000"
+              class="admin-settings__input"
+              formControlName="expressColdShippingRate" />
+          </div>
+        </div>
+
+        <!-- Packaging Toggles -->
+        <div class="admin-settings__divider"></div>
+
+        <div class="admin-settings__section-head">
+          <h3 class="admin-settings__section-title">
+            Quy Chuẩn Đóng Gói Lọ Chiết &amp; Fullbox
+          </h3>
+          <p class="admin-settings__section-desc">
+            Áp dụng mặc định cho mọi kiện hàng xuất kho từ phòng chiết Authentic.
+          </p>
+        </div>
+
+        <div class="admin-settings__toggle-list">
+          <div class="admin-settings__toggle-card">
+            <div class="admin-settings__toggle-copy">
+              <div class="admin-settings__toggle-title-row">
+                <span class="admin-settings__toggle-title">
+                  Đóng Gói 3 Lớp Ống Thủy Tinh Borosilicate Chống Vỡ
                 </span>
-                <span class="admin-settings__freeship-badge font-semibold">Toàn Quốc</span>
+                <span class="admin-settings__inline-pill">Mặc định</span>
               </div>
-
-              <div class="admin-settings__freeship-input-wrap">
-                <input
-                  type="text"
-                  class="admin-settings__freeship-input font-headline font-semibold"
-                  [ngModel]="freeshipThreshold()"
-                  (ngModelChange)="freeshipThreshold.set($event)" />
-                <span class="admin-settings__freeship-currency font-label font-bold">VNĐ</span>
-              </div>
-
-              <p class="admin-settings__freeship-help font-body">
-                Đơn hàng tự động kích hoạt mã cước 0đ khi giỏ hàng tích lũy đủ từ 1.000.000đ trở lên (Tương đương từ hai ống decant 10ml cao cấp).
+              <p class="admin-settings__toggle-desc">
+                Bọc đệm xốp định hình mật độ cao và niêm phong tem sáp chống rò rỉ nắp vặn trong quá trình vận chuyển.
               </p>
             </div>
+            <label
+              class="admin-settings__switch"
+              aria-label="Bật đóng gói 3 lớp chống vỡ">
+              <input
+                type="checkbox"
+                class="admin-settings__switch-input"
+                formControlName="shockproofPackaging" />
+              <span class="admin-settings__switch-track"></span>
+            </label>
+          </div>
 
-            <!-- Standard Shipping Flat Rate -->
-            <div class="admin-settings__field">
-              <div class="admin-settings__field-top font-label">
-                <label class="admin-settings__label font-semibold">
-                  Cước Tiêu Chuẩn Toàn Quốc (Đơn dưới 1.000.000đ)
-                </label>
-                <span class="admin-settings__hint">Viettel Post / GHTK</span>
+          <div class="admin-settings__toggle-card">
+            <div class="admin-settings__toggle-copy">
+              <div class="admin-settings__toggle-title-row">
+                <span class="admin-settings__toggle-title">
+                  Kèm Túi Gel Giữ Nhiệt Cho Dòng Extrait de Parfum
+                </span>
+                <span class="admin-settings__inline-pill">Bảo ôn &gt;32°C</span>
               </div>
-
-              <div class="admin-settings__rate-wrap">
-                <input
-                  type="text"
-                  class="admin-settings__input font-body font-semibold"
-                  [ngModel]="standardShippingRate()"
-                  (ngModelChange)="standardShippingRate.set($event)" />
-                <span class="admin-settings__rate-unit font-label">VNĐ / Kiện</span>
-              </div>
-            </div>
-
-            <!-- Express 2H Cold Transport -->
-            <div class="admin-settings__express-box">
-              <div class="admin-settings__express-header">
-                <div class="admin-settings__express-title-group">
-                  <span class="material-symbols-outlined text-primary text-[18px]">ac_unit</span>
-                  <span class="admin-settings__express-title font-label font-bold">
-                    Giao Hỏa Tốc Xe Lạnh 2H (Nội Thành)
-                  </span>
-                </div>
-                <span class="admin-settings__express-badge font-label font-bold">TP.HCM &amp; Hà Nội</span>
-              </div>
-
-              <div class="admin-settings__rate-wrap">
-                <input
-                  type="text"
-                  class="admin-settings__input admin-settings__input--white font-body font-semibold"
-                  [ngModel]="expressColdShippingRate()"
-                  (ngModelChange)="expressColdShippingRate.set($event)" />
-                <span class="admin-settings__rate-unit font-label">VNĐ / Đơn</span>
-              </div>
-
-              <p class="admin-settings__express-help font-body">
-                Dành riêng cho khách hàng cần trải nghiệm ngay trong ngày. Đảm bảo dung môi không bị kích ứng rung lắc hay tăng nhiệt độ trên đường.
+              <p class="admin-settings__toggle-desc">
+                Bảo vệ cấu trúc nốt hương đầu và tinh dầu nồng độ cao không bị biến đổi nhiệt độ khi vận chuyển liên tỉnh.
               </p>
             </div>
-
-            <!-- Toggles: Shockproof & Gel Ice Protections -->
-            <div class="admin-settings__protection-group">
-              <div class="admin-settings__section-subtitle font-label font-semibold">
-                Quy Trình Bảo Hiểm Thể Tích &amp; Giữ Lạnh Tinh Dầu
-              </div>
-
-              <!-- Toggle 1: Shockproof -->
-              <div class="admin-settings__toggle-row">
-                <div class="admin-settings__toggle-info">
-                  <div class="admin-settings__toggle-title-row">
-                    <span class="admin-settings__toggle-title font-label font-bold">
-                      Đóng Gói 3 Lớp Bọc Ống Borosilicate Chống Vỡ
-                    </span>
-                    <span class="admin-settings__toggle-tag font-label font-bold">Shop Tài Trợ</span>
-                  </div>
-                  <p class="admin-settings__toggle-desc font-body">
-                    Mặc định kích hoạt: Đệm xốp định hình mật độ cao, bảo hiểm hoàn tiền 100% nếu có rò rỉ nắp vặn.
-                  </p>
-                </div>
-
-                <label class="admin-settings__switch">
-                  <input
-                    type="checkbox"
-                    class="admin-settings__switch-input sr-only"
-                    [ngModel]="shockproofPackaging()"
-                    (ngModelChange)="shockproofPackaging.set($event)" />
-                  <span class="admin-settings__switch-slider"></span>
-                </label>
-              </div>
-
-              <!-- Toggle 2: Gel Ice Pack -->
-              <div class="admin-settings__toggle-row">
-                <div class="admin-settings__toggle-info">
-                  <div class="admin-settings__toggle-title-row">
-                    <span class="admin-settings__toggle-title font-label font-bold">
-                      Kèm Túi Đá Gel Giữ Nhiệt Cho Extrait de Parfum
-                    </span>
-                    <span class="admin-settings__toggle-tag admin-settings__toggle-tag--tertiary font-label font-bold">
-                      Mùa Nắng Nóng &gt;32°C
-                    </span>
-                  </div>
-                  <p class="admin-settings__toggle-desc font-body">
-                    Tự động gắn thẻ yêu cầu phòng pha chế cấp túi đá gel giữ nhiệt cho các mẫu thử trên 500k gửi liên tỉnh.
-                  </p>
-                </div>
-
-                <label class="admin-settings__switch">
-                  <input
-                    type="checkbox"
-                    class="admin-settings__switch-input sr-only"
-                    [ngModel]="gelIcePackExtrait()"
-                    (ngModelChange)="gelIcePackExtrait.set($event)" />
-                  <span class="admin-settings__switch-slider"></span>
-                </label>
-              </div>
-            </div>
-
-            <!-- Integrated Partner Status -->
-            <div class="admin-settings__logistics-status">
-              <span class="admin-settings__logistics-title font-label font-semibold">
-                Tình Trạng Kết Nối Cổng API Logistics
-              </span>
-
-              <div class="admin-settings__partner-row">
-                <div class="admin-settings__partner-info">
-                  <span class="admin-settings__partner-dot"></span>
-                  <span class="admin-settings__partner-name font-body font-medium">
-                    Viettel Post Enterprise API (V2.4)
-                  </span>
-                </div>
-                <span class="admin-settings__partner-status font-label font-bold">Đang Đồng Bộ</span>
-              </div>
-
-              <div class="admin-settings__partner-row">
-                <div class="admin-settings__partner-info">
-                  <span class="admin-settings__partner-dot"></span>
-                  <span class="admin-settings__partner-name font-body font-medium">
-                    Giao Hàng Tiết Kiệm Nhanh Express
-                  </span>
-                </div>
-                <span class="admin-settings__partner-status font-label font-bold">Đang Đồng Bộ</span>
-              </div>
-            </div>
-          </section>
-
-          <!-- Security & Cloud Automatic Backup Panel -->
-          <section class="admin-settings__card admin-settings__card--security" aria-labelledby="security-panel-title">
-            <div class="admin-settings__security-header">
-              <div class="admin-settings__security-title-group">
-                <span class="material-symbols-outlined text-primary text-[20px]">shield_locked</span>
-                <h3 id="security-panel-title" class="admin-settings__security-title font-label font-bold">
-                  Bảo Mật Cơ Sở Dữ Liệu &amp; Sao Lưu
-                </h3>
-              </div>
-              <span class="admin-settings__security-badge font-label font-semibold">SSL 256-bit Active</span>
-            </div>
-
-            <div class="admin-settings__specs font-body">
-              <div class="admin-settings__spec-item">
-                <span class="admin-settings__spec-label">Lịch sao lưu snapshot tự động:</span>
-                <strong class="admin-settings__spec-val font-label font-semibold">{{ autoSnapshotTime() }}</strong>
-              </div>
-
-              <div class="admin-settings__spec-item">
-                <span class="admin-settings__spec-label">Điểm lưu trữ ngoại vi (Encrypted S3):</span>
-                <span class="admin-settings__spec-code font-mono">{{ backupBucket() }}</span>
-              </div>
-
-              <div class="admin-settings__spec-item">
-                <span class="admin-settings__spec-label">Chứng thư mã hóa máy chủ:</span>
-                <strong class="admin-settings__spec-val font-semibold">{{ sslCertInfo() }}</strong>
-              </div>
-            </div>
-
-            <div class="admin-settings__security-foot font-body">
-              <span class="admin-settings__security-notice">
-                <span class="material-symbols-outlined text-[15px] text-primary">check_circle</span>
-                <span>Toàn bộ giao dịch và lịch sử khách VIP đều được băm bảo mật SHA-256.</span>
-              </span>
-
-              <button
-                type="button"
-                class="admin-settings__backup-btn font-label font-bold"
-                (click)="triggerBackupDownload()">
-                Tải Bản Backup Gần Nhất
-              </button>
-            </div>
-          </section>
+            <label
+              class="admin-settings__switch"
+              aria-label="Bật kèm túi gel giữ nhiệt">
+              <input
+                type="checkbox"
+                class="admin-settings__switch-input"
+                formControlName="gelIcePackExtrait" />
+              <span class="admin-settings__switch-track"></span>
+            </label>
+          </div>
         </div>
-      </div>
-    }
 
-    <!-- View 2: Cổng Thanh Toán & Ngân Hàng (Tab 'payments') -->
-    @if (activeTab() === 'payments') {
-      <div class="admin-settings__tab-view">
-        <section class="admin-settings__card">
-          <div class="admin-settings__card-top">
-            <div class="admin-settings__card-heading">
-              <span class="material-symbols-outlined admin-settings__card-icon">payments</span>
-              <div>
-                <h2 class="admin-settings__card-title font-headline">Cấu Hình Cổng Thanh Toán Trực Tuyến</h2>
-                <p class="admin-settings__card-subtitle font-body">
-                  Hỗ trợ thanh toán nhanh bằng mã QR Động VietQR PRO, ví MoMo Doanh Nghiệp và Thẻ tín dụng quốc tế.
-                </p>
-              </div>
-            </div>
-            <span class="admin-settings__id-badge font-label">Atelier Gateway</span>
+        <!-- Action Buttons inside Card Footer -->
+        <div class="admin-settings__card-actions">
+          <button
+            type="button"
+            class="admin-settings__btn admin-settings__btn--outline"
+            (click)="resetStoreDefaults()">
+            <span class="material-symbols-outlined">restart_alt</span>
+            <span>Khôi Phục Mặc Định</span>
+          </button>
+
+          <button
+            type="submit"
+            class="admin-settings__btn admin-settings__btn--primary">
+            <span class="material-symbols-outlined">save</span>
+            <span>Lưu Cấu Hình Cửa Hàng</span>
+          </button>
+        </div>
+      </section>
+    </form>
+  }
+
+  <!-- CENTERED MODAL: THÊM / CHỈNH SỬA PHƯƠNG THỨC THANH TOÁN (ERD BẢNG 3.1) -->
+  @if (isModalOpen()) {
+    <div
+      class="admin-settings__modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="payment-modal-title"
+      (click)="closeModal()">
+      <div
+        class="admin-settings__modal-dialog"
+        (click)="$event.stopPropagation()">
+        <header class="admin-settings__modal-header">
+          <div>
+            <span class="admin-settings__modal-eyebrow">
+              CẤU HÌNH CỔNG THANH TOÁN
+            </span>
+            <h2 id="payment-modal-title" class="admin-settings__modal-title">
+              {{
+                editingMethod()
+                  ? 'Chỉnh Sửa Phương Thức Thanh Toán'
+                  : 'Thêm Phương Thức Thanh Toán Mới'
+              }}
+            </h2>
           </div>
 
-          <div class="admin-settings__row-2">
-            <div class="admin-settings__payment-method">
-              <div class="admin-settings__payment-header">
-                <div class="admin-settings__payment-brand">
-                  <span class="material-symbols-outlined text-primary text-[22px]">qr_code_2</span>
-                  <div>
-                    <h4 class="font-headline font-semibold text-sm">VietQR PRO Tự Động Khớp Đơn</h4>
-                    <span class="text-[11px] text-secondary">Ngân hàng thụ hưởng tài khoản Salon</span>
-                  </div>
-                </div>
-                <label class="admin-settings__switch">
-                  <input
-                    type="checkbox"
-                    class="admin-settings__switch-input sr-only"
-                    [ngModel]="vietQrActive()"
-                    (ngModelChange)="vietQrActive.set($event)" />
-                  <span class="admin-settings__switch-slider"></span>
-                </label>
-              </div>
-              <div class="admin-settings__field mt-3">
-                <label class="admin-settings__label font-label">Số Tài Khoản</label>
-                <input
-                  type="text"
-                  class="admin-settings__input font-mono"
-                  [ngModel]="bankAccountNumber()"
-                  (ngModelChange)="bankAccountNumber.set($event)" />
-              </div>
-              <div class="admin-settings__field">
-                <label class="admin-settings__label font-label">Ngân Hàng &amp; Chi Nhánh</label>
-                <input
-                  type="text"
-                  class="admin-settings__input font-body"
-                  [ngModel]="bankName()"
-                  (ngModelChange)="bankName.set($event)" />
-              </div>
+          <button
+            type="button"
+            class="admin-settings__modal-close"
+            aria-label="Đóng hộp thoại"
+            (click)="closeModal()">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </header>
+
+        <form
+          class="admin-settings__modal-body"
+          [formGroup]="methodForm"
+          (ngSubmit)="submitPaymentMethod()">
+          @if (formError()) {
+            <div class="admin-settings__form-alert" role="alert">
+              <span class="material-symbols-outlined">error</span>
+              <span>{{ formError() }}</span>
+            </div>
+          }
+
+          <div class="admin-settings__form-row-3">
+            <div class="admin-settings__field">
+              <label for="pm-code-input" class="admin-settings__label">
+                Mã Định Danh (Code) <span class="admin-settings__req">*</span>
+              </label>
+              <input
+                id="pm-code-input"
+                type="text"
+                class="admin-settings__input admin-settings__input--mono"
+                placeholder="VD: VIETQR, COD..."
+                formControlName="code" />
             </div>
 
-            <div class="admin-settings__payment-method">
-              <div class="admin-settings__payment-header">
-                <div class="admin-settings__payment-brand">
-                  <span class="material-symbols-outlined text-tertiary text-[22px]">account_balance_wallet</span>
-                  <div>
-                    <h4 class="font-headline font-semibold text-sm">Cổng Ví Điện Tử &amp; Thẻ Quốc Tế</h4>
-                    <span class="text-[11px] text-secondary">MoMo Merchant API, VNPAY-QR, Thẻ Visa/Mastercard</span>
-                  </div>
-                </div>
-                <label class="admin-settings__switch">
-                  <input
-                    type="checkbox"
-                    class="admin-settings__switch-input sr-only"
-                    [ngModel]="momoBusinessActive()"
-                    (ngModelChange)="momoBusinessActive.set($event)" />
-                  <span class="admin-settings__switch-slider"></span>
-                </label>
-              </div>
-              <div class="space-y-3 mt-3 text-xs">
-                <div class="flex items-center justify-between p-2.5 bg-surface-container-low">
-                  <span>MoMo Business E-Wallet:</span>
-                  <strong class="text-primary font-semibold">Đang hoạt động (Merchant ID: LX-MOMO-99)</strong>
-                </div>
-                <div class="flex items-center justify-between p-2.5 bg-surface-container-low">
-                  <span>VNPAY QR Gateway:</span>
-                  <strong class="text-primary font-semibold">Đang hoạt động (TMN Code: ELIXIRVN)</strong>
-                </div>
-                <div class="flex items-center justify-between p-2.5 bg-surface-container-low">
-                  <span>Ship COD (Thu hộ tiền mặt tại nhà):</span>
-                  <strong class="text-on-surface font-semibold">Cho phép mọi đơn dưới 5.000.000đ</strong>
-                </div>
-              </div>
+            <div class="admin-settings__field">
+              <label for="pm-name-input" class="admin-settings__label">
+                Tên Hiển Thị <span class="admin-settings__req">*</span>
+              </label>
+              <input
+                id="pm-name-input"
+                type="text"
+                class="admin-settings__input"
+                placeholder="VD: Chuyển khoản VietQR 24/7"
+                formControlName="name" />
+            </div>
+
+            <div class="admin-settings__field">
+              <label for="pm-order-input" class="admin-settings__label">
+                Thứ Tự Hiển Thị <span class="admin-settings__req">*</span>
+              </label>
+              <input
+                id="pm-order-input"
+                type="number"
+                min="1"
+                max="99"
+                class="admin-settings__input"
+                formControlName="displayOrder" />
             </div>
           </div>
-        </section>
-      </div>
-    }
 
-    <!-- View 3: Thông Báo SMS / Zalo ZNS (Tab 'sms') -->
-    @if (activeTab() === 'sms') {
-      <div class="admin-settings__tab-view">
-        <section class="admin-settings__card">
-          <div class="admin-settings__card-top">
-            <div class="admin-settings__card-heading">
-              <span class="material-symbols-outlined admin-settings__card-icon">sms</span>
-              <div>
-                <h2 class="admin-settings__card-title font-headline">Thiết Lập Thông Báo Khách Hàng (ZNS &amp; SMS)</h2>
-                <p class="admin-settings__card-subtitle font-body">
-                  Gửi tin nhắn chăm sóc tự động khi đơn hàng san chiết xong và giao xe lạnh tới tay thượng khách.
-                </p>
-              </div>
+          <!-- Icon Selector -->
+          <div class="admin-settings__field">
+            <span class="admin-settings__label">Biểu Tượng Hiển Thị</span>
+            <div class="admin-settings__icon-grid">
+              @for (item of iconOptions; track item.icon) {
+                <button
+                  type="button"
+                  class="admin-settings__icon-option"
+                  [class.admin-settings__icon-option--selected]="
+                    methodForm.controls.icon.value === item.icon
+                  "
+                  (click)="selectIcon(item.icon)">
+                  <span class="material-symbols-outlined">{{ item.icon }}</span>
+                  <span>{{ item.label }}</span>
+                </button>
+              }
             </div>
-            <span class="admin-settings__id-badge font-label">BrandName L'ÉLIXIR</span>
           </div>
 
-          <div class="space-y-4">
-            <div class="admin-settings__toggle-row">
-              <div class="admin-settings__toggle-info">
-                <div class="admin-settings__toggle-title-row">
-                  <span class="admin-settings__toggle-title font-label font-bold">
-                    Zalo ZNS: Xác nhận đơn đặt hàng &amp; Gắn link hồ sơ khứu giác
-                  </span>
-                  <span class="admin-settings__toggle-tag font-label font-bold">Mẫu duyệt Official</span>
-                </div>
-                <p class="admin-settings__toggle-desc font-body">
-                  Gửi hóa đơn điện tử kèm thiệp cảm ơn điện tử sau 30 giây kể từ khi đặt hàng thành công.
-                </p>
-              </div>
-              <label class="admin-settings__switch">
-                <input
-                  type="checkbox"
-                  class="admin-settings__switch-input sr-only"
-                  [ngModel]="znsOrderConfirmation()"
-                  (ngModelChange)="znsOrderConfirmation.set($event)" />
-                <span class="admin-settings__switch-slider"></span>
+          <div class="admin-settings__field">
+            <label for="pm-desc-input" class="admin-settings__label">
+              Mô Tả Phương Thức <span class="admin-settings__req">*</span>
+            </label>
+            <textarea
+              id="pm-desc-input"
+              rows="2"
+              class="admin-settings__textarea"
+              placeholder="Mô tả ngắn hiển thị bên dưới tên phương thức tại bước thanh toán..."
+              formControlName="description"></textarea>
+          </div>
+
+          <div class="admin-settings__field">
+            <label for="pm-inst-input" class="admin-settings__label">
+              Hướng Dẫn Thanh Toán Khi Khách Chọn
+            </label>
+            <textarea
+              id="pm-inst-input"
+              rows="2"
+              class="admin-settings__textarea"
+              placeholder="Hướng dẫn chi tiết hiển thị sau khi khách chọn phương thức này..."
+              formControlName="instructions"></textarea>
+          </div>
+
+          <!-- Active Switch + Live Checkout Preview -->
+          <div class="admin-settings__preview-box">
+            <div class="admin-settings__preview-head">
+              <span class="admin-settings__preview-label">
+                XEM TRƯỚC THẺ HIỂN THỊ TẠI TRANG CHECKOUT
+              </span>
+              <label class="admin-settings__inline-toggle">
+                <input type="checkbox" formControlName="isActive" />
+                <span>Cho phép khách sử dụng ngay</span>
               </label>
             </div>
 
-            <div class="admin-settings__toggle-row">
-              <div class="admin-settings__toggle-info">
-                <div class="admin-settings__toggle-title-row">
-                  <span class="admin-settings__toggle-title font-label font-bold">
-                    Zalo ZNS: Thông báo hoàn tất san chiết vô trùng tại Atelier
-                  </span>
-                  <span class="admin-settings__toggle-tag font-label font-bold">Quy chuẩn Lab</span>
-                </div>
-                <p class="admin-settings__toggle-desc font-body">
-                  Thông báo cho khách tên Sommelier trực tiếp chiết lọ 10ml kèm mã seal tem vàng kiểm định.
-                </p>
+            <div class="admin-settings__preview-card">
+              <div class="admin-settings__method-icon-box">
+                <span class="material-symbols-outlined">
+                  {{ methodForm.controls.icon.value || 'payments' }}
+                </span>
               </div>
-              <label class="admin-settings__switch">
-                <input
-                  type="checkbox"
-                  class="admin-settings__switch-input sr-only"
-                  [ngModel]="znsDecantCompleted()"
-                  (ngModelChange)="znsDecantCompleted.set($event)" />
-                <span class="admin-settings__switch-slider"></span>
-              </label>
-            </div>
-
-            <div class="admin-settings__toggle-row">
-              <div class="admin-settings__toggle-info">
-                <div class="admin-settings__toggle-title-row">
-                  <span class="admin-settings__toggle-title font-label font-bold">
-                    SMS BrandName: Tài xế xe lạnh đang giao hỏa tốc 2H
+              <div class="admin-settings__preview-content">
+                <div class="admin-settings__method-name-row">
+                  <span class="admin-settings__method-name">
+                    {{
+                      methodForm.controls.name.value ||
+                        'Tên phương thức thanh toán'
+                    }}
                   </span>
-                  <span class="admin-settings__toggle-tag admin-settings__toggle-tag--tertiary font-label font-bold">
-                    Hỏa tốc nội thành
+                  <span class="admin-settings__code-pill">
+                    {{
+                      (methodForm.controls.code.value || 'CODE') | uppercase
+                    }}
                   </span>
                 </div>
-                <p class="admin-settings__toggle-desc font-body">
-                  Gửi SMS chứa số điện thoại tài xế và mã tra cứu hành trình bảo ôn vi khí hậu.
-                </p>
-              </div>
-              <label class="admin-settings__switch">
-                <input
-                  type="checkbox"
-                  class="admin-settings__switch-input sr-only"
-                  [ngModel]="smsCourierOutForDelivery()"
-                  (ngModelChange)="smsCourierOutForDelivery.set($event)" />
-                <span class="admin-settings__switch-slider"></span>
-              </label>
-            </div>
-          </div>
-        </section>
-      </div>
-    }
-
-    <!-- View 4: Phân Quyền & Bảo Mật API (Tab 'security') -->
-    @if (activeTab() === 'security') {
-      <div class="admin-settings__tab-view">
-        <section class="admin-settings__card">
-          <div class="admin-settings__card-top">
-            <div class="admin-settings__card-heading">
-              <span class="material-symbols-outlined admin-settings__card-icon">security</span>
-              <div>
-                <h2 class="admin-settings__card-title font-headline">Phân Quyền Vai Trò &amp; Bảo Mật Khóa API</h2>
-                <p class="admin-settings__card-subtitle font-body">
-                  Kiểm soát quyền hạn nhân sự điều phối phòng chiết, Sommelier và mã Secret Token tích hợp đối tác.
+                <p class="admin-settings__desc-text">
+                  {{
+                    methodForm.controls.description.value ||
+                      'Mô tả phương thức thanh toán sẽ xuất hiện tại đây.'
+                  }}
                 </p>
               </div>
             </div>
-            <span class="admin-settings__id-badge font-label">RBAC System</span>
           </div>
 
-          <div class="space-y-4">
-            <div class="p-4 bg-surface-container-low flex items-center justify-between">
-              <div>
-                <div class="text-xs font-semibold font-headline">Master Sommelier / Admin Tối Cao</div>
-                <div class="text-[11px] text-secondary">Toàn quyền điều chỉnh nồng độ, biểu phí và can thiệp tồn kho tinh dầu</div>
-              </div>
-              <span class="px-2 py-0.5 bg-primary text-on-primary text-[10px] font-label font-bold uppercase">Toàn Quyền</span>
-            </div>
-
-            <div class="p-4 bg-surface-container-low flex items-center justify-between">
-              <div>
-                <div class="text-xs font-semibold font-headline">Sommelier Điều Phối San Chiết</div>
-                <div class="text-[11px] text-secondary">Quyền ký duyệt tem niêm phong, in nhãn K80 và cập nhật trạng thái đơn chiết</div>
-              </div>
-              <span class="px-2 py-0.5 bg-surface-container text-primary text-[10px] font-label font-semibold uppercase">Atelier Lab</span>
-            </div>
-
-            <div class="p-4 bg-surface-container-low flex items-center justify-between">
-              <div>
-                <div class="text-xs font-semibold font-headline">Biên Tập Viên Content Marketing (Journal CMS)</div>
-                <div class="text-[11px] text-secondary">Soạn thảo ấn phẩm, tối ưu SEO Snippet và gắn link sản phẩm lọ chiết</div>
-              </div>
-              <span class="px-2 py-0.5 bg-surface-container text-on-surface-variant text-[10px] font-label font-semibold uppercase">Editorial</span>
-            </div>
-          </div>
-        </section>
+          <footer class="admin-settings__modal-footer">
+            <button
+              type="button"
+              class="admin-settings__btn admin-settings__btn--outline"
+              [disabled]="isSubmitting()"
+              (click)="closeModal()">
+              Hủy Bỏ
+            </button>
+            <button
+              type="submit"
+              class="admin-settings__btn admin-settings__btn--primary"
+              [disabled]="isSubmitting()">
+              <span class="material-symbols-outlined">save</span>
+              <span>
+                {{
+                  isSubmitting()
+                    ? 'Đang Lưu...'
+                    : editingMethod()
+                      ? 'Lưu Thay Đổi'
+                      : 'Tạo Phương Thức'
+                }}
+              </span>
+            </button>
+          </footer>
+        </form>
       </div>
-    }
-  </main>
-
-  <!-- 3. Bottom Quick Sticky Utility Bar -->
-  <footer class="admin-settings__footer">
-    <div class="admin-settings__footer-note font-body">
-      <span class="material-symbols-outlined text-primary text-[18px]">info</span>
-      <span>
-        Các thay đổi về biểu phí ship sẽ được cập nhật trực tiếp tại màn hình thanh toán Checkout trong vòng 30 giây.
-      </span>
     </div>
-
-    <div class="admin-settings__footer-actions font-label">
-      <button
-        type="button"
-        class="admin-settings__btn-ghost uppercase tracking-wider"
-        (click)="resetDefaults()">
-        Hủy Thao Tác
-      </button>
-
-      <button
-        type="button"
-        class="admin-settings__btn-submit font-bold uppercase tracking-widest"
-        (click)="saveAllChanges()">
-        <span class="material-symbols-outlined text-[16px]">done_all</span>
-        <span>Áp Dụng Cho Toàn Cửa Hàng</span>
-      </button>
-    </div>
-  </footer>
+  }
 </div>

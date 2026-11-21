@@ -663,14 +663,17 @@ export class ApiService {
   /**
    * Tải danh mục phương thức thanh toán động từ Backend REST API (ERD Bảng 3.1)
    */
-  fetchPaymentMethods(): Observable<PaymentMethod[]> {
+  fetchPaymentMethods(includeInactive = false): Observable<PaymentMethod[]> {
+    const query = includeInactive ? '?includeInactive=true' : '';
     return this.http
-      .get<ApiResponse<PaymentMethod[]>>(`${environment.apiUrl}/payment-methods`)
+      .get<ApiResponse<PaymentMethod[]>>(`${environment.apiUrl}/payment-methods${query}`)
       .pipe(
         map((response) => response?.data || []),
         tap((data) => {
           if (Array.isArray(data) && data.length > 0) {
-            this.paymentMethods.set(data);
+            this.paymentMethods.set(
+              includeInactive ? data.filter((m) => m.isActive) : data
+            );
           }
         }),
         catchError((error) => {
@@ -679,6 +682,69 @@ export class ApiService {
             error?.message || error
           );
           return of(this.paymentMethods());
+        })
+      );
+  }
+
+  /**
+   * Tạo mới phương thức thanh toán động (Admin - ERD Bảng 3.1)
+   */
+  createPaymentMethod(payload: Partial<PaymentMethod>): Observable<PaymentMethod> {
+    return this.http
+      .post<ApiResponse<PaymentMethod>>(`${environment.apiUrl}/payment-methods`, payload)
+      .pipe(
+        map((response) => {
+          if (!response?.data) {
+            throw new Error('Không nhận được dữ liệu phương thức thanh toán sau khi tạo.');
+          }
+          return response.data;
+        }),
+        tap(() => {
+          this.fetchPaymentMethods(false).pipe(take(1)).subscribe();
+        })
+      );
+  }
+
+  /**
+   * Cập nhật thông tin phương thức thanh toán (Admin - ERD Bảng 3.1)
+   */
+  updatePaymentMethod(id: string, payload: Partial<PaymentMethod>): Observable<PaymentMethod> {
+    return this.http
+      .patch<ApiResponse<PaymentMethod>>(
+        `${environment.apiUrl}/payment-methods/${encodeURIComponent(id)}`,
+        payload
+      )
+      .pipe(
+        map((response) => {
+          if (!response?.data) {
+            throw new Error('Không nhận được dữ liệu phương thức thanh toán sau khi cập nhật.');
+          }
+          return response.data;
+        }),
+        tap(() => {
+          this.fetchPaymentMethods(false).pipe(take(1)).subscribe();
+        })
+      );
+  }
+
+  /**
+   * Bật / Tắt trạng thái hoạt động của phương thức thanh toán (Admin - ERD Bảng 3.1)
+   */
+  togglePaymentMethod(id: string, isActive: boolean): Observable<PaymentMethod> {
+    return this.http
+      .patch<ApiResponse<PaymentMethod>>(
+        `${environment.apiUrl}/payment-methods/${encodeURIComponent(id)}/toggle`,
+        { isActive }
+      )
+      .pipe(
+        map((response) => {
+          if (!response?.data) {
+            throw new Error('Không thể cập nhật trạng thái phương thức thanh toán.');
+          }
+          return response.data;
+        }),
+        tap(() => {
+          this.fetchPaymentMethods(false).pipe(take(1)).subscribe();
         })
       );
   }
