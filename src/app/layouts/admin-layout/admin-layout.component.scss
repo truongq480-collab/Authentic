@@ -240,7 +240,7 @@ $motion-spring: 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 
   &__search-input {
     width: 100%;
-    padding: 9px 16px 9px 38px;
+    padding: 9px 34px 9px 38px;
     background-color: $color-surface-lowest;
     border: 1px solid rgba(28, 25, 23, 0.1);
     font-family: $font-sans;
@@ -262,11 +262,115 @@ $motion-spring: 0.25s cubic-bezier(0.16, 1, 0.3, 1);
     }
   }
 
+  &__search-clear {
+    position: absolute;
+    right: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border: none;
+    background: transparent;
+    color: $text-muted;
+    cursor: pointer;
+
+    .material-symbols-outlined {
+      font-size: 16px;
+    }
+
+    &:hover {
+      color: $text-primary;
+    }
+  }
+
+  &__search-dropdown {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    background-color: #ffffff;
+    border: 1px solid rgba(28, 25, 23, 0.14);
+    box-shadow: 0 16px 36px rgba(28, 25, 23, 0.14);
+    z-index: 90;
+    max-height: 360px;
+    overflow-y: auto;
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  &__search-empty {
+    padding: 16px 14px;
+    font-size: 12px;
+    color: $text-muted;
+    text-align: center;
+  }
+
+  &__search-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 10px;
+    background: transparent;
+    border: none;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+
+    &:hover {
+      background-color: #f5f0e8;
+    }
+  }
+
+  &__search-cat {
+    flex-shrink: 0;
+    min-width: 82px;
+    padding: 3px 7px;
+    background-color: #f5f0e8;
+    color: $color-primary;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    text-align: center;
+  }
+
+  &__search-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  &__search-title {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: $text-primary;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__search-sub {
+    font-size: 11px;
+    color: $text-muted;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
   &__topbar-right {
     display: flex;
     align-items: center;
     gap: 14px;
     flex-shrink: 0;
+  }
+
+  &__notif-wrap {
+    position: relative;
   }
 
   &__icon-btn {
@@ -282,7 +386,8 @@ $motion-spring: 0.25s cubic-bezier(0.16, 1, 0.3, 1);
     border-radius: $radius-xs;
     transition: color 0.15s ease, background-color 0.15s ease;
 
-    &:hover {
+    &:hover,
+    &--active {
       color: $text-primary;
       background-color: $color-surface-container;
     }
@@ -290,6 +395,182 @@ $motion-spring: 0.25s cubic-bezier(0.16, 1, 0.3, 1);
     &:focus-visible {
       outline: 2px solid $color-primary;
       outline-offset: 2px;
+    }
+  }
+
+  &__notif-dropdown {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    width: 360px;
+    background-color: #ffffff;
+    border: 1px solid rgba(28, 25, 23, 0.12);
+    box-shadow: 0 18px 42px rgba(28, 25, 23, 0.16);
+    z-index: 90;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  &__notif-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 13px 16px;
+    background-color: #faf6f0;
+    border-bottom: 1px solid rgba(28, 25, 23, 0.08);
+  }
+
+  &__notif-title {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: $text-primary;
+  }
+
+  &__notif-sub {
+    display: block;
+    font-size: 11px;
+    color: $text-muted;
+    margin-top: 1px;
+  }
+
+  &__notif-count {
+    min-width: 24px;
+    height: 22px;
+    padding: 0 7px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(140, 94, 40, 0.14);
+    color: $color-primary;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  &__notif-body {
+    max-height: 320px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__notif-empty {
+    padding: 28px 20px;
+    text-align: center;
+    color: $text-secondary;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+
+    .material-symbols-outlined {
+      font-size: 28px;
+      color: #15803d;
+    }
+
+    p {
+      margin: 0;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+  }
+
+  &__notif-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid rgba(28, 25, 23, 0.06);
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+
+    &:last-child {
+      border-bottom: none;
+    }
+
+    &:hover {
+      background-color: #faf6f0;
+    }
+  }
+
+  &__notif-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  &__notif-item-title {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: $text-primary;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__notif-item-sub {
+    font-size: 11px;
+    color: $text-muted;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__notif-badge {
+    flex-shrink: 0;
+    padding: 3px 8px;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+
+    &--urgent {
+      background-color: #fef2f2;
+      color: #b91c1c;
+    }
+
+    &--warning {
+      background-color: #fffbeb;
+      color: #b45309;
+    }
+
+    &--info {
+      background-color: #f5f0e8;
+      color: $color-primary;
+    }
+  }
+
+  &__notif-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    background-color: #faf6f0;
+    border-top: 1px solid rgba(28, 25, 23, 0.08);
+  }
+
+  &__notif-link {
+    background: none;
+    border: none;
+    padding: 2px 0;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: $color-primary;
+    cursor: pointer;
+
+    &:hover {
+      color: $color-obsidian;
+      text-decoration: underline;
     }
   }
 

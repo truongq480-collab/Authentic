@@ -14,7 +14,7 @@
       </a>
     </div>
 
-    <!-- Navigation Menu (Chuẩn hóa 100% theo ERD 17 Bảng) -->
+    <!-- Navigation Menu (Chuẩn hóa 100% theo ERD 18 Bảng) -->
     <div class="admin-layout__menu-wrap">
       <nav class="admin-layout__nav">
         <!-- 1. Tổng Quan -->
@@ -23,36 +23,36 @@
           <div class="admin-layout__group-items">
             <a routerLink="/admin/dashboard" routerLinkActive="admin-layout__link--active" class="admin-layout__link"
               data-path="dashboard">
-              <span class="material-symbols-outlined text-[20px]">grid_view</span>
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">grid_view</span>
               <span>Tổng quan</span>
             </a>
           </div>
         </div>
 
-        <!-- 2. Nhóm Sản Phẩm (ERD: product, product_image, volume, brands, categories, fragrance, product_fragrance) -->
+        <!-- 2. Nhóm Sản Phẩm -->
         <div class="admin-layout__nav-group">
           <p class="admin-layout__group-title">Danh Mục &amp; Sản Phẩm</p>
           <div class="admin-layout__group-items">
             <a routerLink="/admin/products" routerLinkActive="admin-layout__link--active" class="admin-layout__link"
               data-path="products">
-              <span class="material-symbols-outlined text-[20px]">liquor</span>
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">liquor</span>
               <span>Quản lý sản phẩm</span>
             </a>
             <a routerLink="/admin/categories-and-notes" routerLinkActive="admin-layout__link--active"
               class="admin-layout__link" data-path="categories-and-notes">
-              <span class="material-symbols-outlined text-[20px]">category</span>
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">category</span>
               <span>Danh mục &amp; Nốt hương</span>
             </a>
           </div>
         </div>
 
-        <!-- 3. Nhóm Đơn Hàng (ERD: orders, order_details) -->
+        <!-- 3. Nhóm Đơn Hàng -->
         <div class="admin-layout__nav-group">
           <p class="admin-layout__group-title">Đơn Hàng &amp; Giao Dịch</p>
           <div class="admin-layout__group-items">
             <a routerLink="/admin/orders" routerLinkActive="admin-layout__link--active" class="admin-layout__link"
               data-path="orders">
-              <span class="material-symbols-outlined text-[20px]">shopping_bag</span>
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">shopping_bag</span>
               <span>Quản lý đơn hàng</span>
               @if (pendingOrdersCount() > 0) {
                 <span class="admin-layout__badge-alert">{{ pendingOrdersCount() }}</span>
@@ -61,40 +61,40 @@
           </div>
         </div>
 
-        <!-- 4. Khách Hàng & Nội Dung (ERD: user, shipping_address, favorites, cart, vouchers, news, reviews, review_image) -->
+        <!-- 4. Khách Hàng & Nội Dung -->
         <div class="admin-layout__nav-group">
           <p class="admin-layout__group-title">Khách Hàng &amp; Nội Dung</p>
           <div class="admin-layout__group-items">
             <a routerLink="/admin/customers" routerLinkActive="admin-layout__link--active" class="admin-layout__link"
               data-path="customers">
-              <span class="material-symbols-outlined text-[20px]">group</span>
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">group</span>
               <span>Khách hàng &amp; Nhân viên</span>
             </a>
             <a routerLink="/admin/vouchers" routerLinkActive="admin-layout__link--active" class="admin-layout__link"
               data-path="vouchers">
-              <span class="material-symbols-outlined text-[20px]">local_offer</span>
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">local_offer</span>
               <span>Mã giảm giá (Vouchers)</span>
             </a>
             <a routerLink="/admin/blog-cms" routerLinkActive="admin-layout__link--active" class="admin-layout__link"
               data-path="blog-cms">
-              <span class="material-symbols-outlined text-[20px]">auto_stories</span>
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">auto_stories</span>
               <span>Tin tức &amp; Bài viết</span>
             </a>
             <a routerLink="/admin/reviews" routerLinkActive="admin-layout__link--active" class="admin-layout__link"
               data-path="reviews">
-              <span class="material-symbols-outlined text-[20px]">rate_review</span>
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">rate_review</span>
               <span>Đánh giá khách hàng</span>
             </a>
           </div>
         </div>
 
-        <!-- 5. Hệ Thống (ERD: payment_methods) -->
+        <!-- 5. Hệ Thống -->
         <div class="admin-layout__nav-group">
           <p class="admin-layout__group-title">Cấu Hình</p>
           <div class="admin-layout__group-items">
             <a routerLink="/admin/settings" routerLinkActive="admin-layout__link--active" class="admin-layout__link"
               data-path="settings">
-              <span class="material-symbols-outlined text-[20px]">settings</span>
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span>
               <span>Thanh toán &amp; Cài đặt</span>
             </a>
           </div>
@@ -107,35 +107,135 @@
   <div class="admin-layout__main">
     <!-- Topbar -->
     <header class="admin-layout__topbar">
-      <!-- Left controls: Search -->
+      <!-- Left controls: Functional Global Quick Search -->
       <div class="admin-layout__topbar-left">
         <div class="admin-layout__search-box">
-          <span class="material-symbols-outlined admin-layout__search-icon">search</span>
-          <input class="admin-layout__search-input"
-            placeholder="Tìm kiếm mã đơn hàng, sản phẩm, biến thể, khách hàng..." type="text" />
+          <span class="material-symbols-outlined admin-layout__search-icon" aria-hidden="true">search</span>
+          <input
+            id="admin-global-search"
+            class="admin-layout__search-input"
+            placeholder="Tìm kiếm mã đơn hàng, sản phẩm, SKU, phân hệ quản trị..."
+            aria-label="Tìm kiếm nhanh toàn hệ thống quản trị"
+            type="text"
+            [value]="searchQuery()"
+            (input)="onSearchInput($event)"
+            (focus)="onSearchFocus()"
+            (keydown.enter)="onSearchEnter()" />
+
+          @if (searchQuery()) {
+            <button
+              type="button"
+              class="admin-layout__search-clear"
+              aria-label="Xóa từ khóa tìm kiếm"
+              (click)="clearSearch()">
+              <span class="material-symbols-outlined" aria-hidden="true">close</span>
+            </button>
+          }
+
+          @if (isSearchOpen()) {
+            <div class="admin-layout__search-dropdown" role="listbox" aria-label="Kết quả tìm kiếm nhanh">
+              @if (searchResults().length === 0) {
+                <div class="admin-layout__search-empty">
+                  Không tìm thấy đơn hàng, sản phẩm hoặc mục nào khớp với "{{ searchQuery() }}".
+                </div>
+              } @else {
+                @for (item of searchResults(); track item.id) {
+                  <button
+                    type="button"
+                    class="admin-layout__search-item"
+                    role="option"
+                    (click)="navigateFromSearch(item.route)">
+                    <span class="admin-layout__search-cat">{{ item.category }}</span>
+                    <div class="admin-layout__search-copy">
+                      <span class="admin-layout__search-title">{{ item.title }}</span>
+                      <span class="admin-layout__search-sub">{{ item.subtitle }}</span>
+                    </div>
+                  </button>
+                }
+              }
+            </div>
+          }
         </div>
       </div>
 
       <!-- Topbar Actions & Profile -->
       <div class="admin-layout__topbar-right">
-        <!-- Notification Bell pointing to Orders -->
-        <a routerLink="/admin/orders" class="admin-layout__icon-btn" title="Xem đơn hàng chờ xử lý"
-          aria-label="Đơn hàng chờ xử lý">
-          <span class="material-symbols-outlined text-[22px]">notifications</span>
-          @if (pendingOrdersCount() > 0) {
-            <span class="admin-layout__ping-badge">{{ pendingOrdersCount() }}</span>
+        <!-- Real Notification Center Dropdown -->
+        <div class="admin-layout__notif-wrap">
+          <button
+            type="button"
+            class="admin-layout__icon-btn"
+            [class.admin-layout__icon-btn--active]="isNotificationsOpen()"
+            [attr.aria-expanded]="isNotificationsOpen()"
+            aria-haspopup="true"
+            title="Thông báo vận hành"
+            aria-label="Mở hộp thông báo vận hành"
+            (click)="toggleNotifications($event)">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">notifications</span>
+            @if (totalNotificationsCount() > 0) {
+              <span class="admin-layout__ping-badge">{{ totalNotificationsCount() }}</span>
+            }
+          </button>
+
+          @if (isNotificationsOpen()) {
+            <div class="admin-layout__notif-dropdown" role="region" aria-label="Thông báo vận hành hệ thống">
+              <div class="admin-layout__notif-header">
+                <div>
+                  <span class="admin-layout__notif-title">Thông Báo Vận Hành</span>
+                  <span class="admin-layout__notif-sub">Đơn chờ xử lý, tồn kho thấp &amp; kiểm duyệt</span>
+                </div>
+                <span class="admin-layout__notif-count">{{ totalNotificationsCount() }}</span>
+              </div>
+
+              <div class="admin-layout__notif-body">
+                @if (notifications().length === 0) {
+                  <div class="admin-layout__notif-empty">
+                    <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+                    <p>Mọi chỉ số vận hành đều ổn định — Hiện không có đơn chờ xử lý, sản phẩm sắp hết kho hay đánh giá tồn đọng.</p>
+                  </div>
+                } @else {
+                  @for (notif of notifications(); track notif.id) {
+                    <button
+                      type="button"
+                      class="admin-layout__notif-item"
+                      (click)="navigateFromNotification(notif.route)">
+                      <div class="admin-layout__notif-copy">
+                        <span class="admin-layout__notif-item-title">{{ notif.title }}</span>
+                        <span class="admin-layout__notif-item-sub">{{ notif.subtitle }}</span>
+                      </div>
+                      <span
+                        class="admin-layout__notif-badge"
+                        [class.admin-layout__notif-badge--urgent]="notif.severity === 'urgent'"
+                        [class.admin-layout__notif-badge--warning]="notif.severity === 'warning'"
+                        [class.admin-layout__notif-badge--info]="notif.severity === 'info'">
+                        {{ notif.badgeText }}
+                      </span>
+                    </button>
+                  }
+                }
+              </div>
+
+              <div class="admin-layout__notif-footer">
+                <button
+                  type="button"
+                  class="admin-layout__notif-link"
+                  (click)="navigateFromNotification('/admin/orders')">
+                  Quản lý đơn hàng
+                </button>
+                <button
+                  type="button"
+                  class="admin-layout__notif-link"
+                  (click)="navigateFromNotification('/admin/products')">
+                  Kiểm tra tồn kho
+                </button>
+              </div>
+            </div>
           }
-        </a>
+        </div>
 
-        <!-- Dark Mode Toggle -->
-        <button type="button" class="admin-layout__icon-btn" title="Chế độ hiển thị" aria-label="Chế độ hiển thị"
-          (click)="toggleDarkMode()">
-          <span class="material-symbols-outlined text-[22px]">dark_mode</span>
-        </button>
-
-        <!-- Open POS Terminal Button (Replaces standalone Logout) -->
+        <!-- Open POS Terminal Button -->
         <a routerLink="/pos" class="admin-layout__pos-btn" title="Mở màn hình Quầy Thu Ngân POS">
-          <span class="material-symbols-outlined text-[18px]">point_of_sale</span>
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">point_of_sale</span>
           <span>Mở Máy POS</span>
         </a>
 
@@ -178,7 +278,7 @@
                   role="menuitem"
                   (click)="closeProfileMenu()"
                 >
-                  <span class="material-symbols-outlined text-[18px]">settings</span>
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">settings</span>
                   <span>Cài đặt hệ thống</span>
                 </a>
                 <a
@@ -187,7 +287,7 @@
                   role="menuitem"
                   (click)="closeProfileMenu()"
                 >
-                  <span class="material-symbols-outlined text-[18px]">storefront</span>
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">storefront</span>
                   <span>Xem trang bán lẻ</span>
                 </a>
               </div>
@@ -199,7 +299,7 @@
                   role="menuitem"
                   (click)="onLogout()"
                 >
-                  <span class="material-symbols-outlined text-[18px]">logout</span>
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
                   <span>Đăng xuất</span>
                 </button>
               </div>
