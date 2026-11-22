@@ -378,20 +378,24 @@
   }
 
   &__th {
-    padding: 13px 16px;
+    padding: 12px 12px;
     background-color: $color-surface-low;
     border-bottom: 1px solid rgba(28, 25, 23, 0.08);
     font-family: $font-sans;
     font-size: 11px;
     font-weight: 700;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
     color: $text-secondary;
     white-space: nowrap;
 
     &--order {
-      width: 72px;
+      width: 56px;
       text-align: center;
+    }
+
+    &--method {
+      width: 245px;
     }
 
     &--center {
@@ -421,7 +425,7 @@
   }
 
   &__td {
-    padding: 16px;
+    padding: 14px 12px;
     vertical-align: middle;
     font-family: $font-sans;
     font-size: 13px;
@@ -431,7 +435,7 @@
     }
 
     &--desc {
-      max-width: 390px;
+      max-width: 360px;
     }
 
     &--center {
@@ -616,6 +620,11 @@
     height: 0;
     position: absolute;
 
+    &:focus-visible + .admin-settings__switch-track {
+      outline: 2px solid $color-primary;
+      outline-offset: 2px;
+    }
+
     &:checked + .admin-settings__switch-track {
       background-color: $color-primary;
 
@@ -742,12 +751,25 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 14px;
+    align-items: end;
+  }
+
+  &__form-row-bank {
+    display: grid;
+    grid-template-columns: 1.55fr 1fr;
+    gap: 14px;
+    align-items: end;
+
+    @media (max-width: 720px) {
+      grid-template-columns: 1fr;
+    }
   }
 
   &__form-row-3 {
     display: grid;
     grid-template-columns: 1fr 1.6fr 0.8fr;
     gap: 14px;
+    align-items: end;
 
     @media (max-width: 720px) {
       grid-template-columns: 1fr;
@@ -760,6 +782,21 @@
     gap: 6px;
   }
 
+  &__label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  &__value-preview {
+    font-family: $font-sans;
+    font-size: 11px;
+    font-weight: 700;
+    color: $color-primary;
+    white-space: nowrap;
+  }
+
   &__label {
     font-family: $font-sans;
     font-size: 11px;
@@ -767,10 +804,27 @@
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: $text-secondary;
+    white-space: nowrap;
   }
 
   &__req {
     color: #b91c1c;
+  }
+
+  &__unit-input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  &__input-unit {
+    position: absolute;
+    right: 12px;
+    font-family: $font-sans;
+    font-size: 11px;
+    font-weight: 700;
+    color: $text-muted;
+    pointer-events: none;
   }
 
   &__input,
@@ -790,6 +844,11 @@
       border-color: $color-primary;
     }
 
+    &.ng-invalid.ng-touched {
+      border-color: #b91c1c;
+      background-color: #fffafa;
+    }
+
     &--bold {
       font-weight: 600;
     }
@@ -797,6 +856,18 @@
     &--mono {
       font-family: monospace;
       letter-spacing: 0.04em;
+    }
+
+    &--unit {
+      padding-right: 48px;
+      appearance: textfield;
+      -moz-appearance: textfield;
+
+      &::-webkit-outer-spin-button,
+      &::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+      }
     }
   }
 
@@ -879,6 +950,14 @@
     font-size: 20px;
     font-weight: 700;
     color: $color-primary;
+    appearance: textfield;
+    -moz-appearance: textfield;
+
+    &::-webkit-outer-spin-button,
+    &::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
 
     &:focus {
       outline: none;
@@ -965,7 +1044,7 @@
 
   &__modal-dialog {
     width: 100%;
-    max-width: 680px;
+    max-width: 720px;
     max-height: calc(100vh - 48px);
     display: flex;
     flex-direction: column;
@@ -1038,12 +1117,20 @@
     }
   }
 
+  &__modal-form {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+  }
+
   &__modal-body {
     display: flex;
     flex-direction: column;
     gap: 16px;
     padding: 22px 24px;
     overflow-y: auto;
+    flex: 1;
   }
 
   &__form-alert {
@@ -1071,12 +1158,13 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 8px 10px;
+    padding: 9px 11px;
     background-color: $color-surface-low;
     border: 1px solid rgba(28, 25, 23, 0.1);
     font-family: $font-sans;
     font-size: 11.5px;
     color: $text-secondary;
+    white-space: nowrap;
     cursor: pointer;
     text-align: left;
 
@@ -1152,7 +1240,9 @@
     align-items: center;
     justify-content: flex-end;
     gap: 10px;
-    padding-top: 8px;
+    padding: 14px 24px;
+    background-color: $color-surface-low;
     border-top: 1px solid rgba(28, 25, 23, 0.08);
+    flex-shrink: 0;
   }
 }

@@ -79,11 +79,11 @@ export const PAYMENT_ICON_OPTIONS: ReadonlyArray<{
   { icon: 'qr_code_2', label: 'Mã QR (VietQR)' },
   { icon: 'local_shipping', label: 'Giao vận (COD)' },
   { icon: 'account_balance_wallet', label: 'Ví điện tử (MoMo)' },
-  { icon: 'credit_score', label: 'Cổng thanh toán (VNPay)' },
-  { icon: 'credit_card', label: 'Thẻ Quốc tế (Visa/Master)' },
-  { icon: 'payments', label: 'Tiền mặt tại Quầy (POS)' },
-  { icon: 'account_balance', label: 'Chuyển khoản Ngân hàng' },
-  { icon: 'contactless', label: 'Thanh toán Không chạm (NFC)' },
+  { icon: 'credit_score', label: 'Cổng VNPAY-QR' },
+  { icon: 'credit_card', label: 'Thẻ Quốc tế' },
+  { icon: 'payments', label: 'Tiền mặt (POS)' },
+  { icon: 'account_balance', label: 'Ngân hàng' },
+  { icon: 'contactless', label: 'Không chạm (NFC)' },
 ];
 
 @Component({

@@ -194,10 +194,10 @@
               <thead>
                 <tr>
                   <th class="admin-settings__th admin-settings__th--order">Thứ Tự</th>
-                  <th class="admin-settings__th">Phương Thức &amp; Mã Code</th>
+                  <th class="admin-settings__th admin-settings__th--method">Phương Thức &amp; Mã Code</th>
                   <th class="admin-settings__th">Mô Tả &amp; Hướng Dẫn Checkout</th>
                   <th class="admin-settings__th">Kênh Áp Dụng</th>
-                  <th class="admin-settings__th admin-settings__th--right">Đơn Hàng Đã Dùng</th>
+                  <th class="admin-settings__th admin-settings__th--right">Đơn Đã Dùng</th>
                   <th class="admin-settings__th admin-settings__th--center">Trạng Thái</th>
                   <th class="admin-settings__th admin-settings__th--right">Thao Tác</th>
                 </tr>
@@ -433,7 +433,7 @@
           </p>
         </div>
 
-        <div class="admin-settings__form-row-2">
+        <div class="admin-settings__form-row-bank">
           <div class="admin-settings__field">
             <label for="store-bank-name" class="admin-settings__label">
               Ngân Hàng &amp; Chi Nhánh
@@ -494,7 +494,9 @@
             <label for="store-freeship" class="admin-settings__highlight-label">
               NGƯỠNG MIỄN PHÍ VẬN CHUYỂN (FREESHIP)
             </label>
-            <span class="admin-settings__inline-pill">Toàn Quốc</span>
+            <span class="admin-settings__inline-pill">
+              {{ storeForm.controls.freeshipThreshold.value | number: '1.0-0' }}đ • Toàn Quốc
+            </span>
           </div>
 
           <div class="admin-settings__currency-input-wrap">
@@ -515,29 +517,45 @@
         <!-- Standard & Express Rates -->
         <div class="admin-settings__form-row-2">
           <div class="admin-settings__field">
-            <label for="store-standard-ship" class="admin-settings__label">
-              Phí Giao Tiêu Chuẩn Toàn Quốc (VNĐ)
-            </label>
-            <input
-              id="store-standard-ship"
-              type="number"
-              min="0"
-              step="5000"
-              class="admin-settings__input"
-              formControlName="standardShippingRate" />
+            <div class="admin-settings__label-row">
+              <label for="store-standard-ship" class="admin-settings__label">
+                Phí Giao Tiêu Chuẩn
+              </label>
+              <span class="admin-settings__value-preview">
+                {{ storeForm.controls.standardShippingRate.value | number: '1.0-0' }}đ
+              </span>
+            </div>
+            <div class="admin-settings__unit-input-wrap">
+              <input
+                id="store-standard-ship"
+                type="number"
+                min="0"
+                step="5000"
+                class="admin-settings__input admin-settings__input--unit"
+                formControlName="standardShippingRate" />
+              <span class="admin-settings__input-unit">VNĐ</span>
+            </div>
           </div>
 
           <div class="admin-settings__field">
-            <label for="store-express-ship" class="admin-settings__label">
-              Phí Giao Hỏa Tốc Bảo Ôn 2H (VNĐ)
-            </label>
-            <input
-              id="store-express-ship"
-              type="number"
-              min="0"
-              step="5000"
-              class="admin-settings__input"
-              formControlName="expressColdShippingRate" />
+            <div class="admin-settings__label-row">
+              <label for="store-express-ship" class="admin-settings__label">
+                Phí Hỏa Tốc Bảo Ôn 2H
+              </label>
+              <span class="admin-settings__value-preview">
+                {{ storeForm.controls.expressColdShippingRate.value | number: '1.0-0' }}đ
+              </span>
+            </div>
+            <div class="admin-settings__unit-input-wrap">
+              <input
+                id="store-express-ship"
+                type="number"
+                min="0"
+                step="5000"
+                class="admin-settings__input admin-settings__input--unit"
+                formControlName="expressColdShippingRate" />
+              <span class="admin-settings__input-unit">VNĐ</span>
+            </div>
           </div>
         </div>
 
@@ -567,9 +585,11 @@
               </p>
             </div>
             <label
+              for="store-shockproof-toggle"
               class="admin-settings__switch"
               aria-label="Bật đóng gói 3 lớp chống vỡ">
               <input
+                id="store-shockproof-toggle"
                 type="checkbox"
                 class="admin-settings__switch-input"
                 formControlName="shockproofPackaging" />
@@ -590,9 +610,11 @@
               </p>
             </div>
             <label
+              for="store-gel-ice-toggle"
               class="admin-settings__switch"
               aria-label="Bật kèm túi gel giữ nhiệt">
               <input
+                id="store-gel-ice-toggle"
                 type="checkbox"
                 class="admin-settings__switch-input"
                 formControlName="gelIcePackExtrait" />
@@ -657,136 +679,139 @@
         </header>
 
         <form
-          class="admin-settings__modal-body"
+          class="admin-settings__modal-form"
           [formGroup]="methodForm"
           (ngSubmit)="submitPaymentMethod()">
-          @if (formError()) {
-            <div class="admin-settings__form-alert" role="alert">
-              <span class="material-symbols-outlined">error</span>
-              <span>{{ formError() }}</span>
-            </div>
-          }
-
-          <div class="admin-settings__form-row-3">
-            <div class="admin-settings__field">
-              <label for="pm-code-input" class="admin-settings__label">
-                Mã Định Danh (Code) <span class="admin-settings__req">*</span>
-              </label>
-              <input
-                id="pm-code-input"
-                type="text"
-                class="admin-settings__input admin-settings__input--mono"
-                placeholder="VD: VIETQR, COD..."
-                formControlName="code" />
-            </div>
-
-            <div class="admin-settings__field">
-              <label for="pm-name-input" class="admin-settings__label">
-                Tên Hiển Thị <span class="admin-settings__req">*</span>
-              </label>
-              <input
-                id="pm-name-input"
-                type="text"
-                class="admin-settings__input"
-                placeholder="VD: Chuyển khoản VietQR 24/7"
-                formControlName="name" />
-            </div>
-
-            <div class="admin-settings__field">
-              <label for="pm-order-input" class="admin-settings__label">
-                Thứ Tự Hiển Thị <span class="admin-settings__req">*</span>
-              </label>
-              <input
-                id="pm-order-input"
-                type="number"
-                min="1"
-                max="99"
-                class="admin-settings__input"
-                formControlName="displayOrder" />
-            </div>
-          </div>
-
-          <!-- Icon Selector -->
-          <div class="admin-settings__field">
-            <span class="admin-settings__label">Biểu Tượng Hiển Thị</span>
-            <div class="admin-settings__icon-grid">
-              @for (item of iconOptions; track item.icon) {
-                <button
-                  type="button"
-                  class="admin-settings__icon-option"
-                  [class.admin-settings__icon-option--selected]="
-                    methodForm.controls.icon.value === item.icon
-                  "
-                  (click)="selectIcon(item.icon)">
-                  <span class="material-symbols-outlined">{{ item.icon }}</span>
-                  <span>{{ item.label }}</span>
-                </button>
-              }
-            </div>
-          </div>
-
-          <div class="admin-settings__field">
-            <label for="pm-desc-input" class="admin-settings__label">
-              Mô Tả Phương Thức <span class="admin-settings__req">*</span>
-            </label>
-            <textarea
-              id="pm-desc-input"
-              rows="2"
-              class="admin-settings__textarea"
-              placeholder="Mô tả ngắn hiển thị bên dưới tên phương thức tại bước thanh toán..."
-              formControlName="description"></textarea>
-          </div>
-
-          <div class="admin-settings__field">
-            <label for="pm-inst-input" class="admin-settings__label">
-              Hướng Dẫn Thanh Toán Khi Khách Chọn
-            </label>
-            <textarea
-              id="pm-inst-input"
-              rows="2"
-              class="admin-settings__textarea"
-              placeholder="Hướng dẫn chi tiết hiển thị sau khi khách chọn phương thức này..."
-              formControlName="instructions"></textarea>
-          </div>
-
-          <!-- Active Switch + Live Checkout Preview -->
-          <div class="admin-settings__preview-box">
-            <div class="admin-settings__preview-head">
-              <span class="admin-settings__preview-label">
-                XEM TRƯỚC THẺ HIỂN THỊ TẠI TRANG CHECKOUT
-              </span>
-              <label class="admin-settings__inline-toggle">
-                <input type="checkbox" formControlName="isActive" />
-                <span>Cho phép khách sử dụng ngay</span>
-              </label>
-            </div>
-
-            <div class="admin-settings__preview-card">
-              <div class="admin-settings__method-icon-box">
-                <span class="material-symbols-outlined">
-                  {{ methodForm.controls.icon.value || 'payments' }}
-                </span>
+          <div class="admin-settings__modal-body">
+            @if (formError()) {
+              <div class="admin-settings__form-alert" role="alert">
+                <span class="material-symbols-outlined">error</span>
+                <span>{{ formError() }}</span>
               </div>
-              <div class="admin-settings__preview-content">
-                <div class="admin-settings__method-name-row">
-                  <span class="admin-settings__method-name">
-                    {{
-                      methodForm.controls.name.value ||
-                        'Tên phương thức thanh toán'
-                    }}
-                  </span>
-                  <span class="admin-settings__code-pill">
-                    {{
-                      (methodForm.controls.code.value || 'CODE') | uppercase
-                    }}
+            }
+
+            <div class="admin-settings__form-row-3">
+              <div class="admin-settings__field">
+                <label for="pm-code-input" class="admin-settings__label">
+                  Mã Định Danh (Code) <span class="admin-settings__req">*</span>
+                </label>
+                <input
+                  id="pm-code-input"
+                  type="text"
+                  class="admin-settings__input admin-settings__input--mono"
+                  placeholder="VD: VIETQR, COD..."
+                  [readonly]="!!editingMethod()"
+                  formControlName="code" />
+              </div>
+
+              <div class="admin-settings__field">
+                <label for="pm-name-input" class="admin-settings__label">
+                  Tên Hiển Thị <span class="admin-settings__req">*</span>
+                </label>
+                <input
+                  id="pm-name-input"
+                  type="text"
+                  class="admin-settings__input"
+                  placeholder="VD: Chuyển khoản VietQR 24/7"
+                  formControlName="name" />
+              </div>
+
+              <div class="admin-settings__field">
+                <label for="pm-order-input" class="admin-settings__label">
+                  Thứ Tự Hiển Thị <span class="admin-settings__req">*</span>
+                </label>
+                <input
+                  id="pm-order-input"
+                  type="number"
+                  min="1"
+                  max="99"
+                  class="admin-settings__input"
+                  formControlName="displayOrder" />
+              </div>
+            </div>
+
+            <!-- Icon Selector -->
+            <div class="admin-settings__field">
+              <span class="admin-settings__label">Biểu Tượng Hiển Thị</span>
+              <div class="admin-settings__icon-grid">
+                @for (item of iconOptions; track item.icon) {
+                  <button
+                    type="button"
+                    class="admin-settings__icon-option"
+                    [class.admin-settings__icon-option--selected]="
+                      methodForm.controls.icon.value === item.icon
+                    "
+                    (click)="selectIcon(item.icon)">
+                    <span class="material-symbols-outlined">{{ item.icon }}</span>
+                    <span>{{ item.label }}</span>
+                  </button>
+                }
+              </div>
+            </div>
+
+            <div class="admin-settings__field">
+              <label for="pm-desc-input" class="admin-settings__label">
+                Mô Tả Phương Thức <span class="admin-settings__req">*</span>
+              </label>
+              <textarea
+                id="pm-desc-input"
+                rows="2"
+                class="admin-settings__textarea"
+                placeholder="Mô tả ngắn hiển thị bên dưới tên phương thức tại bước thanh toán..."
+                formControlName="description"></textarea>
+            </div>
+
+            <div class="admin-settings__field">
+              <label for="pm-inst-input" class="admin-settings__label">
+                Hướng Dẫn Thanh Toán Khi Khách Chọn
+              </label>
+              <textarea
+                id="pm-inst-input"
+                rows="2"
+                class="admin-settings__textarea"
+                placeholder="Hướng dẫn chi tiết hiển thị sau khi khách chọn phương thức này..."
+                formControlName="instructions"></textarea>
+            </div>
+
+            <!-- Active Switch + Live Checkout Preview -->
+            <div class="admin-settings__preview-box">
+              <div class="admin-settings__preview-head">
+                <span class="admin-settings__preview-label">
+                  XEM TRƯỚC THẺ HIỂN THỊ TẠI TRANG CHECKOUT
+                </span>
+                <label class="admin-settings__inline-toggle">
+                  <input type="checkbox" formControlName="isActive" />
+                  <span>Cho phép khách sử dụng ngay</span>
+                </label>
+              </div>
+
+              <div class="admin-settings__preview-card">
+                <div class="admin-settings__method-icon-box">
+                  <span class="material-symbols-outlined">
+                    {{ methodForm.controls.icon.value || 'payments' }}
                   </span>
                 </div>
-                <p class="admin-settings__desc-text">
-                  {{
-                    methodForm.controls.description.value ||
-                      'Mô tả phương thức thanh toán sẽ xuất hiện tại đây.'
-                  }}
-                </p>
+                <div class="admin-settings__preview-content">
+                  <div class="admin-settings__method-name-row">
+                    <span class="admin-settings__method-name">
+                      {{
+                        methodForm.controls.name.value ||
+                          'Tên phương thức thanh toán'
+                      }}
+                    </span>
+                    <span class="admin-settings__code-pill">
+                      {{
+                        (methodForm.controls.code.value || 'CODE') | uppercase
+                      }}
+                    </span>
+                  </div>
+                  <p class="admin-settings__desc-text">
+                    {{
+                      methodForm.controls.description.value ||
+                        'Mô tả phương thức thanh toán sẽ xuất hiện tại đây.'
+                    }}
+                  </p>
+                </div>
               </div>
             </div>
           </div>
