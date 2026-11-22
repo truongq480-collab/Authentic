@@ -24,15 +24,11 @@ describe('PaymentMethodService (ERD Bảng 3.1)', () => {
     expect(typeof service.togglePaymentMethod).toBe('function');
   });
 
-  it('phải có sẵn danh sách DEFAULT_PAYMENT_METHODS chuẩn Haute Parfumerie (ít nhất 5 phương thức)', () => {
-    expect(DEFAULT_PAYMENT_METHODS.length).toBeGreaterThanOrEqual(5);
+  it('phải có sẵn danh sách DEFAULT_PAYMENT_METHODS chuẩn Haute Parfumerie (4 phương thức cốt lõi)', () => {
+    expect(DEFAULT_PAYMENT_METHODS.length).toBe(4);
 
     const codes = DEFAULT_PAYMENT_METHODS.map((m) => m.code);
-    expect(codes).toContain('VIETQR');
-    expect(codes).toContain('COD');
-    expect(codes).toContain('MOMO');
-    expect(codes).toContain('VNPAY');
-    expect(codes).toContain('CARD');
+    expect(codes).toEqual(['VIETQR', 'COD', 'CARD', 'CASH']);
 
     // Mọi phương thức mặc định phải có id, code, name, description và icon
     for (const method of DEFAULT_PAYMENT_METHODS) {

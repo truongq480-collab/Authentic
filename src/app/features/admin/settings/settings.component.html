@@ -140,7 +140,7 @@
             type="search"
             id="payment-search-input"
             class="admin-settings__search-input"
-            placeholder="Tìm theo mã code (VIETQR, COD, MOMO...), tên phương thức hoặc hướng dẫn..."
+            placeholder="Tìm theo mã code (VIETQR, COD, CARD, CASH), tên phương thức hoặc hướng dẫn..."
             aria-label="Tìm kiếm phương thức thanh toán"
             [value]="searchQuery()"
             (input)="onSearchInput($event)" />
@@ -193,7 +193,6 @@
             <table class="admin-settings__table">
               <thead>
                 <tr>
-                  <th class="admin-settings__th admin-settings__th--order">Thứ Tự</th>
                   <th class="admin-settings__th admin-settings__th--method">Phương Thức &amp; Mã Code</th>
                   <th class="admin-settings__th">Mô Tả &amp; Hướng Dẫn Checkout</th>
                   <th class="admin-settings__th">Kênh Áp Dụng</th>
@@ -207,26 +206,12 @@
                   <tr
                     class="admin-settings__tr"
                     [class.admin-settings__tr--inactive]="!method.isActive">
-                    <!-- Display Order -->
-                    <td class="admin-settings__td admin-settings__td--order">
-                      <span class="admin-settings__order-badge">
-                        #{{ method.displayOrder }}
-                      </span>
-                    </td>
-
-                    <!-- Method Identity -->
+                    <!-- Method Identity (No order column, no representative icon) -->
                     <td class="admin-settings__td">
-                      <div class="admin-settings__method-cell">
-                        <div class="admin-settings__method-icon-box">
-                          <span class="material-symbols-outlined">
-                            {{ method.icon || 'payments' }}
-                          </span>
-                        </div>
-                        <div class="admin-settings__method-info">
-                          <div class="admin-settings__method-name-row">
-                            <span class="admin-settings__method-name">{{ method.name }}</span>
-                            <span class="admin-settings__code-pill">{{ method.code }}</span>
-                          </div>
+                      <div class="admin-settings__method-info">
+                        <div class="admin-settings__method-name-row">
+                          <span class="admin-settings__method-name">{{ method.name }}</span>
+                          <span class="admin-settings__code-pill">{{ method.code }}</span>
                         </div>
                       </div>
                     </td>
@@ -690,7 +675,7 @@
               </div>
             }
 
-            <div class="admin-settings__form-row-3">
+            <div class="admin-settings__form-row-2">
               <div class="admin-settings__field">
                 <label for="pm-code-input" class="admin-settings__label">
                   Mã Định Danh (Code) <span class="admin-settings__req">*</span>
@@ -699,7 +684,7 @@
                   id="pm-code-input"
                   type="text"
                   class="admin-settings__input admin-settings__input--mono"
-                  placeholder="VD: VIETQR, COD..."
+                  placeholder="VD: VIETQR, COD, CARD, CASH"
                   [readonly]="!!editingMethod()"
                   formControlName="code" />
               </div>
@@ -714,38 +699,6 @@
                   class="admin-settings__input"
                   placeholder="VD: Chuyển khoản VietQR 24/7"
                   formControlName="name" />
-              </div>
-
-              <div class="admin-settings__field">
-                <label for="pm-order-input" class="admin-settings__label">
-                  Thứ Tự Hiển Thị <span class="admin-settings__req">*</span>
-                </label>
-                <input
-                  id="pm-order-input"
-                  type="number"
-                  min="1"
-                  max="99"
-                  class="admin-settings__input"
-                  formControlName="displayOrder" />
-              </div>
-            </div>
-
-            <!-- Icon Selector -->
-            <div class="admin-settings__field">
-              <span class="admin-settings__label">Biểu Tượng Hiển Thị</span>
-              <div class="admin-settings__icon-grid">
-                @for (item of iconOptions; track item.icon) {
-                  <button
-                    type="button"
-                    class="admin-settings__icon-option"
-                    [class.admin-settings__icon-option--selected]="
-                      methodForm.controls.icon.value === item.icon
-                    "
-                    (click)="selectIcon(item.icon)">
-                    <span class="material-symbols-outlined">{{ item.icon }}</span>
-                    <span>{{ item.label }}</span>
-                  </button>
-                }
               </div>
             </div>
 
@@ -773,7 +726,7 @@
                 formControlName="instructions"></textarea>
             </div>
 
-            <!-- Active Switch + Live Checkout Preview -->
+            <!-- Active Switch + Live Checkout Preview (No Representative Icon) -->
             <div class="admin-settings__preview-box">
               <div class="admin-settings__preview-head">
                 <span class="admin-settings__preview-label">
@@ -786,11 +739,6 @@
               </div>
 
               <div class="admin-settings__preview-card">
-                <div class="admin-settings__method-icon-box">
-                  <span class="material-symbols-outlined">
-                    {{ methodForm.controls.icon.value || 'payments' }}
-                  </span>
-                </div>
                 <div class="admin-settings__preview-content">
                   <div class="admin-settings__method-name-row">
                     <span class="admin-settings__method-name">
