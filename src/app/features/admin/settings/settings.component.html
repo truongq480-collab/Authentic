@@ -6,7 +6,7 @@
       [class.admin-settings__toast--error]="toastType() === 'error'"
       role="status"
       aria-live="polite">
-      <span class="material-symbols-outlined">
+      <span class="material-symbols-outlined" aria-hidden="true">
         {{ toastType() === 'error' ? 'error' : 'check_circle' }}
       </span>
       <span>{{ toastMessage() }}</span>
@@ -23,29 +23,37 @@
     </div>
 
     <div class="admin-settings__header-actions">
-      <button
-        type="button"
-        class="admin-settings__btn admin-settings__btn--outline"
-        [disabled]="isLoading()"
-        (click)="loadPaymentMethods()">
-        <span class="material-symbols-outlined">refresh</span>
-        <span>Làm Mới</span>
-      </button>
-
       @if (activeTab() === 'payments') {
+        <button
+          type="button"
+          class="admin-settings__btn admin-settings__btn--outline"
+          [disabled]="isLoading()"
+          (click)="loadPaymentMethods()">
+          <span class="material-symbols-outlined" aria-hidden="true">refresh</span>
+          <span>Làm Mới</span>
+        </button>
+
         <button
           type="button"
           class="admin-settings__btn admin-settings__btn--primary"
           (click)="openCreateModal()">
-          <span class="material-symbols-outlined">add</span>
+          <span class="material-symbols-outlined" aria-hidden="true">add</span>
           <span>Thêm Phương Thức</span>
         </button>
       } @else {
         <button
           type="button"
+          class="admin-settings__btn admin-settings__btn--outline"
+          (click)="resetStoreDefaults()">
+          <span class="material-symbols-outlined" aria-hidden="true">restart_alt</span>
+          <span>Khôi Phục Mặc Định</span>
+        </button>
+
+        <button
+          type="button"
           class="admin-settings__btn admin-settings__btn--primary"
           (click)="saveStoreConfig()">
-          <span class="material-symbols-outlined">save</span>
+          <span class="material-symbols-outlined" aria-hidden="true">save</span>
           <span>Lưu Cấu Hình</span>
         </button>
       }
@@ -57,7 +65,9 @@
     <article class="admin-settings__kpi-card">
       <div class="admin-settings__kpi-top">
         <span class="admin-settings__kpi-label">TỔNG PHƯƠNG THỨC</span>
-        <span class="material-symbols-outlined admin-settings__kpi-icon">payments</span>
+        <span class="material-symbols-outlined admin-settings__kpi-icon" aria-hidden="true">
+          payments
+        </span>
       </div>
       <div class="admin-settings__kpi-value">{{ totalMethodsCount() }}</div>
       <div class="admin-settings__kpi-meta">Danh mục cổng thanh toán hệ thống</div>
@@ -66,7 +76,9 @@
     <article class="admin-settings__kpi-card">
       <div class="admin-settings__kpi-top">
         <span class="admin-settings__kpi-label">ĐANG KÍCH HOẠT</span>
-        <span class="material-symbols-outlined admin-settings__kpi-icon admin-settings__kpi-icon--success">
+        <span
+          class="material-symbols-outlined admin-settings__kpi-icon admin-settings__kpi-icon--success"
+          aria-hidden="true">
           verified
         </span>
       </div>
@@ -77,7 +89,9 @@
     <article class="admin-settings__kpi-card">
       <div class="admin-settings__kpi-top">
         <span class="admin-settings__kpi-label">ĐANG TẠM TẮT</span>
-        <span class="material-symbols-outlined admin-settings__kpi-icon admin-settings__kpi-icon--muted">
+        <span
+          class="material-symbols-outlined admin-settings__kpi-icon admin-settings__kpi-icon--muted"
+          aria-hidden="true">
           visibility_off
         </span>
       </div>
@@ -88,7 +102,9 @@
     <article class="admin-settings__kpi-card">
       <div class="admin-settings__kpi-top">
         <span class="admin-settings__kpi-label">PHƯƠNG THỨC PHỔ BIẾN</span>
-        <span class="material-symbols-outlined admin-settings__kpi-icon">trending_up</span>
+        <span class="material-symbols-outlined admin-settings__kpi-icon" aria-hidden="true">
+          trending_up
+        </span>
       </div>
       <div class="admin-settings__kpi-value admin-settings__kpi-value--code">
         {{ topPaymentMethodStat().code }}
@@ -103,39 +119,49 @@
     </article>
   </section>
 
-  <!-- 3. Navigation Tabs (2 Focused, Real Functional Tabs) -->
+  <!-- 3. Navigation Tabs (WAI-ARIA Compliant Tabs) -->
   <nav class="admin-settings__tabs" role="tablist" aria-label="Phân hệ thanh toán và cài đặt">
     <button
+      id="tab-payments"
       type="button"
       role="tab"
       class="admin-settings__tab"
       [class.admin-settings__tab--active]="activeTab() === 'payments'"
       [attr.aria-selected]="activeTab() === 'payments'"
+      aria-controls="panel-payments"
       (click)="setTab('payments')">
-      <span class="material-symbols-outlined">account_balance_wallet</span>
+      <span class="material-symbols-outlined" aria-hidden="true">account_balance_wallet</span>
       <span>Phương Thức Thanh Toán</span>
       <span class="admin-settings__tab-count">{{ totalMethodsCount() }}</span>
     </button>
 
     <button
+      id="tab-store"
       type="button"
       role="tab"
       class="admin-settings__tab"
       [class.admin-settings__tab--active]="activeTab() === 'store'"
       [attr.aria-selected]="activeTab() === 'store'"
+      aria-controls="panel-store"
       (click)="setTab('store')">
-      <span class="material-symbols-outlined">storefront</span>
+      <span class="material-symbols-outlined" aria-hidden="true">storefront</span>
       <span>Thông Tin Cửa Hàng &amp; Biểu Phí Vận Chuyển</span>
     </button>
   </nav>
 
   <!-- TAB 1: QUẢN TRỊ PHƯƠNG THỨC THANH TOÁN ĐỘNG (ERD BẢNG 3.1) -->
   @if (activeTab() === 'payments') {
-    <section class="admin-settings__panel" aria-label="Danh mục phương thức thanh toán">
+    <section
+      id="panel-payments"
+      role="tabpanel"
+      aria-labelledby="tab-payments"
+      class="admin-settings__panel">
       <!-- Filter Bar -->
       <div class="admin-settings__toolbar">
         <div class="admin-settings__search-box">
-          <span class="material-symbols-outlined admin-settings__search-icon">search</span>
+          <span class="material-symbols-outlined admin-settings__search-icon" aria-hidden="true">
+            search
+          </span>
           <input
             type="search"
             id="payment-search-input"
@@ -171,7 +197,7 @@
       <div class="admin-settings__table-card">
         @if (filteredPaymentMethods().length === 0) {
           <div class="admin-settings__empty">
-            <span class="material-symbols-outlined admin-settings__empty-icon">
+            <span class="material-symbols-outlined admin-settings__empty-icon" aria-hidden="true">
               credit_card_off
             </span>
             <h3 class="admin-settings__empty-title">
@@ -184,7 +210,7 @@
               type="button"
               class="admin-settings__btn admin-settings__btn--primary"
               (click)="openCreateModal()">
-              <span class="material-symbols-outlined">add</span>
+              <span class="material-symbols-outlined" aria-hidden="true">add</span>
               <span>Thêm Phương Thức Mới</span>
             </button>
           </div>
@@ -206,7 +232,7 @@
                   <tr
                     class="admin-settings__tr"
                     [class.admin-settings__tr--inactive]="!method.isActive">
-                    <!-- Method Identity (No order column, no representative icon) -->
+                    <!-- Method Identity -->
                     <td class="admin-settings__td">
                       <div class="admin-settings__method-info">
                         <div class="admin-settings__method-name-row">
@@ -245,15 +271,17 @@
                       </div>
                     </td>
 
-                    <!-- Toggle Active Switch -->
+                    <!-- Toggle Active Switch (WCAG AA Input Label + ID) -->
                     <td class="admin-settings__td admin-settings__td--center">
                       <div class="admin-settings__status-cell">
                         <label
-                          class="admin-settings__switch"
-                          [attr.aria-label]="'Bật hoặc tắt phương thức ' + method.name">
+                          [attr.for]="'pm-toggle-' + method.id"
+                          class="admin-settings__switch">
                           <input
+                            [id]="'pm-toggle-' + method.id"
                             type="checkbox"
                             class="admin-settings__switch-input"
+                            [attr.aria-label]="'Bật hoặc tắt phương thức ' + method.name"
                             [checked]="method.isActive"
                             [disabled]="togglingId() === method.id"
                             (change)="onToggleMethodStatus(method)" />
@@ -275,7 +303,7 @@
                         class="admin-settings__action-btn"
                         [attr.aria-label]="'Chỉnh sửa phương thức ' + method.name"
                         (click)="openEditModal(method)">
-                        <span class="material-symbols-outlined">edit</span>
+                        <span class="material-symbols-outlined" aria-hidden="true">edit</span>
                         <span>Cấu Hình</span>
                       </button>
                     </td>
@@ -292,6 +320,9 @@
   <!-- TAB 2: THÔNG TIN CỬA HÀNG AUTHENTIC & BIỂU PHÍ VẬN CHUYỂN -->
   @if (activeTab() === 'store') {
     <form
+      id="panel-store"
+      role="tabpanel"
+      aria-labelledby="tab-store"
       class="admin-settings__store-grid"
       [formGroup]="storeForm"
       (ngSubmit)="saveStoreConfig()">
@@ -299,15 +330,15 @@
       <section class="admin-settings__card" aria-labelledby="store-info-heading">
         <div class="admin-settings__card-header">
           <div class="admin-settings__card-title-group">
-            <span class="material-symbols-outlined admin-settings__card-icon">
+            <span class="material-symbols-outlined admin-settings__card-icon" aria-hidden="true">
               account_balance
             </span>
             <div>
               <h2 id="store-info-heading" class="admin-settings__card-title">
-                Danh Tính Pháp Lý &amp; Hệ Thống Showroom
+                Thông Tin Pháp Lý &amp; Showroom
               </h2>
               <p class="admin-settings__card-subtitle">
-                Thông tin hiển thị trên hóa đơn K80 tại quầy POS, chân trang Website và phiếu xuất kho.
+                Hiển thị trên hóa đơn K80 tại quầy POS, chân trang Website và phiếu xuất kho.
               </p>
             </div>
           </div>
@@ -458,15 +489,15 @@
       <section class="admin-settings__card" aria-labelledby="shipping-config-heading">
         <div class="admin-settings__card-header">
           <div class="admin-settings__card-title-group">
-            <span class="material-symbols-outlined admin-settings__card-icon">
+            <span class="material-symbols-outlined admin-settings__card-icon" aria-hidden="true">
               local_shipping
             </span>
             <div>
               <h2 id="shipping-config-heading" class="admin-settings__card-title">
-                Biểu Phí Vận Chuyển &amp; Quy Chuẩn Bảo Ôn
+                Biểu Phí Vận Chuyển &amp; Bảo Ôn
               </h2>
               <p class="admin-settings__card-subtitle">
-                Tham số tự động tính phí giao hàng và miễn phí vận chuyển tại bước thanh toán đơn hàng.
+                Tham số tự động tính phí giao hàng và miễn phí vận chuyển tại bước thanh toán.
               </p>
             </div>
           </div>
@@ -569,14 +600,12 @@
                 Bọc đệm xốp định hình mật độ cao và niêm phong tem sáp chống rò rỉ nắp vặn trong quá trình vận chuyển.
               </p>
             </div>
-            <label
-              for="store-shockproof-toggle"
-              class="admin-settings__switch"
-              aria-label="Bật đóng gói 3 lớp chống vỡ">
+            <label for="store-shockproof-toggle" class="admin-settings__switch">
               <input
                 id="store-shockproof-toggle"
                 type="checkbox"
                 class="admin-settings__switch-input"
+                aria-label="Bật đóng gói 3 lớp chống vỡ"
                 formControlName="shockproofPackaging" />
               <span class="admin-settings__switch-track"></span>
             </label>
@@ -594,36 +623,16 @@
                 Bảo vệ cấu trúc nốt hương đầu và tinh dầu nồng độ cao không bị biến đổi nhiệt độ khi vận chuyển liên tỉnh.
               </p>
             </div>
-            <label
-              for="store-gel-ice-toggle"
-              class="admin-settings__switch"
-              aria-label="Bật kèm túi gel giữ nhiệt">
+            <label for="store-gel-ice-toggle" class="admin-settings__switch">
               <input
                 id="store-gel-ice-toggle"
                 type="checkbox"
                 class="admin-settings__switch-input"
+                aria-label="Bật kèm túi gel giữ nhiệt cho dòng Extrait"
                 formControlName="gelIcePackExtrait" />
               <span class="admin-settings__switch-track"></span>
             </label>
           </div>
-        </div>
-
-        <!-- Action Buttons inside Card Footer -->
-        <div class="admin-settings__card-actions">
-          <button
-            type="button"
-            class="admin-settings__btn admin-settings__btn--outline"
-            (click)="resetStoreDefaults()">
-            <span class="material-symbols-outlined">restart_alt</span>
-            <span>Khôi Phục Mặc Định</span>
-          </button>
-
-          <button
-            type="submit"
-            class="admin-settings__btn admin-settings__btn--primary">
-            <span class="material-symbols-outlined">save</span>
-            <span>Lưu Cấu Hình Cửa Hàng</span>
-          </button>
         </div>
       </section>
     </form>
@@ -659,7 +668,7 @@
             class="admin-settings__modal-close"
             aria-label="Đóng hộp thoại"
             (click)="closeModal()">
-            <span class="material-symbols-outlined">close</span>
+            <span class="material-symbols-outlined" aria-hidden="true">close</span>
           </button>
         </header>
 
@@ -670,17 +679,23 @@
           <div class="admin-settings__modal-body">
             @if (formError()) {
               <div class="admin-settings__form-alert" role="alert">
-                <span class="material-symbols-outlined">error</span>
+                <span class="material-symbols-outlined" aria-hidden="true">error</span>
                 <span>{{ formError() }}</span>
               </div>
             }
 
             <div class="admin-settings__form-row-2">
               <div class="admin-settings__field">
-                <label for="pm-code-input" class="admin-settings__label">
-                  Mã Định Danh (Code) <span class="admin-settings__req">*</span>
-                </label>
+                <div class="admin-settings__label-row">
+                  <label for="pm-code-input" class="admin-settings__label">
+                    Mã Định Danh (Code) <span class="admin-settings__req">*</span>
+                  </label>
+                  @if (editingMethod()) {
+                    <span class="admin-settings__readonly-hint">Cố định</span>
+                  }
+                </div>
                 <input
+                  #pmCodeInput
                   id="pm-code-input"
                   type="text"
                   class="admin-settings__input admin-settings__input--mono"
@@ -694,6 +709,7 @@
                   Tên Hiển Thị <span class="admin-settings__req">*</span>
                 </label>
                 <input
+                  #pmNameInput
                   id="pm-name-input"
                   type="text"
                   class="admin-settings__input"
@@ -726,14 +742,17 @@
                 formControlName="instructions"></textarea>
             </div>
 
-            <!-- Active Switch + Live Checkout Preview (No Representative Icon) -->
+            <!-- Active Switch + Live Checkout Preview -->
             <div class="admin-settings__preview-box">
               <div class="admin-settings__preview-head">
                 <span class="admin-settings__preview-label">
                   XEM TRƯỚC THẺ HIỂN THỊ TẠI TRANG CHECKOUT
                 </span>
-                <label class="admin-settings__inline-toggle">
-                  <input type="checkbox" formControlName="isActive" />
+                <label for="pm-active-checkbox" class="admin-settings__inline-toggle">
+                  <input
+                    id="pm-active-checkbox"
+                    type="checkbox"
+                    formControlName="isActive" />
                   <span>Cho phép khách sử dụng ngay</span>
                 </label>
               </div>
@@ -776,7 +795,7 @@
               type="submit"
               class="admin-settings__btn admin-settings__btn--primary"
               [disabled]="isSubmitting()">
-              <span class="material-symbols-outlined">save</span>
+              <span class="material-symbols-outlined" aria-hidden="true">save</span>
               <span>
                 {{
                   isSubmitting()

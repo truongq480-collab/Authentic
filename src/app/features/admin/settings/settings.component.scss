@@ -87,14 +87,6 @@
     font-family: $font-sans;
     font-size: 13px;
     color: $text-secondary;
-
-    code {
-      padding: 2px 6px;
-      background-color: $color-surface-low;
-      font-family: monospace;
-      font-size: 12px;
-      color: $color-primary;
-    }
   }
 
   &__header-actions {
@@ -116,6 +108,7 @@
     font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
+    white-space: nowrap;
     cursor: pointer;
     border: 1px solid transparent;
     transition:
@@ -124,6 +117,11 @@
 
     .material-symbols-outlined {
       font-size: 17px;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $color-primary;
+      outline-offset: 2px;
     }
 
     &:disabled {
@@ -256,7 +254,7 @@
     font-weight: 600;
     letter-spacing: 0.04em;
     cursor: pointer;
-    transition: color 0.2s ease;
+    transition: color 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 
     .material-symbols-outlined {
       font-size: 18px;
@@ -264,6 +262,11 @@
 
     &:hover {
       color: $color-obsidian;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $color-primary;
+      outline-offset: -2px;
     }
 
     &--active {
@@ -377,7 +380,7 @@
   }
 
   &__th {
-    padding: 12px 12px;
+    padding: 12px;
     background-color: $color-surface-low;
     border-bottom: 1px solid rgba(28, 25, 23, 0.08);
     font-family: $font-sans;
@@ -387,11 +390,6 @@
     text-transform: uppercase;
     color: $text-secondary;
     white-space: nowrap;
-
-    &--order {
-      width: 56px;
-      text-align: center;
-    }
 
     &--method {
       width: 245px;
@@ -429,12 +427,8 @@
     font-family: $font-sans;
     font-size: 13px;
 
-    &--order {
-      text-align: center;
-    }
-
     &--desc {
-      max-width: 360px;
+      max-width: 380px;
     }
 
     &--center {
@@ -443,41 +437,6 @@
 
     &--right {
       text-align: right;
-    }
-  }
-
-  &__order-badge {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 30px;
-    height: 26px;
-    padding: 0 6px;
-    background-color: $color-surface-low;
-    border: 1px solid rgba(28, 25, 23, 0.1);
-    font-size: 12px;
-    font-weight: 700;
-    color: $color-obsidian;
-  }
-
-  &__method-cell {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-
-  &__method-icon-box {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 40px;
-    height: 40px;
-    flex-shrink: 0;
-    background-color: rgba(140, 94, 40, 0.1);
-    color: $color-primary;
-
-    .material-symbols-outlined {
-      font-size: 21px;
     }
   }
 
@@ -508,11 +467,6 @@
     font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.06em;
-  }
-
-  &__method-id {
-    font-size: 11px;
-    color: $text-muted;
   }
 
   &__desc-text {
@@ -600,6 +554,11 @@
     &:hover {
       background-color: $color-obsidian;
       color: $color-surface-lowest;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $color-primary;
+      outline-offset: 2px;
     }
   }
 
@@ -764,17 +723,6 @@
     }
   }
 
-  &__form-row-3 {
-    display: grid;
-    grid-template-columns: 1fr 1.6fr 0.8fr;
-    gap: 14px;
-    align-items: end;
-
-    @media (max-width: 720px) {
-      grid-template-columns: 1fr;
-    }
-  }
-
   &__field {
     display: flex;
     flex-direction: column;
@@ -794,6 +742,15 @@
     font-weight: 700;
     color: $color-primary;
     white-space: nowrap;
+  }
+
+  &__readonly-hint {
+    font-family: $font-sans;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: $text-muted;
   }
 
   &__label {
@@ -841,6 +798,18 @@
       outline: none;
       background-color: $color-surface-lowest;
       border-color: $color-primary;
+    }
+
+    &[readonly] {
+      background-color: rgba(28, 25, 23, 0.055);
+      border-style: dashed;
+      color: $text-muted;
+      cursor: not-allowed;
+
+      &:focus {
+        background-color: rgba(28, 25, 23, 0.055);
+        border-color: rgba(28, 25, 23, 0.2);
+      }
     }
 
     &.ng-invalid.ng-touched {
@@ -1018,16 +987,6 @@
     color: $text-secondary;
   }
 
-  &__card-actions {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 10px;
-    margin-top: auto;
-    padding-top: 12px;
-    border-top: 1px solid rgba(28, 25, 23, 0.08);
-  }
-
   // 6. Centered Modal (ERD 3.1 Payment Method Form)
   &__modal-backdrop {
     position: fixed;
@@ -1114,6 +1073,11 @@
       color: $color-obsidian;
       border-color: $color-obsidian;
     }
+
+    &:focus-visible {
+      outline: 2px solid $color-primary;
+      outline-offset: 2px;
+    }
   }
 
   &__modal-form {
@@ -1141,49 +1105,6 @@
     border: 1px solid #fecaca;
     color: #991b1b;
     font-size: 12.5px;
-  }
-
-  &__icon-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 8px;
-
-    @media (max-width: 640px) {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  &__icon-option {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 9px 11px;
-    background-color: $color-surface-low;
-    border: 1px solid rgba(28, 25, 23, 0.1);
-    font-family: $font-sans;
-    font-size: 11.5px;
-    color: $text-secondary;
-    white-space: nowrap;
-    cursor: pointer;
-    text-align: left;
-
-    .material-symbols-outlined {
-      font-size: 18px;
-      color: $color-primary;
-      flex-shrink: 0;
-    }
-
-    &:hover {
-      border-color: $color-primary;
-      color: $color-obsidian;
-    }
-
-    &--selected {
-      background-color: rgba(140, 94, 40, 0.12);
-      border-color: $color-primary;
-      color: $color-obsidian;
-      font-weight: 600;
-    }
   }
 
   &__preview-box {
@@ -1217,6 +1138,11 @@
     font-weight: 600;
     color: $color-obsidian;
     cursor: pointer;
+
+    input:focus-visible {
+      outline: 2px solid $color-primary;
+      outline-offset: 2px;
+    }
   }
 
   &__preview-card {
@@ -1243,5 +1169,21 @@
     background-color: $color-surface-low;
     border-top: 1px solid rgba(28, 25, 23, 0.08);
     flex-shrink: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &__toast,
+    &__modal-backdrop,
+    &__modal-dialog {
+      animation: none;
+    }
+
+    &__btn,
+    &__tab,
+    &__tr,
+    &__switch-track,
+    &__switch-track::before {
+      transition: none;
+    }
   }
 }

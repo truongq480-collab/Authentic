@@ -12,79 +12,22 @@ import {
   inject,
   OnInit,
   DestroyRef,
+  ElementRef,
+  viewChild,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import {
-  ReactiveFormsModule,
-  FormBuilder,
-  Validators,
-} from '@angular/forms';
+import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ApiService } from '../../../core/services/api.service';
 import { PaymentMethod } from '../../../core/models/payment-method.model';
-
-export type SettingsTab = 'payments' | 'store';
-export type PaymentStatusFilter = 'ALL' | 'ACTIVE' | 'INACTIVE';
-
-export interface PaymentMethodUsageStat {
-  orderCount: number;
-  totalRevenue: number;
-}
-
-export interface StoreOperationalConfig {
-  brandName: string;
-  taxCode: string;
-  businessLicense: string;
-  hotline: string;
-  email: string;
-  visitingHours: string;
-  hcmAddress: string;
-  hnAddress: string;
-  bankName: string;
-  bankAccountNumber: string;
-  bankAccountHolder: string;
-  freeshipThreshold: number;
-  standardShippingRate: number;
-  expressColdShippingRate: number;
-  shockproofPackaging: boolean;
-  gelIcePackExtrait: boolean;
-}
-
-const STORE_CONFIG_STORAGE_KEY = 'authentic_store_operational_config_v1';
-
-const DEFAULT_STORE_CONFIG: StoreOperationalConfig = {
-  brandName: 'Authentic Haute Parfumerie',
-  taxCode: '0318924510',
-  businessLicense:
-    'GPKD số 0318924510 do Sở Kế hoạch và Đầu tư TP. Hồ Chí Minh cấp',
-  hotline: '1900 6889',
-  email: 'concierge@authentic.vn',
-  visitingHours: '09:00 - 21:30 (Hàng ngày)',
-  hcmAddress: '72 Lê Lợi, Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh',
-  hnAddress: '15 Tràng Tiền, Quận Hoàn Kiếm, TP. Hà Nội',
-  bankName: 'Vietcombank - Chi nhánh TP. Hồ Chí Minh',
-  bankAccountNumber: '0071008899668',
-  bankAccountHolder: 'CONG TY TNHH AUTHENTIC HAUTE PARFUMERIE',
-  freeshipThreshold: 1000000,
-  standardShippingRate: 30000,
-  expressColdShippingRate: 45000,
-  shockproofPackaging: true,
-  gelIcePackExtrait: true,
-};
-
-export const PAYMENT_ICON_OPTIONS: ReadonlyArray<{
-  icon: string;
-  label: string;
-}> = [
-  { icon: 'qr_code_2', label: 'Mã QR (VietQR)' },
-  { icon: 'local_shipping', label: 'Giao vận (COD)' },
-  { icon: 'account_balance_wallet', label: 'Ví điện tử (MoMo)' },
-  { icon: 'credit_score', label: 'Cổng VNPAY-QR' },
-  { icon: 'credit_card', label: 'Thẻ Quốc tế' },
-  { icon: 'payments', label: 'Tiền mặt (POS)' },
-  { icon: 'account_balance', label: 'Ngân hàng' },
-  { icon: 'contactless', label: 'Không chạm (NFC)' },
-];
+import {
+  SettingsTab,
+  PaymentStatusFilter,
+  PaymentMethodUsageStat,
+  StoreOperationalConfig,
+  STORE_CONFIG_STORAGE_KEY,
+  DEFAULT_STORE_CONFIG,
+} from './models/settings.model';
 
 @Component({
   selector: 'app-admin-settings',
@@ -101,9 +44,13 @@ export class SettingsComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly destroyRef = inject(DestroyRef);
 
-  private toastTimerId: ReturnType<typeof setTimeout> | null = null;
+  private readonly pmCodeInput =
+    viewChild<ElementRef<HTMLInputElement>>('pmCodeInput');
+  private readonly pmNameInput =
+    viewChild<ElementRef<HTMLInputElement>>('pmNameInput');
 
-  readonly iconOptions = PAYMENT_ICON_OPTIONS;
+  private toastTimerId: ReturnType<typeof setTimeout> | null = null;
+  private focusTimerId: ReturnType<typeof setTimeout> | null = null;
 
   // Điều hướng Tab: Mặc định hiển thị Bảng 3.1 ERD (Phương Thức Thanh Toán)
   readonly activeTab = signal<SettingsTab>('payments');
@@ -142,8 +89,6 @@ export class SettingsComponent implements OnInit {
       '',
       [Validators.required, Validators.minLength(3), Validators.maxLength(100)],
     ],
-    icon: ['payments', [Validators.required]],
-    displayOrder: [1, [Validators.required, Validators.min(1), Validators.max(99)]],
     description: [
       '',
       [Validators.required, Validators.minLength(5), Validators.maxLength(255)],
@@ -200,29 +145,29 @@ export class SettingsComponent implements OnInit {
    * Đối chiếu thống kê số đơn hàng & doanh thu thực tế theo từng phương thức thanh toán
    * Liên kết Bảng 3.1 (payment_methods) và Bảng 3.3 (orders.payment_method_id)
    */
-  readonly usageStatsByCode = computed<Record<string, PaymentMethodUsageStat>>(() => {
-    const orders = this.apiService.orders();
-    const stats: Record<string, PaymentMethodUsageStat> = {};
+  readonly usageStatsByCode = computed<Record<string, PaymentMethodUsageStat>>(
+    () => {
+      const orders = this.apiService.orders();
+      const stats: Record<string, PaymentMethodUsageStat> = {};
 
-    for (const order of orders) {
-      if (order.status === 'CANCELLED') continue;
-      const rawCode = (order.paymentMethod || '').trim().toUpperCase();
-      const rawId = (order.paymentMethodId || '').trim().toLowerCase();
+      for (const order of orders) {
+        if (order.status === 'CANCELLED') continue;
+        const rawCode = (order.paymentMethod || '').trim().toUpperCase();
+        const rawId = (order.paymentMethodId || '').trim().toLowerCase();
 
-      const key =
-        rawCode ||
-        rawId.replace(/^pm-/, '').toUpperCase() ||
-        'UNKNOWN';
+        const key =
+          rawCode || rawId.replace(/^pm-/, '').toUpperCase() || 'UNKNOWN';
 
-      if (!stats[key]) {
-        stats[key] = { orderCount: 0, totalRevenue: 0 };
+        if (!stats[key]) {
+          stats[key] = { orderCount: 0, totalRevenue: 0 };
+        }
+        stats[key].orderCount += 1;
+        stats[key].totalRevenue += Number(order.finalTotal ?? 0);
       }
-      stats[key].orderCount += 1;
-      stats[key].totalRevenue += Number(order.finalTotal ?? 0);
-    }
 
-    return stats;
-  });
+      return stats;
+    }
+  );
 
   // 4 Chỉ số KPI thực tế từ MongoDB
   readonly totalMethodsCount = computed(() => this.paymentMethods().length);
@@ -260,7 +205,7 @@ export class SettingsComponent implements OnInit {
     return { name: bestName, code: bestCode, orderCount: maxOrders };
   });
 
-  // Danh sách phương thức thanh toán sau khi lọc & sắp xếp theo displayOrder
+  // Danh sách phương thức thanh toán sau khi lọc & sắp xếp
   readonly filteredPaymentMethods = computed<PaymentMethod[]>(() => {
     const query = this.searchQuery().trim().toLowerCase();
     const status = this.statusFilter();
@@ -282,6 +227,10 @@ export class SettingsComponent implements OnInit {
   });
 
   ngOnInit(): void {
+    this.destroyRef.onDestroy(() => {
+      this.clearTimers();
+    });
+
     this.loadStoreConfig();
     this.loadPaymentMethods();
   }
@@ -319,7 +268,8 @@ export class SettingsComponent implements OnInit {
   }
 
   onStatusFilterChange(event: Event): void {
-    const value = (event.target as HTMLSelectElement).value as PaymentStatusFilter;
+    const value = (event.target as HTMLSelectElement)
+      .value as PaymentStatusFilter;
     this.statusFilter.set(value);
   }
 
@@ -346,19 +296,16 @@ export class SettingsComponent implements OnInit {
   openCreateModal(): void {
     this.editingMethod.set(null);
     this.formError.set(null);
-    const nextOrder = this.paymentMethods().length + 1;
 
     this.methodForm.reset({
       code: '',
       name: '',
-      icon: 'payments',
-      displayOrder: nextOrder,
       description: '',
       instructions: '',
       isActive: true,
     });
-    this.methodForm.controls.code.enable();
     this.isModalOpen.set(true);
+    this.focusModalField('code');
   }
 
   /**
@@ -371,13 +318,12 @@ export class SettingsComponent implements OnInit {
     this.methodForm.reset({
       code: method.code,
       name: method.name,
-      icon: method.icon || 'payments',
-      displayOrder: method.displayOrder || 1,
       description: method.description,
       instructions: method.instructions ?? '',
       isActive: method.isActive,
     });
     this.isModalOpen.set(true);
+    this.focusModalField('name');
   }
 
   closeModal(): void {
@@ -393,10 +339,6 @@ export class SettingsComponent implements OnInit {
     }
   }
 
-  selectIcon(iconName: string): void {
-    this.methodForm.controls.icon.setValue(iconName);
-  }
-
   /**
    * Lưu phương thức thanh toán (Tạo mới hoặc Cập nhật) vào MongoDB
    */
@@ -410,11 +352,12 @@ export class SettingsComponent implements OnInit {
     }
 
     const raw = this.methodForm.getRawValue();
+    const editing = this.editingMethod();
     const payload: Partial<PaymentMethod> = {
       code: raw.code.trim().toUpperCase(),
       name: raw.name.trim(),
-      icon: raw.icon.trim() || 'payments',
-      displayOrder: Number(raw.displayOrder) || 1,
+      icon: editing?.icon || 'payments',
+      displayOrder: editing?.displayOrder ?? this.paymentMethods().length + 1,
       description: raw.description.trim(),
       instructions: raw.instructions.trim(),
       isActive: Boolean(raw.isActive),
@@ -423,7 +366,6 @@ export class SettingsComponent implements OnInit {
     this.isSubmitting.set(true);
     this.formError.set(null);
 
-    const editing = this.editingMethod();
     const request$ = editing
       ? this.apiService.updatePaymentMethod(editing.id, payload)
       : this.apiService.createPaymentMethod(payload);
@@ -531,6 +473,28 @@ export class SettingsComponent implements OnInit {
     this.showToast(
       'Đã khôi phục thông số mặc định của Authentic Haute Parfumerie.'
     );
+  }
+
+  private focusModalField(target: 'code' | 'name'): void {
+    if (this.focusTimerId) {
+      clearTimeout(this.focusTimerId);
+    }
+    this.focusTimerId = setTimeout(() => {
+      const ref = target === 'code' ? this.pmCodeInput() : this.pmNameInput();
+      ref?.nativeElement.focus();
+      this.focusTimerId = null;
+    }, 30);
+  }
+
+  private clearTimers(): void {
+    if (this.toastTimerId) {
+      clearTimeout(this.toastTimerId);
+      this.toastTimerId = null;
+    }
+    if (this.focusTimerId) {
+      clearTimeout(this.focusTimerId);
+      this.focusTimerId = null;
+    }
   }
 
   private loadStoreConfig(): void {
