@@ -108,4 +108,45 @@
     padding-top: 44px;
     padding-bottom: 44px;
   }
+
+  // Parisian Atelier: Vân giấy mỹ thuật siêu mịn (0KB external asset, pointer-events: none)
+  position: relative;
+  background-color: $color-surface;
+
+  &::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 800;
+    opacity: 0.028;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+    background-repeat: repeat;
+  }
+
+  // Editorial Hairline Discipline: phẳng, sắc cạnh giấy in, giảm bóng đổ thừa
+  .bestseller-card,
+  .promotions__ticket,
+  .promotions__card,
+  .brands-spotlight__card,
+  .review-box,
+  .sommelier-desk__card,
+  .atelier-calc__readout {
+    background-color: $color-surface-lowest;
+    border: 1px solid rgba(22, 20, 18, 0.1);
+    box-shadow: none;
+    transition: border-color 0.2s ease-out, transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+
+    &:hover {
+      border-color: rgba(122, 75, 26, 0.42);
+    }
+  }
+
+  // Xanh Lục Bách Xù (Juniper) cho các chỉ dấu xác thực & tiết kiệm
+  .bestseller-card__badge--gold,
+  .pdp-price-card__discount-tag,
+  .discovery-tray__discount-tag {
+    background-color: $color-juniper;
+    color: $text-light;
+  }
 }

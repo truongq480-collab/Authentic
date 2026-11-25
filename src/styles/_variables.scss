@@ -7,54 +7,59 @@
 // ------------------------------------------------------------------------------
 // 1. BRAND COLOR PALETTE (Bảng màu nhận diện hoàng gia)
 // ------------------------------------------------------------------------------
-// Primary: Matured Amber
-$color-primary:             #8c5e28; // Matured Amber chủ đạo
-$color-primary-dark:        #704612; // Amber đậm cho trạng thái active / pressed
-$color-primary-hover:       #704612; // Hover đậm
-$color-primary-light:       #aa7b41; // Amber nhạt
-$color-primary-dim:         rgba(140, 94, 40, 0.12);
-$color-primary-container:   #ffe3c9; // Nền kem hổ phách nhạt cho container
+// Primary: Parisian Matured Amber
+$color-primary:             #7a4b1a; // Hổ phách trưởng thành Parisian Atelier
+$color-primary-dark:        #5e3810; // Hổ phách đậm active / pressed
+$color-primary-hover:       #5e3810; // Hover đậm
+$color-primary-light:       #9c6b35; // Hổ phách sáng
+$color-primary-dim:         rgba(122, 75, 26, 0.10);
+$color-primary-container:   #f5e4cf; // Nền kem hổ phách ấm cho container
+
+// Secondary Editorial Botanical Accent: Juniper Green (Xanh Lục Bách Xù)
+$color-juniper:             #2a4036; // Xanh lục bách xù cho xác thực, tồn kho, freeship
+$color-juniper-light:       #3d5a4c;
+$color-juniper-bg:          #eaf0ec;
 
 // Luxury Metallic Accents
-$color-gold-accent:         #c59948; // Nhũ vàng kim loại
-$color-gold-champagne:      #d4af37; // Vàng Champagne trang sức
-$color-gold-light:          #e6ca85; // Nhũ vàng sáng
-$color-gold-dim:            rgba(197, 153, 72, 0.15);
-$color-gold-halo:           rgba(212, 175, 55, 0.22);
+$color-gold-accent:         #b88d42; // Nhũ đồng vàng cổ điển
+$color-gold-champagne:      #cba756; // Vàng Champagne tiết chế
+$color-gold-light:          #e2c98d; // Nhũ vàng sáng
+$color-gold-dim:            rgba(184, 141, 66, 0.14);
+$color-gold-halo:           rgba(203, 167, 86, 0.20);
 
-// Obsidian & Dark Elements (Secondary: Noir Obsidian)
-$color-obsidian:            #141210; // Đen than đá Noir Obsidian chuẩn Stitch
-$color-obsidian-variant:    #181411; // Nền Topbar và chân trang Footer
-$color-obsidian-card:       #1f1b17;
-$color-obsidian-border:     #2a221b;
-$color-obsidian-dim:        rgba(20, 18, 16, 0.08);
+// Obsidian & Dark Elements (Mực than in ấn Parisian)
+$color-obsidian:            #161412; // Mực than đá ấm
+$color-obsidian-variant:    #1b1815; // Nền Topbar và chân trang Footer
+$color-obsidian-card:       #221e1a;
+$color-obsidian-border:     #312a23;
+$color-obsidian-dim:        rgba(22, 20, 18, 0.08);
 
-$color-surface:             #fcf9f4; // Nền canvas Alabaster / Ngà voi toàn trang
-$color-surface-dim:         #dcdad5; // Viền chia và đường kẻ hairline 1px
-$color-surface-lowest:      #ffffff; // Bề mặt nổi (thẻ sản phẩm, modal)
-$color-surface-low:         #f6f3ee; // Bề mặt phụ (khay phụ, sọc kẻ)
-$color-surface-container-lowest:  #ffffff;
-$color-surface-container-low:     #f6f3ee;
-$color-surface-container:         #f0ede9; // Khối trung cấp (sidebar, input background)
-$color-surface-high:              #ebe8e3; // Khối tương tác (hover list, active pill)
-$color-surface-container-high:    #ebe8e3;
-$color-surface-highest:           #e5e2dd; // Đường kẻ phân cách, viền inactive
-$color-surface-container-highest: #e5e2dd;
+$color-surface:             #f7f3ec; // Nền giấy kem ấm Parisian Atelier
+$color-surface-dim:         #d2c9ba; // Viền chia và đường kẻ hairline 1px
+$color-surface-lowest:      #fdfbf7; // Bề mặt giấy nổi sáng (thẻ sản phẩm, modal)
+$color-surface-low:         #f1ece3; // Bề mặt phụ (khay phụ, sọc kẻ)
+$color-surface-container-lowest:  #fdfbf7;
+$color-surface-container-low:     #f1ece3;
+$color-surface-container:         #eae4d9; // Khối trung cấp (sidebar, input background)
+$color-surface-high:              #e2dbd0; // Khối tương tác (hover list, active pill)
+$color-surface-container-high:    #e2dbd0;
+$color-surface-highest:           #d8d0c3; // Đường kẻ phân cách, viền inactive
+$color-surface-container-highest: #d8d0c3;
 
 // Typography Colors
-$text-primary:              #1c1c19; // Chữ chính (tiêu đề, giá cả, tên sản phẩm)
-$text-secondary:            #50453a; // Chữ phụ, mô tả ngắn, phụ chú nhóm hương
-$text-muted:                #837568; // Placeholder, nhãn inactive, mã SKU, batch
-$text-light:                #f3f0eb; // Chữ sáng trên nền đen Obsidian / Amber
+$text-primary:              #161412; // Mực chính (tiêu đề, giá cả, tên sản phẩm)
+$text-secondary:            #53493e; // Mực phụ, mô tả ngắn, phụ chú nhóm hương
+$text-muted:                #7d7164; // Placeholder, nhãn inactive, mã SKU, batch
+$text-light:                #f5f1ea; // Chữ sáng trên nền mực than / Hổ phách
 
 // Semantic & Status Colors
-$color-secondary:           #615e5b;
-$color-tertiary:            #735c00;
-$color-success:             #2e7d32;
-$color-warning:             #ed6c02;
-$color-error:               #ba1a1a;
-$color-error-container:     #ffdad6;
-$color-info:                #0288d1;
+$color-secondary:           #615c56;
+$color-tertiary:            #7a4b1a;
+$color-success:             #2a4036; // Xanh Lục Bách Xù thay xanh lá gắt
+$color-warning:             #b86a19;
+$color-error:               #9e2a2b;
+$color-error-container:     #f9e2e2;
+$color-info:                #2d5a7b;
 
 // ------------------------------------------------------------------------------
 // 2. TYPOGRAPHY FAMILIES
