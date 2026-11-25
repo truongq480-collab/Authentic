@@ -1,0 +1,179 @@
+@if (cartService.isDrawerOpen()) {
+  <div
+    class="cart-drawer__backdrop"
+    (click)="close()"
+    aria-hidden="true"
+  ></div>
+
+  <aside
+    class="cart-drawer"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Giỏ hàng của bạn"
+  >
+    <!-- Header -->
+    <header class="cart-drawer__header">
+      <div class="cart-drawer__title-group">
+        <h2 class="cart-drawer__title">Giỏ Hương Của Bạn</h2>
+        <span class="cart-drawer__count">{{ cartService.itemCount() }} sản phẩm</span>
+      </div>
+      <button
+        type="button"
+        class="cart-drawer__close"
+        (click)="close()"
+        aria-label="Đóng ngăn kéo giỏ hàng"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">close</span>
+      </button>
+    </header>
+
+    <!-- Freeship Progress Strip (GPU scaleX 60fps) -->
+    <div
+      class="cart-drawer__freeship"
+      [class.cart-drawer__freeship--unlocked]="cartService.subtotal() > 0 && cartService.amountNeededForFreeship() === 0"
+    >
+      @if (cartService.subtotal() > 0 && cartService.amountNeededForFreeship() === 0) {
+        <p class="cart-drawer__freeship-text">
+          <span class="material-symbols-outlined cart-drawer__freeship-icon" aria-hidden="true">verified</span>
+          <span>Đơn hàng đã đạt <strong>Miễn Phí Giao Hàng Toàn Quốc</strong></span>
+        </p>
+      } @else {
+        <p class="cart-drawer__freeship-text">
+          <span>
+            Thêm <strong>{{ cartService.amountNeededForFreeship() | currencyVnd }}</strong> để nhận Miễn Phí Giao Hàng
+          </span>
+        </p>
+      }
+      <div class="cart-drawer__progress-track" aria-hidden="true">
+        <div
+          class="cart-drawer__progress-fill"
+          [style.transform]="'scaleX(' + cartService.freeshipProgress() + ')'"
+        ></div>
+      </div>
+    </div>
+
+    <!-- Cart Items List -->
+    <div class="cart-drawer__body">
+      @for (item of cartService.items(); track item.cartItemId) {
+        <article class="cart-drawer__item">
+          <a
+            [routerLink]="['/products', item.product.id]"
+            (click)="close()"
+            class="cart-drawer__thumb-link"
+          >
+            <img
+              [src]="item.product.thumbnail || item.product.images[0] || '/images/hero-main-authentic.jpg'"
+              [alt]="item.product.name"
+              class="cart-drawer__thumb"
+              width="64"
+              height="80"
+            />
+          </a>
+
+          <div class="cart-drawer__item-info">
+            <div class="cart-drawer__item-top">
+              <div>
+                <span class="cart-drawer__item-brand">{{ item.product.brand }}</span>
+                <a
+                  [routerLink]="['/products', item.product.id]"
+                  (click)="close()"
+                  class="cart-drawer__item-name"
+                >
+                  {{ item.product.name }}
+                </a>
+              </div>
+              <button
+                type="button"
+                class="cart-drawer__remove"
+                (click)="removeItem(item.cartItemId)"
+                [attr.aria-label]="'Xóa ' + item.product.name + ' khỏi giỏ hàng'"
+                title="Xóa sản phẩm"
+              >
+                <span class="material-symbols-outlined" aria-hidden="true">delete_outline</span>
+              </button>
+            </div>
+
+            <span class="cart-drawer__item-variant">
+              {{ item.selectedVariant.label || (item.selectedVariant.isDecant ? 'Chiết ' + item.selectedVariant.volumeMl + 'ml' : 'Fullbox ' + item.selectedVariant.volumeMl + 'ml') }}
+            </span>
+
+            <div class="cart-drawer__item-bottom">
+              <div class="cart-drawer__stepper" role="group" aria-label="Điều chỉnh số lượng">
+                <button
+                  type="button"
+                  class="cart-drawer__step-btn"
+                  (click)="updateQty(item.cartItemId, item.quantity - 1)"
+                  aria-label="Giảm số lượng"
+                >
+                  −
+                </button>
+                <span class="cart-drawer__qty">{{ item.quantity }}</span>
+                <button
+                  type="button"
+                  class="cart-drawer__step-btn"
+                  (click)="updateQty(item.cartItemId, item.quantity + 1)"
+                  aria-label="Tăng số lượng"
+                >
+                  +
+                </button>
+              </div>
+
+              <strong class="cart-drawer__item-price">{{ item.subtotal | currencyVnd }}</strong>
+            </div>
+          </div>
+        </article>
+      } @empty {
+        <div class="cart-drawer__empty">
+          <span class="material-symbols-outlined cart-drawer__empty-icon" aria-hidden="true">shopping_bag</span>
+          <h3 class="cart-drawer__empty-title">Giỏ hương đang trống</h3>
+          <p class="cart-drawer__empty-desc">
+            Hãy bắt đầu với một ống chiết 5ml hoặc 10ml để cảm nhận tầng hương trên da trước khi chọn chai lớn.
+          </p>
+          <a routerLink="/products" (click)="close()" class="cart-drawer__btn cart-drawer__btn--primary">
+            Khám Phá Bộ Sưu Tập
+          </a>
+        </div>
+      }
+    </div>
+
+    <!-- Footer Summary & Actions -->
+    @if (cartService.items().length > 0) {
+      <footer class="cart-drawer__footer">
+        <div class="cart-drawer__summary-row">
+          <span>Tạm tính</span>
+          <strong class="cart-drawer__subtotal">{{ cartService.subtotal() | currencyVnd }}</strong>
+        </div>
+        <div class="cart-drawer__summary-row cart-drawer__summary-row--sub">
+          <span>Phí giao hàng dự kiến</span>
+          @if (cartService.shippingFee() === 0) {
+            <strong class="cart-drawer__free-tag">Miễn phí</strong>
+          } @else {
+            <span>{{ cartService.shippingFee() | currencyVnd }}</span>
+          }
+        </div>
+
+        <p class="cart-drawer__rebate-note">
+          Khấu trừ 100% tiền ống chiết khi nâng cấp lên Fullbox trong 30 ngày.
+        </p>
+
+        <div class="cart-drawer__actions">
+          <button
+            type="button"
+            class="cart-drawer__btn cart-drawer__btn--primary"
+            (click)="proceedToCheckout()"
+          >
+            <span>Thanh Toán Ngay</span>
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+          </button>
+          <a
+            routerLink="/cart"
+            (click)="close()"
+            class="cart-drawer__btn cart-drawer__btn--secondary"
+          >
+            Xem Giỏ Hàng &amp; Chọn Hộp Quà
+          </a>
+        </div>
+      </footer>
+    }
+  </aside>
+}

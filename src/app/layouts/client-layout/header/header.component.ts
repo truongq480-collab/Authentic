@@ -38,6 +38,13 @@ export class HeaderComponent {
   readonly searchQuery = signal<string>('');
   readonly isSearchOpen = signal<boolean>(false);
 
+  openCartDrawer(event: Event): void {
+    event.preventDefault();
+    this.isMobileMenuOpen.set(false);
+    this.isUserMenuOpen.set(false);
+    this.cartService.openDrawer();
+  }
+
   // Trạng thái Popup Bộ lọc tìm kiếm nhanh trên Header (Phương án 3)
   readonly isFilterPopoverOpen = signal<boolean>(false);
   readonly selectedFilterGender = signal<string>('all');

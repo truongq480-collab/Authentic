@@ -220,10 +220,48 @@ export class CartService {
     return Math.round(this.finalTotal() / 10000);
   });
 
+  /** Trạng thái đóng/mở Mini-Cart Slide-Over Drawer */
+  readonly isDrawerOpen = signal<boolean>(false);
+
+  /** Ngưỡng miễn phí giao hàng đồng bộ từ StoreConfigService (mặc định 1.000.000đ) */
+  readonly freeshipThreshold = computed<number>(
+    () => this.storeConfig.config().freeshipThreshold || 1000000
+  );
+
+  /** Số tiền cần mua thêm để đạt Miễn Phí Giao Hàng */
+  readonly amountNeededForFreeship = computed<number>(() =>
+    Math.max(0, this.freeshipThreshold() - this.subtotal())
+  );
+
+  /** Tỷ lệ tiến độ Freeship (0..1) dùng cho transform: scaleX() 60fps */
+  readonly freeshipProgress = computed<number>(() => {
+    const threshold = this.freeshipThreshold();
+    if (threshold <= 0 || this.subtotal() <= 0) return 0;
+    return Math.min(1, this.subtotal() / threshold);
+  });
+
+  openDrawer(): void {
+    this.isDrawerOpen.set(true);
+  }
+
+  closeDrawer(): void {
+    this.isDrawerOpen.set(false);
+  }
+
+  toggleDrawer(): void {
+    this.isDrawerOpen.update((v) => !v);
+  }
+
   /**
    * Thêm sản phẩm cùng biến thể dung tích vào giỏ hàng
    */
-  addItem(product: Product, variant: PerfumeVariant, quantity: number = 1, customNote?: string): void {
+  addItem(
+    product: Product,
+    variant: PerfumeVariant,
+    quantity: number = 1,
+    customNote?: string,
+    openMiniCart: boolean = true
+  ): void {
     if (quantity <= 0) return;
 
     const cartItemId = `${product.id}_${variant.id}`;
@@ -258,6 +296,9 @@ export class CartService {
     });
 
     this.saveToStorage();
+    if (openMiniCart) {
+      this.openDrawer();
+    }
 
     // Đồng bộ lên máy chủ MongoDB (Bảng 1.4 ERD: cart) nếu đã đăng nhập
     const userId = this.currentUserId();

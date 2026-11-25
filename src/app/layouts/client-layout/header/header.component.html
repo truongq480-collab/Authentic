@@ -346,8 +346,14 @@
           <span class="header__badge-count">{{ wishlistCount() }}</span>
         </a>
 
-        <!-- Cart Button with realtime calculation -->
-        <a routerLink="/cart" class="header__cart-link" [attr.aria-label]="'Xem giỏ hàng với ' + cartCount() + ' sản phẩm'" title="Xem giỏ hàng">
+        <!-- Cart Button with realtime calculation (mở Mini-Cart Slide-Over Drawer) -->
+        <button
+          type="button"
+          class="header__cart-link"
+          (click)="openCartDrawer($event)"
+          [attr.aria-label]="'Mở giỏ hàng với ' + cartCount() + ' sản phẩm'"
+          title="Mở giỏ hàng nhanh"
+        >
           <div class="header__action-circle header__action-circle--cart">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="header__cart-svg">
               <circle cx="9" cy="21" r="1"></circle>
@@ -360,7 +366,7 @@
             <span class="header__cart-tag">GIỎ HÀNG</span>
             <span class="header__cart-amount">{{ cartTotal() | currencyVnd }}</span>
           </div>
-        </a>
+        </button>
 
         <div class="header__vertical-divider"></div>
 

@@ -341,7 +341,7 @@ buyNow2H(): void {
   const qty = this.quantity();
 
   if(prod && variant && qty > 0) {
-  this.cartService.addItem(prod, variant, qty);
+  this.cartService.addItem(prod, variant, qty, undefined, false);
   this.router.navigate(['/cart']);
 }
   }
