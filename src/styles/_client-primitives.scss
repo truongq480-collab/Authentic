@@ -53,3 +53,59 @@
 .atelier-tabular {
   font-variant-numeric: tabular-nums;
 }
+
+// ------------------------------------------------------------------------------
+// ARCHITECTURAL 0PX RAZOR-CUT ENFORCEMENT (Storefront Only — No Mixed Radii/Pills)
+// Giữ nguyên hình tròn (50%) cho avatar, nút tim và nút biểu tượng tròn nhỏ.
+// ------------------------------------------------------------------------------
+.client-layout {
+  .btn-primary,
+  .btn-obsidian,
+  .btn-white,
+  .btn-outline,
+  .bestseller-card,
+  .bestseller-card__price-box,
+  .bestseller-card__warning,
+  .bestsellers__tab,
+  .bestsellers__cta-btn,
+  .cat-spotlight__card,
+  .sommelier-desk__card,
+  .sommelier-desk__option-btn,
+  .coffret-slot,
+  .coffret-pill,
+  .discovery-tray__cta-btn,
+  .discovery-tray__feedback-bar,
+  .discovery-tray__preset-btn,
+  .brand-item,
+  .review-box,
+  .vip-voucher__card,
+  .vip-voucher__btn,
+  .footer__newsletter-input,
+  .footer__newsletter-btn,
+  .footer__emblem-box,
+  .footer__pay-tag,
+  .promotions__ticket,
+  .promotions__card,
+  .promotions__tab-btn,
+  .promotions__btn,
+  .promotions__tier-card,
+  .promotions__vip-card,
+  .promotions__accordion-item,
+  .brands-spotlight__card,
+  .knowledge-tabs__pill,
+  .knowledge-hero__search-wrap,
+  .knowledge-hero__search-btn {
+    border-radius: 0 !important;
+  }
+
+  // Tighter cadence on Promotions page to eliminate sprawling 13-viewport vertical bloat
+  .promotions__header,
+  .promotions__hero,
+  .promotions__vouchers,
+  .promotions__deals,
+  .promotions__tiers,
+  .promotions__vip {
+    padding-top: 44px;
+    padding-bottom: 44px;
+  }
+}

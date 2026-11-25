@@ -37,7 +37,8 @@
   &__pillar-card {
     display: flex;
     align-items: flex-start;
-    gap: 16px;
+    padding-top: 10px;
+    border-top: 2px solid rgba(140, 94, 40, 0.25);
   }
 
   &__pillar-icon-box {
