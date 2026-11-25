@@ -20,10 +20,11 @@ import {
 } from './models/home.model';
 
 import { Product } from '../../core/models/product.model';
+import { ScrollRevealDirective } from '../../shared/directives/scroll-reveal.directive';
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, FormsModule, CurrencyVndPipe, NgOptimizedImage, DatePipe, DecimalPipe],
+  imports: [RouterLink, FormsModule, CurrencyVndPipe, NgOptimizedImage, DatePipe, DecimalPipe, ScrollRevealDirective],
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

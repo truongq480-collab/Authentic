@@ -255,7 +255,7 @@
   <!-- ========================================================================= -->
   <!-- 3. DANH MỤC NỔI BẬT (CATEGORIES SPOTLIGHT)                                -->
   <!-- ========================================================================= -->
-  <section class="cat-spotlight">
+  <section class="cat-spotlight" appScrollReveal>
     <div class="container">
       <div class="cat-spotlight__header">
         <div class="cat-spotlight__header-left">
@@ -296,7 +296,7 @@
   <!-- ========================================================================= -->
   <!-- 4. TOP BÁN CHẠY (BESTSELLERS OF THE SEASON WITH DUAL PRICE BOX)           -->
   <!-- ========================================================================= -->
-  <section class="bestsellers">
+  <section class="bestsellers" appScrollReveal [appScrollRevealDelay]="40">
     <div class="container">
       <div class="bestsellers__header">
         <div>
@@ -457,7 +457,7 @@
   <!-- ========================================================================= -->
   @if (calcSelectedProduct(); as calcProd) {
     @let metrics = calcMetrics();
-    <section class="atelier-calc" aria-label="Công cụ ước tính số ngày dùng và chi phí mỗi ngày">
+    <section class="atelier-calc" appScrollReveal [appScrollRevealDelay]="40" aria-label="Công cụ ước tính số ngày dùng và chi phí mỗi ngày">
       <div class="container">
         <div class="atelier-calc__shell">
           <div class="atelier-calc__controls">
@@ -567,7 +567,7 @@
   <!-- ========================================================================= -->
   <!-- 5. KHAY PHỐI HỘP KHÁM PHÁ 3X10ML (THE BESPOKE COFFRET TRAY)               -->
   <!-- ========================================================================= -->
-  <section class="discovery-tray">
+  <section class="discovery-tray" appScrollReveal [appScrollRevealDelay]="40">
     <div class="container">
       <div class="discovery-tray__header">
         <h2 class="discovery-tray__title">Tự Phối Hộp Thử Hương 3 Chai 10ml</h2>

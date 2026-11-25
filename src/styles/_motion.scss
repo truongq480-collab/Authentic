@@ -1,0 +1,99 @@
+// ==============================================================================
+// AUTHENTIC HAUTE PARFUMERIE - 60FPS COMPOSITE MOTION LAYER
+// File: src/styles/_motion.scss
+// Chuẩn emil-design-eng & animation-performance:
+// - Chỉ animate thuộc tính composite (transform, opacity) -> 0 layout thrashing.
+// - Dùng ease-out exponential cho mọi xuất hiện, không dùng ease-in.
+// - Tôn trọng @media (hover: hover) và prefers-reduced-motion.
+// ==============================================================================
+
+:root {
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quart: cubic-bezier(0.23, 1, 0.32, 1);
+  --motion-fast: 160ms;
+  --motion-base: 260ms;
+  --motion-editorial: 520ms;
+}
+
+// 1. Tactile Press Feedback (scale 0.97) on primary interactive controls
+.client-layout,
+.admin-layout {
+  .btn-primary,
+  .btn-obsidian,
+  .btn-white,
+  .btn-outline,
+  .pdp-btn-add-cart,
+  .pdp-btn-buynow,
+  .promotions__ticket-copy,
+  .promotions__card-btn,
+  .admin-dashboard__btn {
+    transition:
+      transform var(--motion-fast) var(--ease-out-quart),
+      background-color var(--motion-fast) ease-out,
+      color var(--motion-fast) ease-out,
+      border-color var(--motion-fast) ease-out;
+
+    &:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+  }
+}
+
+// 2. Pointer-only gentle editorial hover drift (no sticky touch hover on mobile)
+@media (hover: hover) and (pointer: fine) {
+  .client-layout {
+    .cat-spotlight__card:hover .cat-spotlight__img,
+    .bestseller-card:hover .bestseller-card__img,
+    .brands-spotlight__card:hover .brands-spotlight__image,
+    .promotions__card:hover .promotions__card-img {
+      transform: scale(1.035);
+    }
+  }
+}
+
+// 3. Progressive Editorial Scroll Reveal (always visible when SSR/no-JS)
+.reveal-ready {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+  transition:
+    opacity var(--motion-editorial) var(--ease-out-expo) var(--reveal-delay, 0ms),
+    transform var(--motion-editorial) var(--ease-out-expo) var(--reveal-delay, 0ms);
+}
+
+.reveal-ready.is-revealed {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+// 4. Origin-Aware Popover / Modal Entrance
+@keyframes atelierPopoverIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.adm-modal,
+.promotions__modal-dialog {
+  transform-origin: center top;
+  animation: atelierPopoverIn 220ms var(--ease-out-expo) both;
+}
+
+// 5. Full Accessibility Override for Reduced Motion
+@media (prefers-reduced-motion: reduce) {
+  .reveal-ready,
+  .reveal-ready.is-revealed {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .adm-modal,
+  .promotions__modal-dialog {
+    animation: none !important;
+  }
+}
