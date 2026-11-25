@@ -63,9 +63,22 @@ export class HomeComponent {
     const prods = this.apiService.products().filter((p) => p.isActive);
     if (prods.length === 0) return HOME_CATEGORIES;
 
+    const usedImgs = new Set<string>();
     const pickImg = (list: Product[], fallbackIdx: number, fallbackUrl: string): string => {
-      const candidate = list.find((p) => p.thumbnail || p.images?.[0]) ?? prods[fallbackIdx];
-      return candidate?.thumbnail || candidate?.images?.[0] || fallbackUrl;
+      const fromList = list.find((p) => {
+        const img = p.thumbnail || p.images?.[0];
+        return !!img && !usedImgs.has(img);
+      });
+      const fromAny =
+        fromList ??
+        prods.find((p) => {
+          const img = p.thumbnail || p.images?.[0];
+          return !!img && !usedImgs.has(img);
+        }) ??
+        prods[fallbackIdx];
+      const chosen = fromAny?.thumbnail || fromAny?.images?.[0] || fallbackUrl;
+      usedImgs.add(chosen);
+      return chosen;
     };
 
     const matchGender = (g: string | undefined, targets: string[]) =>
