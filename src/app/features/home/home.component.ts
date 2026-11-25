@@ -561,6 +561,24 @@ export class HomeComponent {
   }
 
   /**
+   * Thêm nhanh một dung tích chiết cụ thể (5ml / 10ml / 20ml) ngay trên thẻ Bestseller
+   */
+  onQuickAddVolume(item: BestsellerProduct, volumeMl: number, event: MouseEvent): void {
+    event.stopPropagation();
+    const allProducts = this.apiService.products();
+    const foundProduct = allProducts.find(
+      (p) => p.id === item.id || p.name.toLowerCase().includes(item.name.toLowerCase().slice(0, 10))
+    );
+    if (!foundProduct || !foundProduct.variants?.length) return;
+
+    const variant =
+      foundProduct.variants.find((v) => v.volumeMl === volumeMl) ||
+      foundProduct.variants.find((v) => v.volumeMl === 10) ||
+      foundProduct.variants[0];
+    this.cartService.addItem(foundProduct, variant, 1);
+  }
+
+  /**
    * Thêm sản phẩm bán chạy vào giỏ hàng với dung tích tương ứng (Chiết 10ml hoặc Fullbox)
    */
   onAddToCart(item: BestsellerProduct, type: 'decant' | 'fullbox', event: MouseEvent): void {

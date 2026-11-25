@@ -647,10 +647,19 @@
                   <img
                     [ngSrc]="product.thumbnail"
                     [alt]="product.name"
-                    class="catalog-card__image"
+                    class="catalog-card__image catalog-card__image--primary"
                     width="300"
                     height="400"
                   />
+                  @if (getSecondaryImage(product); as altImg) {
+                    <img
+                      [src]="altImg"
+                      [alt]="product.name + ' - góc nhìn cận cảnh'"
+                      class="catalog-card__image catalog-card__image--secondary"
+                      loading="lazy"
+                      aria-hidden="true"
+                    />
+                  }
 
                   <!-- Badges Top Left -->
                   <div class="catalog-card__badges">
@@ -684,26 +693,22 @@
                     </span>
                   </button>
 
-                  <!-- Quick Action Tray On Hover -->
-                  <div class="catalog-card__quick-tray">
-                    <button
-                      type="button"
-                      class="catalog-card__action-btn catalog-card__action-btn--primary"
-                      (click)="onProductCardClick(product)"
-                      [attr.aria-label]="'Chọn dung tích cho ' + product.name"
-                    >
-                      <span class="material-symbols-outlined" aria-hidden="true">add_shopping_cart</span>
-                      <span>Chọn dung tích</span>
-                    </button>
-                    <button
-                      type="button"
-                      class="catalog-card__action-btn catalog-card__action-btn--icon"
-                      (click)="onProductCardClick(product)"
-                      [attr.aria-label]="'Xem chi tiết ' + product.name"
-                      title="Xem chi tiết"
-                    >
-                      <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
-                    </button>
+                  <!-- Quick-Add Volume Tray On Hover (5ml / 10ml / 20ml) -->
+                  <div class="catalog-card__quick-tray catalog-card__quick-tray--volumes" (click)="$event.stopPropagation()">
+                    <span class="catalog-card__quick-label">Thêm nhanh:</span>
+                    <div class="catalog-card__quick-sizes">
+                      @for (v of getQuickDecantVariants(product); track v.id) {
+                        <button
+                          type="button"
+                          class="catalog-card__quick-size-btn"
+                          (click)="onQuickAddVariant(product, v, $event)"
+                          [attr.aria-label]="'Thêm nhanh ' + product.name + ' ' + v.volumeMl + 'ml'"
+                          [title]="(v.isDecant ? 'Chiết ' : 'Fullbox ') + v.volumeMl + 'ml — ' + (v.price | currencyVnd)"
+                        >
+                          + {{ v.volumeMl }}ml
+                        </button>
+                      }
+                    </div>
                   </div>
                 </div>
 

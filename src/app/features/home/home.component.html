@@ -370,20 +370,31 @@
                 </svg>
               </button>
 
-              <!-- Hover Action Button: Thêm vào giỏ -->
-              <div class="bestseller-card__hover-actions" (click)="$event.stopPropagation()">
+              <!-- Hover Quick-Add Volume Tray (5ml / 10ml / 20ml) -->
+              <div class="bestseller-card__hover-actions bestseller-card__hover-actions--volumes" (click)="$event.stopPropagation()">
                 <button
                   type="button"
-                  class="bestseller-card__add-btn"
-                  (click)="onAddToCart(item, 'decant', $event)"
-                  [attr.aria-label]="'Thêm ' + item.name + ' vào giỏ hàng'"
+                  class="bestseller-card__vol-btn"
+                  (click)="onQuickAddVolume(item, 5, $event)"
+                  [attr.aria-label]="'Thêm nhanh ' + item.name + ' chiết 5ml'"
                 >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="bestseller-card__cart-icon">
-                    <circle cx="9" cy="21" r="1"></circle>
-                    <circle cx="20" cy="21" r="1"></circle>
-                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
-                  </svg>
-                  <span>Thêm vào giỏ</span>
+                  + 5ml
+                </button>
+                <button
+                  type="button"
+                  class="bestseller-card__vol-btn bestseller-card__vol-btn--primary"
+                  (click)="onQuickAddVolume(item, 10, $event)"
+                  [attr.aria-label]="'Thêm nhanh ' + item.name + ' chiết 10ml'"
+                >
+                  + 10ml
+                </button>
+                <button
+                  type="button"
+                  class="bestseller-card__vol-btn"
+                  (click)="onQuickAddVolume(item, 20, $event)"
+                  [attr.aria-label]="'Thêm nhanh ' + item.name + ' chiết 20ml'"
+                >
+                  + 20ml
                 </button>
               </div>
             </div>

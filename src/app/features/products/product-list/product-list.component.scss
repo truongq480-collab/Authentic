@@ -1859,3 +1859,69 @@ border: none;
     }
   }
 }
+
+// ------------------------------------------------------------------------------
+// PARISIAN ATELIER: SECONDARY IMAGE CROSS-FADE & QUICK-ADD VOLUME TRAY
+// ------------------------------------------------------------------------------
+.catalog-card__image--secondary {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 360ms cubic-bezier(0.16, 1, 0.3, 1), transform 520ms cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .catalog-card:hover .catalog-card__image--secondary {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+}
+
+.catalog-card__quick-tray--volumes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  background-color: rgba(253, 251, 247, 0.96);
+  border-top: 1px solid rgba(22, 20, 18, 0.12);
+}
+
+.catalog-card__quick-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: $text-muted;
+}
+
+.catalog-card__quick-sizes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.catalog-card__quick-size-btn {
+  padding: 7px 4px;
+  background-color: $color-obsidian;
+  color: $text-light;
+  border: 1px solid $color-obsidian;
+  border-radius: 0;
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background-color 160ms ease-out, border-color 160ms ease-out, transform 150ms cubic-bezier(0.23, 1, 0.32, 1);
+
+  &:hover {
+    background-color: $color-primary;
+    border-color: $color-primary;
+  }
+
+  &:active {
+    transform: scale(0.96);
+  }
+}

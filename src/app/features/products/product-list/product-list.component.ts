@@ -730,10 +730,30 @@ export class ProductListComponent implements OnInit {
 
     if (targetVariant) {
       this.cartService.addItem(product, targetVariant, 1);
-      const label = type === 'decant' ? this.getDecantLabel(product) : this.getFullboxLabel(product);
-      this.cartToast.set(`Đã thêm ${product.name} (${label}) vào giỏ hàng`);
-      setTimeout(() => this.cartToast.set(null), 3500);
     }
+  }
+
+  /** Trả về tối đa 3 biến thể chiết phổ biến (5ml, 10ml, 20ml) cho thanh Quick-Add */
+  getQuickDecantVariants(product: Product) {
+    const preferred = [5, 10, 20];
+    const decants = (product.variants || []).filter((v) => v.isDecant);
+    const ordered = preferred
+      .map((ml) => decants.find((v) => v.volumeMl === ml))
+      .filter((v): v is NonNullable<typeof v> => Boolean(v));
+    if (ordered.length > 0) return ordered;
+    return (product.variants || []).slice(0, 3);
+  }
+
+  /** Ảnh góc thứ 2 nếu khác ảnh đại diện (hiệu ứng cross-fade khi hover trên desktop) */
+  getSecondaryImage(product: Product): string | null {
+    const alt = (product.images || []).find((img) => img && img !== product.thumbnail);
+    return alt || null;
+  }
+
+  /** Thêm nhanh đúng dung tích chiết vào giỏ và trượt mở Mini-Cart Drawer */
+  onQuickAddVariant(product: Product, variant: Product['variants'][number], event: MouseEvent): void {
+    event.stopPropagation();
+    this.cartService.addItem(product, variant, 1);
   }
 
   closeConsultation(): void {

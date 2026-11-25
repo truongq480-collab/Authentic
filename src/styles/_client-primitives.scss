@@ -142,6 +142,17 @@
     }
   }
 
+  // Reset clean cho nút Giỏ Hàng Header mở Slide-Over Drawer
+  button.header__cart-link {
+    background: transparent;
+    border: none;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
   // Xanh Lục Bách Xù (Juniper) cho các chỉ dấu xác thực & tiết kiệm
   .bestseller-card__badge--gold,
   .pdp-price-card__discount-tag,
