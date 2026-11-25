@@ -155,43 +155,170 @@ export const HOME_CRAFT_PERKS: AtelierCraftPerk[] = [
 ];
 
 /**
- * 4 Danh mục phong cách thưởng hương
+ * Ghi chú thẩm hương riêng cho từng tác phẩm nước hoa (thay thế hoàn toàn văn mẫu AI)
+ */
+export interface SommelierTastingProfile {
+  match: string;
+  note: string;
+  badge: string;
+  vibe: string;
+  occasion: string;
+}
+
+export const SOMMELIER_TASTING_PROFILES: SommelierTastingProfile[] = [
+  {
+    match: 'aventus',
+    note: 'Dứa tươi nướng rõ trong 20 phút đầu rồi chuyển dần sang gỗ bạch dương hun khói; rất bám trên sơ mi.',
+    badge: 'Lịch Lãm & Quyền Lực',
+    vibe: 'Dứa nướng hun khói & gỗ bạch dương vương giả',
+    occasion: 'Công sở, gặp đối tác, ký kết hợp đồng',
+  },
+  {
+    match: 'baccarat',
+    note: 'Dễ gây "mù mũi tạm thời" sau 30 phút dù người xung quanh vẫn ngửi rõ; chỉ cần 2–3 nhát ở gáy và cổ áo.',
+    badge: 'Sang Trọng & Lộng Lẫy',
+    vibe: 'Nhụy hoa nghệ tây, hạnh nhân đắng & long diên hương',
+    occasion: 'Tiệc tối sang trọng, dạ hội, thời tiết mát',
+  },
+  {
+    match: 'santal 33',
+    note: 'Giấy cói và bạch đậu khấu mở đầu khá khô sắc trên da dầu; nên thử ống 10ml trước khi quyết định Fullbox.',
+    badge: 'Tinh Tế & Tối Giản',
+    vibe: 'Gỗ đàn hương Úc mộc mạc, giấy cói & da thuộc',
+    occasion: 'Cà phê, phòng trưng bày, phong cách tối giản',
+  },
+  {
+    match: 'oud wood',
+    note: 'Trầm hương được mài giũa êm mượt, không gắt mùi khói dầu — an toàn ngay cả trong phòng họp điều hòa.',
+    badge: 'Đĩnh Đạc & Trầm Ấm',
+    vibe: 'Gỗ trầm hương êm, gỗ hồng & tiêu Tứ Xuyên',
+    occasion: 'Họp cấp cao, ký kết hợp đồng, dạ tiệc',
+  },
+  {
+    match: 'naxos',
+    note: 'Mật ong và lá thuốc lá ngọt dày ở 2 giờ đầu; tỏa đẹp nhất vào buổi tối hoặc thời tiết se lạnh.',
+    badge: 'Phóng Khoáng & Ấm Áp',
+    vibe: 'Mật ong vàng Sicilia, oải hương & lá thuốc lá ngọt',
+    occasion: 'Cocktail bar, hẹn hò buổi tối, tiết trời thu đông',
+  },
+  {
+    match: 'angels',
+    note: 'Mở màn đậm vị rượu Cognac và quế ngọt ấm; nên tránh xịt quá tay vào trưa nắng nóng.',
+    badge: 'Quyến Rũ & Say Đắm',
+    vibe: 'Rượu Cognac ủ sồi, vỏ quế & vani praline',
+    occasion: 'Hẹn hò lãng mạn, đêm mưa lạnh, lounge',
+  },
+  {
+    match: 'delina',
+    note: 'Hoa hồng Thổ Nhĩ Kỳ kết hợp vải thiều chua thanh; độ tỏa rất rộng nên chỉ cần 2 nhát ở cổ tay.',
+    badge: 'Kiêu Kỳ & Nữ Tính',
+    vibe: 'Hoa hồng Thổ Nhĩ Kỳ, quả vải & đại hoàng tươi',
+    occasion: 'Tiệc cưới, hẹn hò, sự kiện ban ngày',
+  },
+  {
+    match: 'layton',
+    note: 'Táo xanh kết hợp thảo quả cay ấm tạo độ đối lập rõ nét; cực kỳ dễ nhận lời khen trong môi trường tiệc tối.',
+    badge: 'Cuốn Hút & Hiện Đại',
+    vibe: 'Táo xanh giòn, bạch đậu khấu & vani gỗ đàn hương',
+    occasion: 'Tiệc tối, hẹn hò, dạo phố chiều mát',
+  },
+  {
+    match: 'noir',
+    note: 'Trà đen hun khói cùng quả sung mọng tạo chiều sâu tĩnh lặng, không đụng hàng số đông.',
+    badge: 'Tĩnh Lặng & Khác Biệt',
+    vibe: 'Trà đen, quả sung, gỗ tuyết tùng & cỏ hương bài',
+    occasion: 'Không gian nghệ thuật, văn phòng sáng tạo',
+  },
+  {
+    match: 'another 13',
+    note: 'Hương xạ hương khoáng sạch tiệp hẳn vào mùi da riêng của từng người; càng cử động càng tỏa thanh tao.',
+    badge: 'Sạch Sẽ & Cuốn Hút',
+    vibe: 'Iso E Super, hạt vông vang, lê tươi & rêu sồi',
+    occasion: 'Dùng hằng ngày, văn phòng, thời tiết nóng ẩm',
+  },
+  {
+    match: 'gypsy',
+    note: 'Chanh bách xù thanh mảnh quyện vani nhẹ; lưu hương trung bình 5–6 giờ nên rất hợp mang theo ống 10ml dặm lại.',
+    badge: 'Tự Do & Nhẹ Nhàng',
+    vibe: 'Quả bách xù, kim thông, chanh vàng & gỗ đàn hương',
+    occasion: 'Đi làm hằng ngày, dã ngoại, mùa xuân hè',
+  },
+  {
+    match: 'bleu',
+    note: 'Cân bằng sạch sẽ giữa bưởi hồng và gỗ tuyết tùng; lựa chọn linh hoạt dùng được bốn mùa.',
+    badge: 'Linh Hoạt Bốn Mùa',
+    vibe: 'Bưởi hồng, bạc hà, gừng tươi & trầm hương nhẹ',
+    occasion: 'Công sở, gặp khách hàng, sử dụng hằng ngày',
+  },
+];
+
+export function resolveSommelierProfile(productName: string, primaryFamily: string): SommelierTastingProfile {
+  const lower = (productName || '').toLowerCase();
+  const matched = SOMMELIER_TASTING_PROFILES.find((p) => lower.includes(p.match));
+  if (matched) return matched;
+
+  const fam = (primaryFamily || 'Woody').toLowerCase();
+  if (fam.includes('oriental') || fam.includes('gourmand') || fam.includes('amber')) {
+    return {
+      match: 'default-amber',
+      note: 'Nốt hổ phách và nhựa thơm đậm độ ngọt ấm; tỏa đẹp nhất khi xịt nhẹ 2–3 nhát vào buổi tối.',
+      badge: 'Ấm Áp & Sâu Lắng',
+      vibe: 'Hổ phách trầm ấm, gia vị phương Đông & vani',
+      occasion: 'Tiệc tối, hẹn hò, thời tiết mát mẻ',
+    };
+  }
+  if (fam.includes('citrus') || fam.includes('aquatic') || fam.includes('floral') || fam.includes('fresh')) {
+    return {
+      match: 'default-fresh',
+      note: 'Tầng hương đầu trong trẻo, dễ tiếp cận; mang theo ống chiết 10ml để làm mới sau 4–5 giờ.',
+      badge: 'Thanh Khiết & Dễ Dùng',
+      vibe: 'Cam chanh tươi sáng, hoa trắng & xạ hương sạch',
+      occasion: 'Ban ngày, công sở, khí hậu nóng ẩm',
+    };
+  }
+  return {
+    match: 'default-woody',
+    note: 'Cấu trúc gỗ khô mộc mạc, chuyển tầng chậm rãi trên da trong 2 giờ đầu; càng về cuối càng tròn vị.',
+    badge: 'Trầm Ổn & Tinh Tế',
+    vibe: 'Gỗ tuyết tùng, cỏ hương bài & nhựa thơm khô',
+    occasion: 'Văn phòng, gặp gỡ đối tác, bốn mùa',
+  };
+}
+
+/**
+ * 4 Danh mục phong cách thưởng hương (fallback an toàn khi API chưa tải xong)
  */
 export const HOME_CATEGORIES: CategorySpotlight[] = [
   {
     id: 'cat-nam',
     name: 'Khí Chất Nam Quyền Lực',
     subtitle: 'Gỗ Tuyết Tùng Hun Khói, Trầm Hương, Da Thuộc Cổ Điển',
-    countCta: 'Xem 48 tác phẩm',
-    image:
-      '/images/localized/asset-dd296aefd9.jpg',
+    countCta: 'Khám phá ngay',
+    image: '/images/hero-main-authentic.jpg',
     queryParam: { gender: 'Nam' },
   },
   {
     id: 'cat-nu',
     name: 'Kiêu Kỳ & Bí Ẩn Nữ',
-    subtitle: 'Hoa Huệ Đỏ Ban Đêm, Vani Rượu Bourbon, Hoa Diên Vĩ Grasse',
-    countCta: 'Xem 56 tác phẩm',
-    image:
-      '/images/localized/asset-d230b5519f.jpg',
+    subtitle: 'Hoa Hồng Thổ Nhĩ Kỳ, Vani Rượu Bourbon, Hoa Diên Vĩ',
+    countCta: 'Khám phá ngay',
+    image: '/images/hero-decant-authentic.jpg',
     queryParam: { gender: 'Nữ' },
   },
   {
     id: 'cat-unisex',
     name: 'Hơi Thở Tự Do Unisex',
-    subtitle: 'Cam Bergamot Calabria, Đàn Hương Úc, Khoáng Muối Biển',
-    countCta: 'Xem 39 tác phẩm',
-    image:
-      '/images/localized/asset-468dc1247d.jpg',
+    subtitle: 'Cam Bergamot Calabria, Đàn Hương Úc, Xạ Hương Khoáng',
+    countCta: 'Khám phá ngay',
+    image: '/images/promo-trio-authentic.jpg',
     queryParam: { gender: 'Unisex' },
   },
   {
     id: 'cat-haute',
-    name: 'Kiệt Tác Niche Hiếm Có',
-    subtitle: 'Tuyển tập giới hạn từ Roja Dove, Clive Christian, Xerjoff',
-    countCta: 'Xem 24 tác phẩm',
-    image:
-      '/images/localized/asset-1fa2c4c0b7.jpg',
+    name: 'Kiệt Tác Extrait Hiếm Có',
+    subtitle: 'Nồng độ tinh dầu cao lưu hương vượt trội cả ngày dài',
+    countCta: 'Khám phá ngay',
+    image: '/images/hero-main-authentic.jpg',
     queryParam: { concentration: 'Extrait de Parfum' },
   },
 ];

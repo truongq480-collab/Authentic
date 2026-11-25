@@ -267,7 +267,7 @@
       </div>
 
       <div class="cat-spotlight__grid">
-        @for (cat of categories; track cat.id) {
+        @for (cat of categories(); track cat.id) {
           <a [routerLink]="['/products']" [queryParams]="cat.queryParam" class="cat-spotlight__card">
             <div class="cat-spotlight__media">
               <img [ngSrc]="cat.image" [alt]="cat.name" class="cat-spotlight__img" fill />
@@ -394,18 +394,22 @@
               <h4 class="bestseller-card__title">{{ item.name }}</h4>
               <p class="bestseller-card__notes">{{ item.notes }}</p>
 
-              <!-- Lời bình & Lưu ý trung thực của chuyên gia -->
+              <!-- Ghi chú thẩm hương riêng của từng chai -->
               @if (item.honestWarning) {
                 <div class="bestseller-card__warning">
-                  <span class="bestseller-card__warning-badge">Lưu ý chân thật:</span>
+                  <span class="bestseller-card__warning-badge">Ghi chú thẩm hương</span>
                   <p class="bestseller-card__warning-text">{{ item.honestWarning }}</p>
                 </div>
               }
 
               <!-- Đánh giá sao -->
               <div class="bestseller-card__rating">
-                <div class="bestseller-card__stars">★★★★★</div>
-                <span class="bestseller-card__reviews">{{ item.rating }} ({{ item.reviewCount }} đánh giá)</span>
+                <div class="bestseller-card__stars" aria-hidden="true">★★★★★</div>
+                @if (item.reviewCount > 0) {
+                  <span class="bestseller-card__reviews">{{ item.rating }} ({{ item.reviewCount }} đánh giá)</span>
+                } @else {
+                  <span class="bestseller-card__reviews">{{ item.rating }} · Chiết chuẩn salon</span>
+                }
               </div>
 
               <!-- Price Tier Distinction Box (Chiết 10ml vs Fullbox cạnh nhau) -->
@@ -438,8 +442,8 @@
       <!-- Big CTA to Decant Collection -->
       <div class="bestsellers__cta-wrap">
         <a [routerLink]="['/products']" [queryParams]="{ size: '10ml' }" class="bestsellers__cta-btn">
-          <span>Xem Toàn Bộ 250+ Mẫu Chai Chiết 10ml Chính Hãng</span>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="bestsellers__cta-arrow">
+          <span>Xem Toàn Bộ {{ totalCatalogCount() > 0 ? totalCatalogCount() + ' Tuyệt Tác' : 'Bộ Sưu Tập' }} Chiết 10ml Chính Hãng</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="bestsellers__cta-arrow" aria-hidden="true">
             <line x1="5" y1="12" x2="19" y2="12"></line>
             <polyline points="12 5 19 12 12 19"></polyline>
           </svg>
@@ -447,6 +451,118 @@
       </div>
     </div>
   </section>
+
+  <!-- ========================================================================= -->
+  <!-- 4B. CÔNG CỤ TƯƠNG TÁC SỐNG: ƯỚC TÍNH NGÀY THƯỞNG HƯƠNG & GIÁ MỖI NHÁT XỊT -->
+  <!-- ========================================================================= -->
+  @if (calcSelectedProduct(); as calcProd) {
+    @let metrics = calcMetrics();
+    <section class="atelier-calc" aria-label="Công cụ ước tính số ngày dùng và chi phí mỗi ngày">
+      <div class="container">
+        <div class="atelier-calc__shell">
+          <div class="atelier-calc__controls">
+            <h2 class="atelier-calc__title">Ước Tính Số Ngày Thưởng Hương</h2>
+            <p class="atelier-calc__desc">
+              Chọn một chai bạn muốn thử và tần suất xịt hằng ngày để xem số ngày sử dụng thực tế cùng chi phí cho mỗi lần ra khỏi cửa.
+            </p>
+
+            <!-- Chọn sản phẩm -->
+            <div class="atelier-calc__group">
+              <label class="atelier-calc__label" for="atelierCalcProduct">Tác phẩm nước hoa</label>
+              <select
+                id="atelierCalcProduct"
+                class="atelier-calc__select"
+                [ngModel]="calcProd.id"
+                (ngModelChange)="calcProductId.set($event)"
+              >
+                @for (p of bestsellersList(); track p.id) {
+                  <option [value]="p.id">{{ p.brand }} — {{ p.name }}</option>
+                }
+              </select>
+            </div>
+
+            <!-- Chọn dung tích -->
+            <div class="atelier-calc__group">
+              <span class="atelier-calc__label">Dung tích muốn thử</span>
+              <div class="atelier-calc__btn-row" role="group" aria-label="Chọn dung tích">
+                @for (ml of calcVolumeOptions; track ml) {
+                  <button
+                    type="button"
+                    class="atelier-calc__chip"
+                    [class.atelier-calc__chip--active]="calcVolumeMl() === ml"
+                    (click)="calcVolumeMl.set(ml)"
+                  >
+                    {{ ml >= 100 ? 'Fullbox' : ml + 'ml' }}
+                  </button>
+                }
+              </div>
+            </div>
+
+            <!-- Chọn số nhát xịt / ngày -->
+            <div class="atelier-calc__group">
+              <span class="atelier-calc__label">Tần suất xịt mỗi ngày</span>
+              <div class="atelier-calc__btn-row" role="group" aria-label="Số nhát xịt mỗi ngày">
+                @for (sp of calcSprayOptions; track sp) {
+                  <button
+                    type="button"
+                    class="atelier-calc__chip"
+                    [class.atelier-calc__chip--active]="calcSpraysPerDay() === sp"
+                    (click)="calcSpraysPerDay.set(sp)"
+                  >
+                    {{ sp }} nhát/ngày
+                  </button>
+                }
+              </div>
+            </div>
+          </div>
+
+          <!-- Bảng readout con số trực tiếp (tabular-nums) -->
+          <div class="atelier-calc__readout">
+            <div class="atelier-calc__product-head">
+              <img [src]="calcProd.thumbnail || calcProd.images[0]" [alt]="calcProd.name" class="atelier-calc__thumb" width="56" height="70" />
+              <div class="atelier-calc__product-meta">
+                <span class="atelier-calc__brand">{{ calcProd.brand }}</span>
+                <strong class="atelier-calc__name">{{ calcProd.name }}</strong>
+                <span class="atelier-calc__vol">{{ metrics.isFullbox ? 'Chai Fullbox ' + metrics.volumeMl + 'ml' : 'Ống chiết ' + metrics.volumeMl + 'ml' }} &middot; {{ metrics.price | currencyVnd }}</span>
+              </div>
+            </div>
+
+            <div class="atelier-calc__stats">
+              <div class="atelier-calc__stat">
+                <span class="atelier-calc__stat-label">Tổng số nhát xịt</span>
+                <strong class="atelier-calc__stat-val">~{{ metrics.totalSprays | number }} nhát</strong>
+              </div>
+              <div class="atelier-calc__stat">
+                <span class="atelier-calc__stat-label">Thời gian sử dụng</span>
+                <strong class="atelier-calc__stat-val">~{{ metrics.wearDays | number }} ngày</strong>
+              </div>
+              <div class="atelier-calc__stat">
+                <span class="atelier-calc__stat-label">Chi phí mỗi ngày</span>
+                <strong class="atelier-calc__stat-val atelier-calc__stat-val--accent">{{ metrics.costPerDay | currencyVnd }}</strong>
+              </div>
+              <div class="atelier-calc__stat">
+                <span class="atelier-calc__stat-label">Giá mỗi nhát xịt</span>
+                <strong class="atelier-calc__stat-val">{{ metrics.costPerSpray | currencyVnd }}</strong>
+              </div>
+            </div>
+
+            @if (!metrics.isFullbox && metrics.blindBuySaved > 0) {
+              <p class="atelier-calc__savings">
+                Thay vì mua mù chai gốc ngay, bạn giữ lại <strong>{{ metrics.blindBuySaved | currencyVnd }}</strong> và vẫn được khấu trừ 100% tiền chiết nếu nâng cấp trong 30 ngày.
+              </p>
+            }
+
+            <div class="atelier-calc__actions">
+              <button type="button" class="btn-obsidian atelier-calc__cta" (click)="onAddCalcToCart()">
+                Thêm {{ metrics.isFullbox ? 'Fullbox' : 'Chiết ' + metrics.volumeMl + 'ml' }} ({{ metrics.price | currencyVnd }})
+              </button>
+              <a [routerLink]="['/products', calcProd.id]" class="atelier-calc__link">Xem diễn tiến 3 tầng hương &rarr;</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  }
 
   <!-- ========================================================================= -->
   <!-- 5. KHAY PHỐI HỘP KHÁM PHÁ 3X10ML (THE BESPOKE COFFRET TRAY)               -->
@@ -724,7 +840,7 @@
             </h3>
 
             <p class="vip-voucher__desc">
-              Đăng ký để nhận ngay ấn phẩm “Cẩm Nang Thẩm Định Nốt Hương Niche 2024”, nhận đặc quyền thử mẫu hương hiếm trước ngày mở mẻ chiết chính thức.
+              Đăng ký để nhận ngay ấn phẩm “Cẩm Nang Thẩm Định Nốt Hương Niche”, nhận đặc quyền thử mẫu hương hiếm trước ngày mở mẻ chiết chính thức.
             </p>
           </div>
 

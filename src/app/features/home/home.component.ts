@@ -1,7 +1,7 @@
 import { Component, ChangeDetectionStrategy, inject, signal, computed } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { NgOptimizedImage, DatePipe } from '@angular/common';
+import { NgOptimizedImage, DatePipe, DecimalPipe } from '@angular/common';
 import { take } from 'rxjs';
 import { CurrencyVndPipe } from '../../shared/pipes/currency-vnd.pipe';
 import { CartService } from '../../core/services/cart.service';
@@ -16,13 +16,14 @@ import {
   HOME_CRAFT_PERKS,
   HOME_CATEGORIES,
   SOMMELIER_CONVERSATION_STEPS,
+  resolveSommelierProfile,
 } from './models/home.model';
 
 import { Product } from '../../core/models/product.model';
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, FormsModule, CurrencyVndPipe, NgOptimizedImage, DatePipe],
+  imports: [RouterLink, FormsModule, CurrencyVndPipe, NgOptimizedImage, DatePipe, DecimalPipe],
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -52,8 +53,64 @@ export class HomeComponent {
 
   // Dữ liệu thủ công tĩnh từ models
   readonly craftPerks: AtelierCraftPerk[] = HOME_CRAFT_PERKS;
-  readonly categories: CategorySpotlight[] = HOME_CATEGORIES;
   readonly sommelierSteps: SommelierStep[] = SOMMELIER_CONVERSATION_STEPS;
+
+  readonly totalCatalogCount = computed<number>(() => this.apiService.products().length);
+
+  // 4 Danh mục phong cách lấy ảnh & số lượng tác phẩm thật từ MongoDB (không còn ảnh L'ÉLIXIR)
+  readonly categories = computed<CategorySpotlight[]>(() => {
+    const prods = this.apiService.products().filter((p) => p.isActive);
+    if (prods.length === 0) return HOME_CATEGORIES;
+
+    const pickImg = (list: Product[], fallbackIdx: number, fallbackUrl: string): string => {
+      const candidate = list.find((p) => p.thumbnail || p.images?.[0]) ?? prods[fallbackIdx];
+      return candidate?.thumbnail || candidate?.images?.[0] || fallbackUrl;
+    };
+
+    const matchGender = (g: string | undefined, targets: string[]) =>
+      targets.includes((g || '').toLowerCase());
+    const men = prods.filter((p) => matchGender(p.gender, ['nam', 'men', 'male']));
+    const women = prods.filter((p) => matchGender(p.gender, ['nữ', 'nu', 'women', 'female']));
+    const unisex = prods.filter((p) => matchGender(p.gender, ['unisex']));
+    const extrait = prods.filter((p) =>
+      (p.concentration || '').toLowerCase().includes('extrait')
+    );
+
+    return [
+      {
+        id: 'cat-nam',
+        name: 'Khí Chất Nam Quyền Lực',
+        subtitle: 'Gỗ Tuyết Tùng Hun Khói, Trầm Hương, Da Thuộc Cổ Điển',
+        countCta: men.length > 0 ? `Xem ${men.length} tác phẩm` : 'Khám phá ngay',
+        image: pickImg(men, 0, '/images/hero-main-authentic.jpg'),
+        queryParam: { gender: 'Nam' },
+      },
+      {
+        id: 'cat-nu',
+        name: 'Kiêu Kỳ & Bí Ẩn Nữ',
+        subtitle: 'Hoa Hồng Thổ Nhĩ Kỳ, Vani Rượu Bourbon, Hoa Diên Vĩ',
+        countCta: women.length > 0 ? `Xem ${women.length} tác phẩm` : 'Khám phá ngay',
+        image: pickImg(women, 1, '/images/hero-decant-authentic.jpg'),
+        queryParam: { gender: 'Nữ' },
+      },
+      {
+        id: 'cat-unisex',
+        name: 'Hơi Thở Tự Do Unisex',
+        subtitle: 'Cam Bergamot Calabria, Đàn Hương Úc, Xạ Hương Khoáng',
+        countCta: unisex.length > 0 ? `Xem ${unisex.length} tác phẩm` : 'Khám phá ngay',
+        image: pickImg(unisex, 2, '/images/promo-trio-authentic.jpg'),
+        queryParam: { gender: 'Unisex' },
+      },
+      {
+        id: 'cat-haute',
+        name: 'Kiệt Tác Extrait Hiếm Có',
+        subtitle: 'Nồng độ tinh dầu cao lưu hương bền bỉ suốt ngày dài',
+        countCta: extrait.length > 0 ? `Xem ${extrait.length} tác phẩm` : `Xem ${prods.length} tác phẩm`,
+        image: pickImg(extrait, 3, '/images/hero-main-authentic.jpg'),
+        queryParam: extrait.length > 0 ? { concentration: 'Extrait de Parfum' } : {},
+      },
+    ];
+  });
 
   // Reviews thực tế từ khách hàng (ERD Bảng 3.5 & 3.6)
   readonly approvedReviews = signal<CustomerReview[]>([]);
@@ -91,6 +148,8 @@ export class HomeComponent {
       const heartNotes = p.scentNotes?.middle || [];
       const baseNotes = p.scentNotes?.base || [];
       const combinedNotes = [...topNotes, ...heartNotes, ...baseNotes];
+      const tasting = resolveSommelierProfile(p.name, primaryFamily);
+      const realReviews = this.approvedReviews().filter((r) => r.productId === p.id).length;
 
       return {
         id: p.id,
@@ -98,7 +157,7 @@ export class HomeComponent {
         brand: p.brand,
         notes: combinedNotes.slice(0, 4).join(', ') || 'Nốt hương Niche độc bản',
         rating: p.rating || 5.0,
-        reviewCount: p.reviewCount || 0,
+        reviewCount: realReviews,
         image: p.thumbnail || p.images?.[0] || '',
         badges: [p.concentration, 'Chiết Xi-Lanh'].filter(Boolean) as string[],
         scentFamily: fam,
@@ -106,11 +165,11 @@ export class HomeComponent {
         decantPrice: decantVar?.price || 0,
         fullboxLabel: fullVar ? `Chai gốc ${fullVar.volumeMl}ml` : 'Chai gốc nguyên seal',
         fullboxPrice: fullVar?.price || 0,
-        honestWarning: `Mùi hương mang phong cách ${primaryFamily} đặc trưng. Hãy thử bản chiết trước khi nâng cấp chai lớn.`,
+        honestWarning: tasting.note,
         wearPerformance: {
           longevity: '8 - 12 giờ trên da',
           sillage: 'Tỏa tốt trong bán kính 1 cánh tay',
-          bestOccasion: 'Gặp gỡ đối tác, sự kiện sang trọng',
+          bestOccasion: tasting.occasion,
         },
         scentPyramid: {
           top: topNotes.join(', ') || 'Nốt hương tươi mát',
@@ -170,6 +229,63 @@ export class HomeComponent {
     this.selectedOccasion.set(null);
     this.selectedNoteMood.set(null);
     this.sommelierStep.set(1);
+  }
+
+  // --- 1B. CÔNG CỤ TƯƠNG TÁC SỐNG: ƯỚC TÍNH NGÀY DÙNG & GIÁ MỖI NHÁT XỊT ---
+  readonly calcProductId = signal<string>('');
+  readonly calcVolumeMl = signal<number>(10);
+  readonly calcSpraysPerDay = signal<number>(4);
+  readonly calcVolumeOptions: number[] = [2, 5, 10, 20, 100];
+  readonly calcSprayOptions: number[] = [2, 4, 6, 8];
+
+  readonly calcSelectedProduct = computed<Product | null>(() => {
+    const prods = this.apiService.products().filter((p) => p.isActive);
+    if (prods.length === 0) return null;
+    const chosenId = this.calcProductId();
+    return prods.find((p) => p.id === chosenId) ?? prods[0];
+  });
+
+  readonly calcSelectedVariant = computed(() => {
+    const prod = this.calcSelectedProduct();
+    if (!prod || !prod.variants?.length) return null;
+    const ml = this.calcVolumeMl();
+    if (ml >= 50) {
+      return prod.variants.find((v) => !v.isDecant) ?? prod.variants[prod.variants.length - 1];
+    }
+    return prod.variants.find((v) => v.volumeMl === ml) ?? prod.variants[0];
+  });
+
+  readonly calcMetrics = computed(() => {
+    const prod = this.calcSelectedProduct();
+    const variant = this.calcSelectedVariant();
+    const volumeMl = variant?.volumeMl ?? this.calcVolumeMl();
+    const price = variant?.price ?? prod?.fullboxPrice ?? 0;
+    const spraysPerDay = this.calcSpraysPerDay();
+    const totalSprays = volumeMl * 12;
+    const wearDays = Math.max(1, Math.round(totalSprays / spraysPerDay));
+    const costPerDay = wearDays > 0 ? Math.round(price / wearDays) : 0;
+    const costPerSpray = totalSprays > 0 ? Math.round(price / totalSprays) : 0;
+    const fullboxPrice = prod?.fullboxPrice ?? price;
+    const blindBuySaved = Math.max(0, fullboxPrice - price);
+    return {
+      volumeMl,
+      price,
+      totalSprays,
+      wearDays,
+      costPerDay,
+      costPerSpray,
+      blindBuySaved,
+      isFullbox: variant ? !variant.isDecant : volumeMl >= 50,
+    };
+  });
+
+  onAddCalcToCart(): void {
+    const prod = this.calcSelectedProduct();
+    const variant = this.calcSelectedVariant();
+    if (!prod || !variant) return;
+    this.cartService.addItem(prod, variant, 1);
+    this.toastMessage.set(`Đã thêm ${prod.name} (${variant.label}) vào giỏ hàng`);
+    setTimeout(() => this.toastMessage.set(null), 3500);
   }
 
   // --- 2. KHAY PHỐI HỘP KHÁM PHÁ 3 CHAI 10ML (BESPOKE COFFRET TRAY) ---
@@ -329,53 +445,19 @@ export class HomeComponent {
   }
 
   /**
-   * Cung cấp phong cách và bối cảnh dùng dễ hiểu cho người mới
+   * Cung cấp phong cách và bối cảnh dùng riêng từng chai từ hồ sơ Sommelier
    */
   getProductVibe(productId: string): { badge: string; vibe: string; occasion: string } {
-    switch (productId) {
-      case 'creed-aventus-edp':
-        return {
-          badge: 'Lịch Lãm & Quyền Lực',
-          vibe: 'Dứa nướng hun khói & gỗ bạch dương vương giả',
-          occasion: 'Công sở, gặp đối tác, ký kết hợp đồng',
-        };
-      case 'mfk-baccarat-540-extrait':
-        return {
-          badge: 'Sang Trọng & Lộng Lẫy',
-          vibe: 'Hạnh nhân đắng & long diên hương ambergris',
-          occasion: 'Tiệc tối sang trọng, dạ hội, sự kiện thu đông',
-        };
-      case 'le-labo-santal-33':
-        return {
-          badge: 'Tinh Tế & Trí Thức',
-          vibe: 'Gỗ đàn hương Úc mộc mạc, giấy cói & da thuộc',
-          occasion: 'Cà phê, dạo phố, phong cách tối giản thường nhật',
-        };
-      case 'kilian-angels-share':
-        return {
-          badge: 'Quyến Rũ & Say Đắm',
-          vibe: 'Rượu Cognac Pháp ủ sồi, vỏ quế & vani ngọt ấm',
-          occasion: 'Hẹn hò lãng mạn, quán bar, đêm mưa lạnh',
-        };
-      case 'tom-ford-oud-wood':
-        return {
-          badge: 'Đĩnh Đạc & Trầm Ấm',
-          vibe: 'Gỗ trầm hương hoàng gia, cẩm lai & tiêu ấm',
-          occasion: 'Họp cấp cao, ký kết hợp đồng, dạ tiệc sang trọng',
-        };
-      case 'xerjoff-naxos-1861':
-        return {
-          badge: 'Phóng Khoáng & Ngọt Ngào',
-          vibe: 'Mật ong vàng Sicili, lá thuốc lá êm & cam chanh Ý',
-          occasion: 'Du lịch nghỉ dưỡng, cocktail bar, phong cách phóng khoáng',
-        };
-      default:
-        return {
-          badge: 'Kiệt Tác Tuyển Chọn',
-          vibe: 'Nốt hương Niche độc bản cao cấp',
-          occasion: 'Mọi thời điểm trong ngày',
-        };
-    }
+    const prod = this.apiService.products().find((p) => p.id === productId);
+    const profile = resolveSommelierProfile(
+      prod?.name || productId,
+      prod?.scentFamily?.[0] || 'Woody'
+    );
+    return {
+      badge: profile.badge,
+      vibe: profile.vibe,
+      occasion: profile.occasion,
+    };
   }
 
   addCoffretBoxToCart(): void {
@@ -391,7 +473,7 @@ export class HomeComponent {
     const syntheticBox: Product = {
       id: `COFFRET-3X10ML-${Date.now()}`,
       name: 'Hộp Khám Phá Hoàng Gia (3 Ống Chiết 10ml)',
-      brand: 'Decant Privé Atelier',
+      brand: 'AUTHENTIC Atelier',
       concentration: 'Extrait',
       gender: 'Unisex',
       origin: 'Atelier Paris',
