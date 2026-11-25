@@ -1,8 +1,4 @@
 <div class="admin-login-page">
-  <!-- Background Glow & Subtle Texture -->
-  <div class="admin-login-page__glow admin-login-page__glow--top" aria-hidden="true"></div>
-  <div class="admin-login-page__glow admin-login-page__glow--bottom" aria-hidden="true"></div>
-
   <div class="admin-login-container">
     <div class="admin-login-card">
       <!-- Header -->
@@ -19,78 +15,41 @@
         </div>
         <h1 class="admin-login-title font-headline">AUTHENTIC ATELIER</h1>
         <p class="admin-login-subtitle">
-          Cổng Điều Hành Quản Trị Hệ Thống, Giám Sát Tồn Kho Flacon & Điều Phối Đơn Hàng
+          Cổng Điều Hành Quản Trị Hệ Thống, Giám Sát Tồn Kho Flacon &amp; Điều Phối Đơn Hàng
         </p>
       </header>
-
-      <!-- Account Hint Card for user convenient testing -->
-      <aside class="admin-login-hint" aria-label="Tài khoản nội bộ">
-        <div class="admin-login-hint__header">
-          <span class="material-symbols-outlined text-amber-400 text-[18px]">verified_user</span>
-          <span class="admin-login-hint__title">Tài khoản nội bộ (Quản trị &amp; Thu ngân POS):</span>
-        </div>
-        <div class="admin-login-hint__body">
-          <div class="admin-login-hint__item">
-            <span class="admin-login-hint__label">Admin:</span>
-            <code class="admin-login-hint__code">admin&#64;authentic.vn</code>
-          </div>
-          <div class="admin-login-hint__item">
-            <span class="admin-login-hint__label">Thu ngân POS:</span>
-            <code class="admin-login-hint__code">pos&#64;authentic.vn</code>
-          </div>
-        </div>
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
-          <button
-            type="button"
-            class="admin-login-hint__action"
-            (click)="fillDemoCredentials('admin')">
-            <span class="material-symbols-outlined text-[16px]">admin_panel_settings</span>
-            <span>Điền Admin</span>
-          </button>
-          <button
-            type="button"
-            class="admin-login-hint__action"
-            (click)="fillDemoCredentials('cashier')">
-            <span class="material-symbols-outlined text-[16px]">point_of_sale</span>
-            <span>Điền Thu Ngân POS</span>
-          </button>
-        </div>
-      </aside>
 
       <!-- Feedback Alerts -->
       @if (errorMessage()) {
         <div class="admin-login-alert admin-login-alert--error" role="alert">
-          <span class="material-symbols-outlined">error</span>
+          <span class="material-symbols-outlined" aria-hidden="true">error</span>
           <span>{{ errorMessage() }}</span>
         </div>
       }
 
       @if (successMessage()) {
         <div class="admin-login-alert admin-login-alert--success" role="status">
-          <span class="material-symbols-outlined">check_circle</span>
+          <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
           <span>{{ successMessage() }}</span>
         </div>
       }
 
-      <!-- Login Form -->
-      <form class="admin-login-form" (ngSubmit)="onSubmit()" novalidate>
+      <!-- Login Form (Reactive Forms) -->
+      <form class="admin-login-form" [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate>
         <!-- Email field -->
         <div class="admin-login-field">
           <label for="adminEmailInput" class="admin-login-label">
             <span>Tài khoản Quản Trị (Email)</span>
-            <span class="admin-login-required">*</span>
+            <span class="admin-login-required" aria-hidden="true">*</span>
           </label>
           <div class="admin-login-input-wrap">
-            <span class="material-symbols-outlined admin-login-input-icon">mail</span>
+            <span class="material-symbols-outlined admin-login-input-icon" aria-hidden="true">mail</span>
             <input
               id="adminEmailInput"
               type="email"
               class="admin-login-input"
-              placeholder="admin@shop.com"
-              [ngModel]="email()"
-              (ngModelChange)="email.set($event)"
-              name="email"
-              required
+              placeholder="name@authentic.vn"
+              formControlName="email"
               autocomplete="email" />
           </div>
         </div>
@@ -99,45 +58,41 @@
         <div class="admin-login-field">
           <label for="adminPasswordInput" class="admin-login-label">
             <span>Mật khẩu bảo mật</span>
-            <span class="admin-login-required">*</span>
+            <span class="admin-login-required" aria-hidden="true">*</span>
           </label>
           <div class="admin-login-input-wrap">
-            <span class="material-symbols-outlined admin-login-input-icon">lock</span>
+            <span class="material-symbols-outlined admin-login-input-icon" aria-hidden="true">lock</span>
             <input
               id="adminPasswordInput"
               [type]="showPassword() ? 'text' : 'password'"
               class="admin-login-input"
-              placeholder="Nhập 123"
-              [ngModel]="password()"
-              (ngModelChange)="password.set($event)"
-              name="password"
-              required
+              placeholder="Nhập mật khẩu quản trị"
+              formControlName="password"
               autocomplete="current-password" />
             <button
               type="button"
               class="admin-login-toggle-eye"
               (click)="toggleShowPassword()"
               [attr.aria-label]="showPassword() ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'">
-              <span class="material-symbols-outlined">
+              <span class="material-symbols-outlined" aria-hidden="true">
                 {{ showPassword() ? 'visibility_off' : 'visibility' }}
               </span>
             </button>
           </div>
         </div>
 
-        <!-- Options: Remember me & SSL note -->
+        <!-- Options -->
         <div class="admin-login-options">
           <label class="admin-login-checkbox-label">
             <input
               type="checkbox"
               class="admin-login-checkbox"
-              [checked]="rememberMe()"
-              (change)="rememberMe.set(!rememberMe())" />
+              formControlName="rememberMe" />
             <span>Ghi nhớ phiên quản trị này</span>
           </label>
           <span class="admin-login-secure-tag">
-            <span class="material-symbols-outlined text-[15px]">lock_clock</span>
-            256-bit SSL
+            <span class="material-symbols-outlined" aria-hidden="true">verified_user</span>
+            JWT Protected
           </span>
         </div>
 
@@ -150,7 +105,7 @@
             <span class="admin-login-spinner" aria-hidden="true"></span>
             <span>Đang xác thực thông tin...</span>
           } @else {
-            <span class="material-symbols-outlined text-[20px]">admin_panel_settings</span>
+            <span class="material-symbols-outlined" aria-hidden="true">admin_panel_settings</span>
             <span>Đăng Nhập Quản Trị Viên</span>
           }
         </button>
@@ -159,7 +114,7 @@
       <!-- Return to Storefront -->
       <footer class="admin-login-footer">
         <a routerLink="/" class="admin-login-back-link">
-          <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+          <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
           <span>Quay lại trang bán lẻ Khách Hàng (Storefront)</span>
         </a>
       </footer>

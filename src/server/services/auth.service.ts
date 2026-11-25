@@ -8,8 +8,8 @@ import jwt from 'jsonwebtoken';
 import { UserModel, IUser } from '../models/user.model';
 import { AppError } from '../middlewares/error.middleware';
 import { AuthJwtPayload, UserRole } from '../middlewares/auth.middleware';
+import { getJwtSecret } from '../config/jwt';
 
-const JWT_SECRET = process.env['JWT_SECRET'] || 'authentic-atelier-secret-key-at-least-32-chars';
 const JWT_EXPIRES_IN = '7d';
 
 export interface UserResponseDto {
@@ -43,7 +43,7 @@ export class AuthService {
       role: roleNormalized,
       fullName: resolvedName,
     };
-    return jwt.sign(payload, JWT_SECRET, { expiresIn: JWT_EXPIRES_IN });
+    return jwt.sign(payload, getJwtSecret(), { expiresIn: JWT_EXPIRES_IN });
   }
 
   /**
@@ -93,51 +93,14 @@ export class AuthService {
   async login(identifier: string, passwordPlain: string): Promise<{ token: string; user: UserResponseDto }> {
     const cleanId = identifier.trim().toLowerCase();
 
-    // Đồng bộ / Upsert an toàn cho tài khoản Quản trị viên mặc định tránh lỗi 401 hoặc 409 Duplicate Key
-    if (cleanId === 'admin@authentic.vn' && passwordPlain === 'Authentic@2026') {
-      const hashedAdminPassword = await bcrypt.hash('Authentic@2026', 10);
-      const existingAdmin = await UserModel.findOne({ email: 'admin@authentic.vn' });
-      if (existingAdmin) {
-        await UserModel.updateOne(
-          { email: 'admin@authentic.vn' },
-          {
-            $set: {
-              id: existingAdmin.id || 'USR-ADMIN-001',
-              name: existingAdmin.name || 'Giám Đốc Điều Hành Authentic',
-              password: hashedAdminPassword,
-              role: 'ADMIN',
-              isActive: true,
-              isVip: true,
-              vipTier: 'DIAMOND',
-            },
-          }
-        );
-      } else {
-        await UserModel.create({
-          id: 'USR-ADMIN-001',
-          name: 'Giám Đốc Điều Hành Authentic',
-          email: 'admin@authentic.vn',
-          phone: '0909888999',
-          password: hashedAdminPassword,
-          role: 'ADMIN',
-          isActive: true,
-          isVip: true,
-          vipTier: 'DIAMOND',
-          loyaltyPoints: 9999,
-          addresses: [],
-          wishlist: [],
-        });
-      }
-    }
-
-    // Tìm kiếm bằng email hoặc số điện thoại (hỗ trợ cả bản ghi chưa có trường isActive tường minh)
+    // Tìm kiếm bằng email hoặc số điện thoại (chỉ tài khoản đang hoạt động)
     const user = await UserModel.findOne({
       $or: [{ email: cleanId }, { phone: identifier.trim() }],
       isActive: { $ne: false },
     }).select('+password');
 
     if (!user) {
-      throw new AppError(401, 'Email hoặc số điện thoại không tồn tại trong hệ thống Authentic.');
+      throw new AppError(401, 'Thông tin đăng nhập hoặc mật khẩu không chính xác.');
     }
 
     const rawUser = user as unknown as Record<string, unknown>;
@@ -149,12 +112,11 @@ export class AuthService {
       throw new AppError(401, 'Tài khoản chưa thiết lập mật khẩu đăng nhập.');
     }
 
-    // So sánh mật khẩu bằng bcrypt hoặc plain-text (dành cho legacy fallback)
+    // Đối chiếu mật khẩu chuẩn bcrypt (OWASP A07)
     const isBcryptMatch = await bcrypt.compare(passwordPlain, storedPassword).catch(() => false);
-    const isPlainMatch = storedPassword === passwordPlain;
 
-    if (!isBcryptMatch && !isPlainMatch) {
-      throw new AppError(401, 'Mật khẩu không chính xác. Vui lòng kiểm tra lại.');
+    if (!isBcryptMatch) {
+      throw new AppError(401, 'Thông tin đăng nhập hoặc mật khẩu không chính xác.');
     }
 
     const token = this.generateToken(user);

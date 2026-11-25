@@ -3,12 +3,13 @@
  * @description Bộ kiểm thử tự động cho Middleware Phân quyền (Role-based Authorization) theo chuẩn backend-standards.md.
  */
 
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import jwt from 'jsonwebtoken';
 import { requireAuth, requireRole, AuthenticatedRequest } from './auth.middleware';
 import { AppError } from './error.middleware';
+import { getJwtSecret } from '../config/jwt';
 
-const TEST_SECRET = process.env['JWT_SECRET'] || 'authentic-atelier-secret-key-at-least-32-chars';
+const TEST_SECRET = getJwtSecret();
 
 function mockRequest(authHeader?: string): AuthenticatedRequest {
   return {
@@ -23,18 +24,25 @@ function mockResponse() {
 }
 
 describe('Role-based Authorization Guard Middleware', () => {
-  it('phải từ chối với mã lỗi 401 khi không có Authorization header', () => {
-    const req = mockRequest();
-    const res = mockResponse();
-    let errorResult: any = null;
+  it('phải từ chối với mã lỗi 401 khi không có Authorization header (kể cả ở NODE_ENV=development)', () => {
+    const prevEnv = process.env['NODE_ENV'];
+    process.env['NODE_ENV'] = 'development';
+    try {
+      const req = mockRequest();
+      const res = mockResponse();
+      let errorResult: any = null;
 
-    requireAuth(req, res, (err) => {
-      errorResult = err;
-    });
+      requireAuth(req, res, (err) => {
+        errorResult = err;
+      });
 
-    expect(errorResult).toBeInstanceOf(AppError);
-    expect(errorResult.statusCode).toBe(401);
-    expect(errorResult.message).toContain('Yêu cầu đăng nhập');
+      expect(errorResult).toBeInstanceOf(AppError);
+      expect(errorResult.statusCode).toBe(401);
+      expect(errorResult.message).toContain('Yêu cầu đăng nhập');
+      expect(req.user).toBeUndefined();
+    } finally {
+      process.env['NODE_ENV'] = prevEnv;
+    }
   });
 
   it('phải từ chối với mã lỗi 401 khi token sai hoặc không hợp lệ', () => {
