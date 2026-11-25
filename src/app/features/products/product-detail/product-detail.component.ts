@@ -12,6 +12,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { DecimalPipe, NgOptimizedImage } from '@angular/common';
 import { Title } from '@angular/platform-browser';
+import { of, switchMap, map, catchError } from 'rxjs';
 import { ApiService } from '../../../core/services/api.service';
 import { CartService } from '../../../core/services/cart.service';
 import { WishlistService } from '../../../core/services/wishlist.service';
@@ -47,6 +48,7 @@ export class ProductDetailComponent implements OnInit {
   private readonly titleService = inject(Title);
   private readonly destroyRef = inject(DestroyRef);
 
+  readonly isLoading = signal<boolean>(true);
   readonly product = signal<Product | null>(null);
   readonly selectedVariant = signal<PerfumeVariant | null>(null);
   readonly selectedImageIndex = signal<number>(0);
@@ -94,6 +96,21 @@ export class ProductDetailComponent implements OnInit {
   // Điểm tích lũy VIP (1% giá trị đơn hàng)
   readonly vipPoints = computed<number>(() => {
     return Math.floor(this.selectedPrice() / 100);
+  });
+
+  // Ước tính thực tế số nhát xịt, số ngày sử dụng & chi phí mỗi ngày theo dung tích đang chọn
+  readonly estimatedSprays = computed<number>(() => {
+    const ml = this.selectedVariant()?.volumeMl ?? 10;
+    return ml * 12;
+  });
+
+  readonly estimatedWearDays = computed<number>(() => {
+    return Math.max(1, Math.round(this.estimatedSprays() / 4));
+  });
+
+  readonly costPerWearDay = computed<number>(() => {
+    const days = this.estimatedWearDays();
+    return days > 0 ? Math.round(this.selectedPrice() / days) : 0;
   });
 
   // Sản phẩm liên quan cùng nhà hoặc cùng phong cách
@@ -183,35 +200,51 @@ export class ProductDetailComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
-      const id = params.get('id');
-      const found = id ? this.apiService.getProductById(id) : undefined;
-      this.product.set(found ?? null);
-      this.selectedImageIndex.set(0);
+    this.route.paramMap
+      .pipe(
+        switchMap((params) => {
+          const id = params.get('id');
+          if (!id) {
+            this.isLoading.set(false);
+            return of({ found: null as Product | null, reviews: [] as CustomerReview[] });
+          }
 
-      if (found) {
-        this.titleService.setTitle(`${found.name} - ${found.brand} | AUTHENTIC Haute Parfumerie`);
-        this.apiService
-          .getReviewsByProduct(found.id)
-          .pipe(takeUntilDestroyed(this.destroyRef))
-          .subscribe((reviews) => {
-            if (reviews && reviews.length > 0) {
-              this.allReviews.set(reviews.map((r) => this.mapToCustomerReview(r)));
-            } else {
-              this.allReviews.set([]);
-            }
-          });
-      } else {
-        this.titleService.setTitle('Tác Phẩm Không Tìm Thấy | AUTHENTIC Haute Parfumerie');
-        this.allReviews.set([]);
-      }
+          const cached = this.apiService.getProductById(id);
+          this.isLoading.set(!cached);
+          const product$ = cached ? of(cached) : this.apiService.fetchProductById(id);
 
-      // Mặc định chọn size 10ml Best-Seller nếu có
-      const defaultVariant =
-        found?.variants.find((v) => v.volumeMl === 10) ?? found?.variants[0] ?? null;
-      this.selectedVariant.set(defaultVariant);
-      this.quantity.set(1);
-    });
+          return product$.pipe(
+            switchMap((found) => {
+              if (!found) {
+                return of({ found: null as Product | null, reviews: [] as CustomerReview[] });
+              }
+              return this.apiService.getReviewsByProduct(found.id).pipe(
+                map((reviews) => ({ found, reviews: reviews ?? [] })),
+                catchError(() => of({ found, reviews: [] as CustomerReview[] }))
+              );
+            })
+          );
+        }),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe(({ found, reviews }) => {
+        this.product.set(found);
+        this.selectedImageIndex.set(0);
+        this.isLoading.set(false);
+
+        if (found) {
+          this.titleService.setTitle(`${found.name} - ${found.brand} | AUTHENTIC Haute Parfumerie`);
+          this.allReviews.set(reviews.map((r) => this.mapToCustomerReview(r)));
+        } else {
+          this.titleService.setTitle('Tác Phẩm Không Tìm Thấy | AUTHENTIC Haute Parfumerie');
+          this.allReviews.set([]);
+        }
+
+        const defaultVariant =
+          found?.variants.find((v) => v.volumeMl === 10) ?? found?.variants[0] ?? null;
+        this.selectedVariant.set(defaultVariant);
+        this.quantity.set(1);
+      });
   }
 
   private mapToCustomerReview(r: CustomerReview): CustomerReview {

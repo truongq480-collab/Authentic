@@ -68,6 +68,7 @@ export class ApiService {
   // --- Products Domain ---
   getFilteredProducts = (filter?: ProductFilter): Product[] => this.productApi.getFilteredProducts(filter);
   getProductById = (id: string): Product | undefined => this.productApi.getProductById(id);
+  fetchProductById = (id: string): Observable<Product | null> => this.productApi.fetchProductById(id);
   findProductByBarcode = (barcode: string) => this.productApi.findProductByBarcode(barcode);
   updateProduct = (updated: Product): void => this.productApi.updateProduct(updated);
   fetchProducts = (filter?: ProductFilter): Observable<Product[]> => this.productApi.fetchProducts(filter);

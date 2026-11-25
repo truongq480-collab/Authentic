@@ -81,6 +81,25 @@ export class ProductApiService {
     return this.products().find((p) => p.id === id || p.slug === id);
   }
 
+  /**
+   * Tải trực tiếp chi tiết 1 sản phẩm từ Backend theo ID hoặc Slug.
+   * Tránh lỗi race-condition 404 khi người dùng truy cập thẳng URL /products/:id.
+   */
+  fetchProductById(id: string): Observable<Product | null> {
+    const cached = this.getProductById(id);
+    if (cached) return of(cached);
+
+    return this.http
+      .get<ApiResponse<Product>>(`${environment.apiUrl}/perfumes/${encodeURIComponent(id)}`)
+      .pipe(
+        map((res) => (res?.data ? normalizeProduct(res.data) : null)),
+        tap((found) => {
+          if (found) this.updateProduct(found);
+        }),
+        catchError(() => of(null))
+      );
+  }
+
   findProductByBarcode(barcode: string): { product: Product; variantIndex: number } | null {
     for (const product of this.products()) {
       const idx = product.variants.findIndex((v) => v.barcode === barcode);
