@@ -19,7 +19,7 @@
         class="profile-wishlist-btn profile-wishlist-btn--secondary"
         (click)="onShare()"
         aria-label="Chia sẻ danh sách yêu thích">
-        <span class="material-symbols-outlined profile-wishlist-btn__icon">share</span>
+        <span class="material-symbols-outlined profile-wishlist-btn__icon" aria-hidden="true">share</span>
         <span>Chia sẻ danh sách</span>
       </button>
 
@@ -28,7 +28,7 @@
         class="profile-wishlist-btn profile-wishlist-btn--primary"
         (click)="onAddAllToCart()"
         aria-label="Thêm tất cả sản phẩm vào giỏ hàng">
-        <span class="material-symbols-outlined profile-wishlist-btn__icon">add_shopping_cart</span>
+        <span class="material-symbols-outlined profile-wishlist-btn__icon" aria-hidden="true">add_shopping_cart</span>
         <span>Thêm tất cả vào giỏ</span>
       </button>
     </div>
@@ -74,7 +74,7 @@
 
       <!-- Lab Stock Status Select -->
       <div class="profile-wishlist-filter__status-box">
-        <span class="material-symbols-outlined profile-wishlist-filter__status-icon">filter_list</span>
+        <span class="material-symbols-outlined profile-wishlist-filter__status-icon" aria-hidden="true">filter_list</span>
         <label for="wishlist-status-select" class="profile-wishlist-filter__label">Trạng thái:</label>
         <div class="profile-wishlist-filter__select-wrap">
           <select
@@ -138,7 +138,7 @@
           class="profile-wishlist-filter__reset"
           (click)="resetFilters()"
           aria-label="Đặt lại các bộ lọc">
-          <span class="material-symbols-outlined">restart_alt</span>
+          <span class="material-symbols-outlined" aria-hidden="true">restart_alt</span>
           <span>Đặt lại bộ lọc</span>
         </button>
         }
@@ -169,7 +169,7 @@
             (click)="onRemove(item.id)"
             title="Xóa khỏi yêu thích"
             aria-label="Xóa khỏi danh sách yêu thích">
-            <span class="material-symbols-outlined">close</span>
+            <span class="material-symbols-outlined" aria-hidden="true">close</span>
           </button>
         </div>
 
@@ -203,7 +203,7 @@
             </div>
             @if (item.performanceNote) {
             <div class="profile-wishlist-card__performance">
-              <span class="material-symbols-outlined profile-wishlist-card__performance-icon">
+              <span class="material-symbols-outlined profile-wishlist-card__performance-icon" aria-hidden="true">
                 {{ item.performanceIcon || 'schedule' }}
               </span>
               <span>{{ item.performanceNote }}</span>
@@ -243,7 +243,7 @@
             class="profile-wishlist-card__cart-btn"
             (click)="onAddToCart(item)"
             aria-label="Thêm ống chiết 10ml vào giỏ hàng">
-            <span class="material-symbols-outlined">local_mall</span>
+            <span class="material-symbols-outlined" aria-hidden="true">local_mall</span>
             <span>Thêm ống 10ml vào giỏ</span>
           </button>
         </div>
@@ -255,7 +255,7 @@
   <!-- Empty State -->
   <div class="profile-wishlist-empty" role="status">
     <div class="profile-wishlist-empty__icon-wrap">
-      <span class="material-symbols-outlined profile-wishlist-empty__icon">favorite_border</span>
+      <span class="material-symbols-outlined profile-wishlist-empty__icon" aria-hidden="true">favorite_border</span>
     </div>
     <h3 class="profile-wishlist-empty__title">Không tìm thấy kiệt tác phù hợp</h3>
     <p class="profile-wishlist-empty__desc">
@@ -263,7 +263,7 @@
       tập yêu thích.
     </p>
     <button type="button" class="profile-wishlist-btn profile-wishlist-btn--primary" (click)="resetFilters()">
-      <span class="material-symbols-outlined">restart_alt</span>
+      <span class="material-symbols-outlined" aria-hidden="true">restart_alt</span>
       <span>Xem tất cả mùi hương lưu trữ</span>
     </button>
   </div>
@@ -273,7 +273,7 @@
   <aside class="profile-wishlist-ai-banner" aria-label="Gợi ý mùi hương từ AI Sommelier">
     <div class="profile-wishlist-ai-banner__left">
       <div class="profile-wishlist-ai-banner__avatar">
-        <span class="material-symbols-outlined">auto_awesome</span>
+        <span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span>
       </div>
       <div class="profile-wishlist-ai-banner__text">
         <div class="profile-wishlist-ai-banner__header-meta">
@@ -301,7 +301,7 @@
         class="profile-wishlist-btn profile-wishlist-btn--primary"
         (click)="onAddRecommendation()"
         aria-label="Thêm mẫu thử Discovery 2ml BDK Gris Charnel vào giỏ hàng">
-        <span class="material-symbols-outlined">science</span>
+        <span class="material-symbols-outlined" aria-hidden="true">science</span>
         <span>Thêm mẫu thử 2ml vào giỏ</span>
       </button>
     </div>
@@ -311,7 +311,7 @@
   <section class="profile-wishlist-guarantees" aria-label="Cam kết chất lượng thượng khách">
     <div class="profile-wishlist-guarantee-card">
       <div class="profile-wishlist-guarantee-card__icon-box">
-        <span class="material-symbols-outlined">sanitizer</span>
+        <span class="material-symbols-outlined" aria-hidden="true">sanitizer</span>
       </div>
       <div class="profile-wishlist-guarantee-card__content">
         <h4 class="profile-wishlist-guarantee-card__title">Chiết Khép Kín Chuẩn ISO</h4>
@@ -323,7 +323,7 @@
 
     <div class="profile-wishlist-guarantee-card">
       <div class="profile-wishlist-guarantee-card__icon-box">
-        <span class="material-symbols-outlined">verified_user</span>
+        <span class="material-symbols-outlined" aria-hidden="true">verified_user</span>
       </div>
       <div class="profile-wishlist-guarantee-card__content">
         <h4 class="profile-wishlist-guarantee-card__title">Cam Kết 100% Authentic</h4>
@@ -335,7 +335,7 @@
 
     <div class="profile-wishlist-guarantee-card">
       <div class="profile-wishlist-guarantee-card__icon-box">
-        <span class="material-symbols-outlined">package</span>
+        <span class="material-symbols-outlined" aria-hidden="true">package</span>
       </div>
       <div class="profile-wishlist-guarantee-card__content">
         <h4 class="profile-wishlist-guarantee-card__title">Hộp Lót Nhung Chống Sốc</h4>

@@ -36,7 +36,7 @@
   }
 
   &__title {
-    font-size: 22px;
+    font-size: 1.625rem;
     font-weight: 700;
     letter-spacing: -0.01em;
     color: $color-obsidian;
@@ -268,7 +268,7 @@
     border-radius: 999px;
     background-color: $color-surface-container;
     color: $color-secondary;
-    transition: all 0.2s ease;
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease-out, color 0.2s ease-out, background-color 0.2s ease-out, border-color 0.2s ease-out;
   }
 
   // 4. TAB PANES GENERAL
@@ -615,7 +615,7 @@
     color: $color-secondary;
     padding: 6px;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease-out, color 0.2s ease-out, background-color 0.2s ease-out, border-color 0.2s ease-out;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -731,7 +731,7 @@
     flex-direction: column;
     justify-content: space-between;
     border: 1px solid rgba($color-obsidian, 0.04);
-    transition: all 0.25s ease;
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease-out, color 0.25s ease-out, background-color 0.25s ease-out, border-color 0.25s ease-out;
 
     &:hover {
       box-shadow: $shadow-md;
@@ -916,7 +916,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    transition: all 0.2s ease;
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease-out, color 0.2s ease-out, background-color 0.2s ease-out, border-color 0.2s ease-out;
 
     &:hover {
       background-color: $color-surface-high;
@@ -1265,8 +1265,7 @@
     position: fixed;
     inset: 0;
     background-color: rgba(28, 28, 25, 0.45);
-    backdrop-filter: blur(4px);
-  }
+}
 
   &__modal-card {
     position: relative;
@@ -1319,7 +1318,7 @@
   }
 
   &__modal-title {
-    font-size: 22px;
+    font-size: 1.625rem;
     font-weight: 600;
     color: $color-obsidian;
     margin: 2px 0 0 0;

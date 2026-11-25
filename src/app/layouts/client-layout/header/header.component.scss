@@ -215,7 +215,7 @@
     font-size: 0.75rem;
     color: $text-primary;
     outline: none;
-    transition: all 0.2s;
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease-out, color 0.2s ease-out, background-color 0.2s ease-out, border-color 0.2s ease-out;
 
     &::placeholder {
       color: #8c857b;
@@ -242,7 +242,7 @@
     height: 20px;
     border-radius: 50%;
     padding: 0;
-    transition: all 0.15s ease;
+    transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.15s ease-out, color 0.15s ease-out, background-color 0.15s ease-out, border-color 0.15s ease-out;
 
     &:hover {
       background-color: rgba(0, 0, 0, 0.08);
@@ -267,7 +267,7 @@
     justify-content: center;
     padding: 6px;
     border-radius: 50%;
-    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease-out, color 0.2s ease-out, background-color 0.2s ease-out, border-color 0.2s ease-out;
 
     &:hover {
       color: $color-primary;
@@ -564,7 +564,7 @@
     justify-content: center;
     padding: 4px;
     border-radius: 50%;
-    transition: all 0.15s ease;
+    transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.15s ease-out, color 0.15s ease-out, background-color 0.15s ease-out, border-color 0.15s ease-out;
 
     &:hover {
       background-color: rgba(0, 0, 0, 0.05);
@@ -623,7 +623,7 @@
     font-weight: 500;
     color: #4a4036;
     cursor: pointer;
-    transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.18s ease-out, color 0.18s ease-out, background-color 0.18s ease-out, border-color 0.18s ease-out;
     white-space: nowrap;
 
     &:hover {
@@ -663,7 +663,7 @@
     letter-spacing: 0.4px;
     cursor: pointer;
     box-shadow: 0 4px 12px rgba(109, 71, 27, 0.25);
-    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease-out, color 0.2s ease-out, background-color 0.2s ease-out, border-color 0.2s ease-out;
 
     &:hover {
       background: linear-gradient(135deg, #9e6c32 0%, #7a5020 100%);
@@ -776,7 +776,7 @@
     gap: 8px;
     text-decoration: none;
     color: $text-primary;
-    transition: all 0.2s;
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease-out, color 0.2s ease-out, background-color 0.2s ease-out, border-color 0.2s ease-out;
 
     &:hover {
       .header__action-circle--cart {
@@ -818,7 +818,7 @@
     text-align: left;
     line-height: 1.15;
 
-    @include tablet {
+    @include below-desktop {
       display: none;
     }
   }
@@ -863,7 +863,7 @@
     background: transparent;
     border: 1px solid transparent;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease-out, color 0.2s ease-out, background-color 0.2s ease-out, border-color 0.2s ease-out;
 
     &:hover {
       background-color: #f5f0e6;
@@ -1003,6 +1003,11 @@
     display: flex;
     align-items: center;
     gap: 8px;
+    flex-shrink: 0;
+
+    @include mobile {
+      gap: 4px;
+    }
   }
 
   &__guest-login {
@@ -1012,8 +1017,15 @@
     background: transparent;
     border: none;
     padding: 6px 10px;
+    white-space: nowrap;
     cursor: pointer;
-    transition: color 0.2s;
+    transition: color 0.2s ease-out;
+
+    @include mobile {
+      padding: 6px 8px;
+      font-size: 0.75rem;
+      border: 1px solid #dcdad5;
+    }
 
     &:hover {
       color: $color-primary;
@@ -1026,14 +1038,19 @@
     color: #ffffff;
     background-color: $color-primary;
     border: 1px solid $color-primary;
-    border-radius: 9999px;
+    border-radius: 0;
     padding: 6px 16px;
     display: flex;
     align-items: center;
     gap: 6px;
+    white-space: nowrap;
     cursor: pointer;
     box-shadow: 0 1px 4px rgba(140, 94, 40, 0.2);
-    transition: all 0.2s;
+    transition: background-color 0.2s ease-out, border-color 0.2s ease-out, transform 0.15s ease-out;
+
+    @include mobile {
+      display: none;
+    }
 
     &:hover {
       background-color: #704612;
@@ -1088,11 +1105,13 @@
       left: 0;
       right: 0;
       width: 100%;
+      max-height: calc(100dvh - 64px);
+      overflow-y: auto;
       background-color: #ffffff;
       box-shadow: 0 16px 32px rgba(20, 18, 16, 0.12);
       border-bottom: 2px solid $color-primary;
       z-index: 1000;
-      padding: 20px 24px;
+      padding: 20px 24px max(24px, env(safe-area-inset-bottom));
 
       &--open {
         display: block;
@@ -1144,7 +1163,7 @@
     text-decoration: none;
     padding-bottom: 4px;
     border-bottom: 2px solid transparent;
-    transition: all 0.2s ease;
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease-out, color 0.2s ease-out, background-color 0.2s ease-out, border-color 0.2s ease-out;
 
     @include below-desktop {
       font-size: 13px;
@@ -1206,7 +1225,7 @@
     padding: 4px 10px;
     border-radius: 4px;
     text-decoration: none;
-    transition: all 0.2s;
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease-out, color 0.2s ease-out, background-color 0.2s ease-out, border-color 0.2s ease-out;
 
     &--pos {
       background-color: #f0ede9;

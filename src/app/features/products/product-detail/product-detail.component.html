@@ -3,7 +3,7 @@
     <!-- Toast Thông Báo Khi Thêm Vào Giỏ Hàng -->
     @if (addedNotification()) {
       <div class="pdp-toast" role="status" aria-live="polite">
-        <span class="material-symbols-outlined pdp-toast__icon">check_circle</span>
+        <span class="material-symbols-outlined pdp-toast__icon" aria-hidden="true">check_circle</span>
         <span class="pdp-toast__text">{{ addedNotification() }}</span>
         <a routerLink="/cart" class="pdp-toast__link">Xem giỏ hàng &rarr;</a>
       </div>
@@ -47,7 +47,7 @@
               </span>
               @if (item.isFeatured) {
                 <span class="pdp-badge pdp-badge--gold">
-                  <span class="material-symbols-outlined">local_fire_department</span>
+                  <span class="material-symbols-outlined" aria-hidden="true">local_fire_department</span>
                   <span>Bestseller Niche</span>
                 </span>
               }
@@ -67,7 +67,7 @@
               <span
                 class="material-symbols-outlined"
                 [style.fontVariationSettings]="isWishlisted() ? '\'FILL\' 1' : '\'FILL\' 0'"
-              >
+               aria-hidden="true">
                 favorite
               </span>
             </button>
@@ -86,7 +86,7 @@
               <!-- Thanh Chú Thích Kính Mờ Đáy Ảnh -->
               <div class="pdp-gallery-card__caption-bar">
                 <div class="pdp-gallery-card__caption-left">
-                  <span class="material-symbols-outlined">loupe</span>
+                  <span class="material-symbols-outlined" aria-hidden="true">loupe</span>
                   <span class="pdp-gallery-card__caption-text">
                     {{ galleryCaptions[selectedImageIndex()] || 'Chai nước hoa chính hãng tại boutique' }}
                   </span>
@@ -120,7 +120,7 @@
           <!-- Thanh 3 Huy Hiệu Bảo Chứng Dưới Gallery -->
           <div class="pdp-trust-bar">
             <div class="pdp-trust-item">
-              <span class="material-symbols-outlined pdp-trust-item__icon">security</span>
+              <span class="material-symbols-outlined pdp-trust-item__icon" aria-hidden="true">security</span>
               <div class="pdp-trust-item__text">
                 <span class="pdp-trust-item__title">Tem Vỡ Kiểm Định</span>
                 <span class="pdp-trust-item__sub">Check mã vạch &amp; batch code</span>
@@ -128,7 +128,7 @@
             </div>
 
             <div class="pdp-trust-item">
-              <span class="material-symbols-outlined pdp-trust-item__icon">science</span>
+              <span class="material-symbols-outlined pdp-trust-item__icon" aria-hidden="true">science</span>
               <div class="pdp-trust-item__text">
                 <span class="pdp-trust-item__title">Chiết Áp Suất Kín</span>
                 <span class="pdp-trust-item__sub">Không bay hơi, giữ 100% mùi</span>
@@ -136,7 +136,7 @@
             </div>
 
             <div class="pdp-trust-item">
-              <span class="material-symbols-outlined pdp-trust-item__icon">local_shipping</span>
+              <span class="material-symbols-outlined pdp-trust-item__icon" aria-hidden="true">local_shipping</span>
               <div class="pdp-trust-item__text">
                 <span class="pdp-trust-item__title">Ship Hỏa Tốc 2H</span>
                 <span class="pdp-trust-item__sub">Nội thành HN &amp; TP. HCM</span>
@@ -164,11 +164,11 @@
           <!-- Chỉ Số Đánh Giá & Số Lượng Đã Bán -->
           <div class="pdp-rating-strip">
             <div class="pdp-rating-strip__stars">
-              <span class="material-symbols-outlined">star</span>
-              <span class="material-symbols-outlined">star</span>
-              <span class="material-symbols-outlined">star</span>
-              <span class="material-symbols-outlined">star</span>
-              <span class="material-symbols-outlined">star</span>
+              <span class="material-symbols-outlined" aria-hidden="true">star</span>
+              <span class="material-symbols-outlined" aria-hidden="true">star</span>
+              <span class="material-symbols-outlined" aria-hidden="true">star</span>
+              <span class="material-symbols-outlined" aria-hidden="true">star</span>
+              <span class="material-symbols-outlined" aria-hidden="true">star</span>
               <span class="pdp-rating-strip__score">{{ item.rating | number:'1.1-1' }}</span>
             </div>
             <span class="pdp-rating-strip__divider">|</span>
@@ -187,7 +187,7 @@
               <span class="pdp-price-card__discount-tag">Tiết kiệm 15%</span>
             </div>
             <div class="pdp-price-card__bonus">
-              <span class="material-symbols-outlined">redeem</span>
+              <span class="material-symbols-outlined" aria-hidden="true">redeem</span>
               <span>Tích lũy {{ vipPoints() | number }} điểm VIP + Tặng kèm ống test 0.5ml tùy chọn</span>
             </div>
           </div>
@@ -216,7 +216,7 @@
                   <div class="pdp-variant-btn__top">
                     <span class="pdp-variant-btn__title">
                       @if (!variant.isDecant) {
-                        <span class="material-symbols-outlined pdp-variant-btn__gift-icon">card_giftcard</span>
+                        <span class="material-symbols-outlined pdp-variant-btn__gift-icon" aria-hidden="true">card_giftcard</span>
                       }
                       {{ variant.volumeMl | perfumeVolume:variant.isDecant:true }}
                     </span>
@@ -242,7 +242,7 @@
 
           <!-- Banner Đặc Quyền Khấu Trừ 100% Tiền Chiết Khi Lên Fullbox -->
           <div class="pdp-offset-banner">
-            <span class="material-symbols-outlined pdp-offset-banner__icon">auto_awesome</span>
+            <span class="material-symbols-outlined pdp-offset-banner__icon" aria-hidden="true">auto_awesome</span>
             <div class="pdp-offset-banner__content">
               <strong class="pdp-offset-banner__title">Đặc Quyền 100% Khấu Trừ Tiền Chiết Khi Lên Chai:</strong>
               <p class="pdp-offset-banner__desc">
@@ -281,7 +281,7 @@
                 class="pdp-btn-add-cart"
                 (click)="addToCart()"
               >
-                <span class="material-symbols-outlined">add_shopping_cart</span>
+                <span class="material-symbols-outlined" aria-hidden="true">add_shopping_cart</span>
                 <span>Thêm Vào Giỏ</span>
               </button>
             </div>
@@ -292,14 +292,14 @@
               class="pdp-btn-buynow"
               (click)="buyNow2H()"
             >
-              <span class="material-symbols-outlined">bolt</span>
+              <span class="material-symbols-outlined" aria-hidden="true">bolt</span>
               <span>Mua Ngay — Giao Nhanh 2 Giờ Nội Thành</span>
             </button>
           </div>
 
           <!-- Cam Kết Chất Lượng Tuyệt Đối -->
           <div class="pdp-guarantee-box">
-            <span class="material-symbols-outlined pdp-guarantee-box__icon">verified_user</span>
+            <span class="material-symbols-outlined pdp-guarantee-box__icon" aria-hidden="true">verified_user</span>
             <div class="pdp-guarantee-box__content">
               <span class="pdp-guarantee-box__title">Cam kết Chất lượng Tuyệt đối từ Authentic</span>
               <p class="pdp-guarantee-box__desc">
@@ -392,7 +392,7 @@
               <div class="pdp-metric-item">
                 <div class="pdp-metric-item__header">
                   <span class="pdp-metric-item__label">
-                    <span class="material-symbols-outlined">schedule</span>
+                    <span class="material-symbols-outlined" aria-hidden="true">schedule</span>
                     <span>Độ Lưu Hương</span>
                   </span>
                   <span class="pdp-metric-item__val">Rất Lâu (Trên 12 Giờ)</span>
@@ -407,7 +407,7 @@
               <div class="pdp-metric-item">
                 <div class="pdp-metric-item__header">
                   <span class="pdp-metric-item__label">
-                    <span class="material-symbols-outlined">radar</span>
+                    <span class="material-symbols-outlined" aria-hidden="true">radar</span>
                     <span>Độ Tỏa Hương</span>
                   </span>
                   <span class="pdp-metric-item__val">Xa (Bán kính 2 mét)</span>
@@ -504,7 +504,7 @@
                   <span
                     class="material-symbols-outlined"
                     [class.filled]="star <= averageRating()"
-                  >star</span>
+                   aria-hidden="true">star</span>
                 }
               </div>
               <span class="pdp-reviews-score__sub">
@@ -533,7 +533,7 @@
               class="pdp-write-review-btn"
               (click)="openReviewModal()"
             >
-              <span class="material-symbols-outlined">rate_review</span>
+              <span class="material-symbols-outlined" aria-hidden="true">rate_review</span>
               <span>Viết Đánh Giá Thượng Khách</span>
             </button>
 
@@ -585,7 +585,7 @@
                     <span class="pdp-review-card__name">{{ rev.author }}</span>
                     @if (rev.verified) {
                       <span class="pdp-review-card__badge">
-                        <span class="material-symbols-outlined">verified</span>
+                        <span class="material-symbols-outlined" aria-hidden="true">verified</span>
                         <span>Đã mua {{ rev.variantPurchased }}</span>
                       </span>
                     }
@@ -600,7 +600,7 @@
                   <span
                     class="material-symbols-outlined"
                     [class.pdp-star--filled]="star <= (rev.rating || 5)"
-                  >star</span>
+                   aria-hidden="true">star</span>
                 }
               </div>
 
@@ -621,7 +621,7 @@
             </article>
           } @empty {
             <div class="pdp-reviews-empty text-center py-12 text-outline w-full col-span-full">
-              <span class="material-symbols-outlined text-[36px] mb-2 text-secondary">rate_review</span>
+              <span class="material-symbols-outlined text-[36px] mb-2 text-secondary" aria-hidden="true">rate_review</span>
               <p class="font-body text-sm text-on-surface">Chưa có đánh giá nào cho tác phẩm mùi hương này.</p>
               <p class="font-body text-xs text-outline mt-1">Hãy là vị khách đầu tiên trải nghiệm và chia sẻ cảm thụ khứu giác!</p>
             </div>
@@ -641,7 +641,7 @@
             </div>
             <a routerLink="/products" [queryParams]="{ brand: item.brand }" class="pdp-related-header__link">
               <span>Xem tất cả BST {{ item.brand }}</span>
-              <span class="material-symbols-outlined">arrow_forward</span>
+              <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
             </a>
           </div>
 
@@ -684,7 +684,7 @@
               (click)="closeReviewModal()"
               aria-label="Đóng cửa sổ đánh giá"
             >
-              <span class="material-symbols-outlined">close</span>
+              <span class="material-symbols-outlined" aria-hidden="true">close</span>
             </button>
           </div>
 
@@ -704,7 +704,7 @@
                     (click)="setReviewRating(star)"
                     [attr.aria-label]="star + ' sao'"
                   >
-                    <span class="material-symbols-outlined">star</span>
+                    <span class="material-symbols-outlined" aria-hidden="true">star</span>
                   </button>
                 }
                 <span class="pdp-modal-stars-picker__label">
@@ -790,7 +790,7 @@
                       (click)="addReviewPhoto(sample.url)"
                       [disabled]="reviewPhotos().includes(sample.url) || reviewPhotos().length >= 4"
                     >
-                      <span class="material-symbols-outlined">add_photo_alternate</span>
+                      <span class="material-symbols-outlined" aria-hidden="true">add_photo_alternate</span>
                       <span>{{ sample.label }}</span>
                     </button>
                   }
@@ -812,7 +812,7 @@
                   (click)="addReviewPhoto()"
                   [disabled]="!reviewPhotoInput().trim() || reviewPhotos().length >= 4"
                 >
-                  <span class="material-symbols-outlined">add</span>
+                  <span class="material-symbols-outlined" aria-hidden="true">add</span>
                   <span>Thêm</span>
                 </button>
               </div>
@@ -829,7 +829,7 @@
                         (click)="removeReviewPhoto($index)"
                         aria-label="Xóa ảnh này"
                       >
-                        <span class="material-symbols-outlined">close</span>
+                        <span class="material-symbols-outlined" aria-hidden="true">close</span>
                       </button>
                     </div>
                   }
@@ -840,14 +840,14 @@
             <!-- Thông báo Lỗi / Thành Công -->
             @if (reviewError()) {
               <div class="pdp-modal-alert pdp-modal-alert--error" role="alert">
-                <span class="material-symbols-outlined">error</span>
+                <span class="material-symbols-outlined" aria-hidden="true">error</span>
                 <span>{{ reviewError() }}</span>
               </div>
             }
 
             @if (reviewSuccess()) {
               <div class="pdp-modal-alert pdp-modal-alert--success" role="status">
-                <span class="material-symbols-outlined">check_circle</span>
+                <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
                 <span>{{ reviewSuccess() }}</span>
               </div>
             }
@@ -870,10 +870,10 @@
               [disabled]="reviewComment().trim().length < 3 || isSubmittingReview()"
             >
               @if (isSubmittingReview()) {
-                <span class="material-symbols-outlined animate-spin">progress_activity</span>
+                <span class="material-symbols-outlined animate-spin" aria-hidden="true">progress_activity</span>
                 <span>Đang Xác Thực...</span>
               } @else {
-                <span class="material-symbols-outlined">send</span>
+                <span class="material-symbols-outlined" aria-hidden="true">send</span>
                 <span>Gửi Cảm Thụ Khứu Giác</span>
               }
             </button>
@@ -888,7 +888,7 @@
     <div class="pdp-container">
       <div class="pdp-not-found__card">
         <div class="pdp-not-found__icon-wrap">
-          <span class="material-symbols-outlined pdp-not-found__icon">search_off</span>
+          <span class="material-symbols-outlined pdp-not-found__icon" aria-hidden="true">search_off</span>
         </div>
         <span class="pdp-not-found__kicker">AUTHENTIC HAUTE PARFUMERIE</span>
         <h1 class="pdp-not-found__title">Tác Phẩm Mùi Hương Không Tìm Thấy</h1>
@@ -899,11 +899,11 @@
         </p>
         <div class="pdp-not-found__actions">
           <a routerLink="/products" class="pdp-not-found__btn pdp-not-found__btn--primary">
-            <span class="material-symbols-outlined">auto_awesome</span>
+            <span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span>
             <span>Khám Phá Bộ Sưu Tập</span>
           </a>
           <a routerLink="/" class="pdp-not-found__btn pdp-not-found__btn--outline">
-            <span class="material-symbols-outlined">home</span>
+            <span class="material-symbols-outlined" aria-hidden="true">home</span>
             <span>Về Trang Chủ</span>
           </a>
         </div>

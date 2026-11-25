@@ -1058,7 +1058,7 @@
   &__modal-dialog {
     width: 100%;
     max-width: 720px;
-    max-height: calc(100vh - 48px);
+    max-height: calc(100dvh - 48px);
     display: flex;
     flex-direction: column;
     background-color: $color-surface-lowest;

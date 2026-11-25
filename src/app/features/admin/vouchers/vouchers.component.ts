@@ -361,7 +361,7 @@ export class VouchersComponent implements OnInit {
   }
 
   generateRandomCode(): void {
-    const prefixes = ['AUT', 'PRIVE', 'NICHE', 'SCENT', 'ELIXIR'];
+    const prefixes = ['AUT', 'PRIVE', 'NICHE', 'SCENT', 'ATELIER'];
     const prefix = prefixes[Math.floor(Math.random() * prefixes.length)];
     const suffix = Math.random().toString(36).substring(2, 6).toUpperCase();
     this.voucherForm.controls.code.setValue(`${prefix}${suffix}`);

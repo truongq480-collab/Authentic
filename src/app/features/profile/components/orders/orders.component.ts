@@ -107,7 +107,7 @@ export class OrdersComponent implements OnInit {
 
   readonly statusFilter = signal<OrderStatusFilter>('all');
   readonly searchQuery = signal<string>('');
-  readonly selectedYear = signal<string>('2025');
+  readonly selectedYear = signal<string>('2026');
   readonly filterDecantOnly = signal<boolean>(false);
 
   /** Modal trạng thái định vị GPS và Chứng thư */

@@ -15,7 +15,7 @@
       <div class="auth-modal__prive-content">
         <!-- Nhận diện thương hiệu & Câu lạc bộ -->
         <div class="auth-modal__prive-brand">
-          <span class="material-symbols-outlined auth-modal__prive-crown">workspace_premium</span>
+          <span class="material-symbols-outlined auth-modal__prive-crown" aria-hidden="true">workspace_premium</span>
           <span class="auth-modal__prive-tag">Câu Lạc Bộ Khách Hàng Tinh Hoa</span>
         </div>
 
@@ -34,7 +34,7 @@
           <!-- Đặc quyền 1 -->
           <li class="auth-modal__privilege-item">
             <div class="auth-modal__privilege-icon-wrap">
-              <span class="material-symbols-outlined">redeem</span>
+              <span class="material-symbols-outlined" aria-hidden="true">redeem</span>
             </div>
             <div class="auth-modal__privilege-text">
               <strong class="auth-modal__privilege-name">Voucher 200.000₫ chào mừng</strong>
@@ -45,7 +45,7 @@
           <!-- Đặc quyền 2 -->
           <li class="auth-modal__privilege-item">
             <div class="auth-modal__privilege-icon-wrap">
-              <span class="material-symbols-outlined">science</span>
+              <span class="material-symbols-outlined" aria-hidden="true">science</span>
             </div>
             <div class="auth-modal__privilege-text">
               <strong class="auth-modal__privilege-name">Tặng Vial thử mùi 2ml trị giá 180k</strong>
@@ -56,11 +56,11 @@
           <!-- Đặc quyền 3 -->
           <li class="auth-modal__privilege-item">
             <div class="auth-modal__privilege-icon-wrap">
-              <span class="material-symbols-outlined">loyalty</span>
+              <span class="material-symbols-outlined" aria-hidden="true">loyalty</span>
             </div>
             <div class="auth-modal__privilege-text">
               <strong class="auth-modal__privilege-name">Thăng hạng VIP &amp; Quà sinh nhật</strong>
-              <span class="auth-modal__privilege-sub">Tích lũy điểm Elixir, nhân đôi ưu đãi &amp; quà tặng vào tháng
+              <span class="auth-modal__privilege-sub">Tích lũy điểm Privé, nhân đôi ưu đãi &amp; quà tặng vào tháng
                 sinh nhật</span>
             </div>
           </li>
@@ -68,7 +68,7 @@
           <!-- Đặc quyền 4 -->
           <li class="auth-modal__privilege-item">
             <div class="auth-modal__privilege-icon-wrap">
-              <span class="material-symbols-outlined">auto_stories</span>
+              <span class="material-symbols-outlined" aria-hidden="true">auto_stories</span>
             </div>
             <div class="auth-modal__privilege-text">
               <strong class="auth-modal__privilege-name">Bản đồ Khứu giác Cá nhân</strong>
@@ -81,7 +81,7 @@
 
       <!-- Tem Bảo Chứng 100% Chính Hãng -->
       <div class="auth-modal__seal-badge">
-        <span class="material-symbols-outlined auth-modal__seal-icon">verified</span>
+        <span class="material-symbols-outlined auth-modal__seal-icon" aria-hidden="true">verified</span>
         <div class="auth-modal__seal-meta">
           <span class="auth-modal__seal-title">100% AUTHENTIC GUARANTEED</span>
           <span class="auth-modal__seal-sub">Nhập khẩu chính ngạch • Cam kết bồi hoàn 1000%</span>
@@ -108,7 +108,7 @@
         <!-- Nút Đóng Modal (ESC) -->
         <button type="button" class="auth-modal__close-btn" (click)="closeModal()" title="Đóng cửa sổ (ESC)"
           aria-label="Đóng cửa sổ">
-          <span class="material-symbols-outlined">close</span>
+          <span class="material-symbols-outlined" aria-hidden="true">close</span>
         </button>
       </header>
 
@@ -168,12 +168,12 @@
             <div class="auth-modal__field-header">
               <label for="loginIdentifierInput" class="auth-modal__label">Email hoặc Số điện thoại</label>
               <span class="auth-modal__ssl-badge">
-                <span class="material-symbols-outlined">lock</span>
+                <span class="material-symbols-outlined" aria-hidden="true">lock</span>
                 <span>Bảo mật SSL 256-bit</span>
               </span>
             </div>
             <div class="auth-modal__input-wrapper">
-              <span class="material-symbols-outlined auth-modal__input-icon">alternate_email</span>
+              <span class="material-symbols-outlined auth-modal__input-icon" aria-hidden="true">alternate_email</span>
               <input id="loginIdentifierInput" type="text" class="auth-modal__input" [ngModel]="loginIdentifier()"
                 (ngModelChange)="loginIdentifier.set($event)" name="loginIdentifier"
                 placeholder="quyco.niche@authentic.vn hoặc 0918..." required />
@@ -190,13 +190,13 @@
               </button>
             </div>
             <div class="auth-modal__input-wrapper">
-              <span class="material-symbols-outlined auth-modal__input-icon">lock</span>
+              <span class="material-symbols-outlined auth-modal__input-icon" aria-hidden="true">lock</span>
               <input id="loginPasswordInput" [type]="showLoginPassword() ? 'text' : 'password'"
                 class="auth-modal__input" [ngModel]="loginPassword()" (ngModelChange)="loginPassword.set($event)"
                 name="loginPassword" placeholder="Nhập mật khẩu hội viên" required />
               <button type="button" class="auth-modal__eye-btn" (click)="toggleLoginPasswordVisibility()"
                 title="Ẩn / Hiện mật khẩu">
-                <span class="material-symbols-outlined">
+                <span class="material-symbols-outlined" aria-hidden="true">
                   {{ showLoginPassword() ? 'visibility_off' : 'visibility' }}
                 </span>
               </button>
@@ -215,7 +215,7 @@
           <!-- Thông báo lỗi nếu có -->
           @if (loginError()) {
           <div class="auth-modal__alert auth-modal__alert--error">
-            <span class="material-symbols-outlined">error</span>
+            <span class="material-symbols-outlined" aria-hidden="true">error</span>
             <span>{{ loginError() }}</span>
           </div>
           }
@@ -223,7 +223,7 @@
           <!-- Nút CTA Submit chính -->
           <button type="submit" class="auth-modal__submit-btn" [disabled]="isSubmitting()">
             <span>{{ isSubmitting() ? 'Đang Xác Thực...' : 'Đăng Nhập Vào AUTHENTIC Privé' }}</span>
-            <span class="material-symbols-outlined">arrow_forward</span>
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
           </button>
         </form>
       </div>
@@ -243,7 +243,7 @@
             <div class="auth-modal__field">
               <label for="regNameInput" class="auth-modal__label">Họ và tên quý khách *</label>
               <div class="auth-modal__input-wrapper">
-                <span class="material-symbols-outlined auth-modal__input-icon">person</span>
+                <span class="material-symbols-outlined auth-modal__input-icon" aria-hidden="true">person</span>
                 <input id="regNameInput" type="text" class="auth-modal__input" [ngModel]="regName()"
                   (ngModelChange)="regName.set($event)" name="regName" placeholder="Ví dụ: Nguyễn Văn An" required />
               </div>
@@ -252,7 +252,7 @@
             <div class="auth-modal__field">
               <label for="regPhoneInput" class="auth-modal__label">Số điện thoại *</label>
               <div class="auth-modal__input-wrapper">
-                <span class="material-symbols-outlined auth-modal__input-icon">call</span>
+                <span class="material-symbols-outlined auth-modal__input-icon" aria-hidden="true">call</span>
                 <input id="regPhoneInput" type="tel" class="auth-modal__input" [ngModel]="regPhone()"
                   (ngModelChange)="regPhone.set($event)" name="regPhone" placeholder="0918 345 678" required />
               </div>
@@ -264,7 +264,7 @@
             <div class="auth-modal__field">
               <label for="regEmailInput" class="auth-modal__label">Địa chỉ Email *</label>
               <div class="auth-modal__input-wrapper">
-                <span class="material-symbols-outlined auth-modal__input-icon">mail</span>
+                <span class="material-symbols-outlined auth-modal__input-icon" aria-hidden="true">mail</span>
                 <input id="regEmailInput" type="email" class="auth-modal__input" [ngModel]="regEmail()"
                   (ngModelChange)="regEmail.set($event)" name="regEmail" placeholder="tram.nguyen@example.com"
                   required />
@@ -277,7 +277,7 @@
                 <span class="auth-modal__label-hint">(Quà VIP sinh nhật)</span>
               </label>
               <div class="auth-modal__input-wrapper">
-                <span class="material-symbols-outlined auth-modal__input-icon">cake</span>
+                <span class="material-symbols-outlined auth-modal__input-icon" aria-hidden="true">cake</span>
                 <input id="regBirthdayInput" type="date" class="auth-modal__input" [ngModel]="regBirthday()"
                   (ngModelChange)="regBirthday.set($event)" name="regBirthday" />
               </div>
@@ -299,13 +299,13 @@
               }
             </div>
             <div class="auth-modal__input-wrapper">
-              <span class="material-symbols-outlined auth-modal__input-icon">lock</span>
+              <span class="material-symbols-outlined auth-modal__input-icon" aria-hidden="true">lock</span>
               <input id="regPasswordInput" [type]="showRegPassword() ? 'text' : 'password'" class="auth-modal__input"
                 [ngModel]="regPassword()" (ngModelChange)="regPassword.set($event)" name="regPassword"
                 placeholder="Tối thiểu 8 ký tự (chữ hoa, số, ký tự đặc biệt)" required />
               <button type="button" class="auth-modal__eye-btn" (click)="toggleRegPasswordVisibility()"
                 title="Ẩn / Hiện mật khẩu">
-                <span class="material-symbols-outlined">
+                <span class="material-symbols-outlined" aria-hidden="true">
                   {{ showRegPassword() ? 'visibility_off' : 'visibility' }}
                 </span>
               </button>
@@ -329,7 +329,7 @@
             <div class="auth-modal__criteria-list">
               <div class="auth-modal__criteria-item"
                 [class.auth-modal__criteria-item--valid]="passwordCriteria().hasLower">
-                <span class="material-symbols-outlined">
+                <span class="material-symbols-outlined" aria-hidden="true">
                   {{ passwordCriteria().hasLower ? 'check_circle' : 'radio_button_unchecked' }}
                 </span>
                 <span>Chữ thường (a-z)</span>
@@ -337,7 +337,7 @@
 
               <div class="auth-modal__criteria-item"
                 [class.auth-modal__criteria-item--valid]="passwordCriteria().hasUpper">
-                <span class="material-symbols-outlined">
+                <span class="material-symbols-outlined" aria-hidden="true">
                   {{ passwordCriteria().hasUpper ? 'check_circle' : 'radio_button_unchecked' }}
                 </span>
                 <span>Chữ hoa (A-Z)</span>
@@ -345,7 +345,7 @@
 
               <div class="auth-modal__criteria-item"
                 [class.auth-modal__criteria-item--valid]="passwordCriteria().hasNumber">
-                <span class="material-symbols-outlined">
+                <span class="material-symbols-outlined" aria-hidden="true">
                   {{ passwordCriteria().hasNumber ? 'check_circle' : 'radio_button_unchecked' }}
                 </span>
                 <span>Chữ số (0-9)</span>
@@ -353,7 +353,7 @@
 
               <div class="auth-modal__criteria-item"
                 [class.auth-modal__criteria-item--valid]="passwordCriteria().hasSpecial">
-                <span class="material-symbols-outlined">
+                <span class="material-symbols-outlined" aria-hidden="true">
                   {{ passwordCriteria().hasSpecial ? 'check_circle' : 'radio_button_unchecked' }}
                 </span>
                 <span>Ký tự đặc biệt (!@#$)</span>
@@ -361,7 +361,7 @@
 
               <div class="auth-modal__criteria-item"
                 [class.auth-modal__criteria-item--valid]="passwordCriteria().hasLength">
-                <span class="material-symbols-outlined">
+                <span class="material-symbols-outlined" aria-hidden="true">
                   {{ passwordCriteria().hasLength ? 'check_circle' : 'radio_button_unchecked' }}
                 </span>
                 <span>Tối thiểu 8 ký tự</span>
@@ -381,7 +381,7 @@
             </label>
             @if (regSubmitted() && !regAgreed()) {
             <p class="auth-modal__terms-alert">
-              <span class="material-symbols-outlined">warning</span>
+              <span class="material-symbols-outlined" aria-hidden="true">warning</span>
               <span>Quý khách cần tích chọn đồng ý điều khoản để kích hoạt tài khoản Privé!</span>
             </p>
             }
@@ -390,14 +390,14 @@
           <!-- Thông báo lỗi chung nếu có -->
           @if (regError()) {
           <div class="auth-modal__alert auth-modal__alert--error">
-            <span class="material-symbols-outlined">error</span>
+            <span class="material-symbols-outlined" aria-hidden="true">error</span>
             <span>{{ regError() }}</span>
           </div>
           }
 
           <!-- Nút CTA Tạo tài khoản -->
           <button type="submit" class="auth-modal__submit-btn auth-modal__submit-btn--gold">
-            <span class="material-symbols-outlined">stars</span>
+            <span class="material-symbols-outlined" aria-hidden="true">stars</span>
             <span>Tạo Tài Khoản &amp; Nhận Quà 200k</span>
           </button>
         </form>
@@ -421,7 +421,7 @@
         </div>
 
         <div class="auth-modal__security-note">
-          <span class="material-symbols-outlined">lock</span>
+          <span class="material-symbols-outlined" aria-hidden="true">lock</span>
           <span>Mã hóa bảo mật danh tính &amp; Cam kết không tiết lộ dữ liệu cá nhân</span>
         </div>
       </footer>
@@ -437,13 +437,13 @@
   [class.auth-toast--error]="toast.type === 'error'" [class.auth-toast--info]="toast.type === 'info'" role="status"
   aria-live="polite">
   <div class="auth-toast__icon">
-    <span class="material-symbols-outlined">
+    <span class="material-symbols-outlined" aria-hidden="true">
       {{ toast.type === 'success' ? 'check_circle' : toast.type === 'error' ? 'cancel' : 'info' }}
     </span>
   </div>
   <span class="auth-toast__message">{{ toast.message }}</span>
   <button type="button" class="auth-toast__close" (click)="authService.clearToast()" aria-label="Đóng thông báo">
-    <span class="material-symbols-outlined">close</span>
+    <span class="material-symbols-outlined" aria-hidden="true">close</span>
   </button>
 </aside>
 }

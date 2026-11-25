@@ -3,10 +3,10 @@
   <div class="profile-tier-card__header">
     <div class="profile-tier-card__avatar-wrap">
       <img
-        [src]="currentUser()?.avatarUrl || 'https://lh3.googleusercontent.com/aida-public/AB6AXuBt8EEOOjgvjbDpK9CKaQvcji3VUGYtuoYKPw5BMLnbz5VE8Bz7oND4g1k0nEw-GrTRolfjztoINyFlvh67soRZfENqeih7_-qjC45CNvMGGpK72bNd6G04dWvSTjtwe8GNGg1gHt1MM6Y0kmFj_9GlUBiBLiLZuTzjZoW6JQd_BqInukIsI5HmBh_eHzqI46HwRnr43-7o27a3yxgF8Ts6Dh5KO-X21uYENyhYHXXhterGZAGhdBq9XQ'"
+        [src]="currentUser()?.avatarUrl || '/images/localized/asset-cb24dbef51.jpg'"
         [alt]="currentUser()?.name || 'Avatar'" class="profile-tier-card__avatar" />
       <span class="profile-tier-card__crown" title="Hội viên VIP Gold">
-        <span class="material-symbols-outlined">workspace_premium</span>
+        <span class="material-symbols-outlined" aria-hidden="true">workspace_premium</span>
       </span>
     </div>
 
@@ -14,7 +14,7 @@
       <strong class="profile-tier-card__user-name">{{ currentUser()?.name || 'Thượng khách VIP' }}</strong>
       <span class="profile-tier-card__user-email">{{ currentUser()?.email || '' }}</span>
       <div class="profile-tier-card__badge-pill">
-        <span class="material-symbols-outlined">verified</span>
+        <span class="material-symbols-outlined" aria-hidden="true">verified</span>
         <span>{{ currentUser()?.tierLabel || 'Hội Viên' }}</span>
       </div>
     </div>
@@ -41,11 +41,11 @@
   <!-- Meta Info -->
   <div class="profile-tier-card__meta-row">
     <span class="profile-tier-card__meta-item">
-      <span class="material-symbols-outlined">calendar_month</span>
+      <span class="material-symbols-outlined" aria-hidden="true">calendar_month</span>
       <span>Thành viên từ {{ currentUser()?.joinedDate || '10/2023' }}</span>
     </span>
     <span class="profile-tier-card__meta-item">
-      <span class="material-symbols-outlined">pin_drop</span>
+      <span class="material-symbols-outlined" aria-hidden="true">pin_drop</span>
       <span>{{ currentUser()?.city || 'TP. Hồ Chí Minh' }}</span>
     </span>
   </div>
@@ -54,12 +54,12 @@
   <div class="profile-tier-card__quick-actions">
     <button type="button" class="profile-tier-card__btn-quick" (click)="selectTab('overview')"
       title="Chỉnh sửa hồ sơ">
-      <span class="material-symbols-outlined">edit</span>
+      <span class="material-symbols-outlined" aria-hidden="true">edit</span>
       <span>Chỉnh sửa hồ sơ</span>
     </button>
     <button type="button" class="profile-tier-card__btn-quick" (click)="selectTab('security')"
       title="Bảo mật &amp; Mật khẩu">
-      <span class="material-symbols-outlined">lock_reset</span>
+      <span class="material-symbols-outlined" aria-hidden="true">lock_reset</span>
       <span>Bảo mật &amp; Mật khẩu</span>
     </button>
   </div>
@@ -70,16 +70,16 @@
   <button type="button" class="profile-nav__item" [class.profile-nav__item--active]="activeTab() === 'overview'"
     (click)="selectTab('overview')">
     <div class="profile-nav__item-left">
-      <span class="material-symbols-outlined profile-nav__icon">dashboard</span>
+      <span class="material-symbols-outlined profile-nav__icon" aria-hidden="true">dashboard</span>
       <span>Tổng quan tài khoản</span>
     </div>
-    <span class="material-symbols-outlined profile-nav__chevron">chevron_right</span>
+    <span class="material-symbols-outlined profile-nav__chevron" aria-hidden="true">chevron_right</span>
   </button>
 
   <button type="button" class="profile-nav__item" [class.profile-nav__item--active]="activeTab() === 'orders'"
     (click)="selectTab('orders')">
     <div class="profile-nav__item-left">
-      <span class="material-symbols-outlined profile-nav__icon">local_shipping</span>
+      <span class="material-symbols-outlined profile-nav__icon" aria-hidden="true">local_shipping</span>
       <span>Lịch sử &amp; Theo dõi đơn hàng</span>
     </div>
     <span class="profile-nav__badge profile-nav__badge--amber">1 đang giao</span>
@@ -88,7 +88,7 @@
   <button type="button" class="profile-nav__item" [class.profile-nav__item--active]="activeTab() === 'wishlist'"
     (click)="selectTab('wishlist')">
     <div class="profile-nav__item-left">
-      <span class="material-symbols-outlined profile-nav__icon">favorite</span>
+      <span class="material-symbols-outlined profile-nav__icon" aria-hidden="true">favorite</span>
       <span>Danh sách yêu thích</span>
     </div>
     <span class="profile-nav__badge">{{ wishlistCount() }} mục</span>
@@ -97,16 +97,16 @@
   <button type="button" class="profile-nav__item"
     [class.profile-nav__item--active]="activeTab() === 'addresses'" (click)="selectTab('addresses')">
     <div class="profile-nav__item-left">
-      <span class="material-symbols-outlined profile-nav__icon">location_on</span>
+      <span class="material-symbols-outlined profile-nav__icon" aria-hidden="true">location_on</span>
       <span>Sổ địa chỉ nhận hàng</span>
     </div>
-    <span class="material-symbols-outlined profile-nav__chevron">chevron_right</span>
+    <span class="material-symbols-outlined profile-nav__chevron" aria-hidden="true">chevron_right</span>
   </button>
 
   <button type="button" class="profile-nav__item" [class.profile-nav__item--active]="activeTab() === 'vouchers'"
     (click)="selectTab('vouchers')">
     <div class="profile-nav__item-left">
-      <span class="material-symbols-outlined profile-nav__icon">confirmation_number</span>
+      <span class="material-symbols-outlined profile-nav__icon" aria-hidden="true">confirmation_number</span>
       <span>Ưu đãi &amp; Voucher của tôi</span>
     </div>
     <span class="profile-nav__badge profile-nav__badge--gold">4 mã</span>
@@ -115,17 +115,17 @@
   <button type="button" class="profile-nav__item" [class.profile-nav__item--active]="activeTab() === 'security'"
     (click)="selectTab('security')">
     <div class="profile-nav__item-left">
-      <span class="material-symbols-outlined profile-nav__icon">security</span>
+      <span class="material-symbols-outlined profile-nav__icon" aria-hidden="true">security</span>
       <span>Bảo mật &amp; Mật khẩu</span>
     </div>
-    <span class="material-symbols-outlined profile-nav__chevron">chevron_right</span>
+    <span class="material-symbols-outlined profile-nav__chevron" aria-hidden="true">chevron_right</span>
   </button>
 
   <div class="profile-nav__divider"></div>
 
   <button type="button" class="profile-nav__item profile-nav__item--logout" (click)="onLogout()">
     <div class="profile-nav__item-left">
-      <span class="material-symbols-outlined profile-nav__icon">logout</span>
+      <span class="material-symbols-outlined profile-nav__icon" aria-hidden="true">logout</span>
       <span>Đăng xuất tài khoản</span>
     </div>
   </button>
@@ -134,7 +134,7 @@
 <!-- Dedicated Sommelier Assistance Card -->
 <div class="profile-concierge-card">
   <div class="profile-concierge-card__badge">
-    <span class="material-symbols-outlined">support_agent</span>
+    <span class="material-symbols-outlined" aria-hidden="true">support_agent</span>
     <span>Chuyên Viên Mùi Hương Riêng</span>
   </div>
   <h4 class="profile-concierge-card__title">Cố Vấn Hương Thơm VIP</h4>
@@ -148,7 +148,7 @@
     </a>
     <a href="tel:19008899" class="profile-concierge-card__btn-call" title="Gọi Hotline VIP"
       aria-label="Gọi Hotline VIP">
-      <span class="material-symbols-outlined">call</span>
+      <span class="material-symbols-outlined" aria-hidden="true">call</span>
     </a>
   </div>
 </div>

@@ -1,359 +1,359 @@
 <div class="admin-reviews">
-  <!-- 1. Unified Editorial Header Toolbar -->
-  <header class="admin-reviews__header">
-    <div class="admin-reviews__header-left">
-      <h1 class="admin-reviews__title font-headline">Đánh Giá Khách Hàng</h1>
-      <p class="admin-reviews__subtitle font-body">
-        Kiểm duyệt cảm nhận sản phẩm, ảnh thực tế từ đơn hàng đã hoàn tất và phản hồi trực tiếp khách hàng.
-      </p>
-    </div>
+ <!-- 1. Unified Editorial Header Toolbar -->
+ <header class="admin-reviews__header">
+ <div class="admin-reviews__header-left">
+ <h1 class="admin-reviews__title font-headline">Đánh Giá Khách Hàng</h1>
+ <p class="admin-reviews__subtitle font-body">
+ Kiểm duyệt cảm nhận sản phẩm, ảnh thực tế từ đơn hàng đã hoàn tất và phản hồi trực tiếp khách hàng.
+ </p>
+ </div>
 
-    <div class="admin-reviews__header-actions font-label">
-      <button type="button" class="admin-reviews__btn-secondary" (click)="refreshData()">
-        <span class="material-symbols-outlined text-[16px]">refresh</span>
-        <span>Làm Mới</span>
-      </button>
-    </div>
-  </header>
+ <div class="admin-reviews__header-actions font-label">
+ <button type="button" class="admin-reviews__btn-secondary" (click)="refreshData()">
+ <span class="material-symbols-outlined text-[16px]" aria-hidden="true">refresh</span>
+ <span>Làm Mới</span>
+ </button>
+ </div>
+ </header>
 
-  <!-- 2. 4 Real-Data KPI Cards (Zero hardcoded satisfaction %) -->
-  <section class="admin-reviews__kpis" aria-label="Thống kê đánh giá">
-    <article class="admin-reviews__kpi-card">
-      <div class="admin-reviews__kpi-header">
-        <span class="admin-reviews__kpi-label">Tổng Đánh Giá</span>
-        <span class="material-symbols-outlined text-primary">chat</span>
-      </div>
-      <strong class="admin-reviews__kpi-val font-mono">{{ totalReviewsCount() }}</strong>
-      <span class="admin-reviews__kpi-sub">Từ đơn hàng đã xác thực</span>
-    </article>
+ <!-- 2. 4 Real-Data KPI Cards (Zero hardcoded satisfaction %) -->
+ <section class="admin-reviews__kpis" aria-label="Thống kê đánh giá">
+ <article class="admin-reviews__kpi-card">
+ <div class="admin-reviews__kpi-header">
+ <span class="admin-reviews__kpi-label">Tổng Đánh Giá</span>
+ <span class="material-symbols-outlined text-primary" aria-hidden="true">chat</span>
+ </div>
+ <strong class="admin-reviews__kpi-val font-mono">{{ totalReviewsCount() }}</strong>
+ <span class="admin-reviews__kpi-sub">Từ đơn hàng đã xác thực</span>
+ </article>
 
-    <article class="admin-reviews__kpi-card">
-      <div class="admin-reviews__kpi-header">
-        <span class="admin-reviews__kpi-label">Điểm Trung Bình</span>
-        <span class="material-symbols-outlined text-amber-500">star</span>
-      </div>
-      <strong class="admin-reviews__kpi-val font-mono">{{ averageRating() }} / 5.0</strong>
-      <span class="admin-reviews__kpi-sub text-emerald-700 font-medium">
-        {{ satisfactionRate() }}% đánh giá tích cực (4–5 sao)
-      </span>
-    </article>
+ <article class="admin-reviews__kpi-card">
+ <div class="admin-reviews__kpi-header">
+ <span class="admin-reviews__kpi-label">Điểm Trung Bình</span>
+ <span class="material-symbols-outlined text-amber-500" aria-hidden="true">star</span>
+ </div>
+ <strong class="admin-reviews__kpi-val font-mono">{{ averageRating() }} / 5.0</strong>
+ <span class="admin-reviews__kpi-sub text-emerald-700 font-medium">
+ {{ satisfactionRate() }}% đánh giá tích cực (4–5 sao)
+ </span>
+ </article>
 
-    <article class="admin-reviews__kpi-card" [class.admin-reviews__kpi-card--alert]="pendingCount() > 0">
-      <div class="admin-reviews__kpi-header">
-        <span class="admin-reviews__kpi-label">Đang Chờ Duyệt</span>
-        <span class="material-symbols-outlined text-amber-600">hourglass_top</span>
-      </div>
-      <strong class="admin-reviews__kpi-val font-mono">{{ pendingCount() }} bài</strong>
-      <span class="admin-reviews__kpi-sub">Cần kiểm duyệt nội dung &amp; hình ảnh</span>
-    </article>
+ <article class="admin-reviews__kpi-card" [class.admin-reviews__kpi-card--alert]="pendingCount() > 0">
+ <div class="admin-reviews__kpi-header">
+ <span class="admin-reviews__kpi-label">Đang Chờ Duyệt</span>
+ <span class="material-symbols-outlined text-amber-600" aria-hidden="true">hourglass_top</span>
+ </div>
+ <strong class="admin-reviews__kpi-val font-mono">{{ pendingCount() }} bài</strong>
+ <span class="admin-reviews__kpi-sub">Cần kiểm duyệt nội dung &amp; hình ảnh</span>
+ </article>
 
-    <article class="admin-reviews__kpi-card">
-      <div class="admin-reviews__kpi-header">
-        <span class="admin-reviews__kpi-label">Đang Hiển Thị</span>
-        <span class="material-symbols-outlined text-emerald-600">verified</span>
-      </div>
-      <strong class="admin-reviews__kpi-val font-mono">{{ approvedCount() }} bài</strong>
-      <span class="admin-reviews__kpi-sub">Công khai tại trang chi tiết sản phẩm</span>
-    </article>
-  </section>
+ <article class="admin-reviews__kpi-card">
+ <div class="admin-reviews__kpi-header">
+ <span class="admin-reviews__kpi-label">Đang Hiển Thị</span>
+ <span class="material-symbols-outlined text-emerald-600" aria-hidden="true">verified</span>
+ </div>
+ <strong class="admin-reviews__kpi-val font-mono">{{ approvedCount() }} bài</strong>
+ <span class="admin-reviews__kpi-sub">Công khai tại trang chi tiết sản phẩm</span>
+ </article>
+ </section>
 
-  <!-- 3. Filters & Search Toolbar -->
-  <section class="admin-reviews__filters" aria-label="Bộ lọc tìm kiếm đánh giá">
-    <div class="admin-reviews__search-box">
-      <span class="material-symbols-outlined admin-reviews__search-icon">search</span>
-      <input
-        type="text"
-        class="admin-reviews__search-input"
-        placeholder="Tìm theo tên khách hàng, sản phẩm, thương hiệu hoặc nội dung..."
-        [ngModel]="searchQuery()"
-        (ngModelChange)="searchQuery.set($event); onFilterChange()" />
-    </div>
+ <!-- 3. Filters & Search Toolbar -->
+ <section class="admin-reviews__filters" aria-label="Bộ lọc tìm kiếm đánh giá">
+ <div class="admin-reviews__search-box">
+ <span class="material-symbols-outlined admin-reviews__search-icon" aria-hidden="true">search</span>
+ <input
+ type="text"
+ class="admin-reviews__search-input"
+ placeholder="Tìm theo tên khách hàng, sản phẩm, thương hiệu hoặc nội dung..."
+ [ngModel]="searchQuery()"
+ (ngModelChange)="searchQuery.set($event); onFilterChange()" />
+ </div>
 
-    <div class="admin-reviews__select-group">
-      <select
-        class="admin-reviews__select"
-        aria-label="Lọc theo số sao"
-        [ngModel]="ratingFilter()"
-        (ngModelChange)="ratingFilter.set($event); onFilterChange()">
-        <option value="all">Tất cả số sao</option>
-        <option value="5">5 Sao</option>
-        <option value="4">4 Sao</option>
-        <option value="3">3 Sao</option>
-        <option value="2">2 Sao</option>
-        <option value="1">1 Sao</option>
-      </select>
+ <div class="admin-reviews__select-group">
+ <select
+ class="admin-reviews__select"
+ aria-label="Lọc theo số sao"
+ [ngModel]="ratingFilter()"
+ (ngModelChange)="ratingFilter.set($event); onFilterChange()">
+ <option value="all">Tất cả số sao</option>
+ <option value="5">5 Sao</option>
+ <option value="4">4 Sao</option>
+ <option value="3">3 Sao</option>
+ <option value="2">2 Sao</option>
+ <option value="1">1 Sao</option>
+ </select>
 
-      <select
-        class="admin-reviews__select"
-        aria-label="Lọc theo trạng thái"
-        [ngModel]="statusFilter()"
-        (ngModelChange)="statusFilter.set($event); onFilterChange()">
-        <option value="all">Tất cả trạng thái</option>
-        <option value="approved">Đã duyệt hiển thị</option>
-        <option value="pending">Chờ phê duyệt</option>
-        <option value="hidden">Đã ẩn khỏi website</option>
-      </select>
+ <select
+ class="admin-reviews__select"
+ aria-label="Lọc theo trạng thái"
+ [ngModel]="statusFilter()"
+ (ngModelChange)="statusFilter.set($event); onFilterChange()">
+ <option value="all">Tất cả trạng thái</option>
+ <option value="approved">Đã duyệt hiển thị</option>
+ <option value="pending">Chờ phê duyệt</option>
+ <option value="hidden">Đã ẩn khỏi website</option>
+ </select>
 
-      <button type="button" class="admin-reviews__btn-reset font-label" (click)="resetFilters()">
-        Đặt Lại
-      </button>
-    </div>
-  </section>
+ <button type="button" class="admin-reviews__btn-reset font-label" (click)="resetFilters()">
+ Đặt Lại
+ </button>
+ </div>
+ </section>
 
-  <!-- 4. Reviews List -->
-  <section class="admin-reviews__list" aria-label="Danh sách bài viết đánh giá">
-    @if (pagedReviews().length === 0) {
-      <div class="admin-reviews__empty">
-        <span class="material-symbols-outlined text-[48px] text-stone-400">rate_review</span>
-        <p class="admin-reviews__empty-title">Không tìm thấy đánh giá nào</p>
-        <p class="admin-reviews__empty-sub">Hãy thử điều chỉnh từ khóa hoặc bộ lọc tìm kiếm.</p>
-      </div>
-    } @else {
-      @for (rev of pagedReviews(); track rev.id) {
-        <article
-          class="admin-review-card"
-          [class.admin-review-card--pending]="rev.status === 'pending'"
-          [class.admin-review-card--hidden]="rev.status === 'hidden'">
-          <div class="admin-review-card__header">
-            <!-- Left: Customer info (Zero fake VIP Gold badge) -->
-            <div class="admin-review-card__customer">
-              @if (rev.customerAvatar) {
-                <img
-                  [src]="rev.customerAvatar"
-                  [alt]="rev.customerName"
-                  width="42"
-                  height="42"
-                  loading="lazy"
-                  class="admin-review-card__avatar" />
-              } @else {
-                <div class="admin-review-card__avatar-fallback font-mono">{{ rev.customerInitials }}</div>
-              }
-              <div>
-                <div class="admin-review-card__name-row">
-                  <strong class="admin-review-card__customer-name">{{ rev.customerName }}</strong>
-                  @if (rev.isVerifiedPurchase) {
-                    <span class="admin-review-card__verified-badge" title="Đã xác thực mua hàng">
-                      <span class="material-symbols-outlined text-[13px]">verified</span>
-                      <span>Đã mua hàng</span>
-                    </span>
-                  }
-                </div>
-                <span class="admin-review-card__date">{{ rev.date }}</span>
-              </div>
-            </div>
+ <!-- 4. Reviews List -->
+ <section class="admin-reviews__list" aria-label="Danh sách bài viết đánh giá">
+ @if (pagedReviews().length === 0) {
+ <div class="admin-reviews__empty">
+ <span class="material-symbols-outlined text-[48px] text-stone-400" aria-hidden="true">rate_review</span>
+ <p class="admin-reviews__empty-title">Không tìm thấy đánh giá nào</p>
+ <p class="admin-reviews__empty-sub">Hãy thử điều chỉnh từ khóa hoặc bộ lọc tìm kiếm.</p>
+ </div>
+ } @else {
+ @for (rev of pagedReviews(); track rev.id) {
+ <article
+ class="admin-review-card"
+ [class.admin-review-card--pending]="rev.status === 'pending'"
+ [class.admin-review-card--hidden]="rev.status === 'hidden'">
+ <div class="admin-review-card__header">
+ <!-- Left: Customer info (Zero fake VIP Gold badge) -->
+ <div class="admin-review-card__customer">
+ @if (rev.customerAvatar) {
+ <img
+ [src]="rev.customerAvatar"
+ [alt]="rev.customerName"
+ width="42"
+ height="42"
+ loading="lazy"
+ class="admin-review-card__avatar" />
+ } @else {
+ <div class="admin-review-card__avatar-fallback font-mono">{{ rev.customerInitials }}</div>
+ }
+ <div>
+ <div class="admin-review-card__name-row">
+ <strong class="admin-review-card__customer-name">{{ rev.customerName }}</strong>
+ @if (rev.isVerifiedPurchase) {
+ <span class="admin-review-card__verified-badge" title="Đã xác thực mua hàng">
+ <span class="material-symbols-outlined text-[13px]" aria-hidden="true">verified</span>
+ <span>Đã mua hàng</span>
+ </span>
+ }
+ </div>
+ <span class="admin-review-card__date">{{ rev.date }}</span>
+ </div>
+ </div>
 
-            <!-- Right: Product info & Status badge -->
-            <div class="admin-review-card__product-pill">
-              @if (rev.productImage) {
-                <img
-                  [src]="rev.productImage"
-                  [alt]="rev.productName"
-                  width="36"
-                  height="36"
-                  loading="lazy"
-                  class="admin-review-card__product-img" />
-              }
-              <div class="admin-review-card__product-info">
-                <span class="admin-review-card__product-brand">{{ rev.productBrand }}</span>
-                <span class="admin-review-card__product-name">{{ rev.productName }}</span>
-              </div>
-              <span
-                class="admin-review-card__status-tag"
-                [class.admin-review-card__status-tag--approved]="rev.status === 'approved'"
-                [class.admin-review-card__status-tag--pending]="rev.status === 'pending'"
-                [class.admin-review-card__status-tag--hidden]="rev.status === 'hidden'">
-                {{ rev.statusLabel }}
-              </span>
-            </div>
-          </div>
+ <!-- Right: Product info & Status badge -->
+ <div class="admin-review-card__product-pill">
+ @if (rev.productImage) {
+ <img
+ [src]="rev.productImage"
+ [alt]="rev.productName"
+ width="36"
+ height="36"
+ loading="lazy"
+ class="admin-review-card__product-img" />
+ }
+ <div class="admin-review-card__product-info">
+ <span class="admin-review-card__product-brand">{{ rev.productBrand }}</span>
+ <span class="admin-review-card__product-name">{{ rev.productName }}</span>
+ </div>
+ <span
+ class="admin-review-card__status-tag"
+ [class.admin-review-card__status-tag--approved]="rev.status === 'approved'"
+ [class.admin-review-card__status-tag--pending]="rev.status === 'pending'"
+ [class.admin-review-card__status-tag--hidden]="rev.status === 'hidden'">
+ {{ rev.statusLabel }}
+ </span>
+ </div>
+ </div>
 
-          <!-- Body: Stars, Comment & Customer Feedback Photos (ERD 3.6 review_image) -->
-          <div class="admin-review-card__body">
-            <div class="admin-review-card__stars-row">
-              <div class="admin-review-card__stars" [attr.aria-label]="rev.rating + ' trên 5 sao'">
-                @for (star of [1, 2, 3, 4, 5]; track star) {
-                  <span class="admin-review-card__star" [class.admin-review-card__star--gold]="star <= rev.rating">&#9733;</span>
-                }
-              </div>
-              <span class="admin-review-card__rating-num font-mono">{{ rev.rating }}.0 / 5.0</span>
-            </div>
-            <p class="admin-review-card__content font-body">{{ rev.content }}</p>
+ <!-- Body: Stars, Comment & Customer Feedback Photos (ERD 3.6 review_image) -->
+ <div class="admin-review-card__body">
+ <div class="admin-review-card__stars-row">
+ <div class="admin-review-card__stars" [attr.aria-label]="rev.rating + ' trên 5 sao'">
+ @for (star of [1, 2, 3, 4, 5]; track star) {
+ <span class="admin-review-card__star" [class.admin-review-card__star--gold]="star <= rev.rating">&#9733;</span>
+ }
+ </div>
+ <span class="admin-review-card__rating-num font-mono">{{ rev.rating }}.0 / 5.0</span>
+ </div>
+ <p class="admin-review-card__content font-body">{{ rev.content }}</p>
 
-            @if (rev.images.length > 0) {
-              <div class="admin-review-card__photos" aria-label="Ảnh phản hồi của khách hàng">
-                @for (img of rev.images; track $index) {
-                  <button
-                    type="button"
-                    class="admin-review-card__photo-btn"
-                    title="Phóng to ảnh đánh giá"
-                    (click)="openLightbox(img)">
-                    <img [src]="img" alt="Ảnh đánh giá từ khách hàng" width="72" height="72" loading="lazy" />
-                  </button>
-                }
-              </div>
-            }
+ @if (rev.images.length > 0) {
+ <div class="admin-review-card__photos" aria-label="Ảnh phản hồi của khách hàng">
+ @for (img of rev.images; track $index) {
+ <button
+ type="button"
+ class="admin-review-card__photo-btn"
+ title="Phóng to ảnh đánh giá"
+ (click)="openLightbox(img)">
+ <img [src]="img" alt="Ảnh đánh giá từ khách hàng" width="72" height="72" loading="lazy" />
+ </button>
+ }
+ </div>
+ }
 
-            @if (rev.adminReply) {
-              <div class="admin-review-card__reply-box">
-                <div class="admin-review-card__reply-header">
-                  <span class="material-symbols-outlined text-[16px] text-primary">verified_user</span>
-                  <strong>Phản hồi từ AUTHENTIC:</strong>
-                </div>
-                <p class="admin-review-card__reply-text font-body">{{ rev.adminReply }}</p>
-              </div>
-            }
-          </div>
+ @if (rev.adminReply) {
+ <div class="admin-review-card__reply-box">
+ <div class="admin-review-card__reply-header">
+ <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">verified_user</span>
+ <strong>Phản hồi từ AUTHENTIC:</strong>
+ </div>
+ <p class="admin-review-card__reply-text font-body">{{ rev.adminReply }}</p>
+ </div>
+ }
+ </div>
 
-          <!-- Actions Bar -->
-          <footer class="admin-review-card__actions">
-            <div class="admin-review-card__actions-left">
-              @if (rev.status === 'pending' || rev.status === 'hidden') {
-                <button
-                  type="button"
-                  class="admin-review-btn admin-review-btn--approve"
-                  (click)="approveReview(rev)">
-                  <span class="material-symbols-outlined text-[16px]">check_circle</span>
-                  <span>Duyệt Hiển Thị</span>
-                </button>
-              }
+ <!-- Actions Bar -->
+ <footer class="admin-review-card__actions">
+ <div class="admin-review-card__actions-left">
+ @if (rev.status === 'pending' || rev.status === 'hidden') {
+ <button
+ type="button"
+ class="admin-review-btn admin-review-btn--approve"
+ (click)="approveReview(rev)">
+ <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check_circle</span>
+ <span>Duyệt Hiển Thị</span>
+ </button>
+ }
 
-              @if (rev.status === 'approved') {
-                <button
-                  type="button"
-                  class="admin-review-btn admin-review-btn--hide"
-                  (click)="hideReview(rev)">
-                  <span class="material-symbols-outlined text-[16px]">visibility_off</span>
-                  <span>Tạm Ẩn</span>
-                </button>
-              }
+ @if (rev.status === 'approved') {
+ <button
+ type="button"
+ class="admin-review-btn admin-review-btn--hide"
+ (click)="hideReview(rev)">
+ <span class="material-symbols-outlined text-[16px]" aria-hidden="true">visibility_off</span>
+ <span>Tạm Ẩn</span>
+ </button>
+ }
 
-              <button
-                type="button"
-                class="admin-review-btn admin-review-btn--reply"
-                (click)="openReplyModal(rev)">
-                <span class="material-symbols-outlined text-[16px]">reply</span>
-                <span>{{ rev.adminReply ? 'Sửa Phản Hồi' : 'Viết Phản Hồi' }}</span>
-              </button>
-            </div>
+ <button
+ type="button"
+ class="admin-review-btn admin-review-btn--reply"
+ (click)="openReplyModal(rev)">
+ <span class="material-symbols-outlined text-[16px]" aria-hidden="true">reply</span>
+ <span>{{ rev.adminReply ? 'Sửa Phản Hồi' : 'Viết Phản Hồi' }}</span>
+ </button>
+ </div>
 
-            <button
-              type="button"
-              class="admin-review-btn admin-review-btn--delete"
-              (click)="requestDelete(rev)"
-              title="Xóa đánh giá này">
-              <span class="material-symbols-outlined text-[16px]">delete</span>
-              <span>Xóa</span>
-            </button>
-          </footer>
-        </article>
-      }
+ <button
+ type="button"
+ class="admin-review-btn admin-review-btn--delete"
+ (click)="requestDelete(rev)"
+ title="Xóa đánh giá này">
+ <span class="material-symbols-outlined text-[16px]" aria-hidden="true">delete</span>
+ <span>Xóa</span>
+ </button>
+ </footer>
+ </article>
+ }
 
-      <app-pagination
-        [currentPage]="currentPage()"
-        [totalItems]="filteredReviews().length"
-        [pageSize]="pageSize()"
-        (pageChange)="currentPage.set($event)">
-      </app-pagination>
-    }
-  </section>
+ <app-pagination
+ [currentPage]="currentPage()"
+ [totalItems]="filteredReviews().length"
+ [pageSize]="pageSize()"
+ (pageChange)="currentPage.set($event)">
+ </app-pagination>
+ }
+ </section>
 
-  <!-- Centered Reply Modal -->
-  @if (selectedReviewForReply(); as r) {
-    <div class="admin-reviews-modal-backdrop" (click)="closeReplyModal()" role="presentation">
-      <div
-        class="admin-reviews-modal"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="replyModalTitle"
-        (click)="$event.stopPropagation()">
-        <header class="admin-reviews-modal__header">
-          <div>
-            <span class="admin-reviews-modal__kicker">PHẢN HỒI KHÁCH HÀNG</span>
-            <h3 id="replyModalTitle" class="admin-reviews-modal__title">Phản Hồi Đánh Giá</h3>
-          </div>
-          <button type="button" class="admin-reviews-modal__close" (click)="closeReplyModal()" aria-label="Đóng">&times;</button>
-        </header>
+ <!-- Centered Reply Modal -->
+ @if (selectedReviewForReply(); as r) {
+ <div class="admin-reviews-modal-backdrop" (click)="closeReplyModal()" role="presentation">
+ <div
+ class="admin-reviews-modal"
+ role="dialog"
+ aria-modal="true"
+ aria-labelledby="replyModalTitle"
+ (click)="$event.stopPropagation()">
+ <header class="admin-reviews-modal__header">
+ <div>
+ <span class="admin-reviews-modal__kicker">PHẢN HỒI KHÁCH HÀNG</span>
+ <h3 id="replyModalTitle" class="admin-reviews-modal__title">Phản Hồi Đánh Giá</h3>
+ </div>
+ <button type="button" class="admin-reviews-modal__close" (click)="closeReplyModal()" aria-label="Đóng">&times;</button>
+ </header>
 
-        <div class="admin-reviews-modal__body">
-          <div class="admin-reviews-modal__review-preview">
-            <p class="admin-reviews-modal__author"><strong>{{ r.customerName }}</strong> &bull; <em>{{ r.productName }}</em> ({{ r.rating }}&#9733;)</p>
-            <blockquote class="admin-reviews-modal__quote">&ldquo;{{ r.content }}&rdquo;</blockquote>
-          </div>
+ <div class="admin-reviews-modal__body">
+ <div class="admin-reviews-modal__review-preview">
+ <p class="admin-reviews-modal__author"><strong>{{ r.customerName }}</strong> &bull; <em>{{ r.productName }}</em> ({{ r.rating }}&#9733;)</p>
+ <blockquote class="admin-reviews-modal__quote">&ldquo;{{ r.content }}&rdquo;</blockquote>
+ </div>
 
-          <div class="admin-reviews-modal__field">
-            <label for="adminReplyInput" class="admin-reviews-modal__label">
-              Nội dung phản hồi chính thức từ cửa hàng:
-            </label>
-            <textarea
-              id="adminReplyInput"
-              class="admin-reviews-modal__textarea"
-              rows="4"
-              placeholder="Nhập lời cảm ơn hoặc tư vấn chi tiết cho khách hàng..."
-              [ngModel]="replyText()"
-              (ngModelChange)="replyText.set($event)"></textarea>
-          </div>
-        </div>
+ <div class="admin-reviews-modal__field">
+ <label for="adminReplyInput" class="admin-reviews-modal__label">
+ Nội dung phản hồi chính thức từ cửa hàng:
+ </label>
+ <textarea
+ id="adminReplyInput"
+ class="admin-reviews-modal__textarea"
+ rows="4"
+ placeholder="Nhập lời cảm ơn hoặc tư vấn chi tiết cho khách hàng..."
+ [ngModel]="replyText()"
+ (ngModelChange)="replyText.set($event)"></textarea>
+ </div>
+ </div>
 
-        <footer class="admin-reviews-modal__footer">
-          <button type="button" class="admin-reviews-modal__btn-cancel" (click)="closeReplyModal()">
-            Hủy Bỏ
-          </button>
-          <button
-            type="button"
-            class="admin-reviews-modal__btn-submit"
-            [disabled]="!replyText().trim()"
-            (click)="submitReply()">
-            Lưu Phản Hồi
-          </button>
-        </footer>
-      </div>
-    </div>
-  }
+ <footer class="admin-reviews-modal__footer">
+ <button type="button" class="admin-reviews-modal__btn-cancel" (click)="closeReplyModal()">
+ Hủy Bỏ
+ </button>
+ <button
+ type="button"
+ class="admin-reviews-modal__btn-submit"
+ [disabled]="!replyText().trim()"
+ (click)="submitReply()">
+ Lưu Phản Hồi
+ </button>
+ </footer>
+ </div>
+ </div>
+ }
 
-  <!-- Centered Delete Confirmation Modal (Zero window.confirm) -->
-  @if (pendingDeleteReview(); as del) {
-    <div class="admin-reviews-modal-backdrop" (click)="cancelDelete()" role="presentation">
-      <section
-        class="admin-reviews-modal admin-reviews-modal--confirm"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="deleteReviewTitle"
-        (click)="$event.stopPropagation()">
-        <header class="admin-reviews-modal__header">
-          <h3 id="deleteReviewTitle" class="admin-reviews-modal__title">Xác nhận xóa đánh giá?</h3>
-          <button type="button" class="admin-reviews-modal__close" (click)="cancelDelete()" aria-label="Đóng">&times;</button>
-        </header>
-        <div class="admin-reviews-modal__body">
-          <p class="admin-reviews-modal__confirm-text">
-            Đánh giá của <strong>{{ del.customerName }}</strong> cho sản phẩm <strong>{{ del.productName }}</strong> sẽ bị xóa vĩnh viễn và điểm đánh giá trung bình của sản phẩm sẽ được tính lại tự động.
-          </p>
-        </div>
-        <footer class="admin-reviews-modal__footer">
-          <button type="button" class="admin-reviews-modal__btn-cancel" (click)="cancelDelete()">
-            Giữ Lại
-          </button>
-          <button type="button" class="admin-reviews-modal__btn-danger" (click)="confirmDelete()">
-            Xác Nhận Xóa
-          </button>
-        </footer>
-      </section>
-    </div>
-  }
+ <!-- Centered Delete Confirmation Modal (Zero window.confirm) -->
+ @if (pendingDeleteReview(); as del) {
+ <div class="admin-reviews-modal-backdrop" (click)="cancelDelete()" role="presentation">
+ <section
+ class="admin-reviews-modal admin-reviews-modal--confirm"
+ role="dialog"
+ aria-modal="true"
+ aria-labelledby="deleteReviewTitle"
+ (click)="$event.stopPropagation()">
+ <header class="admin-reviews-modal__header">
+ <h3 id="deleteReviewTitle" class="admin-reviews-modal__title">Xác nhận xóa đánh giá?</h3>
+ <button type="button" class="admin-reviews-modal__close" (click)="cancelDelete()" aria-label="Đóng">&times;</button>
+ </header>
+ <div class="admin-reviews-modal__body">
+ <p class="admin-reviews-modal__confirm-text">
+ Đánh giá của <strong>{{ del.customerName }}</strong> cho sản phẩm <strong>{{ del.productName }}</strong> sẽ bị xóa vĩnh viễn và điểm đánh giá trung bình của sản phẩm sẽ được tính lại tự động.
+ </p>
+ </div>
+ <footer class="admin-reviews-modal__footer">
+ <button type="button" class="admin-reviews-modal__btn-cancel" (click)="cancelDelete()">
+ Giữ Lại
+ </button>
+ <button type="button" class="admin-reviews-modal__btn-danger" (click)="confirmDelete()">
+ Xác Nhận Xóa
+ </button>
+ </footer>
+ </section>
+ </div>
+ }
 
-  <!-- Centered Image Lightbox (ERD 3.6 review_image) -->
-  @if (lightboxImageUrl(); as imgUrl) {
-    <div class="admin-reviews-modal-backdrop" (click)="closeLightbox()" role="presentation">
-      <div class="admin-reviews-lightbox" (click)="$event.stopPropagation()">
-        <button type="button" class="admin-reviews-lightbox__close" (click)="closeLightbox()" aria-label="Đóng ảnh">&times;</button>
-        <img [src]="imgUrl" alt="Ảnh đánh giá phóng to" class="admin-reviews-lightbox__img" />
-      </div>
-    </div>
-  }
+ <!-- Centered Image Lightbox (ERD 3.6 review_image) -->
+ @if (lightboxImageUrl(); as imgUrl) {
+ <div class="admin-reviews-modal-backdrop" (click)="closeLightbox()" role="presentation">
+ <div class="admin-reviews-lightbox" (click)="$event.stopPropagation()">
+ <button type="button" class="admin-reviews-lightbox__close" (click)="closeLightbox()" aria-label="Đóng ảnh">&times;</button>
+ <img [src]="imgUrl" alt="Ảnh đánh giá phóng to" class="admin-reviews-lightbox__img" />
+ </div>
+ </div>
+ }
 
-  @if (actionToast()) {
-    <div class="admin-reviews__toast" role="status" aria-live="polite">
-      <span class="material-symbols-outlined text-[18px]">verified</span>
-      <span>{{ actionToast() }}</span>
-    </div>
-  }
+ @if (actionToast()) {
+ <div class="admin-reviews__toast" role="status" aria-live="polite">
+ <span class="material-symbols-outlined text-[18px]" aria-hidden="true">verified</span>
+ <span>{{ actionToast() }}</span>
+ </div>
+ }
 </div>

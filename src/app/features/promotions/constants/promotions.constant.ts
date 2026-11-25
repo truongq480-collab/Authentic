@@ -73,7 +73,7 @@ export const PROMO_FAQS: PromoFaq[] = [
     id: 1,
     question: 'Có được cộng dồn voucher khuyến mãi với mã hội viên không?',
     answer:
-      'Mỗi đơn hàng quý khách được áp dụng 01 mã giảm giá trực tiếp (VD: ELIXIR200 hoặc DISCOVERY15). Tuy nhiên, các mã freeship và chính sách quà tặng theo bậc thang giá trị đơn hàng (Tier Rewards) sẽ được áp dụng tự động đồng thời mà không bị giới hạn.',
+      'Mỗi đơn hàng quý khách được áp dụng 01 mã giảm giá trực tiếp (VD: AUTHENTIC200 hoặc DISCOVERY15). Tuy nhiên, các mã freeship và chính sách quà tặng theo bậc thang giá trị đơn hàng (Tier Rewards) sẽ được áp dụng tự động đồng thời mà không bị giới hạn.',
   },
   {
     id: 2,

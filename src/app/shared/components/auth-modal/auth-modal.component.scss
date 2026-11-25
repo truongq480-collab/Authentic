@@ -20,8 +20,7 @@
     position: fixed;
     inset: 0;
     background-color: rgba(20, 18, 16, 0.75);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+-webkit-backdrop-filter: blur(8px);
     cursor: pointer;
   }
 
@@ -282,7 +281,7 @@
     border: none;
     border-radius: 4px;
     cursor: pointer;
-    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease-out, color 0.2s ease-out, background-color 0.2s ease-out, border-color 0.2s ease-out;
 
     &:hover {
       color: #141210;
@@ -307,7 +306,7 @@
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    transition: all 0.15s ease-in-out;
+    transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.15s ease-out, color 0.15s ease-out, background-color 0.15s ease-out, border-color 0.15s ease-out;
 
     .material-symbols-outlined {
       font-size: 20px;
@@ -364,7 +363,7 @@
     font-weight: 600;
     color: #141210;
     cursor: pointer;
-    transition: all 0.2s ease-in-out;
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease-out, color 0.2s ease-out, background-color 0.2s ease-out, border-color 0.2s ease-out;
 
     &:hover {
       background-color: #ffffff;
@@ -482,7 +481,7 @@
     background-color: #f6f3ee;
     border: 1px solid rgba(20, 18, 16, 0.12);
     border-radius: 6px;
-    transition: all 0.2s ease-in-out;
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease-out, color 0.2s ease-out, background-color 0.2s ease-out, border-color 0.2s ease-out;
 
     &:focus-within {
       background-color: #ffffff;
@@ -565,7 +564,7 @@
     height: 4px;
     border-radius: 2px;
     background-color: rgba(20, 18, 16, 0.1);
-    transition: all 0.25s ease-in-out;
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease-out, color 0.25s ease-out, background-color 0.25s ease-out, border-color 0.25s ease-out;
 
     &--active-1 {
       background-color: #ba1a1a;
@@ -640,7 +639,7 @@
     border-radius: 6px;
     background-color: #f6f3ee;
     border: 1px solid transparent;
-    transition: all 0.2s ease-in-out;
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease-out, color 0.2s ease-out, background-color 0.2s ease-out, border-color 0.2s ease-out;
 
     &--warning {
       background-color: #fff1f0;
@@ -715,7 +714,7 @@
     gap: 8px;
     cursor: pointer;
     box-shadow: 0 4px 16px rgba(20, 18, 16, 0.2);
-    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease-out, color 0.25s ease-out, background-color 0.25s ease-out, border-color 0.25s ease-out;
 
     .material-symbols-outlined {
       font-size: 18px;
@@ -753,7 +752,7 @@
     font-weight: 600;
     padding: 4px 8px;
     border-radius: 4px;
-    transition: all 0.15s ease-in-out;
+    transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.15s ease-out, color 0.15s ease-out, background-color 0.15s ease-out, border-color 0.15s ease-out;
 
     .material-symbols-outlined {
       font-size: 14px;

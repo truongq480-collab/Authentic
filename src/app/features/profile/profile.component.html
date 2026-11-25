@@ -2,7 +2,7 @@
   <!-- Toast Notification -->
   @if (toastMessage()) {
   <div class="profile-toast" role="alert" aria-live="polite">
-    <span class="material-symbols-outlined profile-toast__icon">check_circle</span>
+    <span class="material-symbols-outlined profile-toast__icon" aria-hidden="true">check_circle</span>
     <span class="profile-toast__text">{{ toastMessage() }}</span>
   </div>
   }
@@ -29,7 +29,7 @@
       <div class="profile-hero__content">
         <div class="profile-hero__meta">
           <div class="profile-hero__badge">
-            <span class="material-symbols-outlined profile-hero__badge-icon">stars</span>
+            <span class="material-symbols-outlined profile-hero__badge-icon" aria-hidden="true">stars</span>
             <span>Salon Privé &bull; Không Gian Thượng Khách</span>
           </div>
           <h1 class="profile-hero__title">Kính chào, {{ currentUser()?.name || 'Thượng Khách' }}</h1>
@@ -41,7 +41,7 @@
 
         <div class="profile-hero__member-card">
           <div class="profile-hero__card-icon">
-            <span class="material-symbols-outlined">diamond</span>
+            <span class="material-symbols-outlined" aria-hidden="true">diamond</span>
           </div>
           <div class="profile-hero__card-info">
             <span class="profile-hero__card-label">Thẻ Định Danh VIP</span>

@@ -53,7 +53,7 @@
       <!-- Brand Logo Lockup -->
       <a routerLink="/" class="header__logo">
         <img
-          ngSrc="https://lh3.googleusercontent.com/aida-public/AB6AXuC8iMQZuNkz-jGdCSHCh1yLteTABtLTX9qUNmg_y_RKISL7HEuoeAV4vySkZfgmJCfculiSa3bUgmneDHkclZkc_bT96Bpkt4OV9UcHh0DK12a1703U0qBrVJaYKuxKug73h74Ep_FLevIejNi-oQgklm2hcJxYuKzCVpML5zVsf3L9CI_oX1oFIoYn9MSWPmo1ZWsJUzz8sF_H8uCgCJytlOXk-E9Eqs5sjZ0PZT7yqvUW_DvvN84T2I_PESBV47zLMO0"
+          ngSrc="/images/localized/asset-3e62effe96.png"
           alt="Authentic Logo Emblem"
           class="header__logo-img"
           width="40"
@@ -372,7 +372,7 @@
             aria-label="Tài khoản khách hàng">
             <div class="header__avatar-box">
               <img
-                [src]="currentUser()?.avatarUrl || 'https://lh3.googleusercontent.com/aida-public/AB6AXuC7_ukFxbKs9uR1Sgudi4MXcMd0FNc_FcVAwYxZ_X8k3EA_staIIWyINjHmdeRROu2GZyk_4uzbS7RpraCHigUknIifUM8S4bmUAYpQAKyMIL9LsYzJuvkAH7eg_ZRTOorVAMqUXyO2rpBP4scFGzMvrN77ZwnSWrxXM8h2gwSS2i40JRwiV8ienEr-iun7v1EbrT9_f7Z5Pqei9x_eW-iVRBfzKkEc7CEDkLw573xFoLhxrg8TnNIUDA'"
+                [src]="currentUser()?.avatarUrl || '/images/localized/asset-1fee5eb35e.jpg'"
                 [alt]="currentUser()?.name || 'Avatar'" class="header__avatar-img" />
               <span class="header__avatar-star" title="Thành viên VIP">★</span>
             </div>
@@ -390,19 +390,19 @@
           <div class="header__user-dropdown" (click)="$event.stopPropagation()">
             <div class="header__dropdown-header">
               <strong>{{ currentUser()?.name }}</strong>
-              <span class="header__dropdown-tier">Hội Viên {{ currentUser()?.tierLabel }} ({{ currentUser()?.points }} Điểm Elixir)</span>
+              <span class="header__dropdown-tier">Hội Viên {{ currentUser()?.tierLabel }} ({{ currentUser()?.points }} Điểm Privé)</span>
             </div>
             <div class="header__dropdown-divider"></div>
             <a routerLink="/profile" class="header__dropdown-item" (click)="isUserMenuOpen.set(false)">
-              <span class="material-symbols-outlined" style="font-size: 16px; margin-right: 6px;">person</span>
+              <span class="material-symbols-outlined" aria-hidden="true" style="font-size: 16px; margin-right: 6px;">person</span>
               <span>Hồ Sơ &amp; Salon Privé</span>
             </a>
             <a routerLink="/profile" [queryParams]="{tab: 'orders'}" class="header__dropdown-item" (click)="isUserMenuOpen.set(false)">
-              <span class="material-symbols-outlined" style="font-size: 16px; margin-right: 6px;">local_shipping</span>
+              <span class="material-symbols-outlined" aria-hidden="true" style="font-size: 16px; margin-right: 6px;">local_shipping</span>
               <span>Đơn Hàng Của Tôi</span>
             </a>
             <a routerLink="/profile" [queryParams]="{tab: 'wishlist'}" class="header__dropdown-item" (click)="isUserMenuOpen.set(false)">
-              <span class="material-symbols-outlined" style="font-size: 16px; margin-right: 6px;">favorite</span>
+              <span class="material-symbols-outlined" aria-hidden="true" style="font-size: 16px; margin-right: 6px;">favorite</span>
               <span>Danh Sách Yêu Thích</span>
             </a>
             <div class="header__dropdown-divider"></div>

@@ -5,7 +5,7 @@
   width: 100%;
   background-color: $color-surface;
   color: $text-primary;
-  min-height: calc(100vh - 176px);
+  min-height: calc(100dvh - 176px);
 
   // ---------------------------------------------------------------------------
   // 1. FLOATING TOAST NOTIFICATION
@@ -340,8 +340,7 @@
 
     &-badge-val {
       background-color: rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(8px);
-      color: $text-primary;
+color: $text-primary;
       font-family: $font-sans;
       font-size: 11px;
       font-weight: 600;
@@ -354,8 +353,7 @@
       bottom: 24px;
       left: 24px;
       background-color: rgba(20, 18, 16, 0.9);
-      backdrop-filter: blur(8px);
-      color: $text-light;
+color: $text-light;
       padding: 8px 14px;
       font-family: $font-sans;
       font-size: 11px;
@@ -855,8 +853,7 @@
       left: 12px;
       right: 12px;
       background-color: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(8px);
-      padding: 8px 12px;
+padding: 8px 12px;
       text-align: center;
       font-family: $font-sans;
       font-size: 10px;
@@ -1065,7 +1062,7 @@
   &__tier-card,
   &__tiers-card {
     background-color: rgba(255, 255, 255, 0.05); // bg-surface-container-lowest/5
-    backdrop-filter: blur(4px); // backdrop-blur-sm
+// backdrop-blur-sm
     border: 1px solid rgba(255, 255, 255, 0.15); // Khung viền rõ nét
     border-radius: 4px; // rounded (0.25rem)
     padding: 24px; // p-6
@@ -1450,8 +1447,7 @@
       inset: 0;
       z-index: 1050;
       background-color: rgba(20, 18, 16, 0.65);
-      backdrop-filter: blur(6px);
-      display: flex;
+display: flex;
       align-items: center;
       justify-content: center;
       padding: 20px;

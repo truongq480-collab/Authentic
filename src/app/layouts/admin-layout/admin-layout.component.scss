@@ -14,7 +14,7 @@ $motion-spring: 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 
 .admin-layout {
   display: flex;
-  min-height: 100vh;
+  min-height: 100dvh;
   background-color: $color-surface;
   font-family: $font-sans;
   color: $text-primary;
@@ -788,7 +788,7 @@ $motion-spring: 0.25s cubic-bezier(0.16, 1, 0.3, 1);
     margin-top: $topbar-height;
     padding: 24px 32px;
     width: 100%;
-    min-height: calc(100vh - #{$topbar-height});
+    min-height: calc(100dvh - #{$topbar-height});
     background-color: $color-surface;
   }
 

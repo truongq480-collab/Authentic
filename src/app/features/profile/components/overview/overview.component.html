@@ -3,7 +3,7 @@
   <div class="profile-stat-card">
     <div class="profile-stat-card__header">
       <span class="profile-stat-card__label">Điểm Thưởng</span>
-      <span class="material-symbols-outlined profile-stat-card__icon profile-stat-card__icon--primary">toll</span>
+      <span class="material-symbols-outlined profile-stat-card__icon profile-stat-card__icon--primary" aria-hidden="true">toll</span>
     </div>
     <strong class="profile-stat-card__value">{{ (currentUser()?.points ?? 0) | number }}</strong>
     <span class="profile-stat-card__sub">{{ ((currentUser()?.points ?? 0) * 50) | number }}₫</span>
@@ -12,7 +12,7 @@
   <div class="profile-stat-card">
     <div class="profile-stat-card__header">
       <span class="profile-stat-card__label">Đã Mua Thành Công</span>
-      <span class="material-symbols-outlined profile-stat-card__icon">package_2</span>
+      <span class="material-symbols-outlined profile-stat-card__icon" aria-hidden="true">package_2</span>
     </div>
     <strong class="profile-stat-card__value">{{ currentUser()?.totalOrdersCount ?? userOrders().length }} đơn</strong>
     <span class="profile-stat-card__sub profile-stat-card__sub--muted">100% chính hãng</span>
@@ -21,7 +21,7 @@
   <div class="profile-stat-card">
     <div class="profile-stat-card__header">
       <span class="profile-stat-card__label">Yêu Thích</span>
-      <span class="material-symbols-outlined profile-stat-card__icon profile-stat-card__icon--primary">favorite</span>
+      <span class="material-symbols-outlined profile-stat-card__icon profile-stat-card__icon--primary" aria-hidden="true">favorite</span>
     </div>
     <strong class="profile-stat-card__value">{{ wishlistItems().length }} mục</strong>
     <span class="profile-stat-card__sub profile-stat-card__sub--muted">Bộ sưu tập cá nhân</span>
@@ -30,7 +30,7 @@
   <div class="profile-stat-card">
     <div class="profile-stat-card__header">
       <span class="profile-stat-card__label">Hạng Hội Viên</span>
-      <span class="material-symbols-outlined profile-stat-card__icon profile-stat-card__icon--gold">shield_with_heart</span>
+      <span class="material-symbols-outlined profile-stat-card__icon profile-stat-card__icon--gold" aria-hidden="true">shield_with_heart</span>
     </div>
     <strong class="profile-stat-card__value">{{ currentUser()?.tierLabel || 'Thành Viên' }}</strong>
     <span class="profile-stat-card__sub">-{{ currentUser()?.lifetimeDiscount || 0 }}% Mọi hóa đơn</span>
@@ -42,7 +42,7 @@
 <div class="profile-waybill-section">
   <header class="profile-waybill-section__header">
     <div class="profile-waybill-section__badge-live">
-      <span class="material-symbols-outlined">local_shipping</span>
+      <span class="material-symbols-outlined" aria-hidden="true">local_shipping</span>
       <span>{{ order.status === 'COMPLETED' ? 'Đơn Hàng Đã Hoàn Tất' : 'Theo Dõi Đơn Hàng & Vận Đơn Thời Gian Thực' }}</span>
     </div>
     <div class="profile-waybill-section__title-row">
@@ -62,7 +62,7 @@
   <!-- DUAL-TIER ORDER TIMELINE -->
   <div class="checkout-timeline-block">
     <div class="checkout-timeline-block__header">
-      <span class="material-symbols-outlined checkout-timeline-block__icon">timeline</span>
+      <span class="material-symbols-outlined checkout-timeline-block__icon" aria-hidden="true">timeline</span>
       <div>
         <h3 class="checkout-timeline-block__title">Hành Trình Chế Tác & Giao Vận Thượng Lưu</h3>
       </div>
@@ -72,7 +72,7 @@
       <!-- Bước 1: Tiếp Nhận & Ghi Sổ Boutique -->
       <div class="checkout-step checkout-step--completed">
         <div class="checkout-step__marker">
-          <span class="material-symbols-outlined">check</span>
+          <span class="material-symbols-outlined" aria-hidden="true">check</span>
         </div>
         <div class="checkout-step__content">
           <h4 class="checkout-step__title">Tiếp Nhận Đơn<br />& Ghi Sổ Boutique</h4>
@@ -88,7 +88,7 @@
       <!-- Bước 2: Nghệ Thuật Chiết & Niêm Phong (Đang thực hiện) -->
       <div class="checkout-step checkout-step--active">
         <div class="checkout-step__marker">
-          <span class="material-symbols-outlined">science</span>
+          <span class="material-symbols-outlined" aria-hidden="true">science</span>
           <span class="checkout-step__pulse-ring"></span>
         </div>
         <div class="checkout-step__content">
@@ -105,7 +105,7 @@
       <!-- Bước 3: Hành Trình Bảo Ôn 20°C -->
       <div class="checkout-step">
         <div class="checkout-step__marker">
-          <span class="material-symbols-outlined">ac_unit</span>
+          <span class="material-symbols-outlined" aria-hidden="true">ac_unit</span>
         </div>
         <div class="checkout-step__content">
           <h4 class="checkout-step__title">Hành Trình Bảo Ôn<br />Tiêu Chuẩn 20°C</h4>
@@ -121,7 +121,7 @@
       <!-- Bước 4: Bàn Giao Tận Tay Quý Khách -->
       <div class="checkout-step">
         <div class="checkout-step__marker">
-          <span class="material-symbols-outlined">home_pin</span>
+          <span class="material-symbols-outlined" aria-hidden="true">home_pin</span>
         </div>
         <div class="checkout-step__content">
           <h4 class="checkout-step__title">Bàn Giao Bưu Kiện<br />Tận Tay Quý Khách</h4>
@@ -137,7 +137,7 @@
       <!-- Bước 5: Khai Mở Hương & Bảo Hành -->
       <div class="checkout-step">
         <div class="checkout-step__marker">
-          <span class="material-symbols-outlined">verified</span>
+          <span class="material-symbols-outlined" aria-hidden="true">verified</span>
         </div>
         <div class="checkout-step__content">
           <h4 class="checkout-step__title">Khai Mở Mùi Hương<br />& Kích Hoạt Bảo Hành</h4>
@@ -153,7 +153,7 @@
   <!-- Chi tiết chai chiết trong kiện -->
   <div class="profile-order-items-box">
     <span class="profile-order-items-box__label">
-      <span class="material-symbols-outlined">science</span>
+      <span class="material-symbols-outlined" aria-hidden="true">science</span>
       <span>Chi tiết chai chiết &amp; quà tặng trong kiện hàng:</span>
     </span>
     <div class="profile-order-items-box__grid">
@@ -177,7 +177,7 @@
       @if (order.giftPackaging; as pkg) {
       <div class="profile-order-item profile-order-item--gift">
         <div class="profile-order-item__gift-icon-box">
-          <span class="material-symbols-outlined">
+          <span class="material-symbols-outlined" aria-hidden="true">
             {{ pkg.boxType === 'bespoke_lacquer' ? 'hotel_class' : 'inventory_2' }}
           </span>
         </div>
@@ -202,21 +202,21 @@
   <!-- Footer Actions -->
   <div class="profile-waybill-section__footer">
     <div class="profile-waybill-section__guarantee">
-      <span class="material-symbols-outlined">verified</span>
+      <span class="material-symbols-outlined" aria-hidden="true">verified</span>
       <span>Bảo hành chính hãng trọn đời cho từng giọt hương chiết trong kiện</span>
     </div>
     <div class="profile-waybill-section__actions">
       <button type="button" (click)="onSelectTab('orders')" class="profile-btn profile-btn--outline">
-        <span class="material-symbols-outlined">history</span>
+        <span class="material-symbols-outlined" aria-hidden="true">history</span>
         <span>Tất Cả Đơn ({{ userOrders().length }})</span>
       </button>
       <button type="button" (click)="onCopyCode(order.trackingNumber || order.id, 'Mã vận đơn bưu chính')"
         class="profile-btn profile-btn--secondary">
-        <span class="material-symbols-outlined">content_copy</span>
+        <span class="material-symbols-outlined" aria-hidden="true">content_copy</span>
         <span>Sao Chép Mã Vận Đơn</span>
       </button>
       <a [routerLink]="['/order-tracking', order.id]" class="profile-btn profile-btn--primary">
-        <span class="material-symbols-outlined">local_shipping</span>
+        <span class="material-symbols-outlined" aria-hidden="true">local_shipping</span>
         <span>Cổng Tra Cứu Vận Đơn Chi Tiết</span>
       </a>
     </div>
@@ -224,7 +224,7 @@
 </div>
 } @else {
 <div class="profile-empty-orders">
-  <span class="material-symbols-outlined profile-empty-orders__icon">shopping_bag</span>
+  <span class="material-symbols-outlined profile-empty-orders__icon" aria-hidden="true">shopping_bag</span>
   <h3 class="profile-empty-orders__title">Quý khách chưa có đơn hàng nào</h3>
   <p class="profile-empty-orders__desc">
     Khám phá kho tàng nước hoa Niche thượng hạng và trải nghiệm nghệ thuật san chiết vô trùng ngay hôm nay.
@@ -240,13 +240,13 @@
   <header class="profile-form-card__header">
     <div>
       <div class="profile-form-card__badge">
-        <span class="material-symbols-outlined">manage_accounts</span>
+        <span class="material-symbols-outlined" aria-hidden="true">manage_accounts</span>
         <span>Salon Privé &bull; Thông Tin Thượng Khách</span>
       </div>
       <h3 class="profile-form-card__title">Hồ Sơ Cá Nhân &amp; Cài Đặt Bảo Mật</h3>
     </div>
     <button type="button" class="profile-btn profile-btn--primary" (click)="onSaveProfile()">
-      <span class="material-symbols-outlined">save</span>
+      <span class="material-symbols-outlined" aria-hidden="true">save</span>
       <span>Lưu Thay Đổi</span>
     </button>
   </header>
@@ -256,7 +256,7 @@
       <!-- Cột Trái: Thông tin cá nhân -->
       <div class="profile-form-col">
         <div class="profile-form-col__title">
-          <span class="material-symbols-outlined">badge</span>
+          <span class="material-symbols-outlined" aria-hidden="true">badge</span>
           <span>Thông Tin Cá Nhân</span>
         </div>
 
@@ -264,7 +264,7 @@
           <label class="profile-form-label" for="profileName">Họ và tên</label>
           <div class="profile-input-wrap">
             <input id="profileName" type="text" formControlName="name" class="profile-input" />
-            <span class="material-symbols-outlined profile-input-wrap__icon">person</span>
+            <span class="material-symbols-outlined profile-input-wrap__icon" aria-hidden="true">person</span>
           </div>
         </div>
 
@@ -272,7 +272,7 @@
           <label class="profile-form-label" for="profileEmail">Địa chỉ Email</label>
           <div class="profile-input-wrap">
             <input id="profileEmail" type="email" formControlName="email" class="profile-input" />
-            <span class="material-symbols-outlined profile-input-wrap__icon">mail</span>
+            <span class="material-symbols-outlined profile-input-wrap__icon" aria-hidden="true">mail</span>
           </div>
         </div>
 
@@ -280,7 +280,7 @@
           <label class="profile-form-label" for="profilePhone">Số điện thoại VIP</label>
           <div class="profile-input-wrap">
             <input id="profilePhone" type="tel" formControlName="phone" class="profile-input" />
-            <span class="material-symbols-outlined profile-input-wrap__icon">call</span>
+            <span class="material-symbols-outlined profile-input-wrap__icon" aria-hidden="true">call</span>
           </div>
         </div>
 
@@ -292,7 +292,7 @@
               <option value="male">Quý Ông (Nam)</option>
               <option value="unisex">Unisex (Phi giới tính)</option>
             </select>
-            <span class="material-symbols-outlined profile-input-wrap__icon">wc</span>
+            <span class="material-symbols-outlined profile-input-wrap__icon" aria-hidden="true">wc</span>
           </div>
         </div>
 
@@ -300,7 +300,7 @@
           <label class="profile-form-label" for="profileBirthday">Ngày sinh nhật</label>
           <div class="profile-input-wrap">
             <input id="profileBirthday" type="date" formControlName="birthday" class="profile-input" />
-            <span class="material-symbols-outlined profile-input-wrap__icon">cake</span>
+            <span class="material-symbols-outlined profile-input-wrap__icon" aria-hidden="true">cake</span>
           </div>
           <p class="profile-form-note">
             Đặc quyền VIP: Tặng Flacon 10ml nước hoa Niche tự chọn &amp; Voucher thường niên 500.000₫ trong tháng sinh nhật.
@@ -312,7 +312,7 @@
           <div class="profile-input-wrap">
             <input id="profileAddress" type="text" formControlName="primaryAddress" class="profile-input"
               placeholder="Villa 18, Khu Đô Thị Sala, Phường An Lợi Đông, TP. Thủ Đức, TP. HCM" />
-            <span class="material-symbols-outlined profile-input-wrap__icon">pin_drop</span>
+            <span class="material-symbols-outlined profile-input-wrap__icon" aria-hidden="true">pin_drop</span>
           </div>
         </div>
       </div>
@@ -320,7 +320,7 @@
       <!-- Cột Phải: Bảo mật tài khoản -->
       <div class="profile-form-col profile-form-col--security">
         <div class="profile-form-col__title">
-          <span class="material-symbols-outlined">security</span>
+          <span class="material-symbols-outlined" aria-hidden="true">security</span>
           <span>Bảo Mật Tài Khoản</span>
         </div>
 
@@ -358,7 +358,7 @@
               <strong class="profile-security-box__title">Thiết bị đang đăng nhập</strong>
               <span class="profile-security-box__sub">{{ devices().length }} thiết bị nhận diện tại TP. Hồ Chí Minh</span>
             </div>
-            <span class="material-symbols-outlined profile-security-box__icon">devices</span>
+            <span class="material-symbols-outlined profile-security-box__icon" aria-hidden="true">devices</span>
           </div>
 
           <div class="profile-device-list">
@@ -371,7 +371,7 @@
           </div>
 
           <button type="button" class="profile-btn profile-btn--danger" (click)="onLogoutOtherDevices()">
-            <span class="material-symbols-outlined">power_settings_new</span>
+            <span class="material-symbols-outlined" aria-hidden="true">power_settings_new</span>
             <span>Đăng xuất thiết bị khác</span>
           </button>
         </div>
@@ -389,7 +389,7 @@
     </div>
     <button type="button" class="profile-section-header__link" (click)="onSelectTab('wishlist')">
       <span>Xem tất cả ({{ wishlistItems().length }})</span>
-      <span class="material-symbols-outlined">arrow_forward</span>
+      <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
     </button>
   </header>
 
@@ -401,7 +401,7 @@
         <span class="profile-wishlist-card__tag">{{ item.tag }}</span>
         <button type="button" class="profile-wishlist-card__btn-fav" (click)="onRemoveFromWishlist(item.id)"
           title="Bỏ yêu thích" aria-label="Bỏ yêu thích sản phẩm">
-          <span class="material-symbols-outlined">favorite</span>
+          <span class="material-symbols-outlined" aria-hidden="true">favorite</span>
         </button>
       </div>
 
@@ -416,7 +416,7 @@
             <strong class="profile-wishlist-card__price">{{ item.decantPrice | currencyVnd }}</strong>
           </div>
           <button type="button" class="profile-btn profile-btn--add-cart" (click)="onAddToCart(item)">
-            <span class="material-symbols-outlined">local_mall</span>
+            <span class="material-symbols-outlined" aria-hidden="true">local_mall</span>
             <span>Thêm Vào Giỏ</span>
           </button>
         </div>
@@ -475,7 +475,7 @@
     <!-- Sommelier Recommendation Box -->
     <div class="profile-dna-rec-box">
       <div class="profile-dna-rec-box__badge">
-        <span class="material-symbols-outlined">psychology</span>
+        <span class="material-symbols-outlined" aria-hidden="true">psychology</span>
         <span>Gợi Ý Độc Quyền Từ Sommelier</span>
       </div>
 

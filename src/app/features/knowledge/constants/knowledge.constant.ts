@@ -37,12 +37,12 @@ export const KNOWLEDGE_CATEGORIES: CategoryOption[] = [
   { id: 'guide-sillage', label: 'Cẩm nang dùng & lưu hương' },
   { id: 'decant-preservation', label: 'Bảo quản nước hoa chiết' },
   { id: 'review-battle', label: 'Review & Phân tích mùi hương' },
-  { id: 'trends-2025', label: 'Xu hướng hương thơm 2025' },
+  { id: 'trends-2025', label: 'Xu hướng hương thơm 2026' },
   { id: 'auth-fake', label: 'Phân biệt thật giả (Auth vs Fake)' },
 ];
 
 export const QUICK_METRICS: QuickMetric[] = [
-  { value: '120+', label: 'Bài viết chuyên sâu' },
+  { value: '100%', label: 'Kiểm chứng chuyên gia' },
   { value: '100%', label: 'Kiểm chứng chuyên gia' },
   { value: '45.000+', label: 'Độc giả thường kỳ' },
   { value: '24h', label: 'Bí kíp lưu hương' },

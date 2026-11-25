@@ -1,5 +1,6 @@
 import { Component, ChangeDetectionStrategy, input, output, signal, computed, OnInit } from '@angular/core';
-import { CurrencyPipe, DecimalPipe, NgOptimizedImage } from '@angular/common';
+import { NgOptimizedImage } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { PerfumeVariant, Product } from '../../../core/models/product.model';
 import { CurrencyVndPipe } from '../../pipes/currency-vnd.pipe';
 import { PerfumeVolumePipe } from '../../pipes/perfume-volume.pipe';
@@ -9,6 +10,7 @@ import { RatingStarsComponent } from '../rating-stars/rating-stars.component';
 @Component({
   selector: 'app-product-card',
   imports: [
+    RouterLink,
     CurrencyVndPipe,
     PerfumeVolumePipe,
     ConcentrationPipe,

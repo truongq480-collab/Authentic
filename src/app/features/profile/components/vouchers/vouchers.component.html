@@ -35,7 +35,7 @@
           <span class="profile-vouchers__pass-type">Haute Parfumerie Membership Pass</span>
         </div>
         <div class="profile-vouchers__pass-tier">
-          <span class="material-symbols-outlined text-[13px]">workspace_premium</span>
+          <span class="material-symbols-outlined text-[13px]" aria-hidden="true">workspace_premium</span>
           <span>{{ passInfo.tierName }}</span>
         </div>
       </div>
@@ -83,7 +83,7 @@
 
         <!-- Note Alert -->
         <div class="profile-vouchers__tier-alert">
-          <span class="material-symbols-outlined profile-vouchers__tier-alert-icon">stars</span>
+          <span class="material-symbols-outlined profile-vouchers__tier-alert-icon" aria-hidden="true">stars</span>
           <p class="profile-vouchers__tier-alert-text">
             Quý khách chỉ cần tích luỹ thêm <strong class="profile-vouchers__highlight">{{ passInfo.pointsRemaining }} điểm</strong> (tương đương đơn hàng từ 1.500.000₫) để kích hoạt hạng thẻ <strong>VIP Platinum</strong> với đặc quyền chiết khấu 8% vĩnh viễn và bộ Discovery Box cao cấp mỗi quý.
           </p>
@@ -95,7 +95,7 @@
         <span class="profile-vouchers__rate-info">Tỉ lệ tích luỹ: <strong>10.000₫ = 1 Golden Droplet</strong></span>
         <a routerLink="/products" class="profile-vouchers__btn-explore">
           <span>Thưởng lãm hương</span>
-          <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+          <span class="material-symbols-outlined text-[14px]" aria-hidden="true">arrow_forward</span>
         </a>
       </div>
     </div>
@@ -105,7 +105,7 @@
   <section class="profile-vouchers__privileges-section">
     <div class="profile-vouchers__section-header">
       <h2 class="profile-vouchers__section-title">
-        <span class="material-symbols-outlined profile-vouchers__section-icon">verified</span>
+        <span class="material-symbols-outlined profile-vouchers__section-icon" aria-hidden="true">verified</span>
         <span>Đặc Quyền Hội Viên VIP Gold Đang Kích Hoạt</span>
       </h2>
       <span class="profile-vouchers__section-count">4 Đặc Quyền</span>
@@ -116,7 +116,7 @@
         <article class="profile-vouchers__privilege-card">
           <div class="profile-vouchers__privilege-body">
             <div class="profile-vouchers__privilege-icon-wrap">
-              <span class="material-symbols-outlined">{{ p.icon }}</span>
+              <span class="material-symbols-outlined" aria-hidden="true">{{ p.icon }}</span>
             </div>
             <h3 class="profile-vouchers__privilege-title">{{ p.title }}</h3>
             <p class="profile-vouchers__privilege-desc">{{ p.description }}</p>
@@ -187,7 +187,7 @@
               </span>
 
               <span class="profile-vouchers__voucher-expiry">
-                <span class="material-symbols-outlined text-[13px]">
+                <span class="material-symbols-outlined text-[13px]" aria-hidden="true">
                   {{ v.isPerpetual ? 'all_inclusive' : 'schedule' }}
                 </span>
                 <span>{{ v.expiryText }}</span>
@@ -211,7 +211,7 @@
                 class="profile-vouchers__btn-copy"
                 (click)="copyVoucherCode(v.code)"
                 aria-label="Sao chép mã voucher">
-                <span class="material-symbols-outlined text-[16px]">content_copy</span>
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">content_copy</span>
                 <span>Sao chép</span>
               </button>
             </div>
@@ -221,7 +221,7 @@
           <div class="profile-vouchers__voucher-footer">
             @if (v.status === 'valid') {
               <span class="profile-vouchers__valid-status">
-                <span class="material-symbols-outlined text-[14px]">check_circle</span>
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">check_circle</span>
                 <span>Hợp lệ trong giỏ hàng</span>
               </span>
               <a [routerLink]="v.actionUrl || '/products'" class="profile-vouchers__btn-use">
@@ -229,12 +229,12 @@
               </a>
             } @else if (v.status === 'used') {
               <span class="profile-vouchers__used-status">
-                <span class="material-symbols-outlined text-[14px]">done_all</span>
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">done_all</span>
                 <span>{{ v.expiryText }}</span>
               </span>
             } @else {
               <span class="profile-vouchers__expired-status">
-                <span class="material-symbols-outlined text-[14px]">event_busy</span>
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">event_busy</span>
                 <span>{{ v.expiryText }}</span>
               </span>
             }
@@ -245,7 +245,7 @@
 
     @if (filteredVouchers().length === 0) {
       <div class="profile-vouchers__empty-state">
-        <span class="material-symbols-outlined profile-vouchers__empty-icon">confirmation_number</span>
+        <span class="material-symbols-outlined profile-vouchers__empty-icon" aria-hidden="true">confirmation_number</span>
         <h3 class="profile-vouchers__empty-title">Không có mã ưu đãi trong mục này</h3>
         <p class="profile-vouchers__empty-desc">Quý khách có thể xem các danh mục khác hoặc theo dõi thông báo tại salon để nhận thêm voucher.</p>
       </div>

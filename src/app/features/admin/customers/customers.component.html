@@ -1,768 +1,768 @@
 <div class="admin-customers">
-  <!-- 1. Editorial Header Toolbar (Consistent with Products & Orders) -->
-  <header class="admin-customers__header">
-    <div class="admin-customers__header-left">
-      <h1 class="admin-customers__title font-headline">Khách Hàng &amp; Nhân Viên</h1>
-      <p class="admin-customers__subtitle font-body">
-        Quản lý hồ sơ khách hàng thành viên, lịch sử chi tiêu và tài khoản đội ngũ thu ngân tại quầy POS.
-      </p>
-    </div>
+ <!-- 1. Editorial Header Toolbar (Consistent with Products & Orders) -->
+ <header class="admin-customers__header">
+ <div class="admin-customers__header-left">
+ <h1 class="admin-customers__title font-headline">Khách Hàng &amp; Nhân Viên</h1>
+ <p class="admin-customers__subtitle font-body">
+ Quản lý hồ sơ khách hàng thành viên, lịch sử chi tiêu và tài khoản đội ngũ thu ngân tại quầy POS.
+ </p>
+ </div>
 
-    <div class="admin-customers__header-actions font-label">
-      <button
-        type="button"
-        class="admin-customers__btn-secondary"
-        (click)="refreshData(true)">
-        <span class="material-symbols-outlined text-[16px]">refresh</span>
-        <span>Làm Mới</span>
-      </button>
+ <div class="admin-customers__header-actions font-label">
+ <button
+ type="button"
+ class="admin-customers__btn-secondary"
+ (click)="refreshData(true)">
+ <span class="material-symbols-outlined text-[16px]" aria-hidden="true">refresh</span>
+ <span>Làm Mới</span>
+ </button>
 
-      @if (activeTab() === 'customers') {
-        <button
-          type="button"
-          class="admin-customers__btn-primary"
-          (click)="exportCustomersCsv()">
-          <span class="material-symbols-outlined text-[16px]">file_download</span>
-          <span>Xuất CSV ({{ filteredCustomers().length }})</span>
-        </button>
-      } @else {
-        <button
-          type="button"
-          class="admin-customers__btn-primary"
-          (click)="openCreateStaffModal()">
-          <span class="material-symbols-outlined text-[16px]">person_add</span>
-          <span>Tạo Nhân Viên POS</span>
-        </button>
-      }
-    </div>
-  </header>
+ @if (activeTab() === 'customers') {
+ <button
+ type="button"
+ class="admin-customers__btn-primary"
+ (click)="exportCustomersCsv()">
+ <span class="material-symbols-outlined text-[16px]" aria-hidden="true">file_download</span>
+ <span>Xuất CSV ({{ filteredCustomers().length }})</span>
+ </button>
+ } @else {
+ <button
+ type="button"
+ class="admin-customers__btn-primary"
+ (click)="openCreateStaffModal()">
+ <span class="material-symbols-outlined text-[16px]" aria-hidden="true">person_add</span>
+ <span>Tạo Nhân Viên POS</span>
+ </button>
+ }
+ </div>
+ </header>
 
-  <!-- 1.5 Horizontal 2-Tab Switcher (ERD Table 1.1: CUSTOMER | CASHIER) -->
-  <nav class="admin-customers__tabs" role="tablist" aria-label="Phân nhóm tài khoản">
-    <button
-      type="button"
-      role="tab"
-      class="admin-customers__tab"
-      [class.admin-customers__tab--active]="activeTab() === 'customers'"
-      [attr.aria-selected]="activeTab() === 'customers'"
-      (click)="activeTab.set('customers')">
-      <span class="material-symbols-outlined text-[18px]">groups</span>
-      <span>Khách Hàng</span>
-      <span class="admin-customers__tab-count font-mono">{{ totalCustomersCount() }}</span>
-    </button>
+ <!-- 1.5 Horizontal 2-Tab Switcher (ERD Table 1.1: CUSTOMER | CASHIER) -->
+ <nav class="admin-customers__tabs" role="tablist" aria-label="Phân nhóm tài khoản">
+ <button
+ type="button"
+ role="tab"
+ class="admin-customers__tab"
+ [class.admin-customers__tab--active]="activeTab() === 'customers'"
+ [attr.aria-selected]="activeTab() === 'customers'"
+ (click)="activeTab.set('customers')">
+ <span class="material-symbols-outlined text-[18px]" aria-hidden="true">groups</span>
+ <span>Khách Hàng</span>
+ <span class="admin-customers__tab-count font-mono">{{ totalCustomersCount() }}</span>
+ </button>
 
-    <button
-      type="button"
-      role="tab"
-      class="admin-customers__tab"
-      [class.admin-customers__tab--active]="activeTab() === 'staff'"
-      [attr.aria-selected]="activeTab() === 'staff'"
-      (click)="activeTab.set('staff')">
-      <span class="material-symbols-outlined text-[18px]">point_of_sale</span>
-      <span>Nhân Viên POS</span>
-      <span class="admin-customers__tab-count font-mono">{{ totalStaffCount() }}</span>
-    </button>
-  </nav>
+ <button
+ type="button"
+ role="tab"
+ class="admin-customers__tab"
+ [class.admin-customers__tab--active]="activeTab() === 'staff'"
+ [attr.aria-selected]="activeTab() === 'staff'"
+ (click)="activeTab.set('staff')">
+ <span class="material-symbols-outlined text-[18px]" aria-hidden="true">point_of_sale</span>
+ <span>Nhân Viên POS</span>
+ <span class="admin-customers__tab-count font-mono">{{ totalStaffCount() }}</span>
+ </button>
+ </nav>
 
-  @if (activeTab() === 'customers') {
-  <!-- 2. 4 Real-Data KPI Cards (100% MongoDB `users` + `orders`, zero fake numbers) -->
-  <section class="admin-customers__kpi-grid" aria-label="Thống kê khách hàng">
-    <article class="admin-customers__kpi-card">
-      <div class="admin-customers__kpi-info">
-        <span class="admin-customers__kpi-label font-label">Tổng Khách Hàng</span>
-        <div class="admin-customers__kpi-val-group">
-          <span class="admin-customers__kpi-value font-headline font-mono">{{ totalCustomersCount() }}</span>
-          <span class="admin-customers__kpi-unit">hồ sơ</span>
-        </div>
-        <p class="admin-customers__kpi-sub">{{ activeCustomersCount() }} tài khoản đang hoạt động</p>
-      </div>
-      <div class="admin-customers__kpi-icon-box admin-customers__kpi-icon-box--primary">
-        <span class="material-symbols-outlined text-[22px]">groups</span>
-      </div>
-    </article>
+ @if (activeTab() === 'customers') {
+ <!-- 2. 4 Real-Data KPI Cards (100% MongoDB `users` + `orders`, zero fake numbers) -->
+ <section class="admin-customers__kpi-grid" aria-label="Thống kê khách hàng">
+ <article class="admin-customers__kpi-card">
+ <div class="admin-customers__kpi-info">
+ <span class="admin-customers__kpi-label font-label">Tổng Khách Hàng</span>
+ <div class="admin-customers__kpi-val-group">
+ <span class="admin-customers__kpi-value font-headline font-mono">{{ totalCustomersCount() }}</span>
+ <span class="admin-customers__kpi-unit">hồ sơ</span>
+ </div>
+ <p class="admin-customers__kpi-sub">{{ activeCustomersCount() }} tài khoản đang hoạt động</p>
+ </div>
+ <div class="admin-customers__kpi-icon-box admin-customers__kpi-icon-box--primary">
+ <span class="material-symbols-outlined text-[22px]" aria-hidden="true">groups</span>
+ </div>
+ </article>
 
-    <article class="admin-customers__kpi-card">
-      <div class="admin-customers__kpi-info">
-        <span class="admin-customers__kpi-label font-label">Khách Đã Mua Hàng</span>
-        <div class="admin-customers__kpi-val-group">
-          <span class="admin-customers__kpi-value font-headline font-mono">{{ buyingCustomersCount() }}</span>
-          <span class="admin-customers__kpi-unit">/ {{ totalCustomersCount() }} khách</span>
-        </div>
-        <p class="admin-customers__kpi-sub">Tỷ lệ phát sinh đơn {{ conversionRate() }}%</p>
-      </div>
-      <div class="admin-customers__kpi-icon-box admin-customers__kpi-icon-box--success">
-        <span class="material-symbols-outlined text-[22px]">shopping_bag</span>
-      </div>
-    </article>
+ <article class="admin-customers__kpi-card">
+ <div class="admin-customers__kpi-info">
+ <span class="admin-customers__kpi-label font-label">Khách Đã Mua Hàng</span>
+ <div class="admin-customers__kpi-val-group">
+ <span class="admin-customers__kpi-value font-headline font-mono">{{ buyingCustomersCount() }}</span>
+ <span class="admin-customers__kpi-unit">/ {{ totalCustomersCount() }} khách</span>
+ </div>
+ <p class="admin-customers__kpi-sub">Tỷ lệ phát sinh đơn {{ conversionRate() }}%</p>
+ </div>
+ <div class="admin-customers__kpi-icon-box admin-customers__kpi-icon-box--success">
+ <span class="material-symbols-outlined text-[22px]" aria-hidden="true">shopping_bag</span>
+ </div>
+ </article>
 
-    <article class="admin-customers__kpi-card">
-      <div class="admin-customers__kpi-info">
-        <span class="admin-customers__kpi-label font-label">Tài Khoản Tạm Khóa</span>
-        <div class="admin-customers__kpi-val-group">
-          <span class="admin-customers__kpi-value font-headline font-mono" [class.text-error]="lockedCustomersCount() > 0">
-            {{ lockedCustomersCount() }}
-          </span>
-          <span class="admin-customers__kpi-unit">tài khoản</span>
-        </div>
-        <p class="admin-customers__kpi-sub">Tài khoản đang bị chặn đăng nhập</p>
-      </div>
-      <div class="admin-customers__kpi-icon-box admin-customers__kpi-icon-box--error">
-        <span class="material-symbols-outlined text-[22px]">lock_person</span>
-      </div>
-    </article>
+ <article class="admin-customers__kpi-card">
+ <div class="admin-customers__kpi-info">
+ <span class="admin-customers__kpi-label font-label">Tài Khoản Tạm Khóa</span>
+ <div class="admin-customers__kpi-val-group">
+ <span class="admin-customers__kpi-value font-headline font-mono" [class.text-error]="lockedCustomersCount() > 0">
+ {{ lockedCustomersCount() }}
+ </span>
+ <span class="admin-customers__kpi-unit">tài khoản</span>
+ </div>
+ <p class="admin-customers__kpi-sub">Tài khoản đang bị chặn đăng nhập</p>
+ </div>
+ <div class="admin-customers__kpi-icon-box admin-customers__kpi-icon-box--error">
+ <span class="material-symbols-outlined text-[22px]" aria-hidden="true">lock_person</span>
+ </div>
+ </article>
 
-    <article class="admin-customers__kpi-card">
-      <div class="admin-customers__kpi-info">
-        <span class="admin-customers__kpi-label font-label">Tổng Chi Tiêu (LTV)</span>
-        <div class="admin-customers__kpi-val-group">
-          <span class="admin-customers__kpi-value font-headline font-mono text-primary">
-            {{ totalCustomersLtv() | currencyVnd }}
-          </span>
-        </div>
-        <p class="admin-customers__kpi-sub">TB {{ averageCustomerLtv() | currencyVnd }} / khách có đơn</p>
-      </div>
-      <div class="admin-customers__kpi-icon-box admin-customers__kpi-icon-box--tertiary">
-        <span class="material-symbols-outlined text-[22px]">payments</span>
-      </div>
-    </article>
-  </section>
+ <article class="admin-customers__kpi-card">
+ <div class="admin-customers__kpi-info">
+ <span class="admin-customers__kpi-label font-label">Tổng Chi Tiêu (LTV)</span>
+ <div class="admin-customers__kpi-val-group">
+ <span class="admin-customers__kpi-value font-headline font-mono text-primary">
+ {{ totalCustomersLtv() | currencyVnd }}
+ </span>
+ </div>
+ <p class="admin-customers__kpi-sub">TB {{ averageCustomerLtv() | currencyVnd }} / khách có đơn</p>
+ </div>
+ <div class="admin-customers__kpi-icon-box admin-customers__kpi-icon-box--tertiary">
+ <span class="material-symbols-outlined text-[22px]" aria-hidden="true">payments</span>
+ </div>
+ </article>
+ </section>
 
-  <!-- 3. Filter & Search Bar -->
-  <section class="admin-customers__filter-bar" aria-label="Bộ lọc khách hàng">
-    <div class="admin-customers__filter-grid">
-      <div class="admin-customers__search-wrap">
-        <span class="material-symbols-outlined admin-customers__search-icon">search</span>
-        <input
-          type="text"
-          class="admin-customers__search-input"
-          placeholder="Tìm theo họ tên, SĐT, email hoặc mã tài khoản..."
-          [ngModel]="searchQuery()"
-          (ngModelChange)="searchQuery.set($event); onFilterChange()" />
-      </div>
+ <!-- 3. Filter & Search Bar -->
+ <section class="admin-customers__filter-bar" aria-label="Bộ lọc khách hàng">
+ <div class="admin-customers__filter-grid">
+ <div class="admin-customers__search-wrap">
+ <span class="material-symbols-outlined admin-customers__search-icon" aria-hidden="true">search</span>
+ <input
+ type="text"
+ class="admin-customers__search-input"
+ placeholder="Tìm theo họ tên, SĐT, email hoặc mã tài khoản..."
+ [ngModel]="searchQuery()"
+ (ngModelChange)="searchQuery.set($event); onFilterChange()" />
+ </div>
 
-      <select
-        class="admin-customers__select"
-        aria-label="Lọc theo hạng thành viên"
-        [ngModel]="tierFilter()"
-        (ngModelChange)="tierFilter.set($event); onFilterChange()">
-        <option value="all">Tất cả hạng thành viên</option>
-        <option value="diamond">VIP Diamond (≥ 10 triệu)</option>
-        <option value="gold">Gold Member (3 – 10 triệu)</option>
-        <option value="member">Thành viên (&lt; 3 triệu)</option>
-      </select>
+ <select
+ class="admin-customers__select"
+ aria-label="Lọc theo hạng thành viên"
+ [ngModel]="tierFilter()"
+ (ngModelChange)="tierFilter.set($event); onFilterChange()">
+ <option value="all">Tất cả hạng thành viên</option>
+ <option value="diamond">VIP Diamond (≥ 10 triệu)</option>
+ <option value="gold">Gold Member (3 – 10 triệu)</option>
+ <option value="member">Thành viên (&lt; 3 triệu)</option>
+ </select>
 
-      <select
-        class="admin-customers__select"
-        aria-label="Lọc theo trạng thái tài khoản"
-        [ngModel]="statusFilter()"
-        (ngModelChange)="statusFilter.set($event); onFilterChange()">
-        <option value="all">Tất cả trạng thái</option>
-        <option value="active">Đang hoạt động</option>
-        <option value="locked">Đang tạm khóa</option>
-      </select>
+ <select
+ class="admin-customers__select"
+ aria-label="Lọc theo trạng thái tài khoản"
+ [ngModel]="statusFilter()"
+ (ngModelChange)="statusFilter.set($event); onFilterChange()">
+ <option value="all">Tất cả trạng thái</option>
+ <option value="active">Đang hoạt động</option>
+ <option value="locked">Đang tạm khóa</option>
+ </select>
 
-      <button
-        type="button"
-        class="admin-customers__btn-reset font-label"
-        (click)="resetFilters()">
-        Đặt Lại
-      </button>
-    </div>
-  </section>
+ <button
+ type="button"
+ class="admin-customers__btn-reset font-label"
+ (click)="resetFilters()">
+ Đặt Lại
+ </button>
+ </div>
+ </section>
 
-  <!-- 4. Full-Width 100% Customer Table (6 spacious, non-wrapping columns) -->
-  <section class="admin-customers__table-section" aria-label="Danh sách khách hàng">
-    <header class="admin-customers__table-bar">
-      <div class="admin-customers__table-title-wrap">
-        <span class="material-symbols-outlined text-primary text-[19px]">badge</span>
-        <h2 class="admin-customers__table-title font-headline">Danh Sách Khách Hàng</h2>
-      </div>
-      <span class="admin-customers__table-counter font-label">
-        Hiển thị {{ filteredCustomers().length }} / {{ totalCustomersCount() }} hồ sơ · Bấm vào khách để xem chi tiết
-      </span>
-    </header>
+ <!-- 4. Full-Width 100% Customer Table (6 spacious, non-wrapping columns) -->
+ <section class="admin-customers__table-section" aria-label="Danh sách khách hàng">
+ <header class="admin-customers__table-bar">
+ <div class="admin-customers__table-title-wrap">
+ <span class="material-symbols-outlined text-primary text-[19px]" aria-hidden="true">badge</span>
+ <h2 class="admin-customers__table-title font-headline">Danh Sách Khách Hàng</h2>
+ </div>
+ <span class="admin-customers__table-counter font-label">
+ Hiển thị {{ filteredCustomers().length }} / {{ totalCustomersCount() }} hồ sơ · Bấm vào khách để xem chi tiết
+ </span>
+ </header>
 
-    <div class="admin-customers__table-wrap">
-      <table class="admin-customers__table">
-        <thead>
-          <tr class="font-label">
-            <th scope="col" style="width: 26%">Khách Hàng</th>
-            <th scope="col" style="width: 23%">Liên Hệ</th>
-            <th scope="col" style="width: 14%">Đơn Hàng</th>
-            <th scope="col" class="text-right" style="width: 14%">Tổng Chi Tiêu</th>
-            <th scope="col" class="text-center" style="width: 13%">Trạng Thái</th>
-            <th scope="col" class="text-right" style="width: 10%">Thao Tác</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (c of pagedCustomers(); track c.id) {
-            <tr
-              class="admin-customers__tr"
-              [class.admin-customers__tr--selected]="isDrawerOpen() && c.id === selectedCustomer()?.id"
-              [class.admin-customers__tr--locked]="!c.isActive"
-              (click)="openCustomerDrawer(c)">
-              <td>
-                <div class="admin-customers__member-cell">
-                  @if (c.avatarUrl) {
-                    <img [src]="c.avatarUrl" [alt]="c.name" width="38" height="38" loading="lazy" class="admin-customers__avatar-img" />
-                  } @else {
-                    <div class="admin-customers__avatar-initials font-mono">{{ c.initials }}</div>
-                  }
-                  <div class="admin-customers__member-text">
-                    <div class="admin-customers__member-name-row">
-                      <span class="admin-customers__member-name">{{ c.name }}</span>
-                      <span
-                        class="admin-customers__tier-tag font-label"
-                        [class.admin-customers__tier-tag--diamond]="c.tierKey === 'diamond'"
-                        [class.admin-customers__tier-tag--gold]="c.tierKey === 'gold'">
-                        {{ c.tierLabel }}
-                      </span>
-                    </div>
-                    <span class="admin-customers__member-code font-mono">{{ c.id }}</span>
-                  </div>
-                </div>
-              </td>
+ <div class="admin-customers__table-wrap">
+ <table class="admin-customers__table">
+ <thead>
+ <tr class="font-label">
+ <th scope="col" style="width: 26%">Khách Hàng</th>
+ <th scope="col" style="width: 23%">Liên Hệ</th>
+ <th scope="col" style="width: 14%">Đơn Hàng</th>
+ <th scope="col" class="text-right" style="width: 14%">Tổng Chi Tiêu</th>
+ <th scope="col" class="text-center" style="width: 13%">Trạng Thái</th>
+ <th scope="col" class="text-right" style="width: 10%">Thao Tác</th>
+ </tr>
+ </thead>
+ <tbody>
+ @for (c of pagedCustomers(); track c.id) {
+ <tr
+ class="admin-customers__tr"
+ [class.admin-customers__tr--selected]="isDrawerOpen() && c.id === selectedCustomer()?.id"
+ [class.admin-customers__tr--locked]="!c.isActive"
+ (click)="openCustomerDrawer(c)">
+ <td>
+ <div class="admin-customers__member-cell">
+ @if (c.avatarUrl) {
+ <img [src]="c.avatarUrl" [alt]="c.name" width="38" height="38" loading="lazy" class="admin-customers__avatar-img" />
+ } @else {
+ <div class="admin-customers__avatar-initials font-mono">{{ c.initials }}</div>
+ }
+ <div class="admin-customers__member-text">
+ <div class="admin-customers__member-name-row">
+ <span class="admin-customers__member-name">{{ c.name }}</span>
+ <span
+ class="admin-customers__tier-tag font-label"
+ [class.admin-customers__tier-tag--diamond]="c.tierKey === 'diamond'"
+ [class.admin-customers__tier-tag--gold]="c.tierKey === 'gold'">
+ {{ c.tierLabel }}
+ </span>
+ </div>
+ <span class="admin-customers__member-code font-mono">{{ c.id }}</span>
+ </div>
+ </div>
+ </td>
 
-              <td>
-                <div class="admin-customers__contact-phone font-mono">{{ c.phone }}</div>
-                <div class="admin-customers__contact-email" [title]="c.email">{{ c.email }}</div>
-              </td>
+ <td>
+ <div class="admin-customers__contact-phone font-mono">{{ c.phone }}</div>
+ <div class="admin-customers__contact-email" [title]="c.email">{{ c.email }}</div>
+ </td>
 
-              <td>
-                <strong class="font-mono">{{ c.totalOrders }} đơn</strong>
-                <div class="admin-customers__order-breakdown">
-                  {{ c.decantCount }} chiết · {{ c.fullboxCount }} fullbox
-                </div>
-              </td>
+ <td>
+ <strong class="font-mono">{{ c.totalOrders }} đơn</strong>
+ <div class="admin-customers__order-breakdown">
+ {{ c.decantCount }} chiết · {{ c.fullboxCount }} fullbox
+ </div>
+ </td>
 
-              <td class="text-right">
-                <strong class="admin-customers__ltv font-mono" [class.admin-customers__ltv--zero]="c.ltv === 0">
-                  {{ c.ltv | currencyVnd }}
-                </strong>
-              </td>
+ <td class="text-right">
+ <strong class="admin-customers__ltv font-mono" [class.admin-customers__ltv--zero]="c.ltv === 0">
+ {{ c.ltv | currencyVnd }}
+ </strong>
+ </td>
 
-              <td class="text-center">
-                <span
-                  class="admin-customers__status-badge font-label"
-                  [class.admin-customers__status-badge--active]="c.isActive"
-                  [class.admin-customers__status-badge--locked]="!c.isActive">
-                  {{ c.isActive ? 'Hoạt động' : 'Tạm khóa' }}
-                </span>
-              </td>
+ <td class="text-center">
+ <span
+ class="admin-customers__status-badge font-label"
+ [class.admin-customers__status-badge--active]="c.isActive"
+ [class.admin-customers__status-badge--locked]="!c.isActive">
+ {{ c.isActive ? 'Hoạt động' : 'Tạm khóa' }}
+ </span>
+ </td>
 
-              <td class="text-right">
-                <div class="admin-customers__actions-group" (click)="$event.stopPropagation()">
-                  <button
-                    type="button"
-                    class="admin-customers__icon-btn"
-                    title="Xem hồ sơ chi tiết khách hàng"
-                    (click)="openCustomerDrawer(c)">
-                    <span class="material-symbols-outlined text-[18px]">visibility</span>
-                  </button>
+ <td class="text-right">
+ <div class="admin-customers__actions-group" (click)="$event.stopPropagation()">
+ <button
+ type="button"
+ class="admin-customers__icon-btn"
+ title="Xem hồ sơ chi tiết khách hàng"
+ (click)="openCustomerDrawer(c)">
+ <span class="material-symbols-outlined text-[18px]" aria-hidden="true">visibility</span>
+ </button>
 
-                  @if (c.isRegisteredUser) {
-                    <button
-                      type="button"
-                      class="admin-customers__icon-btn"
-                      [class.admin-customers__icon-btn--danger]="c.isActive"
-                      [title]="c.isActive ? 'Khóa tài khoản này' : 'Mở khóa tài khoản này'"
-                      [disabled]="isUpdating()"
-                      (click)="toggleAccountLock(c)">
-                      <span class="material-symbols-outlined text-[18px]">
-                        {{ c.isActive ? 'lock' : 'lock_open' }}
-                      </span>
-                    </button>
-                  }
-                </div>
-              </td>
-            </tr>
-          } @empty {
-            <tr>
-              <td colspan="6" class="admin-customers__empty-cell">
-                <div class="admin-customers__empty-state">
-                  <span class="material-symbols-outlined text-[36px] text-muted">person_off</span>
-                  <h3 class="font-headline">Không có khách hàng phù hợp</h3>
-                  <p>Dữ liệu khách hàng sẽ hiển thị từ bảng user và các đơn hàng phát sinh trong MongoDB.</p>
-                </div>
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    </div>
+ @if (c.isRegisteredUser) {
+ <button
+ type="button"
+ class="admin-customers__icon-btn"
+ [class.admin-customers__icon-btn--danger]="c.isActive"
+ [title]="c.isActive ? 'Khóa tài khoản này' : 'Mở khóa tài khoản này'"
+ [disabled]="isUpdating()"
+ (click)="toggleAccountLock(c)">
+ <span class="material-symbols-outlined text-[18px]" aria-hidden="true">
+ {{ c.isActive ? 'lock' : 'lock_open' }}
+ </span>
+ </button>
+ }
+ </div>
+ </td>
+ </tr>
+ } @empty {
+ <tr>
+ <td colspan="6" class="admin-customers__empty-cell">
+ <div class="admin-customers__empty-state">
+ <span class="material-symbols-outlined text-[36px] text-muted" aria-hidden="true">person_off</span>
+ <h3 class="font-headline">Không có khách hàng phù hợp</h3>
+ <p>Dữ liệu khách hàng sẽ hiển thị từ bảng user và các đơn hàng phát sinh trong MongoDB.</p>
+ </div>
+ </td>
+ </tr>
+ }
+ </tbody>
+ </table>
+ </div>
 
-    <footer class="admin-customers__pagination-footer">
-      <app-pagination
-        [currentPage]="currentPage()"
-        [totalItems]="filteredCustomers().length"
-        [pageSize]="pageSize()"
-        (pageChange)="currentPage.set($event)"
-      ></app-pagination>
-    </footer>
-  </section>
+ <footer class="admin-customers__pagination-footer">
+ <app-pagination
+ [currentPage]="currentPage()"
+ [totalItems]="filteredCustomers().length"
+ [pageSize]="pageSize()"
+ (pageChange)="currentPage.set($event)"
+ ></app-pagination>
+ </footer>
+ </section>
 
-  <!-- 5. SLIDE-OVER DRAWER: Hồ Sơ Chi Tiết Khách Hàng (600px, 100% Real ERD Data) -->
-  @if (isDrawerOpen() && selectedCustomer(); as cust) {
-    <div
-      class="admin-customers__drawer-portal"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="customer-drawer-title">
-      <div class="admin-customers__drawer-backdrop" (click)="closeCustomerDrawer()"></div>
+ <!-- 5. SLIDE-OVER DRAWER: Hồ Sơ Chi Tiết Khách Hàng (600px, 100% Real ERD Data) -->
+ @if (isDrawerOpen() && selectedCustomer(); as cust) {
+ <div
+ class="admin-customers__drawer-portal"
+ role="dialog"
+ aria-modal="true"
+ aria-labelledby="customer-drawer-title">
+ <div class="admin-customers__drawer-backdrop" (click)="closeCustomerDrawer()"></div>
 
-      <aside class="admin-customers__drawer-container">
-        <!-- Drawer Header -->
-        <header class="admin-customers__drawer-header">
-          <div class="admin-customers__drawer-header-left">
-            <div class="admin-customers__drawer-avatar font-mono">{{ cust.initials }}</div>
-            <div>
-              <span class="admin-customers__drawer-eyebrow font-label">
-                HỒ SƠ CHI TIẾT KHÁCH HÀNG · ERD USER
-              </span>
-              <h2 class="admin-customers__drawer-title font-headline" id="customer-drawer-title">
-                {{ cust.name }}
-              </h2>
-              <span class="admin-customers__drawer-sub font-mono">
-                {{ cust.id }} · Tham gia {{ cust.joinedDate }}
-              </span>
-            </div>
-          </div>
+ <aside class="admin-customers__drawer-container">
+ <!-- Drawer Header -->
+ <header class="admin-customers__drawer-header">
+ <div class="admin-customers__drawer-header-left">
+ <div class="admin-customers__drawer-avatar font-mono">{{ cust.initials }}</div>
+ <div>
+ <span class="admin-customers__drawer-eyebrow font-label">
+ HỒ SƠ CHI TIẾT KHÁCH HÀNG · ERD USER
+ </span>
+ <h2 class="admin-customers__drawer-title font-headline" id="customer-drawer-title">
+ {{ cust.name }}
+ </h2>
+ <span class="admin-customers__drawer-sub font-mono">
+ {{ cust.id }} · Tham gia {{ cust.joinedDate }}
+ </span>
+ </div>
+ </div>
 
-          <button
-            type="button"
-            class="admin-customers__drawer-close"
-            aria-label="Đóng hồ sơ khách hàng"
-            (click)="closeCustomerDrawer()">
-            <span class="material-symbols-outlined text-[22px]">close</span>
-          </button>
-        </header>
+ <button
+ type="button"
+ class="admin-customers__drawer-close"
+ aria-label="Đóng hồ sơ khách hàng"
+ (click)="closeCustomerDrawer()">
+ <span class="material-symbols-outlined text-[22px]" aria-hidden="true">close</span>
+ </button>
+ </header>
 
-        <div class="admin-customers__drawer-body">
-          <!-- 1. Contact Info with 1-Click Copy -->
-          <div class="admin-customers__section-box">
-            <div class="admin-customers__section-head">
-              <span class="admin-customers__section-label font-label">Thông Tin Liên Hệ</span>
-              <span
-                class="admin-customers__status-badge font-label"
-                [class.admin-customers__status-badge--active]="cust.isActive"
-                [class.admin-customers__status-badge--locked]="!cust.isActive">
-                {{ cust.isActive ? 'Đang hoạt động' : 'Đang tạm khóa' }}
-              </span>
-            </div>
+ <div class="admin-customers__drawer-body">
+ <!-- 1. Contact Info with 1-Click Copy -->
+ <div class="admin-customers__section-box">
+ <div class="admin-customers__section-head">
+ <span class="admin-customers__section-label font-label">Thông Tin Liên Hệ</span>
+ <span
+ class="admin-customers__status-badge font-label"
+ [class.admin-customers__status-badge--active]="cust.isActive"
+ [class.admin-customers__status-badge--locked]="!cust.isActive">
+ {{ cust.isActive ? 'Đang hoạt động' : 'Đang tạm khóa' }}
+ </span>
+ </div>
 
-            <div class="admin-customers__contact-row">
-              <span class="admin-customers__contact-key">Điện thoại</span>
-              <button
-                type="button"
-                class="admin-customers__copy-chip font-mono"
-                (click)="copyText(cust.phone, 'SĐT')">
-                <span>{{ cust.phone }}</span>
-                <span class="material-symbols-outlined text-[14px]">content_copy</span>
-              </button>
-            </div>
+ <div class="admin-customers__contact-row">
+ <span class="admin-customers__contact-key">Điện thoại</span>
+ <button
+ type="button"
+ class="admin-customers__copy-chip font-mono"
+ (click)="copyText(cust.phone, 'SĐT')">
+ <span>{{ cust.phone }}</span>
+ <span class="material-symbols-outlined text-[14px]" aria-hidden="true">content_copy</span>
+ </button>
+ </div>
 
-            <div class="admin-customers__contact-row">
-              <span class="admin-customers__contact-key">Email</span>
-              <button
-                type="button"
-                class="admin-customers__copy-chip"
-                (click)="copyText(cust.email, 'Email')">
-                <span>{{ cust.email }}</span>
-                <span class="material-symbols-outlined text-[14px]">content_copy</span>
-              </button>
-            </div>
-          </div>
+ <div class="admin-customers__contact-row">
+ <span class="admin-customers__contact-key">Email</span>
+ <button
+ type="button"
+ class="admin-customers__copy-chip"
+ (click)="copyText(cust.email, 'Email')">
+ <span>{{ cust.email }}</span>
+ <span class="material-symbols-outlined text-[14px]" aria-hidden="true">content_copy</span>
+ </button>
+ </div>
+ </div>
 
-          <!-- 2. 4 Real Financial & Behavior Metrics -->
-          <div class="admin-customers__mini-metrics">
-            <div class="admin-customers__mini-tile">
-              <span class="admin-customers__section-label font-label">Tổng Chi Tiêu (LTV)</span>
-              <strong class="font-mono text-primary">{{ cust.ltv | currencyVnd }}</strong>
-            </div>
-            <div class="admin-customers__mini-tile">
-              <span class="admin-customers__section-label font-label">Giá Trị Đơn TB (AOV)</span>
-              <strong class="font-mono">{{ cust.aov | currencyVnd }}</strong>
-            </div>
-            <div class="admin-customers__mini-tile">
-              <span class="admin-customers__section-label font-label">Đơn Hàng</span>
-              <strong class="font-mono">{{ cust.completedOrders }} / {{ cust.totalOrders }} hoàn thành</strong>
-            </div>
-            <div class="admin-customers__mini-tile">
-              <span class="admin-customers__section-label font-label">Thói Quen Mua</span>
-              <strong class="font-mono">{{ cust.decantCount }} chiết · {{ cust.fullboxCount }} fullbox</strong>
-            </div>
-          </div>
+ <!-- 2. 4 Real Financial & Behavior Metrics -->
+ <div class="admin-customers__mini-metrics">
+ <div class="admin-customers__mini-tile">
+ <span class="admin-customers__section-label font-label">Tổng Chi Tiêu (LTV)</span>
+ <strong class="font-mono text-primary">{{ cust.ltv | currencyVnd }}</strong>
+ </div>
+ <div class="admin-customers__mini-tile">
+ <span class="admin-customers__section-label font-label">Giá Trị Đơn TB (AOV)</span>
+ <strong class="font-mono">{{ cust.aov | currencyVnd }}</strong>
+ </div>
+ <div class="admin-customers__mini-tile">
+ <span class="admin-customers__section-label font-label">Đơn Hàng</span>
+ <strong class="font-mono">{{ cust.completedOrders }} / {{ cust.totalOrders }} hoàn thành</strong>
+ </div>
+ <div class="admin-customers__mini-tile">
+ <span class="admin-customers__section-label font-label">Thói Quen Mua</span>
+ <strong class="font-mono">{{ cust.decantCount }} chiết · {{ cust.fullboxCount }} fullbox</strong>
+ </div>
+ </div>
 
-          <!-- 3. Real Scent Family Preferences (Computed from actual orders × perfumes) -->
-          <div class="admin-customers__section-box">
-            <div class="admin-customers__section-head">
-              <span class="admin-customers__section-label font-label">Nhóm Hương Đã Mua (Dữ Liệu Thật)</span>
-              <span class="admin-customers__tier-tag font-label">{{ cust.tierLabel }}</span>
-            </div>
+ <!-- 3. Real Scent Family Preferences (Computed from actual orders × perfumes) -->
+ <div class="admin-customers__section-box">
+ <div class="admin-customers__section-head">
+ <span class="admin-customers__section-label font-label">Nhóm Hương Đã Mua (Dữ Liệu Thật)</span>
+ <span class="admin-customers__tier-tag font-label">{{ cust.tierLabel }}</span>
+ </div>
 
-            @if (cust.scentPreferences.length > 0) {
-              <div class="admin-customers__pref-list">
-                @for (pref of cust.scentPreferences; track pref.family) {
-                  <div class="admin-customers__pref-row">
-                    <div class="admin-customers__pref-head">
-                      <span>{{ pref.family }}</span>
-                      <span class="font-mono">{{ pref.percent }}% ({{ pref.count }} sp)</span>
-                    </div>
-                    <div class="admin-customers__pref-track">
-                      <div class="admin-customers__pref-fill" [style.width.%]="pref.percent"></div>
-                    </div>
-                  </div>
-                }
-              </div>
-            } @else {
-              <p class="admin-customers__muted-note">Chưa phát sinh đơn hàng nước hoa để thống kê nhóm hương.</p>
-            }
-          </div>
+ @if (cust.scentPreferences.length > 0) {
+ <div class="admin-customers__pref-list">
+ @for (pref of cust.scentPreferences; track pref.family) {
+ <div class="admin-customers__pref-row">
+ <div class="admin-customers__pref-head">
+ <span>{{ pref.family }}</span>
+ <span class="font-mono">{{ pref.percent }}% ({{ pref.count }} sp)</span>
+ </div>
+ <div class="admin-customers__pref-track">
+ <div class="admin-customers__pref-fill" [style.width.%]="pref.percent"></div>
+ </div>
+ </div>
+ }
+ </div>
+ } @else {
+ <p class="admin-customers__muted-note">Chưa phát sinh đơn hàng nước hoa để thống kê nhóm hương.</p>
+ }
+ </div>
 
-          <!-- 4. Shipping Addresses (ERD 1.2 shipping_address + latest order) -->
-          <div class="admin-customers__section-box">
-            <span class="admin-customers__section-label font-label">Sổ Địa Chỉ Giao Hàng</span>
-            @if (cust.addresses.length > 0) {
-              <div class="admin-customers__addr-list">
-                @for (addr of cust.addresses; track addr; let idx = $index) {
-                  <div class="admin-customers__addr-row">
-                    <span class="admin-customers__addr-text">{{ addr }}</span>
-                    <button
-                      type="button"
-                      class="admin-customers__icon-btn"
-                      title="Sao chép địa chỉ"
-                      (click)="copyText(addr, 'địa chỉ')">
-                      <span class="material-symbols-outlined text-[15px]">content_copy</span>
-                    </button>
-                  </div>
-                }
-              </div>
-            } @else {
-              <p class="admin-customers__muted-note">Khách hàng chưa lưu địa chỉ giao hàng.</p>
-            }
-          </div>
+ <!-- 4. Shipping Addresses (ERD 1.2 shipping_address + latest order) -->
+ <div class="admin-customers__section-box">
+ <span class="admin-customers__section-label font-label">Sổ Địa Chỉ Giao Hàng</span>
+ @if (cust.addresses.length > 0) {
+ <div class="admin-customers__addr-list">
+ @for (addr of cust.addresses; track addr; let idx = $index) {
+ <div class="admin-customers__addr-row">
+ <span class="admin-customers__addr-text">{{ addr }}</span>
+ <button
+ type="button"
+ class="admin-customers__icon-btn"
+ title="Sao chép địa chỉ"
+ (click)="copyText(addr, 'địa chỉ')">
+ <span class="material-symbols-outlined text-[15px]" aria-hidden="true">content_copy</span>
+ </button>
+ </div>
+ }
+ </div>
+ } @else {
+ <p class="admin-customers__muted-note">Khách hàng chưa lưu địa chỉ giao hàng.</p>
+ }
+ </div>
 
-          <!-- 5. Real Order History (ERD 3.3 orders) -->
-          <div class="admin-customers__section-box">
-            <div class="admin-customers__section-head">
-              <span class="admin-customers__section-label font-label">Lịch Sử Đơn Hàng ({{ cust.orders.length }})</span>
-              <a routerLink="/admin/orders" class="admin-customers__orders-link font-label">
-                Mở Quản Lý Đơn ➔
-              </a>
-            </div>
+ <!-- 5. Real Order History (ERD 3.3 orders) -->
+ <div class="admin-customers__section-box">
+ <div class="admin-customers__section-head">
+ <span class="admin-customers__section-label font-label">Lịch Sử Đơn Hàng ({{ cust.orders.length }})</span>
+ <a routerLink="/admin/orders" class="admin-customers__orders-link font-label">
+ Mở Quản Lý Đơn ➔
+ </a>
+ </div>
 
-            @if (cust.orders.length > 0) {
-              <div class="admin-customers__order-list">
-                @for (ord of cust.orders; track ord.id) {
-                  <div class="admin-customers__order-card">
-                    <div class="admin-customers__order-card-top">
-                      <strong class="font-mono">{{ ord.code }}</strong>
-                      <span class="font-mono text-primary font-semibold">{{ ord.totalAmount | currencyVnd }}</span>
-                    </div>
-                    <p class="admin-customers__order-items">{{ ord.itemsText }}</p>
-                    <div class="admin-customers__order-card-meta">
-                      <span>{{ ord.dateStr }} · {{ ord.paymentStatusLabel }}</span>
-                      <span class="admin-customers__order-pill">{{ ord.statusLabel }}</span>
-                    </div>
-                  </div>
-                }
-              </div>
-            } @else {
-              <p class="admin-customers__muted-note">Khách hàng chưa có đơn hàng nào.</p>
-            }
-          </div>
-        </div>
+ @if (cust.orders.length > 0) {
+ <div class="admin-customers__order-list">
+ @for (ord of cust.orders; track ord.id) {
+ <div class="admin-customers__order-card">
+ <div class="admin-customers__order-card-top">
+ <strong class="font-mono">{{ ord.code }}</strong>
+ <span class="font-mono text-primary font-semibold">{{ ord.totalAmount | currencyVnd }}</span>
+ </div>
+ <p class="admin-customers__order-items">{{ ord.itemsText }}</p>
+ <div class="admin-customers__order-card-meta">
+ <span>{{ ord.dateStr }} · {{ ord.paymentStatusLabel }}</span>
+ <span class="admin-customers__order-pill">{{ ord.statusLabel }}</span>
+ </div>
+ </div>
+ }
+ </div>
+ } @else {
+ <p class="admin-customers__muted-note">Khách hàng chưa có đơn hàng nào.</p>
+ }
+ </div>
+ </div>
 
-        <!-- Drawer Sticky Footer: Lock / Unlock User Account (ERD user.is_active) -->
-        <footer class="admin-customers__drawer-footer">
-          @if (cust.isRegisteredUser) {
-            <button
-              type="button"
-              class="admin-customers__btn-lock-toggle font-label"
-              [class.admin-customers__btn-lock-toggle--unlock]="!cust.isActive"
-              [disabled]="isUpdating()"
-              (click)="toggleAccountLock(cust)">
-              <span class="material-symbols-outlined text-[18px]">
-                {{ cust.isActive ? 'lock' : 'lock_open' }}
-              </span>
-              <span>
-                {{ cust.isActive ? 'Khóa Tài Khoản (Chặn Đăng Nhập)' : 'Mở Khóa Tài Khoản Khách Hàng' }}
-              </span>
-            </button>
-          } @else {
-            <span class="admin-customers__muted-note">
-              Hồ sơ phát sinh từ đơn hàng trước đây (khách chưa đăng ký tài khoản thành viên).
-            </span>
-          }
-        </footer>
-      </aside>
-    </div>
-  }
-  } @else {
-  <!-- ================= TAB 2: NHÂN VIÊN POS (CASHIER) ================= -->
-  <section class="admin-customers__kpi-grid" aria-label="Thống kê nhân viên POS">
-    <article class="admin-customers__kpi-card">
-      <div class="admin-customers__kpi-info">
-        <span class="admin-customers__kpi-label font-label">Tổng Nhân Viên POS</span>
-        <div class="admin-customers__kpi-val-group">
-          <span class="admin-customers__kpi-value font-headline font-mono">{{ totalStaffCount() }}</span>
-          <span class="admin-customers__kpi-unit">tài khoản</span>
-        </div>
-        <p class="admin-customers__kpi-sub">Phân quyền CASHIER truy cập /pos</p>
-      </div>
-      <div class="admin-customers__kpi-icon-box admin-customers__kpi-icon-box--primary">
-        <span class="material-symbols-outlined text-[22px]">badge</span>
-      </div>
-    </article>
+ <!-- Drawer Sticky Footer: Lock / Unlock User Account (ERD user.is_active) -->
+ <footer class="admin-customers__drawer-footer">
+ @if (cust.isRegisteredUser) {
+ <button
+ type="button"
+ class="admin-customers__btn-lock-toggle font-label"
+ [class.admin-customers__btn-lock-toggle--unlock]="!cust.isActive"
+ [disabled]="isUpdating()"
+ (click)="toggleAccountLock(cust)">
+ <span class="material-symbols-outlined text-[18px]" aria-hidden="true">
+ {{ cust.isActive ? 'lock' : 'lock_open' }}
+ </span>
+ <span>
+ {{ cust.isActive ? 'Khóa Tài Khoản (Chặn Đăng Nhập)' : 'Mở Khóa Tài Khoản Khách Hàng' }}
+ </span>
+ </button>
+ } @else {
+ <span class="admin-customers__muted-note">
+ Hồ sơ phát sinh từ đơn hàng trước đây (khách chưa đăng ký tài khoản thành viên).
+ </span>
+ }
+ </footer>
+ </aside>
+ </div>
+ }
+ } @else {
+ <!-- ================= TAB 2: NHÂN VIÊN POS (CASHIER) ================= -->
+ <section class="admin-customers__kpi-grid" aria-label="Thống kê nhân viên POS">
+ <article class="admin-customers__kpi-card">
+ <div class="admin-customers__kpi-info">
+ <span class="admin-customers__kpi-label font-label">Tổng Nhân Viên POS</span>
+ <div class="admin-customers__kpi-val-group">
+ <span class="admin-customers__kpi-value font-headline font-mono">{{ totalStaffCount() }}</span>
+ <span class="admin-customers__kpi-unit">tài khoản</span>
+ </div>
+ <p class="admin-customers__kpi-sub">Phân quyền CASHIER truy cập /pos</p>
+ </div>
+ <div class="admin-customers__kpi-icon-box admin-customers__kpi-icon-box--primary">
+ <span class="material-symbols-outlined text-[22px]" aria-hidden="true">badge</span>
+ </div>
+ </article>
 
-    <article class="admin-customers__kpi-card">
-      <div class="admin-customers__kpi-info">
-        <span class="admin-customers__kpi-label font-label">Đang Hoạt Động</span>
-        <div class="admin-customers__kpi-val-group">
-          <span class="admin-customers__kpi-value font-headline font-mono">{{ activeStaffCount() }}</span>
-          <span class="admin-customers__kpi-unit">/ {{ totalStaffCount() }} nhân viên</span>
-        </div>
-        <p class="admin-customers__kpi-sub">Được phép đăng nhập Quầy POS</p>
-      </div>
-      <div class="admin-customers__kpi-icon-box admin-customers__kpi-icon-box--success">
-        <span class="material-symbols-outlined text-[22px]">verified_user</span>
-      </div>
-    </article>
+ <article class="admin-customers__kpi-card">
+ <div class="admin-customers__kpi-info">
+ <span class="admin-customers__kpi-label font-label">Đang Hoạt Động</span>
+ <div class="admin-customers__kpi-val-group">
+ <span class="admin-customers__kpi-value font-headline font-mono">{{ activeStaffCount() }}</span>
+ <span class="admin-customers__kpi-unit">/ {{ totalStaffCount() }} nhân viên</span>
+ </div>
+ <p class="admin-customers__kpi-sub">Được phép đăng nhập Quầy POS</p>
+ </div>
+ <div class="admin-customers__kpi-icon-box admin-customers__kpi-icon-box--success">
+ <span class="material-symbols-outlined text-[22px]" aria-hidden="true">verified_user</span>
+ </div>
+ </article>
 
-    <article class="admin-customers__kpi-card">
-      <div class="admin-customers__kpi-info">
-        <span class="admin-customers__kpi-label font-label">Đang Tạm Khóa</span>
-        <div class="admin-customers__kpi-val-group">
-          <span class="admin-customers__kpi-value font-headline font-mono" [class.text-error]="lockedStaffCount() > 0">
-            {{ lockedStaffCount() }}
-          </span>
-          <span class="admin-customers__kpi-unit">tài khoản</span>
-        </div>
-        <p class="admin-customers__kpi-sub">Ngưng quyền bán hàng tại quầy</p>
-      </div>
-      <div class="admin-customers__kpi-icon-box admin-customers__kpi-icon-box--error">
-        <span class="material-symbols-outlined text-[22px]">lock_person</span>
-      </div>
-    </article>
+ <article class="admin-customers__kpi-card">
+ <div class="admin-customers__kpi-info">
+ <span class="admin-customers__kpi-label font-label">Đang Tạm Khóa</span>
+ <div class="admin-customers__kpi-val-group">
+ <span class="admin-customers__kpi-value font-headline font-mono" [class.text-error]="lockedStaffCount() > 0">
+ {{ lockedStaffCount() }}
+ </span>
+ <span class="admin-customers__kpi-unit">tài khoản</span>
+ </div>
+ <p class="admin-customers__kpi-sub">Ngưng quyền bán hàng tại quầy</p>
+ </div>
+ <div class="admin-customers__kpi-icon-box admin-customers__kpi-icon-box--error">
+ <span class="material-symbols-outlined text-[22px]" aria-hidden="true">lock_person</span>
+ </div>
+ </article>
 
-    <article class="admin-customers__kpi-card">
-      <div class="admin-customers__kpi-info">
-        <span class="admin-customers__kpi-label font-label">Doanh Thu Quầy POS</span>
-        <div class="admin-customers__kpi-val-group">
-          <span class="admin-customers__kpi-value font-headline font-mono text-primary">
-            {{ totalStaffPosRevenue() | currencyVnd }}
-          </span>
-        </div>
-        <p class="admin-customers__kpi-sub">Tổng hợp từ đơn hàng kênh POS</p>
-      </div>
-      <div class="admin-customers__kpi-icon-box admin-customers__kpi-icon-box--tertiary">
-        <span class="material-symbols-outlined text-[22px]">point_of_sale</span>
-      </div>
-    </article>
-  </section>
+ <article class="admin-customers__kpi-card">
+ <div class="admin-customers__kpi-info">
+ <span class="admin-customers__kpi-label font-label">Doanh Thu Quầy POS</span>
+ <div class="admin-customers__kpi-val-group">
+ <span class="admin-customers__kpi-value font-headline font-mono text-primary">
+ {{ totalStaffPosRevenue() | currencyVnd }}
+ </span>
+ </div>
+ <p class="admin-customers__kpi-sub">Tổng hợp từ đơn hàng kênh POS</p>
+ </div>
+ <div class="admin-customers__kpi-icon-box admin-customers__kpi-icon-box--tertiary">
+ <span class="material-symbols-outlined text-[22px]" aria-hidden="true">point_of_sale</span>
+ </div>
+ </article>
+ </section>
 
-  <!-- Staff Filter Bar -->
-  <section class="admin-customers__filter-bar" aria-label="Bộ lọc nhân viên POS">
-    <div class="admin-customers__staff-filter-grid">
-      <div class="admin-customers__search-wrap">
-        <span class="material-symbols-outlined admin-customers__search-icon">search</span>
-        <input
-          type="text"
-          class="admin-customers__search-input"
-          placeholder="Tìm theo tên nhân viên, email, SĐT hoặc mã nhân sự..."
-          [ngModel]="staffSearchQuery()"
-          (ngModelChange)="staffSearchQuery.set($event)" />
-      </div>
+ <!-- Staff Filter Bar -->
+ <section class="admin-customers__filter-bar" aria-label="Bộ lọc nhân viên POS">
+ <div class="admin-customers__staff-filter-grid">
+ <div class="admin-customers__search-wrap">
+ <span class="material-symbols-outlined admin-customers__search-icon" aria-hidden="true">search</span>
+ <input
+ type="text"
+ class="admin-customers__search-input"
+ placeholder="Tìm theo tên nhân viên, email, SĐT hoặc mã nhân sự..."
+ [ngModel]="staffSearchQuery()"
+ (ngModelChange)="staffSearchQuery.set($event)" />
+ </div>
 
-      <select
-        class="admin-customers__select"
-        aria-label="Lọc trạng thái nhân viên"
-        [ngModel]="staffStatusFilter()"
-        (ngModelChange)="staffStatusFilter.set($event)">
-        <option value="all">Tất cả trạng thái</option>
-        <option value="active">Đang hoạt động</option>
-        <option value="locked">Đang tạm khóa</option>
-      </select>
+ <select
+ class="admin-customers__select"
+ aria-label="Lọc trạng thái nhân viên"
+ [ngModel]="staffStatusFilter()"
+ (ngModelChange)="staffStatusFilter.set($event)">
+ <option value="all">Tất cả trạng thái</option>
+ <option value="active">Đang hoạt động</option>
+ <option value="locked">Đang tạm khóa</option>
+ </select>
 
-      <button
-        type="button"
-        class="admin-customers__btn-reset font-label"
-        (click)="staffSearchQuery.set(''); staffStatusFilter.set('all')">
-        Đặt Lại
-      </button>
-    </div>
-  </section>
+ <button
+ type="button"
+ class="admin-customers__btn-reset font-label"
+ (click)="staffSearchQuery.set(''); staffStatusFilter.set('all')">
+ Đặt Lại
+ </button>
+ </div>
+ </section>
 
-  <!-- Staff Table -->
-  <section class="admin-customers__table-section" aria-label="Danh sách nhân viên POS">
-    <header class="admin-customers__table-bar">
-      <div class="admin-customers__table-title-wrap">
-        <span class="material-symbols-outlined text-primary text-[19px]">point_of_sale</span>
-        <h2 class="admin-customers__table-title font-headline">Đội Ngũ Thu Ngân POS</h2>
-      </div>
-      <span class="admin-customers__table-counter font-label">
-        Hiển thị {{ filteredStaff().length }} / {{ totalStaffCount() }} nhân viên
-      </span>
-    </header>
+ <!-- Staff Table -->
+ <section class="admin-customers__table-section" aria-label="Danh sách nhân viên POS">
+ <header class="admin-customers__table-bar">
+ <div class="admin-customers__table-title-wrap">
+ <span class="material-symbols-outlined text-primary text-[19px]" aria-hidden="true">point_of_sale</span>
+ <h2 class="admin-customers__table-title font-headline">Đội Ngũ Thu Ngân POS</h2>
+ </div>
+ <span class="admin-customers__table-counter font-label">
+ Hiển thị {{ filteredStaff().length }} / {{ totalStaffCount() }} nhân viên
+ </span>
+ </header>
 
-    <div class="admin-customers__table-wrap">
-      <table class="admin-customers__table">
-        <thead>
-          <tr class="font-label">
-            <th scope="col" style="width: 26%">Nhân Viên</th>
-            <th scope="col" style="width: 22%">Liên Hệ</th>
-            <th scope="col" style="width: 14%">Vai Trò</th>
-            <th scope="col" class="text-right" style="width: 14%">Doanh Số POS</th>
-            <th scope="col" class="text-center" style="width: 11%">Trạng Thái</th>
-            <th scope="col" class="text-right" style="width: 13%">Thao Tác</th>
-          </tr>
-        </thead>
-        <tbody>
-          @if (filteredStaff().length === 0) {
-            <tr>
-              <td colspan="6" class="admin-customers__empty-cell">
-                Chưa có tài khoản nhân viên POS phù hợp. Bấm "Tạo Nhân Viên POS" để thêm mới.
-              </td>
-            </tr>
-          } @else {
-            @for (staff of filteredStaff(); track staff.id) {
-              <tr class="admin-customers__tr" [class.admin-customers__tr--locked]="!staff.isActive">
-                <td>
-                  <div class="admin-customers__member-cell">
-                    <div class="admin-customers__avatar-initials admin-customers__avatar--staff font-mono">
-                      {{ staff.initials }}
-                    </div>
-                    <div class="admin-customers__member-text">
-                      <span class="admin-customers__member-name">{{ staff.name }}</span>
-                      <span class="admin-customers__member-code font-mono">{{ staff.id }}</span>
-                    </div>
-                  </div>
-                </td>
-                <td>
-                  <div class="admin-customers__contact-phone font-mono">{{ staff.phone }}</div>
-                  <div class="admin-customers__contact-email" [title]="staff.email">{{ staff.email }}</div>
-                </td>
-                <td>
-                  <span class="admin-customers__staff-role-pill">Thu Ngân POS</span>
-                </td>
-                <td class="text-right">
-                  <strong class="admin-customers__ltv font-mono" [class.admin-customers__ltv--zero]="staff.posRevenue === 0">
-                    {{ staff.posRevenue | currencyVnd }}
-                  </strong>
-                  <div class="admin-customers__order-breakdown font-mono">{{ staff.posOrderCount }} đơn POS</div>
-                </td>
-                <td class="text-center">
-                  <span
-                    class="admin-customers__status-badge font-label"
-                    [class.admin-customers__status-badge--active]="staff.isActive"
-                    [class.admin-customers__status-badge--locked]="!staff.isActive">
-                    {{ staff.isActive ? 'Hoạt động' : 'Tạm khóa' }}
-                  </span>
-                </td>
-                <td class="text-right">
-                  <button
-                    type="button"
-                    class="admin-customers__staff-lock-btn"
-                    [class.admin-customers__staff-lock-btn--unlock]="!staff.isActive"
-                    [disabled]="isUpdating()"
-                    (click)="toggleStaffStatus(staff)">
-                    <span class="material-symbols-outlined text-[15px]">
-                      {{ staff.isActive ? 'lock' : 'lock_open' }}
-                    </span>
-                    <span>{{ staff.isActive ? 'Khóa POS' : 'Mở Khóa' }}</span>
-                  </button>
-                </td>
-              </tr>
-            }
-          }
-        </tbody>
-      </table>
-    </div>
-  </section>
-  }
+ <div class="admin-customers__table-wrap">
+ <table class="admin-customers__table">
+ <thead>
+ <tr class="font-label">
+ <th scope="col" style="width: 26%">Nhân Viên</th>
+ <th scope="col" style="width: 22%">Liên Hệ</th>
+ <th scope="col" style="width: 14%">Vai Trò</th>
+ <th scope="col" class="text-right" style="width: 14%">Doanh Số POS</th>
+ <th scope="col" class="text-center" style="width: 11%">Trạng Thái</th>
+ <th scope="col" class="text-right" style="width: 13%">Thao Tác</th>
+ </tr>
+ </thead>
+ <tbody>
+ @if (filteredStaff().length === 0) {
+ <tr>
+ <td colspan="6" class="admin-customers__empty-cell">
+ Chưa có tài khoản nhân viên POS phù hợp. Bấm "Tạo Nhân Viên POS" để thêm mới.
+ </td>
+ </tr>
+ } @else {
+ @for (staff of filteredStaff(); track staff.id) {
+ <tr class="admin-customers__tr" [class.admin-customers__tr--locked]="!staff.isActive">
+ <td>
+ <div class="admin-customers__member-cell">
+ <div class="admin-customers__avatar-initials admin-customers__avatar--staff font-mono">
+ {{ staff.initials }}
+ </div>
+ <div class="admin-customers__member-text">
+ <span class="admin-customers__member-name">{{ staff.name }}</span>
+ <span class="admin-customers__member-code font-mono">{{ staff.id }}</span>
+ </div>
+ </div>
+ </td>
+ <td>
+ <div class="admin-customers__contact-phone font-mono">{{ staff.phone }}</div>
+ <div class="admin-customers__contact-email" [title]="staff.email">{{ staff.email }}</div>
+ </td>
+ <td>
+ <span class="admin-customers__staff-role-pill">Thu Ngân POS</span>
+ </td>
+ <td class="text-right">
+ <strong class="admin-customers__ltv font-mono" [class.admin-customers__ltv--zero]="staff.posRevenue === 0">
+ {{ staff.posRevenue | currencyVnd }}
+ </strong>
+ <div class="admin-customers__order-breakdown font-mono">{{ staff.posOrderCount }} đơn POS</div>
+ </td>
+ <td class="text-center">
+ <span
+ class="admin-customers__status-badge font-label"
+ [class.admin-customers__status-badge--active]="staff.isActive"
+ [class.admin-customers__status-badge--locked]="!staff.isActive">
+ {{ staff.isActive ? 'Hoạt động' : 'Tạm khóa' }}
+ </span>
+ </td>
+ <td class="text-right">
+ <button
+ type="button"
+ class="admin-customers__staff-lock-btn"
+ [class.admin-customers__staff-lock-btn--unlock]="!staff.isActive"
+ [disabled]="isUpdating()"
+ (click)="toggleStaffStatus(staff)">
+ <span class="material-symbols-outlined text-[15px]" aria-hidden="true">
+ {{ staff.isActive ? 'lock' : 'lock_open' }}
+ </span>
+ <span>{{ staff.isActive ? 'Khóa POS' : 'Mở Khóa' }}</span>
+ </button>
+ </td>
+ </tr>
+ }
+ }
+ </tbody>
+ </table>
+ </div>
+ </section>
+ }
 
-  <!-- Create Staff Modal (Reactive Forms) -->
-  @if (isCreateStaffModalOpen()) {
-    <div class="admin-customers__modal-backdrop" (click)="closeCreateStaffModal()" role="presentation">
-      <section
-        class="admin-customers__modal"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="createStaffTitle"
-        (click)="$event.stopPropagation()">
-        <header class="admin-customers__modal-header">
-          <div>
-            <span class="admin-customers__modal-eyebrow font-label">CẤP QUYỀN THU NGÂN QUẦY POS</span>
-            <h2 id="createStaffTitle" class="admin-customers__modal-title font-headline">Tạo Tài Khoản Nhân Viên POS</h2>
-          </div>
-          <button
-            type="button"
-            class="admin-customers__modal-close"
-            (click)="closeCreateStaffModal()"
-            aria-label="Đóng">
-            <span class="material-symbols-outlined">close</span>
-          </button>
-        </header>
+ <!-- Create Staff Modal (Reactive Forms) -->
+ @if (isCreateStaffModalOpen()) {
+ <div class="admin-customers__modal-backdrop" (click)="closeCreateStaffModal()" role="presentation">
+ <section
+ class="admin-customers__modal"
+ role="dialog"
+ aria-modal="true"
+ aria-labelledby="createStaffTitle"
+ (click)="$event.stopPropagation()">
+ <header class="admin-customers__modal-header">
+ <div>
+ <span class="admin-customers__modal-eyebrow font-label">CẤP QUYỀN THU NGÂN QUẦY POS</span>
+ <h2 id="createStaffTitle" class="admin-customers__modal-title font-headline">Tạo Tài Khoản Nhân Viên POS</h2>
+ </div>
+ <button
+ type="button"
+ class="admin-customers__modal-close"
+ (click)="closeCreateStaffModal()"
+ aria-label="Đóng">
+ <span class="material-symbols-outlined" aria-hidden="true">close</span>
+ </button>
+ </header>
 
-        <form class="admin-customers__modal-form" [formGroup]="staffForm" (ngSubmit)="submitCreateStaff()">
-          @if (staffFormError()) {
-            <div class="admin-customers__modal-error" role="alert">{{ staffFormError() }}</div>
-          }
+ <form class="admin-customers__modal-form" [formGroup]="staffForm" (ngSubmit)="submitCreateStaff()">
+ @if (staffFormError()) {
+ <div class="admin-customers__modal-error" role="alert">{{ staffFormError() }}</div>
+ }
 
-          <div class="admin-customers__modal-field">
-            <label for="staffNameInput">Họ và tên nhân viên *</label>
-            <input
-              id="staffNameInput"
-              type="text"
-              placeholder="VD: Nguyễn Minh Anh (POS #02)"
-              formControlName="name" />
-          </div>
+ <div class="admin-customers__modal-field">
+ <label for="staffNameInput">Họ và tên nhân viên *</label>
+ <input
+ id="staffNameInput"
+ type="text"
+ placeholder="VD: Nguyễn Minh Anh (POS #02)"
+ formControlName="name" />
+ </div>
 
-          <div class="admin-customers__modal-field">
-            <label for="staffEmailInput">Email đăng nhập *</label>
-            <input
-              id="staffEmailInput"
-              type="email"
-              placeholder="VD: pos02@authentic.vn"
-              formControlName="email" />
-          </div>
+ <div class="admin-customers__modal-field">
+ <label for="staffEmailInput">Email đăng nhập *</label>
+ <input
+ id="staffEmailInput"
+ type="email"
+ placeholder="VD: pos02@authentic.vn"
+ formControlName="email" />
+ </div>
 
-          <div class="admin-customers__modal-field">
-            <label for="staffPhoneInput">Số điện thoại</label>
-            <input
-              id="staffPhoneInput"
-              type="text"
-              placeholder="VD: 0908 111 222"
-              formControlName="phone" />
-          </div>
+ <div class="admin-customers__modal-field">
+ <label for="staffPhoneInput">Số điện thoại</label>
+ <input
+ id="staffPhoneInput"
+ type="text"
+ placeholder="VD: 0908 111 222"
+ formControlName="phone" />
+ </div>
 
-          <div class="admin-customers__modal-field">
-            <label for="staffPasswordInput">Mật khẩu đăng nhập POS *</label>
-            <input
-              id="staffPasswordInput"
-              type="password"
-              placeholder="Tối thiểu 6 ký tự"
-              formControlName="password" />
-          </div>
+ <div class="admin-customers__modal-field">
+ <label for="staffPasswordInput">Mật khẩu đăng nhập POS *</label>
+ <input
+ id="staffPasswordInput"
+ type="password"
+ placeholder="Tối thiểu 6 ký tự"
+ formControlName="password" />
+ </div>
 
-          <footer class="admin-customers__modal-footer">
-            <button type="button" class="admin-customers__btn-secondary" (click)="closeCreateStaffModal()">
-              Hủy
-            </button>
-            <button type="submit" class="admin-customers__btn-primary" [disabled]="isCreatingStaff()">
-              <span class="material-symbols-outlined text-[16px]">person_add</span>
-              <span>{{ isCreatingStaff() ? 'Đang Tạo...' : 'Tạo Tài Khoản' }}</span>
-            </button>
-          </footer>
-        </form>
-      </section>
-    </div>
-  }
+ <footer class="admin-customers__modal-footer">
+ <button type="button" class="admin-customers__btn-secondary" (click)="closeCreateStaffModal()">
+ Hủy
+ </button>
+ <button type="submit" class="admin-customers__btn-primary" [disabled]="isCreatingStaff()">
+ <span class="material-symbols-outlined text-[16px]" aria-hidden="true">person_add</span>
+ <span>{{ isCreatingStaff() ? 'Đang Tạo...' : 'Tạo Tài Khoản' }}</span>
+ </button>
+ </footer>
+ </form>
+ </section>
+ </div>
+ }
 
-  @if (toastMessage()) {
-    <div class="admin-customers__toast" role="status" aria-live="polite">
-      <span class="material-symbols-outlined text-[18px] text-tertiary">check_circle</span>
-      <span>{{ toastMessage() }}</span>
-    </div>
-  }
+ @if (toastMessage()) {
+ <div class="admin-customers__toast" role="status" aria-live="polite">
+ <span class="material-symbols-outlined text-[18px] text-tertiary" aria-hidden="true">check_circle</span>
+ <span>{{ toastMessage() }}</span>
+ </div>
+ }
 </div>

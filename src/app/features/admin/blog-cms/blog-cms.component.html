@@ -1,558 +1,558 @@
 <div class="admin-blog">
-  <!-- 1. Editorial Header Toolbar (Unified with Products, Orders, Customers & Vouchers) -->
-  <header class="admin-blog__header">
-    <div class="admin-blog__header-left">
-      <h1 class="admin-blog__title font-headline">Tin Tức &amp; Bài Viết</h1>
-      <p class="admin-blog__subtitle font-body">
-        Biên tập cẩm nang mùi hương, quản lý đường dẫn chuẩn SEO và kiểm soát trạng thái hiển thị trên chuyên trang kiến thức.
-      </p>
-    </div>
+ <!-- 1. Editorial Header Toolbar (Unified with Products, Orders, Customers & Vouchers) -->
+ <header class="admin-blog__header">
+ <div class="admin-blog__header-left">
+ <h1 class="admin-blog__title font-headline">Tin Tức &amp; Bài Viết</h1>
+ <p class="admin-blog__subtitle font-body">
+ Biên tập cẩm nang mùi hương, quản lý đường dẫn chuẩn SEO và kiểm soát trạng thái hiển thị trên chuyên trang kiến thức.
+ </p>
+ </div>
 
-    <div class="admin-blog__header-actions font-label">
-      <a routerLink="/knowledge" class="admin-blog__btn-secondary">
-        <span class="material-symbols-outlined text-[16px]">open_in_new</span>
-        <span>Xem Trang Độc Giả</span>
-      </a>
+ <div class="admin-blog__header-actions font-label">
+ <a routerLink="/knowledge" class="admin-blog__btn-secondary">
+ <span class="material-symbols-outlined text-[16px]" aria-hidden="true">open_in_new</span>
+ <span>Xem Trang Độc Giả</span>
+ </a>
 
-      <button type="button" class="admin-blog__btn-secondary" (click)="refreshData(true)">
-        <span class="material-symbols-outlined text-[16px]">refresh</span>
-        <span>Làm Mới</span>
-      </button>
+ <button type="button" class="admin-blog__btn-secondary" (click)="refreshData(true)">
+ <span class="material-symbols-outlined text-[16px]" aria-hidden="true">refresh</span>
+ <span>Làm Mới</span>
+ </button>
 
-      <button type="button" class="admin-blog__btn-primary" (click)="openCreateDrawer()">
-        <span class="material-symbols-outlined text-[17px]">edit_note</span>
-        <span>Viết Bài Mới</span>
-      </button>
-    </div>
-  </header>
+ <button type="button" class="admin-blog__btn-primary" (click)="openCreateDrawer()">
+ <span class="material-symbols-outlined text-[17px]" aria-hidden="true">edit_note</span>
+ <span>Viết Bài Mới</span>
+ </button>
+ </div>
+ </header>
 
-  <!-- 2. 4 Real-Data KPI Cards (100% MongoDB `articles`, zero fake numbers) -->
-  <section class="admin-blog__kpi-grid" aria-label="Thống kê bài viết">
-    <article class="admin-blog__kpi-card">
-      <div class="admin-blog__kpi-info">
-        <span class="admin-blog__kpi-label font-label">Tổng Bài Viết</span>
-        <div class="admin-blog__kpi-val-group">
-          <span class="admin-blog__kpi-value font-headline font-mono">{{ totalArticlesCount() }}</span>
-          <span class="admin-blog__kpi-unit">bài viết</span>
-        </div>
-        <p class="admin-blog__kpi-sub">Thuộc {{ availableCategories().length }} chuyên mục nội dung</p>
-      </div>
-      <div class="admin-blog__kpi-icon-box admin-blog__kpi-icon-box--primary">
-        <span class="material-symbols-outlined text-[22px]">auto_stories</span>
-      </div>
-    </article>
+ <!-- 2. 4 Real-Data KPI Cards (100% MongoDB `articles`, zero fake numbers) -->
+ <section class="admin-blog__kpi-grid" aria-label="Thống kê bài viết">
+ <article class="admin-blog__kpi-card">
+ <div class="admin-blog__kpi-info">
+ <span class="admin-blog__kpi-label font-label">Tổng Bài Viết</span>
+ <div class="admin-blog__kpi-val-group">
+ <span class="admin-blog__kpi-value font-headline font-mono">{{ totalArticlesCount() }}</span>
+ <span class="admin-blog__kpi-unit">bài viết</span>
+ </div>
+ <p class="admin-blog__kpi-sub">Thuộc {{ availableCategories().length }} chuyên mục nội dung</p>
+ </div>
+ <div class="admin-blog__kpi-icon-box admin-blog__kpi-icon-box--primary">
+ <span class="material-symbols-outlined text-[22px]" aria-hidden="true">auto_stories</span>
+ </div>
+ </article>
 
-    <article class="admin-blog__kpi-card">
-      <div class="admin-blog__kpi-info">
-        <span class="admin-blog__kpi-label font-label">Đang Công Khai</span>
-        <div class="admin-blog__kpi-val-group">
-          <span class="admin-blog__kpi-value font-headline font-mono">{{ publishedCount() }}</span>
-          <span class="admin-blog__kpi-unit">/ {{ totalArticlesCount() }} bài</span>
-        </div>
-        <p class="admin-blog__kpi-sub">Hiển thị trực tiếp tại mục Kiến thức</p>
-      </div>
-      <div class="admin-blog__kpi-icon-box admin-blog__kpi-icon-box--success">
-        <span class="material-symbols-outlined text-[22px]">public</span>
-      </div>
-    </article>
+ <article class="admin-blog__kpi-card">
+ <div class="admin-blog__kpi-info">
+ <span class="admin-blog__kpi-label font-label">Đang Công Khai</span>
+ <div class="admin-blog__kpi-val-group">
+ <span class="admin-blog__kpi-value font-headline font-mono">{{ publishedCount() }}</span>
+ <span class="admin-blog__kpi-unit">/ {{ totalArticlesCount() }} bài</span>
+ </div>
+ <p class="admin-blog__kpi-sub">Hiển thị trực tiếp tại mục Kiến thức</p>
+ </div>
+ <div class="admin-blog__kpi-icon-box admin-blog__kpi-icon-box--success">
+ <span class="material-symbols-outlined text-[22px]" aria-hidden="true">public</span>
+ </div>
+ </article>
 
-    <article class="admin-blog__kpi-card">
-      <div class="admin-blog__kpi-info">
-        <span class="admin-blog__kpi-label font-label">Bản Nháp / Đang Ẩn</span>
-        <div class="admin-blog__kpi-val-group">
-          <span class="admin-blog__kpi-value font-headline font-mono">{{ draftCount() }}</span>
-          <span class="admin-blog__kpi-unit">bài viết</span>
-        </div>
-        <p class="admin-blog__kpi-sub">Chưa hiển thị với khách truy cập</p>
-      </div>
-      <div class="admin-blog__kpi-icon-box admin-blog__kpi-icon-box--muted">
-        <span class="material-symbols-outlined text-[22px]">draft</span>
-      </div>
-    </article>
+ <article class="admin-blog__kpi-card">
+ <div class="admin-blog__kpi-info">
+ <span class="admin-blog__kpi-label font-label">Bản Nháp / Đang Ẩn</span>
+ <div class="admin-blog__kpi-val-group">
+ <span class="admin-blog__kpi-value font-headline font-mono">{{ draftCount() }}</span>
+ <span class="admin-blog__kpi-unit">bài viết</span>
+ </div>
+ <p class="admin-blog__kpi-sub">Chưa hiển thị với khách truy cập</p>
+ </div>
+ <div class="admin-blog__kpi-icon-box admin-blog__kpi-icon-box--muted">
+ <span class="material-symbols-outlined text-[22px]" aria-hidden="true">draft</span>
+ </div>
+ </article>
 
-    <article class="admin-blog__kpi-card">
-      <div class="admin-blog__kpi-info">
-        <span class="admin-blog__kpi-label font-label">Tổng Lượt Đọc</span>
-        <div class="admin-blog__kpi-val-group">
-          <span class="admin-blog__kpi-value font-headline font-mono text-primary">
-            {{ totalViewsCount() | number }}
-          </span>
-          <span class="admin-blog__kpi-unit">lượt</span>
-        </div>
-        <p class="admin-blog__kpi-sub">Trung bình {{ avgViewsPerArticle() | number }} lượt / bài</p>
-      </div>
-      <div class="admin-blog__kpi-icon-box admin-blog__kpi-icon-box--tertiary">
-        <span class="material-symbols-outlined text-[22px]">visibility</span>
-      </div>
-    </article>
-  </section>
+ <article class="admin-blog__kpi-card">
+ <div class="admin-blog__kpi-info">
+ <span class="admin-blog__kpi-label font-label">Tổng Lượt Đọc</span>
+ <div class="admin-blog__kpi-val-group">
+ <span class="admin-blog__kpi-value font-headline font-mono text-primary">
+ {{ totalViewsCount() | number }}
+ </span>
+ <span class="admin-blog__kpi-unit">lượt</span>
+ </div>
+ <p class="admin-blog__kpi-sub">Trung bình {{ avgViewsPerArticle() | number }} lượt / bài</p>
+ </div>
+ <div class="admin-blog__kpi-icon-box admin-blog__kpi-icon-box--tertiary">
+ <span class="material-symbols-outlined text-[22px]" aria-hidden="true">visibility</span>
+ </div>
+ </article>
+ </section>
 
-  <!-- 3. Search & Filter Bar -->
-  <section class="admin-blog__filter-bar" aria-label="Bộ lọc bài viết">
-    <div class="admin-blog__filter-grid">
-      <div class="admin-blog__search-wrap">
-        <span class="material-symbols-outlined admin-blog__search-icon">search</span>
-        <input
-          type="text"
-          class="admin-blog__search-input"
-          placeholder="Tìm theo tiêu đề, đường dẫn slug, tóm tắt hoặc tác giả..."
-          [ngModel]="searchQuery()"
-          (ngModelChange)="searchQuery.set($event); onFilterChange()" />
-      </div>
+ <!-- 3. Search & Filter Bar -->
+ <section class="admin-blog__filter-bar" aria-label="Bộ lọc bài viết">
+ <div class="admin-blog__filter-grid">
+ <div class="admin-blog__search-wrap">
+ <span class="material-symbols-outlined admin-blog__search-icon" aria-hidden="true">search</span>
+ <input
+ type="text"
+ class="admin-blog__search-input"
+ placeholder="Tìm theo tiêu đề, đường dẫn slug, tóm tắt hoặc tác giả..."
+ [ngModel]="searchQuery()"
+ (ngModelChange)="searchQuery.set($event); onFilterChange()" />
+ </div>
 
-      <select
-        class="admin-blog__select"
-        aria-label="Lọc theo chuyên mục"
-        [ngModel]="categoryFilter()"
-        (ngModelChange)="categoryFilter.set($event); onFilterChange()">
-        <option value="all">Tất cả chuyên mục</option>
-        @for (cat of availableCategories(); track cat) {
-          <option [value]="cat">{{ cat }}</option>
-        }
-      </select>
+ <select
+ class="admin-blog__select"
+ aria-label="Lọc theo chuyên mục"
+ [ngModel]="categoryFilter()"
+ (ngModelChange)="categoryFilter.set($event); onFilterChange()">
+ <option value="all">Tất cả chuyên mục</option>
+ @for (cat of availableCategories(); track cat) {
+ <option [value]="cat">{{ cat }}</option>
+ }
+ </select>
 
-      <select
-        class="admin-blog__select"
-        aria-label="Lọc theo trạng thái hiển thị"
-        [ngModel]="statusFilter()"
-        (ngModelChange)="statusFilter.set($event); onFilterChange()">
-        <option value="all">Tất cả trạng thái</option>
-        <option value="published">Đang công khai</option>
-        <option value="draft">Bản nháp / Đang ẩn</option>
-      </select>
+ <select
+ class="admin-blog__select"
+ aria-label="Lọc theo trạng thái hiển thị"
+ [ngModel]="statusFilter()"
+ (ngModelChange)="statusFilter.set($event); onFilterChange()">
+ <option value="all">Tất cả trạng thái</option>
+ <option value="published">Đang công khai</option>
+ <option value="draft">Bản nháp / Đang ẩn</option>
+ </select>
 
-      <button type="button" class="admin-blog__btn-reset font-label" (click)="resetFilters()">
-        Đặt Lại
-      </button>
-    </div>
-  </section>
+ <button type="button" class="admin-blog__btn-reset font-label" (click)="resetFilters()">
+ Đặt Lại
+ </button>
+ </div>
+ </section>
 
-  <!-- 4. Full-Width 100% Articles Table (Zero cramped split, zero clipped columns) -->
-  <section class="admin-blog__table-section" aria-label="Danh sách bài viết">
-    <header class="admin-blog__table-bar">
-      <div class="admin-blog__table-title-wrap">
-        <span class="material-symbols-outlined text-primary text-[19px]">article</span>
-        <h2 class="admin-blog__table-title font-headline">Danh Sách Bài Viết</h2>
-      </div>
-      <span class="admin-blog__table-counter font-label">
-        Hiển thị {{ filteredArticles().length }} / {{ totalArticlesCount() }} bài viết · Bấm vào dòng để biên tập
-      </span>
-    </header>
+ <!-- 4. Full-Width 100% Articles Table (Zero cramped split, zero clipped columns) -->
+ <section class="admin-blog__table-section" aria-label="Danh sách bài viết">
+ <header class="admin-blog__table-bar">
+ <div class="admin-blog__table-title-wrap">
+ <span class="material-symbols-outlined text-primary text-[19px]" aria-hidden="true">article</span>
+ <h2 class="admin-blog__table-title font-headline">Danh Sách Bài Viết</h2>
+ </div>
+ <span class="admin-blog__table-counter font-label">
+ Hiển thị {{ filteredArticles().length }} / {{ totalArticlesCount() }} bài viết · Bấm vào dòng để biên tập
+ </span>
+ </header>
 
-    <div class="admin-blog__table-wrap">
-      <table class="admin-blog__table">
-        <thead>
-          <tr class="font-label">
-            <th scope="col" style="width: 38%">Bài Viết &amp; Đường Dẫn</th>
-            <th scope="col" style="width: 14%">Chuyên Mục</th>
-            <th scope="col" style="width: 13%">Tác Giả</th>
-            <th scope="col" class="text-right" style="width: 10%">Lượt Đọc</th>
-            <th scope="col" class="text-center" style="width: 12%">Trạng Thái</th>
-            <th scope="col" class="text-right" style="width: 13%">Thao Tác</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (art of pagedArticles(); track art.id) {
-            <tr
-              class="admin-blog__tr"
-              [class.admin-blog__tr--draft]="!art.isPublished"
-              (click)="openEditDrawer(art)">
-              <!-- Col 1: Thumbnail + Title + Slug -->
-              <td>
-                <div class="admin-blog__article-cell">
-                  @if (art.thumbnail) {
-                    <img
-                      [src]="art.thumbnail"
-                      [alt]="art.title"
-                      width="64"
-                      height="44"
-                      loading="lazy"
-                      class="admin-blog__thumb" />
-                  } @else {
-                    <div class="admin-blog__thumb-fallback">
-                      <span class="material-symbols-outlined text-[20px]">article</span>
-                    </div>
-                  }
-                  <div class="admin-blog__article-text">
-                    <strong class="admin-blog__article-title">{{ art.title }}</strong>
-                    <span class="admin-blog__article-slug font-mono">/knowledge/{{ art.slug }}</span>
-                    <span class="admin-blog__article-date">Đăng ngày {{ art.updatedAtStr }}</span>
-                  </div>
-                </div>
-              </td>
+ <div class="admin-blog__table-wrap">
+ <table class="admin-blog__table">
+ <thead>
+ <tr class="font-label">
+ <th scope="col" style="width: 38%">Bài Viết &amp; Đường Dẫn</th>
+ <th scope="col" style="width: 14%">Chuyên Mục</th>
+ <th scope="col" style="width: 13%">Tác Giả</th>
+ <th scope="col" class="text-right" style="width: 10%">Lượt Đọc</th>
+ <th scope="col" class="text-center" style="width: 12%">Trạng Thái</th>
+ <th scope="col" class="text-right" style="width: 13%">Thao Tác</th>
+ </tr>
+ </thead>
+ <tbody>
+ @for (art of pagedArticles(); track art.id) {
+ <tr
+ class="admin-blog__tr"
+ [class.admin-blog__tr--draft]="!art.isPublished"
+ (click)="openEditDrawer(art)">
+ <!-- Col 1: Thumbnail + Title + Slug -->
+ <td>
+ <div class="admin-blog__article-cell">
+ @if (art.thumbnail) {
+ <img
+ [src]="art.thumbnail"
+ [alt]="art.title"
+ width="64"
+ height="44"
+ loading="lazy"
+ class="admin-blog__thumb" />
+ } @else {
+ <div class="admin-blog__thumb-fallback">
+ <span class="material-symbols-outlined text-[20px]" aria-hidden="true">article</span>
+ </div>
+ }
+ <div class="admin-blog__article-text">
+ <strong class="admin-blog__article-title">{{ art.title }}</strong>
+ <span class="admin-blog__article-slug font-mono">/knowledge/{{ art.slug }}</span>
+ <span class="admin-blog__article-date">Đăng ngày {{ art.updatedAtStr }}</span>
+ </div>
+ </div>
+ </td>
 
-              <!-- Col 2: Category -->
-              <td>
-                <span class="admin-blog__cat-pill">{{ art.category }}</span>
-              </td>
+ <!-- Col 2: Category -->
+ <td>
+ <span class="admin-blog__cat-pill">{{ art.category }}</span>
+ </td>
 
-              <!-- Col 3: Author -->
-              <td>
-                <span class="admin-blog__author-name">{{ art.author }}</span>
-              </td>
+ <!-- Col 3: Author -->
+ <td>
+ <span class="admin-blog__author-name">{{ art.author }}</span>
+ </td>
 
-              <!-- Col 4: Views + Read Time -->
-              <td class="text-right">
-                <strong class="font-mono">{{ art.views | number }}</strong>
-                <div class="admin-blog__read-time">{{ art.readTimeMinutes }} phút đọc</div>
-              </td>
+ <!-- Col 4: Views + Read Time -->
+ <td class="text-right">
+ <strong class="font-mono">{{ art.views | number }}</strong>
+ <div class="admin-blog__read-time">{{ art.readTimeMinutes }} phút đọc</div>
+ </td>
 
-              <!-- Col 5: Status Pill (Zero fake pulsing dot) -->
-              <td class="text-center">
-                <span
-                  class="admin-blog__status-pill font-label"
-                  [class.admin-blog__status-pill--published]="art.isPublished"
-                  [class.admin-blog__status-pill--draft]="!art.isPublished">
-                  {{ art.isPublished ? 'Công khai' : 'Bản nháp' }}
-                </span>
-              </td>
+ <!-- Col 5: Status Pill (Zero fake pulsing dot) -->
+ <td class="text-center">
+ <span
+ class="admin-blog__status-pill font-label"
+ [class.admin-blog__status-pill--published]="art.isPublished"
+ [class.admin-blog__status-pill--draft]="!art.isPublished">
+ {{ art.isPublished ? 'Công khai' : 'Bản nháp' }}
+ </span>
+ </td>
 
-              <!-- Col 6: Actions -->
-              <td class="text-right">
-                <div class="admin-blog__actions-group" (click)="$event.stopPropagation()">
-                  <button
-                    type="button"
-                    class="admin-blog__icon-btn"
-                    title="Chỉnh sửa bài viết"
-                    (click)="openEditDrawer(art)">
-                    <span class="material-symbols-outlined text-[17px]">edit</span>
-                  </button>
+ <!-- Col 6: Actions -->
+ <td class="text-right">
+ <div class="admin-blog__actions-group" (click)="$event.stopPropagation()">
+ <button
+ type="button"
+ class="admin-blog__icon-btn"
+ title="Chỉnh sửa bài viết"
+ (click)="openEditDrawer(art)">
+ <span class="material-symbols-outlined text-[17px]" aria-hidden="true">edit</span>
+ </button>
 
-                  <button
-                    type="button"
-                    class="admin-blog__icon-btn"
-                    [title]="art.isPublished ? 'Ẩn bài viết (chuyển bản nháp)' : 'Công khai bài viết'"
-                    (click)="togglePublishStatus(art)">
-                    <span class="material-symbols-outlined text-[17px]">
-                      {{ art.isPublished ? 'visibility_off' : 'visibility' }}
-                    </span>
-                  </button>
+ <button
+ type="button"
+ class="admin-blog__icon-btn"
+ [title]="art.isPublished ? 'Ẩn bài viết (chuyển bản nháp)' : 'Công khai bài viết'"
+ (click)="togglePublishStatus(art)">
+ <span class="material-symbols-outlined text-[17px]" aria-hidden="true">
+ {{ art.isPublished ? 'visibility_off' : 'visibility' }}
+ </span>
+ </button>
 
-                  <button
-                    type="button"
-                    class="admin-blog__icon-btn admin-blog__icon-btn--danger"
-                    title="Xóa bài viết"
-                    (click)="requestDelete(art)">
-                    <span class="material-symbols-outlined text-[17px]">delete</span>
-                  </button>
-                </div>
-              </td>
-            </tr>
-          } @empty {
-            <tr>
-              <td colspan="6" class="admin-blog__empty-cell">
-                <span class="material-symbols-outlined text-[32px]">auto_stories</span>
-                <p>Không tìm thấy bài viết nào phù hợp với bộ lọc.</p>
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    </div>
+ <button
+ type="button"
+ class="admin-blog__icon-btn admin-blog__icon-btn--danger"
+ title="Xóa bài viết"
+ (click)="requestDelete(art)">
+ <span class="material-symbols-outlined text-[17px]" aria-hidden="true">delete</span>
+ </button>
+ </div>
+ </td>
+ </tr>
+ } @empty {
+ <tr>
+ <td colspan="6" class="admin-blog__empty-cell">
+ <span class="material-symbols-outlined text-[32px]" aria-hidden="true">auto_stories</span>
+ <p>Không tìm thấy bài viết nào phù hợp với bộ lọc.</p>
+ </td>
+ </tr>
+ }
+ </tbody>
+ </table>
+ </div>
 
-    <div class="admin-blog__pagination-wrap">
-      <app-pagination
-        [currentPage]="currentPage()"
-        [totalItems]="filteredArticles().length"
-        [pageSize]="pageSize()"
-        (pageChange)="currentPage.set($event)">
-      </app-pagination>
-    </div>
-  </section>
+ <div class="admin-blog__pagination-wrap">
+ <app-pagination
+ [currentPage]="currentPage()"
+ [totalItems]="filteredArticles().length"
+ [pageSize]="pageSize()"
+ (pageChange)="currentPage.set($event)">
+ </app-pagination>
+ </div>
+ </section>
 
-  <!-- 5. SLIDE-OVER EDITOR DRAWER (660px — Reactive Forms, 100% ERD Table 4.1 `news`) -->
-  @if (isDrawerOpen()) {
-    <div class="admin-blog__drawer-backdrop" (click)="closeDrawer()" role="presentation">
-      <aside
-        class="admin-blog__drawer"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="blogDrawerTitle"
-        (click)="$event.stopPropagation()">
-        <header class="admin-blog__drawer-header">
-          <div>
-            <span class="admin-blog__drawer-eyebrow font-label">
-              {{ editingArticleId() ? 'BIÊN TẬP BÀI VIẾT' : 'SOẠN THẢO BÀI VIẾT MỚI' }}
-            </span>
-            <h2 id="blogDrawerTitle" class="admin-blog__drawer-title font-headline">
-              {{ editingArticleId() ? 'Chỉnh Sửa Nội Dung' : 'Viết Bài Mới' }}
-            </h2>
-          </div>
-          <div class="admin-blog__drawer-header-right">
-            <div class="admin-blog__mode-tabs font-label" role="tablist">
-              <button
-                type="button"
-                role="tab"
-                class="admin-blog__mode-tab"
-                [class.admin-blog__mode-tab--active]="drawerTab() === 'write'"
-                (click)="drawerTab.set('write')">
-                Soạn Thảo
-              </button>
-              <button
-                type="button"
-                role="tab"
-                class="admin-blog__mode-tab"
-                [class.admin-blog__mode-tab--active]="drawerTab() === 'preview'"
-                (click)="drawerTab.set('preview')">
-                Xem Trước
-              </button>
-            </div>
-            <button type="button" class="admin-blog__drawer-close" (click)="closeDrawer()" aria-label="Đóng">
-              <span class="material-symbols-outlined">close</span>
-            </button>
-          </div>
-        </header>
+ <!-- 5. SLIDE-OVER EDITOR DRAWER (660px — Reactive Forms, 100% ERD Table 4.1 `news`) -->
+ @if (isDrawerOpen()) {
+ <div class="admin-blog__drawer-backdrop" (click)="closeDrawer()" role="presentation">
+ <aside
+ class="admin-blog__drawer"
+ role="dialog"
+ aria-modal="true"
+ aria-labelledby="blogDrawerTitle"
+ (click)="$event.stopPropagation()">
+ <header class="admin-blog__drawer-header">
+ <div>
+ <span class="admin-blog__drawer-eyebrow font-label">
+ {{ editingArticleId() ? 'BIÊN TẬP BÀI VIẾT' : 'SOẠN THẢO BÀI VIẾT MỚI' }}
+ </span>
+ <h2 id="blogDrawerTitle" class="admin-blog__drawer-title font-headline">
+ {{ editingArticleId() ? 'Chỉnh Sửa Nội Dung' : 'Viết Bài Mới' }}
+ </h2>
+ </div>
+ <div class="admin-blog__drawer-header-right">
+ <div class="admin-blog__mode-tabs font-label" role="tablist">
+ <button
+ type="button"
+ role="tab"
+ class="admin-blog__mode-tab"
+ [class.admin-blog__mode-tab--active]="drawerTab() === 'write'"
+ (click)="drawerTab.set('write')">
+ Soạn Thảo
+ </button>
+ <button
+ type="button"
+ role="tab"
+ class="admin-blog__mode-tab"
+ [class.admin-blog__mode-tab--active]="drawerTab() === 'preview'"
+ (click)="drawerTab.set('preview')">
+ Xem Trước
+ </button>
+ </div>
+ <button type="button" class="admin-blog__drawer-close" (click)="closeDrawer()" aria-label="Đóng">
+ <span class="material-symbols-outlined" aria-hidden="true">close</span>
+ </button>
+ </div>
+ </header>
 
-        <form class="admin-blog__drawer-body" [formGroup]="articleForm" (ngSubmit)="submitArticleForm()">
-          @if (drawerTab() === 'preview') {
-            <!-- Live Reader Preview Mode (Zero innerHTML — 100% XSS-safe) -->
-            <article class="admin-blog__reader-preview">
-              <span class="admin-blog__cat-pill">{{ formPreview().category }}</span>
-              <h1 class="admin-blog__reader-title font-headline">
-                {{ formPreview().title || 'Chưa nhập tiêu đề bài viết' }}
-              </h1>
-              <div class="admin-blog__reader-meta font-mono">
-                <span>{{ formPreview().author }}</span>
-                <span>·</span>
-                <span>{{ formPreview().readTimeMinutes }} phút đọc</span>
-              </div>
-              @if (formPreview().thumbnail) {
-                <img
-                  [src]="formPreview().thumbnail"
-                  [alt]="formPreview().title || 'Ảnh bìa bài viết'"
-                  width="600"
-                  height="320"
-                  class="admin-blog__reader-cover" />
-              }
-              @if (formPreview().excerpt) {
-                <p class="admin-blog__reader-lead">{{ formPreview().excerpt }}</p>
-              }
-              <div class="admin-blog__reader-content">
-                @for (blk of safePreviewBlocks(); track $index) {
-                  @if (blk.type === 'h2') {
-                    <h2 class="admin-blog__reader-h2 font-headline">{{ blk.text }}</h2>
-                  } @else if (blk.type === 'h3') {
-                    <h3 class="admin-blog__reader-h3 font-headline">{{ blk.text }}</h3>
-                  } @else if (blk.type === 'quote') {
-                    <blockquote class="admin-blog__reader-quote">{{ blk.text }}</blockquote>
-                  } @else if (blk.type === 'list') {
-                    <div class="admin-blog__reader-list-item">• {{ blk.text }}</div>
-                  } @else if (blk.type === 'image') {
-                    <img [src]="blk.text" alt="Ảnh minh họa" width="560" height="300" class="admin-blog__reader-inline-img" />
-                  } @else {
-                    <p class="admin-blog__reader-p">{{ blk.text }}</p>
-                  }
-                } @empty {
-                  <p class="admin-blog__reader-empty">Chưa có nội dung bài viết để xem trước.</p>
-                }
-              </div>
-            </article>
-          } @else {
-          <!-- Live Google SERP Preview (Brand-correct: authentic.vn) -->
-          <div class="admin-blog__serp-card">
-            <div class="admin-blog__serp-url font-mono">
-              authentic.vn › knowledge › {{ formPreview().slug || 'duong-dan-bai-viet' }}
-            </div>
-            <div class="admin-blog__serp-title">
-              {{ formPreview().title || 'Tiêu đề bài viết hiển thị trên Google' }}
-            </div>
-            <p class="admin-blog__serp-desc">
-              {{ formPreview().excerpt || 'Đoạn tóm tắt nội dung bài viết giúp độc giả nắm bắt nhanh chủ đề...' }}
-            </p>
-          </div>
+ <form class="admin-blog__drawer-body" [formGroup]="articleForm" (ngSubmit)="submitArticleForm()">
+ @if (drawerTab() === 'preview') {
+ <!-- Live Reader Preview Mode (Zero innerHTML — 100% XSS-safe) -->
+ <article class="admin-blog__reader-preview">
+ <span class="admin-blog__cat-pill">{{ formPreview().category }}</span>
+ <h1 class="admin-blog__reader-title font-headline">
+ {{ formPreview().title || 'Chưa nhập tiêu đề bài viết' }}
+ </h1>
+ <div class="admin-blog__reader-meta font-mono">
+ <span>{{ formPreview().author }}</span>
+ <span>·</span>
+ <span>{{ formPreview().readTimeMinutes }} phút đọc</span>
+ </div>
+ @if (formPreview().thumbnail) {
+ <img
+ [src]="formPreview().thumbnail"
+ [alt]="formPreview().title || 'Ảnh bìa bài viết'"
+ width="600"
+ height="320"
+ class="admin-blog__reader-cover" />
+ }
+ @if (formPreview().excerpt) {
+ <p class="admin-blog__reader-lead">{{ formPreview().excerpt }}</p>
+ }
+ <div class="admin-blog__reader-content">
+ @for (blk of safePreviewBlocks(); track $index) {
+ @if (blk.type === 'h2') {
+ <h2 class="admin-blog__reader-h2 font-headline">{{ blk.text }}</h2>
+ } @else if (blk.type === 'h3') {
+ <h3 class="admin-blog__reader-h3 font-headline">{{ blk.text }}</h3>
+ } @else if (blk.type === 'quote') {
+ <blockquote class="admin-blog__reader-quote">{{ blk.text }}</blockquote>
+ } @else if (blk.type === 'list') {
+ <div class="admin-blog__reader-list-item">• {{ blk.text }}</div>
+ } @else if (blk.type === 'image') {
+ <img [src]="blk.text" alt="Ảnh minh họa" width="560" height="300" class="admin-blog__reader-inline-img" />
+ } @else {
+ <p class="admin-blog__reader-p">{{ blk.text }}</p>
+ }
+ } @empty {
+ <p class="admin-blog__reader-empty">Chưa có nội dung bài viết để xem trước.</p>
+ }
+ </div>
+ </article>
+ } @else {
+ <!-- Live Google SERP Preview (Brand-correct: authentic.vn) -->
+ <div class="admin-blog__serp-card">
+ <div class="admin-blog__serp-url font-mono">
+ authentic.vn › knowledge › {{ formPreview().slug || 'duong-dan-bai-viet' }}
+ </div>
+ <div class="admin-blog__serp-title">
+ {{ formPreview().title || 'Tiêu đề bài viết hiển thị trên Google' }}
+ </div>
+ <p class="admin-blog__serp-desc">
+ {{ formPreview().excerpt || 'Đoạn tóm tắt nội dung bài viết giúp độc giả nắm bắt nhanh chủ đề...' }}
+ </p>
+ </div>
 
-          @if (formError()) {
-            <div class="admin-blog__form-error" role="alert">{{ formError() }}</div>
-          }
+ @if (formError()) {
+ <div class="admin-blog__form-error" role="alert">{{ formError() }}</div>
+ }
 
-          <!-- Title -->
-          <div class="admin-blog__field">
-            <div class="admin-blog__field-label-row">
-              <label for="artTitleInput">Tiêu đề bài viết *</label>
-              <span class="admin-blog__char-count font-mono">{{ (formPreview().title || '').length }} / 255</span>
-            </div>
-            <input
-              id="artTitleInput"
-              type="text"
-              placeholder="VD: Cách phân biệt nồng độ EDP và Extrait de Parfum"
-              formControlName="title" />
-          </div>
+ <!-- Title -->
+ <div class="admin-blog__field">
+ <div class="admin-blog__field-label-row">
+ <label for="artTitleInput">Tiêu đề bài viết *</label>
+ <span class="admin-blog__char-count font-mono">{{ (formPreview().title || '').length }} / 255</span>
+ </div>
+ <input
+ id="artTitleInput"
+ type="text"
+ placeholder="VD: Cách phân biệt nồng độ EDP và Extrait de Parfum"
+ formControlName="title" />
+ </div>
 
-          <!-- Slug + Auto-generate -->
-          <div class="admin-blog__field">
-            <label for="artSlugInput">Đường dẫn (Slug URL)</label>
-            <div class="admin-blog__slug-row">
-              <input
-                id="artSlugInput"
-                type="text"
-                class="font-mono"
-                placeholder="tu-dong-tao-tu-tieu-de"
-                formControlName="slug" />
-              <button type="button" class="admin-blog__slug-btn font-label" (click)="generateSlugFromTitle()">
-                Tạo Slug
-              </button>
-            </div>
-          </div>
+ <!-- Slug + Auto-generate -->
+ <div class="admin-blog__field">
+ <label for="artSlugInput">Đường dẫn (Slug URL)</label>
+ <div class="admin-blog__slug-row">
+ <input
+ id="artSlugInput"
+ type="text"
+ class="font-mono"
+ placeholder="tu-dong-tao-tu-tieu-de"
+ formControlName="slug" />
+ <button type="button" class="admin-blog__slug-btn font-label" (click)="generateSlugFromTitle()">
+ Tạo Slug
+ </button>
+ </div>
+ </div>
 
-          <!-- Standardized Category Dropdown + Author + Read time -->
-          <div class="admin-blog__field-row-3">
-            <div class="admin-blog__field">
-              <label for="artCategorySelect">Chuyên mục *</label>
-              <select id="artCategorySelect" class="admin-blog__field-select" formControlName="category">
-                @for (cat of standardCategories; track cat) {
-                  <option [value]="cat">{{ cat }}</option>
-                }
-              </select>
-            </div>
+ <!-- Standardized Category Dropdown + Author + Read time -->
+ <div class="admin-blog__field-row-3">
+ <div class="admin-blog__field">
+ <label for="artCategorySelect">Chuyên mục *</label>
+ <select id="artCategorySelect" class="admin-blog__field-select" formControlName="category">
+ @for (cat of standardCategories; track cat) {
+ <option [value]="cat">{{ cat }}</option>
+ }
+ </select>
+ </div>
 
-            <div class="admin-blog__field">
-              <label for="artAuthorInput">Tác giả *</label>
-              <input id="artAuthorInput" type="text" formControlName="author" />
-            </div>
+ <div class="admin-blog__field">
+ <label for="artAuthorInput">Tác giả *</label>
+ <input id="artAuthorInput" type="text" formControlName="author" />
+ </div>
 
-            <div class="admin-blog__field">
-              <label for="artReadTimeInput">Phút đọc</label>
-              <input id="artReadTimeInput" type="number" class="font-mono" min="1" max="60" formControlName="readTimeMinutes" />
-            </div>
-          </div>
+ <div class="admin-blog__field">
+ <label for="artReadTimeInput">Phút đọc</label>
+ <input id="artReadTimeInput" type="number" class="font-mono" min="1" max="60" formControlName="readTimeMinutes" />
+ </div>
+ </div>
 
-          <!-- Thumbnail URL + Direct File Upload -->
-          <div class="admin-blog__field">
-            <label for="artThumbInput">Ảnh đại diện (Dán URL hoặc Tải từ máy ≤ 2MB)</label>
-            <div class="admin-blog__thumb-input-row">
-              <input
-                id="artThumbInput"
-                type="text"
-                placeholder="https://images.unsplash.com/..."
-                formControlName="thumbnail" />
-              <label class="admin-blog__upload-btn font-label" title="Tải ảnh JPG/PNG/WebP tối đa 2MB">
-                <span class="material-symbols-outlined text-[16px]">upload</span>
-                <span>Tải Ảnh</span>
-                <input
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  class="admin-blog__file-hidden"
-                  (change)="onThumbnailFileSelected($event)" />
-              </label>
-              @if (formPreview().thumbnail) {
-                <img
-                  [src]="formPreview().thumbnail"
-                  alt="Xem trước ảnh đại diện"
-                  width="56"
-                  height="38"
-                  class="admin-blog__thumb-mini" />
-              }
-            </div>
-            @if (uploadError()) {
-              <span class="admin-blog__upload-error">{{ uploadError() }}</span>
-            }
-          </div>
+ <!-- Thumbnail URL + Direct File Upload -->
+ <div class="admin-blog__field">
+ <label for="artThumbInput">Ảnh đại diện (Dán URL hoặc Tải từ máy ≤ 2MB)</label>
+ <div class="admin-blog__thumb-input-row">
+ <input
+ id="artThumbInput"
+ type="text"
+ placeholder="https://images.unsplash.com/..."
+ formControlName="thumbnail" />
+ <label class="admin-blog__upload-btn font-label" title="Tải ảnh JPG/PNG/WebP tối đa 2MB">
+ <span class="material-symbols-outlined text-[16px]" aria-hidden="true">upload</span>
+ <span>Tải Ảnh</span>
+ <input
+ type="file"
+ accept="image/jpeg,image/png,image/webp"
+ class="admin-blog__file-hidden"
+ (change)="onThumbnailFileSelected($event)" />
+ </label>
+ @if (formPreview().thumbnail) {
+ <img
+ [src]="formPreview().thumbnail"
+ alt="Xem trước ảnh đại diện"
+ width="56"
+ height="38"
+ class="admin-blog__thumb-mini" />
+ }
+ </div>
+ @if (uploadError()) {
+ <span class="admin-blog__upload-error">{{ uploadError() }}</span>
+ }
+ </div>
 
-          <!-- Summary / Excerpt (ERD `summary`) -->
-          <div class="admin-blog__field">
-            <div class="admin-blog__field-label-row">
-              <label for="artExcerptInput">Tóm tắt ngắn</label>
-              <span class="admin-blog__char-count font-mono">{{ (formPreview().excerpt || '').length }} / 500</span>
-            </div>
-            <textarea
-              id="artExcerptInput"
-              rows="2"
-              placeholder="Đoạn mở đầu tóm tắt hiển thị trên thẻ bài viết và kết quả tìm kiếm..."
-              formControlName="excerpt"></textarea>
-          </div>
+ <!-- Summary / Excerpt (ERD `summary`) -->
+ <div class="admin-blog__field">
+ <div class="admin-blog__field-label-row">
+ <label for="artExcerptInput">Tóm tắt ngắn</label>
+ <span class="admin-blog__char-count font-mono">{{ (formPreview().excerpt || '').length }} / 500</span>
+ </div>
+ <textarea
+ id="artExcerptInput"
+ rows="2"
+ placeholder="Đoạn mở đầu tóm tắt hiển thị trên thẻ bài viết và kết quả tìm kiếm..."
+ formControlName="excerpt"></textarea>
+ </div>
 
-          <!-- Full Content + Formatting Toolbar (ERD `content`) -->
-          <div class="admin-blog__field">
-            <label for="artContentInput">Nội dung bài viết *</label>
-            <div class="admin-blog__md-toolbar" role="toolbar" aria-label="Công cụ định dạng văn bản">
-              <button type="button" class="admin-blog__md-btn" title="Tiêu đề H2" (click)="insertMarkdown('h2')">H2</button>
-              <button type="button" class="admin-blog__md-btn" title="Tiêu đề H3" (click)="insertMarkdown('h3')">H3</button>
-              <button type="button" class="admin-blog__md-btn font-bold" title="Chữ đậm" (click)="insertMarkdown('bold')">B</button>
-              <button type="button" class="admin-blog__md-btn italic" title="Chữ nghiêng" (click)="insertMarkdown('italic')">I</button>
-              <button type="button" class="admin-blog__md-btn" title="Trích dẫn" (click)="insertMarkdown('quote')">
-                <span class="material-symbols-outlined text-[15px]">format_quote</span>
-              </button>
-              <button type="button" class="admin-blog__md-btn" title="Danh sách gạch đầu dòng" (click)="insertMarkdown('list')">
-                <span class="material-symbols-outlined text-[15px]">format_list_bulleted</span>
-              </button>
-              <button type="button" class="admin-blog__md-btn" title="Chèn ảnh minh họa" (click)="insertMarkdown('image')">
-                <span class="material-symbols-outlined text-[15px]">image</span>
-              </button>
-            </div>
-            <textarea
-              #contentEditor
-              id="artContentInput"
-              rows="8"
-              placeholder="Nhập toàn bộ nội dung bài viết (dùng thanh công cụ phía trên để chèn tiêu đề, trích dẫn, ảnh)..."
-              formControlName="content"></textarea>
-          </div>
+ <!-- Full Content + Formatting Toolbar (ERD `content`) -->
+ <div class="admin-blog__field">
+ <label for="artContentInput">Nội dung bài viết *</label>
+ <div class="admin-blog__md-toolbar" role="toolbar" aria-label="Công cụ định dạng văn bản">
+ <button type="button" class="admin-blog__md-btn" title="Tiêu đề H2" (click)="insertMarkdown('h2')">H2</button>
+ <button type="button" class="admin-blog__md-btn" title="Tiêu đề H3" (click)="insertMarkdown('h3')">H3</button>
+ <button type="button" class="admin-blog__md-btn font-bold" title="Chữ đậm" (click)="insertMarkdown('bold')">B</button>
+ <button type="button" class="admin-blog__md-btn italic" title="Chữ nghiêng" (click)="insertMarkdown('italic')">I</button>
+ <button type="button" class="admin-blog__md-btn" title="Trích dẫn" (click)="insertMarkdown('quote')">
+ <span class="material-symbols-outlined text-[15px]" aria-hidden="true">format_quote</span>
+ </button>
+ <button type="button" class="admin-blog__md-btn" title="Danh sách gạch đầu dòng" (click)="insertMarkdown('list')">
+ <span class="material-symbols-outlined text-[15px]" aria-hidden="true">format_list_bulleted</span>
+ </button>
+ <button type="button" class="admin-blog__md-btn" title="Chèn ảnh minh họa" (click)="insertMarkdown('image')">
+ <span class="material-symbols-outlined text-[15px]" aria-hidden="true">image</span>
+ </button>
+ </div>
+ <textarea
+ #contentEditor
+ id="artContentInput"
+ rows="8"
+ placeholder="Nhập toàn bộ nội dung bài viết (dùng thanh công cụ phía trên để chèn tiêu đề, trích dẫn, ảnh)..."
+ formControlName="content"></textarea>
+ </div>
 
-          <!-- Tags -->
-          <div class="admin-blog__field">
-            <label for="artTagsInput">Thẻ từ khóa (phân cách bằng dấu phẩy)</label>
-            <input
-              id="artTagsInput"
-              type="text"
-              placeholder="VD: nước hoa niche, lưu hương, layering"
-              formControlName="tagsText" />
-          </div>
+ <!-- Tags -->
+ <div class="admin-blog__field">
+ <label for="artTagsInput">Thẻ từ khóa (phân cách bằng dấu phẩy)</label>
+ <input
+ id="artTagsInput"
+ type="text"
+ placeholder="VD: nước hoa niche, lưu hương, layering"
+ formControlName="tagsText" />
+ </div>
 
-          <!-- Publish Toggle (ERD `is_active`) -->
-          <label class="admin-blog__switch-row">
-            <input type="checkbox" formControlName="isPublished" />
-            <span>Công khai bài viết ngay trên chuyên trang Kiến thức</span>
-          </label>
-          }
+ <!-- Publish Toggle (ERD `is_active`) -->
+ <label class="admin-blog__switch-row">
+ <input type="checkbox" formControlName="isPublished" />
+ <span>Công khai bài viết ngay trên chuyên trang Kiến thức</span>
+ </label>
+ }
 
-          <footer class="admin-blog__drawer-footer">
-            <button type="button" class="admin-blog__btn-secondary" (click)="closeDrawer()">
-              Hủy Bỏ
-            </button>
-            <button type="submit" class="admin-blog__btn-primary" [disabled]="isSaving()">
-              <span class="material-symbols-outlined text-[17px]">save</span>
-              <span>{{ isSaving() ? 'Đang Lưu...' : (editingArticleId() ? 'Lưu Thay Đổi' : 'Xuất Bản Bài Viết') }}</span>
-            </button>
-          </footer>
-        </form>
-      </aside>
-    </div>
-  }
+ <footer class="admin-blog__drawer-footer">
+ <button type="button" class="admin-blog__btn-secondary" (click)="closeDrawer()">
+ Hủy Bỏ
+ </button>
+ <button type="submit" class="admin-blog__btn-primary" [disabled]="isSaving()">
+ <span class="material-symbols-outlined text-[17px]" aria-hidden="true">save</span>
+ <span>{{ isSaving() ? 'Đang Lưu...' : (editingArticleId() ? 'Lưu Thay Đổi' : 'Xuất Bản Bài Viết') }}</span>
+ </button>
+ </footer>
+ </form>
+ </aside>
+ </div>
+ }
 
-  <!-- 6. Delete Confirmation Modal -->
-  @if (pendingDeleteArticle(); as del) {
-    <div class="admin-blog__modal-backdrop" (click)="cancelDelete()" role="presentation">
-      <section
-        class="admin-blog__confirm-modal"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="deleteArticleTitle"
-        (click)="$event.stopPropagation()">
-        <h2 id="deleteArticleTitle" class="admin-blog__confirm-title font-headline">
-          Xác nhận xóa bài viết?
-        </h2>
-        <p class="admin-blog__confirm-desc">
-          Bài viết <strong>"{{ del.title }}"</strong> sẽ bị xóa khỏi hệ thống. Bạn có thể chuyển sang trạng thái <em>Bản nháp (Ẩn)</em> nếu muốn lưu giữ lại nội dung.
-        </p>
-        <footer class="admin-blog__confirm-actions">
-          <button type="button" class="admin-blog__btn-secondary" (click)="cancelDelete()">
-            Giữ Lại
-          </button>
-          <button
-            type="button"
-            class="admin-blog__btn-danger"
-            [disabled]="isDeleting()"
-            (click)="confirmDelete()">
-            {{ isDeleting() ? 'Đang Xóa...' : 'Xác Nhận Xóa' }}
-          </button>
-        </footer>
-      </section>
-    </div>
-  }
+ <!-- 6. Delete Confirmation Modal -->
+ @if (pendingDeleteArticle(); as del) {
+ <div class="admin-blog__modal-backdrop" (click)="cancelDelete()" role="presentation">
+ <section
+ class="admin-blog__confirm-modal"
+ role="dialog"
+ aria-modal="true"
+ aria-labelledby="deleteArticleTitle"
+ (click)="$event.stopPropagation()">
+ <h2 id="deleteArticleTitle" class="admin-blog__confirm-title font-headline">
+ Xác nhận xóa bài viết?
+ </h2>
+ <p class="admin-blog__confirm-desc">
+ Bài viết <strong>"{{ del.title }}"</strong> sẽ bị xóa khỏi hệ thống. Bạn có thể chuyển sang trạng thái <em>Bản nháp (Ẩn)</em> nếu muốn lưu giữ lại nội dung.
+ </p>
+ <footer class="admin-blog__confirm-actions">
+ <button type="button" class="admin-blog__btn-secondary" (click)="cancelDelete()">
+ Giữ Lại
+ </button>
+ <button
+ type="button"
+ class="admin-blog__btn-danger"
+ [disabled]="isDeleting()"
+ (click)="confirmDelete()">
+ {{ isDeleting() ? 'Đang Xóa...' : 'Xác Nhận Xóa' }}
+ </button>
+ </footer>
+ </section>
+ </div>
+ }
 
-  @if (toastMessage()) {
-    <div class="admin-blog__toast" role="status" aria-live="polite">
-      <span class="material-symbols-outlined text-[18px]">check_circle</span>
-      <span>{{ toastMessage() }}</span>
-    </div>
-  }
+ @if (toastMessage()) {
+ <div class="admin-blog__toast" role="status" aria-live="polite">
+ <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check_circle</span>
+ <span>{{ toastMessage() }}</span>
+ </div>
+ }
 </div>

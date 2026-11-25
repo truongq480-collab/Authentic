@@ -1,584 +1,584 @@
 <div class="admin-vouchers">
-  <!-- 1. Editorial Header Toolbar (Consistent with Products, Orders & Customers) -->
-  <header class="admin-vouchers__header">
-    <div class="admin-vouchers__header-left">
-      <h1 class="admin-vouchers__title font-headline">Mã Giảm Giá</h1>
-      <p class="admin-vouchers__subtitle font-body">
-        Tạo và điều phối mã ưu đãi, kiểm soát hạn mức sử dụng, thời gian hiệu lực và doanh thu từ khuyến mãi.
-      </p>
-    </div>
+ <!-- 1. Editorial Header Toolbar (Consistent with Products, Orders & Customers) -->
+ <header class="admin-vouchers__header">
+ <div class="admin-vouchers__header-left">
+ <h1 class="admin-vouchers__title font-headline">Mã Giảm Giá</h1>
+ <p class="admin-vouchers__subtitle font-body">
+ Tạo và điều phối mã ưu đãi, kiểm soát hạn mức sử dụng, thời gian hiệu lực và doanh thu từ khuyến mãi.
+ </p>
+ </div>
 
-    <div class="admin-vouchers__header-actions font-label">
-      <button
-        type="button"
-        class="admin-vouchers__btn-secondary"
-        (click)="refreshData(true)">
-        <span class="material-symbols-outlined text-[16px]">refresh</span>
-        <span>Làm Mới</span>
-      </button>
+ <div class="admin-vouchers__header-actions font-label">
+ <button
+ type="button"
+ class="admin-vouchers__btn-secondary"
+ (click)="refreshData(true)">
+ <span class="material-symbols-outlined text-[16px]" aria-hidden="true">refresh</span>
+ <span>Làm Mới</span>
+ </button>
 
-      <button
-        type="button"
-        class="admin-vouchers__btn-secondary"
-        (click)="exportVouchersCsv()">
-        <span class="material-symbols-outlined text-[16px]">file_download</span>
-        <span>Xuất CSV ({{ filteredVouchers().length }})</span>
-      </button>
+ <button
+ type="button"
+ class="admin-vouchers__btn-secondary"
+ (click)="exportVouchersCsv()">
+ <span class="material-symbols-outlined text-[16px]" aria-hidden="true">file_download</span>
+ <span>Xuất CSV ({{ filteredVouchers().length }})</span>
+ </button>
 
-      <button
-        type="button"
-        class="admin-vouchers__btn-primary"
-        (click)="openCreateDrawer()">
-        <span class="material-symbols-outlined text-[17px]">add</span>
-        <span>Tạo Mã Mới</span>
-      </button>
-    </div>
-  </header>
+ <button
+ type="button"
+ class="admin-vouchers__btn-primary"
+ (click)="openCreateDrawer()">
+ <span class="material-symbols-outlined text-[17px]" aria-hidden="true">add</span>
+ <span>Tạo Mã Mới</span>
+ </button>
+ </div>
+ </header>
 
-  <!-- 2. 4 Real-Data KPI Cards (100% MongoDB `vouchers` × `orders`, zero hardcoded stats) -->
-  <section class="admin-vouchers__kpi-grid" aria-label="Thống kê mã giảm giá">
-    <article class="admin-vouchers__kpi-card">
-      <div class="admin-vouchers__kpi-info">
-        <span class="admin-vouchers__kpi-label font-label">Tổng Mã Giảm Giá</span>
-        <div class="admin-vouchers__kpi-val-group">
-          <span class="admin-vouchers__kpi-value font-headline font-mono">{{ totalVouchersCount() }}</span>
-          <span class="admin-vouchers__kpi-unit">mã</span>
-        </div>
-        <p class="admin-vouchers__kpi-sub">{{ activeVouchersCount() }} mã đang hoạt động</p>
-      </div>
-      <div class="admin-vouchers__kpi-icon-box admin-vouchers__kpi-icon-box--primary">
-        <span class="material-symbols-outlined text-[22px]">local_offer</span>
-      </div>
-    </article>
+ <!-- 2. 4 Real-Data KPI Cards (100% MongoDB `vouchers` × `orders`, zero hardcoded stats) -->
+ <section class="admin-vouchers__kpi-grid" aria-label="Thống kê mã giảm giá">
+ <article class="admin-vouchers__kpi-card">
+ <div class="admin-vouchers__kpi-info">
+ <span class="admin-vouchers__kpi-label font-label">Tổng Mã Giảm Giá</span>
+ <div class="admin-vouchers__kpi-val-group">
+ <span class="admin-vouchers__kpi-value font-headline font-mono">{{ totalVouchersCount() }}</span>
+ <span class="admin-vouchers__kpi-unit">mã</span>
+ </div>
+ <p class="admin-vouchers__kpi-sub">{{ activeVouchersCount() }} mã đang hoạt động</p>
+ </div>
+ <div class="admin-vouchers__kpi-icon-box admin-vouchers__kpi-icon-box--primary">
+ <span class="material-symbols-outlined text-[22px]" aria-hidden="true">local_offer</span>
+ </div>
+ </article>
 
-    <article class="admin-vouchers__kpi-card">
-      <div class="admin-vouchers__kpi-info">
-        <span class="admin-vouchers__kpi-label font-label">Cần Lưu Ý</span>
-        <div class="admin-vouchers__kpi-val-group">
-          <span class="admin-vouchers__kpi-value font-headline font-mono" [class.text-error]="attentionCount() > 0">
-            {{ attentionCount() }}
-          </span>
-          <span class="admin-vouchers__kpi-unit">mã</span>
-        </div>
-        <p class="admin-vouchers__kpi-sub">
-          {{ expiringSoonCount() }} sắp hết hạn (7 ngày) hoặc hết lượt
-        </p>
-      </div>
-      <div class="admin-vouchers__kpi-icon-box admin-vouchers__kpi-icon-box--error">
-        <span class="material-symbols-outlined text-[22px]">schedule</span>
-      </div>
-    </article>
+ <article class="admin-vouchers__kpi-card">
+ <div class="admin-vouchers__kpi-info">
+ <span class="admin-vouchers__kpi-label font-label">Cần Lưu Ý</span>
+ <div class="admin-vouchers__kpi-val-group">
+ <span class="admin-vouchers__kpi-value font-headline font-mono" [class.text-error]="attentionCount() > 0">
+ {{ attentionCount() }}
+ </span>
+ <span class="admin-vouchers__kpi-unit">mã</span>
+ </div>
+ <p class="admin-vouchers__kpi-sub">
+ {{ expiringSoonCount() }} sắp hết hạn (7 ngày) hoặc hết lượt
+ </p>
+ </div>
+ <div class="admin-vouchers__kpi-icon-box admin-vouchers__kpi-icon-box--error">
+ <span class="material-symbols-outlined text-[22px]" aria-hidden="true">schedule</span>
+ </div>
+ </article>
 
-    <article class="admin-vouchers__kpi-card">
-      <div class="admin-vouchers__kpi-info">
-        <span class="admin-vouchers__kpi-label font-label">Lượt Đã Sử Dụng</span>
-        <div class="admin-vouchers__kpi-val-group">
-          <span class="admin-vouchers__kpi-value font-headline font-mono">{{ totalUsedCount() }}</span>
-          <span class="admin-vouchers__kpi-unit">/ {{ totalLimitQuota() }} lượt</span>
-        </div>
-        <p class="admin-vouchers__kpi-sub">Tỷ lệ sử dụng toàn hệ thống {{ overallUsageRate() }}%</p>
-      </div>
-      <div class="admin-vouchers__kpi-icon-box admin-vouchers__kpi-icon-box--success">
-        <span class="material-symbols-outlined text-[22px]">confirmation_number</span>
-      </div>
-    </article>
+ <article class="admin-vouchers__kpi-card">
+ <div class="admin-vouchers__kpi-info">
+ <span class="admin-vouchers__kpi-label font-label">Lượt Đã Sử Dụng</span>
+ <div class="admin-vouchers__kpi-val-group">
+ <span class="admin-vouchers__kpi-value font-headline font-mono">{{ totalUsedCount() }}</span>
+ <span class="admin-vouchers__kpi-unit">/ {{ totalLimitQuota() }} lượt</span>
+ </div>
+ <p class="admin-vouchers__kpi-sub">Tỷ lệ sử dụng toàn hệ thống {{ overallUsageRate() }}%</p>
+ </div>
+ <div class="admin-vouchers__kpi-icon-box admin-vouchers__kpi-icon-box--success">
+ <span class="material-symbols-outlined text-[22px]" aria-hidden="true">confirmation_number</span>
+ </div>
+ </article>
 
-    <article class="admin-vouchers__kpi-card">
-      <div class="admin-vouchers__kpi-info">
-        <span class="admin-vouchers__kpi-label font-label">Doanh Thu Có Mã</span>
-        <div class="admin-vouchers__kpi-val-group">
-          <span class="admin-vouchers__kpi-value font-headline font-mono text-primary">
-            {{ realVoucherRevenue() | currencyVnd }}
-          </span>
-        </div>
-        <p class="admin-vouchers__kpi-sub">
-          Đã giảm {{ realVoucherDiscountTotal() | currencyVnd }} ({{ realVoucherOrders().length }} đơn)
-        </p>
-      </div>
-      <div class="admin-vouchers__kpi-icon-box admin-vouchers__kpi-icon-box--tertiary">
-        <span class="material-symbols-outlined text-[22px]">payments</span>
-      </div>
-    </article>
-  </section>
+ <article class="admin-vouchers__kpi-card">
+ <div class="admin-vouchers__kpi-info">
+ <span class="admin-vouchers__kpi-label font-label">Doanh Thu Có Mã</span>
+ <div class="admin-vouchers__kpi-val-group">
+ <span class="admin-vouchers__kpi-value font-headline font-mono text-primary">
+ {{ realVoucherRevenue() | currencyVnd }}
+ </span>
+ </div>
+ <p class="admin-vouchers__kpi-sub">
+ Đã giảm {{ realVoucherDiscountTotal() | currencyVnd }} ({{ realVoucherOrders().length }} đơn)
+ </p>
+ </div>
+ <div class="admin-vouchers__kpi-icon-box admin-vouchers__kpi-icon-box--tertiary">
+ <span class="material-symbols-outlined text-[22px]" aria-hidden="true">payments</span>
+ </div>
+ </article>
+ </section>
 
-  <!-- 3. Search & Filter Bar -->
-  <section class="admin-vouchers__filter-bar" aria-label="Bộ lọc mã giảm giá">
-    <div class="admin-vouchers__filter-grid">
-      <div class="admin-vouchers__search-wrap">
-        <span class="material-symbols-outlined admin-vouchers__search-icon">search</span>
-        <input
-          type="text"
-          class="admin-vouchers__search-input"
-          placeholder="Tìm theo mã code, tên chương trình hoặc mô tả..."
-          [ngModel]="searchQuery()"
-          (ngModelChange)="searchQuery.set($event); onFilterChange()" />
-      </div>
+ <!-- 3. Search & Filter Bar -->
+ <section class="admin-vouchers__filter-bar" aria-label="Bộ lọc mã giảm giá">
+ <div class="admin-vouchers__filter-grid">
+ <div class="admin-vouchers__search-wrap">
+ <span class="material-symbols-outlined admin-vouchers__search-icon" aria-hidden="true">search</span>
+ <input
+ type="text"
+ class="admin-vouchers__search-input"
+ placeholder="Tìm theo mã code, tên chương trình hoặc mô tả..."
+ [ngModel]="searchQuery()"
+ (ngModelChange)="searchQuery.set($event); onFilterChange()" />
+ </div>
 
-      <select
-        class="admin-vouchers__select"
-        aria-label="Lọc theo trạng thái mã"
-        [ngModel]="statusFilter()"
-        (ngModelChange)="statusFilter.set($event); onFilterChange()">
-        <option value="all">Tất cả trạng thái</option>
-        <option value="active">Đang hoạt động</option>
-        <option value="upcoming">Sắp diễn ra</option>
-        <option value="paused">Tạm dừng</option>
-        <option value="exhausted">Đã hết lượt</option>
-        <option value="expired">Đã hết hạn</option>
-      </select>
+ <select
+ class="admin-vouchers__select"
+ aria-label="Lọc theo trạng thái mã"
+ [ngModel]="statusFilter()"
+ (ngModelChange)="statusFilter.set($event); onFilterChange()">
+ <option value="all">Tất cả trạng thái</option>
+ <option value="active">Đang hoạt động</option>
+ <option value="upcoming">Sắp diễn ra</option>
+ <option value="paused">Tạm dừng</option>
+ <option value="exhausted">Đã hết lượt</option>
+ <option value="expired">Đã hết hạn</option>
+ </select>
 
-      <select
-        class="admin-vouchers__select"
-        aria-label="Lọc theo loại giảm giá"
-        [ngModel]="typeFilter()"
-        (ngModelChange)="typeFilter.set($event); onFilterChange()">
-        <option value="all">Tất cả loại giảm</option>
-        <option value="PERCENTAGE">Giảm theo phần trăm (%)</option>
-        <option value="FIXED_AMOUNT">Giảm tiền cố định (₫)</option>
-      </select>
+ <select
+ class="admin-vouchers__select"
+ aria-label="Lọc theo loại giảm giá"
+ [ngModel]="typeFilter()"
+ (ngModelChange)="typeFilter.set($event); onFilterChange()">
+ <option value="all">Tất cả loại giảm</option>
+ <option value="PERCENTAGE">Giảm theo phần trăm (%)</option>
+ <option value="FIXED_AMOUNT">Giảm tiền cố định (₫)</option>
+ </select>
 
-      <button
-        type="button"
-        class="admin-vouchers__btn-reset font-label"
-        (click)="resetFilters()">
-        Đặt Lại
-      </button>
-    </div>
-  </section>
+ <button
+ type="button"
+ class="admin-vouchers__btn-reset font-label"
+ (click)="resetFilters()">
+ Đặt Lại
+ </button>
+ </div>
+ </section>
 
-  <!-- 4. Full-Width 100% Voucher Table (6 spacious, non-wrapping columns) -->
-  <section class="admin-vouchers__table-section" aria-label="Danh sách mã giảm giá">
-    <header class="admin-vouchers__table-bar">
-      <div class="admin-vouchers__table-title-wrap">
-        <span class="material-symbols-outlined text-primary text-[19px]">confirmation_number</span>
-        <h2 class="admin-vouchers__table-title font-headline">Danh Sách Mã Giảm Giá</h2>
-      </div>
-      <span class="admin-vouchers__table-counter font-label">
-        Hiển thị {{ filteredVouchers().length }} / {{ totalVouchersCount() }} mã · Bấm vào dòng để chỉnh sửa
-      </span>
-    </header>
+ <!-- 4. Full-Width 100% Voucher Table (6 spacious, non-wrapping columns) -->
+ <section class="admin-vouchers__table-section" aria-label="Danh sách mã giảm giá">
+ <header class="admin-vouchers__table-bar">
+ <div class="admin-vouchers__table-title-wrap">
+ <span class="material-symbols-outlined text-primary text-[19px]" aria-hidden="true">confirmation_number</span>
+ <h2 class="admin-vouchers__table-title font-headline">Danh Sách Mã Giảm Giá</h2>
+ </div>
+ <span class="admin-vouchers__table-counter font-label">
+ Hiển thị {{ filteredVouchers().length }} / {{ totalVouchersCount() }} mã · Bấm vào dòng để chỉnh sửa
+ </span>
+ </header>
 
-    <div class="admin-vouchers__table-wrap">
-      <table class="admin-vouchers__table">
-        <thead>
-          <tr class="font-label">
-            <th scope="col" style="width: 26%">Mã &amp; Chương Trình</th>
-            <th scope="col" style="width: 19%">Mức Ưu Đãi &amp; Điều Kiện</th>
-            <th scope="col" style="width: 16%">Thời Hạn Hiệu Lực</th>
-            <th scope="col" style="width: 14%">Lượt Sử Dụng</th>
-            <th scope="col" class="text-center" style="width: 12%">Trạng Thái</th>
-            <th scope="col" class="text-right" style="width: 13%">Thao Tác</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (v of pagedVouchers(); track v.id) {
-            <tr
-              class="admin-vouchers__tr"
-              [class.admin-vouchers__tr--paused]="v.status === 'paused' || v.status === 'expired'"
-              (click)="openEditDrawer(v)">
-              <!-- Col 1: Code & Title -->
-              <td>
-                <div class="admin-vouchers__code-cell">
-                  <div class="admin-vouchers__code-badge font-mono">
-                    {{ v.discountType === 'PERCENTAGE' ? v.discountValue + '%' : '₫' }}
-                  </div>
-                  <div class="admin-vouchers__code-info">
-                    <div class="admin-vouchers__code-line">
-                      <strong class="admin-vouchers__code-text font-mono">{{ v.code }}</strong>
-                      <button
-                        type="button"
-                        class="admin-vouchers__copy-btn"
-                        title="Sao chép mã"
-                        (click)="$event.stopPropagation(); copyCode(v.code)">
-                        <span class="material-symbols-outlined text-[14px]">content_copy</span>
-                      </button>
-                    </div>
-                    <span class="admin-vouchers__name-text">{{ v.title }}</span>
-                  </div>
-                </div>
-              </td>
+ <div class="admin-vouchers__table-wrap">
+ <table class="admin-vouchers__table">
+ <thead>
+ <tr class="font-label">
+ <th scope="col" style="width: 26%">Mã &amp; Chương Trình</th>
+ <th scope="col" style="width: 19%">Mức Ưu Đãi &amp; Điều Kiện</th>
+ <th scope="col" style="width: 16%">Thời Hạn Hiệu Lực</th>
+ <th scope="col" style="width: 14%">Lượt Sử Dụng</th>
+ <th scope="col" class="text-center" style="width: 12%">Trạng Thái</th>
+ <th scope="col" class="text-right" style="width: 13%">Thao Tác</th>
+ </tr>
+ </thead>
+ <tbody>
+ @for (v of pagedVouchers(); track v.id) {
+ <tr
+ class="admin-vouchers__tr"
+ [class.admin-vouchers__tr--paused]="v.status === 'paused' || v.status === 'expired'"
+ (click)="openEditDrawer(v)">
+ <!-- Col 1: Code & Title -->
+ <td>
+ <div class="admin-vouchers__code-cell">
+ <div class="admin-vouchers__code-badge font-mono">
+ {{ v.discountType === 'PERCENTAGE' ? v.discountValue + '%' : '₫' }}
+ </div>
+ <div class="admin-vouchers__code-info">
+ <div class="admin-vouchers__code-line">
+ <strong class="admin-vouchers__code-text font-mono">{{ v.code }}</strong>
+ <button
+ type="button"
+ class="admin-vouchers__copy-btn"
+ title="Sao chép mã"
+ (click)="$event.stopPropagation(); copyCode(v.code)">
+ <span class="material-symbols-outlined text-[14px]" aria-hidden="true">content_copy</span>
+ </button>
+ </div>
+ <span class="admin-vouchers__name-text">{{ v.title }}</span>
+ </div>
+ </div>
+ </td>
 
-              <!-- Col 2: Discount & Min Spend -->
-              <td>
-                <div class="admin-vouchers__disc-main font-mono">
-                  @if (v.discountType === 'PERCENTAGE') {
-                    Giảm {{ v.discountValue }}%
-                    @if (v.maxDiscount) {
-                      <span class="admin-vouchers__disc-cap">· tối đa {{ v.maxDiscount | currencyVnd }}</span>
-                    }
-                  } @else {
-                    Giảm {{ v.discountValue | currencyVnd }}
-                  }
-                </div>
-                <div class="admin-vouchers__disc-cond">
-                  {{ v.minOrderValue > 0 ? ('Đơn tối thiểu ' + (v.minOrderValue | currencyVnd)) : 'Không yêu cầu đơn tối thiểu' }}
-                </div>
-              </td>
+ <!-- Col 2: Discount & Min Spend -->
+ <td>
+ <div class="admin-vouchers__disc-main font-mono">
+ @if (v.discountType === 'PERCENTAGE') {
+ Giảm {{ v.discountValue }}%
+ @if (v.maxDiscount) {
+ <span class="admin-vouchers__disc-cap">· tối đa {{ v.maxDiscount | currencyVnd }}</span>
+ }
+ } @else {
+ Giảm {{ v.discountValue | currencyVnd }}
+ }
+ </div>
+ <div class="admin-vouchers__disc-cond">
+ {{ v.minOrderValue > 0 ? ('Đơn tối thiểu ' + (v.minOrderValue | currencyVnd)) : 'Không yêu cầu đơn tối thiểu' }}
+ </div>
+ </td>
 
-              <!-- Col 3: Validity Dates -->
-              <td>
-                <div class="admin-vouchers__date-range font-mono">
-                  {{ v.startDateStr }} – {{ v.endDateStr }}
-                </div>
-                <div
-                  class="admin-vouchers__date-sub"
-                  [class.text-error]="v.status === 'expired' || (v.daysLeft !== null && v.daysLeft <= 7)">
-                  @if (v.status === 'expired') {
-                    Đã quá hạn hiệu lực
-                  } @else if (v.status === 'upcoming') {
-                    Chưa đến ngày mở
-                  } @else if (v.daysLeft !== null) {
-                    Còn {{ v.daysLeft }} ngày hiệu lực
-                  } @else {
-                    Đang áp dụng
-                  }
-                </div>
-              </td>
+ <!-- Col 3: Validity Dates -->
+ <td>
+ <div class="admin-vouchers__date-range font-mono">
+ {{ v.startDateStr }} – {{ v.endDateStr }}
+ </div>
+ <div
+ class="admin-vouchers__date-sub"
+ [class.text-error]="v.status === 'expired' || (v.daysLeft !== null && v.daysLeft <= 7)">
+ @if (v.status === 'expired') {
+ Đã quá hạn hiệu lực
+ } @else if (v.status === 'upcoming') {
+ Chưa đến ngày mở
+ } @else if (v.daysLeft !== null) {
+ Còn {{ v.daysLeft }} ngày hiệu lực
+ } @else {
+ Đang áp dụng
+ }
+ </div>
+ </td>
 
-              <!-- Col 4: Usage Progress -->
-              <td>
-                <div class="admin-vouchers__usage-top font-mono">
-                  <strong>{{ v.usedCount }} / {{ v.usageLimit }}</strong>
-                  <span>{{ v.usagePercent }}%</span>
-                </div>
-                <div class="admin-vouchers__progress-track">
-                  <div
-                    class="admin-vouchers__progress-fill"
-                    [class.admin-vouchers__progress-fill--full]="v.usagePercent >= 90"
-                    [style.width.%]="v.usagePercent"></div>
-                </div>
-              </td>
+ <!-- Col 4: Usage Progress -->
+ <td>
+ <div class="admin-vouchers__usage-top font-mono">
+ <strong>{{ v.usedCount }} / {{ v.usageLimit }}</strong>
+ <span>{{ v.usagePercent }}%</span>
+ </div>
+ <div class="admin-vouchers__progress-track">
+ <div
+ class="admin-vouchers__progress-fill"
+ [class.admin-vouchers__progress-fill--full]="v.usagePercent >= 90"
+ [style.width.%]="v.usagePercent"></div>
+ </div>
+ </td>
 
-              <!-- Col 5: Status Pill (Zero fake pulsing dot) -->
-              <td class="text-center">
-                <span
-                  class="admin-vouchers__status-pill font-label"
-                  [class.admin-vouchers__status-pill--active]="v.status === 'active'"
-                  [class.admin-vouchers__status-pill--upcoming]="v.status === 'upcoming'"
-                  [class.admin-vouchers__status-pill--paused]="v.status === 'paused'"
-                  [class.admin-vouchers__status-pill--expired]="v.status === 'expired' || v.status === 'exhausted'">
-                  {{ v.statusLabel }}
-                </span>
-              </td>
+ <!-- Col 5: Status Pill (Zero fake pulsing dot) -->
+ <td class="text-center">
+ <span
+ class="admin-vouchers__status-pill font-label"
+ [class.admin-vouchers__status-pill--active]="v.status === 'active'"
+ [class.admin-vouchers__status-pill--upcoming]="v.status === 'upcoming'"
+ [class.admin-vouchers__status-pill--paused]="v.status === 'paused'"
+ [class.admin-vouchers__status-pill--expired]="v.status === 'expired' || v.status === 'exhausted'">
+ {{ v.statusLabel }}
+ </span>
+ </td>
 
-              <!-- Col 6: Real Actions -->
-              <td class="text-right">
-                <div class="admin-vouchers__actions-group" (click)="$event.stopPropagation()">
-                  <button
-                    type="button"
-                    class="admin-vouchers__icon-btn"
-                    title="Chỉnh sửa mã giảm giá"
-                    (click)="openEditDrawer(v)">
-                    <span class="material-symbols-outlined text-[17px]">edit</span>
-                  </button>
+ <!-- Col 6: Real Actions -->
+ <td class="text-right">
+ <div class="admin-vouchers__actions-group" (click)="$event.stopPropagation()">
+ <button
+ type="button"
+ class="admin-vouchers__icon-btn"
+ title="Chỉnh sửa mã giảm giá"
+ (click)="openEditDrawer(v)">
+ <span class="material-symbols-outlined text-[17px]" aria-hidden="true">edit</span>
+ </button>
 
-                  <button
-                    type="button"
-                    class="admin-vouchers__icon-btn"
-                    [title]="v.isActive ? 'Tạm dừng mã' : 'Kích hoạt lại mã'"
-                    (click)="toggleVoucherStatus(v)">
-                    <span class="material-symbols-outlined text-[17px]">
-                      {{ v.isActive ? 'pause_circle' : 'play_circle' }}
-                    </span>
-                  </button>
+ <button
+ type="button"
+ class="admin-vouchers__icon-btn"
+ [title]="v.isActive ? 'Tạm dừng mã' : 'Kích hoạt lại mã'"
+ (click)="toggleVoucherStatus(v)">
+ <span class="material-symbols-outlined text-[17px]" aria-hidden="true">
+ {{ v.isActive ? 'pause_circle' : 'play_circle' }}
+ </span>
+ </button>
 
-                  <button
-                    type="button"
-                    class="admin-vouchers__icon-btn admin-vouchers__icon-btn--danger"
-                    title="Xóa mã giảm giá"
-                    (click)="requestDelete(v)">
-                    <span class="material-symbols-outlined text-[17px]">delete</span>
-                  </button>
-                </div>
-              </td>
-            </tr>
-          } @empty {
-            <tr>
-              <td colspan="6" class="admin-vouchers__empty-cell">
-                <span class="material-symbols-outlined text-[32px]">local_offer</span>
-                <p>Không tìm thấy mã giảm giá phù hợp với bộ lọc hiện tại.</p>
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    </div>
+ <button
+ type="button"
+ class="admin-vouchers__icon-btn admin-vouchers__icon-btn--danger"
+ title="Xóa mã giảm giá"
+ (click)="requestDelete(v)">
+ <span class="material-symbols-outlined text-[17px]" aria-hidden="true">delete</span>
+ </button>
+ </div>
+ </td>
+ </tr>
+ } @empty {
+ <tr>
+ <td colspan="6" class="admin-vouchers__empty-cell">
+ <span class="material-symbols-outlined text-[32px]" aria-hidden="true">local_offer</span>
+ <p>Không tìm thấy mã giảm giá phù hợp với bộ lọc hiện tại.</p>
+ </td>
+ </tr>
+ }
+ </tbody>
+ </table>
+ </div>
 
-    <div class="admin-vouchers__pagination-wrap">
-      <app-pagination
-        [currentPage]="currentPage()"
-        [totalItems]="filteredVouchers().length"
-        [pageSize]="pageSize()"
-        (pageChange)="currentPage.set($event)">
-      </app-pagination>
-    </div>
-  </section>
+ <div class="admin-vouchers__pagination-wrap">
+ <app-pagination
+ [currentPage]="currentPage()"
+ [totalItems]="filteredVouchers().length"
+ [pageSize]="pageSize()"
+ (pageChange)="currentPage.set($event)">
+ </app-pagination>
+ </div>
+ </section>
 
-  <!-- 5. SLIDE-OVER DRAWER: TẠO MỚI / CHỈNH SỬA MÃ GIẢM GIÁ (Reactive Forms — 100% ERD 3.2) -->
-  @if (isDrawerOpen()) {
-    <div class="admin-vouchers__drawer-backdrop" (click)="closeDrawer()" role="presentation">
-      <aside
-        class="admin-vouchers__drawer"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="voucherDrawerTitle"
-        (click)="$event.stopPropagation()">
-        <header class="admin-vouchers__drawer-header">
-          <div>
-            <span class="admin-vouchers__drawer-eyebrow font-label">
-              {{ editingVoucherId() ? 'CHỈNH SỬA MÃ ƯU ĐÃI' : 'PHÁT HÀNH MÃ ƯU ĐÃI MỚI' }}
-            </span>
-            <h2 id="voucherDrawerTitle" class="admin-vouchers__drawer-title font-headline">
-              {{ editingVoucherId() ? ('Cập Nhật Mã ' + editingVoucher()?.code) : 'Tạo Mã Giảm Giá' }}
-            </h2>
-          </div>
-          <button
-            type="button"
-            class="admin-vouchers__drawer-close"
-            (click)="closeDrawer()"
-            aria-label="Đóng">
-            <span class="material-symbols-outlined">close</span>
-          </button>
-        </header>
+ <!-- 5. SLIDE-OVER DRAWER: TẠO MỚI / CHỈNH SỬA MÃ GIẢM GIÁ (Reactive Forms — 100% ERD 3.2) -->
+ @if (isDrawerOpen()) {
+ <div class="admin-vouchers__drawer-backdrop" (click)="closeDrawer()" role="presentation">
+ <aside
+ class="admin-vouchers__drawer"
+ role="dialog"
+ aria-modal="true"
+ aria-labelledby="voucherDrawerTitle"
+ (click)="$event.stopPropagation()">
+ <header class="admin-vouchers__drawer-header">
+ <div>
+ <span class="admin-vouchers__drawer-eyebrow font-label">
+ {{ editingVoucherId() ? 'CHỈNH SỬA MÃ ƯU ĐÃI' : 'PHÁT HÀNH MÃ ƯU ĐÃI MỚI' }}
+ </span>
+ <h2 id="voucherDrawerTitle" class="admin-vouchers__drawer-title font-headline">
+ {{ editingVoucherId() ? ('Cập Nhật Mã ' + editingVoucher()?.code) : 'Tạo Mã Giảm Giá' }}
+ </h2>
+ </div>
+ <button
+ type="button"
+ class="admin-vouchers__drawer-close"
+ (click)="closeDrawer()"
+ aria-label="Đóng">
+ <span class="material-symbols-outlined" aria-hidden="true">close</span>
+ </button>
+ </header>
 
-        <form class="admin-vouchers__drawer-body" [formGroup]="voucherForm" (ngSubmit)="submitVoucherForm()">
-          <!-- Live Voucher Ticket Preview -->
-          <div class="admin-vouchers__preview-ticket">
-            <div class="admin-vouchers__preview-left">
-              <span class="admin-vouchers__preview-tag font-label">AUTHENTIC PRIVILEGE</span>
-              <strong class="admin-vouchers__preview-code font-mono">
-                {{ (formPreview().code || 'VOUCHER').toUpperCase() }}
-              </strong>
-              <span class="admin-vouchers__preview-title">
-                {{ formPreview().title || 'Tên chương trình ưu đãi' }}
-              </span>
-            </div>
-            <div class="admin-vouchers__preview-right">
-              <strong class="admin-vouchers__preview-val font-mono">
-                @if (formPreview().discountType === 'PERCENTAGE') {
-                  -{{ formPreview().discountValue || 0 }}%
-                } @else {
-                  -{{ (formPreview().discountValue || 0) | currencyVnd }}
-                }
-              </strong>
-              <span class="admin-vouchers__preview-cond">
-                {{ (formPreview().minOrderValue || 0) > 0 ? ('Đơn từ ' + ((formPreview().minOrderValue || 0) | currencyVnd)) : 'Mọi đơn hàng' }}
-              </span>
-            </div>
-          </div>
+ <form class="admin-vouchers__drawer-body" [formGroup]="voucherForm" (ngSubmit)="submitVoucherForm()">
+ <!-- Live Voucher Ticket Preview -->
+ <div class="admin-vouchers__preview-ticket">
+ <div class="admin-vouchers__preview-left">
+ <span class="admin-vouchers__preview-tag font-label">AUTHENTIC PRIVILEGE</span>
+ <strong class="admin-vouchers__preview-code font-mono">
+ {{ (formPreview().code || 'VOUCHER').toUpperCase() }}
+ </strong>
+ <span class="admin-vouchers__preview-title">
+ {{ formPreview().title || 'Tên chương trình ưu đãi' }}
+ </span>
+ </div>
+ <div class="admin-vouchers__preview-right">
+ <strong class="admin-vouchers__preview-val font-mono">
+ @if (formPreview().discountType === 'PERCENTAGE') {
+ -{{ formPreview().discountValue || 0 }}%
+ } @else {
+ -{{ (formPreview().discountValue || 0) | currencyVnd }}
+ }
+ </strong>
+ <span class="admin-vouchers__preview-cond">
+ {{ (formPreview().minOrderValue || 0) > 0 ? ('Đơn từ ' + ((formPreview().minOrderValue || 0) | currencyVnd)) : 'Mọi đơn hàng' }}
+ </span>
+ </div>
+ </div>
 
-          @if (formError()) {
-            <div class="admin-vouchers__form-error" role="alert">{{ formError() }}</div>
-          }
+ @if (formError()) {
+ <div class="admin-vouchers__form-error" role="alert">{{ formError() }}</div>
+ }
 
-          <!-- Code + Quick Generator -->
-          <div class="admin-vouchers__field">
-            <label for="vCodeInput">Mã Voucher *</label>
-            <div class="admin-vouchers__code-input-row">
-              <input
-                id="vCodeInput"
-                type="text"
-                class="font-mono uppercase"
-                placeholder="VD: PRIVE200K, DISCOVERY15"
-                formControlName="code" />
-              <button
-                type="button"
-                class="admin-vouchers__gen-btn font-label"
-                (click)="generateRandomCode()">
-                Sinh Mã
-              </button>
-            </div>
-          </div>
+ <!-- Code + Quick Generator -->
+ <div class="admin-vouchers__field">
+ <label for="vCodeInput">Mã Voucher *</label>
+ <div class="admin-vouchers__code-input-row">
+ <input
+ id="vCodeInput"
+ type="text"
+ class="font-mono uppercase"
+ placeholder="VD: PRIVE200K, DISCOVERY15"
+ formControlName="code" />
+ <button
+ type="button"
+ class="admin-vouchers__gen-btn font-label"
+ (click)="generateRandomCode()">
+ Sinh Mã
+ </button>
+ </div>
+ </div>
 
-          <!-- Title -->
-          <div class="admin-vouchers__field">
-            <label for="vTitleInput">Tên chương trình *</label>
-            <input
-              id="vTitleInput"
-              type="text"
-              placeholder="VD: Ưu đãi thành viên Privé tháng 11"
-              formControlName="title" />
-          </div>
+ <!-- Title -->
+ <div class="admin-vouchers__field">
+ <label for="vTitleInput">Tên chương trình *</label>
+ <input
+ id="vTitleInput"
+ type="text"
+ placeholder="VD: Ưu đãi thành viên Privé tháng 11"
+ formControlName="title" />
+ </div>
 
-          <!-- Description (ERD Table 3.2 `description`) -->
-          <div class="admin-vouchers__field">
-            <label for="vDescInput">Mô tả chi tiết</label>
-            <textarea
-              id="vDescInput"
-              rows="2"
-              placeholder="Ghi chú phạm vi áp dụng hoặc thông điệp hiển thị cho khách hàng..."
-              formControlName="description"></textarea>
-          </div>
+ <!-- Description (ERD Table 3.2 `description`) -->
+ <div class="admin-vouchers__field">
+ <label for="vDescInput">Mô tả chi tiết</label>
+ <textarea
+ id="vDescInput"
+ rows="2"
+ placeholder="Ghi chú phạm vi áp dụng hoặc thông điệp hiển thị cho khách hàng..."
+ formControlName="description"></textarea>
+ </div>
 
-          <!-- Discount Type Segmented -->
-          <div class="admin-vouchers__field">
-            <label>Loại giảm giá *</label>
-            <div class="admin-vouchers__type-toggle">
-              <button
-                type="button"
-                class="admin-vouchers__type-btn"
-                [class.admin-vouchers__type-btn--active]="formPreview().discountType === 'PERCENTAGE'"
-                (click)="setDiscountType('PERCENTAGE')">
-                Theo phần trăm (%)
-              </button>
-              <button
-                type="button"
-                class="admin-vouchers__type-btn"
-                [class.admin-vouchers__type-btn--active]="formPreview().discountType === 'FIXED_AMOUNT'"
-                (click)="setDiscountType('FIXED_AMOUNT')">
-                Số tiền cố định (₫)
-              </button>
-            </div>
-          </div>
+ <!-- Discount Type Segmented -->
+ <div class="admin-vouchers__field">
+ <label>Loại giảm giá *</label>
+ <div class="admin-vouchers__type-toggle">
+ <button
+ type="button"
+ class="admin-vouchers__type-btn"
+ [class.admin-vouchers__type-btn--active]="formPreview().discountType === 'PERCENTAGE'"
+ (click)="setDiscountType('PERCENTAGE')">
+ Theo phần trăm (%)
+ </button>
+ <button
+ type="button"
+ class="admin-vouchers__type-btn"
+ [class.admin-vouchers__type-btn--active]="formPreview().discountType === 'FIXED_AMOUNT'"
+ (click)="setDiscountType('FIXED_AMOUNT')">
+ Số tiền cố định (₫)
+ </button>
+ </div>
+ </div>
 
-          <!-- Discount Value + Conditional Max Discount -->
-          <div class="admin-vouchers__field-row">
-            <div class="admin-vouchers__field">
-              <label for="vDiscountVal">
-                {{ formPreview().discountType === 'PERCENTAGE' ? 'Mức giảm (%) *' : 'Số tiền giảm (VNĐ) *' }}
-              </label>
-              <input
-                id="vDiscountVal"
-                type="number"
-                class="font-mono"
-                min="1"
-                [attr.max]="formPreview().discountType === 'PERCENTAGE' ? 100 : null"
-                formControlName="discountValue" />
-            </div>
+ <!-- Discount Value + Conditional Max Discount -->
+ <div class="admin-vouchers__field-row">
+ <div class="admin-vouchers__field">
+ <label for="vDiscountVal">
+ {{ formPreview().discountType === 'PERCENTAGE' ? 'Mức giảm (%) *' : 'Số tiền giảm (VNĐ) *' }}
+ </label>
+ <input
+ id="vDiscountVal"
+ type="number"
+ class="font-mono"
+ min="1"
+ [attr.max]="formPreview().discountType === 'PERCENTAGE' ? 100 : null"
+ formControlName="discountValue" />
+ </div>
 
-            @if (formPreview().discountType === 'PERCENTAGE') {
-              <div class="admin-vouchers__field">
-                <label for="vMaxDiscount">Giảm tối đa (VNĐ)</label>
-                <input
-                  id="vMaxDiscount"
-                  type="number"
-                  class="font-mono"
-                  min="0"
-                  placeholder="VD: 300000"
-                  formControlName="maxDiscount" />
-              </div>
-            }
-          </div>
+ @if (formPreview().discountType === 'PERCENTAGE') {
+ <div class="admin-vouchers__field">
+ <label for="vMaxDiscount">Giảm tối đa (VNĐ)</label>
+ <input
+ id="vMaxDiscount"
+ type="number"
+ class="font-mono"
+ min="0"
+ placeholder="VD: 300000"
+ formControlName="maxDiscount" />
+ </div>
+ }
+ </div>
 
-          <!-- Min Order Value + Usage Limit -->
-          <div class="admin-vouchers__field-row">
-            <div class="admin-vouchers__field">
-              <label for="vMinOrder">Đơn hàng tối thiểu (VNĐ)</label>
-              <input
-                id="vMinOrder"
-                type="number"
-                class="font-mono"
-                min="0"
-                formControlName="minOrderValue" />
-            </div>
+ <!-- Min Order Value + Usage Limit -->
+ <div class="admin-vouchers__field-row">
+ <div class="admin-vouchers__field">
+ <label for="vMinOrder">Đơn hàng tối thiểu (VNĐ)</label>
+ <input
+ id="vMinOrder"
+ type="number"
+ class="font-mono"
+ min="0"
+ formControlName="minOrderValue" />
+ </div>
 
-            <div class="admin-vouchers__field">
-              <label for="vUsageLimit">Giới hạn lượt dùng *</label>
-              <input
-                id="vUsageLimit"
-                type="number"
-                class="font-mono"
-                min="1"
-                formControlName="usageLimit" />
-            </div>
-          </div>
+ <div class="admin-vouchers__field">
+ <label for="vUsageLimit">Giới hạn lượt dùng *</label>
+ <input
+ id="vUsageLimit"
+ type="number"
+ class="font-mono"
+ min="1"
+ formControlName="usageLimit" />
+ </div>
+ </div>
 
-          <!-- Real Date Pickers (start_date & expiry_date) -->
-          <div class="admin-vouchers__field-row">
-            <div class="admin-vouchers__field">
-              <label for="vStartDate">Ngày bắt đầu *</label>
-              <input id="vStartDate" type="date" class="font-mono" formControlName="startDate" />
-            </div>
+ <!-- Real Date Pickers (start_date & expiry_date) -->
+ <div class="admin-vouchers__field-row">
+ <div class="admin-vouchers__field">
+ <label for="vStartDate">Ngày bắt đầu *</label>
+ <input id="vStartDate" type="date" class="font-mono" formControlName="startDate" />
+ </div>
 
-            <div class="admin-vouchers__field">
-              <label for="vEndDate">Ngày hết hạn *</label>
-              <input id="vEndDate" type="date" class="font-mono" formControlName="endDate" />
-            </div>
-          </div>
+ <div class="admin-vouchers__field">
+ <label for="vEndDate">Ngày hết hạn *</label>
+ <input id="vEndDate" type="date" class="font-mono" formControlName="endDate" />
+ </div>
+ </div>
 
-          <!-- Active Switch -->
-          <label class="admin-vouchers__switch-row">
-            <input type="checkbox" formControlName="isActive" />
-            <span>Kích hoạt mã giảm giá ngay sau khi lưu</span>
-          </label>
+ <!-- Active Switch -->
+ <label class="admin-vouchers__switch-row">
+ <input type="checkbox" formControlName="isActive" />
+ <span>Kích hoạt mã giảm giá ngay sau khi lưu</span>
+ </label>
 
-          <!-- Real Applied Orders List (Edit mode — ERD 3.3 orders.voucher_id) -->
-          @if (editingVoucher(); as ev) {
-            <div class="admin-vouchers__applied-orders">
-              <div class="admin-vouchers__applied-head">
-                <strong>Đơn hàng đã áp dụng mã ({{ ev.appliedOrders.length }})</strong>
-                <a routerLink="/admin/orders" class="admin-vouchers__applied-link">Xem tất cả đơn →</a>
-              </div>
-              @if (ev.appliedOrders.length === 0) {
-                <p class="admin-vouchers__applied-empty">Chưa có đơn hàng nào ghi nhận áp dụng mã này.</p>
-              } @else {
-                <div class="admin-vouchers__applied-list">
-                  @for (ord of ev.appliedOrders.slice(0, 5); track ord.id) {
-                    <div class="admin-vouchers__applied-item">
-                      <div>
-                        <strong class="font-mono">{{ ord.id }}</strong>
-                        <span class="block text-[11px] text-secondary">{{ ord.customer.name }}</span>
-                      </div>
-                      <div class="text-right font-mono">
-                        <strong>{{ ord.finalTotal | currencyVnd }}</strong>
-                        <span class="block text-[11px] text-error">-{{ (ord.discountAmount || 0) | currencyVnd }}</span>
-                      </div>
-                    </div>
-                  }
-                </div>
-              }
-            </div>
-          }
+ <!-- Real Applied Orders List (Edit mode — ERD 3.3 orders.voucher_id) -->
+ @if (editingVoucher(); as ev) {
+ <div class="admin-vouchers__applied-orders">
+ <div class="admin-vouchers__applied-head">
+ <strong>Đơn hàng đã áp dụng mã ({{ ev.appliedOrders.length }})</strong>
+ <a routerLink="/admin/orders" class="admin-vouchers__applied-link">Xem tất cả đơn →</a>
+ </div>
+ @if (ev.appliedOrders.length === 0) {
+ <p class="admin-vouchers__applied-empty">Chưa có đơn hàng nào ghi nhận áp dụng mã này.</p>
+ } @else {
+ <div class="admin-vouchers__applied-list">
+ @for (ord of ev.appliedOrders.slice(0, 5); track ord.id) {
+ <div class="admin-vouchers__applied-item">
+ <div>
+ <strong class="font-mono">{{ ord.id }}</strong>
+ <span class="block text-[11px] text-secondary">{{ ord.customer.name }}</span>
+ </div>
+ <div class="text-right font-mono">
+ <strong>{{ ord.finalTotal | currencyVnd }}</strong>
+ <span class="block text-[11px] text-error">-{{ (ord.discountAmount || 0) | currencyVnd }}</span>
+ </div>
+ </div>
+ }
+ </div>
+ }
+ </div>
+ }
 
-          <footer class="admin-vouchers__drawer-footer">
-            <button type="button" class="admin-vouchers__btn-secondary" (click)="closeDrawer()">
-              Hủy Bỏ
-            </button>
-            <button type="submit" class="admin-vouchers__btn-primary" [disabled]="isSaving()">
-              <span class="material-symbols-outlined text-[17px]">save</span>
-              <span>{{ isSaving() ? 'Đang Lưu...' : (editingVoucherId() ? 'Lưu Thay Đổi' : 'Tạo Mã Giảm Giá') }}</span>
-            </button>
-          </footer>
-        </form>
-      </aside>
-    </div>
-  }
+ <footer class="admin-vouchers__drawer-footer">
+ <button type="button" class="admin-vouchers__btn-secondary" (click)="closeDrawer()">
+ Hủy Bỏ
+ </button>
+ <button type="submit" class="admin-vouchers__btn-primary" [disabled]="isSaving()">
+ <span class="material-symbols-outlined text-[17px]" aria-hidden="true">save</span>
+ <span>{{ isSaving() ? 'Đang Lưu...' : (editingVoucherId() ? 'Lưu Thay Đổi' : 'Tạo Mã Giảm Giá') }}</span>
+ </button>
+ </footer>
+ </form>
+ </aside>
+ </div>
+ }
 
-  <!-- 6. Delete Confirmation Modal -->
-  @if (pendingDeleteVoucher(); as del) {
-    <div class="admin-vouchers__modal-backdrop" (click)="cancelDelete()" role="presentation">
-      <section
-        class="admin-vouchers__confirm-modal"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="deleteVoucherTitle"
-        (click)="$event.stopPropagation()">
-        <h2 id="deleteVoucherTitle" class="admin-vouchers__confirm-title font-headline">
-          Xác nhận xóa mã {{ del.code }}?
-        </h2>
-        <p class="admin-vouchers__confirm-desc">
-          Mã giảm giá <strong>{{ del.title }}</strong> (đã dùng {{ del.usedCount }}/{{ del.usageLimit }} lượt) sẽ bị xóa khỏi hệ thống. Các đơn hàng cũ đã áp dụng mã vẫn giữ nguyên lịch sử.
-        </p>
-        <footer class="admin-vouchers__confirm-actions">
-          <button type="button" class="admin-vouchers__btn-secondary" (click)="cancelDelete()">
-            Giữ Lại
-          </button>
-          <button
-            type="button"
-            class="admin-vouchers__btn-danger"
-            [disabled]="isDeleting()"
-            (click)="confirmDelete()">
-            {{ isDeleting() ? 'Đang Xóa...' : 'Xác Nhận Xóa' }}
-          </button>
-        </footer>
-      </section>
-    </div>
-  }
+ <!-- 6. Delete Confirmation Modal -->
+ @if (pendingDeleteVoucher(); as del) {
+ <div class="admin-vouchers__modal-backdrop" (click)="cancelDelete()" role="presentation">
+ <section
+ class="admin-vouchers__confirm-modal"
+ role="dialog"
+ aria-modal="true"
+ aria-labelledby="deleteVoucherTitle"
+ (click)="$event.stopPropagation()">
+ <h2 id="deleteVoucherTitle" class="admin-vouchers__confirm-title font-headline">
+ Xác nhận xóa mã {{ del.code }}?
+ </h2>
+ <p class="admin-vouchers__confirm-desc">
+ Mã giảm giá <strong>{{ del.title }}</strong> (đã dùng {{ del.usedCount }}/{{ del.usageLimit }} lượt) sẽ bị xóa khỏi hệ thống. Các đơn hàng cũ đã áp dụng mã vẫn giữ nguyên lịch sử.
+ </p>
+ <footer class="admin-vouchers__confirm-actions">
+ <button type="button" class="admin-vouchers__btn-secondary" (click)="cancelDelete()">
+ Giữ Lại
+ </button>
+ <button
+ type="button"
+ class="admin-vouchers__btn-danger"
+ [disabled]="isDeleting()"
+ (click)="confirmDelete()">
+ {{ isDeleting() ? 'Đang Xóa...' : 'Xác Nhận Xóa' }}
+ </button>
+ </footer>
+ </section>
+ </div>
+ }
 
-  @if (toastMessage()) {
-    <div class="admin-vouchers__toast" role="status" aria-live="polite">
-      <span class="material-symbols-outlined text-[18px]">check_circle</span>
-      <span>{{ toastMessage() }}</span>
-    </div>
-  }
+ @if (toastMessage()) {
+ <div class="admin-vouchers__toast" role="status" aria-live="polite">
+ <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check_circle</span>
+ <span>{{ toastMessage() }}</span>
+ </div>
+ }
 </div>

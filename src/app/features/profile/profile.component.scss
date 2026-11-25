@@ -8,7 +8,7 @@
 .profile-page {
   background-color: $color-surface;
   color: $text-primary;
-  min-height: 100vh;
+  min-height: 100dvh;
   padding-bottom: $space-2xl;
 
   &__container {
@@ -2542,8 +2542,7 @@
     height: 28px;
     border-radius: 50%;
     background-color: rgba(255, 255, 255, 0.85);
-    backdrop-filter: blur(4px);
-    border: none;
+border: none;
     display: flex;
     align-items: center;
     justify-content: center;

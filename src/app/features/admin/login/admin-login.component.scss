@@ -1,62 +1,36 @@
 .admin-login-page {
-  min-height: 100vh;
+  min-height: 100dvh;
   width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: radial-gradient(ellipse at center, #1a1612 0%, #0d0b09 60%, #050403 100%);
+  background-color: #141210;
   position: relative;
   overflow: hidden;
   padding: 24px;
   font-family: inherit;
   color: #f5f2eb;
-
-  &__glow {
-    position: absolute;
-    width: 600px;
-    height: 600px;
-    border-radius: 50%;
-    pointer-events: none;
-    filter: blur(140px);
-    opacity: 0.18;
-
-    &--top {
-      top: -200px;
-      left: 15%;
-      background: #c5a059;
-    }
-
-    &--bottom {
-      bottom: -200px;
-      right: 15%;
-      background: #b8860b;
-    }
-  }
 }
 
 .admin-login-container {
   width: 100%;
-  max-width: 520px;
+  max-width: 480px;
   position: relative;
   z-index: 10;
 }
 
 .admin-login-card {
-  background: rgba(26, 23, 20, 0.85);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  border: 1px solid rgba(197, 160, 89, 0.25);
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65), 0 0 1px rgba(197, 160, 89, 0.5);
-  border-radius: 20px;
+  background: #1c1916;
+  border: 1px solid rgba(197, 153, 72, 0.28);
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.45);
+  border-radius: 0;
   padding: 40px;
   display: flex;
   flex-direction: column;
   gap: 24px;
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
 
   @media (max-width: 640px) {
     padding: 28px 20px;
-    border-radius: 16px;
   }
 }
 
@@ -79,7 +53,6 @@
   width: 64px;
   height: 64px;
   object-fit: contain;
-  filter: drop-shadow(0 4px 12px rgba(197, 160, 89, 0.4));
 }
 
 .admin-login-badge {
@@ -87,11 +60,11 @@
   letter-spacing: 2px;
   font-weight: 700;
   text-transform: uppercase;
-  color: #c5a059;
-  background: rgba(197, 160, 89, 0.12);
-  border: 1px solid rgba(197, 160, 89, 0.3);
+  color: #c59948;
+  background: rgba(197, 153, 72, 0.1);
+  border: 1px solid rgba(197, 153, 72, 0.3);
   padding: 4px 12px;
-  border-radius: 999px;
+  border-radius: 0;
 }
 
 .admin-login-title {
@@ -174,7 +147,7 @@
     font-size: 12px;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease-out, color 0.2s ease-out, background-color 0.2s ease-out, border-color 0.2s ease-out;
 
     &:hover {
       background: rgba(197, 160, 89, 0.28);
@@ -360,7 +333,7 @@
   letter-spacing: 0.5px;
   cursor: pointer;
   box-shadow: 0 4px 16px rgba(197, 160, 89, 0.35);
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease-out, color 0.2s ease-out, background-color 0.2s ease-out, border-color 0.2s ease-out;
   margin-top: 8px;
 
   &:hover:not(:disabled) {

@@ -13,7 +13,7 @@
   background-color: $color-surface;
   color: $text-primary;
   font-family: $font-sans;
-  min-height: calc(100vh - 200px);
+  min-height: calc(100dvh - 200px);
   padding-bottom: $space-2xl;
 
   &__container {
@@ -2185,7 +2185,7 @@
   border: 1px dashed rgba(140, 94, 40, 0.3);
   color: $text-primary;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.15s ease-out, color 0.15s ease-out, background-color 0.15s ease-out, border-color 0.15s ease-out;
   border-radius: 2px;
 
   strong {
@@ -4153,11 +4153,10 @@
   top: 0;
   left: 0;
   width: 100vw;
-  height: 100vh;
+  height: 100dvh;
   z-index: 2000;
   background-color: rgba(20, 18, 16, 0.78);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+-webkit-backdrop-filter: blur(8px);
   display: flex;
   align-items: center;
   justify-content: center;

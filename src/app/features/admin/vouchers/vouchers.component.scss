@@ -34,7 +34,7 @@
   }
 
   &__title {
-    font-size: 22px;
+    font-size: 1.625rem;
     font-weight: 700;
     letter-spacing: -0.01em;
     color: $color-obsidian;
@@ -168,7 +168,7 @@
   }
 
   &__kpi-value {
-    font-size: 24px;
+    font-size: 1.625rem;
     font-weight: 700;
     color: $color-obsidian;
     line-height: 1.15;
@@ -580,7 +580,7 @@
   &__drawer {
     width: 100%;
     max-width: 600px;
-    max-height: calc(100vh - 48px);
+    max-height: calc(100dvh - 48px);
     height: auto;
     background-color: #fcf9f4;
     border: 1px solid rgba($color-obsidian, 0.12);

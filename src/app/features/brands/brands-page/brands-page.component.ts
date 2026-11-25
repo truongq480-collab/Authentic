@@ -186,9 +186,10 @@ export class BrandsPageComponent implements OnInit {
         iconicScents: brandProducts.map((p) => p.name).slice(0, 3),
         productCountText: `${brandProducts.length} Mùi (Fullbox & Decant)`,
         image:
+          brandProducts[0]?.thumbnail ||
           b.bannerImage ||
           b.banner ||
-          'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?q=80&w=1200&auto=format&fit=crop',
+          '/images/hero-main-authentic.jpg',
       };
     });
   });

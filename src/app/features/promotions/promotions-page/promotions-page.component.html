@@ -6,7 +6,7 @@
     role="status"
     aria-live="polite"
   >
-    <span class="material-symbols-outlined promotions__toast-icon">check_circle</span>
+    <span class="material-symbols-outlined promotions__toast-icon" aria-hidden="true">check_circle</span>
     <span class="promotions__toast-text">{{ toastMessage() }}</span>
   </div>
 
@@ -35,11 +35,11 @@
 
         <div class="promotions__header-badges">
           <div class="promotions__header-badge">
-            <span class="material-symbols-outlined promotions__badge-icon">verified</span>
+            <span class="material-symbols-outlined promotions__badge-icon" aria-hidden="true">verified</span>
             <span>100% Phân Phối Chính Hãng</span>
           </div>
           <div class="promotions__header-badge">
-            <span class="material-symbols-outlined promotions__badge-icon">local_shipping</span>
+            <span class="material-symbols-outlined promotions__badge-icon" aria-hidden="true">local_shipping</span>
             <span>Freeship Đơn Từ 1.000.000đ</span>
           </div>
         </div>
@@ -64,13 +64,13 @@
             </h2>
 
             <p class="promotions__hero-lead">
-              Nhận ngay <strong class="promotions__text-highlight">Voucher 200.000đ</strong> khi đặt đơn chiết đầu tiên, tặng kèm 01 ống thử Discovery 2ml tự chọn cho mỗi đơn hàng từ 1.200.000đ. Giảm thêm 10% khi thanh toán qua Apple Pay hoặc VietQR chuyển khoản.
+              Nhận ngay <strong class="promotions__text-highlight">Voucher 200.000đ</strong> khi đặt đơn chiết đầu tiên, tặng kèm 01 ống thử Discovery 2ml tự chọn cho mỗi đơn hàng từ 1.200.000đ. Hỗ trợ thanh toán linh hoạt qua VietQR 24/7, Thẻ Visa/Mastercard và COD toàn quốc.
             </p>
 
             <!-- Flash Countdown Component -->
             <div class="promotions__countdown">
               <div class="promotions__countdown-header">
-                <span class="material-symbols-outlined promotions__countdown-icon">timer</span>
+                <span class="material-symbols-outlined promotions__countdown-icon" aria-hidden="true">timer</span>
                 <span class="promotions__countdown-label">Kết thúc sau:</span>
               </div>
 
@@ -104,7 +104,7 @@
           <div class="promotions__hero-actions">
             <a href="#featured-deals" class="promotions__btn promotions__btn--primary">
               <span>Khám Phá Ưu Đãi Ngay</span>
-              <span class="material-symbols-outlined promotions__btn-icon">arrow_forward</span>
+              <span class="material-symbols-outlined promotions__btn-icon" aria-hidden="true">arrow_forward</span>
             </a>
             <button
               type="button"
@@ -119,7 +119,7 @@
         <!-- Right Visual Showcase Column -->
         <div class="promotions__hero-right">
           <img
-            src="https://lh3.googleusercontent.com/aida-public/AB6AXuAxoJ5PoSwMj13lpDB1L7rjWcgun-OWIagOU5c0aTQUreL8D_5hjVcutQzpgeyWxKMBnTfrb5aQZSEpd8ioAvOxZK1gOms7A9uc4eugU0UHRQoMb78DyXNPWVfrI6rfz6A3ri6SvPpwqsvH6h1DFFIYEpi5Y3213W0Nb_kmxiDGwNLkjPLGq1iPSNYVwiuJ0Qv1V-pWNGE79VLeaLY3k50SV9phlKZ60NCLPmtRml-X9Y6IleXleXiPRg"
+            src="/images/promo-trio-authentic.jpg"
             alt="Artisanal perfume glass flacons on travertine stone block"
             class="promotions__hero-img"
           />
@@ -131,7 +131,7 @@
           </div>
 
           <div class="promotions__hero-float-bottom">
-            <span class="material-symbols-outlined promotions__float-icon">local_shipping</span>
+            <span class="material-symbols-outlined promotions__float-icon" aria-hidden="true">local_shipping</span>
             <span>Freeship Đơn Từ 1 Triệu</span>
           </div>
         </div>
@@ -336,7 +336,7 @@
                 >
                   {{ tier.step }}
                 </span>
-                <span class="material-symbols-outlined promotions__tier-icon">{{ tier.icon }}</span>
+                <span class="material-symbols-outlined promotions__tier-icon" aria-hidden="true">{{ tier.icon }}</span>
               </div>
 
               <div class="promotions__tier-threshold">
@@ -352,7 +352,7 @@
               <ul class="promotions__tier-benefits">
                 @for (benefit of tier.benefits; track benefit) {
                   <li class="promotions__tier-benefit-item">
-                    <span class="material-symbols-outlined promotions__tier-check">check</span>
+                    <span class="material-symbols-outlined promotions__tier-check" aria-hidden="true">check</span>
                     <span>{{ benefit }}</span>
                   </li>
                 }
@@ -387,7 +387,7 @@
           <div class="promotions__vip-card">
             <div class="promotions__vip-card-head">
               <div class="promotions__vip-icon-box">
-                <span class="material-symbols-outlined">sync_alt</span>
+                <span class="material-symbols-outlined" aria-hidden="true">sync_alt</span>
               </div>
               <div>
                 <h4 class="promotions__vip-card-title">Đổi Ngang Trải Nghiệm</h4>
@@ -402,7 +402,7 @@
           <div class="promotions__vip-card">
             <div class="promotions__vip-card-head">
               <div class="promotions__vip-icon-box promotions__vip-icon-box--alt">
-                <span class="material-symbols-outlined">loyalty</span>
+                <span class="material-symbols-outlined" aria-hidden="true">loyalty</span>
               </div>
               <div>
                 <h4 class="promotions__vip-card-title">Đặc Quyền Tích Điểm AUTHENTIC Club</h4>
@@ -435,7 +435,7 @@
                   <span
                     class="material-symbols-outlined promotions__accordion-icon"
                     [class.promotions__accordion-icon--open]="activeFaqId() === faq.id"
-                  >
+                   aria-hidden="true">
                     expand_more
                   </span>
                 </button>
@@ -452,7 +452,7 @@
           <!-- Assistance Bar -->
           <div class="promotions__assist-bar">
             <div class="promotions__assist-text">
-              <span class="material-symbols-outlined promotions__assist-icon">support_agent</span>
+              <span class="material-symbols-outlined promotions__assist-icon" aria-hidden="true">support_agent</span>
               <span>Cần tư vấn mùi hương phù hợp với sở thích của bạn?</span>
             </div>
             <a routerLink="/products" class="promotions__assist-link">
@@ -482,7 +482,7 @@
           (click)="closeRulesModal()"
           aria-label="Đóng điều kiện áp dụng"
         >
-          <span class="material-symbols-outlined">close</span>
+          <span class="material-symbols-outlined" aria-hidden="true">close</span>
         </button>
 
         <div class="promotions__modal-header">

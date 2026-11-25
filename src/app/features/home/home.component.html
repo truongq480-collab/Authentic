@@ -540,7 +540,7 @@
             role="status"
           >
             <div class="discovery-tray__feedback-left">
-              <span class="material-symbols-outlined discovery-tray__feedback-icon">
+              <span class="material-symbols-outlined discovery-tray__feedback-icon" aria-hidden="true">
                 {{ coffretFeedback().icon }}
               </span>
               <div class="discovery-tray__feedback-content">
@@ -556,7 +556,7 @@
                 (click)="clearCoffret()"
                 title="Làm trống khay để chọn lại từ đầu"
               >
-                <span class="material-symbols-outlined text-[16px]">delete_sweep</span>
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">delete_sweep</span>
                 <span>Làm trống khay</span>
               </button>
             }

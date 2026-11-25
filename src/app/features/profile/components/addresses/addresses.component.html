@@ -19,7 +19,7 @@
   <header class="profile-addresses__header">
     <div class="profile-addresses__title-group">
       <div class="profile-addresses__eyebrow">
-        <span class="material-symbols-outlined profile-addresses__eyebrow-icon">distance</span>
+        <span class="material-symbols-outlined profile-addresses__eyebrow-icon" aria-hidden="true">distance</span>
         <span>DANH MỤC GIAO NHẬN THƯỢNG KHÁCH</span>
       </div>
       <h1 class="profile-addresses__title">
@@ -34,7 +34,7 @@
       type="button"
       class="profile-addresses__btn-add"
       (click)="openAddAddressForm()">
-      <span class="material-symbols-outlined">add_location_alt</span>
+      <span class="material-symbols-outlined" aria-hidden="true">add_location_alt</span>
       <span>+ Thêm địa chỉ mới</span>
     </button>
   </header>
@@ -62,7 +62,7 @@
               }
               @if (addr.isVerified) {
                 <span class="profile-addresses__badge-verified">
-                  <span class="material-symbols-outlined text-[13px]">verified</span>
+                  <span class="material-symbols-outlined text-[13px]" aria-hidden="true">verified</span>
                   <span>Đã xác minh</span>
                 </span>
               }
@@ -92,7 +92,7 @@
                   Đặc Quyền Hội Viên Gold
                 </span>
                 <span class="profile-addresses__salon-tag">
-                  <span class="material-symbols-outlined text-[14px]">storefront</span>
+                  <span class="material-symbols-outlined text-[14px]" aria-hidden="true">storefront</span>
                   <span>Trải Nghiệm Chiết Hương Vô Trùng Tận Mắt</span>
                 </span>
               }
@@ -106,7 +106,7 @@
                 type="button"
                 class="profile-addresses__action-btn profile-addresses__action-btn--booking"
                 (click)="openSalonBookingModal(addr)">
-                <span class="material-symbols-outlined text-[16px]">event</span>
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">event</span>
                 <span>Đặt Lịch Thử Mùi & Lấy Hàng</span>
               </button>
             } @else {
@@ -115,7 +115,7 @@
                   type="button"
                   class="profile-addresses__action-btn profile-addresses__action-btn--default"
                   (click)="setDefaultAddress(addr.id)">
-                  <span class="material-symbols-outlined text-[15px]">check_circle</span>
+                  <span class="material-symbols-outlined text-[15px]" aria-hidden="true">check_circle</span>
                   <span>Đặt làm mặc định</span>
                 </button>
               }
@@ -123,7 +123,7 @@
                 type="button"
                 class="profile-addresses__action-btn profile-addresses__action-btn--edit"
                 (click)="openEditAddressForm(addr)">
-                <span class="material-symbols-outlined text-[15px]">edit</span>
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">edit</span>
                 <span>Chỉnh sửa</span>
               </button>
               @if (!addr.isDefault) {
@@ -131,7 +131,7 @@
                   type="button"
                   class="profile-addresses__action-btn profile-addresses__action-btn--delete"
                   (click)="deleteAddress(addr.id, addr.recipientName)">
-                  <span class="material-symbols-outlined text-[15px]">delete</span>
+                  <span class="material-symbols-outlined text-[15px]" aria-hidden="true">delete</span>
                   <span>Xóa</span>
                 </button>
               }
@@ -142,7 +142,7 @@
         <!-- Address Text Content -->
         <div class="profile-addresses__card-body">
           <div class="profile-addresses__detail-row">
-            <span class="material-symbols-outlined profile-addresses__detail-icon">
+            <span class="material-symbols-outlined profile-addresses__detail-icon" aria-hidden="true">
               @if (addr.isSalonPickup) {
                 local_convenience_store
               } @else if (addr.addressType === 'office') {
@@ -162,7 +162,7 @@
           <!-- Logistics Special Instructions Box -->
           @if (addr.handlingInstructions) {
             <div class="profile-addresses__logistics-note">
-              <span class="material-symbols-outlined profile-addresses__logistics-icon">ac_unit</span>
+              <span class="material-symbols-outlined profile-addresses__logistics-icon" aria-hidden="true">ac_unit</span>
               <div class="profile-addresses__logistics-text">
                 <strong class="profile-addresses__logistics-title">Chỉ dẫn chuyên viên giao nhận L'Élixir Express:</strong>
                 "{{ addr.handlingInstructions }}"
@@ -173,7 +173,7 @@
           <!-- Salon Privé Exclusive Ceremony Note -->
           @if (addr.salonExclusiveNote) {
             <div class="profile-addresses__salon-ceremony">
-              <span class="material-symbols-outlined profile-addresses__ceremony-icon">award_star</span>
+              <span class="material-symbols-outlined profile-addresses__ceremony-icon" aria-hidden="true">award_star</span>
               <div class="profile-addresses__ceremony-text">
                 <strong class="profile-addresses__ceremony-title">Quy trình bàn giao độc quyền tại Salon:</strong>
                 {{ addr.salonExclusiveNote }}
@@ -206,7 +206,7 @@
         class="profile-addresses__form-close"
         (click)="cancelForm()"
         aria-label="Đóng biểu mẫu">
-        <span class="material-symbols-outlined text-[18px]">close</span>
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
         <span class="profile-addresses__close-text">Đóng</span>
       </button>
     </div>
@@ -234,7 +234,7 @@
             Số điện thoại liên lạc <span class="profile-addresses__required">*</span>
           </label>
           <div class="profile-addresses__input-wrap">
-            <span class="material-symbols-outlined profile-addresses__input-icon">call</span>
+            <span class="material-symbols-outlined profile-addresses__input-icon" aria-hidden="true">call</span>
             <input
               id="phone"
               type="tel"
@@ -264,7 +264,7 @@
                 <option [value]="prov">{{ prov }}</option>
               }
             </select>
-            <span class="material-symbols-outlined profile-addresses__select-icon">expand_more</span>
+            <span class="material-symbols-outlined profile-addresses__select-icon" aria-hidden="true">expand_more</span>
           </div>
         </div>
 
@@ -282,7 +282,7 @@
                 <option [value]="dist">{{ dist }}</option>
               }
             </select>
-            <span class="material-symbols-outlined profile-addresses__select-icon">expand_more</span>
+            <span class="material-symbols-outlined profile-addresses__select-icon" aria-hidden="true">expand_more</span>
           </div>
         </div>
 
@@ -299,7 +299,7 @@
                 <option [value]="w">{{ w }}</option>
               }
             </select>
-            <span class="material-symbols-outlined profile-addresses__select-icon">expand_more</span>
+            <span class="material-symbols-outlined profile-addresses__select-icon" aria-hidden="true">expand_more</span>
           </div>
         </div>
       </div>
@@ -378,7 +378,7 @@
         <button
           type="submit"
           class="profile-addresses__btn-submit">
-          <span class="material-symbols-outlined text-[16px]">save</span>
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">save</span>
           <span>{{ editingAddressId() ? 'Cập nhật địa chỉ' : 'Lưu địa chỉ này' }}</span>
         </button>
       </div>
@@ -388,7 +388,7 @@
   <!-- SHIPPING STANDARDS INFO BANNER -->
   <section class="profile-addresses__standards">
     <div class="profile-addresses__standards-header">
-      <span class="material-symbols-outlined profile-addresses__standards-icon">security</span>
+      <span class="material-symbols-outlined profile-addresses__standards-icon" aria-hidden="true">security</span>
       <div>
         <span class="profile-addresses__standards-eyebrow">Cam Kết Thượng Khách</span>
         <h3 class="profile-addresses__standards-title">Quy Chuẩn Vận Chuyển Hương Thơm L'Élixir Logistics</h3>
@@ -400,7 +400,7 @@
       <div class="profile-addresses__standard-card">
         <div class="profile-addresses__standard-content">
           <div class="profile-addresses__standard-badge-icon">
-            <span class="material-symbols-outlined">layers</span>
+            <span class="material-symbols-outlined" aria-hidden="true">layers</span>
           </div>
           <h4 class="profile-addresses__standard-name">Đóng Gói Chống Rung 3 Lớp</h4>
           <p class="profile-addresses__standard-desc">
@@ -414,7 +414,7 @@
       <div class="profile-addresses__standard-card">
         <div class="profile-addresses__standard-content">
           <div class="profile-addresses__standard-badge-icon">
-            <span class="material-symbols-outlined">thermostat</span>
+            <span class="material-symbols-outlined" aria-hidden="true">thermostat</span>
           </div>
           <h4 class="profile-addresses__standard-name">Kiểm Định Nhiệt Độ 20°C - 22°C</h4>
           <p class="profile-addresses__standard-desc">
@@ -428,7 +428,7 @@
       <div class="profile-addresses__standard-card">
         <div class="profile-addresses__standard-content">
           <div class="profile-addresses__standard-badge-icon">
-            <span class="material-symbols-outlined">fingerprint</span>
+            <span class="material-symbols-outlined" aria-hidden="true">fingerprint</span>
           </div>
           <h4 class="profile-addresses__standard-name">Niêm Phong Seal Sáp Thủ Công</h4>
           <p class="profile-addresses__standard-desc">
@@ -467,7 +467,7 @@
             class="profile-addresses__modal-close"
             (click)="closeSalonBookingModal()"
             aria-label="Đóng modal">
-            <span class="material-symbols-outlined">close</span>
+            <span class="material-symbols-outlined" aria-hidden="true">close</span>
           </button>
         </header>
 
@@ -491,7 +491,7 @@
                   <option value="15:30">15:30 - 17:00 (Thử mẻ Extrait mới)</option>
                   <option value="18:30">18:30 - 20:00 (Dạ tiệc Champagne)</option>
                 </select>
-                <span class="material-symbols-outlined profile-addresses__select-icon">expand_more</span>
+                <span class="material-symbols-outlined profile-addresses__select-icon" aria-hidden="true">expand_more</span>
               </div>
             </div>
           </div>
@@ -503,7 +503,7 @@
                 <option value="Jean-Paul Vũ (Master Grasse)">Jean-Paul Vũ (Master Grasse Diploma • Hương Gỗ & Hổ Phách)</option>
                 <option value="Clara Nguyễn (Givaudan Paris)">Clara Nguyễn (Chuyên gia Nốt Hoa Trắng & Gourmand)</option>
               </select>
-              <span class="material-symbols-outlined profile-addresses__select-icon">expand_more</span>
+              <span class="material-symbols-outlined profile-addresses__select-icon" aria-hidden="true">expand_more</span>
             </div>
           </div>
 
@@ -527,7 +527,7 @@
             <button
               type="submit"
               class="profile-addresses__btn-submit">
-              <span class="material-symbols-outlined text-[16px]">verified</span>
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">verified</span>
               <span>Xác Nhận Đặt Lịch Hẹn VIP</span>
             </button>
           </div>

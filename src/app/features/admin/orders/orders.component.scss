@@ -34,7 +34,7 @@
   }
 
   &__title {
-    font-size: 22px;
+    font-size: 1.625rem;
     font-weight: 700;
     letter-spacing: -0.01em;
     color: $color-obsidian;
@@ -148,7 +148,7 @@
   }
 
   &__tile-value {
-    font-size: 24px;
+    font-size: 1.625rem;
     font-weight: 700;
     line-height: 1.15;
     color: $color-obsidian;
@@ -866,7 +866,7 @@
     border: 1px solid rgba($color-obsidian, 0.1);
     cursor: pointer;
     white-space: nowrap;
-    transition: all 0.15s ease;
+    transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.15s ease-out, color 0.15s ease-out, background-color 0.15s ease-out, border-color 0.15s ease-out;
 
     &:hover:not(:disabled) {
       border-color: $color-obsidian;
@@ -1153,7 +1153,7 @@
     z-index: 101;
     width: 100%;
     max-width: 680px;
-    max-height: calc(100vh - 48px);
+    max-height: calc(100dvh - 48px);
     height: auto;
     background-color: $color-surface-lowest;
     box-shadow: 0 24px 64px rgba(0, 0, 0, 0.26);

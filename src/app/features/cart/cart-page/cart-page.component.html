@@ -52,7 +52,7 @@
 
       <!-- SSL Security Badge -->
       <div class="checkout-tracker__security-badge">
-        <span class="material-symbols-outlined checkout-tracker__security-icon">verified_user</span>
+        <span class="material-symbols-outlined checkout-tracker__security-icon" aria-hidden="true">verified_user</span>
         <div class="checkout-tracker__security-meta">
           <span class="checkout-tracker__security-title">Mã hóa SSL 256-Bit</span>
           <span class="checkout-tracker__security-sub">Tiêu chuẩn bảo mật Quốc tế</span>
@@ -69,6 +69,10 @@
       <span class="cart-breadcrumb__active">Giỏ hàng tuyển chọn &amp; Quà tặng đặc quyền</span>
     </nav>
 
+    <h1 class="cart-page__title" style="font-family: var(--font-serif); font-size: clamp(1.5rem, 2.5vw, 2rem); font-weight: 600; color: var(--text-main); margin: 0 0 18px;">
+      Giỏ Hàng Tuyển Chọn
+    </h1>
+
     @if (items().length > 0) {
       <!-- ===================================================================== -->
       <!-- MAIN TWO-COLUMN LAYOUT (60% / 40%)                                    -->
@@ -81,7 +85,7 @@
             <div class="cart-tier-banner__glow"></div>
             <div class="cart-tier-banner__header">
               <div class="cart-tier-banner__header-left">
-                <span class="material-symbols-outlined cart-tier-banner__gift-icon">redeem</span>
+                <span class="material-symbols-outlined cart-tier-banner__gift-icon" aria-hidden="true">redeem</span>
                 <div class="cart-tier-banner__meta">
                   <span class="cart-tier-banner__eyebrow">Đặc quyền Thăng hạng Quà tặng</span>
                   <p class="cart-tier-banner__target">
@@ -111,7 +115,7 @@
 
             <div class="cart-tier-banner__footer">
               <span class="cart-tier-banner__achieved">
-                <span class="material-symbols-outlined">check_circle</span>
+                <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
                 <span>Đã đạt: Vial Creed 2ml (Miễn phí)</span>
               </span>
               <span class="cart-tier-banner__goal">
@@ -133,7 +137,7 @@
                 (click)="clearAll()"
                 title="Làm trống giỏ hàng"
               >
-                <span class="material-symbols-outlined">delete_sweep</span>
+                <span class="material-symbols-outlined" aria-hidden="true">delete_sweep</span>
                 <span>Xóa tất cả</span>
               </button>
             </header>
@@ -156,7 +160,7 @@
                     <h3 class="cart-item-card__name">{{ item.product.name }}</h3>
 
                     <div class="cart-item-card__spec">
-                      <span class="material-symbols-outlined cart-item-card__spec-icon">tune</span>
+                      <span class="material-symbols-outlined cart-item-card__spec-icon" aria-hidden="true">tune</span>
                       <span>
                         Chai chiết {{ item.selectedVariant.volumeMl | perfumeVolume }}
                         {{ item.selectedVariant.isDecant ? 'atomizer mạ vàng cao cấp' : 'Fullbox nguyên seal' }}
@@ -211,7 +215,7 @@
                       [attr.aria-label]="'Xóa ' + item.product.name + ' khỏi giỏ hàng'"
                       title="Xóa sản phẩm"
                     >
-                      <span class="material-symbols-outlined">delete</span>
+                      <span class="material-symbols-outlined" aria-hidden="true">delete</span>
                     </button>
                   </div>
                 </article>
@@ -222,7 +226,7 @@
                 <article class="cart-gift-perk-item">
                   <div class="cart-gift-perk-item__media">
                     <img
-                      src="https://lh3.googleusercontent.com/aida-public/AB6AXuAXzOiw0b9yWrAswahNmfzayKGDSUOj0ijBbY_iMpivXk2BTobX4Yn19ApdqDQZq6mvrb7e1MTQOiY8dggsHrYMzBZ6YCYc3qdqvrDkOOcalbNPA71UqJmrJpRiF-jlZUiOAbTtWT22KMK1wTVMe9cNl4uS6UwLplTUYKd9uSMgXACpWlskswq9ALapr3k7UY3GlijyukxAPTDhAhTVj5ylExmJ0PIPrH-FplR7REzLhLqhSPgEdsxj-A"
+                      src="/images/localized/asset-b1cef57bb5.jpg"
                       alt="Vial Aventus Millésime 2ml Quà Tặng"
                       class="cart-gift-perk-item__img"
                     />
@@ -255,7 +259,7 @@
           <section class="cart-sample-card">
             <header class="cart-sample-card__header">
               <div class="cart-sample-card__title-line">
-                <span class="material-symbols-outlined cart-sample-card__icon">redeem</span>
+                <span class="material-symbols-outlined cart-sample-card__icon" aria-hidden="true">redeem</span>
                 <h3 class="cart-sample-card__title">
                   Chọn Thêm Mẫu Thử Vial 2ml Miễn Phí (Complimentary Vial)
                 </h3>
@@ -333,7 +337,7 @@
           <!-- 4. ORDER NOTES & HANDWRITTEN CARD -->
           <section class="cart-gift-card">
             <header class="cart-gift-card__header">
-              <span class="material-symbols-outlined cart-gift-card__icon">edit_note</span>
+              <span class="material-symbols-outlined cart-gift-card__icon" aria-hidden="true">edit_note</span>
               <h3 class="cart-gift-card__title">Ghi Chú Đơn Hàng &amp; Thiệp Viết Tay Theo Yêu Cầu</h3>
             </header>
 
@@ -352,7 +356,7 @@
               ></textarea>
               <div class="cart-gift-card__perks">
                 <span class="cart-gift-card__perk-left">
-                  <span class="material-symbols-outlined">verified</span>
+                  <span class="material-symbols-outlined" aria-hidden="true">verified</span>
                   <span>Miễn phí hộp quà nhung &amp; thiệp dập nổi</span>
                 </span>
                 <span class="cart-gift-card__char-count">{{ giftNote().length }}/300 ký tự</span>
@@ -367,7 +371,7 @@
             <header class="cart-summary-card__header">
               <h2 class="cart-summary-card__title">Tóm Tắt Giỏ Hàng</h2>
               <div class="cart-summary-card__vip-pill">
-                <span class="material-symbols-outlined">workspace_premium</span>
+                <span class="material-symbols-outlined" aria-hidden="true">workspace_premium</span>
                 <span>VIP Gold -5%</span>
               </div>
             </header>
@@ -380,7 +384,7 @@
 
               <div class="cart-summary-card__voucher-input-row">
                 <div class="cart-summary-card__voucher-input-wrap">
-                  <span class="material-symbols-outlined cart-summary-card__voucher-icon">sell</span>
+                  <span class="material-symbols-outlined cart-summary-card__voucher-icon" aria-hidden="true">sell</span>
                   <input
                     id="voucher-input"
                     type="text"
@@ -403,7 +407,7 @@
               @if (appliedVoucher(); as voucher) {
                 <div class="cart-summary-card__voucher-tag">
                   <div class="cart-summary-card__voucher-tag-left">
-                    <span class="material-symbols-outlined">check_circle</span>
+                    <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
                     <span>Đã áp dụng mã: <strong>{{ voucher.code }}</strong> (-{{ voucher.discount | currencyVnd }})</span>
                   </div>
                   <button
@@ -426,7 +430,7 @@
               <!-- Gợi ý Bộ Mã Ưu Đãi Độc Quyền (Privé & VIP Vouchers) -->
               <div class="cart-summary-card__quick-vouchers-box">
                 <span class="cart-summary-card__quick-vouchers-label">
-                  <span class="material-symbols-outlined cart-summary-card__quick-vouchers-icon">stars</span>
+                  <span class="material-symbols-outlined cart-summary-card__quick-vouchers-icon" aria-hidden="true">stars</span>
                   <span>Bộ mã ưu đãi độc quyền:</span>
                 </span>
                 <div class="cart-summary-card__quick-vouchers">
@@ -469,7 +473,7 @@
               <div class="cart-summary-card__row cart-summary-card__row--discount">
                 <span class="cart-summary-card__row-lbl">
                   Ưu đãi VIP Gold (5%)
-                  <span class="material-symbols-outlined cart-summary-card__vip-mini-icon">military_tech</span>
+                  <span class="material-symbols-outlined cart-summary-card__vip-mini-icon" aria-hidden="true">military_tech</span>
                 </span>
                 <span class="cart-summary-card__row-val">-{{ vipDiscountAmount() | currencyVnd }}</span>
               </div>
@@ -502,7 +506,7 @@
               <!-- Loyalty Points Box -->
               <div class="cart-summary-card__points-box">
                 <div class="cart-summary-card__points-left">
-                  <span class="material-symbols-outlined cart-summary-card__points-icon">loyalty</span>
+                  <span class="material-symbols-outlined cart-summary-card__points-icon" aria-hidden="true">loyalty</span>
                   <span>Điểm thưởng tích lũy dự kiến:</span>
                 </div>
                 <strong class="cart-summary-card__points-val">
@@ -519,18 +523,18 @@
                 class="cart-summary-card__btn-checkout"
               >
                 <span>TIẾN HÀNH THANH TOÁN ({{ finalTotal() | currencyVnd }})</span>
-                <span class="material-symbols-outlined">arrow_forward</span>
+                <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
               </button>
 
               @if (!isLoggedIn()) {
                 <div class="cart-summary-card__auth-hint">
-                  <span class="material-symbols-outlined">info</span>
+                  <span class="material-symbols-outlined" aria-hidden="true">info</span>
                   <span>Đơn hàng yêu cầu đăng nhập tài khoản theo chuẩn ERD Bảng 3.3.</span>
                 </div>
               }
 
               <a routerLink="/products" class="cart-summary-card__btn-continue">
-                <span class="material-symbols-outlined">west</span>
+                <span class="material-symbols-outlined" aria-hidden="true">west</span>
                 <span>Tiếp tục khám phá mùi hương khác</span>
               </a>
 
@@ -545,7 +549,7 @@
             <span class="cart-guarantee-card__eyebrow">Cam kết Haute Parfumerie</span>
 
             <div class="cart-guarantee-card__item">
-              <span class="material-symbols-outlined cart-guarantee-card__icon">verified</span>
+              <span class="material-symbols-outlined cart-guarantee-card__icon" aria-hidden="true">verified</span>
               <div class="cart-guarantee-card__text-box">
                 <strong class="cart-guarantee-card__heading">100% Chính Hãng - Đồng kiểm trước khi nhận</strong>
                 <p class="cart-guarantee-card__desc">
@@ -555,7 +559,7 @@
             </div>
 
             <div class="cart-guarantee-card__item">
-              <span class="material-symbols-outlined cart-guarantee-card__icon">published_with_changes</span>
+              <span class="material-symbols-outlined cart-guarantee-card__icon" aria-hidden="true">published_with_changes</span>
               <div class="cart-guarantee-card__text-box">
                 <strong class="cart-guarantee-card__heading">Bảo hành mùi hương 48h</strong>
                 <p class="cart-guarantee-card__desc">
@@ -565,7 +569,7 @@
             </div>
 
             <div class="cart-guarantee-card__item">
-              <span class="material-symbols-outlined cart-guarantee-card__icon">featured_seasonal_and_gifts</span>
+              <span class="material-symbols-outlined cart-guarantee-card__icon" aria-hidden="true">featured_seasonal_and_gifts</span>
               <div class="cart-guarantee-card__text-box">
                 <strong class="cart-guarantee-card__heading">Gói quà nhung miễn phí &amp; Thiệp viết tay</strong>
                 <p class="cart-guarantee-card__desc">
@@ -576,7 +580,7 @@
 
             <div class="cart-guarantee-card__support-bar">
               <div class="cart-guarantee-card__support-left">
-                <span class="material-symbols-outlined">support_agent</span>
+                <span class="material-symbols-outlined" aria-hidden="true">support_agent</span>
                 <span>Cần tư vấn trực tiếp mùi hương?</span>
               </div>
               <a href="tel:19008899" class="cart-guarantee-card__hotline">1900 8899 (Miễn phí)</a>
@@ -590,7 +594,7 @@
       <!-- ===================================================================== -->
       <div class="cart-empty-state">
         <div class="cart-empty-state__icon-box">
-          <span class="material-symbols-outlined">local_mall</span>
+          <span class="material-symbols-outlined" aria-hidden="true">local_mall</span>
         </div>
         <h2 class="cart-empty-state__title">Giỏ hàng của quý khách đang trống</h2>
         <p class="cart-empty-state__desc">
@@ -599,7 +603,7 @@
         <div class="cart-empty-state__actions">
           <a routerLink="/products" class="cart-empty-state__btn-shop">
             <span>Khám Phá Bộ Sưu Tập</span>
-            <span class="material-symbols-outlined">arrow_forward</span>
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
           </a>
           <a routerLink="/decant" class="cart-empty-state__btn-decant">
             <span>Trạm San Chiết Decant Privé</span>
@@ -613,7 +617,7 @@
   @if (toastMessage()) {
     <aside class="cart-toast" role="status" aria-live="polite">
       <div class="cart-toast__icon">
-        <span class="material-symbols-outlined">check</span>
+        <span class="material-symbols-outlined" aria-hidden="true">check</span>
       </div>
       <span class="cart-toast__text">{{ toastMessage() }}</span>
     </aside>

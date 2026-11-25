@@ -9,8 +9,8 @@
     <div class="knowledge-hero__container">
       <!-- Badge Pill -->
       <div class="knowledge-hero__badge">
-        <span class="material-symbols-outlined knowledge-hero__badge-icon">auto_stories</span>
-        <span class="knowledge-hero__badge-text">The Olfactory Journal • Édition 2025</span>
+        <span class="material-symbols-outlined knowledge-hero__badge-icon" aria-hidden="true">auto_stories</span>
+        <span class="knowledge-hero__badge-text">The Olfactory Journal • Édition 2026</span>
       </div>
 
       <!-- Main Heading -->
@@ -24,7 +24,7 @@
 
       <!-- Search Input Container -->
       <div class="knowledge-hero__search-wrap">
-        <span class="material-symbols-outlined knowledge-hero__search-icon">search</span>
+        <span class="material-symbols-outlined knowledge-hero__search-icon" aria-hidden="true">search</span>
         <input
           type="text"
           class="knowledge-hero__search-input"
@@ -42,7 +42,7 @@
             title="Xóa tìm kiếm"
             aria-label="Xóa từ khóa tìm kiếm"
           >
-            <span class="material-symbols-outlined">close</span>
+            <span class="material-symbols-outlined" aria-hidden="true">close</span>
           </button>
         }
         <button
@@ -93,7 +93,7 @@
     <div class="knowledge-spotlight__container">
       <div class="knowledge-spotlight__header">
         <div class="knowledge-spotlight__header-left">
-          <span class="material-symbols-outlined knowledge-spotlight__header-icon">local_fire_department</span>
+          <span class="material-symbols-outlined knowledge-spotlight__header-icon" aria-hidden="true">local_fire_department</span>
           <span class="knowledge-spotlight__kicker">Tiêu Điểm Mùa Này</span>
         </div>
         <span class="knowledge-spotlight__updated">Cập nhật 2 giờ trước</span>
@@ -135,7 +135,7 @@
             <!-- Key Takeaways Pill List -->
             <div class="knowledge-spotlight__takeaways">
               <span class="knowledge-spotlight__takeaways-title">
-                <span class="material-symbols-outlined">lightbulb</span>
+                <span class="material-symbols-outlined" aria-hidden="true">lightbulb</span>
                 <span>Điểm cốt lõi bài viết:</span>
               </span>
               <ul class="knowledge-spotlight__takeaways-list">
@@ -165,7 +165,7 @@
               class="knowledge-spotlight__cta-btn"
             >
               <span>Đọc chi tiết</span>
-              <span class="material-symbols-outlined">arrow_forward</span>
+              <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
             </a>
           </div>
         </div>
@@ -205,7 +205,7 @@
               </div>
 
               <div class="knowledge-pillars__meta">
-                <span class="material-symbols-outlined knowledge-pillars__meta-icon">
+                <span class="material-symbols-outlined knowledge-pillars__meta-icon" aria-hidden="true">
                   @if (pillar.type === 'breakdown') { schedule }
                   @else if (pillar.type === 'dos-donts') { science }
                   @else { balance }
@@ -230,7 +230,7 @@
                     <div class="knowledge-pillars__breakdown-row">
                       <span class="knowledge-pillars__breakdown-label">
                         @if (pillar.type === 'breakdown') {
-                          <span class="material-symbols-outlined knowledge-pillars__check-icon">check_circle</span>
+                          <span class="material-symbols-outlined knowledge-pillars__check-icon" aria-hidden="true">check_circle</span>
                         }
                         {{ item.label }}
                       </span>
@@ -269,7 +269,7 @@
 
             <div class="knowledge-pillars__card-footer">
               <span class="knowledge-pillars__action-text">{{ pillar.actionText }}</span>
-              <span class="material-symbols-outlined knowledge-pillars__bookmark-icon">bookmark_border</span>
+              <span class="material-symbols-outlined knowledge-pillars__bookmark-icon" aria-hidden="true">bookmark_border</span>
             </div>
           </article>
         }
@@ -285,7 +285,7 @@
       <div class="knowledge-auth-fake__card">
         <!-- Watermark Icon -->
         <div class="knowledge-auth-fake__watermark">
-          <span class="material-symbols-outlined">verified</span>
+          <span class="material-symbols-outlined" aria-hidden="true">verified</span>
         </div>
 
         <div class="knowledge-auth-fake__content">
@@ -293,7 +293,7 @@
           <div class="knowledge-auth-fake__header">
             <div>
               <div class="knowledge-auth-fake__kicker">
-                <span class="material-symbols-outlined">gpp_maybe</span>
+                <span class="material-symbols-outlined" aria-hidden="true">gpp_maybe</span>
                 <span>Cẩm Nang Bảo Vệ Người Mua Hàng</span>
               </div>
               <h3 class="knowledge-auth-fake__title">
@@ -302,7 +302,7 @@
             </div>
 
             <div class="knowledge-auth-fake__badge">
-              <span class="material-symbols-outlined">verified_user</span>
+              <span class="material-symbols-outlined" aria-hidden="true">verified_user</span>
               <span>Chuẩn Giám Định AUTHENTIC</span>
             </div>
           </div>
@@ -319,7 +319,7 @@
                 <h4 class="knowledge-auth-fake__item-title">{{ point.title }}</h4>
                 <p class="knowledge-auth-fake__item-desc">{{ point.description }}</p>
                 <div class="knowledge-auth-fake__item-tip">
-                  <span class="material-symbols-outlined">check</span>
+                  <span class="material-symbols-outlined" aria-hidden="true">check</span>
                   <span>{{ point.tip }}</span>
                 </div>
               </div>
@@ -329,7 +329,7 @@
           <!-- Bottom Help CTA Banner -->
           <div class="knowledge-auth-fake__cta-banner">
             <div class="knowledge-auth-fake__cta-info">
-              <span class="material-symbols-outlined knowledge-auth-fake__cta-icon">contact_support</span>
+              <span class="material-symbols-outlined knowledge-auth-fake__cta-icon" aria-hidden="true">contact_support</span>
               <div>
                 <h4 class="knowledge-auth-fake__cta-title">Bạn đang băn khoăn về chai nước hoa đang sở hữu?</h4>
                 <p class="knowledge-auth-fake__cta-desc">
@@ -407,13 +407,13 @@
 
                   <div class="knowledge-articles__card-footer">
                     <span class="knowledge-articles__card-author">Tác giả: {{ article.author }}</span>
-                    <span class="material-symbols-outlined knowledge-articles__arrow-icon">arrow_forward</span>
+                    <span class="material-symbols-outlined knowledge-articles__arrow-icon" aria-hidden="true">arrow_forward</span>
                   </div>
                 </div>
               </article>
             } @empty {
               <div class="knowledge-articles__empty">
-                <span class="material-symbols-outlined knowledge-articles__empty-icon">search_off</span>
+                <span class="material-symbols-outlined knowledge-articles__empty-icon" aria-hidden="true">search_off</span>
                 <h4 class="knowledge-articles__empty-title">Không tìm thấy bài viết phù hợp</h4>
                 <p class="knowledge-articles__empty-desc">
                   Không có bài viết nào khớp với từ khóa "<strong>{{ searchQuery() }}</strong>" trong danh mục này.
@@ -435,7 +435,7 @@
           <!-- Widget 1: Mùi hương nhắc đến trong bài -->
           <div class="knowledge-sidebar-widget">
             <div class="knowledge-sidebar-widget__header">
-              <span class="material-symbols-outlined knowledge-sidebar-widget__icon">shopping_bag</span>
+              <span class="material-symbols-outlined knowledge-sidebar-widget__icon" aria-hidden="true">shopping_bag</span>
               <h4 class="knowledge-sidebar-widget__title">Mùi Hương Nhắc Đến Trong Bài</h4>
             </div>
 
@@ -465,7 +465,7 @@
                     class="knowledge-decant-item__btn"
                     title="Khám phá mùi hương"
                   >
-                    <span class="material-symbols-outlined">add_shopping_cart</span>
+                    <span class="material-symbols-outlined" aria-hidden="true">add_shopping_cart</span>
                   </a>
                 </div>
               } @empty {
@@ -514,7 +514,7 @@
         <!-- Form Column -->
         <div class="knowledge-newsletter__form-side">
           <div class="knowledge-newsletter__kicker">
-            <span class="material-symbols-outlined">mark_email_read</span>
+            <span class="material-symbols-outlined" aria-hidden="true">mark_email_read</span>
             <span>Thư Gửi Người Mộ Điệu</span>
           </div>
 
@@ -560,7 +560,7 @@
         <!-- VIP Club Card Accent -->
         <div class="knowledge-newsletter__vip-card">
           <div class="knowledge-newsletter__vip-icon-wrap">
-            <span class="material-symbols-outlined">cruelty_free</span>
+            <span class="material-symbols-outlined" aria-hidden="true">cruelty_free</span>
           </div>
           <span class="knowledge-newsletter__vip-title">Private Fragrance Club</span>
           <span class="knowledge-newsletter__vip-desc">Đặc quyền hội viên VIP</span>

@@ -7,7 +7,7 @@
 .product-catalog-page {
   background-color: $color-surface;
   color: $text-primary;
-  min-height: 100vh;
+  min-height: 100dvh;
   padding-bottom: $space-3xl;
 }
 
@@ -313,7 +313,7 @@
     justify-content: center;
     cursor: pointer;
     color: $text-secondary;
-    transition: all 0.2s ease;
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease-out, color 0.2s ease-out, background-color 0.2s ease-out, border-color 0.2s ease-out;
 
     .material-symbols-outlined {
       font-size: 18px;
@@ -361,8 +361,7 @@
 
 .catalog-status-bar {
   background-color: rgba(246, 243, 238, 0.85);
-  backdrop-filter: blur(8px);
-  padding: 12px 20px;
+padding: 12px 20px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -678,7 +677,7 @@
   justify-content: center;
   color: #ffffff;
   flex-shrink: 0;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease-out, color 0.2s ease-out, background-color 0.2s ease-out, border-color 0.2s ease-out;
 
   &:hover {
     border-color: $color-primary;
@@ -765,7 +764,7 @@
   font-size: 11px;
   padding: 6px 10px;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease-out, color 0.2s ease-out, background-color 0.2s ease-out, border-color 0.2s ease-out;
 
   &__dot {
     width: 6px;
@@ -804,7 +803,7 @@
   font-size: 12px;
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease-out, color 0.2s ease-out, background-color 0.2s ease-out, border-color 0.2s ease-out;
 
   &:hover {
     background-color: $color-surface-high;
@@ -1034,7 +1033,7 @@
   color: $text-secondary;
   cursor: pointer;
   text-align: left;
-  transition: all 0.2s ease;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease-out, color 0.2s ease-out, background-color 0.2s ease-out, border-color 0.2s ease-out;
 
   &__count {
     color: $text-muted;
@@ -1082,7 +1081,7 @@
   text-align: center;
   font-size: 11px;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease-out, color 0.2s ease-out, background-color 0.2s ease-out, border-color 0.2s ease-out;
 
   &:hover {
     background-color: $color-surface-high;
@@ -1152,7 +1151,7 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease-out, color 0.2s ease-out, background-color 0.2s ease-out, border-color 0.2s ease-out;
   border-radius: 2px;
 
   .material-symbols-outlined {
@@ -1337,7 +1336,7 @@
   box-shadow: $shadow-sm;
   cursor: pointer;
   overflow: hidden;
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease-out, color 0.3s ease-out, background-color 0.3s ease-out, border-color 0.3s ease-out;
 
   &:hover {
     box-shadow: $shadow-lg;
@@ -1403,8 +1402,7 @@
     &--translucent {
       background-color: rgba(140, 94, 40, 0.12);
       color: $color-primary-dark;
-      backdrop-filter: blur(4px);
-    }
+}
   }
 
   &__wishlist-btn {
@@ -1416,15 +1414,14 @@
     height: 32px;
     border-radius: $radius-full;
     background-color: rgba(255, 255, 255, 0.85);
-    backdrop-filter: blur(4px);
-    border: none;
+border: none;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     color: $text-muted;
     box-shadow: $shadow-sm;
-    transition: all 0.2s ease;
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease-out, color 0.2s ease-out, background-color 0.2s ease-out, border-color 0.2s ease-out;
 
     .material-symbols-outlined {
       font-size: 18px;
@@ -1447,7 +1444,7 @@
     gap: 8px;
     opacity: 0;
     transform: translateY(100%);
-    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease-out, color 0.3s ease-out, background-color 0.3s ease-out, border-color 0.3s ease-out;
     z-index: 3;
   }
 
@@ -1461,7 +1458,7 @@
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease-out, color 0.2s ease-out, background-color 0.2s ease-out, border-color 0.2s ease-out;
 
     &--primary {
       flex: 1;
@@ -1767,7 +1764,7 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease-out, color 0.2s ease-out, background-color 0.2s ease-out, border-color 0.2s ease-out;
 
   .material-symbols-outlined {
     font-size: 18px;
@@ -1850,7 +1847,7 @@
     justify-content: center;
     cursor: pointer;
     color: $text-secondary;
-    transition: all 0.2s ease;
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease-out, color 0.2s ease-out, background-color 0.2s ease-out, border-color 0.2s ease-out;
 
     .material-symbols-outlined {
       font-size: 14px;

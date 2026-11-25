@@ -164,7 +164,7 @@ export const HOME_CATEGORIES: CategorySpotlight[] = [
     subtitle: 'Gỗ Tuyết Tùng Hun Khói, Trầm Hương, Da Thuộc Cổ Điển',
     countCta: 'Xem 48 tác phẩm',
     image:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuDMR9HPrLOU_U6TnRH4Tg5DPTlsn7pAqPACbwCSmjp_FaEe85fFTZj0ymYGE-JH_jqdb9z9dqXi8A9d_VRjToyuZuKKgVsWHQ9sDRDfnbdrUXxjlZnyrShmNpeyli9psocC24siAEN3-HqziOLGAMIuvPvRt-zLkkbCNUA2pL-4JwqARy5tzsQEqqzLdWZJEFQKZCg6_b33D_sY4j4uG3PR2eMd6iyH4M_BYiSPzTNpJZs2OJrocj8j8w',
+      '/images/localized/asset-dd296aefd9.jpg',
     queryParam: { gender: 'Nam' },
   },
   {
@@ -173,7 +173,7 @@ export const HOME_CATEGORIES: CategorySpotlight[] = [
     subtitle: 'Hoa Huệ Đỏ Ban Đêm, Vani Rượu Bourbon, Hoa Diên Vĩ Grasse',
     countCta: 'Xem 56 tác phẩm',
     image:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuDpWPld4JaUKcT4hO7-mGy3LWUyHTLq_Vk0hyMvhSYxWNW0PCV4YHdWvkOzV_o3Ask_UkC0J7sHkyIPxZoImqL9Ezn-LTtuxn8C3LmVDGNq967XDO_AZUQx-wKk2LVzF7L2WlzfKe9j14Grjjy3y1cfsFLS0pxdEpCCsVLuNUefWykZPjnh79q-4-1YRastL90Lku0VBEE66Df3qP2mGoRRukPcWoSRLS8boEQJJ5XrGbbeGjAYOy3KkA',
+      '/images/localized/asset-d230b5519f.jpg',
     queryParam: { gender: 'Nữ' },
   },
   {
@@ -182,7 +182,7 @@ export const HOME_CATEGORIES: CategorySpotlight[] = [
     subtitle: 'Cam Bergamot Calabria, Đàn Hương Úc, Khoáng Muối Biển',
     countCta: 'Xem 39 tác phẩm',
     image:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuC0_OFlIO-qLiFwKpzdnbMv7EqYVal9COYhlER8oIETois2BY4Fz7BwfkpfkvlVTmBxiQPk0VDnWH1AANGmQ7pKp3L6wIWl1jhngxCJtQLqXcRWjCMYBbghsH22XgyxedG2qCSE3Ph6Ctozr1syjmHoU4ei9brkWKxESenbFbs6ui5qriaId7iRx8Eupm54MmK4Bbt4eLVxxodGFESa8qqI5C1X7VVJfiUnl1Cpom3Q53zpgkEMmtI6Hg',
+      '/images/localized/asset-468dc1247d.jpg',
     queryParam: { gender: 'Unisex' },
   },
   {
@@ -191,7 +191,7 @@ export const HOME_CATEGORIES: CategorySpotlight[] = [
     subtitle: 'Tuyển tập giới hạn từ Roja Dove, Clive Christian, Xerjoff',
     countCta: 'Xem 24 tác phẩm',
     image:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuD9aGjpgrv43RDLM_fEP_HhELHYKzrELZfFUeSEFn28hYYuXzT-nm2L8OCRnIg1aaVI5RpR4iE7GXL3g0lsaz4CMRkBf3dUM6Uj6ovcxw1Dc1zTAd9D4X1sbA1uOBBZ_9zqIMoYCeMJF-XWkvyYPKF4oJsFrnXtKS_-Be63bOAxR8FjHKo2bXqBkOdsPxFysdqPbuVDKTzimxi0xrsKZ11P9M-jYTQmKdRkykgd40KYAR6Iy0i3qD_eNg',
+      '/images/localized/asset-1fa2c4c0b7.jpg',
     queryParam: { concentration: 'Extrait de Parfum' },
   },
 ];

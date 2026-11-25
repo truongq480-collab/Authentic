@@ -104,8 +104,9 @@ $border-hairline:           1px solid rgba(20, 18, 16, 0.08);
 $border-gold-hairline:      1px solid rgba(212, 175, 55, 0.25);
 
 // ------------------------------------------------------------------------------
-// 6. TRANSITIONS
+// 6. TRANSITIONS (Composite-safe — Không dùng `transition: all`)
 // ------------------------------------------------------------------------------
-$transition-fast:           all 0.15s ease-in-out;
-$transition-base:           all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-$transition-smooth:         all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+$ease-out-quint:            cubic-bezier(0.16, 1, 0.3, 1);
+$transition-fast:           transform 0.15s $ease-out-quint, opacity 0.15s $ease-out-quint, color 0.15s ease-out, background-color 0.15s ease-out, border-color 0.15s ease-out;
+$transition-base:           transform 0.22s $ease-out-quint, opacity 0.22s $ease-out-quint, color 0.2s ease-out, background-color 0.2s ease-out, border-color 0.2s ease-out;
+$transition-smooth:         transform 0.35s $ease-out-quint, opacity 0.35s $ease-out-quint;

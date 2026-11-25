@@ -2,7 +2,7 @@
   <!-- Toast thông báo thêm giỏ hàng thành công -->
   @if (cartToast()) {
     <div class="catalog-toast" role="status" aria-live="polite">
-      <span class="material-symbols-outlined catalog-toast__icon">check_circle</span>
+      <span class="material-symbols-outlined catalog-toast__icon" aria-hidden="true">check_circle</span>
       <div class="catalog-toast__text">{{ cartToast() }}</div>
       <a routerLink="/cart" class="catalog-toast__link">Xem giỏ hàng &rarr;</a>
     </div>
@@ -35,7 +35,7 @@
         <div class="catalog-controls">
           <!-- Ô tìm kiếm sản phẩm trực tiếp -->
           <div class="catalog-search">
-            <span class="material-symbols-outlined catalog-search__icon">search</span>
+            <span class="material-symbols-outlined catalog-search__icon" aria-hidden="true">search</span>
             <input
               #listSearchInput
               type="text"
@@ -52,7 +52,7 @@
                 (click)="onClearSearch(); listSearchInput.value = ''"
                 aria-label="Xóa tìm kiếm"
               >
-                <span class="material-symbols-outlined">close</span>
+                <span class="material-symbols-outlined" aria-hidden="true">close</span>
               </button>
             }
           </div>
@@ -72,7 +72,7 @@
                 <option value="price-desc">Giá giảm dần</option>
                 <option value="rating">Đánh giá cao nhất</option>
               </select>
-              <span class="material-symbols-outlined catalog-sort__arrow">expand_more</span>
+              <span class="material-symbols-outlined catalog-sort__arrow" aria-hidden="true">expand_more</span>
             </div>
           </div>
 
@@ -85,7 +85,7 @@
               (click)="setGridCols(3)"
               title="Lưới 3 cột"
             >
-              <span class="material-symbols-outlined">grid_view</span>
+              <span class="material-symbols-outlined" aria-hidden="true">grid_view</span>
             </button>
             <button
               type="button"
@@ -94,7 +94,7 @@
               (click)="setGridCols(4)"
               title="Lưới dày 4 cột"
             >
-              <span class="material-symbols-outlined">view_comfy</span>
+              <span class="material-symbols-outlined" aria-hidden="true">view_comfy</span>
             </button>
           </div>
 
@@ -104,7 +104,7 @@
             class="catalog-mobile-filter-trigger"
             (click)="toggleFilterDrawer()"
           >
-            <span class="material-symbols-outlined">tune</span>
+            <span class="material-symbols-outlined" aria-hidden="true">tune</span>
             <span>Bộ lọc</span>
           </button>
         </div>
@@ -133,7 +133,7 @@
                     (click)="removeChip(chip)"
                     aria-label="Xóa bộ lọc này"
                   >
-                    <span class="material-symbols-outlined">close</span>
+                    <span class="material-symbols-outlined" aria-hidden="true">close</span>
                   </button>
                 </span>
               }
@@ -180,7 +180,7 @@
               (click)="toggleFilterDrawer()"
               aria-label="Đóng bộ lọc"
             >
-              <span class="material-symbols-outlined">close</span>
+              <span class="material-symbols-outlined" aria-hidden="true">close</span>
             </button>
           </div>
 
@@ -196,7 +196,7 @@
                 <div class="filter-checkbox-row__left">
                   <span class="custom-checkbox" [class.custom-checkbox--checked]="isProductTypeSelected('decant')">
                     @if (isProductTypeSelected('decant')) {
-                      <span class="material-symbols-outlined">check</span>
+                      <span class="material-symbols-outlined" aria-hidden="true">check</span>
                     }
                   </span>
                   <span class="filter-checkbox-row__label">Chai chiết (Decant 10ml/20ml)</span>
@@ -212,7 +212,7 @@
                 <div class="filter-checkbox-row__left">
                   <span class="custom-checkbox" [class.custom-checkbox--checked]="isProductTypeSelected('fullbox')">
                     @if (isProductTypeSelected('fullbox')) {
-                      <span class="material-symbols-outlined">check</span>
+                      <span class="material-symbols-outlined" aria-hidden="true">check</span>
                     }
                   </span>
                   <span class="filter-checkbox-row__label">Fullbox nguyên seal 100%</span>
@@ -232,7 +232,7 @@
             </div>
 
             <div class="sidebar-search-box">
-              <span class="material-symbols-outlined sidebar-search-box__icon">search</span>
+              <span class="material-symbols-outlined sidebar-search-box__icon" aria-hidden="true">search</span>
               <input
                 type="text"
                 class="sidebar-search-box__input"
@@ -260,7 +260,7 @@
                   <div class="filter-checkbox-row__left">
                     <span class="custom-checkbox" [class.custom-checkbox--checked]="isBrandSelected(brand.name)">
                       @if (isBrandSelected(brand.name)) {
-                        <span class="material-symbols-outlined">check</span>
+                        <span class="material-symbols-outlined" aria-hidden="true">check</span>
                       }
                     </span>
                     <span class="filter-checkbox-row__label">
@@ -339,7 +339,7 @@
                   (click)="resetPriceSlider()"
                   title="Đặt lại khoảng giá về mặc định"
                 >
-                  <span class="material-symbols-outlined">restart_alt</span>
+                  <span class="material-symbols-outlined" aria-hidden="true">restart_alt</span>
                   <span>Đặt lại</span>
                 </button>
               }
@@ -511,7 +511,7 @@
                 <div class="filter-checkbox-row__left">
                   <span class="custom-checkbox" [class.custom-checkbox--checked]="isConcentrationSelected('Extrait')">
                     @if (isConcentrationSelected('Extrait')) {
-                      <span class="material-symbols-outlined">check</span>
+                      <span class="material-symbols-outlined" aria-hidden="true">check</span>
                     }
                   </span>
                   <span class="filter-checkbox-row__label">Extrait de Parfum (25 - 40%)</span>
@@ -527,7 +527,7 @@
                 <div class="filter-checkbox-row__left">
                   <span class="custom-checkbox" [class.custom-checkbox--checked]="isConcentrationSelected('EDP')">
                     @if (isConcentrationSelected('EDP')) {
-                      <span class="material-symbols-outlined">check</span>
+                      <span class="material-symbols-outlined" aria-hidden="true">check</span>
                     }
                   </span>
                   <span class="filter-checkbox-row__label">
@@ -545,7 +545,7 @@
                 <div class="filter-checkbox-row__left">
                   <span class="custom-checkbox" [class.custom-checkbox--checked]="isConcentrationSelected('EDT')">
                     @if (isConcentrationSelected('EDT')) {
-                      <span class="material-symbols-outlined">check</span>
+                      <span class="material-symbols-outlined" aria-hidden="true">check</span>
                     }
                   </span>
                   <span class="filter-checkbox-row__label">Eau de Toilette (EDT 5 - 15%)</span>
@@ -561,7 +561,7 @@
                 <div class="filter-checkbox-row__left">
                   <span class="custom-checkbox" [class.custom-checkbox--checked]="isConcentrationSelected('EDC')">
                     @if (isConcentrationSelected('EDC')) {
-                      <span class="material-symbols-outlined">check</span>
+                      <span class="material-symbols-outlined" aria-hidden="true">check</span>
                     }
                   </span>
                   <span class="filter-checkbox-row__label">Eau de Cologne / Fraîche</span>
@@ -579,7 +579,7 @@
               (click)="toggleFilterDrawer()"
               title="Xem danh sách sản phẩm đã lọc"
             >
-              <span class="material-symbols-outlined">tune</span>
+              <span class="material-symbols-outlined" aria-hidden="true">tune</span>
               <span>Xem {{ filteredProducts().length }} Sản Phẩm</span>
             </button>
 
@@ -590,7 +590,7 @@
                 (click)="clearAllFilters()"
                 title="Xóa toàn bộ các bộ lọc đang chọn"
               >
-                <span class="material-symbols-outlined">restart_alt</span>
+                <span class="material-symbols-outlined" aria-hidden="true">restart_alt</span>
                 <span>Thiết lập lại ({{ activeChips().length }})</span>
               </button>
             }
@@ -600,14 +600,14 @@
         <!-- THẺ GỢI Ý CỐ VẤN SALON -->
         <div class="salon-advice-card">
           <div class="salon-advice-card__glow"></div>
-          <span class="material-symbols-outlined salon-advice-card__icon">assistant</span>
+          <span class="material-symbols-outlined salon-advice-card__icon" aria-hidden="true">assistant</span>
           <h4 class="salon-advice-card__title">Chưa chọn được mùi hương signature?</h4>
           <p class="salon-advice-card__desc">
             Trò chuyện với Chuyên gia Nước hoa Authentic để được giám định phong vị cá nhân và nhận set 3 mẫu thử 2ml tại gia.
           </p>
           <a routerLink="/knowledge" class="salon-advice-card__cta">
             <span>Đặt lịch cố vấn hương thơm</span>
-            <span class="material-symbols-outlined">arrow_forward</span>
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
           </a>
         </div>
       </aside>
@@ -617,7 +617,7 @@
         <!-- TRƯỜNG HỢP KHÔNG TÌM THẤY SẢN PHẨM -->
         @if (filteredProducts().length === 0) {
           <div class="catalog-empty-state">
-            <span class="material-symbols-outlined catalog-empty-state__icon">filter_alt_off</span>
+            <span class="material-symbols-outlined catalog-empty-state__icon" aria-hidden="true">filter_alt_off</span>
             <h3 class="catalog-empty-state__title">Không tìm thấy kiệt tác hương thơm phù hợp</h3>
             <p class="catalog-empty-state__desc">
               Rất tiếc, không có sản phẩm nào thỏa mãn tất cả tiêu chí bộ lọc của quý khách. Hãy thử đặt lại bộ lọc hoặc tìm kiếm tên khác.
@@ -679,7 +679,7 @@
                     <span
                       class="material-symbols-outlined"
                       [style.fontVariationSettings]="isFavorite(product.id) ? '\'FILL\' 1' : '\'FILL\' 0'"
-                    >
+                     aria-hidden="true">
                       favorite
                     </span>
                   </button>
@@ -692,7 +692,7 @@
                       (click)="onProductCardClick(product)"
                       [attr.aria-label]="'Chọn dung tích cho ' + product.name"
                     >
-                      <span class="material-symbols-outlined">add_shopping_cart</span>
+                      <span class="material-symbols-outlined" aria-hidden="true">add_shopping_cart</span>
                       <span>Chọn dung tích</span>
                     </button>
                     <button
@@ -702,7 +702,7 @@
                       [attr.aria-label]="'Xem chi tiết ' + product.name"
                       title="Xem chi tiết"
                     >
-                      <span class="material-symbols-outlined">visibility</span>
+                      <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
                     </button>
                   </div>
                 </div>
@@ -712,23 +712,29 @@
                   <div class="catalog-card__header-info">
                     <span class="catalog-card__brand">{{ product.brand }}</span>
                     <h3 class="catalog-card__title" [title]="product.name">
-                      {{ product.name }}
+                      <a
+                        [routerLink]="['/products', product.id]"
+                        (click)="$event.stopPropagation()"
+                        style="color: inherit; text-decoration: none;"
+                      >
+                        {{ product.name }}
+                      </a>
                     </h3>
 
                     <!-- Scent Notes Summary -->
                     <p class="catalog-card__notes">
-                      <span class="material-symbols-outlined">grain</span>
+                      <span class="material-symbols-outlined" aria-hidden="true">grain</span>
                       <span>{{ getNotesSummary(product) }}</span>
                     </p>
 
                     <!-- Star Ratings -->
                     <div class="catalog-card__rating">
                       <div class="catalog-card__stars">
-                        <span class="material-symbols-outlined">star</span>
-                        <span class="material-symbols-outlined">star</span>
-                        <span class="material-symbols-outlined">star</span>
-                        <span class="material-symbols-outlined">star</span>
-                        <span class="material-symbols-outlined">star</span>
+                        <span class="material-symbols-outlined" aria-hidden="true">star</span>
+                        <span class="material-symbols-outlined" aria-hidden="true">star</span>
+                        <span class="material-symbols-outlined" aria-hidden="true">star</span>
+                        <span class="material-symbols-outlined" aria-hidden="true">star</span>
+                        <span class="material-symbols-outlined" aria-hidden="true">star</span>
                       </div>
                       <span class="catalog-card__rating-val">{{ product.rating | number:'1.1-1' }}</span>
                       <span class="catalog-card__reviews">({{ product.reviewCount }} đánh giá)</span>
@@ -770,7 +776,7 @@
         <!-- MASTER DECANT ASSURANCE CALLOUT BANNER -->
         <div class="master-decant-banner">
           <div class="master-decant-banner__left">
-            <span class="material-symbols-outlined master-decant-banner__icon">science</span>
+            <span class="material-symbols-outlined master-decant-banner__icon" aria-hidden="true">science</span>
             <div class="master-decant-banner__text">
               <span class="master-decant-banner__kicker">Tiêu chuẩn Chiết Authentic</span>
               <h4 class="master-decant-banner__title">Bơm hút chân không y tế - Giữ trọn 100% tầng hương</h4>
@@ -785,7 +791,7 @@
               <span class="master-decant-banner__badge-title">Bảo hành giọt hương cuối cùng</span>
               <span class="master-decant-banner__badge-sub">Đổi mới nếu rò rỉ hoặc bay mùi</span>
             </div>
-            <span class="material-symbols-outlined master-decant-banner__check-icon">verified</span>
+            <span class="material-symbols-outlined master-decant-banner__check-icon" aria-hidden="true">verified</span>
           </div>
         </div>
 
@@ -805,7 +811,7 @@
                 (click)="goToPage(currentPage() - 1)"
                 title="Trang trước"
               >
-                <span class="material-symbols-outlined">chevron_left</span>
+                <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>
               </button>
 
               @for (p of pageNumbers(); track p) {
@@ -826,7 +832,7 @@
                 (click)="goToPage(currentPage() + 1)"
                 title="Trang tiếp theo"
               >
-                <span class="material-symbols-outlined">chevron_right</span>
+                <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
               </button>
             </nav>
           </div>
@@ -842,7 +848,7 @@
   @if (isConsultationOpen()) {
     <div class="boutique-floating-widget">
       <div class="boutique-floating-widget__icon-wrap">
-        <span class="material-symbols-outlined">forum</span>
+        <span class="material-symbols-outlined" aria-hidden="true">forum</span>
       </div>
       <div class="boutique-floating-widget__info">
         <span class="boutique-floating-widget__kicker">Tư vấn chọn mùi</span>
@@ -854,7 +860,7 @@
         (click)="closeConsultation()"
         aria-label="Đóng widget tư vấn"
       >
-        <span class="material-symbols-outlined">close</span>
+        <span class="material-symbols-outlined" aria-hidden="true">close</span>
       </button>
     </div>
   }

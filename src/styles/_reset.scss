@@ -1,5 +1,5 @@
 // ==============================================================================
-// AUTHENTIC HAUTE PARFUMERIE - RESET & BASE STYLES
+// AUTHENTIC HAUTE PARFUMERIE - RESET & BASE STYLES (WCAG AA + MOBILE-NATIVE)
 // File: src/styles/_reset.scss
 // ==============================================================================
 
@@ -16,6 +16,8 @@ html {
   scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
   width: 100%;
   max-width: 100vw;
   overflow-x: hidden;
@@ -26,12 +28,13 @@ body {
   background-color: $color-surface;
   color: $text-primary;
   line-height: 1.6;
-  min-height: 100vh;
+  min-height: 100dvh;
+  overscroll-behavior: none;
   width: 100%;
   max-width: 100vw;
   overflow-x: hidden;
   letter-spacing: -0.01em;
-  word-break: keep-all; // Ngăn ngừa tình trạng rớt chữ đơn lẻ trong tiếng Việt
+  word-break: keep-all;
   font-variant-numeric: lining-nums;
   -moz-font-feature-settings: 'lnum' 1;
   -webkit-font-feature-settings: 'lnum' 1;
@@ -53,10 +56,18 @@ h1, h2, h3, h4, h5, h6 {
 a {
   color: inherit;
   text-decoration: none;
-  transition: $transition-fast;
+  touch-action: manipulation;
+  transition: color 0.15s cubic-bezier(0.16, 1, 0.3, 1);
 
-  &:hover {
-    color: $color-primary;
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: $color-primary;
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid $color-primary;
+    outline-offset: 2px;
   }
 }
 
@@ -64,28 +75,60 @@ button {
   font-family: inherit;
   cursor: pointer;
   border: none;
-  outline: none;
   background: transparent;
-  transition: $transition-fast;
+  touch-action: manipulation;
+  user-select: none;
+  transition:
+    color 0.15s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.15s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.15s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.15s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+
+  &:focus-visible {
+    outline: 2px solid $color-primary;
+    outline-offset: 2px;
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.98);
+  }
 }
 
 input, select, textarea {
   font-family: inherit;
   font-size: 1rem;
   color: $text-primary;
-  outline: none;
   border: 1px solid $color-surface-dim;
   border-radius: $radius-base;
   background: $color-surface-lowest;
-  transition: $transition-fast;
+  transition:
+    border-color 0.15s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.15s cubic-bezier(0.16, 1, 0.3, 1);
 
-  &:focus {
+  &:focus-visible {
+    outline: none;
     border-color: $color-primary;
     box-shadow: 0 0 0 3px $color-primary-dim;
   }
 
   &::placeholder {
     color: $text-muted;
+  }
+}
+
+@media (pointer: coarse) {
+  input, select, textarea {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 

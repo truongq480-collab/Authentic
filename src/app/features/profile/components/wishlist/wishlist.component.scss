@@ -103,7 +103,7 @@
   letter-spacing: 0.1em;
   border: 1px solid transparent;
   cursor: pointer;
-  transition: all 0.2s ease-in-out;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease-out, color 0.2s ease-out, background-color 0.2s ease-out, border-color 0.2s ease-out;
   text-decoration: none;
 
   &:focus-visible {
@@ -191,7 +191,7 @@
     color: $text-secondary;
     border: none;
     cursor: pointer;
-    transition: all 0.2s ease-in-out;
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease-out, color 0.2s ease-out, background-color 0.2s ease-out, border-color 0.2s ease-out;
 
     &:hover {
       background-color: $color-surface-high;
@@ -287,7 +287,7 @@
     color: $text-secondary;
     border: 1px solid rgba(20, 18, 16, 0.06);
     cursor: pointer;
-    transition: all 0.2s ease-in-out;
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease-out, color 0.2s ease-out, background-color 0.2s ease-out, border-color 0.2s ease-out;
 
     &:hover {
       color: $text-primary;
@@ -469,8 +469,7 @@
     left: 8px;
     padding: 2px 8px;
     background: rgba(252, 249, 244, 0.92);
-    backdrop-filter: blur(4px);
-    font-size: 9px;
+font-size: 9px;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.05em;

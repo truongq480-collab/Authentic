@@ -9,7 +9,6 @@ import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
 import { KnowledgeCategory, PopularArticle, SpotlightArticle, RelatedDecantProduct } from '../models/knowledge.model';
 import {
   KNOWLEDGE_CATEGORIES,
-  QUICK_METRICS,
   DEFAULT_SPOTLIGHT_ARTICLE,
   KNOWLEDGE_PILLARS,
   AUTH_FAKE_POINTS,
@@ -28,11 +27,16 @@ export class KnowledgePageComponent implements OnInit {
 
   // Master Data Signals
   readonly categories = signal(KNOWLEDGE_CATEGORIES);
-  readonly quickMetrics = signal(QUICK_METRICS);
+  readonly popularArticles = signal<PopularArticle[]>([]);
+  readonly quickMetrics = computed(() => [
+    { value: `${Math.max(1, this.popularArticles().length)}`, label: 'Bài viết chuyên sâu' },
+    { value: '100%', label: 'Kiểm chứng chuyên gia' },
+    { value: `${this.apiService.brands().length || 11}`, label: 'Nhà hương phân tích' },
+    { value: '24h', label: 'Bí kíp lưu hương' },
+  ]);
   readonly spotlightArticle = signal<SpotlightArticle>(DEFAULT_SPOTLIGHT_ARTICLE);
   readonly pillars = signal(KNOWLEDGE_PILLARS);
   readonly authFakePoints = signal(AUTH_FAKE_POINTS);
-  readonly popularArticles = signal<PopularArticle[]>([]);
   readonly relatedDecants = computed<RelatedDecantProduct[]>(() => {
     return this.apiService.products().slice(0, 3).map((p) => {
       const decant10 = p.variants?.find((v) => v.volumeMl === 10);

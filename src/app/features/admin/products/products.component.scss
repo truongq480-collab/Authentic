@@ -150,7 +150,7 @@
   }
 
   &__page-title {
-    font-size: 22px;
+    font-size: 1.625rem;
     font-weight: 700;
     letter-spacing: -0.01em;
     color: $color-obsidian;
@@ -320,7 +320,7 @@
     border: none;
     cursor: pointer;
     white-space: nowrap;
-    transition: all 0.2s ease;
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease-out, color 0.2s ease-out, background-color 0.2s ease-out, border-color 0.2s ease-out;
 
     &:hover {
       background-color: $color-surface-high;
@@ -872,7 +872,7 @@
     color: $color-secondary;
     padding: 6px;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease-out, color 0.2s ease-out, background-color 0.2s ease-out, border-color 0.2s ease-out;
 
     &:hover {
       color: $color-obsidian;
@@ -935,7 +935,7 @@
     font-size: 12px;
     cursor: pointer;
     box-shadow: $shadow-sm;
-    transition: all 0.2s ease;
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease-out, color 0.2s ease-out, background-color 0.2s ease-out, border-color 0.2s ease-out;
 
     &:hover:not(:disabled) {
       background-color: $color-surface-container;
@@ -987,7 +987,7 @@
     z-index: 101;
     width: 100%;
     max-width: 900px;
-    max-height: calc(100vh - 48px);
+    max-height: calc(100dvh - 48px);
     height: auto;
     background-color: $color-surface-lowest;
     box-shadow: 0 24px 64px rgba(0, 0, 0, 0.28);
@@ -1030,7 +1030,7 @@
   }
 
   &__drawer-title {
-    font-size: 22px;
+    font-size: 1.625rem;
     font-weight: 700;
     color: $color-obsidian;
     margin: 2px 0 0 0;
@@ -1258,7 +1258,7 @@
     color: $color-obsidian;
     border: none;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease-out, color 0.2s ease-out, background-color 0.2s ease-out, border-color 0.2s ease-out;
 
     &:hover {
       background-color: $color-surface-high;
@@ -1700,7 +1700,7 @@
     letter-spacing: 0.1em;
     cursor: pointer;
     box-shadow: $shadow-md;
-    transition: all 0.2s ease;
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease-out, color 0.2s ease-out, background-color 0.2s ease-out, border-color 0.2s ease-out;
 
     &:hover {
       background-color: $color-primary-container;
@@ -1723,8 +1723,7 @@
     position: fixed;
     inset: 0;
     background-color: rgba(28, 28, 25, 0.5);
-    backdrop-filter: blur(4px);
-  }
+}
 
   &__modal-card {
     position: relative;
@@ -1854,7 +1853,7 @@
     font-weight: 600;
     text-align: center;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease-out, color 0.2s ease-out, background-color 0.2s ease-out, border-color 0.2s ease-out;
 
     &:hover {
       background-color: $color-surface-high;
@@ -1933,7 +1932,7 @@
     text-transform: uppercase;
     letter-spacing: 0.1em;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease-out, color 0.2s ease-out, background-color 0.2s ease-out, border-color 0.2s ease-out;
 
     &:hover {
       background-color: $color-primary-container;

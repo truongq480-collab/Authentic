@@ -1,123 +1,123 @@
 <div class="admin-login-page">
-  <div class="admin-login-container">
-    <div class="admin-login-card">
-      <!-- Header -->
-      <header class="admin-login-header">
-        <div class="admin-login-logo-wrap">
-          <img
-            ngSrc="https://lh3.googleusercontent.com/aida-public/AB6AXuC8iMQZuNkz-jGdCSHCh1yLteTABtLTX9qUNmg_y_RKISL7HEuoeAV4vySkZfgmJCfculiSa3bUgmneDHkclZkc_bT96Bpkt4OV9UcHh0DK12a1703U0qBrVJaYKuxKug73h74Ep_FLevIejNi-oQgklm2hcJxYuKzCVpML5zVsf3L9CI_oX1oFIoYn9MSWPmo1ZWsJUzz8sF_H8uCgCJytlOXk-E9Eqs5sjZ0PZT7yqvUW_DvvN84T2I_PESBV47zLMO0"
-            alt="AUTHENTIC Haute Parfumerie"
-            class="admin-login-logo"
-            width="64"
-            height="64"
-            priority />
-          <span class="admin-login-badge">PORTAL QUẢN TRỊ VIÊN</span>
-        </div>
-        <h1 class="admin-login-title font-headline">AUTHENTIC ATELIER</h1>
-        <p class="admin-login-subtitle">
-          Cổng Điều Hành Quản Trị Hệ Thống, Giám Sát Tồn Kho Flacon &amp; Điều Phối Đơn Hàng
-        </p>
-      </header>
+ <div class="admin-login-container">
+ <div class="admin-login-card">
+ <!-- Header -->
+ <header class="admin-login-header">
+ <div class="admin-login-logo-wrap">
+ <img
+ ngSrc="/images/localized/asset-3e62effe96.png"
+ alt="AUTHENTIC Haute Parfumerie"
+ class="admin-login-logo"
+ width="64"
+ height="64"
+ priority />
+ <span class="admin-login-badge">PORTAL QUẢN TRỊ VIÊN</span>
+ </div>
+ <h1 class="admin-login-title font-headline">AUTHENTIC ATELIER</h1>
+ <p class="admin-login-subtitle">
+ Cổng Điều Hành Quản Trị Hệ Thống, Giám Sát Tồn Kho Flacon &amp; Điều Phối Đơn Hàng
+ </p>
+ </header>
 
-      <!-- Feedback Alerts -->
-      @if (errorMessage()) {
-        <div class="admin-login-alert admin-login-alert--error" role="alert">
-          <span class="material-symbols-outlined" aria-hidden="true">error</span>
-          <span>{{ errorMessage() }}</span>
-        </div>
-      }
+ <!-- Feedback Alerts -->
+ @if (errorMessage()) {
+ <div class="admin-login-alert admin-login-alert--error" role="alert">
+ <span class="material-symbols-outlined" aria-hidden="true">error</span>
+ <span>{{ errorMessage() }}</span>
+ </div>
+ }
 
-      @if (successMessage()) {
-        <div class="admin-login-alert admin-login-alert--success" role="status">
-          <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
-          <span>{{ successMessage() }}</span>
-        </div>
-      }
+ @if (successMessage()) {
+ <div class="admin-login-alert admin-login-alert--success" role="status">
+ <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+ <span>{{ successMessage() }}</span>
+ </div>
+ }
 
-      <!-- Login Form (Reactive Forms) -->
-      <form class="admin-login-form" [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate>
-        <!-- Email field -->
-        <div class="admin-login-field">
-          <label for="adminEmailInput" class="admin-login-label">
-            <span>Tài khoản Quản Trị (Email)</span>
-            <span class="admin-login-required" aria-hidden="true">*</span>
-          </label>
-          <div class="admin-login-input-wrap">
-            <span class="material-symbols-outlined admin-login-input-icon" aria-hidden="true">mail</span>
-            <input
-              id="adminEmailInput"
-              type="email"
-              class="admin-login-input"
-              placeholder="name@authentic.vn"
-              formControlName="email"
-              autocomplete="email" />
-          </div>
-        </div>
+ <!-- Login Form (Reactive Forms) -->
+ <form class="admin-login-form" [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate>
+ <!-- Email field -->
+ <div class="admin-login-field">
+ <label for="adminEmailInput" class="admin-login-label">
+ <span>Tài khoản Quản Trị (Email)</span>
+ <span class="admin-login-required" aria-hidden="true">*</span>
+ </label>
+ <div class="admin-login-input-wrap">
+ <span class="material-symbols-outlined admin-login-input-icon" aria-hidden="true">mail</span>
+ <input
+ id="adminEmailInput"
+ type="email"
+ class="admin-login-input"
+ placeholder="name@authentic.vn"
+ formControlName="email"
+ autocomplete="email" />
+ </div>
+ </div>
 
-        <!-- Password field -->
-        <div class="admin-login-field">
-          <label for="adminPasswordInput" class="admin-login-label">
-            <span>Mật khẩu bảo mật</span>
-            <span class="admin-login-required" aria-hidden="true">*</span>
-          </label>
-          <div class="admin-login-input-wrap">
-            <span class="material-symbols-outlined admin-login-input-icon" aria-hidden="true">lock</span>
-            <input
-              id="adminPasswordInput"
-              [type]="showPassword() ? 'text' : 'password'"
-              class="admin-login-input"
-              placeholder="Nhập mật khẩu quản trị"
-              formControlName="password"
-              autocomplete="current-password" />
-            <button
-              type="button"
-              class="admin-login-toggle-eye"
-              (click)="toggleShowPassword()"
-              [attr.aria-label]="showPassword() ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'">
-              <span class="material-symbols-outlined" aria-hidden="true">
-                {{ showPassword() ? 'visibility_off' : 'visibility' }}
-              </span>
-            </button>
-          </div>
-        </div>
+ <!-- Password field -->
+ <div class="admin-login-field">
+ <label for="adminPasswordInput" class="admin-login-label">
+ <span>Mật khẩu bảo mật</span>
+ <span class="admin-login-required" aria-hidden="true">*</span>
+ </label>
+ <div class="admin-login-input-wrap">
+ <span class="material-symbols-outlined admin-login-input-icon" aria-hidden="true">lock</span>
+ <input
+ id="adminPasswordInput"
+ [type]="showPassword() ? 'text' : 'password'"
+ class="admin-login-input"
+ placeholder="Nhập mật khẩu quản trị"
+ formControlName="password"
+ autocomplete="current-password" />
+ <button
+ type="button"
+ class="admin-login-toggle-eye"
+ (click)="toggleShowPassword()"
+ [attr.aria-label]="showPassword() ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'">
+ <span class="material-symbols-outlined" aria-hidden="true">
+ {{ showPassword() ? 'visibility_off' : 'visibility' }}
+ </span>
+ </button>
+ </div>
+ </div>
 
-        <!-- Options -->
-        <div class="admin-login-options">
-          <label class="admin-login-checkbox-label">
-            <input
-              type="checkbox"
-              class="admin-login-checkbox"
-              formControlName="rememberMe" />
-            <span>Ghi nhớ phiên quản trị này</span>
-          </label>
-          <span class="admin-login-secure-tag">
-            <span class="material-symbols-outlined" aria-hidden="true">verified_user</span>
-            JWT Protected
-          </span>
-        </div>
+ <!-- Options -->
+ <div class="admin-login-options">
+ <label class="admin-login-checkbox-label">
+ <input
+ type="checkbox"
+ class="admin-login-checkbox"
+ formControlName="rememberMe" />
+ <span>Ghi nhớ phiên quản trị này</span>
+ </label>
+ <span class="admin-login-secure-tag">
+ <span class="material-symbols-outlined" aria-hidden="true">verified_user</span>
+ JWT Protected
+ </span>
+ </div>
 
-        <!-- Submit Button -->
-        <button
-          type="submit"
-          class="admin-login-submit-btn"
-          [disabled]="isLoading()">
-          @if (isLoading()) {
-            <span class="admin-login-spinner" aria-hidden="true"></span>
-            <span>Đang xác thực thông tin...</span>
-          } @else {
-            <span class="material-symbols-outlined" aria-hidden="true">admin_panel_settings</span>
-            <span>Đăng Nhập Quản Trị Viên</span>
-          }
-        </button>
-      </form>
+ <!-- Submit Button -->
+ <button
+ type="submit"
+ class="admin-login-submit-btn"
+ [disabled]="isLoading()">
+ @if (isLoading()) {
+ <span class="admin-login-spinner" aria-hidden="true"></span>
+ <span>Đang xác thực thông tin...</span>
+ } @else {
+ <span class="material-symbols-outlined" aria-hidden="true">admin_panel_settings</span>
+ <span>Đăng Nhập Quản Trị Viên</span>
+ }
+ </button>
+ </form>
 
-      <!-- Return to Storefront -->
-      <footer class="admin-login-footer">
-        <a routerLink="/" class="admin-login-back-link">
-          <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
-          <span>Quay lại trang bán lẻ Khách Hàng (Storefront)</span>
-        </a>
-      </footer>
-    </div>
-  </div>
+ <!-- Return to Storefront -->
+ <footer class="admin-login-footer">
+ <a routerLink="/" class="admin-login-back-link">
+ <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+ <span>Quay lại trang bán lẻ Khách Hàng (Storefront)</span>
+ </a>
+ </footer>
+ </div>
+ </div>
 </div>

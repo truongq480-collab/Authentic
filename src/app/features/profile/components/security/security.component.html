@@ -35,7 +35,7 @@
         <strong class="profile-security-box__title">Thiết bị đang đăng nhập</strong>
         <span class="profile-security-box__sub">{{ devices().length }} thiết bị đã nhận diện</span>
       </div>
-      <span class="material-symbols-outlined profile-security-box__icon">devices</span>
+      <span class="material-symbols-outlined profile-security-box__icon" aria-hidden="true">devices</span>
     </div>
 
     <div class="profile-device-list">
@@ -48,7 +48,7 @@
     </div>
 
     <button type="button" class="profile-btn profile-btn--danger" (click)="onLogoutOtherDevices()">
-      <span class="material-symbols-outlined">power_settings_new</span>
+      <span class="material-symbols-outlined" aria-hidden="true">power_settings_new</span>
       <span>Đăng xuất tất cả thiết bị khác</span>
     </button>
   </div>

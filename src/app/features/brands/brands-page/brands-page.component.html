@@ -27,7 +27,7 @@
         <!-- Metric Badges Column (4 cols) -->
         <div class="brands-hero__metrics-box">
           <div class="brands-hero__metric-row">
-            <span class="brands-hero__metric-number brands-hero__metric-number--primary">24+</span>
+            <span class="brands-hero__metric-number brands-hero__metric-number--primary">{{ directoryBrands().length }}</span>
             <span class="brands-hero__metric-text">Nhà hương Niche &amp; Haute tuyển chọn</span>
           </div>
           <div class="brands-hero__metric-divider"></div>
@@ -82,7 +82,7 @@
                 <div class="brands-spotlight__meta">
                   <span>{{ item.estText }}</span>
                   <span class="brands-spotlight__tier">
-                    <span class="material-symbols-outlined">{{ item.tierIcon }}</span>
+                    <span class="material-symbols-outlined" aria-hidden="true">{{ item.tierIcon }}</span>
                     <span>{{ item.tierTag }}</span>
                   </span>
                 </div>
@@ -98,7 +98,7 @@
                   class="brands-spotlight__cta"
                 >
                   <span>Khám phá</span>
-                  <span class="material-symbols-outlined">arrow_forward</span>
+                  <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
                 </a>
               </div>
             </div>
@@ -133,7 +133,7 @@
 
         <!-- Integrated Search Box -->
         <div class="brands-directory__search-box">
-          <span class="material-symbols-outlined brands-directory__search-icon">search</span>
+          <span class="material-symbols-outlined brands-directory__search-icon" aria-hidden="true">search</span>
           <input
             class="brands-directory__search-input"
             placeholder="Tìm kiếm thương hiệu (Roja, Creed, Le Labo)..."
@@ -149,7 +149,7 @@
               (click)="searchQuery.set('')"
               aria-label="Xóa tìm kiếm"
             >
-              <span class="material-symbols-outlined">close</span>
+              <span class="material-symbols-outlined" aria-hidden="true">close</span>
             </button>
           }
         </div>
@@ -188,12 +188,12 @@
 
                 <div class="brands-directory__stats">
                   <span class="brands-directory__stat-item">
-                    <span class="material-symbols-outlined">check_circle</span>
+                    <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
                     <span>{{ brand.fullboxCount }} Mẫu Fullbox</span>
                   </span>
                   <span class="brands-directory__stat-dot">•</span>
                   <span class="brands-directory__stat-item">
-                    <span class="material-symbols-outlined">science</span>
+                    <span class="material-symbols-outlined" aria-hidden="true">science</span>
                     <span>{{ brand.decantCount }} Mẫu Chiết 10ml</span>
                   </span>
                 </div>
@@ -215,7 +215,7 @@
       } @else {
         <!-- Empty State -->
         <div class="brands-directory__empty">
-          <span class="material-symbols-outlined brands-directory__empty-icon">search_off</span>
+          <span class="material-symbols-outlined brands-directory__empty-icon" aria-hidden="true">search_off</span>
           <h3 class="brands-directory__empty-title">Không tìm thấy nhà hương phù hợp</h3>
           <p class="brands-directory__empty-desc">
             Không có kết quả nào trùng khớp với tiêu chí tìm kiếm hoặc bộ lọc hiện tại của quý khách.
@@ -247,7 +247,7 @@
         </div>
 
         <div class="brands-philosophy__guarantee-box">
-          <span class="material-symbols-outlined brands-philosophy__guarantee-icon">verified</span>
+          <span class="material-symbols-outlined brands-philosophy__guarantee-icon" aria-hidden="true">verified</span>
           <div class="brands-philosophy__guarantee-info">
             <span class="brands-philosophy__guarantee-title">100% Authentic CO/CQ</span>
             <span class="brands-philosophy__guarantee-desc">Nhập khẩu nguyên chai từ hãng</span>
@@ -261,7 +261,7 @@
           <div class="brands-philosophy__card">
             <div class="brands-philosophy__card-top">
               <span class="brands-philosophy__step">{{ item.step }}</span>
-              <span class="material-symbols-outlined brands-philosophy__card-icon">{{ item.icon }}</span>
+              <span class="material-symbols-outlined brands-philosophy__card-icon" aria-hidden="true">{{ item.icon }}</span>
             </div>
             <h3 class="brands-philosophy__card-title">{{ item.title }}</h3>
             <p class="brands-philosophy__card-desc">{{ item.description }}</p>
@@ -285,11 +285,11 @@
           </p>
           <div class="brands-concierge__features">
             <span class="brands-concierge__feature-item">
-              <span class="material-symbols-outlined">event_available</span>
+              <span class="material-symbols-outlined" aria-hidden="true">event_available</span>
               <span>Tư vấn thử hương riêng tại Salon</span>
             </span>
             <span class="brands-concierge__feature-item">
-              <span class="material-symbols-outlined">support_agent</span>
+              <span class="material-symbols-outlined" aria-hidden="true">support_agent</span>
               <span>Giám định mùi hương Online 1-on-1</span>
             </span>
           </div>

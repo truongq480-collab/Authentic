@@ -64,7 +64,7 @@
     <!-- Search & Filter Options Row -->
     <div class="profile-orders-search-row">
       <div class="profile-orders-search">
-        <span class="material-symbols-outlined profile-orders-search__icon">search</span>
+        <span class="material-symbols-outlined profile-orders-search__icon" aria-hidden="true">search</span>
         <input type="text" class="profile-orders-search__input"
           placeholder="Tìm theo mã đơn, tên nước hoa, batch code..."
           [ngModel]="searchQuery()"
@@ -78,7 +78,7 @@
           [class.profile-orders-filter-btn--active]="selectedYear() !== 'Tất cả'"
           (click)="cycleYear()"
           title="Bấm để đổi năm lọc đơn hàng (2025 -> 2024 -> Tất cả)">
-          <span class="material-symbols-outlined">calendar_today</span>
+          <span class="material-symbols-outlined" aria-hidden="true">calendar_today</span>
           <span>{{ selectedYear() === 'Tất cả' ? 'Tất cả năm' : 'Năm ' + selectedYear() }}</span>
         </button>
         <button
@@ -87,7 +87,7 @@
           [class.profile-orders-filter-btn--active]="filterDecantOnly()"
           (click)="toggleDecantFilter()"
           title="Bấm để bật/tắt lọc đơn hàng chiết">
-          <span class="material-symbols-outlined">filter_list</span>
+          <span class="material-symbols-outlined" aria-hidden="true">filter_list</span>
           <span>{{ filterDecantOnly() ? 'Đang lọc: Đơn chiết' : 'Lọc dòng chiết' }}</span>
         </button>
       </div>
@@ -118,7 +118,7 @@
           [class.checkout-step--completed]="s.status === 'completed'"
           [class.checkout-step--active]="s.status === 'active'">
           <div class="checkout-step__marker">
-            <span class="material-symbols-outlined">{{ s.icon }}</span>
+            <span class="material-symbols-outlined" aria-hidden="true">{{ s.icon }}</span>
             @if (s.status === 'active') {
             <span class="checkout-step__pulse-ring"></span>
             }
@@ -150,7 +150,7 @@
       <div class="profile-shipper-banner">
         <div class="profile-shipper-banner__left">
           <div class="profile-shipper-banner__avatar">
-            <span class="material-symbols-outlined">two_wheeler</span>
+            <span class="material-symbols-outlined" aria-hidden="true">two_wheeler</span>
           </div>
           <div class="profile-shipper-banner__meta">
             <div class="profile-shipper-banner__name-row">
@@ -166,11 +166,11 @@
 
         <div class="profile-shipper-banner__actions">
           <button type="button" class="profile-btn profile-btn--secondary" (click)="openGpsTracking()">
-            <span class="material-symbols-outlined">near_me</span>
+            <span class="material-symbols-outlined" aria-hidden="true">near_me</span>
             <span>Định vị GPS</span>
           </button>
           <button type="button" class="profile-btn profile-btn--primary" (click)="callShipper()">
-            <span class="material-symbols-outlined">call</span>
+            <span class="material-symbols-outlined" aria-hidden="true">call</span>
             <span>Liên hệ bưu tá</span>
           </button>
         </div>
@@ -183,7 +183,7 @@
           @for (item of order.items; track item.name) {
           <div class="profile-shipment-item">
             <div class="profile-shipment-item__icon-wrap">
-              <span class="material-symbols-outlined">science</span>
+              <span class="material-symbols-outlined" aria-hidden="true">science</span>
             </div>
             <div class="profile-shipment-item__meta">
               <span class="profile-shipment-item__brand">{{ item.brand }}</span>
@@ -204,7 +204,7 @@
     <!-- Live Card Footer -->
     <footer class="profile-order-live-card__footer">
       <div class="profile-order-live-card__footer-left">
-        <span class="material-symbols-outlined">verified</span>
+        <span class="material-symbols-outlined" aria-hidden="true">verified</span>
         <span>Thẩm định gốc chiết bởi Trưởng phòng Lab Trương Trọng</span>
       </div>
       <div class="profile-order-live-card__footer-right">
@@ -238,7 +238,7 @@
             <span class="profile-archive-card__date-badge">{{ order.completedDate }}</span>
           </div>
           <span class="profile-archive-card__verified">
-            <span class="material-symbols-outlined">verified</span>
+            <span class="material-symbols-outlined" aria-hidden="true">verified</span>
             <span>{{ order.verifiedLabel }}</span>
           </span>
         </header>
@@ -248,7 +248,7 @@
           @for (item of order.items; track item.name) {
           <div class="profile-archive-item">
             <div class="profile-archive-item__icon-wrap">
-              <span class="material-symbols-outlined">
+              <span class="material-symbols-outlined" aria-hidden="true">
                 {{ item.isFullbox ? 'local_mall' : 'science' }}
               </span>
             </div>
@@ -269,12 +269,12 @@
               <div class="profile-archive-item__review-action">
                 @if (reviewedItemIds().has(item.itemId)) {
                 <span class="profile-archive-item__reviewed-badge">
-                  <span class="material-symbols-outlined">verified</span>
+                  <span class="material-symbols-outlined" aria-hidden="true">verified</span>
                   <span>Đã đánh giá</span>
                 </span>
                 } @else {
                 <button type="button" class="profile-archive-item__review-btn" (click)="openReviewModal(order.id, item)">
-                  <span class="material-symbols-outlined">rate_review</span>
+                  <span class="material-symbols-outlined" aria-hidden="true">rate_review</span>
                   <span>Đánh giá hương</span>
                 </button>
                 }
@@ -293,7 +293,7 @@
 
           <div class="profile-archive-card__actions">
             <button type="button" class="profile-btn profile-btn--primary" (click)="reorderArchive(order)">
-              <span class="material-symbols-outlined">shopping_cart_checkout</span>
+              <span class="material-symbols-outlined" aria-hidden="true">shopping_cart_checkout</span>
               <span>Mua lại đơn này</span>
             </button>
             <button type="button" class="profile-btn profile-btn--secondary"
@@ -301,7 +301,7 @@
               <span>Viết đánh giá note hương</span>
             </button>
             <button type="button" class="profile-btn profile-btn--secondary" (click)="openCertificate(order.id)">
-              <span class="material-symbols-outlined">shield</span>
+              <span class="material-symbols-outlined" aria-hidden="true">shield</span>
               <span>Chứng thư chính hãng</span>
             </button>
           </div>
@@ -311,14 +311,14 @@
         @if (!liveOrder()) {
         <div class="profile-orders-empty">
           <div class="profile-orders-empty__icon-wrap">
-            <span class="material-symbols-outlined">inventory_2</span>
+            <span class="material-symbols-outlined" aria-hidden="true">inventory_2</span>
           </div>
           <h4 class="profile-orders-empty__title">Quý khách chưa có đơn hàng nào</h4>
           <p class="profile-orders-empty__desc">
             Trải nghiệm những hương thơm Niche độc bản và nghệ thuật san chiết vô trùng bảo toàn 100% tinh dầu nguyên bản.
           </p>
           <a routerLink="/products" class="profile-orders-empty__btn">
-            <span class="material-symbols-outlined">auto_awesome</span>
+            <span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span>
             <span>Khám Phá Hương Thơm</span>
           </a>
         </div>
@@ -345,7 +345,7 @@
 
     <div class="profile-commitment-banner__features">
       <div class="profile-commitment-feature">
-        <span class="material-symbols-outlined profile-commitment-feature__icon">verified_user</span>
+        <span class="material-symbols-outlined profile-commitment-feature__icon" aria-hidden="true">verified_user</span>
         <div>
           <strong class="profile-commitment-feature__title">Bảo hành rò rỉ</strong>
           <span class="profile-commitment-feature__sub">1 đổi 1 ngay lập tức</span>
@@ -353,7 +353,7 @@
       </div>
 
       <div class="profile-commitment-feature">
-        <span class="material-symbols-outlined profile-commitment-feature__icon">biotech</span>
+        <span class="material-symbols-outlined profile-commitment-feature__icon" aria-hidden="true">biotech</span>
         <div>
           <strong class="profile-commitment-feature__title">Batch code 3 năm</strong>
           <span class="profile-commitment-feature__sub">Hồ sơ lưu trữ điện tử</span>
@@ -368,11 +368,11 @@
     <div class="profile-modal" (click)="$event.stopPropagation()">
       <header class="profile-modal__header">
         <div class="profile-modal__header-left">
-          <span class="material-symbols-outlined profile-modal__header-icon">near_me</span>
+          <span class="material-symbols-outlined profile-modal__header-icon" aria-hidden="true">near_me</span>
           <h3 class="profile-modal__title">Định Vị Bưu Tá Xe Lạnh Thời Gian Thực</h3>
         </div>
         <button type="button" class="profile-modal__btn-close" (click)="closeGpsTracking()">
-          <span class="material-symbols-outlined">close</span>
+          <span class="material-symbols-outlined" aria-hidden="true">close</span>
         </button>
       </header>
 
@@ -380,10 +380,10 @@
         <div class="profile-gps-map-mock">
           <div class="profile-gps-radar"></div>
           <div class="profile-gps-vehicle">
-            <span class="material-symbols-outlined">two_wheeler</span>
+            <span class="material-symbols-outlined" aria-hidden="true">two_wheeler</span>
           </div>
           <div class="profile-gps-destination">
-            <span class="material-symbols-outlined">home</span>
+            <span class="material-symbols-outlined" aria-hidden="true">home</span>
           </div>
         </div>
 
@@ -408,7 +408,7 @@
           Đóng
         </button>
         <button type="button" class="profile-btn profile-btn--primary" (click)="callShipper()">
-          <span class="material-symbols-outlined">call</span>
+          <span class="material-symbols-outlined" aria-hidden="true">call</span>
           <span>Gọi bưu tá ngay</span>
         </button>
       </footer>
@@ -423,7 +423,7 @@
       <div class="profile-cert-card">
         <header class="profile-cert-card__header">
           <div class="profile-cert-card__brand">
-            <span class="material-symbols-outlined profile-cert-card__crown">workspace_premium</span>
+            <span class="material-symbols-outlined profile-cert-card__crown" aria-hidden="true">workspace_premium</span>
             <span>AUTHENTIC HAUTE PARFUMERIE</span>
           </div>
           <h3 class="profile-cert-card__title">CHỨNG THƯ THẨM ĐỊNH MÙI HƯƠNG NGUYÊN BẢN</h3>
@@ -455,7 +455,7 @@
 
         <footer class="profile-cert-card__footer">
           <div class="profile-cert-stamp">
-            <span class="material-symbols-outlined">verified</span>
+            <span class="material-symbols-outlined" aria-hidden="true">verified</span>
             <span>ĐÃ NIÊM PHONG SÁP</span>
           </div>
           <button type="button" class="profile-btn profile-btn--primary" (click)="closeCertificate()">
@@ -473,26 +473,26 @@
     <div class="profile-modal profile-modal--review" (click)="$event.stopPropagation()">
       <header class="profile-modal__header">
         <div class="profile-modal__header-left">
-          <span class="material-symbols-outlined profile-modal__header-icon">rate_review</span>
+          <span class="material-symbols-outlined profile-modal__header-icon" aria-hidden="true">rate_review</span>
           <div>
             <h3 class="profile-modal__title">Cảm Nhận Khứu Giác Độc Bản</h3>
             <p class="profile-modal__subtitle">{{ target.brand }} — {{ target.productName }}</p>
           </div>
         </div>
         <button type="button" class="profile-modal__btn-close" (click)="closeReviewModal()" aria-label="Đóng biểu mẫu">
-          <span class="material-symbols-outlined">close</span>
+          <span class="material-symbols-outlined" aria-hidden="true">close</span>
         </button>
       </header>
 
       <div class="profile-modal__body">
         <div class="profile-review-verified-badge">
-          <span class="material-symbols-outlined">verified</span>
+          <span class="material-symbols-outlined" aria-hidden="true">verified</span>
           <span>Đơn hàng đã hoàn tất #{{ target.orderId }} • Đánh giá xác thực mua hàng</span>
         </div>
 
         @if (reviewError()) {
           <div class="profile-review-error">
-            <span class="material-symbols-outlined">error</span>
+            <span class="material-symbols-outlined" aria-hidden="true">error</span>
             <span>{{ reviewError() }}</span>
           </div>
         }
@@ -511,7 +511,7 @@
                 [class.profile-review-star-btn--active]="star <= reviewRating()"
                 (click)="setReviewRating(star)"
                 [attr.aria-label]="star + ' sao'">
-                <span class="material-symbols-outlined">star</span>
+                <span class="material-symbols-outlined" aria-hidden="true">star</span>
               </button>
             }
           </div>
@@ -550,7 +550,7 @@
               class="profile-btn profile-btn--secondary"
               (click)="addReviewImage()"
               [disabled]="!reviewImageUrl().trim()">
-              <span class="material-symbols-outlined">add_photo_alternate</span>
+              <span class="material-symbols-outlined" aria-hidden="true">add_photo_alternate</span>
               <span>Thêm ảnh</span>
             </button>
           </div>
@@ -561,7 +561,7 @@
                 <div class="profile-review-img-thumb">
                   <img [src]="img" alt="Ảnh feedback thực tế" />
                   <button type="button" class="profile-review-img-remove" (click)="removeReviewImage($index)" aria-label="Xóa ảnh">
-                    <span class="material-symbols-outlined">close</span>
+                    <span class="material-symbols-outlined" aria-hidden="true">close</span>
                   </button>
                 </div>
               }
@@ -580,10 +580,10 @@
           (click)="submitReview()"
           [disabled]="isSubmittingReview() || reviewComment().trim().length < 3">
           @if (isSubmittingReview()) {
-            <span class="material-symbols-outlined profile-spinner">progress_activity</span>
+            <span class="material-symbols-outlined profile-spinner" aria-hidden="true">progress_activity</span>
             <span>Đang lưu trữ...</span>
           } @else {
-            <span class="material-symbols-outlined">verified</span>
+            <span class="material-symbols-outlined" aria-hidden="true">verified</span>
             <span>Gửi Đánh Giá Thẩm Định</span>
           }
         </button>
