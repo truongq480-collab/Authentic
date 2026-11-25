@@ -865,6 +865,61 @@
     color: $text-secondary;
   }
 
+  &__vietqr-preview {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 16px;
+    background-color: $color-surface-low;
+    border: 1px solid rgba(140, 94, 40, 0.22);
+  }
+
+  &__vietqr-img {
+    width: 132px;
+    height: 132px;
+    flex-shrink: 0;
+    object-fit: contain;
+    background-color: #ffffff;
+    border: 1px solid rgba(28, 25, 23, 0.12);
+    padding: 4px;
+    box-sizing: border-box;
+  }
+
+  &__vietqr-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  &__vietqr-bank {
+    font-family: $font-sans;
+    font-size: 13.5px;
+    color: $color-obsidian;
+  }
+
+  &__vietqr-acc {
+    font-family: monospace;
+    font-size: 13px;
+    font-weight: 700;
+    color: $color-primary;
+  }
+
+  &__vietqr-holder {
+    font-family: monospace;
+    font-size: 12px;
+    font-weight: 600;
+    color: $text-primary;
+  }
+
+  &__vietqr-hint {
+    margin: 4px 0 0;
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: $text-secondary;
+  }
+
   // Freeship Highlight Box (Clean Paper Surface — No Slop Blur Glow)
   &__highlight-box {
     display: flex;

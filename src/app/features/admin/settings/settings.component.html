@@ -445,43 +445,75 @@
             Tài Khoản Thụ Hưởng VietQR &amp; Chuyển Khoản Ngân Hàng
           </h3>
           <p class="admin-settings__section-desc">
-            Dùng để sinh mã QR thanh toán tại trang Checkout và máy thu ngân POS.
+            Đồng bộ trực tiếp mã VietQR chuẩn NAPAS247 sang trang Checkout Online và Máy Thu Ngân POS.
           </p>
         </div>
 
         <div class="admin-settings__form-row-bank">
           <div class="admin-settings__field">
-            <label for="store-bank-name" class="admin-settings__label">
-              Ngân Hàng &amp; Chi Nhánh
+            <label for="store-bank-bin" class="admin-settings__label">
+              Ngân Hàng Chuẩn VietQR (NAPAS) <span class="admin-settings__req">*</span>
             </label>
-            <input
-              id="store-bank-name"
-              type="text"
+            <select
+              id="store-bank-bin"
               class="admin-settings__input"
-              formControlName="bankName" />
+              formControlName="bankBin"
+              (change)="onBankBinChange()">
+              @for (bank of supportedBanks; track bank.bin) {
+                <option [value]="bank.bin">
+                  {{ bank.shortName }} ({{ bank.bin }})
+                </option>
+              }
+            </select>
           </div>
 
           <div class="admin-settings__field">
             <label for="store-bank-account" class="admin-settings__label">
-              Số Tài Khoản Thụ Hưởng
+              Số Tài Khoản Thụ Hưởng <span class="admin-settings__req">*</span>
             </label>
             <input
               id="store-bank-account"
               type="text"
               class="admin-settings__input admin-settings__input--mono"
+              placeholder="VD: 0708411705"
               formControlName="bankAccountNumber" />
           </div>
         </div>
 
         <div class="admin-settings__field">
           <label for="store-bank-holder" class="admin-settings__label">
-            Tên Chủ Tài Khoản (In Hoa Không Dấu)
+            Tên Chủ Tài Khoản (In Hoa Không Dấu) <span class="admin-settings__req">*</span>
           </label>
           <input
             id="store-bank-holder"
             type="text"
             class="admin-settings__input admin-settings__input--mono"
+            placeholder="VD: TRUONG QUOC KHANH"
             formControlName="bankAccountHolder" />
+        </div>
+
+        <!-- Live Scannable VietQR Preview -->
+        <div class="admin-settings__vietqr-preview">
+          <img
+            [src]="livePreviewQrUrl()"
+            alt="Mã VietQR xem trước chuẩn NAPAS247"
+            width="132"
+            height="132"
+            loading="lazy"
+            class="admin-settings__vietqr-img" />
+          <div class="admin-settings__vietqr-meta">
+            <span class="admin-settings__inline-pill">VietQR Thật • Quét Thử Ngay</span>
+            <strong class="admin-settings__vietqr-bank">{{ livePreviewBankLabel() }}</strong>
+            <span class="admin-settings__vietqr-acc">
+              STK: {{ storeForm.controls.bankAccountNumber.value }}
+            </span>
+            <span class="admin-settings__vietqr-holder">
+              Chủ TK: {{ storeForm.controls.bankAccountHolder.value | uppercase }}
+            </span>
+            <p class="admin-settings__vietqr-hint">
+              Mở app ngân hàng quét thử mã này (mẫu 50.000đ) để xác thực đúng tài khoản thụ hưởng trước khi lưu.
+            </p>
+          </div>
         </div>
       </section>
 

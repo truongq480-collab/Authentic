@@ -9,6 +9,7 @@ import { Injectable, inject, signal, computed, DestroyRef } from '@angular/core'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { fromEvent } from 'rxjs';
 import { StorageService, STORAGE_KEYS } from './storage.service';
+import { StoreConfigService } from './store-config.service';
 import { PosCartItem, PosPaymentMethod, HoldOrder, VietQrData } from '../models/pos.model';
 import { Product, PerfumeVariant } from '../models/product.model';
 
@@ -17,6 +18,7 @@ import { Product, PerfumeVariant } from '../models/product.model';
 })
 export class PosCartService {
   private readonly storage = inject(StorageService);
+  private readonly storeConfig = inject(StoreConfigService);
   private readonly destroyRef = inject(DestroyRef);
 
   /**
@@ -78,17 +80,23 @@ export class PosCartService {
     return Math.max(0, this.customerPaid() - this.finalTotal());
   });
 
-  /** Dữ liệu mã VietQR động cho hóa đơn hiện tại */
+  /** Dữ liệu mã VietQR động chuẩn NAPAS247 đồng bộ từ StoreConfigService */
   readonly vietQrData = computed<VietQrData>(() => {
     const total = this.finalTotal();
-    const orderRef = `HD-POS-${Date.now().toString().slice(-6)}`;
+    const cfg = this.storeConfig.config();
+    const bank = this.storeConfig.activeBank();
+    const orderRef = `POS-${Date.now().toString().slice(-6)}`;
     return {
-      bankId: 'MB',
-      accountNumber: '090123456789',
-      accountName: 'AUTHENTIC HAUTE PARFUMERIE',
+      bankId: bank.code,
+      accountNumber: cfg.bankAccountNumber,
+      accountName: cfg.bankAccountHolder,
       amount: total,
       orderDescription: `TT ${orderRef}`,
-      qrDataUrl: `https://api.qrserver.com/v1/create-qr-code/?size=260x260&data=247_MB_090123456789_${total}_${orderRef}`,
+      qrDataUrl: this.storeConfig.buildVietQrUrl({
+        amount: total,
+        addInfo: `TT ${orderRef}`,
+        template: 'compact2',
+      }),
     };
   });
 

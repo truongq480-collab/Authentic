@@ -29,6 +29,7 @@ import { DecantOrderItem } from '../../../core/models/order.model';
 import { PosCartService } from '../../../core/services/pos-cart.service';
 import { BarcodeService } from '../../../core/services/barcode.service';
 import { PrintService } from '../../../core/services/print.service';
+import { StoreConfigService } from '../../../core/services/store-config.service';
 import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
 
 export interface PosVariantOption {
@@ -120,6 +121,7 @@ export class PosTerminalComponent implements OnInit, OnDestroy {
   private readonly posCartService = inject(PosCartService);
   private readonly barcodeService = inject(BarcodeService);
   private readonly printService = inject(PrintService);
+  private readonly storeConfigService = inject(StoreConfigService);
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
@@ -157,6 +159,18 @@ export class PosTerminalComponent implements OnInit, OnDestroy {
 
   /** Phương thức thanh toán: 'cash' | 'qr' | 'pos' */
   readonly payMethod = signal<'cash' | 'qr' | 'pos'>('cash');
+
+  /** Thông tin ngân hàng thụ hưởng VietQR đồng bộ từ /admin/settings */
+  readonly posBankInfo = computed(() => this.storeConfigService.config());
+
+  /** Ảnh mã VietQR thật chuẩn NAPAS247 cho hóa đơn hiện tại tại quầy POS */
+  readonly posVietQrUrl = computed<string>(() => {
+    return this.storeConfigService.buildVietQrUrl({
+      amount: this.grandTotal(),
+      addInfo: 'POS AUTHENTIC',
+      template: 'compact',
+    });
+  });
 
   /** Tiền khách đưa */
   readonly cashGiven = signal<number>(0);

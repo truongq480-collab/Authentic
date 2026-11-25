@@ -14,6 +14,7 @@ import { take, catchError, of } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { CartService } from '../../../core/services/cart.service';
 import { ApiService } from '../../../core/services/api.service';
+import { StoreConfigService } from '../../../core/services/store-config.service';
 import { AuthService, UserProfile } from '../../../core/services/auth.service';
 import { StorageService } from '../../../core/services/storage.service';
 import { UserAddressItem } from '../../profile/models/profile.model';
@@ -87,6 +88,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   private readonly cartService = inject(CartService);
   private readonly apiService = inject(ApiService);
   private readonly authService = inject(AuthService);
+  private readonly storeConfigService = inject(StoreConfigService);
   private readonly storage = inject(StorageService);
   private readonly http = inject(HttpClient);
 
@@ -309,13 +311,18 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     this.applyVoucher();
   }
 
-  // --- THÔNG TIN TÀI KHOẢN NGÂN HÀNG VIETQR (FT-02) ---
-  readonly bankDetails = {
-    bankName: 'MB Bank (Ngân hàng Quân Đội)',
-    accountNumber: '0901234567',
-    accountHolder: 'AUTHENTIC HAUTE PARFUMERIE',
-    branch: 'Chi nhánh Sài Gòn',
-  };
+  // --- THÔNG TIN TÀI KHOẢN NGÂN HÀNG VIETQR (ĐỒNG BỘ TỪ /admin/settings) ---
+  readonly bankDetails = computed(() => {
+    const cfg = this.storeConfigService.config();
+    const bank = this.storeConfigService.activeBank();
+    return {
+      bankBin: cfg.bankBin,
+      bankName: cfg.bankName || bank.shortName,
+      accountNumber: cfg.bankAccountNumber,
+      accountHolder: cfg.bankAccountHolder,
+      branch: cfg.bankBranch || bank.fullName,
+    };
+  });
 
   /**
    * Sao chép thông tin chuyển khoản 1-chạm vào clipboard
@@ -353,12 +360,16 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Tạo URL ảnh VietQR động tích hợp mã đơn hàng và số tiền
+   * Tạo URL ảnh VietQR động chuẩn NAPAS247 tích hợp mã đơn hàng và số tiền từ StoreConfigService
    */
   readonly vietQrUrl = computed<string>(() => {
     const code = this.orderCode();
     const amount = this.paidAmount();
-    return `https://api.vietqr.io/image/970422-0901234567-compact2.jpg?amount=${amount}&addInfo=${code}&accountName=AUTHENTIC%20HAUTE%20PARFUMERIE`;
+    return this.storeConfigService.buildVietQrUrl({
+      amount,
+      addInfo: code,
+      template: 'compact2',
+    });
   });
 
   /**

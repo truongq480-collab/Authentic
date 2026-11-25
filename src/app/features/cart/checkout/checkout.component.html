@@ -1378,8 +1378,8 @@
           <div class="checkout-vietqr-row">
             <div class="checkout-vietqr-row__meta">
               <span class="checkout-vietqr-row__label">Ngân Hàng Thụ Hưởng</span>
-              <strong class="checkout-vietqr-row__value">{{ bankDetails.bankName }}</strong>
-              <span class="checkout-vietqr-row__sub">{{ bankDetails.branch }}</span>
+              <strong class="checkout-vietqr-row__value">{{ bankDetails().bankName }}</strong>
+              <span class="checkout-vietqr-row__sub">{{ bankDetails().branch }}</span>
             </div>
           </div>
 
@@ -1388,10 +1388,10 @@
             <div class="checkout-vietqr-row__meta">
               <span class="checkout-vietqr-row__label">Số Tài Khoản (STK)</span>
               <strong class="checkout-vietqr-row__value checkout-vietqr-row__value--highlight">{{
-                bankDetails.accountNumber }}</strong>
+                bankDetails().accountNumber }}</strong>
             </div>
             <button type="button" class="checkout-vietqr-row__btn-copy"
-              (click)="copyTransferInfo(bankDetails.accountNumber, 'Số tài khoản')">
+              (click)="copyTransferInfo(bankDetails().accountNumber, 'Số tài khoản')">
               <span class="material-symbols-outlined">content_copy</span>
               <span>Sao Chép STK</span>
             </button>
@@ -1401,7 +1401,7 @@
           <div class="checkout-vietqr-row">
             <div class="checkout-vietqr-row__meta">
               <span class="checkout-vietqr-row__label">Chủ Tài Khoản</span>
-              <strong class="checkout-vietqr-row__value">{{ bankDetails.accountHolder }}</strong>
+              <strong class="checkout-vietqr-row__value">{{ bankDetails().accountHolder }}</strong>
             </div>
           </div>
 

@@ -497,14 +497,20 @@
           <div class="pos-cart__qr-box font-body">
             <div class="flex items-center gap-3">
               <img
-                [src]="'https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=NAPAS247_MB_090123456789_' + grandTotal()"
-                alt="VietQR code"
-                width="64"
-                height="64"
-                class="w-16 h-16 object-contain bg-white p-1 border border-surface-container" />
+                [src]="posVietQrUrl()"
+                alt="Mã VietQR chuyển khoản tại quầy"
+                width="84"
+                height="84"
+                loading="lazy"
+                class="w-20 h-20 object-contain bg-white p-1 border border-surface-container" />
               <div class="text-xs space-y-0.5">
                 <span class="font-semibold text-primary block">Quét VietQR Thanh Toán Tại Quầy</span>
-                <span class="text-[10px] text-outline block font-mono">MBBank: 0901 2345 6789</span>
+                <span class="text-[11px] text-obsidian block font-mono font-semibold">
+                  {{ posBankInfo().bankName }}: {{ posBankInfo().bankAccountNumber }}
+                </span>
+                <span class="text-[10px] text-outline block uppercase">
+                  {{ posBankInfo().bankAccountHolder }}
+                </span>
                 <span class="text-[10px] text-secondary font-mono">Số tiền: {{ grandTotal() | currencyVnd }}</span>
               </div>
             </div>

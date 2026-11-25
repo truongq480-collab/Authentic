@@ -10,6 +10,7 @@ import { take, catchError, of } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { StorageService, STORAGE_KEYS } from './storage.service';
 import { ApiService } from './api.service';
+import { StoreConfigService } from './store-config.service';
 import { CartItem } from '../models/cart.model';
 import { Product, PerfumeVariant } from '../models/product.model';
 import { GiftBoxType, CalligraphyStyle } from '../models/order.model';
@@ -33,6 +34,7 @@ export class CartService {
   private readonly http = inject(HttpClient);
   private readonly storage = inject(StorageService);
   private readonly apiService = inject(ApiService, { optional: true });
+  private readonly storeConfig = inject(StoreConfigService);
 
   constructor() {
     this.syncVouchersFromApi();
@@ -172,15 +174,16 @@ export class CartService {
   });
 
   /**
-   * Phí vận chuyển ước tính:
-   * Miễn phí giao hàng toàn quốc cho đơn từ 1.000.000đ; dưới 1 triệu phí 35.000đ.
+   * Phí vận chuyển ước tính đồng bộ động từ StoreConfigService (/admin/settings).
+   * Miễn phí giao hàng toàn quốc khi đạt freeshipThreshold; thấp hơn áp dụng standardShippingRate.
    */
   readonly shippingFee = computed<number>(() => {
     const currentSubtotal = this.subtotal();
-    if (currentSubtotal === 0 || currentSubtotal >= 1000000) {
+    const { freeshipThreshold, standardShippingRate } = this.storeConfig.config();
+    if (currentSubtotal === 0 || currentSubtotal >= freeshipThreshold) {
       return 0;
     }
-    return 35000;
+    return standardShippingRate;
   });
 
   /** Tổng số tiền thanh toán cuối cùng */
@@ -192,8 +195,8 @@ export class CartService {
   /** Tổng số tiền tiết kiệm được */
   readonly totalSavings = computed<number>(() => {
     const originalDiscounts = this.vipDiscountAmount() + this.voucherDiscountAmount();
-    // Tiết kiệm thêm 160.000đ giá gốc MFK + 35.000đ freeship nếu có + 150.000đ hộp quà tặng nếu được tặng free
-    const shippingSaving = this.subtotal() >= 1000000 ? 35000 : 0;
+    const { freeshipThreshold, standardShippingRate } = this.storeConfig.config();
+    const shippingSaving = this.subtotal() >= freeshipThreshold ? standardShippingRate : 0;
     const boxGiftSaving = (this.selectedGiftBox() === 'bespoke_lacquer' && this.subtotal() >= 1500000) ? 150000 : 0;
     return originalDiscounts + 160000 + shippingSaving + boxGiftSaving;
   });

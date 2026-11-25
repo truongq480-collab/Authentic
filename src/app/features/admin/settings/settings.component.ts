@@ -19,14 +19,15 @@ import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ApiService } from '../../../core/services/api.service';
+import { StoreConfigService } from '../../../core/services/store-config.service';
 import { PaymentMethod } from '../../../core/models/payment-method.model';
 import {
   SettingsTab,
   PaymentStatusFilter,
   PaymentMethodUsageStat,
   StoreOperationalConfig,
-  STORE_CONFIG_STORAGE_KEY,
   DEFAULT_STORE_CONFIG,
+  VIETQR_SUPPORTED_BANKS,
 } from './models/settings.model';
 
 @Component({
@@ -41,8 +42,12 @@ import {
 })
 export class SettingsComponent implements OnInit {
   private readonly apiService = inject(ApiService);
+  private readonly storeConfigService = inject(StoreConfigService);
   private readonly fb = inject(FormBuilder);
   private readonly destroyRef = inject(DestroyRef);
+
+  readonly supportedBanks = VIETQR_SUPPORTED_BANKS;
+  readonly qrPreviewTick = signal<number>(0);
 
   private readonly pmCodeInput =
     viewChild<ElementRef<HTMLInputElement>>('pmCodeInput');
@@ -116,10 +121,12 @@ export class SettingsComponent implements OnInit {
     visitingHours: [DEFAULT_STORE_CONFIG.visitingHours, [Validators.required]],
     hcmAddress: [DEFAULT_STORE_CONFIG.hcmAddress, [Validators.required]],
     hnAddress: [DEFAULT_STORE_CONFIG.hnAddress, [Validators.required]],
+    bankBin: [DEFAULT_STORE_CONFIG.bankBin, [Validators.required]],
     bankName: [DEFAULT_STORE_CONFIG.bankName, [Validators.required]],
+    bankBranch: [DEFAULT_STORE_CONFIG.bankBranch],
     bankAccountNumber: [
       DEFAULT_STORE_CONFIG.bankAccountNumber,
-      [Validators.required],
+      [Validators.required, Validators.pattern(/^[0-9A-Za-z\s]{6,25}$/)],
     ],
     bankAccountHolder: [
       DEFAULT_STORE_CONFIG.bankAccountHolder,
@@ -226,13 +233,56 @@ export class SettingsComponent implements OnInit {
       .sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0));
   });
 
+  /**
+   * Ảnh VietQR động chuẩn NAPAS247 xem trước trực tiếp từ dữ liệu đang nhập trong form
+   */
+  readonly livePreviewQrUrl = computed<string>(() => {
+    this.qrPreviewTick();
+    const raw = this.storeForm.getRawValue();
+    return this.storeConfigService.buildVietQrUrl({
+      amount: 50000,
+      addInfo: 'TEST AUTHENTIC',
+      template: 'compact2',
+      override: {
+        bankBin: raw.bankBin,
+        bankAccountNumber: raw.bankAccountNumber,
+        bankAccountHolder: raw.bankAccountHolder,
+      },
+    });
+  });
+
+  readonly livePreviewBankLabel = computed<string>(() => {
+    this.qrPreviewTick();
+    const bin = this.storeForm.controls.bankBin.value;
+    const bank = this.storeConfigService.findBankByBin(bin);
+    return bank ? `${bank.shortName} (BIN ${bank.bin})` : bin;
+  });
+
   ngOnInit(): void {
     this.destroyRef.onDestroy(() => {
       this.clearTimers();
     });
 
+    this.storeForm.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        this.qrPreviewTick.update((v) => v + 1);
+      });
+
     this.loadStoreConfig();
     this.loadPaymentMethods();
+  }
+
+  onBankBinChange(): void {
+    const bin = this.storeForm.controls.bankBin.value;
+    const bank = this.storeConfigService.findBankByBin(bin);
+    if (bank) {
+      this.storeForm.patchValue({
+        bankName: bank.shortName,
+        bankBranch: bank.fullName,
+      });
+    }
+    this.qrPreviewTick.update((v) => v + 1);
   }
 
   /**
@@ -434,44 +484,39 @@ export class SettingsComponent implements OnInit {
   }
 
   /**
-   * Lưu cấu hình vận hành cửa hàng & biểu phí vận chuyển
+   * Lưu cấu hình vận hành cửa hàng, tài khoản VietQR & biểu phí vận chuyển vào StoreConfigService
    */
   saveStoreConfig(): void {
     if (this.storeForm.invalid) {
       this.storeForm.markAllAsTouched();
       this.showToast(
-        'Vui lòng điền đầy đủ thông tin cửa hàng và biểu phí hợp lệ.',
+        'Vui lòng điền đầy đủ thông tin cửa hàng, tài khoản ngân hàng và biểu phí hợp lệ.',
         'error'
       );
       return;
     }
 
-    const config = this.storeForm.getRawValue();
-    try {
-      localStorage.setItem(STORE_CONFIG_STORAGE_KEY, JSON.stringify(config));
-      this.showToast(
-        'Đã lưu thông tin cửa hàng Authentic Haute Parfumerie & biểu phí vận chuyển.'
-      );
-    } catch {
-      this.showToast('Không thể lưu cấu hình vào bộ nhớ trình duyệt.', 'error');
-    }
+    const raw = this.storeForm.getRawValue();
+    this.storeConfigService.updateConfig(raw);
+    this.storeForm.patchValue(this.storeConfigService.config(), {
+      emitEvent: false,
+    });
+    this.qrPreviewTick.update((v) => v + 1);
+    const saved = this.storeConfigService.config();
+    this.showToast(
+      `Đã lưu cấu hình & đồng bộ VietQR (${saved.bankName} • ${saved.bankAccountNumber}) tới Checkout và POS.`
+    );
   }
 
   /**
-   * Khôi phục cấu hình cửa hàng mặc định chuẩn Authentic Haute Parfumerie
+   * Khôi phục cấu hình cửa hàng mặc định (Timo 963388 • 0708411705 • TRUONG QUOC KHANH)
    */
   resetStoreDefaults(): void {
-    this.storeForm.reset(DEFAULT_STORE_CONFIG);
-    try {
-      localStorage.setItem(
-        STORE_CONFIG_STORAGE_KEY,
-        JSON.stringify(DEFAULT_STORE_CONFIG)
-      );
-    } catch {
-      // Ignore storage quota errors
-    }
+    const fresh = this.storeConfigService.resetDefaults();
+    this.storeForm.reset(fresh);
+    this.qrPreviewTick.update((v) => v + 1);
     this.showToast(
-      'Đã khôi phục thông số mặc định của Authentic Haute Parfumerie.'
+      'Đã khôi phục cấu hình mặc định (Timo 963388 • 0708411705 • TRUONG QUOC KHANH).'
     );
   }
 
@@ -498,20 +543,8 @@ export class SettingsComponent implements OnInit {
   }
 
   private loadStoreConfig(): void {
-    try {
-      const raw = localStorage.getItem(STORE_CONFIG_STORAGE_KEY);
-      if (!raw) {
-        this.storeForm.reset(DEFAULT_STORE_CONFIG);
-        return;
-      }
-      const parsed = JSON.parse(raw) as Partial<StoreOperationalConfig>;
-      this.storeForm.reset({
-        ...DEFAULT_STORE_CONFIG,
-        ...parsed,
-      });
-    } catch {
-      this.storeForm.reset(DEFAULT_STORE_CONFIG);
-    }
+    this.storeForm.reset(this.storeConfigService.config());
+    this.qrPreviewTick.update((v) => v + 1);
   }
 
   showToast(message: string, type: 'success' | 'error' = 'success'): void {
