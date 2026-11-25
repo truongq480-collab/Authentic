@@ -8,7 +8,7 @@
 .cart-page {
   width: 100%;
   max-width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
   background-color: $color-surface;
   color: $text-primary;
   font-family: $font-sans;
