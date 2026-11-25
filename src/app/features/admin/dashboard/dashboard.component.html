@@ -341,15 +341,15 @@
  </div>
  <div class="admin-dashboard__order-fin-rows">
  <div class="admin-dashboard__order-fin-row">
- <span>Tổng tiền hàng tạm tính (subtotal)</span>
+ <span>Tổng tiền hàng tạm tính</span>
  <strong class="font-mono">{{ totalSubtotalKpi() | currencyVnd }}</strong>
  </div>
  <div class="admin-dashboard__order-fin-row">
- <span>Tổng chiết khấu mã giảm giá (discount_amount)</span>
+ <span>Tổng chiết khấu mã giảm giá</span>
  <strong class="font-mono text-primary">-{{ totalDiscountKpi() | currencyVnd }}</strong>
  </div>
  <div class="admin-dashboard__order-fin-row admin-dashboard__order-fin-row--total">
- <span>Doanh thu thực thu (total_amount)</span>
+ <span>Doanh thu thực thu</span>
  <strong class="font-mono text-primary">{{ totalRevenueKpi() | currencyVnd }}</strong>
  </div>
  </div>
@@ -379,7 +379,7 @@
  'Chi Tiết Doanh Thu Theo Ngày Đặt Hàng' }}
  </h2>
  <p class="admin-dashboard__card-subtitle">
- {{ revenueChartMode() === 'weekly' ? 'Tổng hợp từ hệ thống đơn hàng & order_details theo từng tuần trong tháng' :
+ {{ revenueChartMode() === 'weekly' ? 'Tổng hợp từ các đơn hàng hợp lệ theo từng tuần trong tháng' :
  revenueChartMode() === 'yearly' ? 'So sánh doanh thu biến thể chiết nhỏ (≤ 30ml) và chai lớn Fullbox (≥ 50ml) qua 12 tháng' :
  'Doanh thu thực tế và giá trị đơn hàng trung bình (AOV) theo ngày phát sinh đơn' }}
  </p>
@@ -635,7 +635,7 @@
  <div>
  <h2 class="admin-dashboard__card-title font-headline">Bảng Xếp Hạng Sản Phẩm Nước Hoa</h2>
  <p class="admin-dashboard__card-subtitle">
- Đối chiếu sản lượng tiêu thụ thực tế (order_details), điểm đánh giá (reviews) và tổng tồn kho biến thể 
+ Đối chiếu sản lượng tiêu thụ thực tế, điểm đánh giá khách hàng và tổng tồn kho biến thể
  </p>
  </div>
 
@@ -653,7 +653,7 @@
  class="admin-dashboard__chart-mode-btn"
  [class.admin-dashboard__chart-mode-btn--active]="leaderboardTab() === 'toprated'"
  (click)="setLeaderboardTab('toprated')">
- Top Đánh Giá Cao (Reviews)
+ Top Đánh Giá Cao
  </button>
  </div>
 

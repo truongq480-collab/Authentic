@@ -76,14 +76,14 @@
 
   &__main-title {
     font-family: $font-serif;
-    font-size: 20px;
-    font-weight: 700;
+    font-size: 1.375rem;
+    font-weight: 600;
     color: $color-obsidian;
     margin: 0;
     line-height: 1.25;
 
     @media (min-width: $breakpoint-tablet) {
-      font-size: 24px;
+      font-size: 1.625rem;
     }
   }
 
@@ -917,11 +917,11 @@
     font-family: $font-sans;
   }
 
-  // Donut Card
+  // Donut Card (wider inner breathing room so center text never collides with ring stroke)
   &__donut-wrap {
     position: relative;
-    width: 152px;
-    height: 152px;
+    width: 192px;
+    height: 192px;
     margin: $space-md auto;
     display: flex;
     align-items: center;
@@ -937,30 +937,37 @@
   &__donut-center {
     position: absolute;
     inset: 0;
+    padding: 0 32px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     text-align: center;
+    gap: 2px;
+    pointer-events: none;
   }
 
   &__donut-center-label {
-    font-size: 10px;
+    font-size: 9px;
     font-family: $font-sans;
     font-weight: 700;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     color: $text-secondary;
   }
 
   &__donut-center-percent {
-    font-size: 1.625rem;
+    font-size: 1.5rem;
     font-weight: 700;
+    line-height: 1.1;
     color: $color-obsidian;
+    font-variant-numeric: tabular-nums;
   }
 
   &__donut-center-name {
     font-size: 10px;
+    line-height: 1.25;
+    max-width: 110px;
     color: $color-primary;
     font-weight: 600;
   }
