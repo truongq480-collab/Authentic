@@ -66,7 +66,7 @@ export class CartDrawerComponent {
   proceedToCheckout(): void {
     this.cartService.closeDrawer();
     if (!this.authService.isLoggedIn()) {
-      this.authService.openAuthModal('login');
+      this.authService.openModal('login');
       return;
     }
     this.router.navigate(['/cart/checkout']);
