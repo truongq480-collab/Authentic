@@ -495,24 +495,24 @@
 
         @if (payMethod() === 'qr') {
           <div class="pos-cart__qr-box font-body">
-            <div class="flex items-center gap-3">
-              <img
-                [src]="posVietQrUrl()"
-                alt="Mã VietQR chuyển khoản tại quầy"
-                width="84"
-                height="84"
-                loading="lazy"
-                class="w-20 h-20 object-contain bg-white p-1 border border-surface-container" />
-              <div class="text-xs space-y-0.5">
-                <span class="font-semibold text-primary block">Quét VietQR Thanh Toán Tại Quầy</span>
-                <span class="text-[11px] text-obsidian block font-mono font-semibold">
-                  {{ posBankInfo().bankName }}: {{ posBankInfo().bankAccountNumber }}
-                </span>
-                <span class="text-[10px] text-outline block uppercase">
-                  {{ posBankInfo().bankAccountHolder }}
-                </span>
-                <span class="text-[10px] text-secondary font-mono">Số tiền: {{ grandTotal() | currencyVnd }}</span>
-              </div>
+            <img
+              [src]="posVietQrUrl()"
+              alt="Mã VietQR chuyển khoản tại quầy"
+              width="84"
+              height="84"
+              loading="lazy"
+              class="pos-cart__qr-img" />
+            <div class="pos-cart__qr-info">
+              <span class="pos-cart__qr-title">Quét VietQR Thanh Toán Tại Quầy</span>
+              <span class="pos-cart__qr-bank">
+                {{ posBankInfo().bankName }}: {{ posBankInfo().bankAccountNumber }}
+              </span>
+              <span class="pos-cart__qr-holder">
+                {{ posBankInfo().bankAccountHolder }}
+              </span>
+              <span class="pos-cart__qr-amount">
+                Số tiền: {{ grandTotal() | currencyVnd }}
+              </span>
             </div>
           </div>
         }
