@@ -1,16 +1,17 @@
 /**
  * @file order.routes.ts
- * @description Định nghĩa các RESTful routes cho đơn hàng Online & POS.
+ * @description Định nghĩa các RESTful routes cho đơn hàng Online & POS (chuẩn bảo mật OWASP & ERD 3.3).
  */
 
 import { Router } from 'express';
 import { orderController } from '../controllers/order.controller';
 import { validate } from '../middlewares/validate.middleware';
-import { requireRole } from '../middlewares/auth.middleware';
+import { requireAuth, requireRole } from '../middlewares/auth.middleware';
 import { CreateOrderSchema, UpdateOrderStatusSchema } from '../validations/order.validation';
 
 const router = Router();
 
+// Tra cứu công khai theo mã đơn hàng / mã vận đơn (đã ẩn PII nhạy cảm trong controller)
 router.get('/track/:query', (req, res, next) => {
   orderController.trackOrder(req, res, next);
 });
@@ -19,20 +20,29 @@ router.get('/track', (req, res, next) => {
   orderController.trackOrder(req, res, next);
 });
 
-router.get('/', (req, res, next) => {
+// Lấy danh sách đơn hàng: Customer chỉ thấy đơn của mình; Admin/Cashier thấy toàn bộ
+router.get('/', requireAuth, (req, res, next) => {
   orderController.getOrders(req, res, next);
 });
 
-router.get('/:id', (req, res, next) => {
+// Lấy chi tiết 1 đơn hàng: Bắt buộc xác thực & đúng chủ sở hữu hoặc Admin/Cashier
+router.get('/:id', requireAuth, (req, res, next) => {
   orderController.getOrderById(req, res, next);
 });
 
-router.post('/', validate(CreateOrderSchema), (req, res, next) => {
+// Tạo đơn hàng mới: Bắt buộc đăng nhập JWT (ERD 3.3: orders.user_id NOT NULL)
+router.post('/', requireAuth, validate(CreateOrderSchema), (req, res, next) => {
   orderController.createOrder(req, res, next);
 });
 
-router.patch('/:id/status', requireRole(['admin', 'cashier']), validate(UpdateOrderStatusSchema), (req, res, next) => {
-  orderController.updateOrderStatus(req, res, next);
-});
+// Cập nhật trạng thái đơn hàng / thanh toán: Chỉ Admin hoặc Cashier
+router.patch(
+  '/:id/status',
+  requireRole(['admin', 'cashier']),
+  validate(UpdateOrderStatusSchema),
+  (req, res, next) => {
+    orderController.updateOrderStatus(req, res, next);
+  }
+);
 
 export const orderRouter = router;

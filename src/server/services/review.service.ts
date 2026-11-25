@@ -34,16 +34,20 @@ export class ReviewService {
       throw new AppError(400, 'Đánh giá rating phải từ 1 đến 5 sao');
     }
 
-    // 1. Kiểm tra đơn hàng có tồn tại và đã COMPLETED chưa
+    // 1. Kiểm tra đơn hàng PHẢI tồn tại và đã COMPLETED (Chuẩn ERD Bảng 3.5 Verified Purchase)
     const order = await OrderModel.findOne({
       'items.itemId': data.orderDetailId,
     }).lean();
 
-    if (order && order.status !== 'COMPLETED') {
+    if (!order) {
+      throw new AppError(400, 'Không tìm thấy dòng đơn hàng đã mua hợp lệ để gửi đánh giá (Verified Purchase).');
+    }
+
+    if (order.status !== 'COMPLETED') {
       throw new AppError(400, 'Chỉ có thể đánh giá sản phẩm sau khi đơn hàng đã hoàn tất giao hàng (COMPLETED)');
     }
 
-    if (order && order.userId && order.userId !== data.userId) {
+    if (order.userId && order.userId !== data.userId) {
       throw new AppError(403, 'Quý khách chỉ có thể đánh giá sản phẩm từ đơn hàng của chính mình');
     }
 

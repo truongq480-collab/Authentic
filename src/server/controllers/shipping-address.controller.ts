@@ -10,12 +10,7 @@ import { AppError } from '../middlewares/error.middleware';
 
 export class ShippingAddressController {
   private getUserId(req: AuthenticatedRequest): string {
-    const userId =
-      req.user?.id ||
-      (req.headers['x-user-id'] as string) ||
-      (req.query['userId'] as string) ||
-      req.body?.userId;
-
+    const userId = req.user?.id;
     if (!userId) {
       throw new AppError(401, 'Vui lòng đăng nhập tài khoản để quản lý sổ địa chỉ nhận hàng.');
     }

@@ -24,3 +24,20 @@ export interface AuthState {
   token: string | null;
   isAuthenticated: boolean;
 }
+
+/** DTO trả về từ API /api/v1/shipping-addresses (ERD Bảng 1.2) */
+export interface ServerShippingAddressDto {
+  id: string;
+  receiverName?: string;
+  recipientName?: string;
+  receiverPhone?: string;
+  phone?: string;
+  receiverAddress?: string;
+  fullAddress?: string;
+  province?: string;
+  district?: string;
+  ward?: string;
+  streetAddress?: string;
+  addressType?: 'home' | 'office' | 'boutique' | string;
+  isDefault?: boolean;
+}

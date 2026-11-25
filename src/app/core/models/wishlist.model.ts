@@ -27,3 +27,16 @@ export interface WishlistItem {
   scentGroup?: 'woody_smoke' | 'amber_vanilla' | 'liquor_cognac' | 'white_floral';
   volumeTypes?: ('discovery_2ml' | 'decant_10ml' | 'fullbox')[];
 }
+
+/** DTO trả về từ API /api/v1/favorites (ERD Bảng 1.3) */
+export interface ServerFavoriteDto {
+  id: string;
+  productId?: string;
+  perfumeId?: string;
+  name: string;
+  brand: string;
+  notes?: string;
+  tag?: string;
+  decantPrice?: number;
+  image?: string;
+}

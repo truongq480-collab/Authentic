@@ -18,6 +18,7 @@ import { StoreConfigService } from '../../../core/services/store-config.service'
 import { AuthService, UserProfile } from '../../../core/services/auth.service';
 import { StorageService } from '../../../core/services/storage.service';
 import { UserAddressItem } from '../../profile/models/profile.model';
+import { ServerShippingAddressDto } from '../../../core/models/user.model';
 import { PaymentMethod } from '../../../core/models/payment-method.model';
 import { DecantOrderItem, Order, VatInvoiceInfo, GiftBoxType, CalligraphyStyle, GiftPackagingSelection } from '../../../core/models/order.model';
 import { AdministrativeProvince, AdministrativeDistrict, AdministrativeWard } from '../../../core/models/location.model';
@@ -460,8 +461,8 @@ export class CheckoutComponent implements OnInit, OnDestroy {
 
     // Đồng bộ danh sách địa chỉ mới nhất từ MongoDB (Bảng 1.2 ERD: shipping_address)
     this.http
-      .get<{ success: boolean; data: any[] }>(
-        `${environment.apiUrl}/shipping-addresses?userId=${user.id}`
+      .get<{ success: boolean; data: ServerShippingAddressDto[] }>(
+        `${environment.apiUrl}/shipping-addresses`
       )
       .pipe(take(1), catchError(() => of(null)))
       .subscribe((res) => {
@@ -475,7 +476,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
             ward: d.ward || '',
             streetAddress: d.streetAddress || '',
             fullAddress: d.receiverAddress || d.fullAddress || '',
-            addressType: d.addressType || 'home',
+            addressType: (d.addressType as UserAddressItem['addressType']) || 'home',
             isDefault: d.isDefault ?? false,
           }));
           this.storage.setItem(key, mapped);

@@ -3,14 +3,19 @@
  * @description Controller điều phối API đánh giá sản phẩm và ảnh feedback.
  */
 
-import { Request, Response, NextFunction } from 'express';
+import { Response, NextFunction } from 'express';
 import { reviewService } from '../services/review.service';
+import { AuthenticatedRequest } from '../middlewares/auth.middleware';
+import { AppError } from '../middlewares/error.middleware';
 
 export class ReviewController {
-  async getAllReviews(req: Request, res: Response, next: NextFunction): Promise<void> {
+  async getAllReviews(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
     try {
-      const status = req.query['status'] as string | undefined;
-      const reviews = await reviewService.getAllReviews(status);
+      const requestedStatus = req.query['status'] as string | undefined;
+      const isAdmin = req.user?.role === 'admin';
+      // Khách công khai chỉ được đọc đánh giá đã duyệt (approved)
+      const effectiveStatus = isAdmin ? requestedStatus : 'approved';
+      const reviews = await reviewService.getAllReviews(effectiveStatus);
       res.status(200).json({
         success: true,
         data: reviews,
@@ -20,7 +25,7 @@ export class ReviewController {
     }
   }
 
-  async getReviewsByProduct(req: Request, res: Response, next: NextFunction): Promise<void> {
+  async getReviewsByProduct(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
     try {
       const productId = req.params['productId'] as string;
       const reviews = await reviewService.getReviewsByProduct(productId);
@@ -33,9 +38,16 @@ export class ReviewController {
     }
   }
 
-  async createReview(req: Request, res: Response, next: NextFunction): Promise<void> {
+  async createReview(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
     try {
-      const review = await reviewService.createReview(req.body);
+      if (!req.user) {
+        return next(new AppError(401, 'Vui lòng đăng nhập tài khoản để gửi đánh giá sản phẩm.'));
+      }
+      const review = await reviewService.createReview({
+        ...req.body,
+        userId: req.user.id,
+        userName: req.body.userName || req.user.fullName || 'Thượng khách Authentic',
+      });
       res.status(201).json({
         success: true,
         data: review,
@@ -45,7 +57,7 @@ export class ReviewController {
     }
   }
 
-  async updateStatus(req: Request, res: Response, next: NextFunction): Promise<void> {
+  async updateStatus(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
     try {
       const id = req.params['id'] as string;
       const { status } = req.body;
@@ -59,7 +71,7 @@ export class ReviewController {
     }
   }
 
-  async replyReview(req: Request, res: Response, next: NextFunction): Promise<void> {
+  async replyReview(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
     try {
       const id = req.params['id'] as string;
       const { adminReply } = req.body;
@@ -73,7 +85,7 @@ export class ReviewController {
     }
   }
 
-  async deleteReview(req: Request, res: Response, next: NextFunction): Promise<void> {
+  async deleteReview(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
     try {
       const id = req.params['id'] as string;
       await reviewService.deleteReview(id);

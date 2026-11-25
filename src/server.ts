@@ -13,18 +13,33 @@ const app = express();
 const angularApp = new AngularNodeAppEngine();
 
 /**
- * Body parser middleware
+ * Security Headers & Body parser middleware (OWASP A05)
  */
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+import { securityHeaders } from './server/middlewares/security.middleware';
+
+app.disable('x-powered-by');
+app.use(securityHeaders);
+app.use(express.json({ limit: '1mb' }));
+app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 
 /**
- * CORS headers for cross-origin API requests
+ * CORS headers cho API (hỗ trợ danh sách origin hợp lệ qua CORS_ORIGIN)
  */
+const ALLOWED_ORIGINS = (process.env['CORS_ORIGIN'] || 'http://localhost:4200,http://localhost:4000')
+  .split(',')
+  .map((o) => o.trim())
+  .filter(Boolean);
+
 app.use((req, res, next) => {
-  res.header('Access-Control-Allow-Origin', '*');
+  const origin = req.headers.origin;
+  if (origin && ALLOWED_ORIGINS.includes(origin)) {
+    res.header('Access-Control-Allow-Origin', origin);
+    res.header('Vary', 'Origin');
+  } else if (!origin) {
+    res.header('Access-Control-Allow-Origin', ALLOWED_ORIGINS[0] || 'http://localhost:4200');
+  }
   res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
-  res.header('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept, Authorization');
+  res.header('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept, Authorization, X-App-Version');
   if (req.method === 'OPTIONS') {
     res.sendStatus(200);
     return;

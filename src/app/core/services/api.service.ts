@@ -77,14 +77,18 @@ export class ApiService {
         .subscribe(() => {
           this.syncPendingOrders();
         });
-      // Tự động tải dữ liệu đồng bộ từ Backend REST API (MongoDB)
+      // Tự động tải dữ liệu danh mục công khai đồng bộ từ Backend REST API (MongoDB)
+      // Không nạp toàn bộ đơn hàng cho khách vãng lai (chống rò rỉ dữ liệu PII)
       this.fetchProducts().pipe(take(1)).subscribe();
       this.fetchBrands().pipe(take(1)).subscribe();
-      this.fetchOrders().pipe(take(1)).subscribe();
       this.fetchPaymentMethods().pipe(take(1)).subscribe();
 
-      // Tự động kiểm tra và đồng bộ đơn hàng tồn đọng sau 3 giây
-      setTimeout(() => this.syncPendingOrders(), 3000);
+      // Chỉ đồng bộ đơn hàng nếu phiên hiện tại đã đăng nhập
+      const activeSession = this.storage.getItem<{ token?: string } | null>(STORAGE_KEYS.USER_SESSION, null);
+      if (activeSession?.token) {
+        this.fetchOrders().pipe(take(1)).subscribe();
+        setTimeout(() => this.syncPendingOrders(), 3000);
+      }
     }
   }
 
@@ -103,11 +107,9 @@ export class ApiService {
   readonly paymentMethods = signal<PaymentMethod[]>(FALLBACK_PAYMENT_METHODS);
 
   /**
-   * Danh sách đơn hàng toàn hệ thống nạp từ MongoDB qua /api/orders
+   * Danh sách đơn hàng nạp từ MongoDB qua /api/v1/orders (chỉ lưu trong bộ nhớ phiên, không ghi localStorage)
    */
-  readonly orders = signal<Order[]>(
-    this.storage.getItem<Order[]>(STORAGE_KEYS.ORDERS_HISTORY, [])
-  );
+  readonly orders = signal<Order[]>([]);
 
   /** Cờ trạng thái đang tải dữ liệu */
   readonly isLoading = signal<boolean>(false);

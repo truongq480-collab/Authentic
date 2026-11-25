@@ -44,3 +44,17 @@ export interface CartState {
   /** Tổng số tiền thanh toán cuối cùng */
   finalAmount: number;
 }
+
+/** DTO trả về từ API /api/v1/cart (ERD Bảng 1.4) */
+export interface ServerCartItemDto {
+  id: string;
+  productId: string;
+  productName: string;
+  brand: string;
+  volumeMl?: number;
+  isDecant?: boolean;
+  quantity: number;
+  unitPrice: number;
+  subtotal?: number;
+  thumbnail?: string;
+}

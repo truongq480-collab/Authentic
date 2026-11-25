@@ -11,7 +11,7 @@ import { of, catchError, take } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { StorageService, STORAGE_KEYS } from './storage.service';
 import { AuthService } from './auth.service';
-import { WishlistItem } from '../models/wishlist.model';
+import { WishlistItem, ServerFavoriteDto } from '../models/wishlist.model';
 
 export const INITIAL_WISHLIST_ITEMS: WishlistItem[] = [];
 
@@ -89,8 +89,7 @@ export class WishlistService {
         }));
 
         this.http
-          .post<{ success: boolean; data: any[] }>(`${environment.apiUrl}/favorites/sync`, {
-            userId: newUserId,
+          .post<{ success: boolean; data: ServerFavoriteDto[] }>(`${environment.apiUrl}/favorites/sync`, {
             items: syncPayload,
           })
           .pipe(take(1), catchError(() => of(null)))
@@ -110,7 +109,7 @@ export class WishlistService {
     // Nếu đã đăng nhập, tải thêm bản snapshot mới nhất từ máy chủ MongoDB
     if (newUserId !== 'guest') {
       this.http
-        .get<{ success: boolean; data: any[] }>(`${environment.apiUrl}/favorites?userId=${newUserId}`)
+        .get<{ success: boolean; data: ServerFavoriteDto[] }>(`${environment.apiUrl}/favorites`)
         .pipe(take(1), catchError(() => of(null)))
         .subscribe((res) => {
           if (res && res.success && Array.isArray(res.data)) {
@@ -123,7 +122,7 @@ export class WishlistService {
   /**
    * Đồng bộ dữ liệu từ máy chủ với bộ nhớ cục bộ, bảo toàn các trường giao diện mở rộng
    */
-  private reconcileWithServerFavorites(serverData: any[]): void {
+  private reconcileWithServerFavorites(serverData: ServerFavoriteDto[]): void {
     if (!Array.isArray(serverData)) return;
 
     const currentMap = new Map(this.items().map((i) => [i.perfumeId || i.id, i]));

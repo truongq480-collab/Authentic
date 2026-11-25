@@ -5,6 +5,7 @@
 
 import { Router } from 'express';
 import { shippingAddressController } from '../controllers/shipping-address.controller';
+import { requireAuth } from '../middlewares/auth.middleware';
 import { validate } from '../middlewares/validate.middleware';
 import {
   CreateShippingAddressSchema,
@@ -12,6 +13,7 @@ import {
 } from '../validations/shipping-address.validation';
 
 const router = Router();
+router.use(requireAuth);
 
 // GET /api/v1/shipping-addresses - Lấy danh sách địa chỉ nhận hàng của user
 router.get('/', (req, res, next) => {

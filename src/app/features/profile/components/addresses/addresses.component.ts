@@ -13,6 +13,7 @@ import { environment } from '../../../../../environments/environment';
 import { UserProfile } from '../../../../core/services/auth.service';
 import { StorageService } from '../../../../core/services/storage.service';
 import { UserAddressItem, AddressType } from '../../models/profile.model';
+import { ServerShippingAddressDto } from '../../../../core/models/user.model';
 
 export interface SalonPickupBooking {
   salonName: string;
@@ -56,8 +57,8 @@ export class AddressesComponent {
       // Tự động đồng bộ với MongoDB qua REST API (Bảng 1.2 ERD: shipping_address)
       if (user && user.id) {
         this.http
-          .get<{ success: boolean; data: any[] }>(
-            `${environment.apiUrl}/shipping-addresses?userId=${user.id}`
+          .get<{ success: boolean; data: ServerShippingAddressDto[] }>(
+            `${environment.apiUrl}/shipping-addresses`
           )
           .pipe(take(1), catchError(() => of(null)))
           .subscribe((res) => {
@@ -337,7 +338,6 @@ export class AddressesComponent {
     const user = this.currentUser();
     if (user && user.id) {
       const payload = {
-        userId: user.id,
         receiverName: formVal.recipientName,
         receiverPhone: formVal.phone,
         receiverAddress: fullAddr,
@@ -351,7 +351,7 @@ export class AddressesComponent {
 
       if (targetId) {
         this.http
-          .put<{ success: boolean; data: any }>(
+          .put<{ success: boolean; data: ServerShippingAddressDto }>(
             `${environment.apiUrl}/shipping-addresses/${targetId}`,
             payload
           )
@@ -359,7 +359,7 @@ export class AddressesComponent {
           .subscribe();
       } else {
         this.http
-          .post<{ success: boolean; data: any }>(
+          .post<{ success: boolean; data: ServerShippingAddressDto }>(
             `${environment.apiUrl}/shipping-addresses`,
             payload
           )
@@ -387,7 +387,7 @@ export class AddressesComponent {
     if (user && user.id) {
       this.http
         .patch<{ success: boolean }>(
-          `${environment.apiUrl}/shipping-addresses/${id}/default?userId=${user.id}`,
+          `${environment.apiUrl}/shipping-addresses/${id}/default`,
           {}
         )
         .pipe(take(1), catchError(() => of(null)))
@@ -409,7 +409,7 @@ export class AddressesComponent {
       if (user && user.id) {
         this.http
           .delete<{ success: boolean }>(
-            `${environment.apiUrl}/shipping-addresses/${id}?userId=${user.id}`
+            `${environment.apiUrl}/shipping-addresses/${id}`
           )
           .pipe(take(1), catchError(() => of(null)))
           .subscribe();

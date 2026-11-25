@@ -6,6 +6,8 @@
 import { Router } from 'express';
 import { brandController } from '../controllers/brand.controller';
 import { requireRole } from '../middlewares/auth.middleware';
+import { validate } from '../middlewares/validate.middleware';
+import { CreateBrandSchema, UpdateBrandSchema } from '../validations/brand.validation';
 
 const router = Router();
 
@@ -17,11 +19,11 @@ router.get('/:id', (req, res, next) => {
   brandController.getBrandById(req, res, next);
 });
 
-router.post('/', requireRole(['admin']), (req, res, next) => {
+router.post('/', requireRole(['admin']), validate(CreateBrandSchema), (req, res, next) => {
   brandController.createBrand(req, res, next);
 });
 
-router.put('/:id', requireRole(['admin']), (req, res, next) => {
+router.put('/:id', requireRole(['admin']), validate(UpdateBrandSchema), (req, res, next) => {
   brandController.updateBrand(req, res, next);
 });
 

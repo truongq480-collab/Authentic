@@ -11,7 +11,7 @@ import { environment } from '../../../environments/environment';
 import { StorageService, STORAGE_KEYS } from './storage.service';
 import { ApiService } from './api.service';
 import { StoreConfigService } from './store-config.service';
-import { CartItem } from '../models/cart.model';
+import { CartItem, ServerCartItemDto } from '../models/cart.model';
 import { Product, PerfumeVariant } from '../models/product.model';
 import { GiftBoxType, CalligraphyStyle } from '../models/order.model';
 
@@ -631,8 +631,7 @@ export class CartService {
     }));
 
     this.http
-      .post<{ success: boolean; data: any[] }>(`${environment.apiUrl}/cart/sync`, {
-        userId,
+      .post<{ success: boolean; data: ServerCartItemDto[] }>(`${environment.apiUrl}/cart/sync`, {
         items: syncPayload,
       })
       .pipe(take(1), catchError(() => of(null)))
@@ -648,7 +647,7 @@ export class CartService {
     if (userId === 'guest') return;
 
     this.http
-      .get<{ success: boolean; data: any[] }>(`${environment.apiUrl}/cart?userId=${userId}`)
+      .get<{ success: boolean; data: ServerCartItemDto[] }>(`${environment.apiUrl}/cart`)
       .pipe(take(1), catchError(() => of(null)))
       .subscribe((res) => {
         if (res && res.success && Array.isArray(res.data) && res.data.length > 0) {
@@ -660,7 +659,7 @@ export class CartService {
   /**
    * Khớp nối giỏ hàng máy chủ với giỏ hàng máy khách, bảo toàn đối tượng Product và Variant hoàn chỉnh
    */
-  private reconcileServerCart(serverItems: any[]): void {
+  private reconcileServerCart(serverItems: ServerCartItemDto[]): void {
     const currentItems = this.items();
     const currentMap = new Map(currentItems.map((it) => [it.cartItemId, it]));
     const reconciled: CartItem[] = [];

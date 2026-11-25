@@ -6,6 +6,8 @@
 import { Router } from 'express';
 import { categoryController } from '../controllers/category.controller';
 import { requireRole } from '../middlewares/auth.middleware';
+import { validate } from '../middlewares/validate.middleware';
+import { CreateCategorySchema, UpdateCategorySchema } from '../validations/category.validation';
 
 const router = Router();
 
@@ -17,11 +19,11 @@ router.get('/:id', (req, res, next) => {
   categoryController.getCategoryById(req, res, next);
 });
 
-router.post('/', requireRole(['admin']), (req, res, next) => {
+router.post('/', requireRole(['admin']), validate(CreateCategorySchema), (req, res, next) => {
   categoryController.createCategory(req, res, next);
 });
 
-router.put('/:id', requireRole(['admin']), (req, res, next) => {
+router.put('/:id', requireRole(['admin']), validate(UpdateCategorySchema), (req, res, next) => {
   categoryController.updateCategory(req, res, next);
 });
 

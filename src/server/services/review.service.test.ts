@@ -61,6 +61,23 @@ describe('ReviewService', () => {
     ).rejects.toThrow('Thiếu thông tin bắt buộc');
   });
 
+  it('phải ném lỗi 400 nếu orderDetailId không khớp bất kỳ đơn hàng nào (chống đánh giá giả mạo ERD 3.5)', async () => {
+    vi.spyOn(OrderModel, 'findOne').mockReturnValue({
+      lean: vi.fn().mockResolvedValue(null),
+    } as any);
+
+    await expect(
+      service.createReview({
+        userId: 'usr-1',
+        userName: 'Test User',
+        productId: 'prod-1',
+        orderDetailId: 'fake-order-detail-999',
+        rating: 5,
+        comment: 'Review giả mạo',
+      }),
+    ).rejects.toThrow('Không tìm thấy dòng đơn hàng đã mua hợp lệ');
+  });
+
   it('phải ném lỗi 400 nếu đơn hàng chưa COMPLETED', async () => {
     vi.spyOn(OrderModel, 'findOne').mockReturnValue({
       lean: vi.fn().mockResolvedValue({

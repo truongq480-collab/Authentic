@@ -94,16 +94,27 @@ describe('OrderService - Xác thực tính toán tiền đơn hàng (Cart Calcul
   });
 
   it('phải lưu voucherId và cập nhật usedCount khi đơn hàng có mã ưu đãi (theo chuẩn ERD Bảng 3.2 & 3.3)', async () => {
+    vi.spyOn(PerfumeModel, 'findOne').mockReturnValueOnce({
+      lean: vi.fn().mockResolvedValue({
+        id: 'p1',
+        name: 'Baccarat Rouge 540',
+        isActive: true,
+        variants: [{ volumeMl: 10, price: 1200000, stock: 10, isActive: true }],
+      }),
+    } as any);
     vi.spyOn(VoucherModel, 'findOne').mockResolvedValueOnce({
       id: 'VOUCHER-PRIVE200K',
       code: 'PRIVE200K',
+      discountType: 'FIXED_AMOUNT',
+      discountValue: 200000,
+      minOrderValue: 1000000,
       isActive: true,
       usageLimit: 100,
       usedCount: 5,
     } as any);
 
     vi.spyOn(OrderModel, 'exists').mockResolvedValue(null as any);
-    vi.spyOn(PerfumeModel, 'updateOne').mockResolvedValue({} as any);
+    vi.spyOn(PerfumeModel, 'updateOne').mockResolvedValue({ modifiedCount: 1 } as any);
     const updateSpy = vi.spyOn(VoucherModel, 'updateOne').mockResolvedValueOnce({} as any);
     const createSpy = vi.spyOn(OrderModel, 'create').mockImplementationOnce(async (data: any) => ({
       ...data,
@@ -147,7 +158,115 @@ describe('OrderService - Xác thực tính toán tiền đơn hàng (Cart Calcul
       expect.objectContaining({
         voucherId: 'VOUCHER-PRIVE200K',
         voucherCode: 'PRIVE200K',
+        discountAmount: 200000,
+        finalTotal: 1000000,
+        paymentStatus: 'UNPAID',
+        status: 'PENDING_DECANT',
       })
+    );
+  });
+
+  it('phải tự tính lại giá từ DB và khóa UNPAID khi khách cố tình gian lận giá 1đ + PAID', async () => {
+    vi.spyOn(PerfumeModel, 'findOne').mockReturnValueOnce({
+      lean: vi.fn().mockResolvedValue({
+        id: 'PROD-ROJA-ELYSIUM',
+        name: 'Roja Elysium',
+        isActive: true,
+        variants: [{ volumeMl: 100, price: 8900000, stock: 5, isActive: true }],
+      }),
+    } as any);
+    vi.spyOn(OrderModel, 'exists').mockResolvedValue(null as any);
+    vi.spyOn(PerfumeModel, 'updateOne').mockResolvedValue({ modifiedCount: 1 } as any);
+    const createSpy = vi.spyOn(OrderModel, 'create').mockImplementationOnce(async (data: any) => data as any);
+
+    await service.createOrder(
+      {
+        userId: 'usr-hacker',
+        orderChannel: 'ONLINE',
+        items: [
+          {
+            itemId: '1',
+            productId: 'PROD-ROJA-ELYSIUM',
+            productName: 'Roja Elysium',
+            brand: 'Roja Parfums',
+            concentration: 'EDP',
+            volumeMl: 100,
+            isDecant: false,
+            quantity: 1,
+            unitPrice: 1,
+            totalPrice: 1,
+            volumeToExtractPerUnitMl: 0,
+            totalVolumeToExtractMl: 0,
+            requiredVialType: 'Fullbox',
+            isExtracted: false,
+          },
+        ],
+        subtotal: 1,
+        finalTotal: 1,
+        paymentMethod: 'VIETQR',
+        paymentStatus: 'PAID',
+        status: 'COMPLETED',
+      },
+      { actorRole: 'customer' }
+    );
+
+    expect(createSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        subtotal: 8900000,
+        finalTotal: 8900000,
+        paymentStatus: 'UNPAID',
+        status: 'PENDING_DECANT',
+      })
+    );
+  });
+
+  it('phải từ chối 409 khi đặt vượt quá tồn kho thực tế của biến thể', async () => {
+    vi.spyOn(PerfumeModel, 'findOne').mockReturnValueOnce({
+      lean: vi.fn().mockResolvedValue({
+        id: 'p-low',
+        name: 'Santal 33',
+        isActive: true,
+        variants: [{ volumeMl: 50, price: 5200000, stock: 1, isActive: true }],
+      }),
+    } as any);
+    vi.spyOn(OrderModel, 'exists').mockResolvedValue(null as any);
+
+    await expect(
+      service.createOrder({
+        userId: 'usr-1',
+        orderChannel: 'ONLINE',
+        items: [
+          {
+            itemId: '1',
+            productId: 'p-low',
+            productName: 'Santal 33',
+            brand: 'Le Labo',
+            concentration: 'EDP',
+            volumeMl: 50,
+            isDecant: false,
+            quantity: 3,
+            unitPrice: 5200000,
+            totalPrice: 15600000,
+            volumeToExtractPerUnitMl: 0,
+            totalVolumeToExtractMl: 0,
+            requiredVialType: 'Fullbox',
+            isExtracted: false,
+          },
+        ],
+        subtotal: 15600000,
+        finalTotal: 15600000,
+        paymentMethod: 'COD',
+      })
+    ).rejects.toThrow('chỉ còn 1 sản phẩm trong kho');
+  });
+
+  it('phải xử lý an toàn ký tự đặc biệt Regex khi tra cứu mã đơn (chống ReDoS)', async () => {
+    vi.spyOn(OrderModel, 'findOne').mockReturnValue({
+      lean: vi.fn().mockResolvedValue(null),
+    } as any);
+
+    await expect(service.trackOrderByCode('([a-z+*?')).rejects.toThrow(
+      'Không tìm thấy thông tin đơn hàng'
     );
   });
 

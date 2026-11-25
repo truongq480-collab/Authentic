@@ -20,3 +20,12 @@ export const CreateStaffSchema = z.object({
       .max(100, 'Mật khẩu tối đa 100 ký tự'),
   }),
 });
+
+export const UpdateUserStatusSchema = z.object({
+  params: z.object({
+    id: z.string().trim().min(1, 'Mã người dùng là bắt buộc'),
+  }),
+  body: z.object({
+    isActive: z.boolean({ error: 'Trạng thái isActive phải là giá trị boolean' }),
+  }),
+});

@@ -1,13 +1,15 @@
 /**
  * @file order.service.ts
- * @description Service xử lý nghiệp vụ đơn hàng Online, POS và kiểm tra tính toán giỏ hàng.
- * Khấu trừ tồn kho trực tiếp trên biến thể dung tích (Volume Variants) theo chuẩn ERD Bảng 2.5.
+ * @description Service xử lý nghiệp vụ đơn hàng Online, POS, xác thực giá & voucher phía máy chủ (Server-side Pricing),
+ * chống ReDoS và khấu trừ tồn kho nguyên tử (Atomic Stock Guard) theo chuẩn ERD Bảng 2.5, 3.2, 3.3, 3.4.
  */
 
 import { OrderModel, IOrder, OrderChannel, OrderDecantStatus, PerfumeModel, VoucherModel } from '../models';
 import { AppError } from '../middlewares/error.middleware';
+import type { UserRole } from '../middlewares/auth.middleware';
 
 export interface OrderFilterOptions {
+  userId?: string;
   status?: OrderDecantStatus;
   channel?: OrderChannel;
   phone?: string;
@@ -17,11 +19,20 @@ export interface OrderFilterOptions {
   limit?: number;
 }
 
+export interface CreateOrderContext {
+  actorRole?: UserRole;
+}
+
 interface OrderMongoQuery {
+  userId?: string;
   status?: OrderDecantStatus;
   orderChannel?: OrderChannel;
   'customer.phone'?: RegExp;
   createdAt?: { $gte?: Date; $lte?: Date };
+}
+
+function escapeRegex(input: string): string {
+  return input.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
 export class OrderService {
@@ -48,7 +59,7 @@ export class OrderService {
   }
 
   /**
-   * Lấy danh sách đơn hàng theo bộ lọc
+   * Lấy danh sách đơn hàng theo bộ lọc (hỗ trợ giới hạn userId cho Customer)
    */
   async getOrders(options: OrderFilterOptions = {}): Promise<{
     items: IOrder[];
@@ -57,12 +68,15 @@ export class OrderService {
     limit: number;
     totalPages: number;
   }> {
-    const { status, channel, phone, startDate, endDate, page = 1, limit = 50 } = options;
+    const { userId, status, channel, phone, startDate, endDate, page = 1, limit = 50 } = options;
     const query: OrderMongoQuery = {};
 
+    if (userId) query.userId = userId;
     if (status) query.status = status;
     if (channel) query.orderChannel = channel;
-    if (phone) query['customer.phone'] = new RegExp(phone.trim(), 'i');
+    if (phone && phone.trim()) {
+      query['customer.phone'] = new RegExp(escapeRegex(phone.trim()), 'i');
+    }
 
     if (startDate || endDate) {
       query.createdAt = {};
@@ -106,14 +120,16 @@ export class OrderService {
       throw new AppError(400, 'Vui lòng cung cấp mã đơn hàng hoặc mã vận đơn để tra cứu');
     }
 
+    const safePattern = new RegExp(`^${escapeRegex(trimmed)}$`, 'i');
+
     const order = await OrderModel.findOne({
       $or: [
         { id: trimmed },
         { orderCode: trimmed },
         { trackingNumber: trimmed },
-        { id: { $regex: new RegExp(`^${trimmed}$`, 'i') } },
-        { orderCode: { $regex: new RegExp(`^${trimmed}$`, 'i') } },
-        { trackingNumber: { $regex: new RegExp(`^${trimmed}$`, 'i') } },
+        { id: { $regex: safePattern } },
+        { orderCode: { $regex: safePattern } },
+        { trackingNumber: { $regex: safePattern } },
       ],
     }).lean();
 
@@ -125,11 +141,13 @@ export class OrderService {
   }
 
   /**
-   * Tạo mới đơn hàng (Online hoặc POS)
-   * Hỗ trợ tính lũy đẳng (Idempotent): Nếu đơn hàng có id đã tồn tại, cập nhật trạng thái thay vì quăng lỗi trùng khóa.
-   * Tự động khấu trừ tồn kho trên biến thể dung tích của Perfume (chuẩn ERD Bảng 2.5).
+   * Tạo mới đơn hàng (Online hoặc POS):
+   * - Tự động đối chiếu giá bán thật từ MongoDB (PerfumeModel) chống gian lận giá từ client.
+   * - Kiểm tra đủ 5 điều kiện Voucher (isActive, startDate, expiryDate, minOrderValue, usageLimit) & tính lại discountAmount.
+   * - Khóa paymentStatus='UNPAID' & status='PENDING_DECANT' cho đơn ONLINE từ khách hàng.
+   * - Khấu trừ tồn kho nguyên tử (Atomic stock >= qty) chống bán âm kho.
    */
-  async createOrder(orderData: Partial<IOrder>): Promise<IOrder> {
+  async createOrder(orderData: Partial<IOrder>, ctx: CreateOrderContext = {}): Promise<IOrder> {
     if (!orderData.userId) {
       throw new AppError(
         401,
@@ -141,10 +159,15 @@ export class OrderService {
       throw new AppError(400, 'Đơn hàng phải chứa ít nhất một sản phẩm.');
     }
 
-    // Nếu đơn hàng đã có ID và đã tồn tại trong DB -> Xử lý lũy đẳng (Idempotent Sync)
+    const isStaff = ctx.actorRole === 'admin' || ctx.actorRole === 'cashier';
+
+    // Xử lý lũy đẳng (Idempotent): chỉ cho phép Staff POS đồng bộ lại đơn đã tồn tại; Customer không được ghi đè trạng thái
     if (orderData.id) {
       const existing = await OrderModel.findOne({ id: orderData.id });
       if (existing) {
+        if (!isStaff) {
+          return existing;
+        }
         if (orderData.paymentStatus && orderData.paymentStatus !== existing.paymentStatus) {
           existing.paymentStatus = orderData.paymentStatus;
         }
@@ -157,7 +180,6 @@ export class OrderService {
       }
     }
 
-    // Tự động sinh mã hóa đơn nếu chưa có
     const now = new Date();
     const dateStr = now.toISOString().slice(0, 10).replace(/-/g, '');
     const randomSuffix = Math.floor(100000 + Math.random() * 900000);
@@ -168,7 +190,6 @@ export class OrderService {
 
     let orderId = orderData.id || defaultId;
 
-    // Kiểm tra chống trùng lặp mã nếu tự sinh
     let attempts = 0;
     while ((await OrderModel.exists({ id: orderId })) && attempts < 5) {
       const newSuffix = Math.floor(100000 + Math.random() * 900000);
@@ -181,21 +202,75 @@ export class OrderService {
 
     const orderCode = orderData.orderCode || orderId;
 
-    // Chuẩn hóa snapshot chi tiết đơn hàng (ERD Section 3.4)
-    const enrichedItems = (orderData.items || []).map((item) => {
-      if (item.isDecant) {
-        return {
-          ...item,
-          sourceBatchCode: item.sourceBatchCode || 'IFRA-STD-2026',
-          sourceFlaconId: item.sourceFlaconId || `FLACON-${item.volumeMl}ML-001`,
-        };
-      }
-      return item;
-    });
+    // 1. Đối chiếu giá thật & kiểm tra tồn kho từng sản phẩm từ MongoDB (Server-side Pricing)
+    const verifiedItems = [];
+    const stockDeductions: Array<{ productId: string; volumeMl: number; quantity: number; productName: string }> = [];
 
-    // Xử lý lưu vết voucher và cập nhật số lượt sử dụng (ERD Bảng 3.2 vouchers & Bảng 3.3 orders)
-    let finalVoucherId = orderData.voucherId;
-    let finalVoucherCode = orderData.voucherCode;
+    for (const item of orderData.items) {
+      const qty = Math.max(1, Math.floor(Number(item.quantity) || 1));
+      let verifiedUnitPrice = Number(item.unitPrice) || 0;
+
+      if (item.productId && item.volumeMl) {
+        const perfume = await PerfumeModel.findOne({ id: item.productId }).lean();
+        if (perfume) {
+          if (perfume.isActive === false) {
+            throw new AppError(400, `Sản phẩm "${perfume.name}" hiện đang tạm ngừng kinh doanh.`);
+          }
+          const matchedVariant = (perfume.variants || []).find(
+            (v) => Number(v.volumeMl) === Number(item.volumeMl)
+          );
+          if (!matchedVariant) {
+            throw new AppError(
+              400,
+              `Không tìm thấy biến thể dung tích ${item.volumeMl}ml cho sản phẩm "${perfume.name}".`
+            );
+          }
+          if (matchedVariant.isActive === false) {
+            throw new AppError(400, `Biến thể ${item.volumeMl}ml của "${perfume.name}" hiện tạm ngừng bán.`);
+          }
+          if (typeof matchedVariant.stock === 'number' && matchedVariant.stock < qty) {
+            throw new AppError(
+              409,
+              `Sản phẩm "${perfume.name}" (${item.volumeMl}ml) chỉ còn ${matchedVariant.stock} sản phẩm trong kho.`
+            );
+          }
+
+          // Luôn dùng giá bán thực tế từ DB (ưu tiên salePrice hợp lệ nếu có)
+          const hasValidSale =
+            typeof matchedVariant.salePrice === 'number' &&
+            matchedVariant.salePrice > 0 &&
+            matchedVariant.salePrice < matchedVariant.price;
+          verifiedUnitPrice = hasValidSale ? matchedVariant.salePrice! : matchedVariant.price;
+          stockDeductions.push({
+            productId: item.productId,
+            volumeMl: Number(item.volumeMl),
+            quantity: qty,
+            productName: perfume.name,
+          });
+        }
+      }
+
+      const verifiedTotalPrice = verifiedUnitPrice * qty;
+      verifiedItems.push({
+        ...item,
+        quantity: qty,
+        unitPrice: verifiedUnitPrice,
+        totalPrice: verifiedTotalPrice,
+        ...(item.isDecant
+          ? {
+              sourceBatchCode: item.sourceBatchCode || 'IFRA-STD-2026',
+              sourceFlaconId: item.sourceFlaconId || `FLACON-${item.volumeMl}ML-001`,
+            }
+          : {}),
+      });
+    }
+
+    const calculatedSubtotal = verifiedItems.reduce((sum, it) => sum + it.totalPrice, 0);
+
+    // 2. Xác thực & tính toán Voucher phía máy chủ (ERD Bảng 3.2)
+    let finalVoucherId: string | undefined = undefined;
+    let finalVoucherCode: string | undefined = undefined;
+    let verifiedDiscount = 0;
 
     if (orderData.voucherId || orderData.voucherCode) {
       const voucherQuery = orderData.voucherId
@@ -203,25 +278,98 @@ export class OrderService {
         : { code: orderData.voucherCode!.trim().toUpperCase() };
 
       const voucher = await VoucherModel.findOne(voucherQuery);
-      if (voucher) {
-        if (!voucher.isActive) {
-          throw new AppError(400, `Mã ưu đãi '${voucher.code}' hiện đang tạm ngừng áp dụng.`);
-        }
-        if (voucher.usageLimit && voucher.usedCount >= voucher.usageLimit) {
-          throw new AppError(400, `Mã ưu đãi '${voucher.code}' đã đạt giới hạn lượt sử dụng.`);
-        }
-        finalVoucherId = voucher.id;
-        finalVoucherCode = voucher.code;
-
-        // Tăng usedCount tự động theo chuẩn ERD Bảng 3.2
-        await VoucherModel.updateOne({ id: voucher.id }, { $inc: { usedCount: 1 } }).catch(() => {});
+      if (!voucher) {
+        throw new AppError(400, `Mã ưu đãi "${orderData.voucherCode || orderData.voucherId}" không tồn tại.`);
       }
+      if (!voucher.isActive) {
+        throw new AppError(400, `Mã ưu đãi '${voucher.code}' hiện đang tạm ngừng áp dụng.`);
+      }
+      if (voucher.startDate && new Date(voucher.startDate) > now) {
+        throw new AppError(400, `Mã ưu đãi '${voucher.code}' chưa đến thời gian hiệu lực.`);
+      }
+      if (voucher.endDate && new Date(voucher.endDate) < now) {
+        throw new AppError(400, `Mã ưu đãi '${voucher.code}' đã hết hạn sử dụng.`);
+      }
+      if (voucher.minOrderValue && calculatedSubtotal < voucher.minOrderValue) {
+        throw new AppError(
+          400,
+          `Đơn hàng tối thiểu ${voucher.minOrderValue.toLocaleString('vi-VN')}đ để áp dụng mã '${voucher.code}'.`
+        );
+      }
+      if (voucher.usageLimit && voucher.usedCount >= voucher.usageLimit) {
+        throw new AppError(400, `Mã ưu đãi '${voucher.code}' đã đạt giới hạn lượt sử dụng.`);
+      }
+
+      if (voucher.discountType === 'PERCENTAGE') {
+        const pctDiscount = Math.round((calculatedSubtotal * voucher.discountValue) / 100);
+        verifiedDiscount =
+          voucher.maxDiscount && voucher.maxDiscount > 0
+            ? Math.min(pctDiscount, voucher.maxDiscount)
+            : pctDiscount;
+      } else {
+        verifiedDiscount = Math.min(calculatedSubtotal, voucher.discountValue || 0);
+      }
+
+      finalVoucherId = voucher.id;
+      finalVoucherCode = voucher.code;
+
+      await VoucherModel.updateOne({ id: voucher.id }, { $inc: { usedCount: 1 } }).catch(() => {});
+    } else if (isStaff && typeof orderData.discountAmount === 'number' && orderData.discountAmount > 0) {
+      // Cho phép Thu ngân POS áp dụng chiết khấu trực tiếp tại quầy (giới hạn <= subtotal)
+      verifiedDiscount = Math.min(calculatedSubtotal, Math.max(0, orderData.discountAmount));
     }
 
+    const shippingFee = Math.max(0, Number(orderData.shippingFee) || 0);
+    const calculatedFinalTotal = Math.max(0, calculatedSubtotal - verifiedDiscount + shippingFee);
+
+    if (
+      !this.validateOrderCalculations({
+        items: verifiedItems,
+        subtotal: calculatedSubtotal,
+        discountAmount: verifiedDiscount,
+        shippingFee,
+        finalTotal: calculatedFinalTotal,
+      })
+    ) {
+      throw new AppError(400, 'Phép tính giá trị đơn hàng không hợp lệ.');
+    }
+
+    // 3. Khấu trừ tồn kho nguyên tử (Atomic Stock Guard) chống bán âm kho
+    const appliedDeductions: Array<{ productId: string; volumeMl: number; quantity: number }> = [];
+    for (const d of stockDeductions) {
+      const updateRes = await PerfumeModel.updateOne(
+        {
+          id: d.productId,
+          variants: { $elemMatch: { volumeMl: d.volumeMl, stock: { $gte: d.quantity } } },
+        },
+        { $inc: { 'variants.$.stock': -d.quantity } }
+      );
+      if (updateRes.modifiedCount === 0) {
+        // Hoàn tác các dòng đã trừ trước đó nếu xảy ra tranh chấp đồng thời
+        for (const prev of appliedDeductions) {
+          await PerfumeModel.updateOne(
+            { id: prev.productId, 'variants.volumeMl': prev.volumeMl },
+            { $inc: { 'variants.$.stock': prev.quantity } }
+          ).catch(() => {});
+        }
+        throw new AppError(
+          409,
+          `Sản phẩm "${d.productName}" (${d.volumeMl}ml) không đủ tồn kho để hoàn tất đơn hàng.`
+        );
+      }
+      appliedDeductions.push(d);
+    }
+
+    // 4. Khóa trạng thái khởi tạo an toàn: đơn ONLINE từ khách luôn bắt đầu là PENDING_DECANT & UNPAID
+    const isPos = orderData.orderChannel === 'POS';
     const defaultStatus: OrderDecantStatus =
-      orderData.status || (orderData.orderChannel === 'POS' ? 'COMPLETED' : 'PENDING_DECANT');
-    const defaultPaymentStatus =
-      orderData.paymentStatus || (orderData.orderChannel === 'POS' ? 'PAID' : 'UNPAID');
+      isPos && isStaff
+        ? orderData.status || 'COMPLETED'
+        : 'PENDING_DECANT';
+    const defaultPaymentStatus: 'UNPAID' | 'PAID' | 'REFUNDED' =
+      isPos && isStaff
+        ? orderData.paymentStatus || 'PAID'
+        : 'UNPAID';
 
     const newOrder = await OrderModel.create({
       ...orderData,
@@ -232,23 +380,15 @@ export class OrderService {
       paymentStatus: defaultPaymentStatus,
       voucherId: finalVoucherId,
       voucherCode: finalVoucherCode,
-      items: enrichedItems,
+      items: verifiedItems,
+      subtotal: calculatedSubtotal,
+      discountAmount: verifiedDiscount,
+      shippingFee,
+      finalTotal: calculatedFinalTotal,
       receiptPrintCount: orderData.receiptPrintCount ?? 0,
       createdAt: orderData.createdAt ? new Date(orderData.createdAt) : now,
       updatedAt: now,
     });
-
-    // Khấu trừ tồn kho trực tiếp trên biến thể dung tích của Perfume (ERD Section 2.5)
-    for (const item of enrichedItems) {
-      if (item.productId && item.volumeMl) {
-        await PerfumeModel.updateOne(
-          { id: item.productId, 'variants.volumeMl': item.volumeMl },
-          { $inc: { 'variants.$.stock': -Math.max(1, item.quantity) } }
-        ).catch(() => {
-          // Bỏ qua nếu là mock test ID không tồn tại
-        });
-      }
-    }
 
     return newOrder;
   }
@@ -278,7 +418,6 @@ export class OrderService {
     const nextStatus = payload.status || prevStatus;
     const prevPayment = order.paymentStatus || 'UNPAID';
 
-    // Guardrails nghiệp vụ cho trạng thái thanh toán (payment_status)
     if (payload.paymentStatus && payload.paymentStatus !== prevPayment) {
       if (prevPayment === 'REFUNDED') {
         throw new AppError(400, 'Đơn hàng đã chốt hoàn tiền (REFUNDED), không thể đổi ngược trạng thái thanh toán.');
@@ -305,7 +444,6 @@ export class OrderService {
     if (payload.paymentStatus) {
       order.paymentStatus = payload.paymentStatus;
     } else if (payload.status === 'COMPLETED' && prevPayment === 'UNPAID') {
-      // Tự động đánh dấu Đã thanh toán khi giao thành công đơn COD / chưa thu tiền
       order.paymentStatus = 'PAID';
     }
     if (payload.cancelReason !== undefined) {
@@ -325,7 +463,6 @@ export class OrderService {
       });
     }
 
-    // Hoàn trả tồn kho biến thể (volume.stock) khi hủy đơn từ trạng thái chưa hủy
     if (payload.status === 'CANCELLED' && prevStatus !== 'CANCELLED') {
       for (const item of order.items || []) {
         if (item.productId && item.volumeMl) {

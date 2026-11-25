@@ -7,7 +7,7 @@ import { Router } from 'express';
 import { authController } from '../controllers/auth.controller';
 import { requireRole } from '../middlewares/auth.middleware';
 import { validate } from '../middlewares/validate.middleware';
-import { CreateStaffSchema } from '../validations/user.validation';
+import { CreateStaffSchema, UpdateUserStatusSchema } from '../validations/user.validation';
 
 const router = Router();
 
@@ -22,9 +22,8 @@ router.post('/staff', requireRole(['admin']), validate(CreateStaffSchema), (req,
 });
 
 // Khóa / Mở khóa tài khoản người dùng (chỉ Admin — ERD Bảng 1.1: user.is_active)
-router.patch('/:id/status', requireRole(['admin']), (req, res, next) => {
+router.patch('/:id/status', requireRole(['admin']), validate(UpdateUserStatusSchema), (req, res, next) => {
   authController.updateUserStatus(req, res, next);
 });
 
 export const userRouter = router;
-

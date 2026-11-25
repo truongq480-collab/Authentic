@@ -4,7 +4,8 @@
  * Cho phép khách hàng hoặc bưu tá tra cứu theo Mã Đơn (ORD-...) hoặc Mã Vận Đơn (GRAB-..., GHN-...)
  */
 
-import { Component, ChangeDetectionStrategy, inject, signal, OnInit } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject, signal, OnInit, DestroyRef } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -24,6 +25,7 @@ export class OrderTrackingComponent implements OnInit {
   private readonly apiService = inject(ApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly searchQuery = signal<string>('');
   readonly currentOrder = signal<Order | null>(null);
@@ -48,14 +50,6 @@ export class OrderTrackingComponent implements OnInit {
     if (idParam) {
       this.searchQuery.set(idParam.trim());
       this.searchOrder();
-    } else {
-      // Nếu không có ID trên URL, thử lấy đơn hàng gần nhất trong hệ thống để demo trải nghiệm
-      const orders = this.apiService.orders();
-      if (orders.length > 0) {
-        this.searchQuery.set(orders[0].id);
-        this.currentOrder.set(orders[0]);
-        this.isSearched.set(true);
-      }
     }
   }
 
@@ -70,7 +64,10 @@ export class OrderTrackingComponent implements OnInit {
     }
 
     this.isSearching.set(true);
-    this.apiService.trackOrder(q).subscribe({
+    this.apiService
+      .trackOrder(q)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
       next: (order) => {
         this.isSearching.set(false);
         this.currentOrder.set(order ?? null);

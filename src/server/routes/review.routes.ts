@@ -1,11 +1,11 @@
 /**
  * @file review.routes.ts
- * @description Định nghĩa các RESTful routes cho đánh giá sản phẩm (Verified Reviews).
+ * @description Định nghĩa các RESTful routes cho đánh giá sản phẩm (Verified Reviews — ERD 3.5 & 3.6).
  */
 
 import { Router } from 'express';
 import { reviewController } from '../controllers/review.controller';
-import { requireRole } from '../middlewares/auth.middleware';
+import { optionalAuth, requireAuth, requireRole } from '../middlewares/auth.middleware';
 import { validate } from '../middlewares/validate.middleware';
 import {
   CreateReviewSchema,
@@ -15,7 +15,7 @@ import {
 
 const router = Router();
 
-router.get('/', (req, res, next) => {
+router.get('/', optionalAuth, (req, res, next) => {
   reviewController.getAllReviews(req, res, next);
 });
 
@@ -23,7 +23,7 @@ router.get('/product/:productId', (req, res, next) => {
   reviewController.getReviewsByProduct(req, res, next);
 });
 
-router.post('/', validate(CreateReviewSchema), (req, res, next) => {
+router.post('/', requireAuth, validate(CreateReviewSchema), (req, res, next) => {
   reviewController.createReview(req, res, next);
 });
 
