@@ -1,0 +1,55 @@
+// ==============================================================================
+// AUTHENTIC HAUTE PARFUMERIE - SHARED CLIENT STOREFRONT PRIMITIVES
+// File: src/styles/_client-primitives.scss
+// Chuẩn hóa bố cục biên tập, bề mặt giấy đặc 0px và tiết giảm CSS trùng lặp.
+// ==============================================================================
+
+@use 'variables' as *;
+
+.atelier-section {
+  padding: 56px 0;
+
+  @media (max-width: 767px) {
+    padding: 36px 0;
+  }
+}
+
+.atelier-eyebrow {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: $color-primary;
+  margin-bottom: 8px;
+}
+
+.atelier-surface-card {
+  background: $color-surface-lowest;
+  border: 1px solid $color-surface-highest;
+  border-radius: 0;
+  padding: 24px;
+}
+
+.atelier-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: $text-muted;
+  margin-bottom: 16px;
+
+  a {
+    color: $text-secondary;
+
+    &:hover {
+      color: $color-primary;
+    }
+  }
+}
+
+.atelier-tabular {
+  font-variant-numeric: tabular-nums;
+}

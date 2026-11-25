@@ -4,7 +4,8 @@
  * Kết nối 100% với REST API MongoDB (/api/v1/auth), quản lý JWT Token, vai trò RBAC và giỏ hàng cá nhân.
  */
 
-import { Injectable, inject, signal, computed } from '@angular/core';
+import { Injectable, inject, signal, computed, DestroyRef } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, of, catchError, map, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -78,6 +79,7 @@ export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly storage = inject(StorageService);
   private readonly cartService = inject(CartService);
+  private readonly destroyRef = inject(DestroyRef);
 
   /** Trạng thái mở / đóng của Cửa sổ Auth Modal */
   readonly isModalOpen = signal<boolean>(false);
@@ -105,7 +107,10 @@ export class AuthService {
     if (session?.token) {
       this.http
         .get<{ success: boolean; data: UserProfile }>(`${environment.apiUrl}/auth/me`)
-        .pipe(catchError(() => of(null)))
+        .pipe(
+          catchError(() => of(null)),
+          takeUntilDestroyed(this.destroyRef)
+        )
         .subscribe((res) => {
           if (res && res.success && res.data) {
             const refreshed: UserProfile = { ...res.data, token: session.token };

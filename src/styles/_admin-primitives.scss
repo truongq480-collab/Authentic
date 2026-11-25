@@ -1,0 +1,210 @@
+// ==============================================================================
+// AUTHENTIC HAUTE PARFUMERIE - SHARED ADMIN UI PRIMITIVES
+// File: src/styles/_admin-primitives.scss
+// Giảm trùng lặp CSS giữa 9 trang Admin (tiết kiệm ~75% token SCSS Admin).
+// ==============================================================================
+
+@use 'variables' as *;
+
+.adm-page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  color: $text-primary;
+}
+
+.adm-card {
+  background: $color-surface-lowest;
+  border: 1px solid $color-surface-highest;
+  border-radius: 0;
+  padding: 20px 24px;
+}
+
+.adm-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  background: $color-surface-lowest;
+  border: 1px solid $color-surface-highest;
+  padding: 20px 24px;
+
+  &__title {
+    font-family: $font-serif;
+    font-size: 1.625rem;
+    font-weight: 600;
+    color: $text-primary;
+    line-height: 1.25;
+    margin: 0 0 4px;
+  }
+
+  &__subtitle {
+    font-size: 0.875rem;
+    color: $text-secondary;
+    margin: 0;
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+}
+
+.adm-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+
+  @media (max-width: 1120px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (max-width: 600px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.adm-kpi {
+  background: $color-surface-lowest;
+  border: 1px solid $color-surface-highest;
+  padding: 18px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+
+  &__label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: $text-secondary;
+    margin: 0 0 8px;
+  }
+
+  &__value {
+    font-size: 1.625rem;
+    font-weight: 700;
+    color: $text-primary;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+    margin: 0;
+  }
+
+  &__hint {
+    font-size: 0.78rem;
+    color: $text-muted;
+    margin: 6px 0 0;
+  }
+
+  &__icon {
+    width: 40px;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: $color-surface-low;
+    color: $color-primary;
+    border: 1px solid $color-surface-highest;
+    flex-shrink: 0;
+  }
+}
+
+.adm-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: $color-surface-lowest;
+  border: 1px solid $color-surface-highest;
+  padding: 14px 18px;
+}
+
+.adm-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  border-radius: 0;
+
+  &--success { background: #e8f5e9; color: #1b5e20; }
+  &--warning { background: #fff3e0; color: #8c5e28; }
+  &--danger  { background: #fdecea; color: #ba1a1a; }
+  &--neutral { background: $color-surface-container; color: $text-secondary; }
+}
+
+.adm-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 18, 16, 0.56);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 1200;
+}
+
+.adm-modal {
+  width: 100%;
+  max-width: 640px;
+  max-height: 90dvh;
+  overflow-y: auto;
+  background: $color-surface-lowest;
+  border: 1px solid $color-surface-highest;
+  box-shadow: $shadow-drawer;
+  display: flex;
+  flex-direction: column;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px 24px;
+    border-bottom: 1px solid $color-surface-highest;
+  }
+
+  &__title {
+    font-family: $font-serif;
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin: 0;
+  }
+
+  &__close {
+    width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: $text-secondary;
+    border: 1px solid $color-surface-highest;
+
+    &:hover {
+      background: $color-surface-low;
+      color: $text-primary;
+    }
+  }
+
+  &__body {
+    padding: 20px 24px;
+  }
+
+  &__footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 16px 24px;
+    border-top: 1px solid $color-surface-highest;
+    background: $color-surface-low;
+  }
+}

@@ -10,7 +10,8 @@
  * - Hoàn toàn không chứa mock data hay dữ liệu ảo
  */
 
-import { Component, ChangeDetectionStrategy, input, output, signal, computed, inject, OnInit } from '@angular/core';
+import { Component, ChangeDetectionStrategy, input, output, signal, computed, inject, OnInit, DestroyRef } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -19,75 +20,23 @@ import { ApiService } from '../../../../core/services/api.service';
 import { AuthService } from '../../../../core/services/auth.service';
 import { CurrencyVndPipe } from '../../../../shared/pipes/currency-vnd.pipe';
 import { Order } from '../../../../core/models/order.model';
+import type {
+  OrderStatusFilter,
+  OrderTrackingStep,
+  ActiveShipmentItem,
+  CompletedArchiveOrder,
+  ActiveTrackingOrder,
+  CertificateData,
+} from '../../models/profile-orders.model';
 
-export type OrderStatusFilter = 'all' | 'pending' | 'lab' | 'shipping' | 'completed' | 'cancelled';
-
-export interface OrderTrackingStep {
-  step: number;
-  titleLines: [string, string];
-  badge: string;
-  badgeType: 'success' | 'active' | 'default';
-  time: string;
-  icon: string;
-  status: 'completed' | 'active' | 'pending';
-}
-
-export interface ActiveShipmentItem {
-  brand: string;
-  name: string;
-  volume: string;
-  batchCode: string;
-  specs: string;
-  price: number;
-  quantity: number;
-}
-
-export interface CompletedArchiveOrder {
-  id: string;
-  completedDate: string;
-  verifiedLabel: string;
-  totalPrice: number;
-  itemCount: number;
-  bonusPoints?: number;
-  items: {
-    itemId: string;
-    productId: string;
-    brand: string;
-    name: string;
-    details: string;
-    price: number;
-    isFullbox?: boolean;
-    batchCode?: string;
-  }[];
-}
-
-export interface ActiveTrackingOrder {
-  id: string;
-  orderTime: string;
-  shippingType: string;
-  etaNotice: string;
-  stepper: OrderTrackingStep[];
-  shipper: {
-    name: string;
-    division: string;
-    tempCelsius: string;
-    tempStandard: string;
-    licensePlate: string;
-    phone: string;
-  };
-  items: ActiveShipmentItem[];
-  totalPrice: number;
-  paymentMethod: string;
-}
-
-export interface CertificateData {
-  orderId: string;
-  sealCode: string;
-  inspector: string;
-  location: string;
-  purity: string;
-  date: string;
-}
+export type {
+  OrderStatusFilter,
+  OrderTrackingStep,
+  ActiveShipmentItem,
+  CompletedArchiveOrder,
+  ActiveTrackingOrder,
+  CertificateData,
+};
 
 @Component({
   selector: 'app-profile-orders',
@@ -100,6 +49,7 @@ export class OrdersComponent implements OnInit {
   private readonly cartService = inject(CartService);
   private readonly apiService = inject(ApiService);
   private readonly authService = inject(AuthService);
+  private readonly destroyRef = inject(DestroyRef);
 
   /** Nhận đơn hàng thực tế đang hoạt động và toàn bộ đơn của khách từ Profile/Checkout */
   readonly activeOrder = input<Order | null>(null);
@@ -138,7 +88,10 @@ export class OrdersComponent implements OnInit {
   ngOnInit(): void {
     const user = this.authService.currentUser();
     if (user?.id) {
-      this.apiService.getAllReviews().subscribe((reviews) => {
+      this.apiService
+        .getAllReviews()
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe((reviews) => {
         if (reviews && reviews.length > 0) {
           const userReviews = reviews.filter((r) => r.userId === user.id && r.orderDetailId);
           const ids = new Set(userReviews.map((r) => r.orderDetailId!));
@@ -660,6 +613,7 @@ export class OrdersComponent implements OnInit {
         comment,
         images: this.reviewImages(),
       })
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (res) => {
           this.isSubmittingReview.set(false);
