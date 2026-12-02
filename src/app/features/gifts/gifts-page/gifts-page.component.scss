@@ -6,7 +6,6 @@ $ink: #181411;
 $ink-soft: #4e463f;
 $ink-muted: #7b7167;
 $bronze: #735c3d;
-$bronze-hover: #5c482e;
 $border: rgba(24, 20, 17, 0.1);
 $border-strong: rgba(24, 20, 17, 0.18);
 $ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
@@ -39,9 +38,7 @@ $ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   }
 }
 
-/* ==========================================================================
-   1. EDITORIAL HERO
-   ========================================================================== */
+/* 1. HERO */
 .gifts-hero {
   padding: 36px 0 64px;
   border-bottom: 1px solid $border;
@@ -189,9 +186,7 @@ $ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   }
 }
 
-/* ==========================================================================
-   BUTTONS
-   ========================================================================== */
+/* BUTTONS */
 .gifts-btn {
   display: inline-flex;
   align-items: center;
@@ -202,6 +197,7 @@ $ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
+  text-decoration: none;
   border: 1px solid transparent;
   cursor: pointer;
   transition: transform 0.25s $ease-out-expo, background-color 0.25s $ease-out-expo, border-color 0.25s $ease-out-expo, color 0.25s $ease-out-expo;
@@ -253,16 +249,9 @@ $ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
     padding: 9px 14px;
     font-size: 11px;
   }
-
-  &--full {
-    width: 100%;
-    padding: 15px 20px;
-  }
 }
 
-/* ==========================================================================
-   SECTIONS
-   ========================================================================== */
+/* SECTIONS */
 .gifts-section {
   padding: 68px 0;
 
@@ -277,7 +266,7 @@ $ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
     justify-content: space-between;
     align-items: flex-end;
     gap: 28px;
-    margin-bottom: 36px;
+    margin-bottom: 32px;
 
     @media (max-width: 900px) {
       flex-direction: column;
@@ -314,219 +303,72 @@ $ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   }
 }
 
-/* ==========================================================================
-   CURATED TRIO CARDS
-   ========================================================================== */
-.gifts-curated-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 24px;
-
-  @media (max-width: 1080px) {
-    grid-template-columns: 1fr;
-  }
-}
-
-.gifts-card {
+/* TOOLBAR */
+.gifts-toolbar {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px 18px;
+  margin-bottom: 28px;
   background-color: $surface;
   border: 1px solid $border;
-  transition: transform 0.35s $ease-out-expo, border-color 0.25s $ease-out-expo;
 
-  &:hover {
-    border-color: rgba(115, 92, 61, 0.45);
-    transform: translateY(-2px);
-  }
-
-  &__cover {
+  &__search {
     position: relative;
-    aspect-ratio: 16 / 10;
-    overflow: hidden;
-    background-color: $surface-warm;
+    flex: 1 1 240px;
+    max-width: 340px;
   }
 
-  &__cover-img {
-    object-fit: cover;
-  }
-
-  &__trio-strip {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1px;
-    background-color: $border;
-    border-bottom: 1px solid $border;
-  }
-
-  &__trio-cell {
-    background-color: $surface-warm;
-    padding: 12px 10px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    gap: 4px;
-  }
-
-  &__trio-img {
-    width: 100%;
-    height: 112px;
-    object-fit: cover;
-    margin-bottom: 4px;
-  }
-
-  &__trio-brand {
-    font-size: 9.5px;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: $bronze;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 100%;
-  }
-
-  &__trio-name {
-    font-size: 11.5px;
-    font-weight: 500;
-    color: $ink;
-    line-height: 1.3;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-
-  &__body {
-    padding: 22px 22px 20px;
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-  }
-
-  &__occasion {
-    font-size: 10.5px;
-    font-weight: 600;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: $bronze;
-    margin-bottom: 6px;
-  }
-
-  &__title {
-    font-family: var(--font-serif, 'Cormorant Garamond', Georgia, serif);
-    font-size: 23px;
-    font-weight: 600;
-    line-height: 1.2;
-    margin: 0 0 10px;
-  }
-
-  &__desc {
-    font-size: 13.5px;
-    line-height: 1.62;
-    color: $ink-soft;
-    margin: 0 0 16px;
-    flex: 1;
-  }
-
-  &__meta {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    padding: 10px 0;
-    margin-bottom: 16px;
-    border-top: 1px solid $border;
-    border-bottom: 1px solid $border;
-    font-size: 12px;
-    color: $ink-muted;
-  }
-
-  &__footer {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-  }
-
-  &__price-wrap {
-    display: flex;
-    flex-direction: column;
-  }
-
-  &__price-label {
-    font-size: 11px;
-    color: $ink-muted;
-  }
-
-  &__price {
+  &__search-icon {
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    transform: translateY(-50%);
     font-size: 18px;
-    font-weight: 700;
+    color: $ink-muted;
+    pointer-events: none;
+  }
+
+  &__input {
+    width: 100%;
+    padding: 9px 12px 9px 36px;
+    background-color: $paper;
+    border: 1px solid $border-strong;
+    font-size: 13px;
     color: $ink;
-    font-variant-numeric: tabular-nums;
-  }
 
-  &__btn-row {
-    display: inline-flex;
-    gap: 8px;
-  }
-}
-
-/* ==========================================================================
-   INTERACTIVE GIFT BOX BUILDER
-   ========================================================================== */
-.gifts-builder {
-  display: grid;
-  grid-template-columns: 1.35fr 0.85fr;
-  gap: 32px;
-  align-items: start;
-
-  @media (max-width: 1024px) {
-    grid-template-columns: 1fr;
-  }
-
-  &__filter-bar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 20px;
-  }
-
-  &__grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 14px;
-
-    @media (max-width: 640px) {
-      grid-template-columns: 1fr;
+    &:focus {
+      outline: none;
+      border-color: $bronze;
     }
   }
 
-  &__empty {
-    background-color: $surface;
-    border: 1px solid $border;
-    padding: 36px 24px;
-    text-align: center;
-    color: $ink-muted;
-    font-size: 14px;
+  &__brands {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
   }
 
-  &__tray {
-    position: sticky;
-    top: 96px;
-    background-color: $surface;
+  &__sort {
+    padding: 9px 12px;
+    background-color: $paper;
     border: 1px solid $border-strong;
-    padding: 24px;
+    font-size: 12.5px;
+    color: $ink;
+    cursor: pointer;
 
-    @media (max-width: 1024px) {
-      position: static;
+    &:focus {
+      outline: none;
+      border-color: $bronze;
     }
   }
 }
 
 .gifts-filter-tab {
-  padding: 8px 16px;
-  background-color: $surface;
+  padding: 8px 14px;
+  background-color: $paper;
   border: 1px solid $border;
   font-size: 12px;
   font-weight: 500;
@@ -550,317 +392,312 @@ $ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   }
 }
 
-.gifts-pick-card {
-  display: grid;
-  grid-template-columns: 96px 1fr;
-  gap: 14px;
-  padding: 12px;
+/* EMPTY STATE */
+.gifts-empty {
+  padding: 56px 24px;
+  text-align: center;
   background-color: $surface;
   border: 1px solid $border;
-  transition: border-color 0.2s $ease-out-expo;
 
-  &--selected {
-    border-color: $bronze;
-    background-color: #fbf6ee;
-  }
-
-  &__media {
-    position: relative;
-    overflow: hidden;
-    background-color: $surface-warm;
-  }
-
-  &__img {
-    width: 100%;
-    height: 122px;
-    object-fit: cover;
-    display: block;
-  }
-
-  &__slot-tag {
-    position: absolute;
-    top: 6px;
-    left: 6px;
-    padding: 2px 6px;
-    background-color: $ink;
-    color: $surface;
-    font-size: 9.5px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-  }
-
-  &__info {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-  }
-
-  &__brand {
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+  &__icon {
+    font-size: 36px;
     color: $bronze;
-  }
-
-  &__name {
-    font-family: var(--font-serif, 'Cormorant Garamond', Georgia, serif);
-    font-size: 18px;
-    font-weight: 600;
-    line-height: 1.22;
-    margin: 3px 0 4px;
-    color: $ink;
-  }
-
-  &__notes {
-    font-size: 12px;
-    color: $ink-muted;
-    margin: 0 0 12px;
-    line-height: 1.45;
-    flex: 1;
-  }
-
-  &__bottom {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-  }
-
-  &__price {
-    font-size: 12.5px;
-    color: $ink-soft;
-    font-variant-numeric: tabular-nums;
-
-    strong {
-      color: $ink;
-    }
-  }
-
-  &__btn {
-    padding: 6px 12px;
-    background-color: $surface-warm;
-    border: 1px solid $border-strong;
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: $ink;
-    cursor: pointer;
-    transition: background-color 0.2s $ease-out-expo, color 0.2s $ease-out-expo;
-
-    &:hover {
-      background-color: $ink;
-      border-color: $ink;
-      color: $surface;
-    }
-
-    &--active {
-      background-color: $bronze;
-      border-color: $bronze;
-      color: $surface;
-    }
-  }
-}
-
-/* ==========================================================================
-   STICKY TRAY PANEL
-   ========================================================================== */
-.gifts-tray {
-  &__head {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    margin-bottom: 16px;
-  }
-
-  &__eyebrow {
-    font-size: 10.5px;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    color: $bronze;
-    margin: 0 0 4px;
+    margin-bottom: 12px;
   }
 
   &__title {
     font-family: var(--font-serif, 'Cormorant Garamond', Georgia, serif);
     font-size: 24px;
-    font-weight: 600;
-    margin: 0;
+    margin: 0 0 8px;
   }
 
-  &__clear {
-    background: none;
-    border: none;
-    color: $ink-muted;
-    font-size: 12px;
-    text-decoration: underline;
+  &__desc {
+    max-width: 460px;
+    margin: 0 auto 20px;
+    font-size: 14px;
+    color: $ink-soft;
+    line-height: 1.6;
+  }
+}
+
+/* GIFT CARDS GRID */
+.gifts-curated-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+
+  @media (max-width: 1080px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @media (max-width: 680px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.gifts-card {
+  display: flex;
+  flex-direction: column;
+  background-color: $surface;
+  border: 1px solid $border;
+  transition: transform 0.35s $ease-out-expo, border-color 0.25s $ease-out-expo;
+
+  &:hover {
+    border-color: rgba(115, 92, 61, 0.45);
+    transform: translateY(-2px);
+  }
+
+  &__cover {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background-color: $surface-warm;
+  }
+
+  &__cover-link {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  &__cover-img {
+    object-fit: cover;
+    transition: transform 0.6s $ease-out-expo;
+  }
+
+  &:hover &__cover-img {
+    transform: scale(1.03);
+  }
+
+  &__tag {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    padding: 4px 9px;
+    background-color: $ink;
+    color: $surface;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+  }
+
+  &__wish {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(252, 249, 244, 0.92);
+    border: 1px solid $border;
+    color: $ink-soft;
     cursor: pointer;
 
+    .material-symbols-outlined {
+      font-size: 18px;
+    }
+
+    &--active,
     &:hover {
-      color: $ink;
+      color: #a63d3d;
     }
   }
 
-  &__slots {
+  &__body {
+    padding: 22px 22px 20px;
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    margin-bottom: 20px;
+    flex: 1;
   }
 
-  &__group {
-    padding-top: 16px;
-    margin-top: 16px;
+  &__occasion {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: $bronze;
+    margin-bottom: 6px;
+  }
+
+  &__title {
+    font-family: var(--font-serif, 'Cormorant Garamond', Georgia, serif);
+    font-size: 23px;
+    font-weight: 600;
+    line-height: 1.22;
+    margin: 0 0 10px;
+  }
+
+  &__title-link {
+    color: $ink;
+    text-decoration: none;
+
+    &:hover {
+      color: $bronze;
+    }
+  }
+
+  &__desc {
+    font-size: 13.5px;
+    line-height: 1.62;
+    color: $ink-soft;
+    margin: 0 0 12px;
+    flex: 1;
+  }
+
+  &__notes {
+    font-size: 12px;
+    color: $ink-muted;
+    margin: 0 0 14px;
+  }
+
+  &__variants {
+    padding: 12px 0;
+    margin-bottom: 16px;
     border-top: 1px solid $border;
+    border-bottom: 1px solid $border;
   }
 
-  &__label {
+  &__variants-label {
     display: block;
     font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.12em;
+    font-weight: 600;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
+    color: $ink-muted;
+    margin-bottom: 8px;
+  }
+
+  &__variant-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  &__footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+  }
+
+  &__price-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  &__price-label {
+    font-size: 11px;
+    color: $ink-muted;
+  }
+
+  &__price-line {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  &__price {
+    font-size: 18px;
+    font-weight: 700;
+    color: $ink;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__price-old {
+    font-size: 12.5px;
+    color: $ink-muted;
+    text-decoration: line-through;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__btn-row {
+    display: inline-flex;
+    gap: 8px;
+  }
+}
+
+.gifts-variant-pill {
+  padding: 6px 12px;
+  background-color: $paper;
+  border: 1px solid $border-strong;
+  font-size: 12px;
+  font-weight: 500;
+  color: $ink-soft;
+  cursor: pointer;
+  transition: background-color 0.2s $ease-out-expo, border-color 0.2s $ease-out-expo, color 0.2s $ease-out-expo;
+
+  &:hover:not(:disabled) {
+    border-color: $ink;
+    color: $ink;
+  }
+
+  &--active {
+    background-color: $ink;
+    border-color: $ink;
+    color: $surface;
+
+    &:hover:not(:disabled) {
+      color: $surface;
+    }
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
+/* CONCIERGE GIFT CARD */
+.gifts-concierge {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 44px;
+  align-items: start;
+
+  @media (max-width: 960px) {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  &__desc {
+    font-size: 14px;
+    line-height: 1.68;
     color: $ink-soft;
-    margin-bottom: 10px;
+    margin: 12px 0 22px;
   }
 
   &__toggles {
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    margin-bottom: 12px;
+    gap: 10px;
+    margin-top: 18px;
   }
 
-  &__summary {
-    padding: 16px 0;
-    margin-top: 16px;
-    border-top: 1px solid $border;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  &__row {
-    display: flex;
-    justify-content: space-between;
-    font-size: 13px;
-    color: $ink-soft;
-    font-variant-numeric: tabular-nums;
-
-    &--total {
-      padding-top: 10px;
-      margin-top: 4px;
-      border-top: 1px solid $border;
-      font-size: 15px;
-      color: $ink;
-
-      strong {
-        font-size: 20px;
-        color: $bronze;
-      }
-    }
-  }
-}
-
-.gifts-slot {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 12px;
-  border: 1px dashed $border-strong;
-  background-color: $paper;
-  min-height: 68px;
-
-  &--filled {
-    border-style: solid;
-    border-color: rgba(115, 92, 61, 0.4);
-    background-color: $surface-warm;
-  }
-
-  &__index {
-    font-family: var(--font-serif, 'Cormorant Garamond', Georgia, serif);
-    font-size: 20px;
-    font-weight: 600;
-    color: $bronze;
-    width: 28px;
-    text-align: center;
-  }
-
-  &__placeholder {
-    font-size: 12.5px;
-    color: $ink-muted;
-  }
-
-  &__img {
-    width: 44px;
-    height: 54px;
-    object-fit: cover;
-    flex-shrink: 0;
-  }
-
-  &__info {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-    min-width: 0;
-  }
-
-  &__brand {
-    font-size: 9.5px;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: $bronze;
-  }
-
-  &__name {
-    font-size: 13px;
-    font-weight: 600;
-    color: $ink;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  &__price {
-    font-size: 12px;
-    color: $ink-muted;
-  }
-
-  &__remove {
-    background: none;
-    border: none;
-    color: $ink-muted;
-    cursor: pointer;
-    padding: 4px;
-    display: inline-flex;
-
-    &:hover {
-      color: $ink;
-    }
-
-    .material-symbols-outlined {
-      font-size: 18px;
-    }
+  &__form-card {
+    background-color: $surface;
+    border: 1px solid $border-strong;
+    padding: 24px;
   }
 }
 
 .gifts-box-options {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 8px;
+  gap: 10px;
 }
 
 .gifts-box-option {
-  padding: 10px 12px;
+  padding: 12px 14px;
   text-align: left;
-  background-color: $paper;
+  background-color: $surface;
   border: 1px solid $border;
   cursor: pointer;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
   transition: border-color 0.2s $ease-out-expo, background-color 0.2s $ease-out-expo;
 
   &--active {
@@ -869,7 +706,7 @@ $ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   &__name {
-    font-size: 12px;
+    font-size: 12.5px;
     font-weight: 600;
     color: $ink;
   }
@@ -884,7 +721,7 @@ $ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 12.5px;
+  font-size: 13px;
   color: $ink-soft;
   cursor: pointer;
 
@@ -898,21 +735,39 @@ $ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 .gifts-card-form {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 14px;
 
   &__row {
     display: grid;
     grid-template-columns: 0.9fr 1.1fr;
-    gap: 8px;
+    gap: 12px;
+
+    @media (max-width: 560px) {
+      grid-template-columns: 1fr;
+    }
+  }
+}
+
+.gifts-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  &__label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: $ink-soft;
   }
 }
 
 .gifts-input {
   width: 100%;
-  padding: 9px 11px;
+  padding: 10px 12px;
   background-color: $paper;
   border: 1px solid $border-strong;
-  font-size: 12.5px;
+  font-size: 13px;
   color: $ink;
   font-family: inherit;
 
@@ -923,13 +778,11 @@ $ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 
   &--textarea {
     resize: vertical;
-    min-height: 60px;
+    min-height: 76px;
   }
 }
 
-/* ==========================================================================
-   CRAFT PILLARS
-   ========================================================================== */
+/* CRAFT PILLARS */
 .gifts-craft {
   &__grid {
     display: grid;

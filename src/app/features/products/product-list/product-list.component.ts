@@ -36,7 +36,12 @@ export class ProductListComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
 
-  readonly allProducts = this.apiService.products;
+  /** Chỉ lấy nước hoa lẻ cho trang Bộ Sưu Tập /products (tách biệt với Bộ Quà Tặng CAT-COFFRET ở /gifts) */
+  readonly allProducts = computed<Product[]>(() =>
+    this.apiService
+      .products()
+      .filter((p) => p.categoryId !== 'CAT-COFFRET' && p.categoryId !== 'CAT-ACCESSORY')
+  );
   readonly brands = this.apiService.brands;
 
   // Filter signals (Hỗ trợ multi-select cho các ô tích checkbox)

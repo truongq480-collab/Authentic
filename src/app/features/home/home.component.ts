@@ -76,11 +76,19 @@ export class HomeComponent {
   readonly craftPerks: AtelierCraftPerk[] = HOME_CRAFT_PERKS;
   readonly sommelierSteps: SommelierStep[] = SOMMELIER_CONVERSATION_STEPS;
 
-  readonly totalCatalogCount = computed<number>(() => this.apiService.products().length);
+  readonly totalCatalogCount = computed<number>(() =>
+    this.apiService
+      .products()
+      .filter((p) => p.isActive && p.categoryId !== 'CAT-COFFRET' && p.categoryId !== 'CAT-ACCESSORY').length
+  );
 
-  // 4 Danh mục phong cách lấy ảnh & số lượng tác phẩm thật từ MongoDB (không còn ảnh L'ÉLIXIR)
+  // 4 Danh mục phong cách lấy ảnh & số lượng tác phẩm thật từ MongoDB (3 danh mục Giới tính + Bộ Quà Tặng CAT-COFFRET)
   readonly categories = computed<CategorySpotlight[]>(() => {
-    const prods = this.apiService.products().filter((p) => p.isActive);
+    const activeAll = this.apiService.products().filter((p) => p.isActive);
+    const prods = activeAll.filter(
+      (p) => p.categoryId !== 'CAT-COFFRET' && p.categoryId !== 'CAT-ACCESSORY'
+    );
+    const coffrets = activeAll.filter((p) => p.categoryId === 'CAT-COFFRET');
     if (prods.length === 0) return HOME_CATEGORIES;
 
     const usedImgs = new Set<string>();
@@ -139,10 +147,10 @@ export class HomeComponent {
       },
       {
         id: 'gift-sets',
-        name: 'Bộ Quà Tặng Chế Tác',
-        subtitle: 'Tự chọn hộp 3 ống chiết kèm thiệp viết tay và túi giấy Atelier',
-        countCta: 'Khám phá Bộ Quà Tặng',
-        image: '/images/promo-trio-authentic.jpg',
+        name: 'Bộ Quà Tặng Discovery',
+        subtitle: 'Tuyển tập Discovery Set & Gift Coffret chính hãng kèm thiệp viết tay Atelier',
+        countCta: coffrets.length > 0 ? `Xem ${coffrets.length} bộ quà tặng` : 'Khám phá Bộ Quà Tặng',
+        image: coffrets[0]?.thumbnail || '/images/promo-trio-authentic.jpg',
         route: '/gifts',
         queryParam: {},
       },
@@ -161,7 +169,9 @@ export class HomeComponent {
 
   // Bestsellers được tính toán phản ứng động từ ApiService / MongoDB (Bảng 2.1 & 2.5 ERD)
   readonly bestsellersList = computed<BestsellerProduct[]>(() => {
-    const prods = this.apiService.products();
+    const prods = this.apiService
+      .products()
+      .filter((p) => p.isActive && p.categoryId !== 'CAT-COFFRET' && p.categoryId !== 'CAT-ACCESSORY');
     if (!prods || prods.length === 0) return [];
 
     return prods.slice(0, 8).map((p) => {
