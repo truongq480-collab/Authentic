@@ -120,9 +120,9 @@ export class CartService {
   );
 
   // --- DỊCH VỤ GÓI QUÀ BESPOKE & THIỆP NIÊM PHONG SÁP ĐỎ (FT-05) ---
-  /** Loại hộp quà tặng được chọn: 'bespoke_lacquer' (mặc định) hoặc 'standard_velvet' */
+  /** Loại hộp quà tặng được chọn: mặc định 'standard_velvet' (0₫, không thu phụ phí ẩn) */
   readonly selectedGiftBox = signal<GiftBoxType>(
-    this.storage.getItem<GiftBoxType>(STORAGE_KEYS.CLIENT_CART + '_gift_box', 'bespoke_lacquer')
+    this.storage.getItem<GiftBoxType>(STORAGE_KEYS.CLIENT_CART + '_gift_box', 'standard_velvet')
   );
 
   /** Tùy chọn niêm phong con dấu sáp đỏ thủ công Authentic */
