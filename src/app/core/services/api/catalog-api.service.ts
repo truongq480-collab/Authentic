@@ -10,6 +10,7 @@ import { environment } from '../../../../environments/environment';
 import { ApiResponse } from '../../models/api-response.model';
 import { BrandInfo, normalizeBrand } from '../../models/brand.model';
 import { Category } from '../../models/category.model';
+import { FragranceGroup } from '../../models/fragrance-group.model';
 import { FragranceNote } from '../../models/fragrance.model';
 
 @Injectable({ providedIn: 'root' })
@@ -18,6 +19,7 @@ export class CatalogApiService {
 
   readonly brands = signal<BrandInfo[]>([]);
   readonly featuredBrands = computed<BrandInfo[]>(() => this.brands().filter((b) => b.isFeatured));
+  readonly fragranceGroups = signal<FragranceGroup[]>([]);
 
   getBrandById(id: string): BrandInfo | undefined {
     return this.brands().find((b) => b.id === id);
@@ -113,6 +115,47 @@ export class CatalogApiService {
   updateFragranceApi(id: string, payload: Record<string, unknown>): Observable<FragranceNote | null> {
     return this.http
       .put<ApiResponse<FragranceNote>>(`${environment.apiUrl}/fragrances/${encodeURIComponent(id)}`, payload)
+      .pipe(
+        map((res) => res?.data || null),
+        catchError(() => of(null))
+      );
+  }
+
+  // --- Fragrance Groups Domain (ERD Bảng 2.7: fragrance_group) ---
+  getFragranceGroups(includeInactive = false): Observable<FragranceGroup[]> {
+    const url = includeInactive
+      ? `${environment.apiUrl}/fragrance-groups?includeInactive=true`
+      : `${environment.apiUrl}/fragrance-groups`;
+    return this.http.get<ApiResponse<FragranceGroup[]>>(url).pipe(
+      map((res) => res?.data || []),
+      tap((data) => {
+        if (!includeInactive) {
+          this.fragranceGroups.set(data);
+        }
+      }),
+      catchError(() => of([]))
+    );
+  }
+
+  createFragranceGroupApi(payload: Record<string, unknown>): Observable<FragranceGroup | null> {
+    return this.http.post<ApiResponse<FragranceGroup>>(`${environment.apiUrl}/fragrance-groups`, payload).pipe(
+      map((res) => res?.data || null),
+      catchError(() => of(null))
+    );
+  }
+
+  updateFragranceGroupApi(id: string, payload: Record<string, unknown>): Observable<FragranceGroup | null> {
+    return this.http
+      .put<ApiResponse<FragranceGroup>>(`${environment.apiUrl}/fragrance-groups/${encodeURIComponent(id)}`, payload)
+      .pipe(
+        map((res) => res?.data || null),
+        catchError(() => of(null))
+      );
+  }
+
+  deleteFragranceGroupApi(id: string): Observable<FragranceGroup | null> {
+    return this.http
+      .delete<ApiResponse<FragranceGroup>>(`${environment.apiUrl}/fragrance-groups/${encodeURIComponent(id)}`)
       .pipe(
         map((res) => res?.data || null),
         catchError(() => of(null))

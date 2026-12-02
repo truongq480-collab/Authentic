@@ -23,6 +23,7 @@ import { PaginationComponent } from '../../../shared/components/pagination/pagin
 import { ApiService } from '../../../core/services/api.service';
 import { BrandInfo } from '../../../core/models/brand.model';
 import { Category } from '../../../core/models/category.model';
+import { FragranceGroup } from '../../../core/models/fragrance-group.model';
 import { FragranceNote, FragranceLayer } from '../../../core/models/fragrance.model';
 import { Product } from '../../../core/models/product.model';
 
@@ -48,6 +49,8 @@ export interface AdminScentNote {
   name: string;
   tier: 'top' | 'heart' | 'base';
   defaultLayer: FragranceLayer;
+  fragranceGroupId: string;
+  fragranceGroupName: string;
   isActive: boolean;
   isPersisted: boolean;
   productCount: number;
@@ -65,11 +68,11 @@ export class CategoriesAndNotesComponent implements OnInit {
   private readonly apiService = inject(ApiService);
   private readonly destroyRef = inject(DestroyRef);
 
-  /** Tab điều hướng 3 thực thể chuẩn ERD: brands | categories | notes */
-  readonly activeTab = signal<'brands' | 'categories' | 'notes'>('brands');
+  /** Tab điều hướng 4 thực thể chuẩn ERD: brands | categories | groups | notes */
+  readonly activeTab = signal<'brands' | 'categories' | 'groups' | 'notes'>('brands');
 
-  /** Modal thêm/sửa thương hiệu, danh mục hoặc nốt hương */
-  readonly activeModal = signal<'brand' | 'category' | 'note' | null>(null);
+  /** Modal thêm/sửa thương hiệu, danh mục, nhóm hương hoặc nốt hương */
+  readonly activeModal = signal<'brand' | 'category' | 'group' | 'note' | null>(null);
   readonly isSaving = signal<boolean>(false);
   readonly toastMessage = signal<string | null>(null);
 
@@ -78,6 +81,36 @@ export class CategoriesAndNotesComponent implements OnInit {
   private readonly rawProducts = signal<Product[]>([]);
   private readonly rawFragrances = signal<FragranceNote[]>([]);
   readonly categories = signal<Category[]>([]);
+  readonly fragranceGroups = signal<FragranceGroup[]>([]);
+
+  // --- TAB 3: NHÓM HƯƠNG (FRAGRANCE_GROUP - BẢNG 2.7 ERD) ---
+  readonly groupSearchQuery = signal<string>('');
+  readonly groupStatusFilter = signal<'all' | 'active' | 'hidden'>('all');
+
+  readonly filteredGroups = computed<FragranceGroup[]>(() => {
+    const q = this.groupSearchQuery().toLowerCase().trim();
+    const st = this.groupStatusFilter();
+    return this.fragranceGroups().filter((g) => {
+      const matchQ =
+        !q ||
+        g.name.toLowerCase().includes(q) ||
+        g.slug.toLowerCase().includes(q) ||
+        g.id.toLowerCase().includes(q);
+      const matchStatus =
+        st === 'all' || (st === 'active' && g.isActive !== false) || (st === 'hidden' && g.isActive === false);
+      return matchQ && matchStatus;
+    });
+  });
+
+  readonly groupNoteCounts = computed<Record<string, number>>(() => {
+    const counts: Record<string, number> = {};
+    for (const f of this.rawFragrances()) {
+      if (f.fragranceGroupId) {
+        counts[f.fragranceGroupId] = (counts[f.fragranceGroupId] || 0) + 1;
+      }
+    }
+    return counts;
+  });
 
   /** Theo dõi các logo bị lỗi tải ảnh để fallback sang chữ viết tắt */
   readonly brokenLogoIds = signal<Set<string>>(new Set());
@@ -260,17 +293,21 @@ export class CategoriesAndNotesComponent implements OnInit {
     }
 
     if (dbFragrances.length > 0) {
+      const groupMap = new Map(this.fragranceGroups().map((g) => [g.id, g.name]));
       return dbFragrances
         .map((f) => {
           const linked = usageMap.get(f.name.trim().toLowerCase()) || [];
           const tier: 'top' | 'heart' | 'base' =
             f.defaultLayer === 'TOP' ? 'top' : f.defaultLayer === 'BASE' ? 'base' : 'heart';
+          const gid = f.fragranceGroupId || 'GRP-WOODY';
           return {
             id: f.id,
             symbol: this.buildCleanInitials(f.name),
             name: f.name,
             tier,
             defaultLayer: f.defaultLayer,
+            fragranceGroupId: gid,
+            fragranceGroupName: groupMap.get(gid) || '',
             isActive: f.isActive !== false,
             isPersisted: true,
             productCount: linked.length,
@@ -299,6 +336,8 @@ export class CategoriesAndNotesComponent implements OnInit {
           name: cleanName,
           tier,
           defaultLayer: tier === 'top' ? 'TOP' : tier === 'base' ? 'BASE' : 'HEART',
+          fragranceGroupId: 'GRP-WOODY',
+          fragranceGroupName: '',
           isActive: true,
           isPersisted: false,
           productCount: 1,
@@ -359,10 +398,16 @@ export class CategoriesAndNotesComponent implements OnInit {
   readonly formCategorySlug = signal<string>('');
   readonly formCategoryDescription = signal<string>('');
 
+  // --- FORM MODAL: FRAGRANCE GROUP (ERD Bảng 2.7 fragrance_group) ---
+  readonly editingGroupId = signal<string | null>(null);
+  readonly formGroupName = signal<string>('');
+  readonly formGroupSlug = signal<string>('');
+
   // --- FORM MODAL: FRAGRANCE NOTE (ERD Bảng 2.6) ---
   readonly editingNoteId = signal<string | null>(null);
   readonly formNoteName = signal<string>('');
   readonly formNoteLayer = signal<FragranceLayer>('TOP');
+  readonly formNoteGroupId = signal<string>('GRP-WOODY');
 
   ngOnInit(): void {
     this.apiService
@@ -379,6 +424,11 @@ export class CategoriesAndNotesComponent implements OnInit {
       .getCategories(true)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((cats) => this.categories.set(cats || []));
+
+    this.apiService
+      .getFragranceGroups(true)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((groups) => this.fragranceGroups.set(groups || []));
 
     this.apiService
       .getFragrances(true)
@@ -409,7 +459,11 @@ export class CategoriesAndNotesComponent implements OnInit {
     return this.categoryProductCounts()[catId] || 0;
   }
 
-  switchTab(tab: 'brands' | 'categories' | 'notes'): void {
+  getGroupNoteCount(groupId: string): number {
+    return this.groupNoteCounts()[groupId] || 0;
+  }
+
+  switchTab(tab: 'brands' | 'categories' | 'groups' | 'notes'): void {
     this.activeTab.set(tab);
     this.selectedNotePreview.set(null);
   }
@@ -584,16 +638,99 @@ export class CategoriesAndNotesComponent implements OnInit {
       });
   }
 
+  // --- MODAL HANDLERS: FRAGRANCE GROUP (ERD Bảng 2.7 fragrance_group) ---
+  openGroupModal(group?: FragranceGroup): void {
+    if (group) {
+      this.editingGroupId.set(group.id);
+      this.formGroupName.set(group.name);
+      this.formGroupSlug.set(group.slug);
+    } else {
+      this.editingGroupId.set(null);
+      this.formGroupName.set('');
+      this.formGroupSlug.set('');
+    }
+    this.activeModal.set('group');
+  }
+
+  saveGroup(): void {
+    if (this.isSaving()) return;
+    const name = this.formGroupName().trim();
+    if (!name) {
+      this.showToast('Vui lòng nhập tên nhóm hương!');
+      return;
+    }
+
+    const payload = {
+      name,
+      slug: this.formGroupSlug().trim() || undefined,
+    };
+
+    const editId = this.editingGroupId();
+    this.isSaving.set(true);
+
+    if (editId) {
+      this.apiService
+        .updateFragranceGroupApi(editId, payload)
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe((updated) => {
+          this.isSaving.set(false);
+          if (updated) {
+            this.fragranceGroups.update((list) => list.map((g) => (g.id === editId ? updated : g)));
+            this.closeModal();
+            this.showToast(`Đã cập nhật nhóm hương "${updated.name}" vào MongoDB!`);
+          } else {
+            this.showToast('Không thể cập nhật nhóm hương (có thể tên hoặc slug bị trùng).');
+          }
+        });
+    } else {
+      this.apiService
+        .createFragranceGroupApi(payload)
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe((created) => {
+          this.isSaving.set(false);
+          if (created) {
+            this.fragranceGroups.update((list) => [created, ...list]);
+            this.closeModal();
+            this.showToast(`Đã thêm nhóm hương "${created.name}" vào bảng fragrance_group!`);
+          } else {
+            this.showToast('Không thể tạo nhóm hương (có thể tên hoặc slug đã tồn tại).');
+          }
+        });
+    }
+  }
+
+  toggleGroupVisibility(group: FragranceGroup): void {
+    const nextActive = group.isActive === false;
+    this.apiService
+      .updateFragranceGroupApi(group.id, { isActive: nextActive })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((updated) => {
+        if (updated) {
+          this.fragranceGroups.update((list) => list.map((g) => (g.id === group.id ? updated : g)));
+          this.showToast(
+            nextActive
+              ? `Đã bật hiển thị nhóm hương "${group.name}" trên bộ lọc.`
+              : `Đã tạm ẩn nhóm hương "${group.name}".`
+          );
+        } else {
+          this.showToast('Không thể cập nhật trạng thái nhóm hương.');
+        }
+      });
+  }
+
   // --- MODAL HANDLERS: FRAGRANCE NOTE (ERD Bảng 2.6 fragrance) ---
   openNoteModal(note?: AdminScentNote): void {
+    const fallbackGroupId = this.fragranceGroups()[0]?.id || 'GRP-WOODY';
     if (note && note.isPersisted) {
       this.editingNoteId.set(note.id);
       this.formNoteName.set(note.name);
       this.formNoteLayer.set(note.defaultLayer);
+      this.formNoteGroupId.set(note.fragranceGroupId || fallbackGroupId);
     } else {
       this.editingNoteId.set(null);
       this.formNoteName.set(note?.name || '');
       this.formNoteLayer.set(note?.defaultLayer || 'TOP');
+      this.formNoteGroupId.set(note?.fragranceGroupId || fallbackGroupId);
     }
     this.activeModal.set('note');
   }
@@ -606,7 +743,11 @@ export class CategoriesAndNotesComponent implements OnInit {
       return;
     }
 
-    const payload = { name, defaultLayer: this.formNoteLayer() };
+    const payload = {
+      name,
+      defaultLayer: this.formNoteLayer(),
+      fragranceGroupId: this.formNoteGroupId() || undefined,
+    };
     const editId = this.editingNoteId();
     this.isSaving.set(true);
 

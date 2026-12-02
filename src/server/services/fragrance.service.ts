@@ -5,6 +5,10 @@
 
 import { FragranceModel, IFragrance, FragranceLayer, PerfumeModel } from '../models';
 import { AppError } from '../middlewares/error.middleware';
+import {
+  fragranceGroupService,
+  inferFragranceGroupIdForNote,
+} from './fragrance-group.service';
 
 function slugifyId(name: string): string {
   return name
@@ -24,14 +28,44 @@ export class FragranceService {
    * Nếu collection 'fragrances' chưa có bản ghi nào, tự động trích xuất & nạp từ 'perfumes.scentNotes'.
    */
   async getFragrances(includeInactive = false): Promise<IFragrance[]> {
+    await fragranceGroupService.ensureSeeded();
     const existingCount = await FragranceModel.countDocuments();
     if (existingCount === 0) {
       await this.seedFromPerfumes();
     }
 
     const query = includeInactive ? {} : { isActive: true };
-    const items = await FragranceModel.find(query).sort({ name: 1 }).lean();
-    return items as unknown as IFragrance[];
+    const items = (await FragranceModel.find(query).sort({ name: 1 }).lean()) as unknown as IFragrance[];
+
+    // Tự động chuẩn hóa và backfill fragranceGroupId cho các bản ghi nốt hương cũ trong MongoDB (ERD 2.6)
+    const missingOps: Array<{
+      updateOne: { filter: { id: string }; update: { $set: { fragranceGroupId: string } } };
+    }> = [];
+    const normalized = items.map((item) => {
+      const resolvedGroupId = item.fragranceGroupId || inferFragranceGroupIdForNote(item.name);
+      if (!item.fragranceGroupId && item.id) {
+        missingOps.push({
+          updateOne: {
+            filter: { id: item.id },
+            update: { $set: { fragranceGroupId: resolvedGroupId } },
+          },
+        });
+      }
+      return {
+        ...item,
+        fragranceGroupId: resolvedGroupId,
+      };
+    });
+
+    if (missingOps.length > 0 && typeof FragranceModel.bulkWrite === 'function') {
+      try {
+        await FragranceModel.bulkWrite(missingOps, { ordered: false });
+      } catch {
+        // Không làm gián đoạn luồng đọc nếu backfill gặp xung đột tạm thời
+      }
+    }
+
+    return normalized as unknown as IFragrance[];
   }
 
   private async seedFromPerfumes(): Promise<void> {
@@ -61,6 +95,7 @@ export class FragranceService {
       id: `FRG-${slugifyId(entry.name) || 'NOTE'}-${String(idx + 1).padStart(2, '0')}`,
       name: entry.name,
       defaultLayer: entry.defaultLayer,
+      fragranceGroupId: inferFragranceGroupIdForNote(entry.name),
       isActive: true,
     }));
 
@@ -74,6 +109,7 @@ export class FragranceService {
   async createFragrance(data: {
     name?: string;
     defaultLayer?: FragranceLayer;
+    fragranceGroupId?: string;
     isActive?: boolean;
   }): Promise<IFragrance> {
     const name = (data.name || '').trim();
@@ -90,11 +126,14 @@ export class FragranceService {
     const id = `FRG-${slugifyId(name) || 'NOTE'}-${Date.now().toString(36).slice(-3).toUpperCase()}`;
     const layer: FragranceLayer =
       data.defaultLayer === 'TOP' || data.defaultLayer === 'BASE' ? data.defaultLayer : 'HEART';
+    const fragranceGroupId =
+      (data.fragranceGroupId || '').trim() || inferFragranceGroupIdForNote(name);
 
     const created = await FragranceModel.create({
       id,
       name,
       defaultLayer: layer,
+      fragranceGroupId,
       isActive: data.isActive !== false,
     });
 
@@ -103,7 +142,7 @@ export class FragranceService {
 
   async updateFragrance(
     id: string,
-    data: { name?: string; defaultLayer?: FragranceLayer; isActive?: boolean }
+    data: { name?: string; defaultLayer?: FragranceLayer; fragranceGroupId?: string; isActive?: boolean }
   ): Promise<IFragrance> {
     const fragrance = await FragranceModel.findOne({ id });
     if (!fragrance) {
@@ -130,6 +169,10 @@ export class FragranceService {
 
     if (data.defaultLayer !== undefined) {
       fragrance.defaultLayer = data.defaultLayer;
+    }
+
+    if (data.fragranceGroupId !== undefined && data.fragranceGroupId.trim()) {
+      fragrance.fragranceGroupId = data.fragranceGroupId.trim();
     }
 
     if (data.isActive !== undefined) {

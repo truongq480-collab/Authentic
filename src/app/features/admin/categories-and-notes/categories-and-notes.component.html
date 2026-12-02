@@ -4,7 +4,7 @@
  <div class="admin-categories__header-left">
  <h1 class="admin-categories__title font-headline">Quản Lý Thương Hiệu, Danh Mục &amp; Nốt Hương</h1>
  <p class="admin-categories__subtitle">
- Chuẩn hóa dữ liệu gốc ERD: Thương hiệu , Danh mục và Nốt hương 3 tầng .
+ Chuẩn hóa dữ liệu gốc ERD: Thương hiệu, Danh mục, Nhóm hương và Nốt hương 3 tầng.
  </p>
  </div>
 
@@ -24,6 +24,14 @@
  (click)="openCategoryModal()">
  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
  <span>Thêm Danh Mục</span>
+ </button>
+ } @else if (activeTab() === 'groups') {
+ <button
+ type="button"
+ class="admin-categories__btn-primary font-label"
+ (click)="openGroupModal()">
+ <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+ <span>Thêm Nhóm Hương</span>
  </button>
  } @else {
  <button
@@ -117,8 +125,18 @@
  [class.admin-categories__tab-btn--active]="activeTab() === 'categories'"
  (click)="switchTab('categories')">
  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">category</span>
- <span>Danh Mục (Categories)</span>
+ <span>Danh Mục</span>
  <span class="admin-categories__tab-badge">{{ categories().length }}</span>
+ </button>
+
+ <button
+ type="button"
+ class="admin-categories__tab-btn font-label"
+ [class.admin-categories__tab-btn--active]="activeTab() === 'groups'"
+ (click)="switchTab('groups')">
+ <span class="material-symbols-outlined text-[18px]" aria-hidden="true">filter_vintage</span>
+ <span>Nhóm Hương</span>
+ <span class="admin-categories__tab-badge">{{ fragranceGroups().length }}</span>
  </button>
 
  <button
@@ -650,6 +668,100 @@
  </section>
  }
 
+ <!-- ==================== TAB 3: NHÓM HƯƠNG (FRAGRANCE_GROUP - BẢNG 2.7 ERD) ==================== -->
+ @if (activeTab() === 'groups') {
+ <section class="admin-categories__tab-pane" aria-label="Danh sách nhóm hương">
+ <div class="admin-categories__toolbar">
+ <div class="admin-categories__search-wrap">
+ <span class="material-symbols-outlined admin-categories__search-icon" aria-hidden="true">search</span>
+ <input
+ type="text"
+ class="admin-categories__search-input"
+ placeholder="Tìm theo tên nhóm hương, slug..."
+ [ngModel]="groupSearchQuery()"
+ (ngModelChange)="groupSearchQuery.set($event)" />
+ </div>
+
+ <div class="admin-categories__toolbar-right">
+ <select
+ class="admin-categories__select font-label"
+ aria-label="Lọc theo trạng thái nhóm hương"
+ [ngModel]="groupStatusFilter()"
+ (ngModelChange)="groupStatusFilter.set($event)">
+ <option value="all">Tất cả trạng thái</option>
+ <option value="active">Đang hiển thị</option>
+ <option value="hidden">Tạm ẩn</option>
+ </select>
+ </div>
+ </div>
+
+ <div class="admin-categories__table-wrap">
+ <table class="admin-categories__table">
+ <thead>
+ <tr>
+ <th scope="col" class="font-label" style="width: 30%">Nhóm Hương</th>
+ <th scope="col" class="font-label" style="width: 24%">Slug Bộ Lọc URL</th>
+ <th scope="col" class="font-label" style="width: 18%">Nốt Hương Liên Kết</th>
+ <th scope="col" class="font-label text-center" style="width: 14%">Trạng Thái</th>
+ <th scope="col" class="font-label text-right" style="width: 14%">Thao Tác</th>
+ </tr>
+ </thead>
+ <tbody>
+ @for (g of filteredGroups(); track g.id) {
+ <tr class="admin-categories__tr" [class.admin-categories__tr--hidden]="g.isActive === false">
+ <td>
+ <div class="admin-categories__brand-meta">
+ <span class="admin-categories__brand-name font-headline">{{ g.name }}</span>
+ <span class="admin-categories__brand-code font-mono">{{ g.id }}</span>
+ </div>
+ </td>
+ <td>
+ <span class="admin-categories__country-tag font-mono">?group={{ g.slug }}</span>
+ </td>
+ <td>
+ <strong class="font-mono">{{ getGroupNoteCount(g.id) }}</strong>
+ <span class="admin-categories__cell-muted"> nốt hương</span>
+ </td>
+ <td class="text-center">
+ <span
+ class="admin-categories__status-badge font-label"
+ [class.admin-categories__status-badge--active]="g.isActive !== false"
+ [class.admin-categories__status-badge--hidden]="g.isActive === false">
+ {{ g.isActive !== false ? 'Đang hiển thị' : 'Tạm ẩn' }}
+ </span>
+ </td>
+ <td class="text-right">
+ <div class="admin-categories__row-actions">
+ <button
+ type="button"
+ class="admin-categories__action-btn"
+ title="Chỉnh sửa nhóm hương"
+ (click)="openGroupModal(g)">
+ <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span>
+ </button>
+ <button
+ type="button"
+ class="admin-categories__action-btn"
+ [title]="g.isActive !== false ? 'Tạm ẩn nhóm hương' : 'Bật hiển thị nhóm hương'"
+ (click)="toggleGroupVisibility(g)">
+ <span class="material-symbols-outlined text-[18px]" aria-hidden="true">
+ {{ g.isActive !== false ? 'visibility' : 'visibility_off' }}
+ </span>
+ </button>
+ </div>
+ </td>
+ </tr>
+ } @empty {
+ <tr>
+ <td colspan="5" class="text-center py-8 text-secondary">Chưa có nhóm hương nào phù hợp.</td>
+ </tr>
+ }
+ </tbody>
+ </table>
+ </div>
+ </section>
+ }
+
  <!-- ==================== MODAL: CREATE / EDIT BRAND (ERD BẢNG 2.1 brands) ==================== -->
  @if (activeModal() === 'brand') {
  <div class="admin-categories__modal-portal" role="dialog" aria-modal="true" aria-labelledby="modal-brand-title">
@@ -791,6 +903,61 @@
  </div>
  }
 
+ <!-- ==================== MODAL: CREATE / EDIT FRAGRANCE GROUP (ERD BẢNG 2.7 fragrance_group) ==================== -->
+ @if (activeModal() === 'group') {
+ <div class="admin-categories__modal-portal" role="dialog" aria-modal="true" aria-labelledby="modal-group-title">
+ <div class="admin-categories__modal-backdrop" (click)="closeModal()"></div>
+ <div class="admin-categories__modal-card admin-categories__modal-card--medium">
+ <header class="admin-categories__modal-header">
+ <div>
+ <span class="admin-categories__modal-eyebrow font-label">ERD Bảng 2.7 • fragrance_group</span>
+ <h3 class="admin-categories__modal-title font-headline" id="modal-group-title">
+ {{ editingGroupId() ? 'Chỉnh Sửa Nhóm Hương' : 'Thêm Nhóm Hương Mới' }}
+ </h3>
+ </div>
+ <button type="button" class="admin-categories__modal-close-btn" (click)="closeModal()" aria-label="Đóng">
+ <span class="material-symbols-outlined text-[24px]" aria-hidden="true">close</span>
+ </button>
+ </header>
+
+ <div class="admin-categories__modal-body font-label">
+ <div>
+ <label class="admin-categories__form-label">Tên Nhóm Hương *</label>
+ <input
+ type="text"
+ class="admin-categories__form-input"
+ placeholder="Ví dụ: Gỗ quý, Hoa cỏ, Cam chanh, Phương Đông..."
+ [ngModel]="formGroupName()"
+ (ngModelChange)="formGroupName.set($event)" />
+ </div>
+
+ <div>
+ <label class="admin-categories__form-label">Slug URL (để trống để tự sinh)</label>
+ <input
+ type="text"
+ class="admin-categories__form-input font-mono"
+ placeholder="woody, floral, citrus..."
+ [ngModel]="formGroupSlug()"
+ (ngModelChange)="formGroupSlug.set($event)" />
+ </div>
+ </div>
+
+ <footer class="admin-categories__modal-footer">
+ <button type="button" class="admin-categories__btn-modal-cancel font-label" (click)="closeModal()">
+ Hủy bỏ
+ </button>
+ <button
+ type="button"
+ class="admin-categories__btn-modal-save font-label"
+ [disabled]="isSaving()"
+ (click)="saveGroup()">
+ {{ isSaving() ? 'Đang lưu...' : 'Lưu Nhóm Hương' }}
+ </button>
+ </footer>
+ </div>
+ </div>
+ }
+
  <!-- ==================== MODAL: CREATE / EDIT FRAGRANCE NOTE (ERD BẢNG 2.6 fragrance) ==================== -->
  @if (activeModal() === 'note') {
  <div class="admin-categories__modal-portal" role="dialog" aria-modal="true" aria-labelledby="modal-note-title">
@@ -820,7 +987,7 @@
  </div>
 
  <div>
- <label class="admin-categories__form-label">Tầng Hương Mặc Định (scent_layer)</label>
+ <label class="admin-categories__form-label">Tầng Hương Mặc Định</label>
  <select
  class="admin-categories__form-select"
  [ngModel]="formNoteLayer()"
@@ -828,6 +995,18 @@
  <option value="TOP">Hương Đầu (TOP)</option>
  <option value="HEART">Hương Giữa (HEART)</option>
  <option value="BASE">Hương Đáy (BASE)</option>
+ </select>
+ </div>
+
+ <div>
+ <label class="admin-categories__form-label">Thuộc Nhóm Hương *</label>
+ <select
+ class="admin-categories__form-select"
+ [ngModel]="formNoteGroupId()"
+ (ngModelChange)="formNoteGroupId.set($event)">
+ @for (g of fragranceGroups(); track g.id) {
+ <option [value]="g.id">{{ g.name }} ({{ g.slug }})</option>
+ }
  </select>
  </div>
  </div>

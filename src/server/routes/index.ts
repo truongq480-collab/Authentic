@@ -11,6 +11,7 @@ import { perfumeRouter } from './perfume.routes';
 import { brandRouter } from './brand.routes';
 import { orderRouter } from './order.routes';
 import { categoryRouter } from './category.routes';
+import { fragranceGroupRouter } from './fragrance-group.routes';
 import { fragranceRouter } from './fragrance.routes';
 import { reviewRouter } from './review.routes';
 import { articleRouter } from './article.routes';
@@ -46,6 +47,7 @@ router.use('/products', perfumeRouter); // Alias cho /perfumes
 router.use('/brands', brandRouter);
 router.use('/orders', orderRouter);
 router.use('/categories', categoryRouter);
+router.use('/fragrance-groups', fragranceGroupRouter);
 router.use('/fragrances', fragranceRouter);
 router.use('/reviews', reviewRouter);
 router.use('/articles', articleRouter);

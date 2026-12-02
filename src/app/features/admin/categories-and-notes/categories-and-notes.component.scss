@@ -196,13 +196,17 @@
 
   &__tab-btn-group {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     width: 100%;
     border-bottom: 1px solid rgba($color-obsidian, 0.08);
     position: relative;
     overflow-x: auto;
     scrollbar-width: none;
     -ms-overflow-style: none;
+
+    @media (max-width: 900px) {
+      grid-template-columns: repeat(2, 1fr);
+    }
 
     &::-webkit-scrollbar {
       display: none;

@@ -12,6 +12,8 @@ export interface IFragrance extends Document {
   id: string;
   name: string;
   defaultLayer: FragranceLayer;
+  /** Khóa ngoại liên kết tới fragrance_groups.id (ERD Bảng 2.6: fragrance.fragrance_group_id) */
+  fragranceGroupId: string;
   isActive: boolean;
   createdAt: Date;
   updatedAt: Date;
@@ -25,6 +27,12 @@ const FragranceSchema = new Schema<IFragrance>(
       type: String,
       enum: ['TOP', 'HEART', 'BASE'],
       default: 'HEART',
+      index: true,
+    },
+    fragranceGroupId: {
+      type: String,
+      default: 'GRP-WOODY',
+      trim: true,
       index: true,
     },
     isActive: { type: Boolean, default: true, index: true },

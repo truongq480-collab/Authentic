@@ -8,6 +8,8 @@ import { CartService } from '../../../core/services/cart.service';
 import { WishlistService } from '../../../core/services/wishlist.service';
 import { Product, PerfumeVariant, ScentFamily } from '../../../core/models/product.model';
 import { BrandInfo } from '../../../core/models/brand.model';
+import { FragranceGroup } from '../../../core/models/fragrance-group.model';
+import { FragranceNote } from '../../../core/models/fragrance.model';
 import { isProductMatchSearch } from '../../../core/utils/vietnamese-search.util';
 import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
 import { QuickAddTrayComponent } from '../../../shared/components/quick-add-tray/quick-add-tray.component';
@@ -113,21 +115,45 @@ export class ProductListComponent implements OnInit {
   readonly isFilterDrawerOpen = signal<boolean>(false);
   readonly cartToast = signal<string | null>(null);
 
-  // Danh mục nhóm hương thuần tiếng Việt
-  readonly scentFamilyList: { key: ScentFamily; label: string }[] = [
-    { key: 'Woody', label: 'Gỗ quý' },
-    { key: 'Floral', label: 'Hoa cỏ' },
-    { key: 'Citrus', label: 'Cam chanh' },
-    { key: 'Oriental', label: 'Phương Đông' },
-    { key: 'Leather', label: 'Da thuộc & Gia vị' },
-    { key: 'Gourmand', label: 'Ngọt ngào & Vani' },
-  ];
+  // Dữ liệu động từ bảng fragrance_group (ERD 2.7) & fragrance (ERD 2.6)
+  readonly fragranceGroups = signal<FragranceGroup[]>([]);
+  readonly fragranceNotes = signal<FragranceNote[]>([]);
+
+  // Danh mục nhóm hương động từ DB (fallback 6 nhóm cơ bản khi API chưa kịp trả về)
+  readonly scentFamilyList = computed<{ id: string; key: string; label: string }[]>(() => {
+    const groups = this.fragranceGroups();
+    if (groups.length > 0) {
+      return groups.map((g) => ({ id: g.id, key: g.slug, label: g.name }));
+    }
+    return [
+      { id: 'GRP-WOODY', key: 'woody', label: 'Gỗ quý' },
+      { id: 'GRP-FLORAL', key: 'floral', label: 'Hoa cỏ' },
+      { id: 'GRP-CITRUS', key: 'citrus', label: 'Cam chanh' },
+      { id: 'GRP-ORIENTAL', key: 'oriental', label: 'Phương Đông' },
+      { id: 'GRP-LEATHER', key: 'leather', label: 'Da thuộc & Gia vị' },
+      { id: 'GRP-GOURMAND', key: 'gourmand', label: 'Ngọt ngào & Vani' },
+    ];
+  });
+
+  /** Bản đồ nhóm hương -> tập tên nốt hương (lowercase) phục vụ JOIN ERD: product -> product_fragrance -> fragrance -> fragrance_group */
+  private readonly groupNoteNamesMap = computed<Map<string, Set<string>>>(() => {
+    const map = new Map<string, Set<string>>();
+    for (const note of this.fragranceNotes()) {
+      const gid = note.fragranceGroupId;
+      if (!gid || !note.name) continue;
+      const set = map.get(gid) ?? new Set<string>();
+      set.add(note.name.trim().toLowerCase());
+      map.set(gid, set);
+    }
+    return map;
+  });
 
   // Danh sách nhóm hương đã lọc theo ô tìm kiếm (đồng bộ giao diện với Thương hiệu)
-  readonly filteredScentFamiliesList = computed<{ key: ScentFamily; label: string }[]>(() => {
+  readonly filteredScentFamiliesList = computed<{ id: string; key: string; label: string }[]>(() => {
     const query = this.scentFamilySearchQuery().trim().toLowerCase();
-    if (!query) return this.scentFamilyList;
-    return this.scentFamilyList.filter((f) => f.label.toLowerCase().includes(query));
+    const list = this.scentFamilyList();
+    if (!query) return list;
+    return list.filter((f) => f.label.toLowerCase().includes(query));
   });
 
   // Danh sách thương hiệu đã lọc theo ô tìm kiếm hãng
@@ -139,6 +165,17 @@ export class ProductListComponent implements OnInit {
   });
 
   ngOnInit(): void {
+    // Nạp danh mục Nhóm hương (ERD 2.7) & Nốt hương (ERD 2.6) từ MongoDB
+    this.apiService
+      .getFragranceGroups(false)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((groups) => this.fragranceGroups.set(groups || []));
+
+    this.apiService
+      .getFragrances(false)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((notes) => this.fragranceNotes.set(notes || []));
+
     // Đồng bộ URL query params với state Signals (bảo vệ bộ nhớ qua takeUntilDestroyed)
     this.route.queryParams
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -146,6 +183,13 @@ export class ProductListComponent implements OnInit {
         const queryText = params['q'] ?? params['search'];
         if (queryText !== undefined) {
           this.searchQuery.set(queryText);
+        }
+        if (params['group']) {
+          const gParam = params['group'];
+          const slugs = (Array.isArray(gParam) ? gParam : String(gParam).split(','))
+            .map((s) => s.trim().toLowerCase())
+            .filter(Boolean);
+          this.selectedScentFamilies.set(slugs);
         }
         if (params['brand']) {
           const b = params['brand'];
@@ -189,7 +233,9 @@ export class ProductListComponent implements OnInit {
       chips.push({ id: 'gender', label: `Giới tính: ${gLabel}`, type: 'gender' });
     }
     for (const fam of this.selectedScentFamilies()) {
-      const match = this.scentFamilyList.find((s) => s.key === fam);
+      const match = this.scentFamilyList().find(
+        (s) => s.key.toLowerCase() === fam.toLowerCase() || s.id === fam
+      );
       chips.push({ id: `scentFamily-${fam}`, label: `Nhóm hương: ${match?.label || fam}`, type: 'scentFamily' });
     }
     for (const b of this.selectedBrands()) {
@@ -263,10 +309,10 @@ export class ProductListComponent implements OnInit {
       });
     }
 
-    // Lọc theo nhóm hương (hỗ trợ chọn nhiều checkbox giống Thương hiệu)
+    // Lọc theo nhóm hương chuẩn ERD 2.7 (product -> product_fragrance -> fragrance -> fragrance_group_id)
     if (this.selectedScentFamilies().length > 0) {
       const selected = this.selectedScentFamilies();
-      list = list.filter((p) => p.scentFamily.some((fam) => selected.includes(fam)));
+      list = list.filter((p) => selected.some((groupKey) => this.doesProductMatchFragranceGroup(p, groupKey)));
     }
 
     // Lọc theo loại định dạng (Decant vs Fullbox - hỗ trợ chọn nhiều checkbox)
@@ -418,8 +464,41 @@ export class ProductListComponent implements OnInit {
     return this.allProducts().filter((p) => p.brand.toLowerCase() === brandName.toLowerCase()).length;
   }
 
-  getScentFamilyCount(family: ScentFamily): number {
-    return this.allProducts().filter((p) => p.scentFamily.includes(family)).length;
+  /**
+   * Kiểm tra một sản phẩm có thuộc nhóm hương (fragrance_group) thông qua:
+   * 1) Quan hệ ERD: product.scentNotes (product_fragrance) -> fragrance.fragrance_group_id
+   * 2) Tương thích ngược với trường product.scentFamily theo slug (woody, floral, citrus...)
+   */
+  doesProductMatchFragranceGroup(product: Product, groupSlugOrId: string): boolean {
+    const normalizedKey = groupSlugOrId.trim().toLowerCase();
+    const matchedGroup = this.scentFamilyList().find(
+      (g) => g.key.toLowerCase() === normalizedKey || g.id.toLowerCase() === normalizedKey
+    );
+
+    // 1. Suy ra nhóm hương từ nốt hương (ERD 2.6 + 2.7 + 2.8)
+    if (matchedGroup) {
+      const noteSet = this.groupNoteNamesMap().get(matchedGroup.id);
+      if (noteSet && noteSet.size > 0) {
+        const productNotes = [
+          ...(product.scentNotes?.top || []),
+          ...(product.scentNotes?.middle || []),
+          ...(product.scentNotes?.base || []),
+        ].map((n) => n.trim().toLowerCase());
+        if (productNotes.some((n) => noteSet.has(n))) {
+          return true;
+        }
+      }
+    }
+
+    // 2. Fallback theo scentFamily (slug = woody/floral/citrus/oriental/leather/gourmand/aromatic/aquatic)
+    const slug = matchedGroup?.key.toLowerCase() || normalizedKey;
+    return (product.scentFamily || []).some((fam) => fam.toLowerCase() === slug);
+  }
+
+  getScentFamilyCount(groupSlugOrId: string): number {
+    return this.allProducts().filter(
+      (p) => p.isActive && this.doesProductMatchFragranceGroup(p, groupSlugOrId)
+    ).length;
   }
 
   getDecantCount(): number {

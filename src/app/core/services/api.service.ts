@@ -16,6 +16,7 @@ import { PaymentMethodApiService } from './api/payment-method-api.service';
 import type { Product } from '../models/product.model';
 import type { BrandInfo } from '../models/brand.model';
 import type { Category } from '../models/category.model';
+import type { FragranceGroup } from '../models/fragrance-group.model';
 import type { FragranceNote } from '../models/fragrance.model';
 import type { Order, OrderDecantStatus } from '../models/order.model';
 import type { PaymentMethod } from '../models/payment-method.model';
@@ -40,6 +41,7 @@ export class ApiService {
   readonly featuredProducts = this.productApi.featuredProducts;
   readonly brands = this.catalogApi.brands;
   readonly featuredBrands = this.catalogApi.featuredBrands;
+  readonly fragranceGroups = this.catalogApi.fragranceGroups;
   readonly paymentMethods = this.paymentMethodApi.paymentMethods;
   readonly orders = this.orderApi.orders;
   readonly isLoading = this.productApi.isLoading;
@@ -91,6 +93,12 @@ export class ApiService {
   getFragrances = (includeInactive = false): Observable<FragranceNote[]> => this.catalogApi.getFragrances(includeInactive);
   createFragranceApi = (payload: Record<string, unknown>) => this.catalogApi.createFragranceApi(payload);
   updateFragranceApi = (id: string, payload: Record<string, unknown>) => this.catalogApi.updateFragranceApi(id, payload);
+  getFragranceGroups = (includeInactive = false): Observable<FragranceGroup[]> =>
+    this.catalogApi.getFragranceGroups(includeInactive);
+  createFragranceGroupApi = (payload: Record<string, unknown>) => this.catalogApi.createFragranceGroupApi(payload);
+  updateFragranceGroupApi = (id: string, payload: Record<string, unknown>) =>
+    this.catalogApi.updateFragranceGroupApi(id, payload);
+  deleteFragranceGroupApi = (id: string) => this.catalogApi.deleteFragranceGroupApi(id);
 
   // --- Payment Methods Domain ---
   fetchPaymentMethods = (includeInactive = false): Observable<PaymentMethod[]> =>
