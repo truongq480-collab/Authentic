@@ -109,7 +109,6 @@ export class ProductListComponent implements OnInit {
 
   // UI state signals
   readonly isFilterDrawerOpen = signal<boolean>(false);
-  readonly isConsultationOpen = signal<boolean>(true);
   readonly cartToast = signal<string | null>(null);
 
   // Scent families dictionary
@@ -755,10 +754,6 @@ export class ProductListComponent implements OnInit {
   onQuickAddVariant(product: Product, variant: PerfumeVariant, event?: MouseEvent): void {
     event?.stopPropagation();
     this.cartService.addItem(product, variant, 1);
-  }
-
-  closeConsultation(): void {
-    this.isConsultationOpen.set(false);
   }
 
   toggleFilterDrawer(): void {

@@ -837,27 +837,4 @@
       </div>
     </div>
   </section>
-
-  <!-- ------------------------------------------------------------------------- -->
-  <!-- 4. LIVE BOUTIQUE CONSULTATION FLOATING WIDGET (BOTTOM-RIGHT)              -->
-  <!-- ------------------------------------------------------------------------- -->
-  @if (isConsultationOpen()) {
-    <div class="boutique-floating-widget">
-      <div class="boutique-floating-widget__icon-wrap">
-        <span class="material-symbols-outlined" aria-hidden="true">forum</span>
-      </div>
-      <div class="boutique-floating-widget__info">
-        <span class="boutique-floating-widget__kicker">Tư vấn chọn mùi</span>
-        <span class="boutique-floating-widget__status">Chuyên gia đang online</span>
-      </div>
-      <button
-        type="button"
-        class="boutique-floating-widget__close"
-        (click)="closeConsultation()"
-        aria-label="Đóng widget tư vấn"
-      >
-        <span class="material-symbols-outlined" aria-hidden="true">close</span>
-      </button>
-    </div>
-  }
 </div>
