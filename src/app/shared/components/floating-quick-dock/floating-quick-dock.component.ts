@@ -2,6 +2,7 @@ import {
   Component,
   ChangeDetectionStrategy,
   PLATFORM_ID,
+  DestroyRef,
   inject,
   signal,
   computed,
@@ -13,8 +14,9 @@ import { AuthService } from '../../../core/services/auth.service';
 
 /**
  * @component FloatingQuickDockComponent
- * @description Cụm 2 nút nổi ở góc dưới bên phải (Giỏ hàng nhanh & Trở về đầu trang)
- * chỉ hiển thị mượt 60fps khi người dùng cuộn xuống quá 320px và tự ẩn khi Mini-Cart/Modal đang mở.
+ * @description Cụm 2 nút nổi ở góc dưới bên phải (Giỏ hàng nhanh & Trở về đầu trang).
+ * Chỉ xuất hiện chính xác khi người dùng cuộn xuống làm khuất nút Giỏ hàng trên Header
+ * (quan sát trực tiếp `.header__cart-link` qua IntersectionObserver, 0 magic number).
  */
 @Component({
   selector: 'app-floating-quick-dock',
@@ -22,19 +24,21 @@ import { AuthService } from '../../../core/services/auth.service';
   styleUrl: './floating-quick-dock.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    '(window:scroll)': 'onWindowScroll()',
+    '(window:scroll)': 'checkHeaderCartVisibility()',
+    '(window:resize)': 'checkHeaderCartVisibility()',
   },
 })
 export class FloatingQuickDockComponent {
   private readonly platformId = inject(PLATFORM_ID);
+  private readonly destroyRef = inject(DestroyRef);
   readonly cartService = inject(CartService);
   private readonly authService = inject(AuthService);
 
-  private readonly isScrolledPastThreshold = signal<boolean>(false);
+  private readonly isHeaderCartHidden = signal<boolean>(false);
 
   readonly isVisible = computed<boolean>(() => {
     return (
-      this.isScrolledPastThreshold() &&
+      this.isHeaderCartHidden() &&
       !this.cartService.isDrawerOpen() &&
       !this.authService.isModalOpen()
     );
@@ -42,13 +46,39 @@ export class FloatingQuickDockComponent {
 
   constructor() {
     afterNextRender(() => {
-      this.onWindowScroll();
+      if (!isPlatformBrowser(this.platformId)) return;
+
+      this.checkHeaderCartVisibility();
+
+      const headerCartEl = document.querySelector<HTMLElement>('.header__cart-link');
+      if (headerCartEl && typeof IntersectionObserver !== 'undefined') {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            const entry = entries[0];
+            if (!entry) return;
+            // Hiện cụm nút nổi đúng lúc nút Giỏ hàng trên Header khuất khỏi mép trên màn hình
+            this.isHeaderCartHidden.set(
+              !entry.isIntersecting && entry.boundingClientRect.bottom <= 0
+            );
+          },
+          { threshold: 0 }
+        );
+
+        observer.observe(headerCartEl);
+        this.destroyRef.onDestroy(() => observer.disconnect());
+      }
     });
   }
 
-  onWindowScroll(): void {
+  checkHeaderCartVisibility(): void {
     if (!isPlatformBrowser(this.platformId)) return;
-    this.isScrolledPastThreshold.set(window.scrollY > 320);
+    const headerCartEl = document.querySelector<HTMLElement>('.header__cart-link');
+    if (headerCartEl) {
+      const rect = headerCartEl.getBoundingClientRect();
+      this.isHeaderCartHidden.set(rect.bottom <= 0);
+    } else {
+      this.isHeaderCartHidden.set(window.scrollY > 120);
+    }
   }
 
   openCart(): void {

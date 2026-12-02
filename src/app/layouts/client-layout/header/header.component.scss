@@ -5,8 +5,7 @@
 .header {
   width: 100%;
   background-color: $color-surface;
-  position: sticky;
-  top: 0;
+  position: relative;
   z-index: 1000;
   box-shadow: 0 1px 8px rgba(20, 18, 16, 0.05);
 
