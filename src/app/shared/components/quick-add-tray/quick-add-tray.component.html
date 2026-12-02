@@ -3,20 +3,16 @@
   (click)="$event.stopPropagation()"
   (mouseleave)="onVariantLeave()"
 >
-  <!-- CỘT 1 (Tỷ lệ 1fr — Trái): Biểu tượng Giỏ hàng -->
+  <!-- CỘT 1 (Tỷ lệ 1fr — Trái): Biểu tượng Giỏ hàng (chỉ hoạt động bấm trên Mobile) -->
   <button
     type="button"
     class="quick-add-tray__cart-col"
     (click)="onCartColumnClick($event)"
+    [attr.tabindex]="isDesktopPointer() ? -1 : 0"
     [attr.aria-label]="
       activeDisplayVariant()
         ? 'Thêm ' + productName() + ' chiết ' + activeDisplayVariant()!.volumeMl + 'ml vào giỏ hàng'
         : 'Thêm nhanh ' + productName() + ' vào giỏ hàng'
-    "
-    [title]="
-      activeDisplayVariant()
-        ? 'Thêm chiết ' + activeDisplayVariant()!.volumeMl + 'ml vào giỏ'
-        : 'Thêm nhanh vào giỏ hàng'
     "
   >
     <svg
@@ -35,20 +31,13 @@
 
   <!-- CỘT 2 (Tỷ lệ 3fr — Phải): 2 hàng (Giá động ở trên + Các nút dung tích ở dưới) -->
   <div class="quick-add-tray__detail-col">
-    <!-- Hàng trên: Giá tiền thay đổi khi di chuột / chạm chọn dung tích -->
+    <!-- Hàng trên: Trống hoàn toàn khi chưa rê chuột / chưa chạm size -->
     <div class="quick-add-tray__price-row">
       @if (activeDisplayVariant(); as active) {
         <span class="quick-add-tray__price-label">
           {{ active.isDecant ? 'Chiết ' + active.volumeMl + 'ml' : 'Fullbox ' + active.volumeMl + 'ml' }}
         </span>
         <strong class="quick-add-tray__price-val">{{ active.price | currencyVnd }}</strong>
-      } @else {
-        <span class="quick-add-tray__price-hint">Chọn dung tích</span>
-        @if (minPrice() > 0) {
-          <strong class="quick-add-tray__price-val quick-add-tray__price-val--muted">
-            Từ {{ minPrice() | currencyVnd }}
-          </strong>
-        }
       }
     </div>
 

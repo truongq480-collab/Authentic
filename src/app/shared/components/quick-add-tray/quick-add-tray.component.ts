@@ -55,20 +55,13 @@ export class QuickAddTrayComponent {
     return all.slice(0, 4);
   });
 
-  /** Giá khởi điểm khi chưa rê chuột / chưa chạm size nào */
-  readonly minPrice = computed<number>(() => {
-    const opts = this.decantOptions();
-    if (opts.length === 0) return 0;
-    return Math.min(...opts.map((v) => v.price || 0));
-  });
-
-  /** Biến thể đang hiển thị ở hàng trên */
+  /** Biến thể đang hiển thị ở hàng trên (null = trống hoàn toàn) */
   readonly activeDisplayVariant = computed<PerfumeVariant | null>(() => {
     return this.hoveredVariant() ?? this.selectedVariant();
   });
 
   /** Phát hiện thiết bị có chuột (Desktop) hay cảm ứng (Mobile) */
-  private isDesktopPointer(): boolean {
+  isDesktopPointer(): boolean {
     if (!isPlatformBrowser(this.platformId)) return true;
     return window.matchMedia?.('(hover: hover) and (pointer: fine)').matches ?? true;
   }
@@ -98,13 +91,13 @@ export class QuickAddTrayComponent {
 
   onCartColumnClick(event: MouseEvent): void {
     event.stopPropagation();
-    const opts = this.decantOptions();
-    const chosen =
-      this.hoveredVariant() ??
-      this.selectedVariant() ??
-      opts.find((v) => v.volumeMl === 10) ??
-      opts[0];
+    // Trên Desktop: icon giỏ hàng chỉ hiển thị trực quan, không kích hoạt hành động
+    if (this.isDesktopPointer()) {
+      return;
+    }
 
+    const opts = this.decantOptions();
+    const chosen = this.selectedVariant() ?? opts[0];
     if (chosen) {
       this.addVariant.emit(chosen);
     }
