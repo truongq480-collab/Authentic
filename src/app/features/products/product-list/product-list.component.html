@@ -431,63 +431,6 @@
             </div>
           </div>
 
-          <div class="sidebar-divider"></div>
-
-          <!-- LỌC 6: DUNG TÍCH CÓ SẴN -->
-          <div class="sidebar-filter-group">
-            <span class="sidebar-filter-group__heading">Dung tích có sẵn</span>
-            <div class="volume-selector-grid">
-              <button
-                type="button"
-                class="volume-btn"
-                [class.volume-btn--active]="selectedSize() === '2'"
-                (click)="setSize('2')"
-              >
-                2ml Sample
-              </button>
-              <button
-                type="button"
-                class="volume-btn"
-                [class.volume-btn--active]="selectedSize() === '5'"
-                (click)="setSize('5')"
-              >
-                5ml Chiết
-              </button>
-              <button
-                type="button"
-                class="volume-btn"
-                [class.volume-btn--active]="selectedSize() === '10'"
-                (click)="setSize('10')"
-              >
-                10ml Chiết
-              </button>
-              <button
-                type="button"
-                class="volume-btn"
-                [class.volume-btn--active]="selectedSize() === '20'"
-                (click)="setSize('20')"
-              >
-                20ml Chiết
-              </button>
-              <button
-                type="button"
-                class="volume-btn"
-                [class.volume-btn--active]="selectedSize() === '50'"
-                (click)="setSize('50')"
-              >
-                50ml Full
-              </button>
-              <button
-                type="button"
-                class="volume-btn"
-                [class.volume-btn--active]="selectedSize() === '100'"
-                (click)="setSize('100')"
-              >
-                100ml Full
-              </button>
-            </div>
-          </div>
-
           <!-- NÚT ÁP DỤNG (MOBILE ONLY) & THIẾT LẬP LẠI (KHI CÓ BỘ LỌC) -->
           <div class="sidebar-action-buttons">
             <button
