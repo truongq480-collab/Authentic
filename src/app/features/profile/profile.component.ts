@@ -282,15 +282,6 @@ export class ProfileComponent implements OnInit {
   }
 
   /**
-   * Đăng ký nhận mẫu thử Sommelier VIP
-   */
-  requestTasting(): void {
-    this.showToast(
-      'Đã tiếp nhận yêu cầu gửi mẫu thử 2ml. Chuyên viên Sommelier sẽ liên hệ quý khách trong vòng 30 phút!'
-    );
-  }
-
-  /**
    * Lưu thông tin hồ sơ
    */
   saveProfile(): void {

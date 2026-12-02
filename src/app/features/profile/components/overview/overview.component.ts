@@ -1,10 +1,10 @@
 /**
  * @file overview.component.ts
  * @description Component Tổng Quan Tài Khoản Thượng Khách (Salon Privé Overview).
- * Hiển thị các chỉ số nhanh, đơn hàng đang hoạt động, hồ sơ cá nhân, bản đồ khứu giác Olfactory DNA.
+ * Hiển thị các chỉ số nhanh, đơn hàng đang hoạt động và hồ sơ cá nhân.
  */
 
-import { Component, ChangeDetectionStrategy, input, output, inject, computed } from '@angular/core';
+import { Component, ChangeDetectionStrategy, input, output, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
@@ -40,53 +40,7 @@ export class OverviewComponent {
   readonly logoutOtherDevices = output<void>();
   readonly removeFromWishlist = output<string>();
   readonly addToCartFromWishlist = output<WishlistItem>();
-  readonly requestTasting = output<void>();
   readonly copyCode = output<{ code: string; label: string }>();
-
-  /** Phân tích Olfactory DNA phản ứng động theo lịch sử đơn hàng và wishlist */
-  readonly olfactoryDna = computed(() => {
-    const orders = this.userOrders();
-    const wishlist = this.wishlistItems();
-    const totalCount = orders.length + wishlist.length;
-
-    if (totalCount === 0) {
-      return {
-        dominant: 'Tự Do',
-        breakdown: [
-          { name: 'Gỗ Quý (Woody)', percent: 34, colorClass: 'profile-dna__color--woody' },
-          { name: 'Hổ Phách (Amber)', percent: 33, colorClass: 'profile-dna__color--amber' },
-          { name: 'Tươi Mát (Fresh)', percent: 33, colorClass: 'profile-dna__color--floral' },
-        ],
-        recommendedPerfume: {
-          brand: 'Atelier Privé',
-          name: 'Bộ Khám Phá Hương Niche',
-          description:
-            'Khám phá và lưu những tác phẩm mùi hương bạn yêu thích để hệ thống xây dựng bản đồ khứu giác độc bản.',
-          privilege: 'Đặc quyền tư vấn Sommelier',
-          image:
-            'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?q=80&w=800&auto=format&fit=crop',
-        },
-      };
-    }
-
-    return {
-      dominant: 'Woody',
-      breakdown: [
-        { name: 'Gỗ Quý (Woody & Cedar)', percent: 45, colorClass: 'profile-dna__color--woody' },
-        { name: 'Hổ Phách & Vani (Amber)', percent: 30, colorClass: 'profile-dna__color--amber' },
-        { name: 'Hoa Trắng (White Floral)', percent: 25, colorClass: 'profile-dna__color--floral' },
-      ],
-      recommendedPerfume: {
-        brand: 'Roja Parfums London',
-        name: 'Elysium Parfum Cologne',
-        description:
-          'Hòa quyện hoàn hảo giữa nốt bưởi chùm sảng khoái và tầng gỗ tuyết tùng trầm ấm - chuẩn 98% gu thưởng hương của bạn.',
-        privilege: 'Tặng kèm mẫu thử 2ml',
-        image:
-          'https://images.unsplash.com/photo-1547887537-6158d64c35b3?q=80&w=800&auto=format&fit=crop',
-      },
-    };
-  });
 
   getItemImage(productId: string): string {
     const prod = this.apiService.products().find((p) => p.id === productId);
@@ -123,10 +77,6 @@ export class OverviewComponent {
 
   onAddToCart(item: WishlistItem): void {
     this.addToCartFromWishlist.emit(item);
-  }
-
-  onRequestTasting(): void {
-    this.requestTasting.emit();
   }
 
   onCopyCode(code: string, label: string): void {
