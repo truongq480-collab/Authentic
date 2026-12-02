@@ -31,13 +31,15 @@
 
   <!-- CỘT 2 (Tỷ lệ 3fr — Phải): 2 hàng (Giá động ở trên + Các nút dung tích ở dưới) -->
   <div class="quick-add-tray__detail-col">
-    <!-- Hàng trên: Trống hoàn toàn khi chưa rê chuột / chưa chạm size -->
+    <!-- Hàng trên: Hiện "Chọn dung tích" mặc định, đổi sang tên & giá khi rê chuột / chạm -->
     <div class="quick-add-tray__price-row">
       @if (activeDisplayVariant(); as active) {
         <span class="quick-add-tray__price-label">
           {{ active.isDecant ? 'Chiết ' + active.volumeMl + 'ml' : 'Fullbox ' + active.volumeMl + 'ml' }}
         </span>
         <strong class="quick-add-tray__price-val">{{ active.price | currencyVnd }}</strong>
+      } @else {
+        <span class="quick-add-tray__price-hint">Chọn dung tích</span>
       }
     </div>
 
