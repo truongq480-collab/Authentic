@@ -1,0 +1,51 @@
+@if (cartService.lastAddedNotification(); as item) {
+  <aside
+    class="cart-added-toast"
+    role="status"
+    aria-live="polite"
+    [attr.data-tick]="item.id"
+  >
+    <div class="cart-added-toast__media">
+      <img
+        [src]="item.thumbnail"
+        [alt]="item.productName"
+        width="48"
+        height="58"
+        class="cart-added-toast__img"
+      />
+      <span class="cart-added-toast__check" aria-hidden="true">
+        <span class="material-symbols-outlined">check</span>
+      </span>
+    </div>
+
+    <div class="cart-added-toast__body">
+      <div class="cart-added-toast__top">
+        <span class="cart-added-toast__eyebrow">
+          Đã thêm vào giỏ (+{{ item.quantity }})
+        </span>
+        <button
+          type="button"
+          class="cart-added-toast__close"
+          (click)="dismiss()"
+          aria-label="Đóng thông báo giỏ hàng"
+        >
+          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <strong class="cart-added-toast__name">{{ item.productName }}</strong>
+      <span class="cart-added-toast__meta">
+        {{ item.variantLabel }} · {{ item.price | currencyVnd }}
+      </span>
+
+      <div class="cart-added-toast__footer">
+        <span class="cart-added-toast__count">
+          Giỏ hàng hiện có <strong>{{ cartService.itemCount() }}</strong> sản phẩm
+        </span>
+        <a routerLink="/cart" class="cart-added-toast__link" (click)="dismiss()">
+          Xem giỏ hàng
+        </a>
+      </div>
+    </div>
+  </aside>
+}

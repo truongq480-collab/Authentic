@@ -25,6 +25,17 @@ export interface AvailableVoucher {
   isExclusive?: boolean; // Đặc quyền độc quyền Hội Viên Privé Club
 }
 
+/** Sự kiện phản hồi trực quan khi vừa thêm sản phẩm vào giỏ hàng */
+export interface CartAddedNotification {
+  id: number;
+  productName: string;
+  brand: string;
+  variantLabel: string;
+  thumbnail: string;
+  price: number;
+  quantity: number;
+}
+
 export const DEFAULT_AVAILABLE_VOUCHERS: AvailableVoucher[] = [];
 
 @Injectable({
@@ -220,8 +231,17 @@ export class CartService {
     return Math.round(this.finalTotal() / 10000);
   });
 
-  /** Trạng thái đóng/mở Mini-Cart Slide-Over Drawer */
+  /** Trạng thái đóng/mở Mini-Cart Slide-Over Drawer (chỉ mở từ nút giỏ hàng nổi khi cuộn xuống) */
   readonly isDrawerOpen = signal<boolean>(false);
+
+  /** Nhịp hiệu ứng báo có sản phẩm mới trên icon giỏ hàng (Header & Floating Dock) */
+  readonly cartPulseTick = signal<number>(0);
+  readonly isCartPulsing = signal<boolean>(false);
+  readonly lastAddedQty = signal<number>(1);
+  readonly lastAddedNotification = signal<CartAddedNotification | null>(null);
+
+  private pulseTimer: ReturnType<typeof setTimeout> | null = null;
+  private toastTimer: ReturnType<typeof setTimeout> | null = null;
 
   /** Ngưỡng miễn phí giao hàng đồng bộ từ StoreConfigService (mặc định 1.000.000đ) */
   readonly freeshipThreshold = computed<number>(
@@ -252,15 +272,61 @@ export class CartService {
     this.isDrawerOpen.update((v) => !v);
   }
 
+  dismissAddedNotification(): void {
+    if (this.toastTimer) {
+      clearTimeout(this.toastTimer);
+      this.toastTimer = null;
+    }
+    this.lastAddedNotification.set(null);
+  }
+
+  private triggerAddedFeedback(product: Product, variant: PerfumeVariant, quantity: number): void {
+    const tick = this.cartPulseTick() + 1;
+    this.cartPulseTick.set(tick);
+    this.lastAddedQty.set(quantity);
+
+    // Cho phép tái kích hoạt mượt mà khi khách bấm thêm liên tiếp nhiều sản phẩm
+    this.isCartPulsing.set(false);
+    if (this.pulseTimer) clearTimeout(this.pulseTimer);
+    setTimeout(() => {
+      this.isCartPulsing.set(true);
+      this.pulseTimer = setTimeout(() => {
+        this.isCartPulsing.set(false);
+        this.pulseTimer = null;
+      }, 680);
+    }, 16);
+
+    const variantLabel =
+      variant.label ||
+      (variant.isDecant ? `Chiết ${variant.volumeMl}ml` : `Fullbox ${variant.volumeMl}ml`);
+
+    this.lastAddedNotification.set({
+      id: tick,
+      productName: product.name,
+      brand: product.brand,
+      variantLabel,
+      thumbnail: product.thumbnail || product.images?.[0] || '/images/hero-main-authentic.jpg',
+      price: variant.price,
+      quantity,
+    });
+
+    if (this.toastTimer) clearTimeout(this.toastTimer);
+    this.toastTimer = setTimeout(() => {
+      this.lastAddedNotification.set(null);
+      this.toastTimer = null;
+    }, 3400);
+  }
+
   /**
    * Thêm sản phẩm cùng biến thể dung tích vào giỏ hàng
+   * (Mặc định không tự bật ngăn kéo giỏ hàng; phát tín hiệu hiệu ứng trực quan ngay lập tức)
    */
   addItem(
     product: Product,
     variant: PerfumeVariant,
     quantity: number = 1,
     customNote?: string,
-    openMiniCart: boolean = true
+    openMiniCart: boolean = false
   ): void {
     if (quantity <= 0) return;
 
@@ -296,6 +362,7 @@ export class CartService {
     });
 
     this.saveToStorage();
+    this.triggerAddedFeedback(product, variant, quantity);
     if (openMiniCart) {
       this.openDrawer();
     }

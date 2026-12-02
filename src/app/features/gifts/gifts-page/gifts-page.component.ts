@@ -147,8 +147,6 @@ export class GiftsPageComponent {
     if (!variant) return;
 
     this.cartService.addItem(product, variant, 1);
-    this.cartService.openDrawer();
-    this.showToast(`Đã thêm "${product.name}" (${variant.label}) vào giỏ hàng.`);
   }
 
   resetFilters(): void {

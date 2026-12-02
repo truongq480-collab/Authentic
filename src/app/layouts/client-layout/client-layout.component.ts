@@ -5,6 +5,7 @@ import { FooterComponent } from './footer/footer.component';
 import { AuthModalComponent } from '../../shared/components/auth-modal/auth-modal.component';
 import { CartDrawerComponent } from '../../shared/components/cart-drawer/cart-drawer.component';
 import { FloatingQuickDockComponent } from '../../shared/components/floating-quick-dock/floating-quick-dock.component';
+import { CartAddedToastComponent } from '../../shared/components/cart-added-toast/cart-added-toast.component';
 
 @Component({
   selector: 'app-client-layout',
@@ -15,6 +16,7 @@ import { FloatingQuickDockComponent } from '../../shared/components/floating-qui
     AuthModalComponent,
     CartDrawerComponent,
     FloatingQuickDockComponent,
+    CartAddedToastComponent,
   ],
   templateUrl: './client-layout.component.html',
   styleUrl: './client-layout.component.scss',

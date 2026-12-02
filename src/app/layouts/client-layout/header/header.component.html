@@ -52,13 +52,8 @@
     <div class="container header__main-inner">
       <!-- Brand Logo Lockup -->
       <a routerLink="/" class="header__logo">
-        <img
-          ngSrc="/images/localized/asset-3e62effe96.png"
-          alt="Authentic Logo Emblem"
-          class="header__logo-img"
-          width="40"
-          height="40"
-          priority />
+        <img ngSrc="/images/localized/asset-3e62effe96.png" alt="Authentic Logo Emblem" class="header__logo-img"
+          width="40" height="40" priority />
         <div class="header__logo-text">
           <span class="header__logo-title">AUTHENTIC</span>
           <span class="header__logo-subtitle">HAUTE PARFUMERIE</span>
@@ -72,40 +67,23 @@
             <circle cx="11" cy="11" r="8"></circle>
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
           </svg>
-          <input
-            #searchInput
-            type="text"
-            class="header__search-input"
-            [value]="searchQuery()"
-            (input)="onSearchInput(searchInput.value)"
-            (focus)="onSearchFocus()"
-            name="search"
-            autocomplete="off"
-            placeholder="Tìm theo tên nước hoa, thương hiệu (Roja, Creed, Le Labo, Tom Ford...)"
-          />
+          <input #searchInput type="text" class="header__search-input" [value]="searchQuery()"
+            (input)="onSearchInput(searchInput.value)" (focus)="onSearchFocus()" name="search" autocomplete="off"
+            placeholder="Tìm theo tên nước hoa, thương hiệu (Roja, Creed, Le Labo, Tom Ford...)" />
           @if (searchQuery().trim()) {
-            <button
-              type="button"
-              class="header__search-clear"
-              (click)="clearSearch(searchInput)"
-              aria-label="Xóa từ khóa tìm kiếm"
-              title="Xóa tìm kiếm"
-            >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="header__search-clear-icon">
-                <line x1="18" y1="6" x2="6" y2="18"></line>
-                <line x1="6" y1="6" x2="18" y2="18"></line>
-              </svg>
-            </button>
+          <button type="button" class="header__search-clear" (click)="clearSearch(searchInput)"
+            aria-label="Xóa từ khóa tìm kiếm" title="Xóa tìm kiếm">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              class="header__search-clear-icon">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
           }
-          <button
-            type="button"
-            class="header__search-tune"
+          <button type="button" class="header__search-tune"
             [class.header__search-tune--active]="isFilterPopoverOpen() || hasActiveQuickFilter()"
-            (click)="toggleFilterPopover($event)"
-            [attr.aria-expanded]="isFilterPopoverOpen()"
-            aria-label="Mở bộ lọc tìm kiếm nhanh"
-            title="Bộ lọc tìm kiếm nhanh"
-          >
+            (click)="toggleFilterPopover($event)" [attr.aria-expanded]="isFilterPopoverOpen()"
+            aria-label="Mở bộ lọc tìm kiếm nhanh" title="Bộ lọc tìm kiếm nhanh">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
               class="header__search-tune-icon">
               <line x1="4" y1="21" x2="4" y2="14"></line>
@@ -119,223 +97,179 @@
               <line x1="17" y1="16" x2="23" y2="16"></line>
             </svg>
             @if (hasActiveQuickFilter()) {
-              <span class="header__search-tune-dot" title="Đang áp dụng bộ lọc"></span>
+            <span class="header__search-tune-dot" title="Đang áp dụng bộ lọc"></span>
             }
           </button>
         </form>
 
         <!-- LIVE SUGGESTIONS DROPDOWN BOX -->
         @if (showDropdown()) {
-          <div class="header__search-dropdown">
-            @if (searchResults().length > 0) {
-              <div class="header__search-dropdown-header">
-                <span class="header__search-dropdown-title">Sản phẩm gợi ý</span>
-                <span class="header__search-dropdown-badge">{{ totalMatches() }} kết quả</span>
-              </div>
+        <div class="header__search-dropdown">
+          @if (searchResults().length > 0) {
+          <div class="header__search-dropdown-header">
+            <span class="header__search-dropdown-title">Sản phẩm gợi ý</span>
+            <span class="header__search-dropdown-badge">{{ totalMatches() }} kết quả</span>
+          </div>
 
-              <div class="header__search-dropdown-list">
-                @for (item of searchResults(); track item.id) {
-                  <a
-                    [routerLink]="['/products', item.id]"
-                    class="header__search-dropdown-item"
-                    (click)="selectProduct(item, searchInput)"
-                  >
-                    <img
-                      [ngSrc]="item.thumbnail"
-                      [alt]="item.name"
-                      class="header__search-dropdown-img"
-                      width="44"
-                      height="44"
-                    />
-                    <div class="header__search-dropdown-info">
-                      <span class="header__search-dropdown-brand">{{ item.brand }}</span>
-                      <span class="header__search-dropdown-name">{{ item.name }}</span>
-                      <span class="header__search-dropdown-meta">
-                        {{ item.concentration }} • {{ item.gender === 'Men' ? 'Nam' : (item.gender === 'Women' ? 'Nữ' : 'Unisex') }}
-                      </span>
-                    </div>
-                    <div class="header__search-dropdown-price">
-                      <span class="header__search-dropdown-price-label">Từ</span>
-                      <span class="header__search-dropdown-price-val">{{ getMinPrice(item) | currencyVnd }}</span>
-                    </div>
-                  </a>
-                }
-              </div>
-
-              <div class="header__search-dropdown-footer">
-                <button
-                  type="button"
-                  class="header__search-dropdown-all-btn"
-                  (click)="onSearch()"
-                >
-                  <span>Xem tất cả {{ totalMatches() }} kết quả cho "<strong>{{ searchQuery() }}</strong>"</span>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="header__search-dropdown-arrow">
-                    <line x1="5" y1="12" x2="19" y2="12"></line>
-                    <polyline points="12 5 19 12 12 19"></polyline>
-                  </svg>
-                </button>
-              </div>
-            } @else {
-              <!-- EMPTY STATE KHI KHÔNG TÌM THẤY -->
-              <div class="header__search-dropdown-empty">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="header__search-dropdown-empty-icon">
-                  <circle cx="11" cy="11" r="8"></circle>
-                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                  <line x1="8" y1="11" x2="14" y2="11"></line>
-                </svg>
-                <p class="header__search-dropdown-empty-text">
-                  Không tìm thấy mùi hương nào khớp với "<strong>{{ searchQuery() }}</strong>"
-                </p>
-                <span class="header__search-dropdown-empty-hint">
-                  Gợi ý: Thử tìm theo thương hiệu (Creed, MFK, Le Labo, Tom Ford) hoặc nồng độ (EDP, Extrait)
+          <div class="header__search-dropdown-list">
+            @for (item of searchResults(); track item.id) {
+            <a [routerLink]="['/products', item.id]" class="header__search-dropdown-item"
+              (click)="selectProduct(item, searchInput)">
+              <img [ngSrc]="item.thumbnail" [alt]="item.name" class="header__search-dropdown-img" width="44"
+                height="44" />
+              <div class="header__search-dropdown-info">
+                <span class="header__search-dropdown-brand">{{ item.brand }}</span>
+                <span class="header__search-dropdown-name">{{ item.name }}</span>
+                <span class="header__search-dropdown-meta">
+                  {{ item.concentration }} • {{ item.gender === 'Men' ? 'Nam' : (item.gender === 'Women' ? 'Nữ' :
+                  'Unisex') }}
                 </span>
               </div>
+              <div class="header__search-dropdown-price">
+                <span class="header__search-dropdown-price-label">Từ</span>
+                <span class="header__search-dropdown-price-val">{{ getMinPrice(item) | currencyVnd }}</span>
+              </div>
+            </a>
             }
           </div>
+
+          <div class="header__search-dropdown-footer">
+            <button type="button" class="header__search-dropdown-all-btn" (click)="onSearch()">
+              <span>Xem tất cả {{ totalMatches() }} kết quả cho "<strong>{{ searchQuery() }}</strong>"</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                class="header__search-dropdown-arrow">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </button>
+          </div>
+          } @else {
+          <!-- EMPTY STATE KHI KHÔNG TÌM THẤY -->
+          <div class="header__search-dropdown-empty">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+              class="header__search-dropdown-empty-icon">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              <line x1="8" y1="11" x2="14" y2="11"></line>
+            </svg>
+            <p class="header__search-dropdown-empty-text">
+              Không tìm thấy mùi hương nào khớp với "<strong>{{ searchQuery() }}</strong>"
+            </p>
+            <span class="header__search-dropdown-empty-hint">
+              Gợi ý: Thử tìm theo thương hiệu (Creed, MFK, Le Labo, Tom Ford) hoặc nồng độ (EDP, Extrait)
+            </span>
+          </div>
+          }
+        </div>
         }
 
         <!-- QUICK FILTER POPOVER (Phương án 3) -->
         @if (isFilterPopoverOpen()) {
-          <div class="header__filter-popover" (click)="$event.stopPropagation()">
-            <div class="header__filter-header">
-              <div class="header__filter-header-left">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="header__filter-header-icon">
-                  <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
-                </svg>
-                <span class="header__filter-title">Bộ lọc tìm kiếm nhanh</span>
-              </div>
-              <div class="header__filter-header-right">
-                @if (hasActiveQuickFilter()) {
-                  <button type="button" class="header__filter-reset-btn" (click)="resetQuickFilters()">
-                    Đặt lại
-                  </button>
-                }
-                <button type="button" class="header__filter-close-btn" (click)="closeFilterPopover()" aria-label="Đóng bộ lọc">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="header__filter-close-icon">
-                    <line x1="18" y1="6" x2="6" y2="18"></line>
-                    <line x1="6" y1="6" x2="18" y2="18"></line>
-                  </svg>
-                </button>
-              </div>
+        <div class="header__filter-popover" (click)="$event.stopPropagation()">
+          <div class="header__filter-header">
+            <div class="header__filter-header-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                class="header__filter-header-icon">
+                <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+              </svg>
+              <span class="header__filter-title">Bộ lọc tìm kiếm nhanh</span>
             </div>
-
-            <div class="header__filter-body">
-              <!-- Nhóm Giới tính -->
-              <div class="header__filter-group">
-                <span class="header__filter-label">Đối tượng mùi hương</span>
-                <div class="header__filter-pills">
-                  <button
-                    type="button"
-                    class="header__filter-pill"
-                    [class.header__filter-pill--active]="selectedFilterGender() === 'all'"
-                    (click)="selectedFilterGender.set('all')"
-                  >Tất cả</button>
-                  <button
-                    type="button"
-                    class="header__filter-pill"
-                    [class.header__filter-pill--active]="selectedFilterGender() === 'Men'"
-                    (click)="selectedFilterGender.set('Men')"
-                  >Nam giới</button>
-                  <button
-                    type="button"
-                    class="header__filter-pill"
-                    [class.header__filter-pill--active]="selectedFilterGender() === 'Women'"
-                    (click)="selectedFilterGender.set('Women')"
-                  >Nữ giới</button>
-                  <button
-                    type="button"
-                    class="header__filter-pill"
-                    [class.header__filter-pill--active]="selectedFilterGender() === 'Unisex'"
-                    (click)="selectedFilterGender.set('Unisex')"
-                  >Unisex</button>
-                </div>
-              </div>
-
-              <!-- Nhóm Định dạng -->
-              <div class="header__filter-group">
-                <span class="header__filter-label">Quy cách sản phẩm</span>
-                <div class="header__filter-pills">
-                  <button
-                    type="button"
-                    class="header__filter-pill"
-                    [class.header__filter-pill--active]="selectedFilterFormat() === 'all'"
-                    (click)="selectedFilterFormat.set('all')"
-                  >Tất cả</button>
-                  <button
-                    type="button"
-                    class="header__filter-pill"
-                    [class.header__filter-pill--active]="selectedFilterFormat() === 'decant'"
-                    (click)="selectedFilterFormat.set('decant')"
-                  >Mẫu chiết (2 - 20ml)</button>
-                  <button
-                    type="button"
-                    class="header__filter-pill"
-                    [class.header__filter-pill--active]="selectedFilterFormat() === 'fullbox'"
-                    (click)="selectedFilterFormat.set('fullbox')"
-                  >Fullbox nguyên seal</button>
-                </div>
-              </div>
-
-              <!-- Nhóm Phân khúc giá -->
-              <div class="header__filter-group">
-                <span class="header__filter-label">Phân khúc giá</span>
-                <div class="header__filter-pills">
-                  <button
-                    type="button"
-                    class="header__filter-pill"
-                    [class.header__filter-pill--active]="selectedFilterPrice() === 'all'"
-                    (click)="selectedFilterPrice.set('all')"
-                  >Tất cả</button>
-                  <button
-                    type="button"
-                    class="header__filter-pill"
-                    [class.header__filter-pill--active]="selectedFilterPrice() === '<500k'"
-                    (click)="selectedFilterPrice.set('<500k')"
-                  >&lt; 500k</button>
-                  <button
-                    type="button"
-                    class="header__filter-pill"
-                    [class.header__filter-pill--active]="selectedFilterPrice() === '500k-1.5m'"
-                    (click)="selectedFilterPrice.set('500k-1.5m')"
-                  >500k - 1.5 triệu</button>
-                  <button
-                    type="button"
-                    class="header__filter-pill"
-                    [class.header__filter-pill--active]="selectedFilterPrice() === '1.5m-3.5m'"
-                    (click)="selectedFilterPrice.set('1.5m-3.5m')"
-                  >1.5 - 3.5 triệu</button>
-                  <button
-                    type="button"
-                    class="header__filter-pill"
-                    [class.header__filter-pill--active]="selectedFilterPrice() === '>3.5m'"
-                    (click)="selectedFilterPrice.set('>3.5m')"
-                  >&gt; 3.5 triệu</button>
-                </div>
-              </div>
-            </div>
-
-            <!-- Footer Action Button -->
-            <div class="header__filter-footer">
-              <button
-                type="button"
-                class="header__filter-apply-btn"
-                (click)="applyQuickFilters()"
-              >
-                <span>Xem {{ quickFilterMatchesCount() }} sản phẩm phù hợp</span>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="header__filter-apply-arrow">
-                  <line x1="5" y1="12" x2="19" y2="12"></line>
-                  <polyline points="12 5 19 12 12 19"></polyline>
+            <div class="header__filter-header-right">
+              @if (hasActiveQuickFilter()) {
+              <button type="button" class="header__filter-reset-btn" (click)="resetQuickFilters()">
+                Đặt lại
+              </button>
+              }
+              <button type="button" class="header__filter-close-btn" (click)="closeFilterPopover()"
+                aria-label="Đóng bộ lọc">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  class="header__filter-close-icon">
+                  <line x1="18" y1="6" x2="6" y2="18"></line>
+                  <line x1="6" y1="6" x2="18" y2="18"></line>
                 </svg>
               </button>
             </div>
           </div>
+
+          <div class="header__filter-body">
+            <!-- Nhóm Giới tính -->
+            <div class="header__filter-group">
+              <span class="header__filter-label">Đối tượng mùi hương</span>
+              <div class="header__filter-pills">
+                <button type="button" class="header__filter-pill"
+                  [class.header__filter-pill--active]="selectedFilterGender() === 'all'"
+                  (click)="selectedFilterGender.set('all')">Tất cả</button>
+                <button type="button" class="header__filter-pill"
+                  [class.header__filter-pill--active]="selectedFilterGender() === 'Men'"
+                  (click)="selectedFilterGender.set('Men')">Nam giới</button>
+                <button type="button" class="header__filter-pill"
+                  [class.header__filter-pill--active]="selectedFilterGender() === 'Women'"
+                  (click)="selectedFilterGender.set('Women')">Nữ giới</button>
+                <button type="button" class="header__filter-pill"
+                  [class.header__filter-pill--active]="selectedFilterGender() === 'Unisex'"
+                  (click)="selectedFilterGender.set('Unisex')">Unisex</button>
+              </div>
+            </div>
+
+            <!-- Nhóm Định dạng -->
+            <div class="header__filter-group">
+              <span class="header__filter-label">Quy cách sản phẩm</span>
+              <div class="header__filter-pills">
+                <button type="button" class="header__filter-pill"
+                  [class.header__filter-pill--active]="selectedFilterFormat() === 'all'"
+                  (click)="selectedFilterFormat.set('all')">Tất cả</button>
+                <button type="button" class="header__filter-pill"
+                  [class.header__filter-pill--active]="selectedFilterFormat() === 'decant'"
+                  (click)="selectedFilterFormat.set('decant')">Mẫu chiết (2 - 20ml)</button>
+                <button type="button" class="header__filter-pill"
+                  [class.header__filter-pill--active]="selectedFilterFormat() === 'fullbox'"
+                  (click)="selectedFilterFormat.set('fullbox')">Fullbox nguyên seal</button>
+              </div>
+            </div>
+
+            <!-- Nhóm Phân khúc giá -->
+            <div class="header__filter-group">
+              <span class="header__filter-label">Phân khúc giá</span>
+              <div class="header__filter-pills">
+                <button type="button" class="header__filter-pill"
+                  [class.header__filter-pill--active]="selectedFilterPrice() === 'all'"
+                  (click)="selectedFilterPrice.set('all')">Tất cả</button>
+                <button type="button" class="header__filter-pill"
+                  [class.header__filter-pill--active]="selectedFilterPrice() === '<500k'"
+                  (click)="selectedFilterPrice.set('<500k')">&lt; 500k</button>
+                <button type="button" class="header__filter-pill"
+                  [class.header__filter-pill--active]="selectedFilterPrice() === '500k-1.5m'"
+                  (click)="selectedFilterPrice.set('500k-1.5m')">500k - 1.5 triệu</button>
+                <button type="button" class="header__filter-pill"
+                  [class.header__filter-pill--active]="selectedFilterPrice() === '1.5m-3.5m'"
+                  (click)="selectedFilterPrice.set('1.5m-3.5m')">1.5 - 3.5 triệu</button>
+                <button type="button" class="header__filter-pill"
+                  [class.header__filter-pill--active]="selectedFilterPrice() === '>3.5m'"
+                  (click)="selectedFilterPrice.set('>3.5m')">&gt; 3.5 triệu</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Footer Action Button -->
+          <div class="header__filter-footer">
+            <button type="button" class="header__filter-apply-btn" (click)="applyQuickFilters()">
+              <span>Xem {{ quickFilterMatchesCount() }} sản phẩm phù hợp</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                class="header__filter-apply-arrow">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </button>
+          </div>
+        </div>
         }
       </div>
 
       <!-- Right Action Items -->
       <div class="header__actions">
         <!-- Wishlist Button -->
-        <a routerLink="/profile" [queryParams]="{ tab: 'wishlist' }" class="header__action-btn" aria-label="Xem danh sách nước hoa yêu thích" title="Danh sách yêu thích">
+        <a routerLink="/profile" [queryParams]="{ tab: 'wishlist' }" class="header__action-btn"
+          aria-label="Xem danh sách nước hoa yêu thích" title="Danh sách yêu thích">
           <div class="header__action-circle">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="header__action-svg">
               <path
@@ -346,14 +280,12 @@
           <span class="header__badge-count">{{ wishlistCount() }}</span>
         </a>
 
-        <!-- Cart Button with realtime calculation (mở Mini-Cart Slide-Over Drawer) -->
-        <button
-          type="button"
-          class="header__cart-link"
-          (click)="openCartDrawer($event)"
-          [attr.aria-label]="'Mở giỏ hàng với ' + cartCount() + ' sản phẩm'"
-          title="Mở giỏ hàng nhanh"
-        >
+        <!-- Cart Link dẫn thẳng tới trang Giỏ hàng chi tiết /cart (có hiệu ứng nhảy số khi thêm mới) -->
+        <a routerLink="/cart" class="header__cart-link"
+          [class.header__cart-link--pulsing]="isCartPulsing()"
+          (click)="closeMobileMenu(); isUserMenuOpen.set(false)"
+          [attr.aria-label]="'Xem giỏ hàng chi tiết với ' + cartCount() + ' sản phẩm'"
+          title="Xem giỏ hàng chi tiết">
           <div class="header__action-circle header__action-circle--cart">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="header__cart-svg">
               <circle cx="9" cy="21" r="1"></circle>
@@ -361,12 +293,15 @@
               <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
             </svg>
             <span class="header__badge-cart">{{ cartCount() }}</span>
+            @if (isCartPulsing()) {
+              <span class="header__cart-plus" aria-hidden="true">+{{ lastAddedQty() }}</span>
+            }
           </div>
           <div class="header__cart-meta">
             <span class="header__cart-tag">GIỎ HÀNG</span>
             <span class="header__cart-amount">{{ cartTotal() | currencyVnd }}</span>
           </div>
-        </button>
+        </a>
 
         <div class="header__vertical-divider"></div>
 
@@ -377,8 +312,7 @@
           <button type="button" class="header__user-profile" (click)="toggleUserMenu()"
             aria-label="Tài khoản khách hàng">
             <div class="header__avatar-box">
-              <img
-                [src]="currentUser()?.avatarUrl || '/images/localized/asset-1fee5eb35e.jpg'"
+              <img [src]="currentUser()?.avatarUrl || '/images/localized/asset-1fee5eb35e.jpg'"
                 [alt]="currentUser()?.name || 'Avatar'" class="header__avatar-img" />
               <span class="header__avatar-star" title="Thành viên VIP">★</span>
             </div>
@@ -396,25 +330,31 @@
           <div class="header__user-dropdown" (click)="$event.stopPropagation()">
             <div class="header__dropdown-header">
               <strong>{{ currentUser()?.name }}</strong>
-              <span class="header__dropdown-tier">Hội Viên {{ currentUser()?.tierLabel }} ({{ currentUser()?.points }} Điểm Privé)</span>
+              <span class="header__dropdown-tier">Hội Viên {{ currentUser()?.tierLabel }} ({{ currentUser()?.points }}
+                Điểm Privé)</span>
             </div>
             <div class="header__dropdown-divider"></div>
             <a routerLink="/profile" class="header__dropdown-item" (click)="isUserMenuOpen.set(false)">
-              <span class="material-symbols-outlined" aria-hidden="true" style="font-size: 16px; margin-right: 6px;">person</span>
+              <span class="material-symbols-outlined" aria-hidden="true"
+                style="font-size: 16px; margin-right: 6px;">person</span>
               <span>Hồ Sơ &amp; Salon Privé</span>
             </a>
-            <a routerLink="/profile" [queryParams]="{tab: 'orders'}" class="header__dropdown-item" (click)="isUserMenuOpen.set(false)">
-              <span class="material-symbols-outlined" aria-hidden="true" style="font-size: 16px; margin-right: 6px;">local_shipping</span>
+            <a routerLink="/profile" [queryParams]="{tab: 'orders'}" class="header__dropdown-item"
+              (click)="isUserMenuOpen.set(false)">
+              <span class="material-symbols-outlined" aria-hidden="true"
+                style="font-size: 16px; margin-right: 6px;">local_shipping</span>
               <span>Đơn Hàng Của Tôi</span>
             </a>
-            <a routerLink="/profile" [queryParams]="{tab: 'wishlist'}" class="header__dropdown-item" (click)="isUserMenuOpen.set(false)">
-              <span class="material-symbols-outlined" aria-hidden="true" style="font-size: 16px; margin-right: 6px;">favorite</span>
+            <a routerLink="/profile" [queryParams]="{tab: 'wishlist'}" class="header__dropdown-item"
+              (click)="isUserMenuOpen.set(false)">
+              <span class="material-symbols-outlined" aria-hidden="true"
+                style="font-size: 16px; margin-right: 6px;">favorite</span>
               <span>Danh Sách Yêu Thích</span>
             </a>
             <div class="header__dropdown-divider"></div>
-            <button type="button" class="header__dropdown-item header__dropdown-item--switch"
-              (click)="logout($event)">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 15px; height: 15px; margin-right: 6px;">
+            <button type="button" class="header__dropdown-item header__dropdown-item--switch" (click)="logout($event)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                style="width: 15px; height: 15px; margin-right: 6px;">
                 <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
                 <polyline points="16 17 21 12 16 7"></polyline>
                 <line x1="21" y1="12" x2="9" y2="12"></line>
@@ -461,15 +401,15 @@
     <div class="container header__nav-inner">
       <ul class="header__menu">
         <li class="header__menu-item">
-          <a routerLink="/" routerLinkActive="header__menu-link--active" [routerLinkActiveOptions]="{ exact: true }" class="header__menu-link"
-            (click)="closeMobileMenu()">
+          <a routerLink="/" routerLinkActive="header__menu-link--active" [routerLinkActiveOptions]="{ exact: true }"
+            class="header__menu-link" (click)="closeMobileMenu()">
             TRANG CHỦ
           </a>
         </li>
         <li class="header__menu-item">
           <a routerLink="/products" routerLinkActive="header__menu-link--active" class="header__menu-link"
             (click)="closeMobileMenu()">
-            BỘ SƯU TẬP
+            SẢN PHẨM
           </a>
         </li>
         <li class="header__menu-item">
