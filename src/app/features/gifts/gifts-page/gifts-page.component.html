@@ -1,9 +1,9 @@
 <div class="gifts-page">
   @if (toastMessage()) {
-    <div class="gifts-toast" role="status" aria-live="polite">
-      <span class="material-symbols-outlined gifts-toast__icon" aria-hidden="true">check_circle</span>
-      <span>{{ toastMessage() }}</span>
-    </div>
+  <div class="gifts-toast" role="status" aria-live="polite">
+    <span class="material-symbols-outlined gifts-toast__icon" aria-hidden="true">check_circle</span>
+    <span>{{ toastMessage() }}</span>
+  </div>
   }
 
   <!-- 1. EDITORIAL HERO -->
@@ -24,10 +24,7 @@
         </p>
 
         <div class="gifts-hero__actions">
-          <button
-            type="button"
-            class="gifts-btn gifts-btn--primary"
-            (click)="scrollToCatalog()">
+          <button type="button" class="gifts-btn gifts-btn--primary" (click)="scrollToCatalog()">
             <span>Khám Phá {{ giftProducts().length }} Bộ Quà Tặng</span>
             <span class="material-symbols-outlined" aria-hidden="true">arrow_downward</span>
           </button>
@@ -54,13 +51,8 @@
 
       <div class="gifts-hero__media">
         <div class="gifts-hero__frame">
-          <img
-            ngSrc="/images/promo-trio-authentic.jpg"
-            alt="Bộ quà tặng Discovery Set Authentic Atelier"
-            width="820"
-            height="640"
-            priority
-            class="gifts-hero__img" />
+          <img ngSrc="/images/promo-trio-authentic.jpg" alt="Bộ quà tặng Discovery Set Authentic Atelier" width="820"
+            height="640" priority class="gifts-hero__img" />
         </div>
         <div class="gifts-hero__caption">
           <span class="gifts-hero__caption-label">DISCOVERY COFFRET COLLECTION</span>
@@ -88,39 +80,24 @@
       <div class="gifts-toolbar">
         <div class="gifts-toolbar__search">
           <span class="material-symbols-outlined gifts-toolbar__search-icon" aria-hidden="true">search</span>
-          <input
-            type="text"
-            class="gifts-toolbar__input"
-            placeholder="Tìm bộ quà tặng, thương hiệu..."
-            [ngModel]="searchQuery()"
-            (ngModelChange)="searchQuery.set($event)" />
+          <input type="text" class="gifts-toolbar__input" placeholder="Tìm bộ quà tặng, thương hiệu..."
+            [ngModel]="searchQuery()" (ngModelChange)="searchQuery.set($event)" />
         </div>
 
         <div class="gifts-toolbar__brands" role="tablist" aria-label="Lọc theo thương hiệu">
-          <button
-            type="button"
-            role="tab"
-            class="gifts-filter-tab"
-            [class.gifts-filter-tab--active]="selectedBrand() === 'all'"
-            (click)="selectedBrand.set('all')">
+          <button type="button" role="tab" class="gifts-filter-tab"
+            [class.gifts-filter-tab--active]="selectedBrand() === 'all'" (click)="selectedBrand.set('all')">
             Tất cả ({{ giftProducts().length }})
           </button>
           @for (brand of availableBrands(); track brand) {
-            <button
-              type="button"
-              role="tab"
-              class="gifts-filter-tab"
-              [class.gifts-filter-tab--active]="selectedBrand() === brand"
-              (click)="selectedBrand.set(brand)">
-              {{ brand }}
-            </button>
+          <button type="button" role="tab" class="gifts-filter-tab"
+            [class.gifts-filter-tab--active]="selectedBrand() === brand" (click)="selectedBrand.set(brand)">
+            {{ brand }}
+          </button>
           }
         </div>
 
-        <select
-          class="gifts-toolbar__sort"
-          aria-label="Sắp xếp bộ quà tặng"
-          [ngModel]="sortBy()"
+        <select class="gifts-toolbar__sort" aria-label="Sắp xếp bộ quà tặng" [ngModel]="sortBy()"
           (ngModelChange)="sortBy.set($event)">
           <option value="featured">Sắp xếp: Nổi bật nhất</option>
           <option value="price-asc">Giá: Thấp đến cao</option>
@@ -129,217 +106,112 @@
       </div>
 
       @if (filteredGiftProducts().length === 0) {
-        <div class="gifts-empty">
-          <span class="material-symbols-outlined gifts-empty__icon" aria-hidden="true">redeem</span>
-          <h3 class="gifts-empty__title">Chưa có bộ quà tặng phù hợp</h3>
-          <p class="gifts-empty__desc">
-            @if (giftProducts().length === 0) {
-              Danh mục Bộ Quà Tặng Discovery đang được cập nhật tại salon. Vui lòng quay lại sau hoặc khám phá bộ sưu tập nước hoa lẻ.
-            } @else {
-              Không tìm thấy bộ quà tặng khớp với từ khóa hoặc thương hiệu bạn đang chọn.
-            }
-          </p>
-          @if (giftProducts().length > 0) {
-            <button type="button" class="gifts-btn gifts-btn--outline gifts-btn--sm" (click)="resetFilters()">
-              Xóa bộ lọc
-            </button>
+      <div class="gifts-empty">
+        <span class="material-symbols-outlined gifts-empty__icon" aria-hidden="true">redeem</span>
+        <h3 class="gifts-empty__title">Chưa có bộ quà tặng phù hợp</h3>
+        <p class="gifts-empty__desc">
+          @if (giftProducts().length === 0) {
+          Danh mục Bộ Quà Tặng Discovery đang được cập nhật tại salon. Vui lòng quay lại sau hoặc khám phá bộ sưu tập
+          nước hoa lẻ.
           } @else {
-            <a routerLink="/products" class="gifts-btn gifts-btn--primary gifts-btn--sm">
-              Khám phá Bộ Sưu Tập Nước Hoa
-            </a>
+          Không tìm thấy bộ quà tặng khớp với từ khóa hoặc thương hiệu bạn đang chọn.
           }
-        </div>
+        </p>
+        @if (giftProducts().length > 0) {
+        <button type="button" class="gifts-btn gifts-btn--outline gifts-btn--sm" (click)="resetFilters()">
+          Xóa bộ lọc
+        </button>
+        } @else {
+        <a routerLink="/products" class="gifts-btn gifts-btn--primary gifts-btn--sm">
+          Khám phá Bộ Sưu Tập Nước Hoa
+        </a>
+        }
+      </div>
       } @else {
-        <div class="gifts-curated-grid">
-          @for (gift of filteredGiftProducts(); track gift.id) {
-            @let activeVar = getActiveVariant(gift);
-            <article class="gifts-card">
-              <div class="gifts-card__cover">
-                <a [routerLink]="['/products', gift.id]" class="gifts-card__cover-link">
-                  <img
-                    [ngSrc]="gift.thumbnail || '/images/promo-trio-authentic.jpg'"
-                    [alt]="gift.name"
-                    fill
-                    class="gifts-card__cover-img" />
-                </a>
-                @if (hasSalePrice(activeVar)) {
-                  <span class="gifts-card__tag">ƯU ĐÃI</span>
-                }
-                <button
-                  type="button"
-                  class="gifts-card__wish"
-                  [class.gifts-card__wish--active]="isFavorite(gift.id)"
-                  (click)="toggleFavorite(gift)"
-                  [attr.aria-label]="'Lưu ' + gift.name + ' vào danh sách yêu thích'">
-                  <span class="material-symbols-outlined" aria-hidden="true">
-                    {{ isFavorite(gift.id) ? 'favorite' : 'favorite_border' }}
-                  </span>
+      <div class="gifts-curated-grid">
+        @for (gift of filteredGiftProducts(); track gift.id) {
+        @let activeVar = getActiveVariant(gift);
+        <article class="gifts-card">
+          <div class="gifts-card__cover">
+            <a [routerLink]="['/products', gift.id]" class="gifts-card__cover-link">
+              <img [ngSrc]="gift.thumbnail || '/images/promo-trio-authentic.jpg'" [alt]="gift.name" fill
+                class="gifts-card__cover-img" />
+            </a>
+            @if (hasSalePrice(activeVar)) {
+            <span class="gifts-card__tag">ƯU ĐÃI</span>
+            }
+            <button type="button" class="gifts-card__wish" [class.gifts-card__wish--active]="isFavorite(gift.id)"
+              (click)="toggleFavorite(gift)" [attr.aria-label]="'Lưu ' + gift.name + ' vào danh sách yêu thích'">
+              <span class="material-symbols-outlined" aria-hidden="true">
+                {{ isFavorite(gift.id) ? 'favorite' : 'favorite_border' }}
+              </span>
+            </button>
+          </div>
+
+          <div class="gifts-card__body">
+            <span class="gifts-card__occasion">{{ gift.brand }}</span>
+            <h3 class="gifts-card__title">
+              <a [routerLink]="['/products', gift.id]" class="gifts-card__title-link">
+                {{ gift.name }}
+              </a>
+            </h3>
+            <p class="gifts-card__desc">{{ gift.description }}</p>
+
+            @if (getNotesPreview(gift)) {
+            <p class="gifts-card__notes">Nốt hương tiêu biểu: {{ getNotesPreview(gift) }}</p>
+            }
+
+            <!-- Chọn quy cách hộp trực tiếp từ bảng volume của sản phẩm -->
+            @if (gift.variants.length > 0) {
+            <div class="gifts-card__variants">
+              <span class="gifts-card__variants-label">Quy cách hộp:</span>
+              <div class="gifts-card__variant-list">
+                @for (v of gift.variants; track v.id) {
+                <button type="button" class="gifts-variant-pill"
+                  [class.gifts-variant-pill--active]="activeVar?.id === v.id" [disabled]="(v.stock ?? 0) <= 0"
+                  (click)="selectVariant(gift.id, v.id)">
+                  {{ v.label || (v.volumeMl + 'ml') }}
                 </button>
+                }
               </div>
+            </div>
+            }
 
-              <div class="gifts-card__body">
-                <span class="gifts-card__occasion">{{ gift.brand }}</span>
-                <h3 class="gifts-card__title">
-                  <a [routerLink]="['/products', gift.id]" class="gifts-card__title-link">
-                    {{ gift.name }}
-                  </a>
-                </h3>
-                <p class="gifts-card__desc">{{ gift.description }}</p>
-
-                @if (getNotesPreview(gift)) {
-                  <p class="gifts-card__notes">Nốt hương tiêu biểu: {{ getNotesPreview(gift) }}</p>
-                }
-
-                <!-- Chọn quy cách hộp trực tiếp từ bảng volume của sản phẩm -->
-                @if (gift.variants.length > 0) {
-                  <div class="gifts-card__variants">
-                    <span class="gifts-card__variants-label">Quy cách hộp:</span>
-                    <div class="gifts-card__variant-list">
-                      @for (v of gift.variants; track v.id) {
-                        <button
-                          type="button"
-                          class="gifts-variant-pill"
-                          [class.gifts-variant-pill--active]="activeVar?.id === v.id"
-                          [disabled]="(v.stock ?? 0) <= 0"
-                          (click)="selectVariant(gift.id, v.id)">
-                          {{ v.label || (v.volumeMl + 'ml') }}
-                        </button>
-                      }
-                    </div>
-                  </div>
-                }
-
-                <div class="gifts-card__footer">
-                  <div class="gifts-card__price-wrap">
-                    <span class="gifts-card__price-label">
-                      {{ (activeVar?.stock ?? 0) > 0 ? ('Còn ' + (activeVar?.stock ?? 0) + ' hộp tại salon') : 'Tạm hết hàng' }}
-                    </span>
-                    <div class="gifts-card__price-line">
-                      <strong class="gifts-card__price">
-                        {{ (getEffectivePrice(activeVar) || gift.fullboxPrice) | currencyVnd }}
-                      </strong>
-                      @if (hasSalePrice(activeVar)) {
-                        <span class="gifts-card__price-old">{{ activeVar.price | currencyVnd }}</span>
-                      }
-                    </div>
-                  </div>
-                  <div class="gifts-card__btn-row">
-                    <a [routerLink]="['/products', gift.id]" class="gifts-btn gifts-btn--ghost gifts-btn--sm">
-                      Chi tiết
-                    </a>
-                    <button
-                      type="button"
-                      class="gifts-btn gifts-btn--primary gifts-btn--sm"
-                      [disabled]="!activeVar || (activeVar.stock ?? 0) <= 0"
-                      (click)="addGiftSetToCart(gift)">
-                      Thêm vào giỏ
-                    </button>
-                  </div>
+            <div class="gifts-card__footer">
+              <div class="gifts-card__price-wrap">
+                <span class="gifts-card__price-label">
+                  {{ (activeVar?.stock ?? 0) > 0 ? ('Còn ' + (activeVar?.stock ?? 0) + ' hộp tại salon') : 'Tạm hết
+                  hàng' }}
+                </span>
+                <div class="gifts-card__price-line">
+                  <strong class="gifts-card__price">
+                    {{ (getEffectivePrice(activeVar) || gift.fullboxPrice) | currencyVnd }}
+                  </strong>
+                  @if (hasSalePrice(activeVar)) {
+                  <span class="gifts-card__price-old">{{ activeVar.price | currencyVnd }}</span>
+                  }
                 </div>
               </div>
-            </article>
-          }
-        </div>
+              <div class="gifts-card__btn-row">
+                <a [routerLink]="['/products', gift.id]" class="gifts-btn gifts-btn--ghost gifts-btn--sm">
+                  Chi tiết
+                </a>
+                <button type="button" class="gifts-btn gifts-btn--primary gifts-btn--sm"
+                  [disabled]="!activeVar || (activeVar.stock ?? 0) <= 0" (click)="addGiftSetToCart(gift)">
+                  Thêm vào giỏ
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
+        }
+      </div>
       }
     </div>
   </section>
 
-  <!-- 3. DỊCH VỤ ĐÓNG GÓI & THIỆP CHÚC VIẾT TAY (ĐỒNG BỘ CART SERVICE) -->
-  <section class="gifts-section gifts-section--tinted" appScrollReveal>
-    <div class="container gifts-concierge">
-      <div class="gifts-concierge__info">
-        <p class="gifts-section__eyebrow">DỊCH VỤ GÓI QUÀ ATELIER</p>
-        <h2 class="gifts-section__title">Cá Nhân Hóa Thiệp Viết Tay &amp; Hộp Quà</h2>
-        <p class="gifts-concierge__desc">
-          Ghi sẵn tên người nhận và lời chúc trước khi thêm bộ quà vào giỏ — hệ thống sẽ tự động
-          đính kèm cùng đơn hàng của bạn khi thanh toán.
-        </p>
-
-        <div class="gifts-box-options">
-          <button
-            type="button"
-            class="gifts-box-option"
-            [class.gifts-box-option--active]="selectedBoxType() === 'bespoke_lacquer'"
-            (click)="selectedBoxType.set('bespoke_lacquer')">
-            <span class="gifts-box-option__name">Hộp Sơn Mài Lót Nhung</span>
-            <span class="gifts-box-option__meta">Miễn phí đơn ≥ 1.500.000₫</span>
-          </button>
-          <button
-            type="button"
-            class="gifts-box-option"
-            [class.gifts-box-option--active]="selectedBoxType() === 'standard_velvet'"
-            (click)="selectedBoxType.set('standard_velvet')">
-            <span class="gifts-box-option__name">Hộp Nhung Chuẩn Atelier</span>
-            <span class="gifts-box-option__meta">Luôn miễn phí</span>
-          </button>
-        </div>
-
-        <div class="gifts-concierge__toggles">
-          <label class="gifts-checkbox">
-            <input
-              type="checkbox"
-              [ngModel]="includeWaxSeal()"
-              (ngModelChange)="includeWaxSeal.set($event)" />
-            <span>Niêm phong con dấu sáp đỏ thủ công (Miễn phí)</span>
-          </label>
-          <label class="gifts-checkbox">
-            <input
-              type="checkbox"
-              [ngModel]="includeHandwrittenCard()"
-              (ngModelChange)="includeHandwrittenCard.set($event)" />
-            <span>Kèm thiệp chúc viết tay mực nâu đồng (Miễn phí)</span>
-          </label>
-        </div>
-      </div>
-
-      <div class="gifts-concierge__form-card">
-        <div class="gifts-card-form">
-          <div class="gifts-card-form__row">
-            <label class="gifts-field">
-              <span class="gifts-field__label">Dịp tặng quà</span>
-              <select
-                class="gifts-input"
-                [ngModel]="cardOccasion()"
-                (ngModelChange)="cardOccasion.set($event)">
-                @for (occ of occasionOptions; track occ.code) {
-                  <option [value]="occ.code">{{ occ.label }}</option>
-                }
-              </select>
-            </label>
-            <label class="gifts-field">
-              <span class="gifts-field__label">Tên người nhận</span>
-              <input
-                type="text"
-                class="gifts-input"
-                placeholder="Ví dụ: Gửi Minh Anh"
-                maxlength="60"
-                [ngModel]="recipientName()"
-                (ngModelChange)="recipientName.set($event)" />
-            </label>
-          </div>
-          <label class="gifts-field">
-            <span class="gifts-field__label">Lời chúc viết tay trên thiệp</span>
-            <textarea
-              rows="3"
-              class="gifts-input gifts-input--textarea"
-              placeholder="Viết lời chúc của bạn tại đây..."
-              maxlength="240"
-              [ngModel]="giftMessage()"
-              (ngModelChange)="giftMessage.set($event)"></textarea>
-          </label>
-          <button
-            type="button"
-            class="gifts-btn gifts-btn--primary"
-            (click)="saveGiftCardPreferences()">
-            Lưu Tùy Chọn Gói Quà &amp; Thiệp
-          </button>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 4. QUY CHUẨN CHẾ TÁC HỘP QUÀ TẠI SALON -->
-  <section class="gifts-section gifts-craft" appScrollReveal>
+  <!-- 3. QUY CHUẨN CHẾ TÁC HỘP QUÀ TẠI SALON -->
+  <section class="gifts-section gifts-section--tinted gifts-craft" appScrollReveal>
     <div class="container">
       <header class="gifts-section__head gifts-section__head--compact">
         <div>
@@ -350,11 +222,11 @@
 
       <div class="gifts-craft__grid">
         @for (pillar of craftPillars; track pillar.index) {
-          <article class="gifts-craft__item">
-            <span class="gifts-craft__num">{{ pillar.index }}</span>
-            <h3 class="gifts-craft__title">{{ pillar.title }}</h3>
-            <p class="gifts-craft__desc">{{ pillar.description }}</p>
-          </article>
+        <article class="gifts-craft__item">
+          <span class="gifts-craft__num">{{ pillar.index }}</span>
+          <h3 class="gifts-craft__title">{{ pillar.title }}</h3>
+          <p class="gifts-craft__desc">{{ pillar.description }}</p>
+        </article>
         }
       </div>
     </div>

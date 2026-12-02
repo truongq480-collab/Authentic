@@ -12,15 +12,9 @@ import { ApiService } from '../../../core/services/api.service';
 import { CartService } from '../../../core/services/cart.service';
 import { WishlistService } from '../../../core/services/wishlist.service';
 import { Product, PerfumeVariant } from '../../../core/models/product.model';
-import { GiftBoxType } from '../../../core/models/order.model';
 import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
 import { ScrollRevealDirective } from '../../../shared/directives/scroll-reveal.directive';
-import {
-  GIFT_CRAFT_PILLARS,
-  GIFT_OCCASION_OPTIONS,
-  GiftCraftPillar,
-  GiftOccasionOption,
-} from '../models/gift-set.model';
+import { GIFT_CRAFT_PILLARS, GiftCraftPillar } from '../models/gift-set.model';
 
 @Component({
   selector: 'app-gifts-page',
@@ -35,7 +29,6 @@ export class GiftsPageComponent {
   private readonly wishlistService = inject(WishlistService);
 
   readonly craftPillars: GiftCraftPillar[] = GIFT_CRAFT_PILLARS;
-  readonly occasionOptions: GiftOccasionOption[] = GIFT_OCCASION_OPTIONS;
 
   /**
    * 100% dữ liệu động lấy trực tiếp từ mục Bộ Quà Tặng Discovery trong Admin
@@ -61,14 +54,6 @@ export class GiftsPageComponent {
 
   /** Biến thể đang chọn trên từng thẻ bộ quà tặng (productId -> variantId) */
   readonly selectedVariantMap = signal<Record<string, string>>({});
-
-  // Tùy chọn thiệp viết tay & hộp quà đồng bộ thẳng vào CartService
-  readonly selectedBoxType = signal<GiftBoxType>(this.cartService.selectedGiftBox());
-  readonly includeWaxSeal = signal<boolean>(this.cartService.hasWaxSeal());
-  readonly includeHandwrittenCard = signal<boolean>(this.cartService.hasHandwrittenCard());
-  readonly cardOccasion = signal<string>(this.cartService.cardOccasion());
-  readonly recipientName = signal<string>(this.cartService.cardRecipientName());
-  readonly giftMessage = signal<string>(this.cartService.giftNote());
   readonly toastMessage = signal<string | null>(null);
 
   readonly filteredGiftProducts = computed<Product[]>(() => {
@@ -157,31 +142,11 @@ export class GiftsPageComponent {
     );
   }
 
-  saveGiftCardPreferences(): void {
-    this.cartService.setGiftBox(this.selectedBoxType());
-    this.cartService.setWaxSeal(this.includeWaxSeal());
-    this.cartService.setHandwrittenCard(this.includeHandwrittenCard());
-    this.cartService.setCardOccasion(this.cardOccasion());
-    this.cartService.setCardRecipient(this.recipientName().trim());
-    this.cartService.setGiftNote(this.giftMessage().trim());
-    this.showToast('Đã lưu tùy chọn hộp quà & lời chúc thiệp viết tay cho đơn hàng của bạn.');
-  }
-
   addGiftSetToCart(product: Product): void {
     const variant = this.getActiveVariant(product);
     if (!variant) return;
 
     this.cartService.addItem(product, variant, 1);
-    this.cartService.setGiftBox(this.selectedBoxType());
-    this.cartService.setWaxSeal(this.includeWaxSeal());
-    this.cartService.setHandwrittenCard(this.includeHandwrittenCard());
-    this.cartService.setCardOccasion(this.cardOccasion());
-    if (this.recipientName().trim()) {
-      this.cartService.setCardRecipient(this.recipientName().trim());
-    }
-    if (this.giftMessage().trim()) {
-      this.cartService.setGiftNote(this.giftMessage().trim());
-    }
     this.cartService.openDrawer();
     this.showToast(`Đã thêm "${product.name}" (${variant.label}) vào giỏ hàng.`);
   }
