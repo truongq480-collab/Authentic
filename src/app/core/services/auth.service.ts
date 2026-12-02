@@ -6,7 +6,8 @@
 
 import { Injectable, inject, signal, computed, DestroyRef } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
+import { Router } from '@angular/router';
 import { Observable, of, catchError, map, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { StorageService, STORAGE_KEYS } from './storage.service';
@@ -77,9 +78,11 @@ export interface AuthApiResponse {
 })
 export class AuthService {
   private readonly http = inject(HttpClient);
+  private readonly router = inject(Router);
   private readonly storage = inject(StorageService);
   private readonly cartService = inject(CartService);
   private readonly destroyRef = inject(DestroyRef);
+  private handlingUnauthorized = false;
 
   /** Trạng thái mở / đóng của Cửa sổ Auth Modal */
   readonly isModalOpen = signal<boolean>(false);
@@ -87,10 +90,8 @@ export class AuthService {
   /** Tab đang kích hoạt trong Modal: 'login' hoặc 'register' */
   readonly activeTab = signal<'login' | 'register'>('login');
 
-  /** Thông tin người dùng hiện tại (null nếu là khách vãng lai) */
-  readonly currentUser = signal<UserProfile | null>(
-    this.storage.getItem<UserProfile | null>(STORAGE_KEYS.USER_SESSION, null)
-  );
+  /** Thông tin người dùng hiện tại (null nếu là khách vãng lai hoặc JWT đã hết hạn) */
+  readonly currentUser = signal<UserProfile | null>(this.loadValidInitialSession());
 
   /** Kiểm tra trạng thái đã đăng nhập */
   readonly isLoggedIn = computed<boolean>(() => this.currentUser() !== null);
@@ -108,7 +109,12 @@ export class AuthService {
       this.http
         .get<{ success: boolean; data: UserProfile }>(`${environment.apiUrl}/auth/me`)
         .pipe(
-          catchError(() => of(null)),
+          catchError((err: HttpErrorResponse) => {
+            if (err?.status === 401) {
+              this.handleUnauthorized(this.router.url);
+            }
+            return of(null);
+          }),
           takeUntilDestroyed(this.destroyRef)
         )
         .subscribe((res) => {
@@ -119,6 +125,68 @@ export class AuthService {
           }
         });
     }
+  }
+
+  /**
+   * Kiểm tra hạn dùng của JWT trên client (decode payload base64url, SSR-safe)
+   * để loại bỏ ngay token quá hạn trước khi gửi request 401 lên máy chủ.
+   */
+  private isJwtExpired(token: string): boolean {
+    try {
+      const parts = token.split('.');
+      if (parts.length !== 3 || typeof atob !== 'function') return false;
+      const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+      const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), '=');
+      const payload = JSON.parse(atob(padded)) as { exp?: number };
+      if (typeof payload.exp === 'number') {
+        return payload.exp * 1000 <= Date.now();
+      }
+      return false;
+    } catch {
+      return true;
+    }
+  }
+
+  private loadValidInitialSession(): UserProfile | null {
+    const stored = this.storage.getItem<UserProfile | null>(STORAGE_KEYS.USER_SESSION, null);
+    if (!stored) return null;
+    if (!stored.token || this.isJwtExpired(stored.token)) {
+      this.storage.removeItem(STORAGE_KEYS.USER_SESSION);
+      return null;
+    }
+    return stored;
+  }
+
+  /**
+   * Xử lý thống nhất khi phiên đăng nhập hết hạn / token không hợp lệ (HTTP 401):
+   * xóa session cũ, đưa giỏ hàng về guest và điều hướng tới màn hình đăng nhập phù hợp.
+   */
+  handleUnauthorized(currentUrl?: string): void {
+    if (this.handlingUnauthorized) return;
+    this.handlingUnauthorized = true;
+
+    const hadSession =
+      this.currentUser() !== null ||
+      this.storage.getItem<UserProfile | null>(STORAGE_KEYS.USER_SESSION, null) !== null;
+
+    this.cartService.handleUserLogout();
+    this.currentUser.set(null);
+    this.storage.removeItem(STORAGE_KEYS.USER_SESSION);
+
+    if (hadSession) {
+      this.showToast('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại để tiếp tục!', 'error');
+    }
+
+    const url = currentUrl || this.router.url || '/';
+    if (url.startsWith('/admin') && !url.startsWith('/admin/login')) {
+      this.router.navigate(['/admin/login'], { queryParams: { returnUrl: url } });
+    } else if (url.startsWith('/profile') || url.startsWith('/checkout')) {
+      this.openLogin();
+    }
+
+    setTimeout(() => {
+      this.handlingUnauthorized = false;
+    }, 1200);
   }
 
   /**
