@@ -26,14 +26,6 @@ export const serverRoutes: ServerRoute[] = [
     renderMode: RenderMode.Client,
   },
   {
-    path: 'order-tracking/**',
-    renderMode: RenderMode.Client,
-  },
-  {
-    path: 'tra-cuu-don-hang/**',
-    renderMode: RenderMode.Client,
-  },
-  {
     path: '**',
     renderMode: RenderMode.Server,
   },

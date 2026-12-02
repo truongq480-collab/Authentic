@@ -96,32 +96,6 @@ export const routes: Routes = [
           return router.createUrlTree(['/profile'], { queryParams: { tab: 'wishlist' } });
         },
       },
-      {
-        path: 'order-tracking',
-        title: 'Theo Dõi Tiến Trình Vận Đơn Xe Lạnh | AUTHENTIC',
-        loadComponent: () =>
-          import('./features/orders/order-tracking/order-tracking.component').then(
-            (m) => m.OrderTrackingComponent
-          ),
-      },
-      {
-        path: 'order-tracking/:id',
-        title: 'Chi Tiết Vận Đơn Xe Lạnh | AUTHENTIC',
-        loadComponent: () =>
-          import('./features/orders/order-tracking/order-tracking.component').then(
-            (m) => m.OrderTrackingComponent
-          ),
-      },
-      {
-        path: 'tra-cuu-don-hang',
-        redirectTo: 'order-tracking',
-        pathMatch: 'full',
-      },
-      {
-        path: 'tra-cuu-don-hang/:id',
-        redirectTo: 'order-tracking/:id',
-        pathMatch: 'full',
-      },
     ],
   },
 

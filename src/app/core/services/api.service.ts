@@ -111,7 +111,6 @@ export class ApiService {
   // --- Orders Domain ---
   getOrderById = (orderId: string): Order | undefined => this.orderApi.getOrderById(orderId);
   findOrder = (query: string): Order | undefined => this.orderApi.findOrder(query);
-  trackOrder = (query: string): Observable<Order | null> => this.orderApi.trackOrder(query);
   createOrder = (dto: CreateOrderDto): Order => this.orderApi.createOrder(dto);
   updateOrderStatus = (orderId: string, status: OrderDecantStatus): boolean =>
     this.orderApi.updateOrderStatus(orderId, status);

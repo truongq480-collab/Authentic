@@ -1058,12 +1058,6 @@
             </div>
           </div>
           <div class="checkout-waybill-card__header-right">
-            <a [routerLink]="['/order-tracking', placedOrder()?.id || orderCode()]" target="_blank"
-              rel="noopener noreferrer" class="checkout-waybill-card__btn-track"
-              title="Mở trang tra cứu bưu chính riêng biệt (Tab mới)">
-              <span class="material-symbols-outlined" aria-hidden="true">open_in_new</span>
-              <span>Trang Tra Cứu Riêng</span>
-            </a>
             <div class="checkout-waybill-card__badge">
               <span class="checkout-waybill-card__badge-dot"></span>
               <span>{{ shippingMethod() === 'express_2h' ? 'Bảo Ôn Hỏa Tốc 2H' : 'Giao Nhanh Sáp Đỏ' }}</span>

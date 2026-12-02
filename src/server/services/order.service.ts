@@ -112,35 +112,6 @@ export class OrderService {
   }
 
   /**
-   * Tra cứu đơn hàng thời gian thực theo orderCode (Bảng 3.3 ERD), id, hoặc trackingNumber
-   */
-  async trackOrderByCode(queryStr: string): Promise<IOrder> {
-    const trimmed = (queryStr || '').trim();
-    if (!trimmed) {
-      throw new AppError(400, 'Vui lòng cung cấp mã đơn hàng hoặc mã vận đơn để tra cứu');
-    }
-
-    const safePattern = new RegExp(`^${escapeRegex(trimmed)}$`, 'i');
-
-    const order = await OrderModel.findOne({
-      $or: [
-        { id: trimmed },
-        { orderCode: trimmed },
-        { trackingNumber: trimmed },
-        { id: { $regex: safePattern } },
-        { orderCode: { $regex: safePattern } },
-        { trackingNumber: { $regex: safePattern } },
-      ],
-    }).lean();
-
-    if (!order) {
-      throw new AppError(404, `Không tìm thấy thông tin đơn hàng tương ứng với mã: ${trimmed}`);
-    }
-
-    return order as unknown as IOrder;
-  }
-
-  /**
    * Tạo mới đơn hàng (Online hoặc POS):
    * - Tự động đối chiếu giá bán thật từ MongoDB (PerfumeModel) chống gian lận giá từ client.
    * - Kiểm tra đủ 5 điều kiện Voucher (isActive, startDate, expiryDate, minOrderValue, usageLimit) & tính lại discountAmount.

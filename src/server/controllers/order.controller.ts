@@ -5,32 +5,9 @@
 
 import { Response, NextFunction } from 'express';
 import { orderService } from '../services/order.service';
-import { OrderChannel, OrderDecantStatus, IOrder } from '../models';
+import { OrderChannel, OrderDecantStatus } from '../models';
 import { AuthenticatedRequest } from '../middlewares/auth.middleware';
 import { AppError } from '../middlewares/error.middleware';
-
-function maskPhone(phone?: string): string {
-  if (!phone) return '';
-  const digits = phone.trim();
-  if (digits.length < 7) return '***';
-  return `${digits.slice(0, 4)}***${digits.slice(-3)}`;
-}
-
-function maskOrderForPublicTracking(order: IOrder): Record<string, unknown> {
-  const cloned = { ...(order as unknown as Record<string, unknown>) };
-  const customer = order.customer;
-  if (customer) {
-    cloned['customer'] = {
-      ...customer,
-      phone: maskPhone(customer.phone),
-      email: customer.email ? '***@***' : undefined,
-      shippingAddress: customer.shippingAddress
-        ? `${customer.district ? customer.district + ', ' : ''}${customer.city || 'Việt Nam'}`
-        : undefined,
-    };
-  }
-  return cloned;
-}
 
 export class OrderController {
   async getOrders(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
@@ -89,19 +66,6 @@ export class OrderController {
       res.status(200).json({
         success: true,
         data: order,
-      });
-    } catch (error) {
-      next(error);
-    }
-  }
-
-  async trackOrder(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
-    try {
-      const query = (req.params['query'] || req.query['q'] || '') as string;
-      const order = await orderService.trackOrderByCode(query);
-      res.status(200).json({
-        success: true,
-        data: maskOrderForPublicTracking(order),
       });
     } catch (error) {
       next(error);

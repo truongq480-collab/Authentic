@@ -11,15 +11,6 @@ import { CreateOrderSchema, UpdateOrderStatusSchema } from '../validations/order
 
 const router = Router();
 
-// Tra cứu công khai theo mã đơn hàng / mã vận đơn (đã ẩn PII nhạy cảm trong controller)
-router.get('/track/:query', (req, res, next) => {
-  orderController.trackOrder(req, res, next);
-});
-
-router.get('/track', (req, res, next) => {
-  orderController.trackOrder(req, res, next);
-});
-
 // Lấy danh sách đơn hàng: Customer chỉ thấy đơn của mình; Admin/Cashier thấy toàn bộ
 router.get('/', requireAuth, (req, res, next) => {
   orderController.getOrders(req, res, next);

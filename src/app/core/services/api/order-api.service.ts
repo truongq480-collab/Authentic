@@ -65,16 +65,6 @@ export class OrderApiService {
     );
   }
 
-  trackOrder(query: string): Observable<Order | null> {
-    const q = query.trim();
-    if (!q) return of(null);
-
-    return this.http.get<ApiResponse<Order>>(`${environment.apiUrl}/orders/track/${encodeURIComponent(q)}`).pipe(
-      map((res) => res?.data || null),
-      catchError(() => of(null))
-    );
-  }
-
   createOrder(dto: CreateOrderDto): Order {
     const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
     const prefix = dto.orderChannel === 'POS' ? 'HD-POS' : 'ORD-ONL';
