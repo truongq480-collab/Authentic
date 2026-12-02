@@ -286,34 +286,32 @@
 
           <div class="sidebar-divider"></div>
 
-          <!-- LỌC 4: GIỚI TÍNH PHÙ HỢP -->
+          <!-- LỌC 3: DANH MỤC GIỚI TÍNH (ĐỒNG BỘ BẢNG ERD 2.2 categories) -->
           <div class="sidebar-filter-group">
-            <span class="sidebar-filter-group__heading">Giới tính phù hợp</span>
-            <div class="gender-segmented-grid">
-              <button
-                type="button"
-                class="gender-pill-btn"
-                [class.gender-pill-btn--active]="selectedGender() === 'Men'"
-                (click)="setGender(selectedGender() === 'Men' ? 'all' : 'Men')"
-              >
-                Nam
-              </button>
-              <button
-                type="button"
-                class="gender-pill-btn"
-                [class.gender-pill-btn--active]="selectedGender() === 'Women'"
-                (click)="setGender(selectedGender() === 'Women' ? 'all' : 'Women')"
-              >
-                Nữ
-              </button>
-              <button
-                type="button"
-                class="gender-pill-btn"
-                [class.gender-pill-btn--active]="selectedGender() === 'Unisex'"
-                (click)="setGender(selectedGender() === 'Unisex' ? 'all' : 'Unisex')"
-              >
-                Unisex
-              </button>
+            <div class="sidebar-filter-group__header-row">
+              <span class="sidebar-filter-group__heading">Danh mục</span>
+              <span class="sidebar-filter-group__meta">{{ categoryList().length }} mục</span>
+            </div>
+            <div class="sidebar-brands-scroll">
+              @for (cat of categoryList(); track cat.id) {
+                <label
+                  class="filter-checkbox-row"
+                  [class.filter-checkbox-row--active]="isCategorySelected(cat)"
+                  (click)="toggleCategory(cat)"
+                >
+                  <div class="filter-checkbox-row__left">
+                    <span class="custom-checkbox" [class.custom-checkbox--checked]="isCategorySelected(cat)">
+                      @if (isCategorySelected(cat)) {
+                        <span class="material-symbols-outlined" aria-hidden="true">check</span>
+                      }
+                    </span>
+                    <span class="filter-checkbox-row__label">
+                      {{ cat.name }}
+                    </span>
+                  </div>
+                  <span class="filter-checkbox-row__count">{{ getCategoryCount(cat) }}</span>
+                </label>
+              }
             </div>
           </div>
 

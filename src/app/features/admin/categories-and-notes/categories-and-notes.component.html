@@ -1,334 +1,284 @@
 <div class="admin-categories">
- <!-- 1. Editorial Header Toolbar (1-line subtitle + context-aware CTA button per active tab) -->
- <header class="admin-categories__header">
- <div class="admin-categories__header-left">
- <h1 class="admin-categories__title font-headline">Quản Lý Thương Hiệu, Danh Mục &amp; Nốt Hương</h1>
- <p class="admin-categories__subtitle">
- Chuẩn hóa dữ liệu gốc ERD: Thương hiệu, Danh mục, Nhóm hương và Nốt hương 3 tầng.
- </p>
- </div>
+    <!-- 1. Editorial Header Toolbar (1-line subtitle + context-aware CTA button per active tab) -->
+    <header class="admin-categories__header">
+        <div class="admin-categories__header-left">
+            <h1 class="admin-categories__title font-headline">Quản Lý Thương Hiệu, Danh Mục &amp; Nốt Hương</h1>
+            <p class="admin-categories__subtitle">
+                Chuẩn hóa dữ liệu gốc ERD: Thương hiệu, Danh mục, Nhóm hương và Nốt hương 3 tầng.
+            </p>
+        </div>
 
- <div class="admin-categories__header-actions">
- @if (activeTab() === 'brands') {
- <button
- type="button"
- class="admin-categories__btn-primary font-label"
- (click)="openBrandModal()">
- <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
- <span>Thêm Thương Hiệu</span>
- </button>
- } @else if (activeTab() === 'categories') {
- <button
- type="button"
- class="admin-categories__btn-primary font-label"
- (click)="openCategoryModal()">
- <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
- <span>Thêm Danh Mục</span>
- </button>
- } @else if (activeTab() === 'groups') {
- <button
- type="button"
- class="admin-categories__btn-primary font-label"
- (click)="openGroupModal()">
- <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
- <span>Thêm Nhóm Hương</span>
- </button>
- } @else {
- <button
- type="button"
- class="admin-categories__btn-primary font-label"
- (click)="openNoteModal()">
- <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
- <span>Thêm Nốt Hương</span>
- </button>
- }
- </div>
- </header>
+        <div class="admin-categories__header-actions">
+            @if (activeTab() === 'brands') {
+            <button type="button" class="admin-categories__btn-primary font-label" (click)="openBrandModal()">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+                <span>Thêm Thương Hiệu</span>
+            </button>
+            } @else if (activeTab() === 'categories') {
+            <button type="button" class="admin-categories__btn-primary font-label" (click)="openCategoryModal()">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+                <span>Thêm Danh Mục</span>
+            </button>
+            } @else if (activeTab() === 'groups') {
+            <button type="button" class="admin-categories__btn-primary font-label" (click)="openGroupModal()">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+                <span>Thêm Nhóm Hương</span>
+            </button>
+            } @else {
+            <button type="button" class="admin-categories__btn-primary font-label" (click)="openNoteModal()">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+                <span>Thêm Nốt Hương</span>
+            </button>
+            }
+        </div>
+    </header>
 
- <!-- 2. 4 KPI Cards (100% Real Data, independent of search filter) -->
- <section class="admin-categories__metrics-grid" aria-label="Thống kê danh mục và nốt hương">
- <article class="admin-categories__metric-card">
- <div class="admin-categories__metric-info">
- <span class="admin-categories__metric-label font-label">Thương Hiệu </span>
- <div class="admin-categories__metric-value-wrap">
- <span class="admin-categories__metric-value font-headline font-mono">{{ activeBrandsCount() }}</span>
- <span class="admin-categories__metric-unit">/ {{ brands().length }} hãng</span>
- </div>
- <p class="admin-categories__metric-sub">Từ {{ availableCountries().length }} quốc gia xuất xứ</p>
- </div>
- <div class="admin-categories__metric-icon">
- <span class="material-symbols-outlined text-[22px]" aria-hidden="true">apartment</span>
- </div>
- </article>
+    <!-- 2. 4 KPI Cards (100% Real Data, independent of search filter) -->
+    <section class="admin-categories__metrics-grid" aria-label="Thống kê danh mục và nốt hương">
+        <article class="admin-categories__metric-card">
+            <div class="admin-categories__metric-info">
+                <span class="admin-categories__metric-label font-label">Thương Hiệu </span>
+                <div class="admin-categories__metric-value-wrap">
+                    <span class="admin-categories__metric-value font-headline font-mono">{{ activeBrandsCount()
+                        }}</span>
+                    <span class="admin-categories__metric-unit">/ {{ brands().length }} hãng</span>
+                </div>
+                <p class="admin-categories__metric-sub">Từ {{ availableCountries().length }} quốc gia xuất xứ</p>
+            </div>
+            <div class="admin-categories__metric-icon">
+                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">apartment</span>
+            </div>
+        </article>
 
- <article class="admin-categories__metric-card">
- <div class="admin-categories__metric-info">
- <span class="admin-categories__metric-label font-label">Danh Mục </span>
- <div class="admin-categories__metric-value-wrap">
- <span class="admin-categories__metric-value font-headline font-mono">{{ activeCategoriesCount() }}</span>
- <span class="admin-categories__metric-unit">/ {{ categories().length }} danh mục</span>
- </div>
- <p class="admin-categories__metric-sub">Đang kích hoạt trên cửa hàng</p>
- </div>
- <div class="admin-categories__metric-icon">
- <span class="material-symbols-outlined text-[22px]" aria-hidden="true">category</span>
- </div>
- </article>
+        <article class="admin-categories__metric-card">
+            <div class="admin-categories__metric-info">
+                <span class="admin-categories__metric-label font-label">Danh Mục </span>
+                <div class="admin-categories__metric-value-wrap">
+                    <span class="admin-categories__metric-value font-headline font-mono">{{ activeCategoriesCount()
+                        }}</span>
+                    <span class="admin-categories__metric-unit">/ {{ categories().length }} danh mục</span>
+                </div>
+                <p class="admin-categories__metric-sub">Đang kích hoạt trên cửa hàng</p>
+            </div>
+            <div class="admin-categories__metric-icon">
+                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">category</span>
+            </div>
+        </article>
 
- <article class="admin-categories__metric-card">
- <div class="admin-categories__metric-info">
- <span class="admin-categories__metric-label font-label">Thư Viện Nốt Hương</span>
- <div class="admin-categories__metric-value-wrap">
- <span class="admin-categories__metric-value font-headline font-mono">{{ notes().length }}</span>
- <span class="admin-categories__metric-unit">nốt hương</span>
- </div>
- <p class="admin-categories__metric-sub">
- {{ totalTopNotesCount() }} Đầu • {{ totalHeartNotesCount() }} Giữa • {{ totalBaseNotesCount() }} Đáy
- </p>
- </div>
- <div class="admin-categories__metric-icon">
- <span class="material-symbols-outlined text-[22px]" aria-hidden="true">spa</span>
- </div>
- </article>
+        <article class="admin-categories__metric-card">
+            <div class="admin-categories__metric-info">
+                <span class="admin-categories__metric-label font-label">Thư Viện Nốt Hương</span>
+                <div class="admin-categories__metric-value-wrap">
+                    <span class="admin-categories__metric-value font-headline font-mono">{{ notes().length }}</span>
+                    <span class="admin-categories__metric-unit">nốt hương</span>
+                </div>
+                <p class="admin-categories__metric-sub">
+                    {{ totalTopNotesCount() }} Đầu • {{ totalHeartNotesCount() }} Giữa • {{ totalBaseNotesCount() }} Đáy
+                </p>
+            </div>
+            <div class="admin-categories__metric-icon">
+                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">spa</span>
+            </div>
+        </article>
 
- <article class="admin-categories__metric-card">
- <div class="admin-categories__metric-info">
- <span class="admin-categories__metric-label font-label">Sản Phẩm Liên Kết</span>
- <div class="admin-categories__metric-value-wrap">
- <span class="admin-categories__metric-value font-headline font-mono">{{ totalProductsCount() }}</span>
- <span class="admin-categories__metric-unit">dòng nước hoa</span>
- </div>
- <p class="admin-categories__metric-sub">Gồm {{ totalVariantsCount() }} biến thể dung tích</p>
- </div>
- <div class="admin-categories__metric-icon">
- <span class="material-symbols-outlined text-[22px]" aria-hidden="true">inventory_2</span>
- </div>
- </article>
- </section>
+        <article class="admin-categories__metric-card">
+            <div class="admin-categories__metric-info">
+                <span class="admin-categories__metric-label font-label">Sản Phẩm Liên Kết</span>
+                <div class="admin-categories__metric-value-wrap">
+                    <span class="admin-categories__metric-value font-headline font-mono">{{ totalProductsCount()
+                        }}</span>
+                    <span class="admin-categories__metric-unit">dòng nước hoa</span>
+                </div>
+                <p class="admin-categories__metric-sub">Gồm {{ totalVariantsCount() }} biến thể dung tích</p>
+            </div>
+            <div class="admin-categories__metric-icon">
+                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">inventory_2</span>
+            </div>
+        </article>
+    </section>
 
- <!-- 3. Navigation Tabs (3 ERD Entities) -->
- <nav class="admin-categories__nav-bar" aria-label="Điều hướng phân mục">
- <div class="admin-categories__tab-btn-group">
- <button
- type="button"
- class="admin-categories__tab-btn font-label"
- [class.admin-categories__tab-btn--active]="activeTab() === 'brands'"
- (click)="switchTab('brands')">
- <span class="material-symbols-outlined text-[18px]" aria-hidden="true">verified</span>
- <span>Thương Hiệu (Brands)</span>
- <span class="admin-categories__tab-badge">{{ brands().length }}</span>
- </button>
+    <!-- 3. Navigation Tabs (3 ERD Entities) -->
+    <nav class="admin-categories__nav-bar" aria-label="Điều hướng phân mục">
+        <div class="admin-categories__tab-btn-group">
+            <button type="button" class="admin-categories__tab-btn font-label"
+                [class.admin-categories__tab-btn--active]="activeTab() === 'brands'" (click)="switchTab('brands')">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">verified</span>
+                <span>Thương Hiệu (Brands)</span>
+                <span class="admin-categories__tab-badge">{{ brands().length }}</span>
+            </button>
 
- <button
- type="button"
- class="admin-categories__tab-btn font-label"
- [class.admin-categories__tab-btn--active]="activeTab() === 'categories'"
- (click)="switchTab('categories')">
- <span class="material-symbols-outlined text-[18px]" aria-hidden="true">category</span>
- <span>Danh Mục</span>
- <span class="admin-categories__tab-badge">{{ categories().length }}</span>
- </button>
+            <button type="button" class="admin-categories__tab-btn font-label"
+                [class.admin-categories__tab-btn--active]="activeTab() === 'categories'"
+                (click)="switchTab('categories')">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">category</span>
+                <span>Danh Mục</span>
+                <span class="admin-categories__tab-badge">{{ categories().length }}</span>
+            </button>
 
- <button
- type="button"
- class="admin-categories__tab-btn font-label"
- [class.admin-categories__tab-btn--active]="activeTab() === 'groups'"
- (click)="switchTab('groups')">
- <span class="material-symbols-outlined text-[18px]" aria-hidden="true">filter_vintage</span>
- <span>Nhóm Hương</span>
- <span class="admin-categories__tab-badge">{{ fragranceGroups().length }}</span>
- </button>
+            <button type="button" class="admin-categories__tab-btn font-label"
+                [class.admin-categories__tab-btn--active]="activeTab() === 'groups'" (click)="switchTab('groups')">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">filter_vintage</span>
+                <span>Nhóm Hương</span>
+                <span class="admin-categories__tab-badge">{{ fragranceGroups().length }}</span>
+            </button>
 
- <button
- type="button"
- class="admin-categories__tab-btn font-label"
- [class.admin-categories__tab-btn--active]="activeTab() === 'notes'"
- (click)="switchTab('notes')">
- <span class="material-symbols-outlined text-[18px]" aria-hidden="true">spa</span>
- <span>Thư Viện Nốt Hương</span>
- <span class="admin-categories__tab-badge">{{ notes().length }}</span>
- </button>
- </div>
- </nav>
+            <button type="button" class="admin-categories__tab-btn font-label"
+                [class.admin-categories__tab-btn--active]="activeTab() === 'notes'" (click)="switchTab('notes')">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">spa</span>
+                <span>Thư Viện Nốt Hương</span>
+                <span class="admin-categories__tab-badge">{{ notes().length }}</span>
+            </button>
+        </div>
+    </nav>
 
- <!-- ==================== TAB 1: THƯƠNG HIỆU (BRANDS - BẢNG 2.1 ERD) ==================== -->
- @if (activeTab() === 'brands') {
- <section class="admin-categories__tab-pane" aria-label="Danh sách thương hiệu">
- <div class="admin-categories__toolbar">
- <div class="admin-categories__search-wrap">
- <span class="material-symbols-outlined admin-categories__search-icon" aria-hidden="true">search</span>
- <input
- type="text"
- class="admin-categories__search-input"
- placeholder="Tìm theo tên thương hiệu, quốc gia, mã..."
- [ngModel]="brandSearchQuery()"
- (ngModelChange)="brandSearchQuery.set($event); onBrandFilterChange()" />
- </div>
+    <!-- ==================== TAB 1: THƯƠNG HIỆU (BRANDS - BẢNG 2.1 ERD) ==================== -->
+    @if (activeTab() === 'brands') {
+    <section class="admin-categories__tab-pane" aria-label="Danh sách thương hiệu">
+        <div class="admin-categories__toolbar">
+            <div class="admin-categories__search-wrap">
+                <span class="material-symbols-outlined admin-categories__search-icon" aria-hidden="true">search</span>
+                <input type="text" class="admin-categories__search-input"
+                    placeholder="Tìm theo tên thương hiệu, quốc gia, mã..." [ngModel]="brandSearchQuery()"
+                    (ngModelChange)="brandSearchQuery.set($event); onBrandFilterChange()" />
+            </div>
 
- <div class="admin-categories__toolbar-right">
- <select
- class="admin-categories__select font-label"
- aria-label="Lọc theo quốc gia"
- [ngModel]="brandCountryFilter()"
- (ngModelChange)="brandCountryFilter.set($event); onBrandFilterChange()">
- <option value="all">Tất cả quốc gia ({{ availableCountries().length }})</option>
- @for (c of availableCountries(); track c) {
- <option [value]="c">{{ c }}</option>
- }
- </select>
+            <div class="admin-categories__toolbar-right">
+                <select class="admin-categories__select font-label" aria-label="Lọc theo quốc gia"
+                    [ngModel]="brandCountryFilter()"
+                    (ngModelChange)="brandCountryFilter.set($event); onBrandFilterChange()">
+                    <option value="all">Tất cả quốc gia ({{ availableCountries().length }})</option>
+                    @for (c of availableCountries(); track c) {
+                    <option [value]="c">{{ c }}</option>
+                    }
+                </select>
 
- <select
- class="admin-categories__select font-label"
- aria-label="Sắp xếp thương hiệu"
- [ngModel]="brandSortOption()"
- (ngModelChange)="brandSortOption.set($event); onBrandFilterChange()">
- <option value="name-asc">Tên A → Z</option>
- <option value="name-desc">Tên Z → A</option>
- <option value="products-desc">Nhiều sản phẩm nhất</option>
- <option value="stock-desc">Tồn kho cao nhất</option>
- </select>
+                <select class="admin-categories__select font-label" aria-label="Sắp xếp thương hiệu"
+                    [ngModel]="brandSortOption()" (ngModelChange)="brandSortOption.set($event); onBrandFilterChange()">
+                    <option value="name-asc">Tên A → Z</option>
+                    <option value="name-desc">Tên Z → A</option>
+                    <option value="products-desc">Nhiều sản phẩm nhất</option>
+                    <option value="stock-desc">Tồn kho cao nhất</option>
+                </select>
 
- <button
- type="button"
- class="admin-categories__icon-btn"
- title="Xuất danh sách thương hiệu (CSV)"
- (click)="exportBrandsCsv()">
- <span class="material-symbols-outlined text-[18px]" aria-hidden="true">file_download</span>
- </button>
- </div>
- </div>
+                <button type="button" class="admin-categories__icon-btn" title="Xuất danh sách thương hiệu (CSV)"
+                    (click)="exportBrandsCsv()">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">file_download</span>
+                </button>
+            </div>
+        </div>
 
- <div class="admin-categories__table-wrap">
- <table class="admin-categories__table">
- <thead>
- <tr>
- <th scope="col" class="font-label" style="width: 26%">Thương Hiệu</th>
- <th scope="col" class="font-label" style="width: 18%">Quốc Gia</th>
- <th scope="col" class="font-label" style="width: 15%">Sản Phẩm </th>
- <th scope="col" class="font-label" style="width: 19%">Tổng Tồn Kho </th>
- <th scope="col" class="font-label text-center" style="width: 12%">Trạng Thái</th>
- <th scope="col" class="font-label text-right" style="width: 10%">Thao Tác</th>
- </tr>
- </thead>
- <tbody>
- @for (b of pagedBrands(); track b.id) {
- <tr class="admin-categories__tr" [class.admin-categories__tr--hidden]="!b.isActive">
- <td>
- <div class="admin-categories__brand-cell">
- <div class="admin-categories__brand-logo-initials font-headline">
- @if (b.hasLogoImage) {
- <img
- [src]="b.logo"
- [alt]="b.name"
- class="admin-categories__brand-logo-img"
- (error)="onLogoError(b.id)" />
- } @else {
- <span>{{ b.initials }}</span>
- }
- </div>
- <div class="admin-categories__brand-meta">
- <span class="admin-categories__brand-name font-headline">{{ b.name }}</span>
- <span class="admin-categories__brand-code font-mono">{{ b.id }}</span>
- </div>
- </div>
- </td>
+        <div class="admin-categories__table-wrap">
+            <table class="admin-categories__table">
+                <thead>
+                    <tr>
+                        <th scope="col" class="font-label" style="width: 26%">Thương Hiệu</th>
+                        <th scope="col" class="font-label" style="width: 18%">Quốc Gia</th>
+                        <th scope="col" class="font-label" style="width: 15%">Sản Phẩm </th>
+                        <th scope="col" class="font-label" style="width: 19%">Tổng Tồn Kho </th>
+                        <th scope="col" class="font-label text-center" style="width: 12%">Trạng Thái</th>
+                        <th scope="col" class="font-label text-right" style="width: 10%">Thao Tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (b of pagedBrands(); track b.id) {
+                    <tr class="admin-categories__tr" [class.admin-categories__tr--hidden]="!b.isActive">
+                        <td>
+                            <div class="admin-categories__brand-cell">
+                                <div class="admin-categories__brand-logo-initials font-headline">
+                                    @if (b.hasLogoImage) {
+                                    <img [src]="b.logo" [alt]="b.name" class="admin-categories__brand-logo-img"
+                                        (error)="onLogoError(b.id)" />
+                                    } @else {
+                                    <span>{{ b.initials }}</span>
+                                    }
+                                </div>
+                                <div class="admin-categories__brand-meta">
+                                    <span class="admin-categories__brand-name font-headline">{{ b.name }}</span>
+                                    <span class="admin-categories__brand-code font-mono">{{ b.id }}</span>
+                                </div>
+                            </div>
+                        </td>
 
- <td>
- <span class="admin-categories__country-tag font-label">{{ b.country }}</span>
- </td>
+                        <td>
+                            <span class="admin-categories__country-tag font-label">{{ b.country }}</span>
+                        </td>
 
- <td>
- <strong class="font-mono" [class.admin-categories__zero-val]="b.productCount === 0">
- {{ b.productCount }}
- </strong>
- <span class="admin-categories__cell-muted"> sản phẩm</span>
- </td>
+                        <td>
+                            <strong class="font-mono" [class.admin-categories__zero-val]="b.productCount === 0">
+                                {{ b.productCount }}
+                            </strong>
+                            <span class="admin-categories__cell-muted"> sản phẩm</span>
+                        </td>
 
- <td>
- <div class="admin-categories__volume-cell">
- <strong class="font-mono" [class.admin-categories__zero-val]="b.totalVariantStock === 0">
- {{ b.totalVariantStock | number }} đv
- </strong>
- <span class="admin-categories__volume-sub">{{ b.topProductsText }}</span>
- </div>
- </td>
+                        <td>
+                            <div class="admin-categories__volume-cell">
+                                <strong class="font-mono"
+                                    [class.admin-categories__zero-val]="b.totalVariantStock === 0">
+                                    {{ b.totalVariantStock | number }} đv
+                                </strong>
+                                <span class="admin-categories__volume-sub">{{ b.topProductsText }}</span>
+                            </div>
+                        </td>
 
- <td class="text-center">
- <span
- class="admin-categories__status-badge font-label"
- [class.admin-categories__status-badge--active]="b.isActive"
- [class.admin-categories__status-badge--hidden]="!b.isActive">
- {{ b.isActive ? 'Đang hiển thị' : 'Tạm ẩn' }}
- </span>
- </td>
+                        <td class="text-center">
+                            <span class="admin-categories__status-badge font-label"
+                                [class.admin-categories__status-badge--active]="b.isActive"
+                                [class.admin-categories__status-badge--hidden]="!b.isActive">
+                                {{ b.isActive ? 'Đang hiển thị' : 'Tạm ẩn' }}
+                            </span>
+                        </td>
 
- <td class="text-right">
- <div class="admin-categories__row-actions">
- <button
- type="button"
- class="admin-categories__action-btn"
- title="Chỉnh sửa thương hiệu"
- (click)="openBrandModal(b)">
- <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span>
- </button>
- <button
- type="button"
- class="admin-categories__action-btn"
- [title]="b.isActive ? 'Tạm ẩn thương hiệu' : 'Bật hiển thị thương hiệu'"
- (click)="toggleBrandVisibility(b)">
- <span class="material-symbols-outlined text-[18px]" aria-hidden="true">
- {{ b.isActive ? 'visibility' : 'visibility_off' }}
- </span>
- </button>
- </div>
- </td>
- </tr>
- } @empty {
- <tr>
- <td colspan="6" class="text-center py-8 text-outline">Không tìm thấy thương hiệu phù hợp.</td>
- </tr>
- }
- </tbody>
- </table>
+                        <td class="text-right">
+                            <div class="admin-categories__row-actions">
+                                <button type="button" class="admin-categories__action-btn" title="Chỉnh sửa thương hiệu"
+                                    (click)="openBrandModal(b)">
+                                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span>
+                                </button>
+                                <button type="button" class="admin-categories__action-btn"
+                                    [title]="b.isActive ? 'Tạm ẩn thương hiệu' : 'Bật hiển thị thương hiệu'"
+                                    (click)="toggleBrandVisibility(b)">
+                                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">
+                                        {{ b.isActive ? 'visibility' : 'visibility_off' }}
+                                    </span>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    } @empty {
+                    <tr>
+                        <td colspan="6" class="text-center py-8 text-outline">Không tìm thấy thương hiệu phù hợp.</td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
 
- <footer class="admin-categories__table-footer font-label">
- <app-pagination
- [currentPage]="brandPage()"
- [totalItems]="filteredBrands().length"
- [pageSize]="brandPageSize()"
- (pageChange)="brandPage.set($event)"
- ></app-pagination>
- </footer>
- </div>
- </section>
- }
+            <footer class="admin-categories__table-footer font-label">
+                <app-pagination [currentPage]="brandPage()" [totalItems]="filteredBrands().length"
+                    [pageSize]="brandPageSize()" (pageChange)="brandPage.set($event)"></app-pagination>
+            </footer>
+        </div>
+    </section>
+    }
 
- <!-- ==================== TAB 2: DANH MỤC SẢN PHẨM (CATEGORIES - BẢNG 2.2 ERD) ==================== -->
- @if (activeTab() === 'categories') {
- <section class="admin-categories__tab-pane" aria-label="Danh mục sản phẩm">
- <div class="admin-categories__toolbar">
- <div class="admin-categories__search-wrap">
- <span class="material-symbols-outlined admin-categories__search-icon" aria-hidden="true">search</span>
- <input
- type="text"
- class="admin-categories__search-input"
- placeholder="Tìm theo tên danh mục, slug..."
- [ngModel]="categorySearchQuery()"
- (ngModelChange)="categorySearchQuery.set($event)" />
- </div>
+    <!-- ==================== TAB 2: DANH MỤC SẢN PHẨM (CATEGORIES - BẢNG 2.2 ERD) ==================== -->
+    @if (activeTab() === 'categories') {
+    <section class="admin-categories__tab-pane" aria-label="Danh mục sản phẩm">
+        <div class="admin-categories__toolbar">
+            <div class="admin-categories__search-wrap">
+                <span class="material-symbols-outlined admin-categories__search-icon" aria-hidden="true">search</span>
+                <input type="text" class="admin-categories__search-input" placeholder="Tìm theo tên danh mục, slug..."
+                    [ngModel]="categorySearchQuery()" (ngModelChange)="categorySearchQuery.set($event)" />
+            </div>
 
- <div class="admin-categories__toolbar-right">
- <select
- class="admin-categories__select font-label"
- aria-label="Lọc trạng thái danh mục"
- [ngModel]="categoryStatusFilter()"
- (ngModelChange)="categoryStatusFilter.set($event)">
- <option value="all">Tất cả trạng thái ({{ categories().length }})</option>
- <option value="active">Đang hiển thị</option>
- <option value="hidden">Tạm ẩn</option>
- </select>
- </div>
- </div>
+            <div class="admin-categories__toolbar-right">
+                <select class="admin-categories__select font-label" aria-label="Lọc trạng thái danh mục"
+                    [ngModel]="categoryStatusFilter()" (ngModelChange)="categoryStatusFilter.set($event)">
+                    <option value="all">Tất cả trạng thái ({{ categories().length }})</option>
+                    <option value="active">Đang hiển thị</option>
+                    <option value="hidden">Tạm ẩn</option>
+                </select>
+            </div>
+        </div>
 
  <div class="admin-categories__table-wrap">
  <table class="admin-categories__table">
@@ -350,688 +300,595 @@
  <span class="admin-categories__brand-code font-mono">{{ cat.id }}</span>
  </td>
  <td>
- <code class="admin-categories__slug-chip font-mono">/{{ cat.slug }}</code>
+ <code class="admin-categories__slug-chip font-mono">?category={{ cat.slug }}</code>
  </td>
  <td>
- <span class="admin-categories__cat-desc">{{ cat.description || 'Danh mục sản phẩm thương mại' }}</span>
+ <span class="admin-categories__cat-desc">{{ cat.description || 'Danh mục nước hoa theo giới tính' }}</span>
  </td>
  <td
  class="text-center"
- [title]="
- cat.id === 'CAT-FULLBOX'
- ? 'Tổng hợp sản phẩm có biến thể nguyên chai (50ml / 100ml Fullbox)'
- : 'Số sản phẩm đang gắn vào danh mục này'
- ">
- <strong
- class="font-mono"
- [class.admin-categories__zero-val]="getCategoryProductCount(cat.id) === 0">
- {{ getCategoryProductCount(cat.id) }}
- </strong>
- <span class="admin-categories__cell-muted"> SP</span>
- </td>
- <td class="text-center">
- <span
- class="admin-categories__status-badge font-label"
- [class.admin-categories__status-badge--active]="cat.isActive !== false"
- [class.admin-categories__status-badge--hidden]="cat.isActive === false">
- {{ cat.isActive !== false ? 'Đang hiển thị' : 'Tạm ẩn' }}
- </span>
- </td>
- <td class="text-right">
- <div class="admin-categories__row-actions">
- <button
- type="button"
- class="admin-categories__action-btn"
- title="Chỉnh sửa danh mục"
- (click)="openCategoryModal(cat)">
- <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span>
- </button>
- <button
- type="button"
- class="admin-categories__action-btn"
- [title]="cat.isActive !== false ? 'Tạm ẩn danh mục' : 'Bật hiển thị danh mục'"
- (click)="toggleCategoryVisibility(cat)">
- <span class="material-symbols-outlined text-[18px]" aria-hidden="true">
- {{ cat.isActive !== false ? 'visibility' : 'visibility_off' }}
- </span>
- </button>
- </div>
- </td>
- </tr>
- } @empty {
- <tr>
- <td colspan="6" class="text-center py-8 text-outline">Chưa có danh mục nào trong cơ sở dữ liệu.</td>
- </tr>
- }
- </tbody>
- </table>
+ title="Số sản phẩm đang gắn vào danh mục này">
+                            <strong class="font-mono"
+                                [class.admin-categories__zero-val]="getCategoryProductCount(cat.id) === 0">
+                                {{ getCategoryProductCount(cat.id) }}
+                            </strong>
+                            <span class="admin-categories__cell-muted"> SP</span>
+                        </td>
+                        <td class="text-center">
+                            <span class="admin-categories__status-badge font-label"
+                                [class.admin-categories__status-badge--active]="cat.isActive !== false"
+                                [class.admin-categories__status-badge--hidden]="cat.isActive === false">
+                                {{ cat.isActive !== false ? 'Đang hiển thị' : 'Tạm ẩn' }}
+                            </span>
+                        </td>
+                        <td class="text-right">
+                            <div class="admin-categories__row-actions">
+                                <button type="button" class="admin-categories__action-btn" title="Chỉnh sửa danh mục"
+                                    (click)="openCategoryModal(cat)">
+                                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span>
+                                </button>
+                                <button type="button" class="admin-categories__action-btn"
+                                    [title]="cat.isActive !== false ? 'Tạm ẩn danh mục' : 'Bật hiển thị danh mục'"
+                                    (click)="toggleCategoryVisibility(cat)">
+                                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">
+                                        {{ cat.isActive !== false ? 'visibility' : 'visibility_off' }}
+                                    </span>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    } @empty {
+                    <tr>
+                        <td colspan="6" class="text-center py-8 text-outline">Chưa có danh mục nào trong cơ sở dữ liệu.
+                        </td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
 
- <footer class="admin-categories__table-footer admin-categories__table-footer--summary font-label">
- <span>
- Hiển thị <strong>{{ filteredCategories().length }}</strong> / <strong>{{ categories().length }}</strong> danh mục (ERD Bảng 2.2: categories)
- </span>
- <span>Đang kích hoạt: <strong>{{ activeCategoriesCount() }}</strong></span>
- </footer>
- </div>
- </section>
- }
+            <footer class="admin-categories__table-footer admin-categories__table-footer--summary font-label">
+                <span>
+                    Hiển thị <strong>{{ filteredCategories().length }}</strong> / <strong>{{ categories().length
+                        }}</strong> danh mục (ERD Bảng 2.2: categories)
+                </span>
+                <span>Đang kích hoạt: <strong>{{ activeCategoriesCount() }}</strong></span>
+            </footer>
+        </div>
+    </section>
+    }
 
- <!-- ==================== TAB 3: THƯ VIỆN NỐT HƯƠNG (FRAGRANCE - BẢNG 2.6 & 2.7 ERD) ==================== -->
- @if (activeTab() === 'notes') {
- <section class="admin-categories__tab-pane" aria-label="Thư viện nốt hương">
- <div class="admin-categories__notes-filter-card">
- <div class="admin-categories__notes-filter-row">
- <div class="admin-categories__search-wrap admin-categories__search-wrap--wide">
- <span class="material-symbols-outlined admin-categories__search-icon" aria-hidden="true">search</span>
- <input
- type="text"
- class="admin-categories__search-input"
- placeholder="Tìm theo tên nốt hương (Bergamot, Saffron, Đàn hương...)"
- [ngModel]="noteSearchQuery()"
- (ngModelChange)="noteSearchQuery.set($event)" />
- </div>
+    <!-- ==================== TAB 3: THƯ VIỆN NỐT HƯƠNG (FRAGRANCE - BẢNG 2.6 & 2.7 ERD) ==================== -->
+    @if (activeTab() === 'notes') {
+    <section class="admin-categories__tab-pane" aria-label="Thư viện nốt hương">
+        <div class="admin-categories__notes-filter-card">
+            <div class="admin-categories__notes-filter-row">
+                <div class="admin-categories__search-wrap admin-categories__search-wrap--wide">
+                    <span class="material-symbols-outlined admin-categories__search-icon"
+                        aria-hidden="true">search</span>
+                    <input type="text" class="admin-categories__search-input"
+                        placeholder="Tìm theo tên nốt hương (Bergamot, Saffron, Đàn hương...)"
+                        [ngModel]="noteSearchQuery()" (ngModelChange)="noteSearchQuery.set($event)" />
+                </div>
 
- <div class="admin-categories__stage-btn-group font-label">
- <span class="admin-categories__stage-label">Tầng Hương:</span>
- <button
- type="button"
- class="admin-categories__stage-btn"
- [class.admin-categories__stage-btn--active]="noteStageFilter() === 'all'"
- (click)="noteStageFilter.set('all')">
- Tất Cả ({{ notes().length }})
- </button>
- <button
- type="button"
- class="admin-categories__stage-btn"
- [class.admin-categories__stage-btn--active]="noteStageFilter() === 'top'"
- (click)="noteStageFilter.set('top')">
- Hương Đầu ({{ filteredTopNotes().length }})
- </button>
- <button
- type="button"
- class="admin-categories__stage-btn"
- [class.admin-categories__stage-btn--active]="noteStageFilter() === 'heart'"
- (click)="noteStageFilter.set('heart')">
- Hương Giữa ({{ filteredHeartNotes().length }})
- </button>
- <button
- type="button"
- class="admin-categories__stage-btn"
- [class.admin-categories__stage-btn--active]="noteStageFilter() === 'base'"
- (click)="noteStageFilter.set('base')">
- Hương Đáy ({{ filteredBaseNotes().length }})
- </button>
- </div>
- </div>
+                <div class="admin-categories__stage-btn-group font-label">
+                    <span class="admin-categories__stage-label">Tầng Hương:</span>
+                    <button type="button" class="admin-categories__stage-btn"
+                        [class.admin-categories__stage-btn--active]="noteStageFilter() === 'all'"
+                        (click)="noteStageFilter.set('all')">
+                        Tất Cả ({{ notes().length }})
+                    </button>
+                    <button type="button" class="admin-categories__stage-btn"
+                        [class.admin-categories__stage-btn--active]="noteStageFilter() === 'top'"
+                        (click)="noteStageFilter.set('top')">
+                        Hương Đầu ({{ filteredTopNotes().length }})
+                    </button>
+                    <button type="button" class="admin-categories__stage-btn"
+                        [class.admin-categories__stage-btn--active]="noteStageFilter() === 'heart'"
+                        (click)="noteStageFilter.set('heart')">
+                        Hương Giữa ({{ filteredHeartNotes().length }})
+                    </button>
+                    <button type="button" class="admin-categories__stage-btn"
+                        [class.admin-categories__stage-btn--active]="noteStageFilter() === 'base'"
+                        (click)="noteStageFilter.set('base')">
+                        Hương Đáy ({{ filteredBaseNotes().length }})
+                    </button>
+                </div>
+            </div>
 
- @if (selectedNotePreview(); as preview) {
- <div class="admin-categories__note-preview-bar">
- <span>
- Nốt hương <strong>{{ preview.name }}</strong>:
- @if (preview.productCount > 0) {
- xuất hiện trong <strong>{{ preview.productCount }} sản phẩm</strong> ({{ preview.productNames.join(', ') }})
- } @else {
- chưa gắn với sản phẩm nào
- }
- </span>
- <button type="button" class="admin-categories__action-btn" (click)="selectedNotePreview.set(null)">
- <span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span>
- </button>
- </div>
- }
- </div>
+            @if (selectedNotePreview(); as preview) {
+            <div class="admin-categories__note-preview-bar">
+                <span>
+                    Nốt hương <strong>{{ preview.name }}</strong>:
+                    @if (preview.productCount > 0) {
+                    xuất hiện trong <strong>{{ preview.productCount }} sản phẩm</strong> ({{
+                    preview.productNames.join(', ') }})
+                    } @else {
+                    chưa gắn với sản phẩm nào
+                    }
+                </span>
+                <button type="button" class="admin-categories__action-btn" (click)="selectedNotePreview.set(null)">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span>
+                </button>
+            </div>
+            }
+        </div>
 
- <div class="admin-categories__pyramid-grid">
- <!-- Column 1: TOP -->
- @if (noteStageFilter() === 'all' || noteStageFilter() === 'top') {
- <div class="admin-categories__pyramid-col">
- <header class="admin-categories__pyramid-head admin-categories__pyramid-head--top">
- <div class="admin-categories__pyramid-head-left">
- <span class="material-symbols-outlined text-tertiary text-[20px]" aria-hidden="true">air</span>
- <div>
- <h4 class="admin-categories__pyramid-tier-title font-headline">Hương Đầu (TOP)</h4>
- <p class="admin-categories__pyramid-tier-sub font-label">Bay hơi 5 – 15 phút đầu</p>
- </div>
- </div>
- <span class="admin-categories__pyramid-count font-label text-tertiary">
- {{ filteredTopNotes().length }} nốt
- </span>
- </header>
+        <div class="admin-categories__pyramid-grid">
+            <!-- Column 1: TOP -->
+            @if (noteStageFilter() === 'all' || noteStageFilter() === 'top') {
+            <div class="admin-categories__pyramid-col">
+                <header class="admin-categories__pyramid-head admin-categories__pyramid-head--top">
+                    <div class="admin-categories__pyramid-head-left">
+                        <span class="material-symbols-outlined text-tertiary text-[20px]" aria-hidden="true">air</span>
+                        <div>
+                            <h4 class="admin-categories__pyramid-tier-title font-headline">Hương Đầu (TOP)</h4>
+                            <p class="admin-categories__pyramid-tier-sub font-label">Bay hơi 5 – 15 phút đầu</p>
+                        </div>
+                    </div>
+                    <span class="admin-categories__pyramid-count font-label text-tertiary">
+                        {{ filteredTopNotes().length }} nốt
+                    </span>
+                </header>
 
- <div class="admin-categories__notes-stack">
- @for (note of filteredTopNotes(); track note.id) {
- <div
- class="admin-categories__note-item"
- [class.admin-categories__note-item--selected]="selectedNotePreview()?.id === note.id"
- [class.admin-categories__note-item--hidden]="!note.isActive"
- (click)="selectNotePreview(note)">
- <div class="admin-categories__note-item-left">
- <div class="admin-categories__note-avatar admin-categories__note-avatar--top font-label">
- {{ note.symbol }}
- </div>
- <div class="admin-categories__note-text-wrap">
- <span class="admin-categories__note-item-name">{{ note.name }}</span>
- <span class="admin-categories__note-item-desc">
- {{ note.productNames[0] || 'Chưa gắn sản phẩm' }}
- </span>
- </div>
- </div>
- <div class="admin-categories__note-actions">
- <span class="admin-categories__note-usage font-mono">{{ note.productCount }} SP</span>
- <button
- type="button"
- class="admin-categories__note-mini-btn"
- title="Chỉnh sửa nốt hương"
- (click)="$event.stopPropagation(); openNoteModal(note)">
- <span class="material-symbols-outlined text-[15px]" aria-hidden="true">edit</span>
- </button>
- <button
- type="button"
- class="admin-categories__note-mini-btn"
- [title]="note.isActive ? 'Tạm ẩn nốt hương' : 'Bật sử dụng nốt hương'"
- (click)="toggleNoteVisibility(note, $event)">
- <span class="material-symbols-outlined text-[15px]" aria-hidden="true">
- {{ note.isActive ? 'visibility' : 'visibility_off' }}
- </span>
- </button>
- </div>
- </div>
- } @empty {
- <div class="p-4 text-center text-xs text-outline font-label">Không tìm thấy nốt hương đầu.</div>
- }
- </div>
- </div>
- }
+                <div class="admin-categories__notes-stack">
+                    @for (note of filteredTopNotes(); track note.id) {
+                    <div class="admin-categories__note-item"
+                        [class.admin-categories__note-item--selected]="selectedNotePreview()?.id === note.id"
+                        [class.admin-categories__note-item--hidden]="!note.isActive" (click)="selectNotePreview(note)">
+                        <div class="admin-categories__note-item-left">
+                            <div class="admin-categories__note-avatar admin-categories__note-avatar--top font-label">
+                                {{ note.symbol }}
+                            </div>
+                            <div class="admin-categories__note-text-wrap">
+                                <span class="admin-categories__note-item-name">{{ note.name }}</span>
+                                <span class="admin-categories__note-item-desc">
+                                    {{ note.productNames[0] || 'Chưa gắn sản phẩm' }}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="admin-categories__note-actions">
+                            <span class="admin-categories__note-usage font-mono">{{ note.productCount }} SP</span>
+                            <button type="button" class="admin-categories__note-mini-btn" title="Chỉnh sửa nốt hương"
+                                (click)="$event.stopPropagation(); openNoteModal(note)">
+                                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">edit</span>
+                            </button>
+                            <button type="button" class="admin-categories__note-mini-btn"
+                                [title]="note.isActive ? 'Tạm ẩn nốt hương' : 'Bật sử dụng nốt hương'"
+                                (click)="toggleNoteVisibility(note, $event)">
+                                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">
+                                    {{ note.isActive ? 'visibility' : 'visibility_off' }}
+                                </span>
+                            </button>
+                        </div>
+                    </div>
+                    } @empty {
+                    <div class="p-4 text-center text-xs text-outline font-label">Không tìm thấy nốt hương đầu.</div>
+                    }
+                </div>
+            </div>
+            }
 
- <!-- Column 2: HEART -->
- @if (noteStageFilter() === 'all' || noteStageFilter() === 'heart') {
- <div class="admin-categories__pyramid-col">
- <header class="admin-categories__pyramid-head admin-categories__pyramid-head--heart">
- <div class="admin-categories__pyramid-head-left">
- <span class="material-symbols-outlined text-error text-[20px]" aria-hidden="true">spa</span>
- <div>
- <h4 class="admin-categories__pyramid-tier-title font-headline">Hương Giữa (HEART)</h4>
- <p class="admin-categories__pyramid-tier-sub font-label">Trái tim hương 2 – 4 tiếng</p>
- </div>
- </div>
- <span class="admin-categories__pyramid-count font-label text-error">
- {{ filteredHeartNotes().length }} nốt
- </span>
- </header>
+            <!-- Column 2: HEART -->
+            @if (noteStageFilter() === 'all' || noteStageFilter() === 'heart') {
+            <div class="admin-categories__pyramid-col">
+                <header class="admin-categories__pyramid-head admin-categories__pyramid-head--heart">
+                    <div class="admin-categories__pyramid-head-left">
+                        <span class="material-symbols-outlined text-error text-[20px]" aria-hidden="true">spa</span>
+                        <div>
+                            <h4 class="admin-categories__pyramid-tier-title font-headline">Hương Giữa (HEART)</h4>
+                            <p class="admin-categories__pyramid-tier-sub font-label">Trái tim hương 2 – 4 tiếng</p>
+                        </div>
+                    </div>
+                    <span class="admin-categories__pyramid-count font-label text-error">
+                        {{ filteredHeartNotes().length }} nốt
+                    </span>
+                </header>
 
- <div class="admin-categories__notes-stack">
- @for (note of filteredHeartNotes(); track note.id) {
- <div
- class="admin-categories__note-item"
- [class.admin-categories__note-item--selected]="selectedNotePreview()?.id === note.id"
- [class.admin-categories__note-item--hidden]="!note.isActive"
- (click)="selectNotePreview(note)">
- <div class="admin-categories__note-item-left">
- <div class="admin-categories__note-avatar admin-categories__note-avatar--heart font-label">
- {{ note.symbol }}
- </div>
- <div class="admin-categories__note-text-wrap">
- <span class="admin-categories__note-item-name">{{ note.name }}</span>
- <span class="admin-categories__note-item-desc">
- {{ note.productNames[0] || 'Chưa gắn sản phẩm' }}
- </span>
- </div>
- </div>
- <div class="admin-categories__note-actions">
- <span class="admin-categories__note-usage font-mono">{{ note.productCount }} SP</span>
- <button
- type="button"
- class="admin-categories__note-mini-btn"
- title="Chỉnh sửa nốt hương"
- (click)="$event.stopPropagation(); openNoteModal(note)">
- <span class="material-symbols-outlined text-[15px]" aria-hidden="true">edit</span>
- </button>
- <button
- type="button"
- class="admin-categories__note-mini-btn"
- [title]="note.isActive ? 'Tạm ẩn nốt hương' : 'Bật sử dụng nốt hương'"
- (click)="toggleNoteVisibility(note, $event)">
- <span class="material-symbols-outlined text-[15px]" aria-hidden="true">
- {{ note.isActive ? 'visibility' : 'visibility_off' }}
- </span>
- </button>
- </div>
- </div>
- } @empty {
- <div class="p-4 text-center text-xs text-outline font-label">Không tìm thấy nốt hương giữa.</div>
- }
- </div>
- </div>
- }
+                <div class="admin-categories__notes-stack">
+                    @for (note of filteredHeartNotes(); track note.id) {
+                    <div class="admin-categories__note-item"
+                        [class.admin-categories__note-item--selected]="selectedNotePreview()?.id === note.id"
+                        [class.admin-categories__note-item--hidden]="!note.isActive" (click)="selectNotePreview(note)">
+                        <div class="admin-categories__note-item-left">
+                            <div class="admin-categories__note-avatar admin-categories__note-avatar--heart font-label">
+                                {{ note.symbol }}
+                            </div>
+                            <div class="admin-categories__note-text-wrap">
+                                <span class="admin-categories__note-item-name">{{ note.name }}</span>
+                                <span class="admin-categories__note-item-desc">
+                                    {{ note.productNames[0] || 'Chưa gắn sản phẩm' }}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="admin-categories__note-actions">
+                            <span class="admin-categories__note-usage font-mono">{{ note.productCount }} SP</span>
+                            <button type="button" class="admin-categories__note-mini-btn" title="Chỉnh sửa nốt hương"
+                                (click)="$event.stopPropagation(); openNoteModal(note)">
+                                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">edit</span>
+                            </button>
+                            <button type="button" class="admin-categories__note-mini-btn"
+                                [title]="note.isActive ? 'Tạm ẩn nốt hương' : 'Bật sử dụng nốt hương'"
+                                (click)="toggleNoteVisibility(note, $event)">
+                                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">
+                                    {{ note.isActive ? 'visibility' : 'visibility_off' }}
+                                </span>
+                            </button>
+                        </div>
+                    </div>
+                    } @empty {
+                    <div class="p-4 text-center text-xs text-outline font-label">Không tìm thấy nốt hương giữa.</div>
+                    }
+                </div>
+            </div>
+            }
 
- <!-- Column 3: BASE -->
- @if (noteStageFilter() === 'all' || noteStageFilter() === 'base') {
- <div class="admin-categories__pyramid-col">
- <header class="admin-categories__pyramid-head admin-categories__pyramid-head--base">
- <div class="admin-categories__pyramid-head-left">
- <span class="material-symbols-outlined text-primary text-[20px]" aria-hidden="true">layers</span>
- <div>
- <h4 class="admin-categories__pyramid-tier-title font-headline">Hương Đáy (BASE)</h4>
- <p class="admin-categories__pyramid-tier-sub font-label">Lưu hương 6 – 24 tiếng</p>
- </div>
- </div>
- <span class="admin-categories__pyramid-count font-label text-primary">
- {{ filteredBaseNotes().length }} nốt
- </span>
- </header>
+            <!-- Column 3: BASE -->
+            @if (noteStageFilter() === 'all' || noteStageFilter() === 'base') {
+            <div class="admin-categories__pyramid-col">
+                <header class="admin-categories__pyramid-head admin-categories__pyramid-head--base">
+                    <div class="admin-categories__pyramid-head-left">
+                        <span class="material-symbols-outlined text-primary text-[20px]"
+                            aria-hidden="true">layers</span>
+                        <div>
+                            <h4 class="admin-categories__pyramid-tier-title font-headline">Hương Đáy (BASE)</h4>
+                            <p class="admin-categories__pyramid-tier-sub font-label">Lưu hương 6 – 24 tiếng</p>
+                        </div>
+                    </div>
+                    <span class="admin-categories__pyramid-count font-label text-primary">
+                        {{ filteredBaseNotes().length }} nốt
+                    </span>
+                </header>
 
- <div class="admin-categories__notes-stack">
- @for (note of filteredBaseNotes(); track note.id) {
- <div
- class="admin-categories__note-item"
- [class.admin-categories__note-item--selected]="selectedNotePreview()?.id === note.id"
- [class.admin-categories__note-item--hidden]="!note.isActive"
- (click)="selectNotePreview(note)">
- <div class="admin-categories__note-item-left">
- <div class="admin-categories__note-avatar admin-categories__note-avatar--base font-label">
- {{ note.symbol }}
- </div>
- <div class="admin-categories__note-text-wrap">
- <span class="admin-categories__note-item-name">{{ note.name }}</span>
- <span class="admin-categories__note-item-desc">
- {{ note.productNames[0] || 'Chưa gắn sản phẩm' }}
- </span>
- </div>
- </div>
- <div class="admin-categories__note-actions">
- <span class="admin-categories__note-usage font-mono">{{ note.productCount }} SP</span>
- <button
- type="button"
- class="admin-categories__note-mini-btn"
- title="Chỉnh sửa nốt hương"
- (click)="$event.stopPropagation(); openNoteModal(note)">
- <span class="material-symbols-outlined text-[15px]" aria-hidden="true">edit</span>
- </button>
- <button
- type="button"
- class="admin-categories__note-mini-btn"
- [title]="note.isActive ? 'Tạm ẩn nốt hương' : 'Bật sử dụng nốt hương'"
- (click)="toggleNoteVisibility(note, $event)">
- <span class="material-symbols-outlined text-[15px]" aria-hidden="true">
- {{ note.isActive ? 'visibility' : 'visibility_off' }}
- </span>
- </button>
- </div>
- </div>
- } @empty {
- <div class="p-4 text-center text-xs text-outline font-label">Không tìm thấy nốt hương đáy.</div>
- }
- </div>
- </div>
- }
- </div>
- </section>
- }
+                <div class="admin-categories__notes-stack">
+                    @for (note of filteredBaseNotes(); track note.id) {
+                    <div class="admin-categories__note-item"
+                        [class.admin-categories__note-item--selected]="selectedNotePreview()?.id === note.id"
+                        [class.admin-categories__note-item--hidden]="!note.isActive" (click)="selectNotePreview(note)">
+                        <div class="admin-categories__note-item-left">
+                            <div class="admin-categories__note-avatar admin-categories__note-avatar--base font-label">
+                                {{ note.symbol }}
+                            </div>
+                            <div class="admin-categories__note-text-wrap">
+                                <span class="admin-categories__note-item-name">{{ note.name }}</span>
+                                <span class="admin-categories__note-item-desc">
+                                    {{ note.productNames[0] || 'Chưa gắn sản phẩm' }}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="admin-categories__note-actions">
+                            <span class="admin-categories__note-usage font-mono">{{ note.productCount }} SP</span>
+                            <button type="button" class="admin-categories__note-mini-btn" title="Chỉnh sửa nốt hương"
+                                (click)="$event.stopPropagation(); openNoteModal(note)">
+                                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">edit</span>
+                            </button>
+                            <button type="button" class="admin-categories__note-mini-btn"
+                                [title]="note.isActive ? 'Tạm ẩn nốt hương' : 'Bật sử dụng nốt hương'"
+                                (click)="toggleNoteVisibility(note, $event)">
+                                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">
+                                    {{ note.isActive ? 'visibility' : 'visibility_off' }}
+                                </span>
+                            </button>
+                        </div>
+                    </div>
+                    } @empty {
+                    <div class="p-4 text-center text-xs text-outline font-label">Không tìm thấy nốt hương đáy.</div>
+                    }
+                </div>
+            </div>
+            }
+        </div>
+    </section>
+    }
 
- <!-- ==================== TAB 3: NHÓM HƯƠNG (FRAGRANCE_GROUP - BẢNG 2.7 ERD) ==================== -->
- @if (activeTab() === 'groups') {
- <section class="admin-categories__tab-pane" aria-label="Danh sách nhóm hương">
- <div class="admin-categories__toolbar">
- <div class="admin-categories__search-wrap">
- <span class="material-symbols-outlined admin-categories__search-icon" aria-hidden="true">search</span>
- <input
- type="text"
- class="admin-categories__search-input"
- placeholder="Tìm theo tên nhóm hương, slug..."
- [ngModel]="groupSearchQuery()"
- (ngModelChange)="groupSearchQuery.set($event)" />
- </div>
+    <!-- ==================== TAB 3: NHÓM HƯƠNG (FRAGRANCE_GROUP - BẢNG 2.7 ERD) ==================== -->
+    @if (activeTab() === 'groups') {
+    <section class="admin-categories__tab-pane" aria-label="Danh sách nhóm hương">
+        <div class="admin-categories__toolbar">
+            <div class="admin-categories__search-wrap">
+                <span class="material-symbols-outlined admin-categories__search-icon" aria-hidden="true">search</span>
+                <input type="text" class="admin-categories__search-input" placeholder="Tìm theo tên nhóm hương, slug..."
+                    [ngModel]="groupSearchQuery()" (ngModelChange)="groupSearchQuery.set($event)" />
+            </div>
 
- <div class="admin-categories__toolbar-right">
- <select
- class="admin-categories__select font-label"
- aria-label="Lọc theo trạng thái nhóm hương"
- [ngModel]="groupStatusFilter()"
- (ngModelChange)="groupStatusFilter.set($event)">
- <option value="all">Tất cả trạng thái</option>
- <option value="active">Đang hiển thị</option>
- <option value="hidden">Tạm ẩn</option>
- </select>
- </div>
- </div>
+            <div class="admin-categories__toolbar-right">
+                <select class="admin-categories__select font-label" aria-label="Lọc theo trạng thái nhóm hương"
+                    [ngModel]="groupStatusFilter()" (ngModelChange)="groupStatusFilter.set($event)">
+                    <option value="all">Tất cả trạng thái</option>
+                    <option value="active">Đang hiển thị</option>
+                    <option value="hidden">Tạm ẩn</option>
+                </select>
+            </div>
+        </div>
 
- <div class="admin-categories__table-wrap">
- <table class="admin-categories__table">
- <thead>
- <tr>
- <th scope="col" class="font-label" style="width: 30%">Nhóm Hương</th>
- <th scope="col" class="font-label" style="width: 24%">Slug Bộ Lọc URL</th>
- <th scope="col" class="font-label" style="width: 18%">Nốt Hương Liên Kết</th>
- <th scope="col" class="font-label text-center" style="width: 14%">Trạng Thái</th>
- <th scope="col" class="font-label text-right" style="width: 14%">Thao Tác</th>
- </tr>
- </thead>
- <tbody>
- @for (g of filteredGroups(); track g.id) {
- <tr class="admin-categories__tr" [class.admin-categories__tr--hidden]="g.isActive === false">
- <td>
- <div class="admin-categories__brand-meta">
- <span class="admin-categories__brand-name font-headline">{{ g.name }}</span>
- <span class="admin-categories__brand-code font-mono">{{ g.id }}</span>
- </div>
- </td>
- <td>
- <span class="admin-categories__country-tag font-mono">?group={{ g.slug }}</span>
- </td>
- <td>
- <strong class="font-mono">{{ getGroupNoteCount(g.id) }}</strong>
- <span class="admin-categories__cell-muted"> nốt hương</span>
- </td>
- <td class="text-center">
- <span
- class="admin-categories__status-badge font-label"
- [class.admin-categories__status-badge--active]="g.isActive !== false"
- [class.admin-categories__status-badge--hidden]="g.isActive === false">
- {{ g.isActive !== false ? 'Đang hiển thị' : 'Tạm ẩn' }}
- </span>
- </td>
- <td class="text-right">
- <div class="admin-categories__row-actions">
- <button
- type="button"
- class="admin-categories__action-btn"
- title="Chỉnh sửa nhóm hương"
- (click)="openGroupModal(g)">
- <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span>
- </button>
- <button
- type="button"
- class="admin-categories__action-btn"
- [title]="g.isActive !== false ? 'Tạm ẩn nhóm hương' : 'Bật hiển thị nhóm hương'"
- (click)="toggleGroupVisibility(g)">
- <span class="material-symbols-outlined text-[18px]" aria-hidden="true">
- {{ g.isActive !== false ? 'visibility' : 'visibility_off' }}
- </span>
- </button>
- </div>
- </td>
- </tr>
- } @empty {
- <tr>
- <td colspan="5" class="text-center py-8 text-secondary">Chưa có nhóm hương nào phù hợp.</td>
- </tr>
- }
- </tbody>
- </table>
- </div>
- </section>
- }
+        <div class="admin-categories__table-wrap">
+            <table class="admin-categories__table">
+                <thead>
+                    <tr>
+                        <th scope="col" class="font-label" style="width: 30%">Nhóm Hương</th>
+                        <th scope="col" class="font-label" style="width: 24%">Slug Bộ Lọc URL</th>
+                        <th scope="col" class="font-label" style="width: 18%">Nốt Hương Liên Kết</th>
+                        <th scope="col" class="font-label text-center" style="width: 14%">Trạng Thái</th>
+                        <th scope="col" class="font-label text-right" style="width: 14%">Thao Tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (g of filteredGroups(); track g.id) {
+                    <tr class="admin-categories__tr" [class.admin-categories__tr--hidden]="g.isActive === false">
+                        <td>
+                            <div class="admin-categories__brand-meta">
+                                <span class="admin-categories__brand-name font-headline">{{ g.name }}</span>
+                                <span class="admin-categories__brand-code font-mono">{{ g.id }}</span>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="admin-categories__country-tag font-mono">?group={{ g.slug }}</span>
+                        </td>
+                        <td>
+                            <strong class="font-mono">{{ getGroupNoteCount(g.id) }}</strong>
+                            <span class="admin-categories__cell-muted"> nốt hương</span>
+                        </td>
+                        <td class="text-center">
+                            <span class="admin-categories__status-badge font-label"
+                                [class.admin-categories__status-badge--active]="g.isActive !== false"
+                                [class.admin-categories__status-badge--hidden]="g.isActive === false">
+                                {{ g.isActive !== false ? 'Đang hiển thị' : 'Tạm ẩn' }}
+                            </span>
+                        </td>
+                        <td class="text-right">
+                            <div class="admin-categories__row-actions">
+                                <button type="button" class="admin-categories__action-btn" title="Chỉnh sửa nhóm hương"
+                                    (click)="openGroupModal(g)">
+                                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span>
+                                </button>
+                                <button type="button" class="admin-categories__action-btn"
+                                    [title]="g.isActive !== false ? 'Tạm ẩn nhóm hương' : 'Bật hiển thị nhóm hương'"
+                                    (click)="toggleGroupVisibility(g)">
+                                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">
+                                        {{ g.isActive !== false ? 'visibility' : 'visibility_off' }}
+                                    </span>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    } @empty {
+                    <tr>
+                        <td colspan="5" class="text-center py-8 text-secondary">Chưa có nhóm hương nào phù hợp.</td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+    }
 
- <!-- ==================== MODAL: CREATE / EDIT BRAND (ERD BẢNG 2.1 brands) ==================== -->
- @if (activeModal() === 'brand') {
- <div class="admin-categories__modal-portal" role="dialog" aria-modal="true" aria-labelledby="modal-brand-title">
- <div class="admin-categories__modal-backdrop" (click)="closeModal()"></div>
- <div class="admin-categories__modal-card">
- <header class="admin-categories__modal-header">
- <div>
- <span class="admin-categories__modal-eyebrow font-label">ERD Bảng 2.1 • brands</span>
- <h3 class="admin-categories__modal-title font-headline" id="modal-brand-title">
- {{ editingBrandId() ? 'Chỉnh Sửa Thương Hiệu' : 'Thêm Thương Hiệu Mới' }}
- </h3>
- </div>
- <button type="button" class="admin-categories__modal-close-btn" (click)="closeModal()" aria-label="Đóng">
- <span class="material-symbols-outlined text-[24px]" aria-hidden="true">close</span>
- </button>
- </header>
+    <!-- ==================== MODAL: CREATE / EDIT BRAND (ERD BẢNG 2.1 brands) ==================== -->
+    @if (activeModal() === 'brand') {
+    <div class="admin-categories__modal-portal" role="dialog" aria-modal="true" aria-labelledby="modal-brand-title">
+        <div class="admin-categories__modal-backdrop" (click)="closeModal()"></div>
+        <div class="admin-categories__modal-card">
+            <header class="admin-categories__modal-header">
+                <div>
+                    <span class="admin-categories__modal-eyebrow font-label">ERD Bảng 2.1 • brands</span>
+                    <h3 class="admin-categories__modal-title font-headline" id="modal-brand-title">
+                        {{ editingBrandId() ? 'Chỉnh Sửa Thương Hiệu' : 'Thêm Thương Hiệu Mới' }}
+                    </h3>
+                </div>
+                <button type="button" class="admin-categories__modal-close-btn" (click)="closeModal()"
+                    aria-label="Đóng">
+                    <span class="material-symbols-outlined text-[24px]" aria-hidden="true">close</span>
+                </button>
+            </header>
 
- <div class="admin-categories__modal-body font-label">
- <div>
- <label class="admin-categories__form-label">Tên Thương Hiệu (name) *</label>
- <input
- type="text"
- class="admin-categories__form-input"
- placeholder="Ví dụ: Maison Francis Kurkdjian, Xerjoff..."
- [ngModel]="formBrandName()"
- (ngModelChange)="formBrandName.set($event)" />
- </div>
+            <div class="admin-categories__modal-body font-label">
+                <div>
+                    <label class="admin-categories__form-label">Tên Thương Hiệu (name) *</label>
+                    <input type="text" class="admin-categories__form-input"
+                        placeholder="Ví dụ: Maison Francis Kurkdjian, Xerjoff..." [ngModel]="formBrandName()"
+                        (ngModelChange)="formBrandName.set($event)" />
+                </div>
 
- <div class="admin-categories__form-grid-2">
- <div>
- <label class="admin-categories__form-label">Quốc Gia Xuất Xứ (country)</label>
- <input
- type="text"
- class="admin-categories__form-input"
- placeholder="Pháp, Ý, Anh Quốc..."
- [ngModel]="formBrandCountry()"
- (ngModelChange)="formBrandCountry.set($event)" />
- </div>
- <div>
- <label class="admin-categories__form-label">Đường Dẫn Logo (logo)</label>
- <input
- type="url"
- class="admin-categories__form-input"
- placeholder="https://... hoặc assets/..."
- [ngModel]="formBrandLogo()"
- (ngModelChange)="formBrandLogo.set($event)" />
- </div>
- </div>
+                <div class="admin-categories__form-grid-2">
+                    <div>
+                        <label class="admin-categories__form-label">Quốc Gia Xuất Xứ (country)</label>
+                        <input type="text" class="admin-categories__form-input" placeholder="Pháp, Ý, Anh Quốc..."
+                            [ngModel]="formBrandCountry()" (ngModelChange)="formBrandCountry.set($event)" />
+                    </div>
+                    <div>
+                        <label class="admin-categories__form-label">Đường Dẫn Logo (logo)</label>
+                        <input type="url" class="admin-categories__form-input" placeholder="https://... hoặc assets/..."
+                            [ngModel]="formBrandLogo()" (ngModelChange)="formBrandLogo.set($event)" />
+                    </div>
+                </div>
 
- <div>
- <label class="admin-categories__form-label">Mô Tả Thương Hiệu</label>
- <textarea
- class="admin-categories__form-textarea"
- rows="3"
- placeholder="Giới thiệu ngắn về lịch sử và phong cách sáng tạo của nhà hương..."
- [ngModel]="formBrandDescription()"
- (ngModelChange)="formBrandDescription.set($event)"></textarea>
- </div>
- </div>
+                <div>
+                    <label class="admin-categories__form-label">Mô Tả Thương Hiệu</label>
+                    <textarea class="admin-categories__form-textarea" rows="3"
+                        placeholder="Giới thiệu ngắn về lịch sử và phong cách sáng tạo của nhà hương..."
+                        [ngModel]="formBrandDescription()"
+                        (ngModelChange)="formBrandDescription.set($event)"></textarea>
+                </div>
+            </div>
 
- <footer class="admin-categories__modal-footer">
- <button type="button" class="admin-categories__btn-modal-cancel font-label" (click)="closeModal()">
- Hủy bỏ
- </button>
- <button
- type="button"
- class="admin-categories__btn-modal-save font-label"
- [disabled]="isSaving()"
- (click)="saveBrand()">
- {{ isSaving() ? 'Đang lưu...' : 'Lưu Thương Hiệu' }}
- </button>
- </footer>
- </div>
- </div>
- }
+            <footer class="admin-categories__modal-footer">
+                <button type="button" class="admin-categories__btn-modal-cancel font-label" (click)="closeModal()">
+                    Hủy bỏ
+                </button>
+                <button type="button" class="admin-categories__btn-modal-save font-label" [disabled]="isSaving()"
+                    (click)="saveBrand()">
+                    {{ isSaving() ? 'Đang lưu...' : 'Lưu Thương Hiệu' }}
+                </button>
+            </footer>
+        </div>
+    </div>
+    }
 
- <!-- ==================== MODAL: CREATE / EDIT CATEGORY (ERD BẢNG 2.2 categories) ==================== -->
- @if (activeModal() === 'category') {
- <div class="admin-categories__modal-portal" role="dialog" aria-modal="true" aria-labelledby="modal-cat-title">
- <div class="admin-categories__modal-backdrop" (click)="closeModal()"></div>
- <div class="admin-categories__modal-card admin-categories__modal-card--medium">
- <header class="admin-categories__modal-header">
- <div>
- <span class="admin-categories__modal-eyebrow font-label">ERD Bảng 2.2 • categories</span>
- <h3 class="admin-categories__modal-title font-headline" id="modal-cat-title">
- {{ editingCategoryId() ? 'Chỉnh Sửa Danh Mục' : 'Thêm Danh Mục Mới' }}
- </h3>
- </div>
- <button type="button" class="admin-categories__modal-close-btn" (click)="closeModal()" aria-label="Đóng">
- <span class="material-symbols-outlined text-[24px]" aria-hidden="true">close</span>
- </button>
- </header>
+    <!-- ==================== MODAL: CREATE / EDIT CATEGORY (ERD BẢNG 2.2 categories) ==================== -->
+    @if (activeModal() === 'category') {
+    <div class="admin-categories__modal-portal" role="dialog" aria-modal="true" aria-labelledby="modal-cat-title">
+        <div class="admin-categories__modal-backdrop" (click)="closeModal()"></div>
+        <div class="admin-categories__modal-card admin-categories__modal-card--medium">
+            <header class="admin-categories__modal-header">
+                <div>
+                    <span class="admin-categories__modal-eyebrow font-label">ERD Bảng 2.2 • categories</span>
+                    <h3 class="admin-categories__modal-title font-headline" id="modal-cat-title">
+                        {{ editingCategoryId() ? 'Chỉnh Sửa Danh Mục' : 'Thêm Danh Mục Mới' }}
+                    </h3>
+                </div>
+                <button type="button" class="admin-categories__modal-close-btn" (click)="closeModal()"
+                    aria-label="Đóng">
+                    <span class="material-symbols-outlined text-[24px]" aria-hidden="true">close</span>
+                </button>
+            </header>
 
- <div class="admin-categories__modal-body font-label">
- <div>
- <label class="admin-categories__form-label">Tên Danh Mục (name) *</label>
- <input
- type="text"
- class="admin-categories__form-input"
- placeholder="Ví dụ: Nước Hoa Chiết Cao Cấp, Nước Hoa Niche..."
- [ngModel]="formCategoryName()"
- (ngModelChange)="formCategoryName.set($event)" />
- </div>
+            <div class="admin-categories__modal-body font-label">
+                <div>
+                    <label class="admin-categories__form-label">Tên Danh Mục (name) *</label>
+                    <input type="text" class="admin-categories__form-input"
+                        placeholder="Ví dụ: Nước Hoa Chiết Cao Cấp, Nước Hoa Niche..." [ngModel]="formCategoryName()"
+                        (ngModelChange)="formCategoryName.set($event)" />
+                </div>
 
- <div>
- <label class="admin-categories__form-label">Slug URL (để trống để tự sinh)</label>
- <input
- type="text"
- class="admin-categories__form-input font-mono"
- placeholder="nuoc-hoa-chiet-cao-cap"
- [ngModel]="formCategorySlug()"
- (ngModelChange)="formCategorySlug.set($event)" />
- </div>
+                <div>
+                    <label class="admin-categories__form-label">Slug URL (để trống để tự sinh)</label>
+                    <input type="text" class="admin-categories__form-input font-mono"
+                        placeholder="nuoc-hoa-chiet-cao-cap" [ngModel]="formCategorySlug()"
+                        (ngModelChange)="formCategorySlug.set($event)" />
+                </div>
 
- <div>
- <label class="admin-categories__form-label">Mô Tả Danh Mục</label>
- <textarea
- class="admin-categories__form-textarea"
- rows="3"
- placeholder="Mô tả ngắn gọn về nhóm sản phẩm thuộc danh mục này..."
- [ngModel]="formCategoryDescription()"
- (ngModelChange)="formCategoryDescription.set($event)"></textarea>
- </div>
- </div>
+                <div>
+                    <label class="admin-categories__form-label">Mô Tả Danh Mục</label>
+                    <textarea class="admin-categories__form-textarea" rows="3"
+                        placeholder="Mô tả ngắn gọn về nhóm sản phẩm thuộc danh mục này..."
+                        [ngModel]="formCategoryDescription()"
+                        (ngModelChange)="formCategoryDescription.set($event)"></textarea>
+                </div>
+            </div>
 
- <footer class="admin-categories__modal-footer">
- <button type="button" class="admin-categories__btn-modal-cancel font-label" (click)="closeModal()">
- Hủy bỏ
- </button>
- <button
- type="button"
- class="admin-categories__btn-modal-save font-label"
- [disabled]="isSaving()"
- (click)="saveCategory()">
- {{ isSaving() ? 'Đang lưu...' : 'Lưu Danh Mục' }}
- </button>
- </footer>
- </div>
- </div>
- }
+            <footer class="admin-categories__modal-footer">
+                <button type="button" class="admin-categories__btn-modal-cancel font-label" (click)="closeModal()">
+                    Hủy bỏ
+                </button>
+                <button type="button" class="admin-categories__btn-modal-save font-label" [disabled]="isSaving()"
+                    (click)="saveCategory()">
+                    {{ isSaving() ? 'Đang lưu...' : 'Lưu Danh Mục' }}
+                </button>
+            </footer>
+        </div>
+    </div>
+    }
 
- <!-- ==================== MODAL: CREATE / EDIT FRAGRANCE GROUP (ERD BẢNG 2.7 fragrance_group) ==================== -->
- @if (activeModal() === 'group') {
- <div class="admin-categories__modal-portal" role="dialog" aria-modal="true" aria-labelledby="modal-group-title">
- <div class="admin-categories__modal-backdrop" (click)="closeModal()"></div>
- <div class="admin-categories__modal-card admin-categories__modal-card--medium">
- <header class="admin-categories__modal-header">
- <div>
- <span class="admin-categories__modal-eyebrow font-label">ERD Bảng 2.7 • fragrance_group</span>
- <h3 class="admin-categories__modal-title font-headline" id="modal-group-title">
- {{ editingGroupId() ? 'Chỉnh Sửa Nhóm Hương' : 'Thêm Nhóm Hương Mới' }}
- </h3>
- </div>
- <button type="button" class="admin-categories__modal-close-btn" (click)="closeModal()" aria-label="Đóng">
- <span class="material-symbols-outlined text-[24px]" aria-hidden="true">close</span>
- </button>
- </header>
+    <!-- ==================== MODAL: CREATE / EDIT FRAGRANCE GROUP (ERD BẢNG 2.7 fragrance_group) ==================== -->
+    @if (activeModal() === 'group') {
+    <div class="admin-categories__modal-portal" role="dialog" aria-modal="true" aria-labelledby="modal-group-title">
+        <div class="admin-categories__modal-backdrop" (click)="closeModal()"></div>
+        <div class="admin-categories__modal-card admin-categories__modal-card--medium">
+            <header class="admin-categories__modal-header">
+                <div>
+                    <span class="admin-categories__modal-eyebrow font-label">ERD Bảng 2.7 • fragrance_group</span>
+                    <h3 class="admin-categories__modal-title font-headline" id="modal-group-title">
+                        {{ editingGroupId() ? 'Chỉnh Sửa Nhóm Hương' : 'Thêm Nhóm Hương Mới' }}
+                    </h3>
+                </div>
+                <button type="button" class="admin-categories__modal-close-btn" (click)="closeModal()"
+                    aria-label="Đóng">
+                    <span class="material-symbols-outlined text-[24px]" aria-hidden="true">close</span>
+                </button>
+            </header>
 
- <div class="admin-categories__modal-body font-label">
- <div>
- <label class="admin-categories__form-label">Tên Nhóm Hương *</label>
- <input
- type="text"
- class="admin-categories__form-input"
- placeholder="Ví dụ: Gỗ quý, Hoa cỏ, Cam chanh, Phương Đông..."
- [ngModel]="formGroupName()"
- (ngModelChange)="formGroupName.set($event)" />
- </div>
+            <div class="admin-categories__modal-body font-label">
+                <div>
+                    <label class="admin-categories__form-label">Tên Nhóm Hương *</label>
+                    <input type="text" class="admin-categories__form-input"
+                        placeholder="Ví dụ: Gỗ quý, Hoa cỏ, Cam chanh, Phương Đông..." [ngModel]="formGroupName()"
+                        (ngModelChange)="formGroupName.set($event)" />
+                </div>
 
- <div>
- <label class="admin-categories__form-label">Slug URL (để trống để tự sinh)</label>
- <input
- type="text"
- class="admin-categories__form-input font-mono"
- placeholder="woody, floral, citrus..."
- [ngModel]="formGroupSlug()"
- (ngModelChange)="formGroupSlug.set($event)" />
- </div>
- </div>
+                <div>
+                    <label class="admin-categories__form-label">Slug URL (để trống để tự sinh)</label>
+                    <input type="text" class="admin-categories__form-input font-mono"
+                        placeholder="woody, floral, citrus..." [ngModel]="formGroupSlug()"
+                        (ngModelChange)="formGroupSlug.set($event)" />
+                </div>
+            </div>
 
- <footer class="admin-categories__modal-footer">
- <button type="button" class="admin-categories__btn-modal-cancel font-label" (click)="closeModal()">
- Hủy bỏ
- </button>
- <button
- type="button"
- class="admin-categories__btn-modal-save font-label"
- [disabled]="isSaving()"
- (click)="saveGroup()">
- {{ isSaving() ? 'Đang lưu...' : 'Lưu Nhóm Hương' }}
- </button>
- </footer>
- </div>
- </div>
- }
+            <footer class="admin-categories__modal-footer">
+                <button type="button" class="admin-categories__btn-modal-cancel font-label" (click)="closeModal()">
+                    Hủy bỏ
+                </button>
+                <button type="button" class="admin-categories__btn-modal-save font-label" [disabled]="isSaving()"
+                    (click)="saveGroup()">
+                    {{ isSaving() ? 'Đang lưu...' : 'Lưu Nhóm Hương' }}
+                </button>
+            </footer>
+        </div>
+    </div>
+    }
 
- <!-- ==================== MODAL: CREATE / EDIT FRAGRANCE NOTE (ERD BẢNG 2.6 fragrance) ==================== -->
- @if (activeModal() === 'note') {
- <div class="admin-categories__modal-portal" role="dialog" aria-modal="true" aria-labelledby="modal-note-title">
- <div class="admin-categories__modal-backdrop" (click)="closeModal()"></div>
- <div class="admin-categories__modal-card admin-categories__modal-card--medium">
- <header class="admin-categories__modal-header">
- <div>
- <span class="admin-categories__modal-eyebrow font-label">ERD Bảng 2.6 • fragrance</span>
- <h3 class="admin-categories__modal-title font-headline" id="modal-note-title">
- {{ editingNoteId() ? 'Chỉnh Sửa Nốt Hương' : 'Thêm Nốt Hương Mới' }}
- </h3>
- </div>
- <button type="button" class="admin-categories__modal-close-btn" (click)="closeModal()" aria-label="Đóng">
- <span class="material-symbols-outlined text-[24px]" aria-hidden="true">close</span>
- </button>
- </header>
+    <!-- ==================== MODAL: CREATE / EDIT FRAGRANCE NOTE (ERD BẢNG 2.6 fragrance) ==================== -->
+    @if (activeModal() === 'note') {
+    <div class="admin-categories__modal-portal" role="dialog" aria-modal="true" aria-labelledby="modal-note-title">
+        <div class="admin-categories__modal-backdrop" (click)="closeModal()"></div>
+        <div class="admin-categories__modal-card admin-categories__modal-card--medium">
+            <header class="admin-categories__modal-header">
+                <div>
+                    <span class="admin-categories__modal-eyebrow font-label">ERD Bảng 2.6 • fragrance</span>
+                    <h3 class="admin-categories__modal-title font-headline" id="modal-note-title">
+                        {{ editingNoteId() ? 'Chỉnh Sửa Nốt Hương' : 'Thêm Nốt Hương Mới' }}
+                    </h3>
+                </div>
+                <button type="button" class="admin-categories__modal-close-btn" (click)="closeModal()"
+                    aria-label="Đóng">
+                    <span class="material-symbols-outlined text-[24px]" aria-hidden="true">close</span>
+                </button>
+            </header>
 
- <div class="admin-categories__modal-body font-label">
- <div>
- <label class="admin-categories__form-label">Tên Nốt Hương (name - UNIQUE) *</label>
- <input
- type="text"
- class="admin-categories__form-input"
- placeholder="Ví dụ: Hoa hồng tháng Năm, Gỗ đàn hương, Cam Bergamot..."
- [ngModel]="formNoteName()"
- (ngModelChange)="formNoteName.set($event)" />
- </div>
+            <div class="admin-categories__modal-body font-label">
+                <div>
+                    <label class="admin-categories__form-label">Tên Nốt Hương (name - UNIQUE) *</label>
+                    <input type="text" class="admin-categories__form-input"
+                        placeholder="Ví dụ: Hoa hồng tháng Năm, Gỗ đàn hương, Cam Bergamot..."
+                        [ngModel]="formNoteName()" (ngModelChange)="formNoteName.set($event)" />
+                </div>
 
- <div>
- <label class="admin-categories__form-label">Tầng Hương Mặc Định</label>
- <select
- class="admin-categories__form-select"
- [ngModel]="formNoteLayer()"
- (ngModelChange)="formNoteLayer.set($event)">
- <option value="TOP">Hương Đầu (TOP)</option>
- <option value="HEART">Hương Giữa (HEART)</option>
- <option value="BASE">Hương Đáy (BASE)</option>
- </select>
- </div>
+                <div>
+                    <label class="admin-categories__form-label">Tầng Hương Mặc Định</label>
+                    <select class="admin-categories__form-select" [ngModel]="formNoteLayer()"
+                        (ngModelChange)="formNoteLayer.set($event)">
+                        <option value="TOP">Hương Đầu (TOP)</option>
+                        <option value="HEART">Hương Giữa (HEART)</option>
+                        <option value="BASE">Hương Đáy (BASE)</option>
+                    </select>
+                </div>
 
- <div>
- <label class="admin-categories__form-label">Thuộc Nhóm Hương *</label>
- <select
- class="admin-categories__form-select"
- [ngModel]="formNoteGroupId()"
- (ngModelChange)="formNoteGroupId.set($event)">
- @for (g of fragranceGroups(); track g.id) {
- <option [value]="g.id">{{ g.name }} ({{ g.slug }})</option>
- }
- </select>
- </div>
- </div>
+                <div>
+                    <label class="admin-categories__form-label">Thuộc Nhóm Hương *</label>
+                    <select class="admin-categories__form-select" [ngModel]="formNoteGroupId()"
+                        (ngModelChange)="formNoteGroupId.set($event)">
+                        @for (g of fragranceGroups(); track g.id) {
+                        <option [value]="g.id">{{ g.name }} ({{ g.slug }})</option>
+                        }
+                    </select>
+                </div>
+            </div>
 
- <footer class="admin-categories__modal-footer">
- <button type="button" class="admin-categories__btn-modal-cancel font-label" (click)="closeModal()">
- Hủy bỏ
- </button>
- <button
- type="button"
- class="admin-categories__btn-modal-save font-label"
- [disabled]="isSaving()"
- (click)="saveNote()">
- {{ isSaving() ? 'Đang lưu...' : 'Lưu Nốt Hương' }}
- </button>
- </footer>
- </div>
- </div>
- }
+            <footer class="admin-categories__modal-footer">
+                <button type="button" class="admin-categories__btn-modal-cancel font-label" (click)="closeModal()">
+                    Hủy bỏ
+                </button>
+                <button type="button" class="admin-categories__btn-modal-save font-label" [disabled]="isSaving()"
+                    (click)="saveNote()">
+                    {{ isSaving() ? 'Đang lưu...' : 'Lưu Nốt Hương' }}
+                </button>
+            </footer>
+        </div>
+    </div>
+    }
 
- <!-- Toast Notification -->
- @if (toastMessage()) {
- <div class="admin-categories__toast-portal" role="status" aria-live="polite">
- <span class="material-symbols-outlined text-[20px] text-tertiary" aria-hidden="true">check_circle</span>
- <span>{{ toastMessage() }}</span>
- </div>
- }
+    <!-- Toast Notification -->
+    @if (toastMessage()) {
+    <div class="admin-categories__toast-portal" role="status" aria-live="polite">
+        <span class="material-symbols-outlined text-[20px] text-tertiary" aria-hidden="true">check_circle</span>
+        <span>{{ toastMessage() }}</span>
+    </div>
+    }
 </div>

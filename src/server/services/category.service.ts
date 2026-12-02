@@ -1,10 +1,59 @@
 /**
  * @file category.service.ts
- * @description Service xử lý CRUD danh mục sản phẩm thương mại (ERD Bảng 2.2: categories) từ MongoDB.
+ * @description Service xử lý CRUD danh mục sản phẩm theo giới tính (ERD Bảng 2.2: categories) từ MongoDB.
  */
 
 import { CategoryModel, ICategory } from '../models';
 import { AppError } from '../middlewares/error.middleware';
+
+export interface SeedCategoryItem {
+  id: string;
+  name: string;
+  slug: string;
+  description: string;
+  isActive: boolean;
+}
+
+/** 3 Danh mục giới tính chuẩn ERD Bảng 2.2 (categories) */
+export const DEFAULT_GENDER_CATEGORIES: SeedCategoryItem[] = [
+  {
+    id: 'CAT-MEN',
+    name: 'Nước Hoa Nam',
+    slug: 'nuoc-hoa-nam',
+    description: 'Tuyển chọn nước hoa nam chính hãng và bản chiết chuẩn phòng lab',
+    isActive: true,
+  },
+  {
+    id: 'CAT-WOMEN',
+    name: 'Nước Hoa Nữ',
+    slug: 'nuoc-hoa-nu',
+    description: 'Tuyển chọn nước hoa nữ chính hãng và bản chiết tinh tế',
+    isActive: true,
+  },
+  {
+    id: 'CAT-UNISEX',
+    name: 'Nước Hoa Unisex',
+    slug: 'nuoc-hoa-unisex',
+    description: 'Những mùi hương phi giới tính phóng khoáng, đậm cá tính riêng',
+    isActive: true,
+  },
+];
+
+/** Ánh xạ giá trị giới tính sản phẩm sang mã danh mục chuẩn (CAT-MEN / CAT-WOMEN / CAT-UNISEX) */
+export function resolveCategoryIdByGender(gender?: string): string {
+  const normalized = (gender || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim()
+    .toLowerCase();
+  if (normalized === 'men' || normalized === 'male' || normalized === 'nam') {
+    return 'CAT-MEN';
+  }
+  if (normalized === 'women' || normalized === 'female' || normalized === 'nu') {
+    return 'CAT-WOMEN';
+  }
+  return 'CAT-UNISEX';
+}
 
 function slugifyVietnamese(text: string): string {
   return text
@@ -18,7 +67,19 @@ function slugifyVietnamese(text: string): string {
 }
 
 export class CategoryService {
+  async ensureSeeded(): Promise<void> {
+    if (typeof CategoryModel.countDocuments !== 'function') return;
+    const count = await CategoryModel.countDocuments();
+    if (count > 0) return;
+    try {
+      await CategoryModel.insertMany(DEFAULT_GENDER_CATEGORIES, { ordered: false });
+    } catch {
+      // Bỏ qua lỗi trùng khóa khi nhiều request đồng thời khởi tạo seed
+    }
+  }
+
   async getCategories(includeInactive = false): Promise<ICategory[]> {
+    await this.ensureSeeded();
     const query = includeInactive ? {} : { isActive: true };
     const categories = await CategoryModel.find(query).sort({ name: 1 }).lean();
     return categories as unknown as ICategory[];

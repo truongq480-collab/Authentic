@@ -6,8 +6,9 @@ import { DecimalPipe, NgOptimizedImage } from '@angular/common';
 import { ApiService } from '../../../core/services/api.service';
 import { CartService } from '../../../core/services/cart.service';
 import { WishlistService } from '../../../core/services/wishlist.service';
-import { Product, PerfumeVariant, ScentFamily } from '../../../core/models/product.model';
+import { Product, PerfumeVariant } from '../../../core/models/product.model';
 import { BrandInfo } from '../../../core/models/brand.model';
+import { Category } from '../../../core/models/category.model';
 import { FragranceGroup } from '../../../core/models/fragrance-group.model';
 import { FragranceNote } from '../../../core/models/fragrance.model';
 import { isProductMatchSearch } from '../../../core/utils/vietnamese-search.util';
@@ -17,7 +18,7 @@ import { QuickAddTrayComponent } from '../../../shared/components/quick-add-tray
 export interface FilterChip {
   id: string;
   label: string;
-  type: 'brand' | 'gender' | 'concentration' | 'scentFamily' | 'price' | 'size' | 'productType' | 'search';
+  type: 'brand' | 'category' | 'gender' | 'concentration' | 'scentFamily' | 'price' | 'size' | 'productType' | 'search';
 }
 
 @Component({
@@ -42,6 +43,7 @@ export class ProductListComponent implements OnInit {
   readonly selectedBrands = signal<string[]>([]);
   readonly selectedProductTypes = signal<string[]>([]);
   readonly selectedConcentrations = signal<string[]>([]);
+  readonly selectedCategory = signal<string>('all');
   readonly selectedGender = signal<string>('all');
   readonly selectedScentFamilies = signal<string[]>([]);
   readonly selectedPriceRange = signal<string>('all');
@@ -115,9 +117,24 @@ export class ProductListComponent implements OnInit {
   readonly isFilterDrawerOpen = signal<boolean>(false);
   readonly cartToast = signal<string | null>(null);
 
-  // Dữ liệu động từ bảng fragrance_group (ERD 2.7) & fragrance (ERD 2.6)
+  // Dữ liệu động từ bảng categories (ERD 2.2), fragrance_group (ERD 2.7) & fragrance (ERD 2.6)
+  readonly dbCategories = signal<Category[]>([]);
   readonly fragranceGroups = signal<FragranceGroup[]>([]);
   readonly fragranceNotes = signal<FragranceNote[]>([]);
+
+  // Danh sách danh mục động từ bảng ERD 2.2 categories (Nam, Nữ, Unisex...)
+  readonly categoryList = computed<Category[]>(() => {
+    const cats = this.dbCategories();
+    if (cats.length > 0) {
+      const order: Record<string, number> = { 'CAT-MEN': 1, 'CAT-WOMEN': 2, 'CAT-UNISEX': 3 };
+      return [...cats].sort((a, b) => (order[a.id] ?? 99) - (order[b.id] ?? 99) || a.name.localeCompare(b.name, 'vi'));
+    }
+    return [
+      { id: 'CAT-MEN', name: 'Nước Hoa Nam', slug: 'nuoc-hoa-nam', isActive: true },
+      { id: 'CAT-WOMEN', name: 'Nước Hoa Nữ', slug: 'nuoc-hoa-nu', isActive: true },
+      { id: 'CAT-UNISEX', name: 'Nước Hoa Unisex', slug: 'nuoc-hoa-unisex', isActive: true },
+    ];
+  });
 
   // Danh mục nhóm hương động từ DB (fallback 6 nhóm cơ bản khi API chưa kịp trả về)
   readonly scentFamilyList = computed<{ id: string; key: string; label: string }[]>(() => {
@@ -165,7 +182,12 @@ export class ProductListComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    // Nạp danh mục Nhóm hương (ERD 2.7) & Nốt hương (ERD 2.6) từ MongoDB
+    // Nạp danh mục sản phẩm (ERD 2.2), Nhóm hương (ERD 2.7) & Nốt hương (ERD 2.6) từ MongoDB
+    this.apiService
+      .getCategories(false)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((cats) => this.dbCategories.set(cats || []));
+
     this.apiService
       .getFragranceGroups(false)
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -184,6 +206,14 @@ export class ProductListComponent implements OnInit {
         if (queryText !== undefined) {
           this.searchQuery.set(queryText);
         }
+        if (params['category']) {
+          this.selectedCategory.set(String(params['category']).trim());
+        } else if (params['gender']) {
+          const g = String(params['gender']).toLowerCase();
+          if (g === 'nam' || g === 'men') this.selectedCategory.set('CAT-MEN');
+          else if (g === 'nu' || g === 'nữ' || g === 'women') this.selectedCategory.set('CAT-WOMEN');
+          else this.selectedCategory.set('CAT-UNISEX');
+        }
         if (params['group']) {
           const gParam = params['group'];
           const slugs = (Array.isArray(gParam) ? gParam : String(gParam).split(','))
@@ -194,12 +224,6 @@ export class ProductListComponent implements OnInit {
         if (params['brand']) {
           const b = params['brand'];
           this.selectedBrands.set(Array.isArray(b) ? b : b.split(','));
-        }
-        if (params['gender']) {
-          const g = params['gender'].toLowerCase();
-          if (g === 'nam' || g === 'men') this.selectedGender.set('Men');
-          else if (g === 'nu' || g === 'nữ' || g === 'women') this.selectedGender.set('Women');
-          else this.selectedGender.set('Unisex');
         }
         if (params['concentration']) {
           const c = params['concentration'];
@@ -228,6 +252,14 @@ export class ProductListComponent implements OnInit {
       });
     }
 
+    if (this.selectedCategory() !== 'all') {
+      const cat = this.resolveCategoryByKey(this.selectedCategory());
+      chips.push({
+        id: 'category',
+        label: `Danh mục: ${cat?.name || this.selectedCategory()}`,
+        type: 'category',
+      });
+    }
     if (this.selectedGender() !== 'all') {
       const gLabel = this.selectedGender() === 'Men' ? 'Nam' : this.selectedGender() === 'Women' ? 'Nữ' : 'Unisex';
       chips.push({ id: 'gender', label: `Giới tính: ${gLabel}`, type: 'gender' });
@@ -289,7 +321,13 @@ export class ProductListComponent implements OnInit {
       list = list.filter((p) => selected.includes(p.brand.toLowerCase()));
     }
 
-    // Lọc theo giới tính
+    // Lọc theo danh mục ERD 2.2 (categories: Nước Hoa Nam / Nữ / Unisex...)
+    if (this.selectedCategory() !== 'all') {
+      const key = this.selectedCategory();
+      list = list.filter((p) => this.doesProductMatchCategory(p, key));
+    }
+
+    // Lọc theo giới tính (tương thích ngược)
     if (this.selectedGender() !== 'all') {
       list = list.filter((p) => p.gender === this.selectedGender() || p.gender === 'Unisex');
     }
@@ -495,6 +533,53 @@ export class ProductListComponent implements OnInit {
     return (product.scentFamily || []).some((fam) => fam.toLowerCase() === slug);
   }
 
+  resolveCategoryByKey(key: string): Category | undefined {
+    const normalized = key.trim().toLowerCase();
+    return this.categoryList().find(
+      (c) => c.id.toLowerCase() === normalized || c.slug.toLowerCase() === normalized
+    );
+  }
+
+  isCategorySelected(cat: Category): boolean {
+    const current = this.selectedCategory().trim().toLowerCase();
+    if (current === 'all') return false;
+    return current === cat.id.toLowerCase() || current === cat.slug.toLowerCase();
+  }
+
+  doesProductMatchCategory(product: Product, categoryIdOrSlug: string): boolean {
+    const matched = this.resolveCategoryByKey(categoryIdOrSlug);
+    const targetId = (matched?.id || categoryIdOrSlug).toUpperCase();
+
+    if (product.categoryId && product.categoryId.toUpperCase() === targetId) {
+      return true;
+    }
+
+    // Fallback tương thích theo trường gender nếu bản ghi chưa gán categoryId
+    const gender = (product.gender || '').toLowerCase();
+    if (targetId === 'CAT-MEN') return gender === 'men' || gender === 'nam' || gender === 'male';
+    if (targetId === 'CAT-WOMEN') return gender === 'women' || gender === 'nữ' || gender === 'nu' || gender === 'female';
+    if (targetId === 'CAT-UNISEX') return gender === 'unisex';
+    return false;
+  }
+
+  getCategoryCount(cat: Category): number {
+    return this.allProducts().filter((p) => p.isActive && this.doesProductMatchCategory(p, cat.id)).length;
+  }
+
+  toggleCategory(cat: Category): void {
+    const nextValue = this.isCategorySelected(cat) ? 'all' : cat.slug;
+    this.selectedCategory.set(nextValue);
+    this.selectedGender.set('all');
+    this.currentPage.set(1);
+    this.router.navigate([], {
+      queryParams: {
+        category: nextValue === 'all' ? null : nextValue,
+        gender: null,
+      },
+      queryParamsHandling: 'merge',
+    });
+  }
+
   getScentFamilyCount(groupSlugOrId: string): number {
     return this.allProducts().filter(
       (p) => p.isActive && this.doesProductMatchFragranceGroup(p, groupSlugOrId)
@@ -590,6 +675,13 @@ export class ProductListComponent implements OnInit {
       this.onClearSearch();
       return;
     }
+    if (chip.type === 'category') {
+      this.selectedCategory.set('all');
+      this.router.navigate([], {
+        queryParams: { category: null, gender: null },
+        queryParamsHandling: 'merge',
+      });
+    }
     if (chip.type === 'gender') this.selectedGender.set('all');
     if (chip.type === 'scentFamily') {
       const fam = chip.id.replace('scentFamily-', '');
@@ -614,6 +706,7 @@ export class ProductListComponent implements OnInit {
 
   clearAllFilters(): void {
     this.selectedBrands.set([]);
+    this.selectedCategory.set('all');
     this.selectedGender.set('all');
     this.selectedConcentrations.set([]);
     this.selectedScentFamilies.set([]);

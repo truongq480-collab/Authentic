@@ -216,35 +216,27 @@ export class CategoriesAndNotesComponent implements OnInit {
   readonly categoryStatusFilter = signal<'all' | 'active' | 'hidden'>('all');
 
   /**
-   * Đếm số sản phẩm thực tế thuộc từng danh mục:
-   * - Các danh mục chuẩn: đếm theo khóa ngoại `product.categoryId`.
-   * - Riêng `CAT-FULLBOX` (Nước Hoa Nguyên Seal): tổng hợp tất cả sản phẩm có
-   *   `categoryId === 'CAT-FULLBOX'` HOẶC sở hữu biến thể nguyên chai (`!v.isDecant` hoặc `volumeMl >= 50`, như 50ml / 100ml),
-   *   đồng bộ hoàn toàn với logic lọc Fullbox trên Storefront (`ProductListComponent`).
+   * Đếm số sản phẩm thực tế thuộc từng danh mục (ERD Bảng 2.2 categories: Nam / Nữ / Unisex).
    */
   readonly categoryProductCounts = computed<Record<string, number>>(() => {
     const counts: Record<string, number> = {};
-    let fullboxCount = 0;
 
     for (const p of this.rawProducts()) {
       const raw = p as unknown as Record<string, unknown>;
-      const catId = typeof raw['categoryId'] === 'string' ? raw['categoryId'] : '';
-      if (catId && catId !== 'CAT-FULLBOX') {
-        counts[catId] = (counts[catId] || 0) + 1;
+      const explicitCatId = typeof raw['categoryId'] === 'string' ? raw['categoryId'].trim() : '';
+      let catId = explicitCatId;
+      if (!catId) {
+        const g = (p.gender || '').toLowerCase();
+        catId =
+          g === 'men' || g === 'nam' || g === 'male'
+            ? 'CAT-MEN'
+            : g === 'women' || g === 'nữ' || g === 'nu' || g === 'female'
+              ? 'CAT-WOMEN'
+              : 'CAT-UNISEX';
       }
-
-      const isPerfumeItem = catId !== 'CAT-COFFRET' && catId !== 'CAT-ACCESSORY';
-      const hasFullboxVariant =
-        isPerfumeItem &&
-        (p.variants || []).some(
-          (v) => v.isDecant === false || (typeof v.volumeMl === 'number' && v.volumeMl >= 50)
-        );
-      if (catId === 'CAT-FULLBOX' || hasFullboxVariant) {
-        fullboxCount += 1;
-      }
+      counts[catId] = (counts[catId] || 0) + 1;
     }
 
-    counts['CAT-FULLBOX'] = fullboxCount;
     return counts;
   });
 

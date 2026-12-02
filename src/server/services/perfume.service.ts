@@ -5,6 +5,7 @@
 
 import { PerfumeModel, IPerfume, IPerfumeVariant, PerfumeConcentration, PerfumeGender, ScentFamily } from '../models';
 import { AppError } from '../middlewares/error.middleware';
+import { resolveCategoryIdByGender } from './category.service';
 
 export interface PerfumeFilterOptions {
   search?: string;
@@ -313,7 +314,7 @@ export class PerfumeService {
       name,
       slug,
       brand,
-      categoryId: payload.categoryId || undefined,
+      categoryId: payload.categoryId || resolveCategoryIdByGender(payload.gender),
       concentration: payload.concentration || 'EDP',
       gender: payload.gender || 'Unisex',
       origin: payload.origin || 'Pháp',
@@ -349,7 +350,11 @@ export class PerfumeService {
 
     if (payload.name !== undefined) perfume.name = payload.name.trim();
     if (payload.brand !== undefined) perfume.brand = payload.brand.trim();
-    if (payload.categoryId !== undefined) perfume.categoryId = payload.categoryId || undefined;
+    if (payload.categoryId !== undefined) {
+      perfume.categoryId = payload.categoryId || resolveCategoryIdByGender(payload.gender ?? perfume.gender);
+    } else if (payload.gender !== undefined) {
+      perfume.categoryId = resolveCategoryIdByGender(payload.gender);
+    }
     if (payload.concentration !== undefined) perfume.concentration = payload.concentration;
     if (payload.gender !== undefined) perfume.gender = payload.gender;
     if (payload.origin !== undefined) perfume.origin = payload.origin;

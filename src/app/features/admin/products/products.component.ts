@@ -473,7 +473,7 @@ export class ProductsComponent implements OnInit {
         this.drawerBaseNotes.set([]);
       } else {
         this.drawerBrand.set('');
-        this.drawerCategoryId.set('CAT-DECANT');
+        this.drawerCategoryId.set('CAT-UNISEX');
         this.drawerConcentration.set('EDP');
         this.drawerGender.set('UNISEX');
         this.drawerVariants.set([
@@ -698,12 +698,14 @@ export class ProductsComponent implements OnInit {
       finalDescription = 'Hương thơm chế tác cao cấp.';
     }
 
+    const fallbackGenderCatId =
+      apiGender === 'Men' ? 'CAT-MEN' : apiGender === 'Women' ? 'CAT-WOMEN' : 'CAT-UNISEX';
     const finalCategoryId =
       type === 'coffret'
         ? 'CAT-COFFRET'
         : type === 'accessories'
           ? 'CAT-ACCESSORY'
-          : this.drawerCategoryId() || 'CAT-DECANT';
+          : this.drawerCategoryId() || fallbackGenderCatId;
 
     const payload: Record<string, unknown> = {
       name: this.drawerName().trim(),

@@ -268,7 +268,7 @@
 
       <div class="cat-spotlight__grid">
         @for (cat of categories(); track cat.id) {
-          <a [routerLink]="['/products']" [queryParams]="cat.queryParam" class="cat-spotlight__card">
+          <a [routerLink]="cat.route ? [cat.route] : ['/products']" [queryParams]="cat.queryParam" class="cat-spotlight__card">
             <div class="cat-spotlight__media">
               <img [ngSrc]="cat.image" [alt]="cat.name" class="cat-spotlight__img" fill />
               <div class="cat-spotlight__overlay"></div>

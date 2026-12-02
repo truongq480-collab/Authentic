@@ -7,6 +7,7 @@ import { CurrencyVndPipe } from '../../shared/pipes/currency-vnd.pipe';
 import { CartService } from '../../core/services/cart.service';
 import { ApiService } from '../../core/services/api.service';
 import { CustomerReview } from '../../core/models/review.model';
+import { Category } from '../../core/models/category.model';
 import {
   BestsellerProduct,
   CategorySpotlight,
@@ -45,14 +46,23 @@ export class HomeComponent {
   private readonly apiService = inject(ApiService);
 
   constructor() {
-    // Tải đánh giá đã duyệt từ MongoDB (Bảng 3.5 & 3.6 ERD)
+    // Tải đánh giá đã duyệt (Bảng 3.5 & 3.6 ERD) và danh mục giới tính (Bảng 2.2 ERD) từ MongoDB
     this.apiService
       .getAllReviews('approved')
       .pipe(take(1))
       .subscribe((reviews) => {
         this.approvedReviews.set(reviews || []);
       });
+
+    this.apiService
+      .getCategories(false)
+      .pipe(take(1))
+      .subscribe((cats) => {
+        this.dbCategories.set(cats || []);
+      });
   }
+
+  readonly dbCategories = signal<Category[]>([]);
 
   /** URL ảnh Hero Baccarat 540 chính */
   readonly heroMainImage =
@@ -93,45 +103,48 @@ export class HomeComponent {
 
     const matchGender = (g: string | undefined, targets: string[]) =>
       targets.includes((g || '').toLowerCase());
-    const men = prods.filter((p) => matchGender(p.gender, ['nam', 'men', 'male']));
-    const women = prods.filter((p) => matchGender(p.gender, ['nữ', 'nu', 'women', 'female']));
-    const unisex = prods.filter((p) => matchGender(p.gender, ['unisex']));
-    const extrait = prods.filter((p) =>
-      (p.concentration || '').toLowerCase().includes('extrait')
-    );
+    const men = prods.filter((p) => p.categoryId === 'CAT-MEN' || matchGender(p.gender, ['nam', 'men', 'male']));
+    const women = prods.filter((p) => p.categoryId === 'CAT-WOMEN' || matchGender(p.gender, ['nữ', 'nu', 'women', 'female']));
+    const unisex = prods.filter((p) => p.categoryId === 'CAT-UNISEX' || matchGender(p.gender, ['unisex']));
+
+    const cats = this.dbCategories();
+    const catMen = cats.find((c) => c.id === 'CAT-MEN');
+    const catWomen = cats.find((c) => c.id === 'CAT-WOMEN');
+    const catUnisex = cats.find((c) => c.id === 'CAT-UNISEX');
 
     return [
       {
-        id: 'cat-nam',
-        name: 'Khí Chất Nam Quyền Lực',
-        subtitle: 'Gỗ Tuyết Tùng Hun Khói, Trầm Hương, Da Thuộc Cổ Điển',
+        id: catMen?.id || 'CAT-MEN',
+        name: catMen?.name || 'Nước Hoa Nam',
+        subtitle: catMen?.description || 'Gỗ Tuyết Tùng Hun Khói, Trầm Hương, Da Thuộc Cổ Điển',
         countCta: men.length > 0 ? `Xem ${men.length} tác phẩm` : 'Khám phá ngay',
         image: pickImg(men, 0, '/images/hero-main-authentic.jpg'),
-        queryParam: { gender: 'Nam' },
+        queryParam: { category: catMen?.slug || 'nuoc-hoa-nam' },
       },
       {
-        id: 'cat-nu',
-        name: 'Kiêu Kỳ & Bí Ẩn Nữ',
-        subtitle: 'Hoa Hồng Thổ Nhĩ Kỳ, Vani Rượu Bourbon, Hoa Diên Vĩ',
+        id: catWomen?.id || 'CAT-WOMEN',
+        name: catWomen?.name || 'Nước Hoa Nữ',
+        subtitle: catWomen?.description || 'Hoa Hồng Thổ Nhĩ Kỳ, Vani Rượu Bourbon, Hoa Diên Vĩ',
         countCta: women.length > 0 ? `Xem ${women.length} tác phẩm` : 'Khám phá ngay',
         image: pickImg(women, 1, '/images/hero-decant-authentic.jpg'),
-        queryParam: { gender: 'Nữ' },
+        queryParam: { category: catWomen?.slug || 'nuoc-hoa-nu' },
       },
       {
-        id: 'cat-unisex',
-        name: 'Hơi Thở Tự Do Unisex',
-        subtitle: 'Cam Bergamot Calabria, Đàn Hương Úc, Xạ Hương Khoáng',
+        id: catUnisex?.id || 'CAT-UNISEX',
+        name: catUnisex?.name || 'Nước Hoa Unisex',
+        subtitle: catUnisex?.description || 'Cam Bergamot Calabria, Đàn Hương Úc, Xạ Hương Khoáng',
         countCta: unisex.length > 0 ? `Xem ${unisex.length} tác phẩm` : 'Khám phá ngay',
         image: pickImg(unisex, 2, '/images/promo-trio-authentic.jpg'),
-        queryParam: { gender: 'Unisex' },
+        queryParam: { category: catUnisex?.slug || 'nuoc-hoa-unisex' },
       },
       {
-        id: 'cat-haute',
-        name: 'Kiệt Tác Extrait Hiếm Có',
-        subtitle: 'Nồng độ tinh dầu cao lưu hương bền bỉ suốt ngày dài',
-        countCta: extrait.length > 0 ? `Xem ${extrait.length} tác phẩm` : `Xem ${prods.length} tác phẩm`,
-        image: pickImg(extrait, 3, '/images/hero-main-authentic.jpg'),
-        queryParam: extrait.length > 0 ? { concentration: 'Extrait de Parfum' } : {},
+        id: 'gift-sets',
+        name: 'Bộ Quà Tặng Chế Tác',
+        subtitle: 'Tự chọn hộp 3 ống chiết kèm thiệp viết tay và túi giấy Atelier',
+        countCta: 'Khám phá Bộ Quà Tặng',
+        image: '/images/promo-trio-authentic.jpg',
+        route: '/gifts',
+        queryParam: {},
       },
     ];
   });

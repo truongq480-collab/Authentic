@@ -25,6 +25,7 @@ export interface CategorySpotlight {
   subtitle: string;
   countCta: string;
   image: string;
+  route?: string;
   queryParam: Record<string, string>;
 }
 

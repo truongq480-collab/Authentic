@@ -1,7 +1,7 @@
 /**
  * @file category.model.ts
- * @description Mongoose Schema cho collection 'categories' (Danh mục định dạng sản phẩm thương mại).
- * Quản lý các nhóm: Nước hoa chiết (Decant Privé), Fullbox nguyên seal, Discovery Sets, Phụ kiện.
+ * @description Mongoose Schema cho collection 'categories' (ERD Bảng 2.2: categories).
+ * Quản lý danh mục nước hoa theo giới tính: Nước Hoa Nam, Nước Hoa Nữ, Nước Hoa Unisex.
  */
 
 import mongoose, { Schema, model, Model, Document } from 'mongoose';

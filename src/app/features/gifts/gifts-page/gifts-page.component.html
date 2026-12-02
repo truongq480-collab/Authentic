@@ -1,0 +1,456 @@
+<div class="gifts-page">
+  <!-- Toast phản hồi nhẹ nhàng -->
+  @if (toastMessage()) {
+    <div class="gifts-toast" role="status" aria-live="polite">
+      <span class="material-symbols-outlined gifts-toast__icon" aria-hidden="true">check_circle</span>
+      <span>{{ toastMessage() }}</span>
+    </div>
+  }
+
+  <!-- 1. EDITORIAL HERO -->
+  <section class="gifts-hero">
+    <div class="container gifts-hero__grid">
+      <div class="gifts-hero__copy">
+        <nav class="gifts-breadcrumb" aria-label="Đường dẫn">
+          <a routerLink="/" class="gifts-breadcrumb__link">TRANG CHỦ</a>
+          <span class="gifts-breadcrumb__sep">/</span>
+          <span class="gifts-breadcrumb__current">BỘ QUÀ TẶNG</span>
+        </nav>
+
+        <p class="gifts-hero__eyebrow">L'ART D'OFFRIR • ATELIER GIFTING</p>
+        <h1 class="gifts-hero__title">Nghệ Thuật Trao Hương</h1>
+        <p class="gifts-hero__lead">
+          Tự tay chọn 3 mùi hương chiết 10ml từ chai gốc nguyên bản, đặt trong hộp sơn mài lót nhung
+          đen, niêm phong sáp đỏ và kèm thiệp viết tay mực nâu đồng cho người bạn trân quý.
+        </p>
+
+        <div class="gifts-hero__actions">
+          <button
+            type="button"
+            class="gifts-btn gifts-btn--primary"
+            (click)="scrollToSection('gift-builder')">
+            <span>Tự Thiết Kế Hộp 3 Ống</span>
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_downward</span>
+          </button>
+          <button
+            type="button"
+            class="gifts-btn gifts-btn--outline"
+            (click)="scrollToSection('curated-sets')">
+            <span>Xem Bộ Quà Gợi Ý</span>
+          </button>
+        </div>
+
+        <dl class="gifts-hero__facts">
+          <div class="gifts-hero__fact">
+            <dt>Miễn phí hộp sơn mài</dt>
+            <dd>Cho bộ quà từ 1.500.000₫</dd>
+          </div>
+          <div class="gifts-hero__fact">
+            <dt>Thiệp viết tay</dt>
+            <dd>Giấy mỹ thuật 350gsm miễn phí</dd>
+          </div>
+          <div class="gifts-hero__fact">
+            <dt>Giao lạnh 2 giờ</dt>
+            <dd>Nội thành TP.HCM &amp; Hà Nội</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="gifts-hero__media">
+        <div class="gifts-hero__frame">
+          <img
+            ngSrc="/images/promo-trio-authentic.jpg"
+            alt="Hộp quà tặng 3 ống chiết nước hoa Authentic Atelier"
+            width="820"
+            height="640"
+            priority
+            class="gifts-hero__img" />
+        </div>
+        <div class="gifts-hero__caption">
+          <span class="gifts-hero__caption-label">PHIÊN BẢN HỘP QUÀ ATELIER</span>
+          <span class="gifts-hero__caption-detail">3 ống 10ml chuẩn phòng lab • Kèm dấu sáp đỏ thủ công</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. BỘ QUÀ TẶNG CÓ SẴN TỪ ADMIN (NẾU CÓ CAT-COFFRET) -->
+  @if (adminGiftProducts().length > 0) {
+    <section class="gifts-section gifts-section--tinted" appScrollReveal>
+      <div class="container">
+        <header class="gifts-section__head">
+          <div>
+            <p class="gifts-section__eyebrow">PHIÊN BẢN PHÁT HÀNH TẠI SALON</p>
+            <h2 class="gifts-section__title">Hộp Quà Chính Hãng Có Sẵn</h2>
+          </div>
+          <p class="gifts-section__sub">
+            Các hộp Discovery Set và Gift Coffret nguyên bản từ hãng, sẵn sàng giao ngay trong ngày.
+          </p>
+        </header>
+
+        <div class="gifts-curated-grid">
+          @for (gift of adminGiftProducts(); track gift.id) {
+            <article class="gifts-card">
+              <div class="gifts-card__cover">
+                <img
+                  [ngSrc]="gift.thumbnail || '/images/promo-trio-authentic.jpg'"
+                  [alt]="gift.name"
+                  fill
+                  class="gifts-card__cover-img" />
+              </div>
+              <div class="gifts-card__body">
+                <span class="gifts-card__occasion">{{ gift.brand }}</span>
+                <h3 class="gifts-card__title">{{ gift.name }}</h3>
+                <p class="gifts-card__desc">{{ gift.description }}</p>
+                <div class="gifts-card__footer">
+                  <div class="gifts-card__price-wrap">
+                    <span class="gifts-card__price-label">Giá trọn bộ</span>
+                    <strong class="gifts-card__price">{{ (gift.variants[0]?.price || gift.fullboxPrice) | currencyVnd }}</strong>
+                  </div>
+                  <button
+                    type="button"
+                    class="gifts-btn gifts-btn--primary gifts-btn--sm"
+                    (click)="addAdminGiftProductToCart(gift)">
+                    Thêm vào giỏ
+                  </button>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      </div>
+    </section>
+  }
+
+  <!-- 3. 3 TUYỂN TẬP HỘP QUÀ GỢI Ý THEO DỊP -->
+  <section id="curated-sets" class="gifts-section" appScrollReveal>
+    <div class="container">
+      <header class="gifts-section__head">
+        <div>
+          <p class="gifts-section__eyebrow">CURATED TRIO COFFRETS</p>
+          <h2 class="gifts-section__title">Tuyển Tập Hộp Quà 3 Ống Chiết</h2>
+        </div>
+        <p class="gifts-section__sub">
+          Mỗi hộp gồm 3 ống 10ml (~360 lần xịt) đã được phối hợp hài hòa theo từng dịp tặng —
+          chọn nhanh trong một chạm hoặc nạp vào khung tùy biến để đổi mùi theo ý thích.
+        </p>
+      </header>
+
+      <div class="gifts-curated-grid">
+        @for (box of curatedBoxes(); track box.config.id) {
+          <article class="gifts-card">
+            <div class="gifts-card__trio-strip">
+              @for (entry of box.items; track entry.product.id) {
+                <div class="gifts-card__trio-cell">
+                  <img
+                    [ngSrc]="entry.product.thumbnail || '/images/hero-main-authentic.jpg'"
+                    [alt]="entry.product.name"
+                    width="140"
+                    height="170"
+                    class="gifts-card__trio-img" />
+                  <span class="gifts-card__trio-brand">{{ entry.product.brand }}</span>
+                  <span class="gifts-card__trio-name">{{ entry.product.name }}</span>
+                </div>
+              }
+            </div>
+
+            <div class="gifts-card__body">
+              <span class="gifts-card__occasion">{{ box.config.occasionLabel }}</span>
+              <h3 class="gifts-card__title">{{ box.config.title }}</h3>
+              <p class="gifts-card__desc">{{ box.config.description }}</p>
+
+              <div class="gifts-card__meta">
+                <span>3 × 10ml chiết chuẩn phòng lab</span>
+                <span>Miễn phí hộp sơn mài &amp; thiệp viết tay</span>
+              </div>
+
+              <div class="gifts-card__footer">
+                <div class="gifts-card__price-wrap">
+                  <span class="gifts-card__price-label">Trọn bộ 3 ống</span>
+                  <strong class="gifts-card__price">{{ box.totalPrice | currencyVnd }}</strong>
+                </div>
+                <div class="gifts-card__btn-row">
+                  <button
+                    type="button"
+                    class="gifts-btn gifts-btn--ghost gifts-btn--sm"
+                    (click)="loadCuratedIntoBuilder(box)">
+                    Đổi mùi
+                  </button>
+                  <button
+                    type="button"
+                    class="gifts-btn gifts-btn--primary gifts-btn--sm"
+                    (click)="addCuratedBoxToCart(box)">
+                    Thêm trọn bộ
+                  </button>
+                </div>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. INTERACTIVE BUILDER: TỰ THIẾT KẾ HỘP QUÀ 3 ỐNG CHIẾT -->
+  <section id="gift-builder" class="gifts-section gifts-section--tinted" appScrollReveal>
+    <div class="container">
+      <header class="gifts-section__head">
+        <div>
+          <p class="gifts-section__eyebrow">BESPOKE DISCOVERY BOX</p>
+          <h2 class="gifts-section__title">Tự Thiết Kế Hộp Quà Của Riêng Bạn</h2>
+        </div>
+        <p class="gifts-section__sub">
+          Chọn 3 mùi hương bất kỳ từ danh mục bên trái, sau đó chọn kiểu hộp và ghi lời chúc cho tấm thiệp viết tay.
+        </p>
+      </header>
+
+      <div class="gifts-builder">
+        <!-- Cột trái: Danh sách nước hoa chọn lọc -->
+        <div class="gifts-builder__catalog">
+          <div class="gifts-builder__filter-bar" role="tablist" aria-label="Lọc mùi hương theo danh mục">
+            <button
+              type="button"
+              role="tab"
+              class="gifts-filter-tab"
+              [class.gifts-filter-tab--active]="selectedCategoryFilter() === 'all'"
+              (click)="selectedCategoryFilter.set('all')">
+              Tất cả ({{ builderCatalog().length }})
+            </button>
+            @for (cat of filterCategories(); track cat.id) {
+              <button
+                type="button"
+                role="tab"
+                class="gifts-filter-tab"
+                [class.gifts-filter-tab--active]="selectedCategoryFilter() === cat.id"
+                (click)="selectedCategoryFilter.set(cat.id)">
+                {{ cat.name }}
+              </button>
+            }
+          </div>
+
+          @if (filteredBuilderProducts().length === 0) {
+            <div class="gifts-builder__empty">
+              <p>Hiện chưa có sản phẩm nào trong danh mục này. Vui lòng chọn danh mục khác.</p>
+            </div>
+          } @else {
+            <div class="gifts-builder__grid">
+              @for (product of filteredBuilderProducts(); track product.id) {
+                @let slotPos = getSlotPosition(product.id);
+                @let variant = getPreferredGiftVariant(product);
+                <article
+                  class="gifts-pick-card"
+                  [class.gifts-pick-card--selected]="slotPos >= 0">
+                  <div class="gifts-pick-card__media">
+                    <img
+                      [ngSrc]="product.thumbnail || '/images/hero-main-authentic.jpg'"
+                      [alt]="product.name"
+                      width="120"
+                      height="148"
+                      class="gifts-pick-card__img" />
+                    @if (slotPos >= 0) {
+                      <span class="gifts-pick-card__slot-tag">ỐNG 0{{ slotPos + 1 }}</span>
+                    }
+                  </div>
+                  <div class="gifts-pick-card__info">
+                    <span class="gifts-pick-card__brand">{{ product.brand }}</span>
+                    <h3 class="gifts-pick-card__name">{{ product.name }}</h3>
+                    <p class="gifts-pick-card__notes">{{ getNotesPreview(product) }}</p>
+                    <div class="gifts-pick-card__bottom">
+                      <span class="gifts-pick-card__price">
+                        {{ variant.volumeMl }}ml · <strong>{{ variant.price | currencyVnd }}</strong>
+                      </span>
+                      <button
+                        type="button"
+                        class="gifts-pick-card__btn"
+                        [class.gifts-pick-card__btn--active]="slotPos >= 0"
+                        (click)="toggleProductInBox(product)">
+                        @if (slotPos >= 0) {
+                          <span>Bỏ chọn</span>
+                        } @else {
+                          <span>+ Chọn</span>
+                        }
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              }
+            </div>
+          }
+        </div>
+
+        <!-- Cột phải: Khay Hộp Quà & Thiệp Viết Tay (Sticky) -->
+        <aside class="gifts-builder__tray">
+          <div class="gifts-tray__head">
+            <div>
+              <p class="gifts-tray__eyebrow">HỘP QUÀ CỦA BẠN</p>
+              <h3 class="gifts-tray__title">Đã chọn {{ filledCount() }}/3 ống chiết</h3>
+            </div>
+            @if (filledCount() > 0) {
+              <button type="button" class="gifts-tray__clear" (click)="clearBuilder()">
+                Làm mới
+              </button>
+            }
+          </div>
+
+          <!-- 3 Ô Khay Nhung -->
+          <div class="gifts-tray__slots">
+            @for (slot of selectedSlots(); track $index) {
+              <div class="gifts-slot" [class.gifts-slot--filled]="slot !== null">
+                @if (slot) {
+                  <img
+                    [ngSrc]="slot.product.thumbnail || '/images/hero-main-authentic.jpg'"
+                    [alt]="slot.product.name"
+                    width="48"
+                    height="58"
+                    class="gifts-slot__img" />
+                  <div class="gifts-slot__info">
+                    <span class="gifts-slot__brand">{{ slot.product.brand }}</span>
+                    <strong class="gifts-slot__name">{{ slot.product.name }}</strong>
+                    <span class="gifts-slot__price">
+                      {{ slot.variant.volumeMl }}ml · {{ slot.variant.price | currencyVnd }}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    class="gifts-slot__remove"
+                    (click)="removeSlotAt($index)"
+                    [attr.aria-label]="'Gỡ ' + slot.product.name + ' khỏi hộp quà'">
+                    <span class="material-symbols-outlined" aria-hidden="true">close</span>
+                  </button>
+                } @else {
+                  <span class="gifts-slot__index">0{{ $index + 1 }}</span>
+                  <span class="gifts-slot__placeholder">Chọn mùi hương thứ {{ $index + 1 }} từ danh sách</span>
+                }
+              </div>
+            }
+          </div>
+
+          <!-- Tùy chọn hộp quà -->
+          <div class="gifts-tray__group">
+            <span class="gifts-tray__label">Kiểu hộp đóng gói</span>
+            <div class="gifts-box-options">
+              <button
+                type="button"
+                class="gifts-box-option"
+                [class.gifts-box-option--active]="selectedBoxType() === 'bespoke_lacquer'"
+                (click)="selectedBoxType.set('bespoke_lacquer')">
+                <span class="gifts-box-option__name">Hộp Sơn Mài Lót Nhung</span>
+                <span class="gifts-box-option__meta">Miễn phí đơn ≥ 1.500.000₫</span>
+              </button>
+              <button
+                type="button"
+                class="gifts-box-option"
+                [class.gifts-box-option--active]="selectedBoxType() === 'standard_velvet'"
+                (click)="selectedBoxType.set('standard_velvet')">
+                <span class="gifts-box-option__name">Hộp Nhung Chuẩn Atelier</span>
+                <span class="gifts-box-option__meta">Luôn miễn phí</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Tùy chọn thiệp viết tay & sáp đỏ -->
+          <div class="gifts-tray__group">
+            <span class="gifts-tray__label">Thiệp chúc viết tay &amp; Niêm phong</span>
+
+            <div class="gifts-tray__toggles">
+              <label class="gifts-checkbox">
+                <input
+                  type="checkbox"
+                  [ngModel]="includeWaxSeal()"
+                  (ngModelChange)="includeWaxSeal.set($event)" />
+                <span>Niêm phong dấu sáp đỏ thủ công (Miễn phí)</span>
+              </label>
+              <label class="gifts-checkbox">
+                <input
+                  type="checkbox"
+                  [ngModel]="includeHandwrittenCard()"
+                  (ngModelChange)="includeHandwrittenCard.set($event)" />
+                <span>Kèm thiệp chúc viết tay mực nâu đồng (Miễn phí)</span>
+              </label>
+            </div>
+
+            @if (includeHandwrittenCard()) {
+              <div class="gifts-card-form">
+                <div class="gifts-card-form__row">
+                  <select
+                    class="gifts-input"
+                    aria-label="Chọn dịp tặng quà"
+                    [ngModel]="cardOccasion()"
+                    (ngModelChange)="cardOccasion.set($event)">
+                    @for (occ of occasionOptions; track occ.code) {
+                      <option [value]="occ.code">{{ occ.label }}</option>
+                    }
+                  </select>
+                  <input
+                    type="text"
+                    class="gifts-input"
+                    placeholder="Tên người nhận (tùy chọn)"
+                    maxlength="60"
+                    [ngModel]="recipientName()"
+                    (ngModelChange)="recipientName.set($event)" />
+                </div>
+                <textarea
+                  rows="2"
+                  class="gifts-input gifts-input--textarea"
+                  placeholder="Lời chúc gửi gắm trên thiệp viết tay..."
+                  maxlength="220"
+                  [ngModel]="giftMessage()"
+                  (ngModelChange)="giftMessage.set($event)"></textarea>
+              </div>
+            }
+          </div>
+
+          <!-- Tổng kết & Nút thêm vào giỏ -->
+          <div class="gifts-tray__summary">
+            <div class="gifts-tray__row">
+              <span>Tiền 3 ống chiết</span>
+              <strong>{{ builderItemsTotal() | currencyVnd }}</strong>
+            </div>
+            <div class="gifts-tray__row">
+              <span>Hộp quà, dấu sáp đỏ &amp; thiệp viết tay</span>
+              <strong>{{ estimatedBoxFee() === 0 ? 'Miễn phí' : (estimatedBoxFee() | currencyVnd) }}</strong>
+            </div>
+            <div class="gifts-tray__row gifts-tray__row--total">
+              <span>Tạm tính trọn bộ</span>
+              <strong>{{ builderGrandTotal() | currencyVnd }}</strong>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            class="gifts-btn gifts-btn--primary gifts-btn--full"
+            [disabled]="!isBoxComplete()"
+            (click)="addCustomBoxToCart()">
+            @if (isBoxComplete()) {
+              <span>Hoàn Tất &amp; Thêm Hộp Quà Vào Giỏ</span>
+            } @else {
+              <span>Chọn thêm {{ 3 - filledCount() }} mùi hương để hoàn tất hộp</span>
+            }
+          </button>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. QUY CHUẨN CHẾ TÁC HỘP QUÀ TẠI SALON -->
+  <section class="gifts-section gifts-craft" appScrollReveal>
+    <div class="container">
+      <header class="gifts-section__head gifts-section__head--compact">
+        <div>
+          <p class="gifts-section__eyebrow">SAVOIR-FAIRE ATELIER</p>
+          <h2 class="gifts-section__title">Tiêu Chuẩn Đóng Gói Quà Tặng</h2>
+        </div>
+      </header>
+
+      <div class="gifts-craft__grid">
+        @for (pillar of craftPillars; track pillar.index) {
+          <article class="gifts-craft__item">
+            <span class="gifts-craft__num">{{ pillar.index }}</span>
+            <h3 class="gifts-craft__title">{{ pillar.title }}</h3>
+            <p class="gifts-craft__desc">{{ pillar.description }}</p>
+          </article>
+        }
+      </div>
+    </div>
+  </section>
+</div>
