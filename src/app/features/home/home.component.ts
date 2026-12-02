@@ -19,12 +19,22 @@ import {
   resolveSommelierProfile,
 } from './models/home.model';
 
-import { Product } from '../../core/models/product.model';
+import { Product, PerfumeVariant } from '../../core/models/product.model';
 import { ScrollRevealDirective } from '../../shared/directives/scroll-reveal.directive';
+import { QuickAddTrayComponent } from '../../shared/components/quick-add-tray/quick-add-tray.component';
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, FormsModule, CurrencyVndPipe, NgOptimizedImage, DatePipe, DecimalPipe, ScrollRevealDirective],
+  imports: [
+    RouterLink,
+    FormsModule,
+    CurrencyVndPipe,
+    NgOptimizedImage,
+    DatePipe,
+    DecimalPipe,
+    ScrollRevealDirective,
+    QuickAddTrayComponent,
+  ],
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -179,6 +189,7 @@ export class HomeComponent {
         decantPrice: decantVar?.price || 0,
         fullboxLabel: fullVar ? `Chai gốc ${fullVar.volumeMl}ml` : 'Chai gốc nguyên seal',
         fullboxPrice: fullVar?.price || 0,
+        variants: p.variants || [],
         honestWarning: tasting.note,
         wearPerformance: {
           longevity: '8 - 12 giờ trên da',
@@ -558,6 +569,18 @@ export class HomeComponent {
 
   isFavorite(productId: string): boolean {
     return this.favorites().has(productId);
+  }
+
+  /**
+   * Thêm nhanh đúng biến thể từ khay Quick-Add 1:3 trên thẻ Bestseller
+   */
+  onQuickAddBestsellerVariant(item: BestsellerProduct, variant: PerfumeVariant): void {
+    const allProducts = this.apiService.products();
+    const foundProduct = allProducts.find(
+      (p) => p.id === item.id || p.name.toLowerCase().includes(item.name.toLowerCase().slice(0, 10))
+    );
+    if (!foundProduct) return;
+    this.cartService.addItem(foundProduct, variant, 1);
   }
 
   /**

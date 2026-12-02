@@ -10,6 +10,7 @@ import { Product, PerfumeVariant, ScentFamily } from '../../../core/models/produ
 import { BrandInfo } from '../../../core/models/brand.model';
 import { isProductMatchSearch } from '../../../core/utils/vietnamese-search.util';
 import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
+import { QuickAddTrayComponent } from '../../../shared/components/quick-add-tray/quick-add-tray.component';
 
 export interface FilterChip {
   id: string;
@@ -19,7 +20,7 @@ export interface FilterChip {
 
 @Component({
   selector: 'app-product-list',
-  imports: [RouterLink, FormsModule, CurrencyVndPipe, DecimalPipe, NgOptimizedImage],
+  imports: [RouterLink, FormsModule, CurrencyVndPipe, DecimalPipe, NgOptimizedImage, QuickAddTrayComponent],
   templateUrl: './product-list.component.html',
   styleUrl: './product-list.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -751,8 +752,8 @@ export class ProductListComponent implements OnInit {
   }
 
   /** Thêm nhanh đúng dung tích chiết vào giỏ và trượt mở Mini-Cart Drawer */
-  onQuickAddVariant(product: Product, variant: Product['variants'][number], event: MouseEvent): void {
-    event.stopPropagation();
+  onQuickAddVariant(product: Product, variant: PerfumeVariant, event?: MouseEvent): void {
+    event?.stopPropagation();
     this.cartService.addItem(product, variant, 1);
   }
 

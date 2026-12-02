@@ -370,32 +370,13 @@
                 </svg>
               </button>
 
-              <!-- Hover Quick-Add Volume Tray (5ml / 10ml / 20ml) -->
+              <!-- Quick-Add Volume Tray 1:3 đồng bộ với Bộ Sưu Tập -->
               <div class="bestseller-card__hover-actions bestseller-card__hover-actions--volumes" (click)="$event.stopPropagation()">
-                <button
-                  type="button"
-                  class="bestseller-card__vol-btn"
-                  (click)="onQuickAddVolume(item, 5, $event)"
-                  [attr.aria-label]="'Thêm nhanh ' + item.name + ' chiết 5ml'"
-                >
-                  + 5ml
-                </button>
-                <button
-                  type="button"
-                  class="bestseller-card__vol-btn bestseller-card__vol-btn--primary"
-                  (click)="onQuickAddVolume(item, 10, $event)"
-                  [attr.aria-label]="'Thêm nhanh ' + item.name + ' chiết 10ml'"
-                >
-                  + 10ml
-                </button>
-                <button
-                  type="button"
-                  class="bestseller-card__vol-btn"
-                  (click)="onQuickAddVolume(item, 20, $event)"
-                  [attr.aria-label]="'Thêm nhanh ' + item.name + ' chiết 20ml'"
-                >
-                  + 20ml
-                </button>
+                <app-quick-add-tray
+                  [variants]="item.variants || []"
+                  [productName]="item.name"
+                  (addVariant)="onQuickAddBestsellerVariant(item, $event)"
+                />
               </div>
             </div>
 

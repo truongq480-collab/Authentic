@@ -1,0 +1,53 @@
+<div
+  class="quick-dock"
+  [class.quick-dock--visible]="isVisible()"
+  [attr.aria-hidden]="!isVisible()"
+>
+  <!-- Nút 1: Mở nhanh Mini-Cart Slide-Over Drawer -->
+  <button
+    type="button"
+    class="quick-dock__btn quick-dock__btn--cart"
+    (click)="openCart()"
+    [attr.tabindex]="isVisible() ? 0 : -1"
+    [attr.aria-label]="'Mở giỏ hàng nhanh với ' + cartService.itemCount() + ' sản phẩm'"
+    title="Mở giỏ hàng"
+  >
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.9"
+      class="quick-dock__icon"
+      aria-hidden="true"
+    >
+      <circle cx="9" cy="21" r="1"></circle>
+      <circle cx="20" cy="21" r="1"></circle>
+      <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+    </svg>
+    @if (cartService.itemCount() > 0) {
+      <span class="quick-dock__badge">{{ cartService.itemCount() }}</span>
+    }
+  </button>
+
+  <!-- Nút 2: Trở về đầu trang -->
+  <button
+    type="button"
+    class="quick-dock__btn quick-dock__btn--top"
+    (click)="scrollToTop()"
+    [attr.tabindex]="isVisible() ? 0 : -1"
+    aria-label="Trở về đầu trang"
+    title="Trở về đầu trang"
+  >
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      class="quick-dock__icon"
+      aria-hidden="true"
+    >
+      <line x1="12" y1="19" x2="12" y2="5"></line>
+      <polyline points="5 12 12 5 19 12"></polyline>
+    </svg>
+  </button>
+</div>

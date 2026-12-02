@@ -1787,11 +1787,12 @@ border: none;
   }
 }
 
-// LIVE BOUTIQUE CONSULTATION FLOATING WIDGET
+// LIVE BOUTIQUE CONSULTATION FLOATING WIDGET (đặt góc dưới trái để không đè cụm Quick Dock bên phải)
 .boutique-floating-widget {
   position: fixed;
-  bottom: 24px;
-  right: 24px;
+  bottom: 20px;
+  left: 20px;
+  right: auto;
   z-index: 100;
   display: flex;
   align-items: center;
@@ -1882,46 +1883,16 @@ border: none;
 }
 
 .catalog-card__quick-tray--volumes {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 10px;
-  background-color: rgba(253, 251, 247, 0.96);
-  border-top: 1px solid rgba(22, 20, 18, 0.12);
+  display: block;
+  padding: 0;
+  background: transparent;
+  border-top: none;
 }
 
-.catalog-card__quick-label {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: $text-muted;
-}
-
-.catalog-card__quick-sizes {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
-}
-
-.catalog-card__quick-size-btn {
-  padding: 7px 4px;
-  background-color: $color-obsidian;
-  color: $text-light;
-  border: 1px solid $color-obsidian;
-  border-radius: 0;
-  font-size: 11px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  cursor: pointer;
-  transition: background-color 160ms ease-out, border-color 160ms ease-out, transform 150ms cubic-bezier(0.23, 1, 0.32, 1);
-
-  &:hover {
-    background-color: $color-primary;
-    border-color: $color-primary;
-  }
-
-  &:active {
-    transform: scale(0.96);
+// Trên thiết bị cảm ứng (Mobile), khay Quick-Add hiển thị sẵn để khách chạm chọn size & xem giá trước khi bấm Giỏ
+@media (hover: none), (pointer: coarse) {
+  .catalog-card__quick-tray {
+    opacity: 1;
+    transform: translateY(0);
   }
 }

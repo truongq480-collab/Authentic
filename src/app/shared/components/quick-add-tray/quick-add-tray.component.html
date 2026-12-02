@@ -1,0 +1,77 @@
+<div
+  class="quick-add-tray"
+  (click)="$event.stopPropagation()"
+  (mouseleave)="onVariantLeave()"
+>
+  <!-- CỘT 1 (Tỷ lệ 1fr — Trái): Biểu tượng Giỏ hàng -->
+  <button
+    type="button"
+    class="quick-add-tray__cart-col"
+    (click)="onCartColumnClick($event)"
+    [attr.aria-label]="
+      activeDisplayVariant()
+        ? 'Thêm ' + productName() + ' chiết ' + activeDisplayVariant()!.volumeMl + 'ml vào giỏ hàng'
+        : 'Thêm nhanh ' + productName() + ' vào giỏ hàng'
+    "
+    [title]="
+      activeDisplayVariant()
+        ? 'Thêm chiết ' + activeDisplayVariant()!.volumeMl + 'ml vào giỏ'
+        : 'Thêm nhanh vào giỏ hàng'
+    "
+  >
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.9"
+      class="quick-add-tray__cart-icon"
+      aria-hidden="true"
+    >
+      <circle cx="9" cy="21" r="1"></circle>
+      <circle cx="20" cy="21" r="1"></circle>
+      <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+    </svg>
+  </button>
+
+  <!-- CỘT 2 (Tỷ lệ 3fr — Phải): 2 hàng (Giá động ở trên + Các nút dung tích ở dưới) -->
+  <div class="quick-add-tray__detail-col">
+    <!-- Hàng trên: Giá tiền thay đổi khi di chuột / chạm chọn dung tích -->
+    <div class="quick-add-tray__price-row">
+      @if (activeDisplayVariant(); as active) {
+        <span class="quick-add-tray__price-label">
+          {{ active.isDecant ? 'Chiết ' + active.volumeMl + 'ml' : 'Fullbox ' + active.volumeMl + 'ml' }}
+        </span>
+        <strong class="quick-add-tray__price-val">{{ active.price | currencyVnd }}</strong>
+      } @else {
+        <span class="quick-add-tray__price-hint">Chọn dung tích</span>
+        @if (minPrice() > 0) {
+          <strong class="quick-add-tray__price-val quick-add-tray__price-val--muted">
+            Từ {{ minPrice() | currencyVnd }}
+          </strong>
+        }
+      }
+    </div>
+
+    <!-- Hàng dưới: 4 nút dung tích đồng đều (2, 5, 10, 20ml) — không tô nổi sẵn 10ml -->
+    <div
+      class="quick-add-tray__sizes-row"
+      [style.gridTemplateColumns]="'repeat(' + (decantOptions().length || 1) + ', minmax(0, 1fr))'"
+    >
+      @for (variant of decantOptions(); track variant.id) {
+        <button
+          type="button"
+          class="quick-add-tray__size-btn"
+          [class.quick-add-tray__size-btn--selected]="selectedVariant()?.id === variant.id"
+          [class.quick-add-tray__size-btn--hovered]="hoveredVariant()?.id === variant.id"
+          (mouseenter)="onVariantEnter(variant)"
+          (focus)="onVariantEnter(variant)"
+          (click)="onVariantClick(variant, $event)"
+          [attr.aria-label]="'Chọn dung tích ' + variant.volumeMl + 'ml cho ' + productName()"
+          [attr.aria-pressed]="selectedVariant()?.id === variant.id"
+        >
+          {{ variant.volumeMl }}ml
+        </button>
+      }
+    </div>
+  </div>
+</div>

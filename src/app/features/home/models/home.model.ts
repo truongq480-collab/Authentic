@@ -28,6 +28,8 @@ export interface CategorySpotlight {
   queryParam: Record<string, string>;
 }
 
+import type { PerfumeVariant } from '../../../core/models/product.model';
+
 /**
  * Thông tin chi tiết một chai nước hoa tuyển chọn cùng ghi chú thẩm hương chân thực
  */
@@ -45,6 +47,8 @@ export interface BestsellerProduct {
   decantPrice: number;
   fullboxLabel: string;
   fullboxPrice: number;
+  /** Danh sách biến thể dung tích thật (2, 5, 10, 20ml, Fullbox) dùng cho khay Quick-Add 1:3 */
+  variants?: PerfumeVariant[];
   /** Lời khuyên thẳng thắn của chuyên gia, bao gồm cả điểm kén mũi nếu có */
   honestWarning?: string;
   /** Độ bám tỏa thực tế trên da người */
