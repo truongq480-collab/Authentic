@@ -184,50 +184,10 @@
             </button>
           </div>
 
-          <!-- LỌC 1: LOẠI ĐỊNH DẠNG -->
-          <div class="sidebar-filter-group">
-            <span class="sidebar-filter-group__heading">Loại định dạng</span>
-            <div class="sidebar-filter-group__options">
-              <label
-                class="filter-checkbox-row"
-                [class.filter-checkbox-row--active]="isProductTypeSelected('decant')"
-                (click)="toggleProductType('decant')"
-              >
-                <div class="filter-checkbox-row__left">
-                  <span class="custom-checkbox" [class.custom-checkbox--checked]="isProductTypeSelected('decant')">
-                    @if (isProductTypeSelected('decant')) {
-                      <span class="material-symbols-outlined" aria-hidden="true">check</span>
-                    }
-                  </span>
-                  <span class="filter-checkbox-row__label">Chai chiết (Decant 10ml/20ml)</span>
-                </div>
-                <span class="filter-checkbox-row__count">{{ getDecantCount() }}</span>
-              </label>
-
-              <label
-                class="filter-checkbox-row"
-                [class.filter-checkbox-row--active]="isProductTypeSelected('fullbox')"
-                (click)="toggleProductType('fullbox')"
-              >
-                <div class="filter-checkbox-row__left">
-                  <span class="custom-checkbox" [class.custom-checkbox--checked]="isProductTypeSelected('fullbox')">
-                    @if (isProductTypeSelected('fullbox')) {
-                      <span class="material-symbols-outlined" aria-hidden="true">check</span>
-                    }
-                  </span>
-                  <span class="filter-checkbox-row__label">Fullbox nguyên seal 100%</span>
-                </div>
-                <span class="filter-checkbox-row__count">{{ getFullboxCount() }}</span>
-              </label>
-            </div>
-          </div>
-
-          <div class="sidebar-divider"></div>
-
-          <!-- LỌC 2: THƯƠNG HIỆU NICHE (CÓ MINI SEARCH) -->
+          <!-- LỌC 1: THƯƠNG HIỆU (CÓ MINI SEARCH) -->
           <div class="sidebar-filter-group">
             <div class="sidebar-filter-group__header-row">
-              <span class="sidebar-filter-group__heading">Thương hiệu Niche</span>
+              <span class="sidebar-filter-group__heading">Thương hiệu</span>
               <span class="sidebar-filter-group__meta">{{ brands().length }} hãng</span>
             </div>
 
@@ -275,20 +235,51 @@
 
           <div class="sidebar-divider"></div>
 
-          <!-- LỌC 3: NHÓM HƯƠNG (SENSORY CHIPS) -->
+          <!-- LỌC 2: NHÓM HƯƠNG (ĐỒNG BỘ BỐ CỤC VỚI THƯƠNG HIỆU, THUẦN TIẾNG VIỆT) -->
           <div class="sidebar-filter-group">
-            <span class="sidebar-filter-group__heading">Nhóm hương (Olfactory Families)</span>
-            <div class="sensory-chips-grid">
-              @for (family of scentFamilyList; track family.key) {
+            <div class="sidebar-filter-group__header-row">
+              <span class="sidebar-filter-group__heading">Nhóm hương</span>
+              <span class="sidebar-filter-group__meta">{{ scentFamilyList.length }} nhóm</span>
+            </div>
+
+            <div class="sidebar-search-box">
+              <span class="material-symbols-outlined sidebar-search-box__icon" aria-hidden="true">search</span>
+              <input
+                type="text"
+                class="sidebar-search-box__input"
+                placeholder="Tìm nhóm hương..."
+                [(ngModel)]="scentFamilySearchQuery"
+              />
+              @if (scentFamilySearchQuery()) {
                 <button
                   type="button"
-                  class="sensory-chip"
-                  [class.sensory-chip--active]="selectedScentFamily() === family.key"
-                  (click)="setScentFamily(family.key)"
+                  class="sidebar-search-box__clear"
+                  (click)="scentFamilySearchQuery.set('')"
                 >
-                  <span class="sensory-chip__dot"></span>
-                  <span>{{ family.label }} ({{ family.enName }})</span>
+                  ✕
                 </button>
+              }
+            </div>
+
+            <div class="sidebar-brands-scroll">
+              @for (family of filteredScentFamiliesList(); track family.key) {
+                <label
+                  class="filter-checkbox-row"
+                  [class.filter-checkbox-row--active]="isScentFamilySelected(family.key)"
+                  (click)="toggleScentFamily(family.key)"
+                >
+                  <div class="filter-checkbox-row__left">
+                    <span class="custom-checkbox" [class.custom-checkbox--checked]="isScentFamilySelected(family.key)">
+                      @if (isScentFamilySelected(family.key)) {
+                        <span class="material-symbols-outlined" aria-hidden="true">check</span>
+                      }
+                    </span>
+                    <span class="filter-checkbox-row__label">
+                      {{ family.label }}
+                    </span>
+                  </div>
+                  <span class="filter-checkbox-row__count">{{ getScentFamilyCount(family.key) }}</span>
+                </label>
               }
             </div>
           </div>
@@ -494,80 +485,6 @@
               >
                 100ml Full
               </button>
-            </div>
-          </div>
-
-          <div class="sidebar-divider"></div>
-
-          <!-- LỌC 7: NỒNG ĐỘ TINH DẦU -->
-          <div class="sidebar-filter-group">
-            <span class="sidebar-filter-group__heading">Nồng độ tinh dầu</span>
-            <div class="sidebar-filter-group__options">
-              <label
-                class="filter-checkbox-row"
-                [class.filter-checkbox-row--active]="isConcentrationSelected('Extrait')"
-                (click)="toggleConcentration('Extrait')"
-              >
-                <div class="filter-checkbox-row__left">
-                  <span class="custom-checkbox" [class.custom-checkbox--checked]="isConcentrationSelected('Extrait')">
-                    @if (isConcentrationSelected('Extrait')) {
-                      <span class="material-symbols-outlined" aria-hidden="true">check</span>
-                    }
-                  </span>
-                  <span class="filter-checkbox-row__label">Extrait de Parfum (25 - 40%)</span>
-                </div>
-                <span class="filter-checkbox-row__count">{{ getConcentrationCount('Extrait') }}</span>
-              </label>
-
-              <label
-                class="filter-checkbox-row"
-                [class.filter-checkbox-row--active]="isConcentrationSelected('EDP')"
-                (click)="toggleConcentration('EDP')"
-              >
-                <div class="filter-checkbox-row__left">
-                  <span class="custom-checkbox" [class.custom-checkbox--checked]="isConcentrationSelected('EDP')">
-                    @if (isConcentrationSelected('EDP')) {
-                      <span class="material-symbols-outlined" aria-hidden="true">check</span>
-                    }
-                  </span>
-                  <span class="filter-checkbox-row__label">
-                    Eau de Parfum (EDP 15 - 20%)
-                  </span>
-                </div>
-                <span class="filter-checkbox-row__count">{{ getConcentrationCount('EDP') }}</span>
-              </label>
-
-              <label
-                class="filter-checkbox-row"
-                [class.filter-checkbox-row--active]="isConcentrationSelected('EDT')"
-                (click)="toggleConcentration('EDT')"
-              >
-                <div class="filter-checkbox-row__left">
-                  <span class="custom-checkbox" [class.custom-checkbox--checked]="isConcentrationSelected('EDT')">
-                    @if (isConcentrationSelected('EDT')) {
-                      <span class="material-symbols-outlined" aria-hidden="true">check</span>
-                    }
-                  </span>
-                  <span class="filter-checkbox-row__label">Eau de Toilette (EDT 5 - 15%)</span>
-                </div>
-                <span class="filter-checkbox-row__count">{{ getConcentrationCount('EDT') }}</span>
-              </label>
-
-              <label
-                class="filter-checkbox-row"
-                [class.filter-checkbox-row--active]="isConcentrationSelected('EDC')"
-                (click)="toggleConcentration('EDC')"
-              >
-                <div class="filter-checkbox-row__left">
-                  <span class="custom-checkbox" [class.custom-checkbox--checked]="isConcentrationSelected('EDC')">
-                    @if (isConcentrationSelected('EDC')) {
-                      <span class="material-symbols-outlined" aria-hidden="true">check</span>
-                    }
-                  </span>
-                  <span class="filter-checkbox-row__label">Eau de Cologne / Fraîche</span>
-                </div>
-                <span class="filter-checkbox-row__count">{{ getConcentrationCount('EDC') }}</span>
-              </label>
             </div>
           </div>
 

@@ -41,16 +41,18 @@ export class ProductListComponent implements OnInit {
   readonly selectedProductTypes = signal<string[]>([]);
   readonly selectedConcentrations = signal<string[]>([]);
   readonly selectedGender = signal<string>('all');
-  readonly selectedScentFamily = signal<string>('all');
+  readonly selectedScentFamilies = signal<string[]>([]);
   readonly selectedPriceRange = signal<string>('all');
   readonly selectedSize = signal<string>('all');
   readonly searchQuery = signal<string>('');
   readonly brandSearchQuery = signal<string>('');
+  readonly scentFamilySearchQuery = signal<string>('');
 
   // Tương thích ngược (Backward compatibility)
   readonly selectedBrand = computed<string>(() => this.selectedBrands()[0] || 'all');
   readonly selectedProductType = computed<'all' | 'decant' | 'fullbox'>(() => (this.selectedProductTypes()[0] as 'all' | 'decant' | 'fullbox') || 'all');
   readonly selectedConcentration = computed<string>(() => this.selectedConcentrations()[0] || 'all');
+  readonly selectedScentFamily = computed<string>(() => this.selectedScentFamilies()[0] || 'all');
 
   // Dual Range Slider Signals
   readonly catalogMinPrice = computed<number>(() => 0);
@@ -111,15 +113,22 @@ export class ProductListComponent implements OnInit {
   readonly isFilterDrawerOpen = signal<boolean>(false);
   readonly cartToast = signal<string | null>(null);
 
-  // Scent families dictionary
-  readonly scentFamilyList: { key: ScentFamily; label: string; enName: string }[] = [
-    { key: 'Woody', label: 'Gỗ quý', enName: 'Woody' },
-    { key: 'Floral', label: 'Hoa cỏ', enName: 'Floral' },
-    { key: 'Citrus', label: 'Cam chanh', enName: 'Citrus Fresh' },
-    { key: 'Oriental', label: 'Phương Đông', enName: 'Oriental Amber' },
-    { key: 'Leather', label: 'Da thuộc & Gia vị', enName: 'Leather' },
-    { key: 'Gourmand', label: 'Gourmand', enName: 'Ngọt Vani' },
+  // Danh mục nhóm hương thuần tiếng Việt
+  readonly scentFamilyList: { key: ScentFamily; label: string }[] = [
+    { key: 'Woody', label: 'Gỗ quý' },
+    { key: 'Floral', label: 'Hoa cỏ' },
+    { key: 'Citrus', label: 'Cam chanh' },
+    { key: 'Oriental', label: 'Phương Đông' },
+    { key: 'Leather', label: 'Da thuộc & Gia vị' },
+    { key: 'Gourmand', label: 'Ngọt ngào & Vani' },
   ];
+
+  // Danh sách nhóm hương đã lọc theo ô tìm kiếm (đồng bộ giao diện với Thương hiệu)
+  readonly filteredScentFamiliesList = computed<{ key: ScentFamily; label: string }[]>(() => {
+    const query = this.scentFamilySearchQuery().trim().toLowerCase();
+    if (!query) return this.scentFamilyList;
+    return this.scentFamilyList.filter((f) => f.label.toLowerCase().includes(query));
+  });
 
   // Danh sách thương hiệu đã lọc theo ô tìm kiếm hãng
   readonly filteredBrandsList = computed<BrandInfo[]>(() => {
@@ -179,9 +188,9 @@ export class ProductListComponent implements OnInit {
       const gLabel = this.selectedGender() === 'Men' ? 'Nam' : this.selectedGender() === 'Women' ? 'Nữ' : 'Unisex';
       chips.push({ id: 'gender', label: `Giới tính: ${gLabel}`, type: 'gender' });
     }
-    if (this.selectedScentFamily() !== 'all') {
-      const match = this.scentFamilyList.find((s) => s.key === this.selectedScentFamily());
-      chips.push({ id: 'scentFamily', label: `Nhóm hương: ${match?.label || this.selectedScentFamily()}`, type: 'scentFamily' });
+    for (const fam of this.selectedScentFamilies()) {
+      const match = this.scentFamilyList.find((s) => s.key === fam);
+      chips.push({ id: `scentFamily-${fam}`, label: `Nhóm hương: ${match?.label || fam}`, type: 'scentFamily' });
     }
     for (const b of this.selectedBrands()) {
       chips.push({ id: `brand-${b}`, label: `Thương hiệu: ${b}`, type: 'brand' });
@@ -254,9 +263,10 @@ export class ProductListComponent implements OnInit {
       });
     }
 
-    // Lọc theo nhóm hương
-    if (this.selectedScentFamily() !== 'all') {
-      list = list.filter((p) => p.scentFamily.includes(this.selectedScentFamily() as ScentFamily));
+    // Lọc theo nhóm hương (hỗ trợ chọn nhiều checkbox giống Thương hiệu)
+    if (this.selectedScentFamilies().length > 0) {
+      const selected = this.selectedScentFamilies();
+      list = list.filter((p) => p.scentFamily.some((fam) => selected.includes(fam)));
     }
 
     // Lọc theo loại định dạng (Decant vs Fullbox - hỗ trợ chọn nhiều checkbox)
@@ -502,7 +512,10 @@ export class ProductListComponent implements OnInit {
       return;
     }
     if (chip.type === 'gender') this.selectedGender.set('all');
-    if (chip.type === 'scentFamily') this.selectedScentFamily.set('all');
+    if (chip.type === 'scentFamily') {
+      const fam = chip.id.replace('scentFamily-', '');
+      this.selectedScentFamilies.update((arr) => arr.filter((x) => x !== fam));
+    }
     if (chip.type === 'brand') {
       const b = chip.id.replace('brand-', '');
       this.selectedBrands.update((arr) => arr.filter((x) => x !== b));
@@ -524,12 +537,13 @@ export class ProductListComponent implements OnInit {
     this.selectedBrands.set([]);
     this.selectedGender.set('all');
     this.selectedConcentrations.set([]);
-    this.selectedScentFamily.set('all');
+    this.selectedScentFamilies.set([]);
     this.resetPriceSlider();
     this.selectedProductTypes.set([]);
     this.selectedSize.set('all');
     this.searchQuery.set('');
     this.brandSearchQuery.set('');
+    this.scentFamilySearchQuery.set('');
     this.currentPage.set(1);
     this.router.navigate([], { queryParams: {} });
   }
@@ -539,9 +553,19 @@ export class ProductListComponent implements OnInit {
     this.currentPage.set(1);
   }
 
-  setScentFamily(family: string): void {
-    this.selectedScentFamily.set(this.selectedScentFamily() === family ? 'all' : family);
+  isScentFamilySelected(family: string): boolean {
+    return this.selectedScentFamilies().includes(family);
+  }
+
+  toggleScentFamily(family: string): void {
+    this.selectedScentFamilies.update((list) =>
+      list.includes(family) ? list.filter((x) => x !== family) : [...list, family]
+    );
     this.currentPage.set(1);
+  }
+
+  setScentFamily(family: string): void {
+    this.toggleScentFamily(family);
   }
 
   // =========================================================================
