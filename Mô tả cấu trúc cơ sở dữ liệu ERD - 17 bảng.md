@@ -1,4 +1,4 @@
-# Mô tả cấu trúc cơ sở dữ liệu ERD (18 bảng)
+# Mô tả cấu trúc cơ sở dữ liệu ERD (19 bảng)
 
 Tài liệu mô tả từng bảng và từng trường dữ liệu theo sơ đồ ERD đã chỉnh sửa. Kiểu dữ liệu theo MySQL/MariaDB. Tên bảng giữ nguyên như trên sơ đồ (bảng `volume` có thể đổi thành `product_variant` nếu muốn rõ nghĩa hơn).
 
@@ -128,7 +128,6 @@ Biến thể theo dung tích của sản phẩm. Mỗi biến thể có giá và
 | product\_id | BIGINT | FK → product.id, NN | Sản phẩm |
 | volume\_ml | INT | NN, CHECK > 0 | Dung tích tính bằng ml (10, 50, 100...) |
 | price | DECIMAL(12,2) | NN, CHECK ≥ 0 | Giá bán hiện tại |
-| sale\_price | DECIMAL(12,2) | NULL, CHECK 0 < sale\_price < price | Giá khuyến mãi do Admin cấu hình. NULL = không khuyến mãi. Biến thể có `sale_price` sẽ hiển thị trên trang Khuyến mãi |
 | stock | INT | NN, CHECK ≥ 0 | Số lượng tồn kho |
 | sku | VARCHAR(50) | NN, UQ | Mã hàng / mã vạch |
 | is\_active | BOOLEAN | NN, mặc định 1 | Còn bán biến thể này hay không |
@@ -144,8 +143,33 @@ Danh mục các nốt hương (hoa hồng, gỗ tuyết tùng, hổ phách...).
 | id | BIGINT | PK | Mã nốt hương |
 | name | VARCHAR(100) | NN, UQ | Tên nốt hương |
 | is\_active | BOOLEAN | NN, mặc định 1 | Còn sử dụng hay không |
+| fragrance\_group\_id | BIGINT | FK → fragrance\_group.id, NN | Nhóm hương mà nốt hương thuộc về |
 
-### 2.7. product\_fragrance
+### 2.7. fragrance\_group
+
+Nhóm hương tổng quát (Woody, Floral, Citrus, Oriental, Fresh...) dùng cho bộ lọc trên website. Một nhóm có nhiều nốt hương (`fragrance`); nhóm của một sản phẩm được suy ra qua `product_fragrance` → `fragrance`.
+
+| Cột | Kiểu | Ràng buộc | Mô tả |
+| --- | --- | --- | --- |
+| id | BIGINT | PK | Mã nhóm hương |
+| name | VARCHAR(100) | NN, UQ | Tên nhóm (Woody, Floral, Citrus...) |
+| is\_active | BOOLEAN | NN, mặc định 1 | Còn hiển thị trong bộ lọc hay không |
+| slug | VARCHAR(120) | NN, UQ | Chuỗi dùng trên URL bộ lọc, ví dụ ?group=woody |
+
+Truy vấn lọc sản phẩm theo nhóm hương:
+
+```sql
+SELECT DISTINCT p.*
+FROM product p
+JOIN product_fragrance pf ON pf.product_id = p.id
+JOIN fragrance f ON f.id = pf.fragrance_id
+WHERE f.fragrance_group_id = :fragrance_group_id
+  AND p.is_active = 1;
+```
+
+Đặt index cho `fragrance.fragrance_group_id`. Lọc nhiều nhóm cùng lúc thì đổi điều kiện thành `f.fragrance_group_id IN (...)`. Muốn chỉ tính nhóm hương chủ đạo thì thêm điều kiện `pf.scent_layer = 'BASE'` (hoặc tầng bạn chọn).
+
+### 2.8. product\_fragrance
 
 Bảng nối nhiều-nhiều giữa product và fragrance, có phân tầng hương.
 
@@ -295,6 +319,7 @@ Bài viết, tin tức.
 | orders | order\_details | Một đơn có nhiều dòng chi tiết |
 | order\_details | reviews | Một dòng chi tiết có tối đa một đánh giá |
 | reviews | review\_image | Một đánh giá có nhiều ảnh phản hồi |
+| fragrance\_group | fragrance | Một nhóm hương có nhiều nốt hương |
 
 ## 6. Lưu ý khi cài đặt
 
