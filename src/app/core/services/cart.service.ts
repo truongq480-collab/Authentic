@@ -171,8 +171,8 @@ export class CartService {
     return 0;
   });
 
-  /** Tỷ lệ chiết khấu VIP Gold (5%) */
-  readonly vipDiscountRate = signal<number>(0.05);
+  /** Tỷ lệ chiết khấu VIP (mặc định 0 — không áp mức VIP Gold 5% cứng cho khách chưa đạt hạng) */
+  readonly vipDiscountRate = signal<number>(0);
 
   /** Số tiền chiết khấu VIP (VNĐ) */
   readonly vipDiscountAmount = computed<number>(() => {
@@ -203,13 +203,17 @@ export class CartService {
     return Math.max(0, discounted) + this.shippingFee() + this.giftPackagingFee();
   });
 
-  /** Tổng số tiền tiết kiệm được */
+  /**
+   * Tổng số tiền tiết kiệm được thực tế (100% dữ liệu thật, không cộng cứng):
+   * bằng Giảm giá Voucher + Chiết khấu VIP (nếu có) + Phí vận chuyển được miễn khi đạt ngưỡng Freeship.
+   */
   readonly totalSavings = computed<number>(() => {
-    const originalDiscounts = this.vipDiscountAmount() + this.voucherDiscountAmount();
+    const currentSubtotal = this.subtotal();
+    if (currentSubtotal <= 0) return 0;
+    const voucherAndVipSaving = this.vipDiscountAmount() + this.voucherDiscountAmount();
     const { freeshipThreshold, standardShippingRate } = this.storeConfig.config();
-    const shippingSaving = this.subtotal() >= freeshipThreshold ? standardShippingRate : 0;
-    const boxGiftSaving = (this.selectedGiftBox() === 'bespoke_lacquer' && this.subtotal() >= 1500000) ? 150000 : 0;
-    return originalDiscounts + 160000 + shippingSaving + boxGiftSaving;
+    const shippingSaving = currentSubtotal >= freeshipThreshold ? standardShippingRate : 0;
+    return voucherAndVipSaving + shippingSaving;
   });
 
   /** Mốc thăng hạng quà tặng: 1.950.000đ */
@@ -424,6 +428,89 @@ export class CartService {
         })
         .pipe(take(1), catchError(() => of(null)))
         .subscribe();
+    }
+  }
+
+  /**
+   * Đổi biến thể dung tích trực tiếp ngay trên trang Giỏ hàng chi tiết (/cart).
+   * - Nếu dung tích mới trùng với một món đã có sẵn trong giỏ: tự gộp số lượng và xóa dòng cũ.
+   * - Nếu chưa có: cập nhật tại chỗ giữ nguyên thứ tự hiển thị và đồng bộ lên MongoDB (nếu đã đăng nhập).
+   */
+  changeItemVariant(cartItemId: string, newVariant: PerfumeVariant): void {
+    const currentList = this.items();
+    const sourceIndex = currentList.findIndex((i) => i.cartItemId === cartItemId);
+    if (sourceIndex < 0) return;
+
+    const sourceItem = currentList[sourceIndex];
+    if (sourceItem.selectedVariant.id === newVariant.id) return;
+
+    const rawVar = newVariant as PerfumeVariant & { salePrice?: number | null };
+    const effectiveUnitPrice =
+      typeof rawVar.salePrice === 'number' && rawVar.salePrice > 0 && rawVar.salePrice < newVariant.price
+        ? rawVar.salePrice
+        : newVariant.price;
+
+    const nextCartItemId = `${sourceItem.product.id}_${newVariant.id}`;
+    let syncedQty = sourceItem.quantity;
+
+    this.items.update((items) => {
+      const targetIndex = items.findIndex((i) => i.cartItemId === nextCartItemId);
+      if (targetIndex >= 0 && targetIndex !== sourceIndex) {
+        const mergedQty = items[targetIndex].quantity + sourceItem.quantity;
+        syncedQty = mergedQty;
+        return items
+          .map((item, idx) =>
+            idx === targetIndex
+              ? {
+                  ...item,
+                  selectedVariant: newVariant,
+                  unitPrice: effectiveUnitPrice,
+                  quantity: mergedQty,
+                  subtotal: effectiveUnitPrice * mergedQty,
+                }
+              : item
+          )
+          .filter((item) => item.cartItemId !== cartItemId);
+      }
+
+      return items.map((item) =>
+        item.cartItemId === cartItemId
+          ? {
+              ...item,
+              cartItemId: nextCartItemId,
+              selectedVariant: newVariant,
+              unitPrice: effectiveUnitPrice,
+              subtotal: effectiveUnitPrice * item.quantity,
+            }
+          : item
+      );
+    });
+
+    this.saveToStorage();
+
+    // Đồng bộ biến thể mới lên máy chủ MongoDB (ERD 1.4 cart) nếu đã đăng nhập
+    const userId = this.currentUserId();
+    if (userId !== 'guest') {
+      this.http
+        .delete(`${environment.apiUrl}/cart/${cartItemId}?userId=${userId}`)
+        .pipe(take(1), catchError(() => of(null)))
+        .subscribe(() => {
+          this.http
+            .post(`${environment.apiUrl}/cart`, {
+              userId,
+              cartItemId: nextCartItemId,
+              productId: sourceItem.product.id,
+              productName: sourceItem.product.name,
+              brand: sourceItem.product.brand,
+              volumeMl: newVariant.volumeMl || 10,
+              isDecant: newVariant.isDecant !== false,
+              quantity: syncedQty,
+              unitPrice: effectiveUnitPrice,
+              thumbnail: sourceItem.product.thumbnail || sourceItem.product.images?.[0] || '',
+            })
+            .pipe(take(1), catchError(() => of(null)))
+            .subscribe();
+        });
     }
   }
 

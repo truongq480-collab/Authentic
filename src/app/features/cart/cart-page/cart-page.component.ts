@@ -1,9 +1,8 @@
 /**
  * @file cart-page.component.ts
- * @description Trình điều khiển Giỏ Hàng Tuyển Chọn & Quà Tặng Đặc Quyền (Haute Parfumerie Master Cart)
- * Quản lý các luồng: Danh sách sản phẩm chi tiết, Milestone Tier Bar thăng hạng quà tặng,
- * Bộ chọn 01 mẫu thử 2ml miễn phí, Ghi chú thiệp viết tay theo yêu cầu,
- * Hệ thống mã ưu đãi Voucher & Chiết khấu VIP Gold, và Tổng quan thanh toán.
+ * @description Trình điều khiển Giỏ Hàng Tuyển Chọn (Haute Parfumerie Master Cart).
+ * Quản lý 100% dữ liệu thật: Danh sách sản phẩm kèm đổi dung tích trực tiếp,
+ * hệ thống mã ưu đãi Voucher từ MongoDB, phí vận chuyển động và điều hướng thanh toán.
  */
 
 import { Component, ChangeDetectionStrategy, inject, signal } from '@angular/core';
@@ -12,12 +11,14 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { CartService } from '../../../core/services/cart.service';
 import { AuthService } from '../../../core/services/auth.service';
+import { ApiService } from '../../../core/services/api.service';
+import { CartItem } from '../../../core/models/cart.model';
+import { PerfumeVariant } from '../../../core/models/product.model';
 import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
-import { PerfumeVolumePipe } from '../../../shared/pipes/perfume-volume.pipe';
 
 @Component({
   selector: 'app-cart-page',
-  imports: [CommonModule, FormsModule, RouterLink, CurrencyVndPipe, PerfumeVolumePipe, NgOptimizedImage],
+  imports: [CommonModule, FormsModule, RouterLink, CurrencyVndPipe, NgOptimizedImage],
   templateUrl: './cart-page.component.html',
   styleUrl: './cart-page.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -25,33 +26,64 @@ import { PerfumeVolumePipe } from '../../../shared/pipes/perfume-volume.pipe';
 export class CartPageComponent {
   private readonly cartService = inject(CartService);
   private readonly authService = inject(AuthService);
+  private readonly apiService = inject(ApiService);
   private readonly router = inject(Router);
 
-  // --- THÔNG TIN HỘI VIÊN AUTHENTIC PRIVÉ (ERD BẢNG 3.3) ---
+  // --- THÔNG TIN HỘI VIÊN AUTHENTIC PRIVÉ ---
   readonly isLoggedIn = this.authService.isLoggedIn;
   readonly currentUser = this.authService.currentUser;
 
-  // --- SIGNALS TỪ CART SERVICE ---
+  // --- SIGNALS TỪ CART SERVICE (100% DỮ LIỆU THẬT) ---
   readonly items = this.cartService.items;
   readonly subtotal = this.cartService.subtotal;
   readonly shippingFee = this.cartService.shippingFee;
   readonly appliedVoucher = this.cartService.appliedVoucher;
-  readonly vipDiscountRate = this.cartService.vipDiscountRate;
-  readonly vipDiscountAmount = this.cartService.vipDiscountAmount;
   readonly voucherDiscountAmount = this.cartService.voucherDiscountAmount;
   readonly finalTotal = this.cartService.finalTotal;
   readonly totalSavings = this.cartService.totalSavings;
-  readonly loyaltyPointsEarned = this.cartService.loyaltyPointsEarned;
-  readonly tierProgressPercent = this.cartService.tierProgressPercent;
-  readonly amountNeededForNextTier = this.cartService.amountNeededForNextTier;
-  readonly selectedComplimentaryVial = this.cartService.selectedComplimentaryVial;
-  readonly giftNote = this.cartService.giftNote;
   readonly availableVouchers = this.cartService.availableVouchers;
 
   // --- TRẠNG THÁI LOCAL ---
   readonly voucherInput = signal<string>('');
   readonly voucherFeedback = signal<{ isError: boolean; message: string } | null>(null);
   readonly toastMessage = signal<string | null>(null);
+
+  /**
+   * Lấy danh sách biến thể dung tích mới nhất của sản phẩm (ưu tiên từ catalog MongoDB)
+   */
+  getProductVariants(item: CartItem): PerfumeVariant[] {
+    const liveProduct = this.apiService.products().find((p) => p.id === item.product.id);
+    const list = liveProduct?.variants?.length ? liveProduct.variants : item.product.variants || [];
+    const active = list.filter((v) => v.isAvailable !== false);
+    return active.length > 0 ? active : list;
+  }
+
+  /**
+   * Nhãn ngắn gọn cho nút chọn dung tích (Set 3 × 10ml cho bộ quà, 10ml / 100ml cho nước hoa lẻ)
+   */
+  getVariantButtonLabel(item: CartItem, variant: PerfumeVariant): string {
+    if (item.product.categoryId === 'CAT-COFFRET' && variant.label) {
+      return variant.label;
+    }
+    if (variant.volumeMl > 0) {
+      return `${variant.volumeMl}ml`;
+    }
+    return variant.label || 'Tiêu chuẩn';
+  }
+
+  /**
+   * Đổi dung tích trực tiếp ngay trên dòng sản phẩm trong giỏ hàng
+   */
+  selectVariant(item: CartItem, variant: PerfumeVariant): void {
+    if (item.selectedVariant.id === variant.id) return;
+    if (variant.stock !== undefined && variant.stock <= 0) {
+      this.showToast('Dung tích này hiện tạm hết hàng tại salon.');
+      return;
+    }
+    this.cartService.changeItemVariant(item.cartItemId, variant);
+    const label = this.getVariantButtonLabel(item, variant);
+    this.showToast(`Đã đổi ${item.product.name} sang dung tích ${label}.`);
+  }
 
   /**
    * Cập nhật số lượng của một sản phẩm
@@ -64,31 +96,19 @@ export class CartPageComponent {
     this.cartService.updateQuantity(cartItemId, newQty);
   }
 
-  /**
-   * Tăng 1 đơn vị
-   */
   increaseQty(cartItemId: string, currentQty: number): void {
     this.updateQuantity(cartItemId, currentQty + 1);
   }
 
-  /**
-   * Giảm 1 đơn vị
-   */
   decreaseQty(cartItemId: string, currentQty: number): void {
     this.updateQuantity(cartItemId, currentQty - 1);
   }
 
-  /**
-   * Xóa 1 sản phẩm khỏi giỏ
-   */
   removeItem(cartItemId: string): void {
     this.cartService.removeItem(cartItemId);
     this.showToast('Đã xóa sản phẩm khỏi giỏ hàng.');
   }
 
-  /**
-   * Xóa toàn bộ giỏ hàng
-   */
   clearAll(): void {
     if (confirm('Quý khách có chắc chắn muốn xóa toàn bộ sản phẩm trong giỏ hàng?')) {
       this.cartService.clearCart();
@@ -96,9 +116,6 @@ export class CartPageComponent {
     }
   }
 
-  /**
-   * Áp dụng mã voucher
-   */
   applyVoucher(codeToApply?: string): void {
     const code = codeToApply || this.voucherInput();
     const result = this.cartService.applyVoucher(code);
@@ -111,9 +128,6 @@ export class CartPageComponent {
     }
   }
 
-  /**
-   * Hủy mã voucher
-   */
   removeVoucher(): void {
     this.cartService.removeVoucher();
     this.voucherFeedback.set(null);
@@ -121,24 +135,7 @@ export class CartPageComponent {
   }
 
   /**
-   * Chọn mẫu thử 2ml miễn phí
-   */
-  setComplimentaryVial(vialId: string): void {
-    this.cartService.setComplimentaryVial(vialId);
-    this.showToast('Đã cập nhật mẫu thử 2ml quà tặng!');
-  }
-
-  /**
-   * Cập nhật lời chúc thiệp viết tay
-   */
-  onGiftNoteChange(note: string): void {
-    this.cartService.setGiftNote(note);
-  }
-
-  /**
-   * Tiến hành chuyển sang trang thanh toán.
-   * YÊU CẦU BẮT BUỘC THEO ERD (Bảng 3.3 orders.user_id NOT NULL):
-   * Khách hàng bắt buộc phải đăng nhập tài khoản trước khi thanh toán đơn hàng trực tuyến.
+   * Chuyển sang trang thanh toán (yêu cầu đăng nhập tài khoản trước khi đặt đơn trực tuyến)
    */
   proceedToCheckout(event?: Event): void {
     if (event) {
@@ -156,27 +153,12 @@ export class CartPageComponent {
     this.router.navigate(['/checkout']);
   }
 
-  /**
-   * Mở modal đăng nhập tài khoản
-   */
-  openLogin(): void {
-    this.authService.openLogin();
-  }
-
-  /**
-   * Mở modal đăng ký tài khoản hội viên mới
-   */
-  openRegister(): void {
-    this.authService.openRegister();
-  }
-
-  /**
-   * Toast phản hồi ngắn
-   */
   private showToast(msg: string): void {
     this.toastMessage.set(msg);
     setTimeout(() => {
-      this.toastMessage.set(null);
+      if (this.toastMessage() === msg) {
+        this.toastMessage.set(null);
+      }
     }, 3500);
   }
 }

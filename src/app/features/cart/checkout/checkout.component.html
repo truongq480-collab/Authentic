@@ -852,13 +852,15 @@
             </div>
             }
 
+            @if (vipDiscountAmount() > 0) {
             <div class="checkout-breakdown__row checkout-breakdown__row--gold">
               <span class="checkout-breakdown__lbl-with-icon">
                 <span class="material-symbols-outlined" aria-hidden="true">workspace_premium</span>
-                <span>Chiết khấu VIP Gold (5%)</span>
+                <span>Chiết khấu VIP</span>
               </span>
               <strong>-{{ vipDiscountAmount() | currencyVnd }}</strong>
             </div>
+            }
 
             <div class="checkout-breakdown__row">
               <span>Phí vận chuyển hỏa tốc 2H</span>
