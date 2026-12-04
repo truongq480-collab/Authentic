@@ -78,8 +78,8 @@ export class CartPageComponent {
   }
 
   /**
-   * Nhãn phân loại rõ ràng cho biến thể đang chọn (hiển thị dưới tên sản phẩm và ngay cạnh đơn giá)
-   * Ví dụ: "Chiết 10ml", "Fullbox 100ml", "Set 3 × 10ml"
+   * Nhãn phân loại rõ ràng cho biến thể đang chọn (hiển thị ngay dưới tên sản phẩm)
+   * Ví dụ: "Chiết 10ml", "Chai 100ml", "Set 3 × 10ml"
    */
   getSelectedVariantLabel(item: CartItem): string {
     const variant = item.selectedVariant;
@@ -90,21 +90,20 @@ export class CartPageComponent {
     const vol = variant.volumeMl;
     const isDecant = variant.isDecant ?? (vol > 0 && vol < 50);
     if (vol > 0) {
-      return isDecant ? `Chiết ${vol}ml` : `Fullbox ${vol}ml`;
+      return isDecant ? `Chiết ${vol}ml` : `Chai ${vol}ml`;
     }
     return variant.label || 'Tiêu chuẩn';
   }
 
   /**
-   * Nhãn ngắn gọn cho nút chọn dung tích (Set 3 × 10ml cho bộ quà, 10ml cho chiết, 100ml Fullbox cho chai gốc)
+   * Nhãn ngắn gọn cho nút chọn dung tích (Set 3 × 10ml cho bộ quà, 2ml / 5ml / 10ml / 20ml / 100ml cho nước hoa lẻ)
    */
   getVariantButtonLabel(item: CartItem, variant: PerfumeVariant): string {
     if (item.product.categoryId === 'CAT-COFFRET' && variant.label) {
       return variant.label;
     }
     if (variant.volumeMl > 0) {
-      const isDecant = variant.isDecant ?? variant.volumeMl < 50;
-      return isDecant ? `${variant.volumeMl}ml` : `${variant.volumeMl}ml Fullbox`;
+      return `${variant.volumeMl}ml`;
     }
     return variant.label || 'Tiêu chuẩn';
   }
