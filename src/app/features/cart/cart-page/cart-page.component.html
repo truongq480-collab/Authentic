@@ -328,17 +328,8 @@
 
               @if (voucherDiscountAmount() > 0) {
                 <div class="cart-summary-card__row cart-summary-card__row--discount">
-                  <span class="cart-summary-card__row-lbl cart-summary-card__row-lbl--voucher">
-                    <span>Voucher giảm giá ({{ appliedVoucher()?.code }})</span>
-                    <button
-                      type="button"
-                      class="cart-summary-card__voucher-inline-remove"
-                      (click)="removeVoucher()"
-                      aria-label="Hủy áp dụng mã ưu đãi"
-                      title="Hủy mã ưu đãi"
-                    >
-                      &times;
-                    </button>
+                  <span class="cart-summary-card__row-lbl">
+                    Voucher giảm giá ({{ appliedVoucher()?.code }})
                   </span>
                   <span class="cart-summary-card__row-val">-{{ voucherDiscountAmount() | currencyVnd }}</span>
                 </div>

@@ -1562,35 +1562,6 @@
     color: $color-primary;
   }
 
-  &__row-lbl--voucher {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
-
-  &__voucher-inline-remove {
-    width: 18px;
-    height: 18px;
-    padding: 0;
-    border: 1px solid rgba(140, 94, 40, 0.35);
-    background-color: rgba(140, 94, 40, 0.08);
-    color: $color-primary;
-    font-size: 13px;
-    font-weight: 700;
-    line-height: 1;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: background-color 140ms ease, color 140ms ease;
-
-    &:hover {
-      background-color: $color-error;
-      border-color: $color-error;
-      color: #ffffff;
-    }
-  }
-
   &__quick-vouchers-icon {
     font-size: 14px;
     color: #d4af37;
