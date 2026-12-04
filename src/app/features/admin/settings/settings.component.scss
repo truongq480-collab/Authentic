@@ -14,8 +14,8 @@
   // Toast Notification
   &__toast {
     position: fixed;
-    top: 88px;
-    right: 28px;
+    bottom: 24px;
+    right: 24px;
     z-index: 1200;
     display: inline-flex;
     align-items: center;
@@ -23,8 +23,8 @@
     padding: 12px 18px;
     background-color: $color-obsidian;
     color: $color-surface-lowest;
-    border-left: 3px solid $color-primary;
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
+    border-left: 4px solid $color-primary;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
     font-family: $font-sans;
     font-size: 13px;
     animation: toastEnter 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
@@ -42,7 +42,7 @@
   @keyframes toastEnter {
     from {
       opacity: 0;
-      transform: translateY(-10px);
+      transform: translateY(14px);
     }
     to {
       opacity: 1;

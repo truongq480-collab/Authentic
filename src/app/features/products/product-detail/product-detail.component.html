@@ -12,15 +12,6 @@
   </div>
 } @else if (product(); as item) {
   <div class="product-detail-page">
-    <!-- Toast Thông Báo Khi Thêm Vào Giỏ Hàng -->
-    @if (addedNotification()) {
-      <div class="pdp-toast" role="status" aria-live="polite">
-        <span class="material-symbols-outlined pdp-toast__icon" aria-hidden="true">check_circle</span>
-        <span class="pdp-toast__text">{{ addedNotification() }}</span>
-        <a routerLink="/cart" class="pdp-toast__link">Xem giỏ hàng &rarr;</a>
-      </div>
-    }
-
     <!-- 1. BREADCRUMB ĐIỀU HƯỚNG TRANG -->
     <nav class="pdp-breadcrumb-nav" aria-label="Điều hướng trang">
       <div class="pdp-container">

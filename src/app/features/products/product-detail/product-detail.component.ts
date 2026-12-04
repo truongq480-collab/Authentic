@@ -57,7 +57,7 @@ export class ProductDetailComponent implements OnInit {
     const prod = this.product();
     return prod ? this.wishlistService.isWishlisted(prod.id) : false;
   });
-  readonly addedNotification = signal<string | null>(null);
+  // Thông báo thêm giỏ hàng & yêu thích đã đồng bộ qua Rich Card Loại 1 (CartAddedToastComponent)
   readonly activeDetailTab = signal<'scent' | 'sterile' | 'reviews'>('scent');
   readonly reviewFilter = signal<'all' | 'photo' | '10ml' | 'fullbox'>('all');
 
@@ -328,10 +328,6 @@ addToCart(): void {
 
   if(prod && variant && qty > 0) {
   this.cartService.addItem(prod, variant, qty);
-  this.addedNotification.set(
-    `Đã thêm ${qty}x ${prod.name} (${variant.label}) vào giỏ hàng thành công!`
-  );
-  setTimeout(() => this.addedNotification.set(null), 3500);
 }
   }
 

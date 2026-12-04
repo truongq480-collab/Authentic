@@ -13,7 +13,7 @@
   // Toast Notification
   &__toast {
     position: fixed;
-    top: 66px;
+    bottom: 24px;
     right: 24px;
     z-index: 1000;
     display: inline-flex;
@@ -26,7 +26,7 @@
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
     font-family: $font-sans;
     font-size: 13px;
-    animation: slideInToast 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    animation: slideInToast 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   }
 
   &__toast-link {
@@ -43,7 +43,7 @@
   @keyframes slideInToast {
     from {
       opacity: 0;
-      transform: translateY(-12px);
+      transform: translateY(14px);
     }
 
     to {

@@ -54,7 +54,6 @@ export class GiftsPageComponent {
 
   /** Biến thể đang chọn trên từng thẻ bộ quà tặng (productId -> variantId) */
   readonly selectedVariantMap = signal<Record<string, string>>({});
-  readonly toastMessage = signal<string | null>(null);
 
   readonly filteredGiftProducts = computed<Product[]>(() => {
     const q = this.searchQuery().trim().toLowerCase();
@@ -122,7 +121,7 @@ export class GiftsPageComponent {
 
   toggleFavorite(product: Product): void {
     const variant = this.getActiveVariant(product);
-    const added = this.wishlistService.toggleWishlist({
+    this.wishlistService.toggleWishlist({
       id: product.id,
       perfumeId: product.id,
       brand: product.brand,
@@ -135,11 +134,6 @@ export class GiftsPageComponent {
       notes: this.getNotesPreview(product),
       stockStatus: 'in_stock',
     });
-    this.showToast(
-      added
-        ? `Đã thêm "${product.name}" vào Danh sách yêu thích.`
-        : `Đã gỡ "${product.name}" khỏi Danh sách yêu thích.`
-    );
   }
 
   addGiftSetToCart(product: Product): void {
@@ -158,14 +152,5 @@ export class GiftsPageComponent {
   scrollToCatalog(): void {
     if (typeof document === 'undefined') return;
     document.getElementById('gifts-catalog')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
-
-  private showToast(msg: string): void {
-    this.toastMessage.set(msg);
-    setTimeout(() => {
-      if (this.toastMessage() === msg) {
-        this.toastMessage.set(null);
-      }
-    }, 3400);
   }
 }

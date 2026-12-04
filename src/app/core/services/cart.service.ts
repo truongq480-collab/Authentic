@@ -34,6 +34,7 @@ export interface CartAddedNotification {
   thumbnail: string;
   price: number;
   quantity: number;
+  timestamp: number;
 }
 
 export const DEFAULT_AVAILABLE_VOUCHERS: AvailableVoucher[] = [];
@@ -393,6 +394,7 @@ export class CartService {
       thumbnail: product.thumbnail || product.images?.[0] || '/images/hero-main-authentic.jpg',
       price: variant.price,
       quantity,
+      timestamp: Date.now(),
     });
 
     if (this.toastTimer) clearTimeout(this.toastTimer);

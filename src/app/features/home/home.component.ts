@@ -5,6 +5,7 @@ import { NgOptimizedImage, DatePipe, DecimalPipe } from '@angular/common';
 import { take } from 'rxjs';
 import { CurrencyVndPipe } from '../../shared/pipes/currency-vnd.pipe';
 import { CartService } from '../../core/services/cart.service';
+import { WishlistService } from '../../core/services/wishlist.service';
 import { ApiService } from '../../core/services/api.service';
 import { CustomerReview } from '../../core/models/review.model';
 import { Category } from '../../core/models/category.model';
@@ -43,6 +44,7 @@ import { QuickAddTrayComponent } from '../../shared/components/quick-add-tray/qu
 export class HomeComponent {
   private readonly router = inject(Router);
   private readonly cartService = inject(CartService);
+  private readonly wishlistService = inject(WishlistService);
   private readonly apiService = inject(ApiService);
 
   constructor() {
@@ -579,19 +581,33 @@ export class HomeComponent {
 
   toggleFavorite(productId: string, event: MouseEvent): void {
     event.stopPropagation();
-    this.favorites.update((set) => {
-      const next = new Set(set);
-      if (next.has(productId)) {
-        next.delete(productId);
-      } else {
-        next.add(productId);
-      }
-      return next;
+    const liveProd = this.apiService.products().find((p) => p.id === productId);
+    const bestItem = this.bestsellersList().find((b) => b.id === productId);
+    if (!liveProd && !bestItem) return;
+
+    const firstPrice =
+      liveProd?.variants?.find((v) => v.isDecant)?.price ??
+      liveProd?.variants?.[0]?.price ??
+      bestItem?.decantPrice ??
+      0;
+
+    this.wishlistService.toggleWishlist({
+      id: productId,
+      perfumeId: productId,
+      brand: liveProd?.brand || bestItem?.brand || 'Authentic',
+      name: liveProd?.name || bestItem?.name || 'Nước hoa Niche',
+      subtitle: liveProd?.description ? liveProd.description.slice(0, 60) + '...' : '',
+      tag: 'Yêu thích',
+      collectionBadge: liveProd?.concentration || 'EDP',
+      decantPrice: firstPrice,
+      image: liveProd?.thumbnail || liveProd?.images?.[0] || bestItem?.image || '',
+      notes: bestItem?.notes || '',
+      stockStatus: 'in_stock',
     });
   }
 
   isFavorite(productId: string): boolean {
-    return this.favorites().has(productId);
+    return this.wishlistService.isWishlisted(productId);
   }
 
   /**

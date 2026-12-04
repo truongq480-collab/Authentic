@@ -1,13 +1,4 @@
 <div class="product-catalog-page">
-  <!-- Toast thông báo thêm giỏ hàng thành công -->
-  @if (cartToast()) {
-    <div class="catalog-toast" role="status" aria-live="polite">
-      <span class="material-symbols-outlined catalog-toast__icon" aria-hidden="true">check_circle</span>
-      <div class="catalog-toast__text">{{ cartToast() }}</div>
-      <a routerLink="/cart" class="catalog-toast__link">Xem giỏ hàng &rarr;</a>
-    </div>
-  }
-
   <!-- ------------------------------------------------------------------------- -->
   <!-- 1. EDITORIAL BREADCRUMB & HEADER SECTION                                  -->
   <!-- ------------------------------------------------------------------------- -->

@@ -50,6 +50,20 @@
     }
   }
 
+  &--favorite &__check {
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 1;
+    }
+  }
+
+  &--removed {
+    border-left-color: $text-muted;
+
+    .cart-added-toast__eyebrow {
+      color: $text-secondary;
+    }
+  }
+
   &__body {
     display: flex;
     flex-direction: column;

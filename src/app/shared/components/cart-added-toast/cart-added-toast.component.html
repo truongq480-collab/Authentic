@@ -1,9 +1,11 @@
-@if (cartService.lastAddedNotification(); as item) {
+@if (activeToast(); as item) {
   <aside
     class="cart-added-toast"
+    [class.cart-added-toast--favorite]="item.kind === 'favorite'"
+    [class.cart-added-toast--removed]="item.isRemoved"
     role="status"
     aria-live="polite"
-    [attr.data-tick]="item.id"
+    [attr.data-tick]="item.key"
   >
     <div class="cart-added-toast__media">
       <img
@@ -14,20 +16,20 @@
         class="cart-added-toast__img"
       />
       <span class="cart-added-toast__check" aria-hidden="true">
-        <span class="material-symbols-outlined">check</span>
+        <span class="material-symbols-outlined">{{ item.badgeIcon }}</span>
       </span>
     </div>
 
     <div class="cart-added-toast__body">
       <div class="cart-added-toast__top">
         <span class="cart-added-toast__eyebrow">
-          Đã thêm vào giỏ (+{{ item.quantity }})
+          {{ item.eyebrow }}
         </span>
         <button
           type="button"
           class="cart-added-toast__close"
           (click)="dismiss()"
-          aria-label="Đóng thông báo giỏ hàng"
+          [attr.aria-label]="item.closeAriaLabel"
         >
           <span class="material-symbols-outlined" aria-hidden="true">close</span>
         </button>
@@ -35,15 +37,23 @@
 
       <strong class="cart-added-toast__name">{{ item.productName }}</strong>
       <span class="cart-added-toast__meta">
-        {{ item.variantLabel }} · {{ item.price | currencyVnd }}
+        {{ item.metaPrimary }}
+        @if (item.price > 0) {
+          · {{ item.price | currencyVnd }}
+        }
       </span>
 
       <div class="cart-added-toast__footer">
         <span class="cart-added-toast__count">
-          Giỏ hàng hiện có <strong>{{ cartService.itemCount() }}</strong> sản phẩm
+          {{ item.footerLabel }} <strong>{{ item.footerCount }}</strong> sản phẩm
         </span>
-        <a routerLink="/cart" class="cart-added-toast__link" (click)="dismiss()">
-          Xem giỏ hàng
+        <a
+          [routerLink]="item.linkCommands"
+          [queryParams]="item.linkQueryParams"
+          class="cart-added-toast__link"
+          (click)="dismiss()"
+        >
+          {{ item.linkText }}
         </a>
       </div>
     </div>

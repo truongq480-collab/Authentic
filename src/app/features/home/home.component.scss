@@ -13,19 +13,18 @@
 // ------------------------------------------------------------------------------
 .home-toast {
   position: fixed;
-  top: 90px;
+  bottom: 24px;
   right: 24px;
   z-index: 1000;
   display: flex;
   align-items: center;
   gap: 12px;
-  background: #31302d;
+  background: $color-obsidian;
   color: #ffffff;
-  padding: 14px 20px;
-  border-left: 4px solid $color-primary;
-  border-radius: 4px;
+  padding: 12px 18px;
+  border-left: 3px solid $color-gold-accent;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
-  animation: slideInRight 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: slideUpHomeToast 0.28s cubic-bezier(0.16, 1, 0.3, 1);
 
   &__icon {
     display: flex;
@@ -64,15 +63,15 @@
   }
 }
 
-@keyframes slideInRight {
+@keyframes slideUpHomeToast {
   from {
     opacity: 0;
-    transform: translateX(30px);
+    transform: translateY(16px);
   }
 
   to {
     opacity: 1;
-    transform: translateX(0);
+    transform: translateY(0);
   }
 }
 

@@ -8,20 +8,19 @@
 
   &__toast {
     position: fixed;
-    top: 84px;
-    right: 28px;
-    background: #1c1917;
-    color: #f5f2eb;
-    border: 1px solid rgba(197, 160, 89, 0.4);
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+    bottom: 24px;
+    right: 24px;
+    background: $color-obsidian;
+    color: #fcf9f4;
+    border-left: 4px solid $color-primary;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
     padding: 12px 20px;
-    border-radius: $radius-xs;
     display: flex;
     align-items: center;
     gap: 10px;
-    font-size: 13.5px;
-    z-index: 9999;
-    animation: fadeIn 0.25s ease;
+    font-size: 13px;
+    z-index: 1300;
+    animation: fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 
     .material-symbols-outlined {
       color: $color-primary;

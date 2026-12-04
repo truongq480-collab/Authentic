@@ -11,58 +11,6 @@
   padding-bottom: $space-3xl;
 }
 
-// TOAST NOTIFICATION
-.catalog-toast {
-  position: fixed;
-  bottom: 24px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 1000;
-  display: flex;
-  align-items: center;
-  gap: $space-sm;
-  background-color: $color-obsidian;
-  color: $text-light;
-  padding: 12px 24px;
-  border-left: 3px solid $color-primary;
-  box-shadow: $shadow-drawer;
-  animation: toastSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-
-  &__icon {
-    font-size: 20px;
-    color: $color-gold-accent;
-  }
-
-  &__text {
-    font-size: 13px;
-    font-weight: 500;
-  }
-
-  &__link {
-    color: $color-primary-container;
-    font-size: 12px;
-    font-weight: 600;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-    margin-left: $space-xs;
-
-    &:hover {
-      color: $color-gold-accent;
-    }
-  }
-}
-
-@keyframes toastSlideUp {
-  from {
-    opacity: 0;
-    transform: translate(-50%, 20px);
-  }
-  to {
-    opacity: 1;
-    transform: translate(-50%, 0);
-  }
-}
-
 // CONTAINER HELPER
 .catalog-container {
   max-width: $container-max-width;

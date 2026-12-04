@@ -120,7 +120,7 @@ export class ProductListComponent implements OnInit {
 
   // UI state signals
   readonly isFilterDrawerOpen = signal<boolean>(false);
-  readonly cartToast = signal<string | null>(null);
+  // Đã chuyển thông báo thêm giỏ hàng & yêu thích sang Rich Card Loại 1 (CartAddedToastComponent)
 
   // Dữ liệu động từ bảng categories (ERD 2.2), fragrance_group (ERD 2.7) & fragrance (ERD 2.6)
   readonly dbCategories = signal<Category[]>([]);
@@ -630,7 +630,7 @@ export class ProductListComponent implements OnInit {
 
   toggleFavorite(product: Product, event: MouseEvent): void {
     event.stopPropagation();
-    const isAdded = this.wishlistService.toggleWishlist({
+    this.wishlistService.toggleWishlist({
       id: product.id,
       perfumeId: product.id,
       brand: product.brand,
@@ -643,13 +643,6 @@ export class ProductListComponent implements OnInit {
       notes: this.getNotesSummary(product),
       stockStatus: 'in_stock',
     });
-
-    if (isAdded) {
-      this.cartToast.set(`Đã thêm ${product.name} vào Danh sách yêu thích`);
-    } else {
-      this.cartToast.set(`Đã xóa ${product.name} khỏi Danh sách yêu thích`);
-    }
-    setTimeout(() => this.cartToast.set(null), 3000);
   }
 
   isFavorite(productId: string): boolean {

@@ -29,7 +29,7 @@
 // ------------------------------------------------------------------------------
 .profile-toast {
   position: fixed;
-  top: 90px;
+  bottom: 24px;
   right: 24px;
   z-index: 1000;
   display: flex;
@@ -37,11 +37,10 @@
   gap: 10px;
   background-color: $color-obsidian;
   color: #ffffff;
-  border: 1px solid $color-gold-accent;
+  border-left: 3px solid $color-gold-accent;
   padding: 12px 20px;
-  border-radius: 2px;
-  box-shadow: 0 8px 24px rgba(20, 18, 16, 0.2);
-  animation: profileToastSlide 0.3s ease-out;
+  box-shadow: 0 10px 28px rgba(20, 18, 16, 0.25);
+  animation: profileToastSlide 0.28s cubic-bezier(0.16, 1, 0.3, 1);
 
   &__icon {
     color: $color-gold-accent;
@@ -58,7 +57,7 @@
 @keyframes profileToastSlide {
   from {
     opacity: 0;
-    transform: translateY(-10px);
+    transform: translateY(16px);
   }
   to {
     opacity: 1;

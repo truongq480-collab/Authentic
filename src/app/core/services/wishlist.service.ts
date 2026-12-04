@@ -15,6 +15,17 @@ import { WishlistItem, ServerFavoriteDto } from '../models/wishlist.model';
 
 export const INITIAL_WISHLIST_ITEMS: WishlistItem[] = [];
 
+/** Sự kiện phản hồi Rich Card khi bấm nút yêu thích trên thẻ / trang chi tiết sản phẩm */
+export interface WishlistToastNotification {
+  id: number;
+  action: 'added' | 'removed';
+  productName: string;
+  brand: string;
+  thumbnail: string;
+  price: number;
+  timestamp: number;
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -35,6 +46,11 @@ export class WishlistService {
    * Tổng số lượng sản phẩm yêu thích (Derived Computed Signal đồng bộ thời gian thực)
    */
   readonly count = computed<number>(() => this.items().length);
+
+  /** Thông báo Rich Card Loại 1 khi người dùng bấm yêu thích trên sản phẩm */
+  readonly lastFavoriteNotification = signal<WishlistToastNotification | null>(null);
+  private favoriteToastTick = 0;
+  private favoriteToastTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
     // Tự động phân tách và chuyển đổi Wishlist theo từng tài khoản đăng nhập (Multi-tenant User Scoping)
@@ -232,17 +248,49 @@ export class WishlistService {
 
   /**
    * Đảo trạng thái yêu thích (Thêm nếu chưa có, Xóa nếu đã có)
+   * và phát tín hiệu Rich Card (Loại 1) cho nút yêu thích trên sản phẩm.
    * @returns true nếu vừa thêm vào, false nếu vừa gỡ bỏ
    */
   toggleWishlist(item: WishlistItem): boolean {
     const exists = this.isWishlisted(item.perfumeId || item.id);
     if (exists) {
       this.removeFromWishlist(item.perfumeId || item.id);
+      this.triggerFavoriteNotification(item, 'removed');
       return false;
     } else {
       this.addToWishlist(item);
+      this.triggerFavoriteNotification(item, 'added');
       return true;
     }
+  }
+
+  dismissFavoriteNotification(): void {
+    if (this.favoriteToastTimer) {
+      clearTimeout(this.favoriteToastTimer);
+      this.favoriteToastTimer = null;
+    }
+    this.lastFavoriteNotification.set(null);
+  }
+
+  private triggerFavoriteNotification(item: WishlistItem, action: 'added' | 'removed'): void {
+    this.favoriteToastTick += 1;
+    this.lastFavoriteNotification.set({
+      id: this.favoriteToastTick,
+      action,
+      productName: item.name,
+      brand: item.brand,
+      thumbnail: item.image || '/images/hero-main-authentic.jpg',
+      price: item.decantPrice || 0,
+      timestamp: Date.now(),
+    });
+
+    if (this.favoriteToastTimer) {
+      clearTimeout(this.favoriteToastTimer);
+    }
+    this.favoriteToastTimer = setTimeout(() => {
+      this.lastFavoriteNotification.set(null);
+      this.favoriteToastTimer = null;
+    }, 3400);
   }
 
   /**
