@@ -129,7 +129,7 @@
                         class="cart-checkbox__input"
                         [checked]="isItemSelected(item.cartItemId)"
                         (change)="toggleItemSelection(item.cartItemId)"
-                        [attr.aria-label]="'Chọn thanh toán ' + item.product.name + ' (' + getVariantButtonLabel(item, item.selectedVariant) + ')'"
+                        [attr.aria-label]="'Chọn thanh toán ' + item.product.name + ' (' + getSelectedVariantLabel(item) + ')'"
                       />
                       <span class="cart-checkbox__box" aria-hidden="true"></span>
                     </label>
@@ -148,13 +148,19 @@
                       <span class="cart-item-card__brand">{{ item.product.brand }}</span>
                       <h3 class="cart-item-card__name">{{ item.product.name }}</h3>
 
+                      <div class="cart-item-card__variant-meta">
+                        <span class="cart-item-card__variant-meta-lbl">Phân loại:</span>
+                        <strong class="cart-item-card__variant-meta-val">{{ getSelectedVariantLabel(item) }}</strong>
+                      </div>
+
                       <!-- Chọn / đổi dung tích trực tiếp từ danh sách biến thể thật -->
                       <div class="cart-item-card__variants" role="group" [attr.aria-label]="'Đổi dung tích cho ' + item.product.name">
                         @for (variant of getProductVariants(item); track variant.id) {
                           <button
                             type="button"
                             class="cart-item-card__variant-btn"
-                            [class.cart-item-card__variant-btn--active]="item.selectedVariant.id === variant.id"
+                            [class.cart-item-card__variant-btn--active]="isVariantSelected(item, variant)"
+                            [attr.aria-pressed]="isVariantSelected(item, variant)"
                             [disabled]="variant.stock !== undefined && variant.stock <= 0"
                             (click)="selectVariant(item, variant)"
                             [title]="getVariantButtonLabel(item, variant) + ' — ' + (variant.price | currencyVnd)"
@@ -198,7 +204,7 @@
                         {{ item.subtotal | currencyVnd }}
                       </strong>
                       <span class="cart-item-card__price-unit">
-                        {{ item.unitPrice | currencyVnd }} / chai
+                        {{ item.unitPrice | currencyVnd }} / {{ getSelectedVariantLabel(item) }}
                       </span>
                     </div>
 
