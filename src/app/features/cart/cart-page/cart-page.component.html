@@ -117,106 +117,148 @@
             </div>
 
             <div class="cart-items-card__list">
-              @for (item of items(); track item.cartItemId) {
+              @for (group of groupedItems(); track group.productId) {
                 <article
-                  class="cart-item-card"
-                  [class.cart-item-card--unselected]="!isItemSelected(item.cartItemId)"
+                  class="cart-group-card"
+                  [class.cart-group-card--unselected]="!group.isAllSelected && !group.isPartiallySelected"
                 >
-                  <div class="cart-item-card__lead">
-                    <label class="cart-checkbox cart-item-card__checkbox">
+                  <!-- ĐẦU THẺ: 1 Checkbox Cha + 1 Ảnh + 1 Tên sản phẩm + Dãy nút ml bật/tắt nhiều dung tích -->
+                  <div class="cart-group-card__header">
+                    <label
+                      class="cart-checkbox cart-group-card__checkbox"
+                      [title]="'Chọn hoặc bỏ chọn toàn bộ dung tích của ' + group.product.name"
+                    >
                       <input
                         type="checkbox"
                         class="cart-checkbox__input"
-                        [checked]="isItemSelected(item.cartItemId)"
-                        (change)="toggleItemSelection(item.cartItemId)"
-                        [attr.aria-label]="'Chọn thanh toán ' + item.product.name + ' (' + getSelectedVariantLabel(item) + ')'"
+                        [checked]="group.isAllSelected"
+                        [indeterminate]="group.isPartiallySelected"
+                        (change)="toggleGroupSelection(group)"
+                        [attr.aria-label]="'Chọn tất cả dung tích của ' + group.product.name"
                       />
                       <span class="cart-checkbox__box" aria-hidden="true"></span>
                     </label>
 
-                    <div class="cart-item-card__media">
+                    <a
+                      [routerLink]="['/products', group.productId]"
+                      class="cart-group-card__media"
+                      [attr.aria-label]="'Xem chi tiết ' + group.product.name"
+                    >
                       <img
-                        [ngSrc]="item.product.thumbnail || item.product.images[0]"
-                        [alt]="item.product.name"
-                        class="cart-item-card__img"
-                        width="80"
-                        height="100"
+                        [ngSrc]="group.product.thumbnail || group.product.images[0]"
+                        [alt]="group.product.name"
+                        class="cart-group-card__img"
+                        width="72"
+                        height="90"
                       />
-                    </div>
+                    </a>
 
-                    <div class="cart-item-card__body">
-                      <span class="cart-item-card__brand">{{ item.product.brand }}</span>
-                      <h3 class="cart-item-card__name">{{ item.product.name }}</h3>
+                    <div class="cart-group-card__info">
+                      <span class="cart-group-card__brand">{{ group.product.brand }}</span>
+                      <h3 class="cart-group-card__name">
+                        <a [routerLink]="['/products', group.productId]" class="cart-group-card__name-link">
+                          {{ group.product.name }}
+                        </a>
+                      </h3>
 
-                      <div class="cart-item-card__variant-meta">
-                        <span class="cart-item-card__variant-meta-lbl">Phân loại:</span>
-                        <strong class="cart-item-card__variant-meta-val">{{ getSelectedVariantLabel(item) }}</strong>
-                      </div>
-
-                      <!-- Chọn / đổi dung tích trực tiếp từ danh sách biến thể thật -->
-                      <div class="cart-item-card__variants" role="group" [attr.aria-label]="'Đổi dung tích cho ' + item.product.name">
-                        @for (variant of getProductVariants(item); track variant.id) {
-                          <button
-                            type="button"
-                            class="cart-item-card__variant-btn"
-                            [class.cart-item-card__variant-btn--active]="isVariantSelected(item, variant)"
-                            [attr.aria-pressed]="isVariantSelected(item, variant)"
-                            [disabled]="variant.stock !== undefined && variant.stock <= 0"
-                            (click)="selectVariant(item, variant)"
-                            [title]="getVariantButtonLabel(item, variant) + ' — ' + (variant.price | currencyVnd)"
-                          >
-                            {{ getVariantButtonLabel(item, variant) }}
-                          </button>
-                        }
-                      </div>
-
-                      @if (item.customNote) {
-                        <div class="cart-item-card__tags">
-                          <span class="cart-item-card__custom-note">{{ item.customNote }}</span>
+                      @if (group.variants.length > 0) {
+                        <span class="cart-group-card__hint">Chạm để thêm hoặc bỏ dung tích ngay trong thẻ:</span>
+                        <div
+                          class="cart-item-card__variants"
+                          role="group"
+                          [attr.aria-label]="'Chọn nhiều dung tích cho ' + group.product.name"
+                        >
+                          @for (variant of group.variants; track variant.id) {
+                            @let active = isVariantInGroup(group, variant);
+                            @let outOfStock = isVariantOutOfStock(variant);
+                            <button
+                              type="button"
+                              class="cart-item-card__variant-btn"
+                              [class.cart-item-card__variant-btn--active]="active"
+                              [class.cart-item-card__variant-btn--oos]="outOfStock"
+                              [attr.aria-pressed]="active"
+                              [attr.aria-disabled]="outOfStock ? 'true' : null"
+                              (click)="toggleGroupVariant(group, variant)"
+                              [title]="outOfStock ? 'Tạm hết hàng' : (getVariantButtonLabel(group.product, variant) + ' — ' + (variant.price | currencyVnd))"
+                            >
+                              @if (active) {
+                                <span class="cart-item-card__variant-check" aria-hidden="true">✓</span>
+                              }
+                              <span>{{ getVariantButtonLabel(group.product, variant) }}</span>
+                            </button>
+                          }
                         </div>
                       }
                     </div>
                   </div>
 
-                  <div class="cart-item-card__actions">
-                    <div class="cart-item-card__qty-control">
-                      <button
-                        type="button"
-                        class="cart-item-card__qty-btn"
-                        (click)="decreaseQty(item.cartItemId, item.quantity)"
-                        aria-label="Giảm số lượng"
+                  <!-- DÒNG BIẾN THỂ CON: Mỗi dung tích đang bật có checkbox, số lượng, giá và nút xóa riêng -->
+                  <div class="cart-group-card__rows">
+                    @for (item of group.items; track item.cartItemId) {
+                      <div
+                        class="cart-variant-row"
+                        [class.cart-variant-row--unselected]="!isItemSelected(item.cartItemId)"
                       >
-                        &minus;
-                      </button>
-                      <span class="cart-item-card__qty-val">{{ item.quantity }}</span>
-                      <button
-                        type="button"
-                        class="cart-item-card__qty-btn"
-                        (click)="increaseQty(item.cartItemId, item.quantity)"
-                        aria-label="Tăng số lượng"
-                      >
-                        +
-                      </button>
-                    </div>
+                        <div class="cart-variant-row__left">
+                          <label class="cart-checkbox">
+                            <input
+                              type="checkbox"
+                              class="cart-checkbox__input"
+                              [checked]="isItemSelected(item.cartItemId)"
+                              (change)="toggleItemSelection(item.cartItemId)"
+                              [attr.aria-label]="'Chọn thanh toán ' + item.product.name + ' (' + getSelectedVariantLabel(item) + ')'"
+                            />
+                            <span class="cart-checkbox__box" aria-hidden="true"></span>
+                          </label>
 
-                    <div class="cart-item-card__price-box">
-                      <strong class="cart-item-card__price-subtotal">
-                        {{ item.subtotal | currencyVnd }}
-                      </strong>
-                      <span class="cart-item-card__price-unit">
-                        {{ item.unitPrice | currencyVnd }} / chai
-                      </span>
-                    </div>
+                          <div class="cart-variant-row__meta">
+                            <strong class="cart-variant-row__label">{{ getSelectedVariantLabel(item) }}</strong>
+                            <span class="cart-variant-row__unit">
+                              {{ item.unitPrice | currencyVnd }} / chai
+                            </span>
+                            @if (item.customNote) {
+                              <span class="cart-item-card__custom-note">{{ item.customNote }}</span>
+                            }
+                          </div>
+                        </div>
 
-                    <button
-                      type="button"
-                      class="cart-item-card__btn-remove"
-                      (click)="removeItem(item.cartItemId)"
-                      [attr.aria-label]="'Xóa ' + item.product.name + ' khỏi giỏ hàng'"
-                      title="Xóa sản phẩm"
-                    >
-                      <span class="material-symbols-outlined" aria-hidden="true">delete</span>
-                    </button>
+                        <div class="cart-variant-row__right">
+                          <div class="cart-item-card__qty-control">
+                            <button
+                              type="button"
+                              class="cart-item-card__qty-btn"
+                              (click)="decreaseQty(item)"
+                              aria-label="Giảm số lượng"
+                            >
+                              &minus;
+                            </button>
+                            <span class="cart-item-card__qty-val">{{ item.quantity }}</span>
+                            <button
+                              type="button"
+                              class="cart-item-card__qty-btn"
+                              (click)="increaseQty(item)"
+                              aria-label="Tăng số lượng"
+                            >
+                              +
+                            </button>
+                          </div>
+
+                          <strong class="cart-variant-row__subtotal">
+                            {{ item.subtotal | currencyVnd }}
+                          </strong>
+
+                          <button
+                            type="button"
+                            class="cart-item-card__btn-remove"
+                            (click)="removeItem(item)"
+                            [attr.aria-label]="'Xóa ' + item.product.name + ' (' + getSelectedVariantLabel(item) + ') khỏi giỏ hàng'"
+                            title="Xóa dung tích này"
+                          >
+                            <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+                          </button>
+                        </div>
+                      </div>
+                    }
                   </div>
                 </article>
               }
@@ -406,13 +448,37 @@
     }
   </div>
 
-  <!-- TOAST FEEDBACK -->
-  @if (toastMessage()) {
-    <aside class="cart-toast" role="status" aria-live="polite">
-      <div class="cart-toast__icon">
-        <span class="material-symbols-outlined" aria-hidden="true">check</span>
+  <!-- TOAST FEEDBACK (4 TRẠNG THÁI + NÚT HOÀN TÁC) -->
+  @if (toastState(); as toast) {
+    <aside
+      class="cart-toast"
+      [class.cart-toast--info]="toast.kind === 'info'"
+      [class.cart-toast--error]="toast.kind === 'error'"
+      role="status"
+      aria-live="polite"
+      [attr.data-toast-id]="toast.id"
+    >
+      <div class="cart-toast__icon" aria-hidden="true">
+        <span class="material-symbols-outlined">
+          @if (toast.kind === 'error') {
+            error
+          } @else if (toast.kind === 'info') {
+            info
+          } @else {
+            check
+          }
+        </span>
       </div>
-      <span class="cart-toast__text">{{ toastMessage() }}</span>
+      <span class="cart-toast__text">{{ toast.message }}</span>
+      @if (toast.undoItem) {
+        <button
+          type="button"
+          class="cart-toast__undo"
+          (click)="undoRemove()"
+        >
+          Hoàn tác
+        </button>
+      }
     </aside>
   }
 </div>

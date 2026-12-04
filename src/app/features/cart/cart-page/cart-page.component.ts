@@ -1,11 +1,12 @@
 /**
  * @file cart-page.component.ts
  * @description Trình điều khiển Giỏ Hàng Tuyển Chọn (Haute Parfumerie Master Cart).
- * Quản lý 100% dữ liệu thật: Danh sách sản phẩm kèm đổi dung tích trực tiếp,
- * hệ thống mã ưu đãi Voucher từ MongoDB, phí vận chuyển động và điều hướng thanh toán.
+ * Gom nhóm nhiều dung tích của cùng 1 chai nước hoa vào chung 1 thẻ, hỗ trợ bật/tắt nhanh
+ * nhiều mức ml trực tiếp, tích chọn thanh toán từng dòng/cả chai, voucher thật từ MongoDB
+ * và popup góc dưới-phải 4 trạng thái kèm nút Hoàn tác.
  */
 
-import { Component, ChangeDetectionStrategy, inject, signal } from '@angular/core';
+import { Component, ChangeDetectionStrategy, computed, inject, signal } from '@angular/core';
 import { CommonModule, NgOptimizedImage } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -13,8 +14,9 @@ import { CartService } from '../../../core/services/cart.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { ApiService } from '../../../core/services/api.service';
 import { CartItem } from '../../../core/models/cart.model';
-import { PerfumeVariant } from '../../../core/models/product.model';
+import { PerfumeVariant, Product } from '../../../core/models/product.model';
 import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
+import { CartProductGroup, CartToastKind, CartToastState } from '../models/cart-page.model';
 
 @Component({
   selector: 'app-cart-page',
@@ -50,24 +52,63 @@ export class CartPageComponent {
   // --- TRẠNG THÁI LOCAL ---
   readonly voucherInput = signal<string>('');
   readonly voucherFeedback = signal<{ isError: boolean; message: string } | null>(null);
-  readonly toastMessage = signal<string | null>(null);
+  readonly toastState = signal<CartToastState | null>(null);
+  private toastTick = 0;
+  private toastTimer: ReturnType<typeof setTimeout> | null = null;
 
   /**
-   * Lấy danh sách biến thể dung tích mới nhất của sản phẩm (ưu tiên từ catalog MongoDB)
+   * Gom các dòng CartItem của cùng 1 sản phẩm (product.id) vào chung 1 thẻ chai,
+   * giữ nguyên thứ tự xuất hiện đầu tiên của từng sản phẩm và sắp xếp biến thể tăng dần theo ml.
    */
-  getProductVariants(item: CartItem): PerfumeVariant[] {
-    const liveProduct = this.apiService.products().find((p) => p.id === item.product.id);
-    const list = liveProduct?.variants?.length ? liveProduct.variants : item.product.variants || [];
-    const active = list.filter((v) => v.isAvailable !== false);
-    return active.length > 0 ? active : list;
-  }
+  readonly groupedItems = computed<CartProductGroup[]>(() => {
+    const allItems = this.items();
+    const catalog = this.apiService.products();
+    const selectedSet = new Set(this.selectedItems().map((it) => it.cartItemId));
+    const map = new Map<string, CartItem[]>();
+
+    for (const item of allItems) {
+      const key = item.product.id;
+      const bucket = map.get(key);
+      if (bucket) {
+        bucket.push(item);
+      } else {
+        map.set(key, [item]);
+      }
+    }
+
+    const groups: CartProductGroup[] = [];
+    for (const [productId, groupItems] of map.entries()) {
+      const liveProduct = catalog.find((p) => p.id === productId);
+      const product = liveProduct || groupItems[0].product;
+      const rawVariants = liveProduct?.variants?.length
+        ? liveProduct.variants
+        : groupItems[0].product.variants || [];
+      const activeVariants = rawVariants.filter((v) => v.isAvailable !== false);
+      const variants = activeVariants.length > 0 ? activeVariants : rawVariants;
+
+      const sortedItems = [...groupItems].sort(
+        (a, b) => (a.selectedVariant.volumeMl || 0) - (b.selectedVariant.volumeMl || 0)
+      );
+      const selectedInGroup = sortedItems.filter((it) => selectedSet.has(it.cartItemId)).length;
+
+      groups.push({
+        productId,
+        product,
+        items: sortedItems,
+        variants,
+        isAllSelected: sortedItems.length > 0 && selectedInGroup === sortedItems.length,
+        isPartiallySelected: selectedInGroup > 0 && selectedInGroup < sortedItems.length,
+      });
+    }
+
+    return groups;
+  });
 
   /**
-   * Kiểm tra một nút biến thể có khớp với biến thể đang chọn trong giỏ hàng hay không.
-   * Khớp ưu tiên theo `id`, đồng thời fallback theo `volumeMl + isDecant` để đảm bảo
-   * luôn tô sáng đúng nút ngay cả khi item được tải lại từ bảng `cart` trên MongoDB.
+   * Kiểm tra một dòng trong giỏ có khớp biến thể dung tích hay không
+   * (khớp ưu tiên theo id, fallback theo volumeMl + isDecant cho giỏ tải từ MongoDB).
    */
-  isVariantSelected(item: CartItem, variant: PerfumeVariant): boolean {
+  isVariantMatched(item: CartItem, variant: PerfumeVariant): boolean {
     const selected = item.selectedVariant;
     if (!selected) return false;
     if (selected.id === variant.id) return true;
@@ -77,14 +118,15 @@ export class CartPageComponent {
     );
   }
 
-  /**
-   * Nhãn phân loại rõ ràng cho biến thể đang chọn (hiển thị ngay dưới tên sản phẩm)
-   * Ví dụ: "Chiết 10ml", "Chai 100ml", "Set 3 × 10ml"
-   */
-  getSelectedVariantLabel(item: CartItem): string {
-    const variant = item.selectedVariant;
+  /** Kiểm tra 1 biến thể dung tích có đang bật trong thẻ sản phẩm gom nhóm hay chưa */
+  isVariantInGroup(group: CartProductGroup, variant: PerfumeVariant): boolean {
+    return group.items.some((item) => this.isVariantMatched(item, variant));
+  }
+
+  /** Nhãn phân loại hiển thị trên dòng con (ví dụ: "Chiết 10ml", "Chai 100ml", "Set 3 × 10ml") */
+  getVariantDisplayLabel(product: Product, variant: PerfumeVariant): string {
     if (!variant) return 'Tiêu chuẩn';
-    if (item.product.categoryId === 'CAT-COFFRET') {
+    if (product.categoryId === 'CAT-COFFRET') {
       return variant.label || 'Bộ quà tặng';
     }
     const vol = variant.volumeMl;
@@ -95,11 +137,13 @@ export class CartPageComponent {
     return variant.label || 'Tiêu chuẩn';
   }
 
-  /**
-   * Nhãn ngắn gọn cho nút chọn dung tích (Set 3 × 10ml cho bộ quà, 2ml / 5ml / 10ml / 20ml / 100ml cho nước hoa lẻ)
-   */
-  getVariantButtonLabel(item: CartItem, variant: PerfumeVariant): string {
-    if (item.product.categoryId === 'CAT-COFFRET' && variant.label) {
+  getSelectedVariantLabel(item: CartItem): string {
+    return this.getVariantDisplayLabel(item.product, item.selectedVariant);
+  }
+
+  /** Nhãn gọn trên nút bật/tắt dung tích (2ml / 5ml / 10ml / 20ml / 100ml hoặc nhãn bộ quà) */
+  getVariantButtonLabel(product: Product, variant: PerfumeVariant): string {
+    if (product.categoryId === 'CAT-COFFRET' && variant.label) {
       return variant.label;
     }
     if (variant.volumeMl > 0) {
@@ -108,42 +152,90 @@ export class CartPageComponent {
     return variant.label || 'Tiêu chuẩn';
   }
 
-  /**
-   * Đổi dung tích trực tiếp ngay trên dòng sản phẩm trong giỏ hàng
-   */
-  selectVariant(item: CartItem, variant: PerfumeVariant): void {
-    if (this.isVariantSelected(item, variant)) return;
-    if (variant.stock !== undefined && variant.stock <= 0) {
-      this.showToast('Dung tích này hiện tạm hết hàng tại salon.');
-      return;
-    }
-    this.cartService.changeItemVariant(item.cartItemId, variant);
-    const label = this.getVariantButtonLabel(item, variant);
-    this.showToast(`Đã đổi ${item.product.name} sang ${label}.`);
+  isVariantOutOfStock(variant: PerfumeVariant): boolean {
+    return variant.stock !== undefined && variant.stock <= 0;
   }
 
   /**
-   * Cập nhật số lượng của một sản phẩm
+   * Bật / tắt trực tiếp một dung tích ngay trong thẻ sản phẩm gom nhóm (Ý tưởng 1):
+   * - Hết hàng -> báo lỗi.
+   * - Chưa có -> thêm 1 dòng con mới (giữ nguyên các mức ml đang có).
+   * - Đang có & là dòng cuối cùng -> giữ nguyên, nhắc dùng nút thùng rác để xóa hẳn chai.
+   * - Đang có & còn mức ml khác -> gỡ dòng đó kèm popup có nút Hoàn tác.
    */
-  updateQuantity(cartItemId: string, newQty: number): void {
+  toggleGroupVariant(group: CartProductGroup, variant: PerfumeVariant): void {
+    const btnLabel = this.getVariantButtonLabel(group.product, variant);
+    if (this.isVariantOutOfStock(variant)) {
+      this.showToast(`Dung tích ${btnLabel} hiện tạm hết hàng tại salon.`, 'error', undefined, 3000);
+      return;
+    }
+
+    const existing = group.items.find((it) => this.isVariantMatched(it, variant));
+    if (existing) {
+      if (group.items.length === 1) {
+        this.showToast(
+          'Nhấn biểu tượng thùng rác nếu quý khách muốn xóa hẳn sản phẩm này.',
+          'info',
+          undefined,
+          3200
+        );
+        return;
+      }
+      const label = this.getSelectedVariantLabel(existing);
+      this.cartService.removeItem(existing.cartItemId);
+      this.showToast(`Đã bỏ ${label} khỏi giỏ hàng.`, 'success', existing, 3800);
+      return;
+    }
+
+    this.cartService.addItem(group.product, variant, 1);
+    const displayLabel = this.getVariantDisplayLabel(group.product, variant);
+    this.showToast(`Đã thêm ${displayLabel} (${group.product.name}).`, 'success', undefined, 2600);
+  }
+
+  toggleGroupSelection(group: CartProductGroup): void {
+    const ids = group.items.map((it) => it.cartItemId);
+    this.cartService.setGroupSelection(ids, !group.isAllSelected);
+  }
+
+  updateQuantity(item: CartItem, newQty: number): void {
     if (newQty < 1) {
-      this.removeItem(cartItemId);
+      this.removeItem(item);
       return;
     }
-    this.cartService.updateQuantity(cartItemId, newQty);
+    this.cartService.updateQuantity(item.cartItemId, newQty);
   }
 
-  increaseQty(cartItemId: string, currentQty: number): void {
-    this.updateQuantity(cartItemId, currentQty + 1);
+  increaseQty(item: CartItem): void {
+    this.updateQuantity(item, item.quantity + 1);
   }
 
-  decreaseQty(cartItemId: string, currentQty: number): void {
-    this.updateQuantity(cartItemId, currentQty - 1);
+  decreaseQty(item: CartItem): void {
+    this.updateQuantity(item, item.quantity - 1);
   }
 
-  removeItem(cartItemId: string): void {
-    this.cartService.removeItem(cartItemId);
-    this.showToast('Đã xóa sản phẩm khỏi giỏ hàng.');
+  removeItem(item: CartItem): void {
+    const group = this.groupedItems().find((g) => g.productId === item.product.id);
+    const isLastInGroup = !group || group.items.length <= 1;
+    this.cartService.removeItem(item.cartItemId);
+    const msg = isLastInGroup
+      ? `Đã xóa ${item.product.name} khỏi giỏ hàng.`
+      : `Đã bỏ ${this.getSelectedVariantLabel(item)} khỏi giỏ hàng.`;
+    this.showToast(msg, 'success', item, 3800);
+  }
+
+  undoRemove(): void {
+    const current = this.toastState();
+    const removed = current?.undoItem;
+    if (!removed) return;
+
+    this.cartService.addItem(
+      removed.product,
+      removed.selectedVariant,
+      removed.quantity,
+      removed.customNote
+    );
+    const label = this.getSelectedVariantLabel(removed);
+    this.showToast(`Đã khôi phục ${label} vào giỏ hàng.`, 'success', undefined, 2200);
   }
 
   isItemSelected(cartItemId: string): boolean {
@@ -191,27 +283,39 @@ export class CartPageComponent {
       event.preventDefault();
     }
     if (this.items().length === 0) {
-      this.showToast('Giỏ hàng của quý khách đang trống.');
+      this.showToast('Giỏ hàng của quý khách đang trống.', 'info');
       return;
     }
     if (this.selectedItems().length === 0) {
-      this.showToast('Quý khách vui lòng tích chọn ít nhất 1 sản phẩm để thanh toán.');
+      this.showToast('Quý khách vui lòng tích chọn ít nhất 1 sản phẩm để thanh toán.', 'info');
       return;
     }
     if (!this.authService.isLoggedIn()) {
       this.authService.openLogin();
-      this.showToast('Quý khách vui lòng đăng nhập tài khoản để tiến hành thanh toán.');
+      this.showToast('Quý khách vui lòng đăng nhập tài khoản để tiến hành thanh toán.', 'info');
       return;
     }
     this.router.navigate(['/checkout']);
   }
 
-  private showToast(msg: string): void {
-    this.toastMessage.set(msg);
-    setTimeout(() => {
-      if (this.toastMessage() === msg) {
-        this.toastMessage.set(null);
+  private showToast(
+    message: string,
+    kind: CartToastKind = 'success',
+    undoItem?: CartItem,
+    durationMs: number = 3200
+  ): void {
+    this.toastTick += 1;
+    const id = this.toastTick;
+    this.toastState.set({ id, message, kind, undoItem });
+
+    if (this.toastTimer) {
+      clearTimeout(this.toastTimer);
+    }
+    this.toastTimer = setTimeout(() => {
+      if (this.toastState()?.id === id) {
+        this.toastState.set(null);
       }
-    }, 3500);
+      this.toastTimer = null;
+    }, durationMs);
   }
 }

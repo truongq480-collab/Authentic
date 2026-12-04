@@ -568,7 +568,172 @@
   }
 }
 
-// Cart Item Card
+// Grouped Product Card (Ý tưởng 1: 1 ảnh + 1 tên + nhiều dòng dung tích con)
+.cart-group-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: $space-md;
+  background-color: rgba(246, 243, 238, 0.72);
+  border: 1px solid rgba(20, 18, 16, 0.08);
+  transition: border-color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+
+  &--unselected {
+    border-color: rgba(20, 18, 16, 0.04);
+  }
+
+  &__header {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  &__checkbox {
+    margin-top: 32px;
+  }
+
+  &__media {
+    display: block;
+    width: 72px;
+    height: 90px;
+    background-color: $color-surface-container;
+    flex-shrink: 0;
+    overflow: hidden;
+    box-shadow: $shadow-sm;
+  }
+
+  &__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
+
+    .cart-group-card__media:hover & {
+      transform: scale(1.04);
+    }
+  }
+
+  &__info {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__brand {
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: $color-primary;
+    font-weight: 700;
+  }
+
+  &__name {
+    font-family: $font-serif;
+    font-size: 17px;
+    font-weight: 600;
+    color: $text-primary;
+    margin: 2px 0 2px;
+    line-height: 1.25;
+  }
+
+  &__name-link {
+    color: inherit;
+    text-decoration: none;
+    transition: color 150ms ease;
+
+    &:hover {
+      color: $color-primary;
+    }
+  }
+
+  &__hint {
+    font-size: 11px;
+    color: $text-muted;
+    margin-top: 2px;
+  }
+
+  &__rows {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(20, 18, 16, 0.08);
+  }
+}
+
+.cart-variant-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  background-color: $color-surface-lowest;
+  border: 1px solid rgba(20, 18, 16, 0.07);
+  transition: opacity 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  animation: cartRowReveal 200ms cubic-bezier(0.16, 1, 0.3, 1);
+
+  &--unselected {
+    opacity: 0.56;
+  }
+
+  &__left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  &__meta {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  &__label {
+    font-size: 13px;
+    font-weight: 700;
+    color: $text-primary;
+    line-height: 1.25;
+  }
+
+  &__unit {
+    font-size: 11px;
+    color: $text-muted;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__right {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-left: auto;
+  }
+
+  &__subtotal {
+    min-width: 96px;
+    text-align: right;
+    font-size: 14px;
+    font-weight: 700;
+    color: $color-primary;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@keyframes cartRowReveal {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// Cart Item Card (variant button & qty controls reused in grouped card)
 .cart-item-card {
   display: flex;
   flex-direction: column;
@@ -684,6 +849,10 @@
   }
 
   &__variant-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
     padding: 5px 10px;
     min-width: 44px;
     border: 1px solid rgba(20, 18, 16, 0.16);
@@ -701,12 +870,12 @@
       color 160ms cubic-bezier(0.16, 1, 0.3, 1),
       transform 120ms cubic-bezier(0.16, 1, 0.3, 1);
 
-    &:hover:not(:disabled) {
+    &:hover:not(.cart-item-card__variant-btn--oos) {
       border-color: $color-primary;
       color: $color-primary;
     }
 
-    &:active:not(:disabled) {
+    &:active:not(.cart-item-card__variant-btn--oos) {
       transform: scale(0.96);
     }
 
@@ -715,18 +884,23 @@
       border-color: $color-obsidian;
       color: $text-light;
 
-      &:hover:not(:disabled) {
+      &:hover:not(.cart-item-card__variant-btn--oos) {
         background-color: $color-obsidian;
         border-color: $color-obsidian;
         color: $text-light;
       }
     }
 
-    &:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
+    &--oos {
+      opacity: 0.45;
       text-decoration: line-through;
+      background-color: $color-surface-container-low;
     }
+  }
+
+  &__variant-check {
+    font-size: 10.5px;
+    line-height: 1;
   }
 
   &__tags {
@@ -1850,15 +2024,34 @@
   bottom: 24px;
   right: 24px;
   z-index: 1000;
+  max-width: min(440px, calc(100vw - 32px));
   background-color: $color-obsidian;
   color: $color-surface-lowest;
   padding: 12px 18px;
   box-shadow: $shadow-lg;
-  border: 1px solid rgba(197, 153, 72, 0.4);
+  border: 1px solid rgba(197, 153, 72, 0.35);
+  border-left: 3px solid $color-gold-accent;
   display: flex;
   align-items: center;
   gap: 10px;
-  animation: cartToastFadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: cartToastFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+
+  &--error {
+    border-left-color: $color-error;
+
+    .cart-toast__icon {
+      background-color: $color-error;
+    }
+  }
+
+  &--info {
+    border-left-color: $color-gold-accent;
+
+    .cart-toast__icon {
+      background-color: rgba(197, 153, 72, 0.22);
+      color: $color-gold-accent;
+    }
+  }
 
   &__icon {
     width: 22px;
@@ -1869,6 +2062,7 @@
     align-items: center;
     justify-content: center;
     color: $color-surface-lowest;
+    flex-shrink: 0;
 
     span.material-symbols-outlined {
       font-size: 14px;
@@ -1878,6 +2072,26 @@
   &__text {
     font-size: 13px;
     font-weight: 500;
+    line-height: 1.4;
+  }
+
+  &__undo {
+    margin-left: 6px;
+    padding: 2px 4px;
+    background: transparent;
+    border: none;
+    color: #e9c349;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+
+    &:hover {
+      color: #ffffff;
+    }
   }
 }
 

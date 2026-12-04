@@ -644,6 +644,17 @@ export class CartService {
   }
 
   /**
+   * Tích chọn hoặc bỏ chọn đồng loạt một nhóm sản phẩm (dùng cho checkbox cha của thẻ chai gom nhóm)
+   */
+  setGroupSelection(cartItemIds: string[], selected: boolean): void {
+    const idSet = new Set(cartItemIds);
+    this.unselectedItemIds.update((ids) => {
+      const filtered = ids.filter((id) => !idSet.has(id));
+      return selected ? filtered : [...filtered, ...cartItemIds];
+    });
+  }
+
+  /**
    * Tích chọn tất cả hoặc bỏ chọn tất cả sản phẩm trong giỏ hàng
    */
   toggleSelectAll(): void {
