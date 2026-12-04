@@ -53,17 +53,6 @@
   </section>
 
   <div class="container cart-page__container">
-    <!-- Breadcrumb điều hướng -->
-    <nav class="cart-breadcrumb" aria-label="Breadcrumb">
-      <a routerLink="/products" class="cart-breadcrumb__link">Bộ sưu tập</a>
-      <span class="cart-breadcrumb__sep">/</span>
-      <span class="cart-breadcrumb__active">Giỏ hàng tuyển chọn &amp; Quà tặng đặc quyền</span>
-    </nav>
-
-    <h1 class="cart-page__title" style="font-family: var(--font-serif); font-size: clamp(1.5rem, 2.5vw, 2rem); font-weight: 600; color: var(--text-main); margin: 0 0 18px;">
-      Giỏ Hàng Tuyển Chọn
-    </h1>
-
     @if (items().length > 0) {
       <!-- ===================================================================== -->
       <!-- MAIN TWO-COLUMN LAYOUT (60% / 40%)                                    -->
@@ -74,7 +63,7 @@
           <section class="cart-items-card">
             <header class="cart-items-card__header">
               <div class="cart-items-card__title-box">
-                <h2 class="cart-items-card__title">Giỏ Nước Hoa Tuyển Chọn</h2>
+                <h1 class="cart-items-card__title">Giỏ Hàng Của Bạn</h1>
                 <span class="cart-items-card__count-pill">{{ items().length }} món</span>
               </div>
               <button
@@ -434,7 +423,7 @@
         <div class="cart-empty-state__icon-box">
           <span class="material-symbols-outlined" aria-hidden="true">local_mall</span>
         </div>
-        <h2 class="cart-empty-state__title">Giỏ hàng của quý khách đang trống</h2>
+        <h1 class="cart-empty-state__title">Giỏ hàng của quý khách đang trống</h1>
         <p class="cart-empty-state__desc">
           Khám phá bộ sưu tập nước hoa Niche chính hãng và các ống chiết vô trùng y khoa tại Authentic Atelier.
         </p>

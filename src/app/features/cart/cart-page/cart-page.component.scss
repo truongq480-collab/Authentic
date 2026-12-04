@@ -203,39 +203,6 @@
 }
 
 // ------------------------------------------------------------------------------
-// BREADCRUMB
-// ------------------------------------------------------------------------------
-.cart-breadcrumb {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: $text-muted;
-  margin-bottom: $space-lg;
-
-  &__link {
-    color: $text-muted;
-    text-decoration: none;
-    transition: color 0.15s ease;
-
-    &:hover {
-      color: $color-primary;
-    }
-  }
-
-  &__sep {
-    color: rgba(20, 18, 16, 0.2);
-  }
-
-  &__active {
-    color: $text-primary;
-    font-weight: 600;
-  }
-}
-
-// ------------------------------------------------------------------------------
 // MAIN TWO-COLUMN LAYOUT (60% / 40%)
 // ------------------------------------------------------------------------------
 .cart-layout {
