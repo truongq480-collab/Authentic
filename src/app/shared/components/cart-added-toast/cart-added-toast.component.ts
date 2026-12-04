@@ -1,4 +1,15 @@
-import { Component, ChangeDetectionStrategy, DestroyRef, inject, signal, computed } from '@angular/core';
+import {
+  Component,
+  ChangeDetectionStrategy,
+  DestroyRef,
+  PLATFORM_ID,
+  afterNextRender,
+  computed,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
@@ -37,14 +48,22 @@ interface RichToastViewModel {
   templateUrl: './cart-added-toast.component.html',
   styleUrl: './cart-added-toast.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '(window:scroll)': 'updateTopOffset()',
+    '(window:resize)': 'updateTopOffset()',
+  },
 })
 export class CartAddedToastComponent {
+  private readonly platformId = inject(PLATFORM_ID);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   readonly cartService = inject(CartService);
   readonly wishlistService = inject(WishlistService);
 
   private readonly currentUrl = signal<string>(this.router.url);
+
+  /** Vị trí top động bám sát mép dưới Header (tối thiểu 20px khi Header đã cuộn khuất) */
+  readonly topOffsetPx = signal<number>(158);
 
   /** Chỉ bật Rich Card giỏ hàng trên trang Sản phẩm (/products) và Bộ quà tặng (/gifts) */
   private readonly isRichCartRoute = computed<boolean>(() => {
@@ -116,7 +135,34 @@ export class CartAddedToastComponent {
       )
       .subscribe((event) => {
         this.currentUrl.set(event.urlAfterRedirects);
+        this.updateTopOffset();
       });
+
+    effect(() => {
+      if (this.activeToast()) {
+        this.updateTopOffset();
+      }
+    });
+
+    afterNextRender(() => {
+      this.updateTopOffset();
+    });
+  }
+
+  /**
+   * Tính động khoảng cách mép trên theo vị trí thực của Header:
+   * - Đầu trang: bám ngay dưới Header (~158px), không bao giờ đè lên Header.
+   * - Khi cuộn qua khỏi Header: neo gọn ở 20px, không hở khoảng trống phía trên.
+   */
+  updateTopOffset(): void {
+    if (!isPlatformBrowser(this.platformId)) return;
+    const headerEl = document.querySelector<HTMLElement>('header.header');
+    if (headerEl) {
+      const bottom = Math.round(headerEl.getBoundingClientRect().bottom);
+      this.topOffsetPx.set(Math.max(20, bottom + 10));
+    } else {
+      this.topOffsetPx.set(20);
+    }
   }
 
   dismiss(): void {

@@ -3,6 +3,7 @@
     class="cart-added-toast"
     [class.cart-added-toast--favorite]="item.kind === 'favorite'"
     [class.cart-added-toast--removed]="item.isRemoved"
+    [style.--toast-top.px]="topOffsetPx()"
     role="status"
     aria-live="polite"
     [attr.data-tick]="item.key"
