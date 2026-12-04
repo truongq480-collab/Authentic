@@ -262,7 +262,7 @@
               <h2 class="cart-summary-card__title">Tóm Tắt Giỏ Hàng</h2>
             </header>
 
-            <!-- VOUCHER CODE BOX -->
+            <!-- VOUCHER CODE BOX (100% TỪ MONGODB + POPUP CHỌN MÃ GIỮA MÀN HÌNH) -->
             <div class="cart-summary-card__voucher-box">
               <label for="voucher-input" class="cart-summary-card__voucher-lbl">
                 Mã ưu đãi / Voucher AUTHENTIC
@@ -277,6 +277,7 @@
                     class="cart-summary-card__voucher-input"
                     [ngModel]="voucherInput()"
                     (ngModelChange)="voucherInput.set($event)"
+                    (keydown.enter)="applyVoucher()"
                     placeholder="NHẬP MÃ ƯU ĐÃI..."
                   />
                 </div>
@@ -289,55 +290,28 @@
                 </button>
               </div>
 
-              <!-- Feedback / Applied Tag -->
-              @if (appliedVoucher(); as voucher) {
-                <div class="cart-summary-card__voucher-tag">
-                  <div class="cart-summary-card__voucher-tag-left">
-                    <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
-                    <span>Đã áp dụng mã: <strong>{{ voucher.code }}</strong> (-{{ voucher.discount | currencyVnd }})</span>
-                  </div>
-                  <button
-                    type="button"
-                    class="cart-summary-card__voucher-tag-remove"
-                    (click)="removeVoucher()"
-                    title="Hủy mã"
-                  >
-                    &times;
-                  </button>
-                </div>
-              }
-
               @if (voucherFeedback(); as fb) {
                 @if (fb.isError) {
                   <p class="cart-summary-card__voucher-error">{{ fb.message }}</p>
                 }
               }
 
-              <!-- Gợi ý Bộ Mã Ưu Đãi Độc Quyền (Privé & VIP Vouchers) -->
-              <div class="cart-summary-card__quick-vouchers-box">
-                <span class="cart-summary-card__quick-vouchers-label">
+              <!-- Nút mở Popup Kho Voucher ở giữa màn hình -->
+              <button
+                type="button"
+                class="cart-summary-card__voucher-picker-btn"
+                (click)="openVoucherModal()"
+              >
+                <span class="cart-summary-card__voucher-picker-left">
                   <span class="material-symbols-outlined cart-summary-card__quick-vouchers-icon" aria-hidden="true">stars</span>
-                  <span>Bộ mã ưu đãi độc quyền:</span>
-                </span>
-                <div class="cart-summary-card__quick-vouchers">
-                  @for (v of availableVouchers(); track v.code) {
-                    <button
-                      type="button"
-                      class="cart-summary-card__quick-btn"
-                      [class.cart-summary-card__quick-btn--exclusive]="v.isExclusive"
-                      [class.cart-summary-card__quick-btn--active]="appliedVoucher()?.code === v.code"
-                      (click)="applyVoucher(v.code)"
-                      [title]="v.label"
-                    >
-                      @if (v.isExclusive) {
-                        <span class="cart-summary-card__quick-vip-tag">★ Độc Quyền Privé</span>
-                      }
-                      <span class="cart-summary-card__quick-code">{{ v.code }}</span>
-                      <span class="cart-summary-card__quick-desc">{{ v.desc }}</span>
-                    </button>
+                  @if (appliedVoucher(); as voucher) {
+                    <span>Đang dùng: <strong>{{ voucher.code }}</strong> (-{{ voucherDiscountAmount() | currencyVnd }})</span>
+                  } @else {
+                    <span>Chọn Voucher của bạn ({{ eligibleVoucherCount() }} mã đủ điều kiện)</span>
                   }
-                </div>
-              </div>
+                </span>
+                <span class="cart-summary-card__voucher-picker-cta">Mở kho mã &rarr;</span>
+              </button>
             </div>
 
             <!-- FINANCIAL BREAKDOWN -->
@@ -349,8 +323,17 @@
 
               @if (voucherDiscountAmount() > 0) {
                 <div class="cart-summary-card__row cart-summary-card__row--discount">
-                  <span class="cart-summary-card__row-lbl">
-                    Voucher giảm giá ({{ appliedVoucher()?.code }})
+                  <span class="cart-summary-card__row-lbl cart-summary-card__row-lbl--voucher">
+                    <span>Voucher giảm giá ({{ appliedVoucher()?.code }})</span>
+                    <button
+                      type="button"
+                      class="cart-summary-card__voucher-inline-remove"
+                      (click)="removeVoucher()"
+                      aria-label="Hủy áp dụng mã ưu đãi"
+                      title="Hủy mã ưu đãi"
+                    >
+                      &times;
+                    </button>
                   </span>
                   <span class="cart-summary-card__row-val">-{{ voucherDiscountAmount() | currencyVnd }}</span>
                 </div>
@@ -436,6 +419,110 @@
       </div>
     }
   </div>
+
+  <!-- POPUP MODAL CHỌN VOUCHER Ở GIỮA MÀN HÌNH (100% MONGODB) -->
+  @if (isVoucherModalOpen()) {
+    <div
+      class="voucher-modal-backdrop"
+      (click)="closeVoucherModal()"
+      role="presentation"
+    >
+      <section
+        class="voucher-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="voucher-modal-title"
+        (click)="$event.stopPropagation()"
+      >
+        <header class="voucher-modal__header">
+          <div>
+            <h2 id="voucher-modal-title" class="voucher-modal__title">Kho Voucher Của Bạn</h2>
+            <p class="voucher-modal__subtitle">
+              Chọn mã ưu đãi áp dụng cho {{ selectedItems().length }} sản phẩm đang chọn
+            </p>
+          </div>
+          <button
+            type="button"
+            class="voucher-modal__close"
+            (click)="closeVoucherModal()"
+            aria-label="Đóng kho voucher"
+          >
+            <span class="material-symbols-outlined" aria-hidden="true">close</span>
+          </button>
+        </header>
+
+        <div class="voucher-modal__list">
+          @for (item of modalVouchers(); track item.voucher.code) {
+            <article
+              class="voucher-modal__card"
+              [class.voucher-modal__card--selected]="item.isSelected"
+              [class.voucher-modal__card--disabled]="!item.eligible"
+            >
+              <div class="voucher-modal__badge">
+                {{ item.badgeText }}
+              </div>
+
+              <div class="voucher-modal__info">
+                <div class="voucher-modal__code-row">
+                  <strong class="voucher-modal__code">{{ item.voucher.code }}</strong>
+                  @if (item.voucher.isExclusive) {
+                    <span class="voucher-modal__prive-tag">★ Privé</span>
+                  }
+                </div>
+                <p class="voucher-modal__desc">{{ item.voucher.desc }}</p>
+                @if (item.eligible) {
+                  <span class="voucher-modal__meta">
+                    @if ((item.voucher.minOrderValue || 0) > 0) {
+                      Đơn từ {{ item.voucher.minOrderValue | currencyVnd }}
+                    } @else {
+                      Áp dụng mọi đơn hàng
+                    }
+                    @if (item.remainingCount !== null) {
+                      · Còn {{ item.remainingCount }} lượt
+                    }
+                  </span>
+                } @else {
+                  <span class="voucher-modal__reason">{{ item.reason }}</span>
+                }
+              </div>
+
+              <button
+                type="button"
+                class="voucher-modal__pick-btn"
+                [class.voucher-modal__pick-btn--selected]="item.isSelected"
+                [disabled]="!item.eligible"
+                (click)="toggleVoucherFromModal(item)"
+              >
+                {{ item.isSelected ? 'Bỏ chọn' : 'Chọn' }}
+              </button>
+            </article>
+          } @empty {
+            <div class="voucher-modal__empty">
+              <span class="material-symbols-outlined" aria-hidden="true">confirmation_number</span>
+              <p>Hiện chưa có mã ưu đãi nào đang hoạt động.</p>
+            </div>
+          }
+        </div>
+
+        <footer class="voucher-modal__footer">
+          <span class="voucher-modal__status">
+            @if (appliedVoucher(); as active) {
+              Đang áp dụng <strong>{{ active.code }}</strong> (-{{ voucherDiscountAmount() | currencyVnd }})
+            } @else {
+              {{ eligibleVoucherCount() }}/{{ modalVouchers().length }} mã đủ điều kiện áp dụng
+            }
+          </span>
+          <button
+            type="button"
+            class="voucher-modal__done-btn"
+            (click)="closeVoucherModal()"
+          >
+            Đóng
+          </button>
+        </footer>
+      </section>
+    </div>
+  }
 
   <!-- TOAST FEEDBACK (4 TRẠNG THÁI + NÚT HOÀN TÁC) -->
   @if (toastState(); as toast) {

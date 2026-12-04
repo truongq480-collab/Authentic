@@ -6,6 +6,7 @@
 
 import { CartItem } from '../../../core/models/cart.model';
 import { PerfumeVariant, Product } from '../../../core/models/product.model';
+import { AvailableVoucher } from '../../../core/services/cart.service';
 
 /** Một thẻ sản phẩm gom nhóm chứa từ 1 đến nhiều dòng dung tích trong giỏ hàng */
 export interface CartProductGroup {
@@ -25,4 +26,15 @@ export interface CartToastState {
   message: string;
   kind: CartToastKind;
   undoItem?: CartItem;
+}
+
+/** Dữ liệu hiển thị từng mã Voucher trong Popup Modal giữa màn hình */
+export interface CartVoucherModalItem {
+  voucher: AvailableVoucher;
+  eligible: boolean;
+  reason: string;
+  discountAmount: number;
+  badgeText: string;
+  remainingCount: number | null;
+  isSelected: boolean;
 }

@@ -15,14 +15,30 @@ import { CartItem, ServerCartItemDto } from '../models/cart.model';
 import { Product, PerfumeVariant } from '../models/product.model';
 import { GiftBoxType, CalligraphyStyle } from '../models/order.model';
 
-/** Thông tin một mã ưu đãi trong Bộ Mã Ưu Đãi Độc Quyền */
+/** Thông tin một mã ưu đãi tải trực tiếp từ collection `vouchers` trong MongoDB (ERD 3.2) */
 export interface AvailableVoucher {
   id?: string;
   code: string;
   discount: number;
   label: string;
   desc: string;
+  discountType?: 'PERCENTAGE' | 'FIXED_AMOUNT';
+  discountValue?: number;
+  minOrderValue?: number;
+  maxDiscount?: number;
+  startDate?: string;
+  endDate?: string;
+  usageLimit?: number;
+  usedCount?: number;
+  isActive?: boolean;
   isExclusive?: boolean; // Đặc quyền độc quyền Hội Viên Privé Club
+}
+
+/** Kết quả đánh giá điều kiện áp dụng thật của một mã Voucher theo giỏ hàng hiện tại */
+export interface VoucherEligibilityResult {
+  eligible: boolean;
+  reason: string;
+  discountAmount: number;
 }
 
 /** Sự kiện phản hồi trực quan khi vừa thêm sản phẩm vào giỏ hàng */
@@ -56,6 +72,11 @@ export class CartService {
     }
   }
 
+  /** Làm mới danh sách voucher trực tiếp từ MongoDB (GET /api/v1/vouchers) */
+  refreshVouchers(): void {
+    this.syncVouchersFromApi();
+  }
+
   private syncVouchersFromApi(): void {
     if (!this.apiService) return;
     this.apiService
@@ -63,16 +84,26 @@ export class CartService {
       .pipe(take(1))
       .subscribe({
         next: (vouchers) => {
-          if (vouchers && vouchers.length > 0) {
+          if (Array.isArray(vouchers)) {
             const apiList: AvailableVoucher[] = vouchers
               .filter((v) => v.isActive)
               .map((v) => {
                 const isPercent = v.discountType === 'PERCENTAGE';
                 return {
-                  code: v.code,
+                  id: v.id,
+                  code: v.code.trim().toUpperCase(),
                   discount: isPercent ? 0 : v.discountValue,
                   label: `${v.code} (${isPercent ? `Giảm ${v.discountValue}%` : `-${v.discountValue.toLocaleString('vi-VN')}₫`})`,
-                  desc: v.title || v.code,
+                  desc: v.title || v.description || v.code,
+                  discountType: v.discountType,
+                  discountValue: v.discountValue,
+                  minOrderValue: v.minOrderValue ?? 0,
+                  maxDiscount: v.maxDiscount,
+                  startDate: v.startDate,
+                  endDate: v.endDate,
+                  usageLimit: v.usageLimit,
+                  usedCount: v.usedCount ?? 0,
+                  isActive: v.isActive,
                   isExclusive: v.isDecantOffset,
                 };
               });
@@ -251,11 +282,85 @@ export class CartService {
     return voucherAndVipSaving + shippingSaving;
   });
 
-  /** Giảm giá voucher áp dụng cho nhóm sản phẩm đang tích chọn */
+  /**
+   * Tính số tiền giảm thực tế của một mã Voucher MongoDB trên tổng tạm tính hiện tại.
+   */
+  calculateVoucherDiscount(voucher: AvailableVoucher, targetSubtotal: number): number {
+    if (targetSubtotal <= 0) return 0;
+    if (voucher.discountType === 'PERCENTAGE') {
+      const pct = voucher.discountValue ?? 0;
+      const raw = Math.round(targetSubtotal * (pct / 100));
+      const capped = voucher.maxDiscount && voucher.maxDiscount > 0 ? Math.min(voucher.maxDiscount, raw) : raw;
+      return Math.min(targetSubtotal, capped);
+    }
+    const fixed = voucher.discountValue ?? voucher.discount ?? 0;
+    return Math.min(targetSubtotal, Math.max(0, fixed));
+  }
+
+  /**
+   * Đánh giá điều kiện áp dụng thật của 1 mã Voucher từ MongoDB:
+   * isActive, thời gian hiệu lực (startDate..endDate), lượt dùng (usageLimit), và đơn tối thiểu (minOrderValue).
+   */
+  evaluateVoucherEligibility(voucher: AvailableVoucher, targetSubtotal: number): VoucherEligibilityResult {
+    const discountAmount = this.calculateVoucherDiscount(voucher, targetSubtotal);
+
+    if (voucher.isActive === false) {
+      return { eligible: false, reason: 'Mã ưu đãi hiện đã tạm ngưng kích hoạt.', discountAmount: 0 };
+    }
+
+    const now = Date.now();
+    if (voucher.startDate) {
+      const startMs = new Date(voucher.startDate).getTime();
+      if (!Number.isNaN(startMs) && now < startMs) {
+        return { eligible: false, reason: 'Mã ưu đãi chưa đến thời gian áp dụng.', discountAmount: 0 };
+      }
+    }
+    if (voucher.endDate) {
+      const endMs = new Date(voucher.endDate).getTime();
+      if (!Number.isNaN(endMs) && now > endMs) {
+        return { eligible: false, reason: 'Mã ưu đãi đã hết hạn sử dụng.', discountAmount: 0 };
+      }
+    }
+
+    if (
+      typeof voucher.usageLimit === 'number' &&
+      voucher.usageLimit > 0 &&
+      (voucher.usedCount ?? 0) >= voucher.usageLimit
+    ) {
+      return { eligible: false, reason: 'Mã ưu đãi đã hết lượt sử dụng.', discountAmount: 0 };
+    }
+
+    const minOrder = voucher.minOrderValue ?? 0;
+    if (targetSubtotal <= 0) {
+      return { eligible: false, reason: 'Vui lòng chọn ít nhất 1 sản phẩm để áp dụng mã.', discountAmount: 0 };
+    }
+    if (minOrder > 0 && targetSubtotal < minOrder) {
+      const missing = (minOrder - targetSubtotal).toLocaleString('vi-VN');
+      return {
+        eligible: false,
+        reason: `Mua thêm ${missing} ₫ để đủ điều kiện (đơn từ ${minOrder.toLocaleString('vi-VN')} ₫).`,
+        discountAmount: 0,
+      };
+    }
+
+    return { eligible: true, reason: '', discountAmount };
+  }
+
+  /** Giảm giá voucher áp dụng động cho nhóm sản phẩm đang tích chọn (100% theo quy tắc MongoDB) */
   readonly selectedVoucherDiscount = computed<number>(() => {
     const selSub = this.selectedSubtotal();
-    if (selSub <= 0) return 0;
-    return Math.min(selSub, this.voucherDiscountAmount());
+    const applied = this.appliedVoucher();
+    if (selSub <= 0 || !applied) return 0;
+
+    const liveMatch = this.availableVouchers().find(
+      (v) => v.code.toUpperCase() === applied.code.toUpperCase()
+    );
+    if (liveMatch) {
+      const check = this.evaluateVoucherEligibility(liveMatch, selSub);
+      return check.eligible ? check.discountAmount : 0;
+    }
+
+    return Math.min(selSub, applied.discount || 0);
   });
 
   /** Phí vận chuyển tính theo tổng giá trị sản phẩm đang tích chọn */
@@ -719,7 +824,7 @@ export class CartService {
   }
 
   /**
-   * Áp dụng mã ưu đãi / voucher
+   * Áp dụng mã ưu đãi / voucher — 100% tra cứu & kiểm tra điều kiện thật từ MongoDB (ERD 3.2).
    */
   applyVoucher(code: string): { success: boolean; message: string } {
     const trimmed = code.trim().toUpperCase();
@@ -727,68 +832,32 @@ export class CartService {
       return { success: false, message: 'Vui lòng nhập mã ưu đãi!' };
     }
 
-    const currentSubtotal = this.selectedSubtotal() || this.subtotal();
+    const currentSubtotal = this.selectedSubtotal();
+    const dynamicMatch = this.availableVouchers().find(
+      (v) => v.code.toUpperCase() === trimmed
+    );
 
-    if (trimmed === 'PRIVE200K' || trimmed === 'ELIXIR200' || trimmed === 'AUTH200') {
-      const voucher = { code: 'PRIVE200K', discount: 200000, label: 'PRIVE200K (-200.000₫ Đặc Quyền Privé)' };
-      this.appliedVoucher.set(voucher);
-      this.storage.setItem(STORAGE_KEYS.CLIENT_CART + '_voucher', voucher);
-      this.ensurePriveVoucherInList();
-      return { success: true, message: 'Đã kích hoạt Voucher chào mừng 200.000₫ cho Hội Viên Privé!' };
+    if (!dynamicMatch) {
+      return { success: false, message: 'Mã ưu đãi không tồn tại hoặc đã ngừng áp dụng.' };
     }
 
-    if (trimmed === 'DISCOVERY15') {
-      const discount = Math.min(400000, Math.round(currentSubtotal * 0.15));
-      const voucher = { code: 'DISCOVERY15', discount, label: `DISCOVERY15 (-${discount.toLocaleString('vi-VN')}đ)` };
-      this.appliedVoucher.set(voucher);
-      this.storage.setItem(STORAGE_KEYS.CLIENT_CART + '_voucher', voucher);
-      return { success: true, message: `Đã áp dụng mã ưu đãi Discovery giảm 15% (-${discount.toLocaleString('vi-VN')}đ)!` };
+    const check = this.evaluateVoucherEligibility(dynamicMatch, currentSubtotal);
+    if (!check.eligible) {
+      return { success: false, message: check.reason };
     }
 
-    if (trimmed === 'VIPGOLD') {
-      const voucher = { code: 'VIPGOLD', discount: 150000, label: 'VIPGOLD (-150.000đ + Nến Grasse 70g)' };
-      this.appliedVoucher.set(voucher);
-      this.storage.setItem(STORAGE_KEYS.CLIENT_CART + '_voucher', voucher);
-      return { success: true, message: 'Đã áp dụng mã đặc quyền VIP Gold thành công!' };
-    }
-
-    if (trimmed === 'FREESHIP' || trimmed === 'FREESHIP2H') {
-      const voucher = { code: trimmed, discount: 35000, label: `${trimmed} (Miễn phí vận chuyển hỏa tốc)` };
-      this.appliedVoucher.set(voucher);
-      this.storage.setItem(STORAGE_KEYS.CLIENT_CART + '_voucher', voucher);
-      return { success: true, message: 'Đã áp dụng mã miễn phí giao hàng hỏa tốc!' };
-    }
-
-    if (trimmed === 'ELIXIR100K' || trimmed === 'AUTH100K') {
-      const voucher = { code: trimmed, discount: 100000, label: `${trimmed} (-100.000đ)` };
-      this.appliedVoucher.set(voucher);
-      this.storage.setItem(STORAGE_KEYS.CLIENT_CART + '_voucher', voucher);
-      return { success: true, message: 'Đã áp dụng mã giảm giá 100.000đ thành công!' };
-    }
-
-    if (trimmed === 'NICHEVIP') {
-      const voucher = { code: 'NICHEVIP', discount: 150000, label: 'NICHEVIP (-150.000đ)' };
-      this.appliedVoucher.set(voucher);
-      this.storage.setItem(STORAGE_KEYS.CLIENT_CART + '_voucher', voucher);
-      return { success: true, message: 'Đã áp dụng mã đặc quyền Niche VIP giảm 150.000đ!' };
-    }
-
-    // Tra cứu voucher động từ MongoDB qua danh mục availableVouchers
-    const dynamicMatch = this.availableVouchers().find((v) => v.code.toUpperCase() === trimmed);
-    if (dynamicMatch) {
-      let discount = dynamicMatch.discount;
-      if (discount === 0 && dynamicMatch.label.includes('%')) {
-        const pctMatch = dynamicMatch.label.match(/(\d+)%/);
-        const pct = pctMatch ? Number(pctMatch[1]) : 10;
-        discount = Math.round(currentSubtotal * (pct / 100));
-      }
-      const voucher = { code: dynamicMatch.code, discount, label: dynamicMatch.label };
-      this.appliedVoucher.set(voucher);
-      this.storage.setItem(STORAGE_KEYS.CLIENT_CART + '_voucher', voucher);
-      return { success: true, message: `Đã áp dụng mã ưu đãi ${dynamicMatch.code} thành công!` };
-    }
-
-    return { success: false, message: 'Mã ưu đãi không hợp lệ hoặc đã hết hạn.' };
+    const voucher = {
+      id: dynamicMatch.id,
+      code: dynamicMatch.code,
+      discount: check.discountAmount,
+      label: dynamicMatch.label,
+    };
+    this.appliedVoucher.set(voucher);
+    this.storage.setItem(STORAGE_KEYS.CLIENT_CART + '_voucher', voucher);
+    return {
+      success: true,
+      message: `Đã áp dụng mã ${dynamicMatch.code} (-${check.discountAmount.toLocaleString('vi-VN')} ₫).`,
+    };
   }
 
   /**

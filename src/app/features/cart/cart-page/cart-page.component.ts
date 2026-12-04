@@ -16,7 +16,12 @@ import { ApiService } from '../../../core/services/api.service';
 import { CartItem } from '../../../core/models/cart.model';
 import { PerfumeVariant, Product } from '../../../core/models/product.model';
 import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
-import { CartProductGroup, CartToastKind, CartToastState } from '../models/cart-page.model';
+import {
+  CartProductGroup,
+  CartToastKind,
+  CartToastState,
+  CartVoucherModalItem,
+} from '../models/cart-page.model';
 
 @Component({
   selector: 'app-cart-page',
@@ -24,6 +29,9 @@ import { CartProductGroup, CartToastKind, CartToastState } from '../models/cart-
   templateUrl: './cart-page.component.html',
   styleUrl: './cart-page.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '(document:keydown.escape)': 'closeVoucherModal()',
+  },
 })
 export class CartPageComponent {
   private readonly cartService = inject(CartService);
@@ -52,9 +60,50 @@ export class CartPageComponent {
   // --- TRẠNG THÁI LOCAL ---
   readonly voucherInput = signal<string>('');
   readonly voucherFeedback = signal<{ isError: boolean; message: string } | null>(null);
+  readonly isVoucherModalOpen = signal<boolean>(false);
   readonly toastState = signal<CartToastState | null>(null);
   private toastTick = 0;
   private toastTimer: ReturnType<typeof setTimeout> | null = null;
+
+  /**
+   * Danh sách Voucher từ MongoDB đã đánh giá đủ / chưa đủ điều kiện theo tổng tiền sản phẩm chọn,
+   * tự sắp xếp mã đủ điều kiện và giảm nhiều nhất lên đầu cho Popup Modal giữa màn hình.
+   */
+  readonly modalVouchers = computed<CartVoucherModalItem[]>(() => {
+    const selSub = this.subtotal();
+    const activeCode = this.appliedVoucher()?.code?.toUpperCase() || '';
+
+    return this.availableVouchers()
+      .map((voucher) => {
+        const evalRes = this.cartService.evaluateVoucherEligibility(voucher, selSub);
+        const isPercent = voucher.discountType === 'PERCENTAGE';
+        const badgeText = isPercent
+          ? `-${voucher.discountValue ?? 0}%`
+          : `-${Math.round((voucher.discountValue ?? voucher.discount ?? 0) / 1000)}K`;
+        const remainingCount =
+          typeof voucher.usageLimit === 'number' && voucher.usageLimit > 0
+            ? Math.max(0, voucher.usageLimit - (voucher.usedCount ?? 0))
+            : null;
+
+        return {
+          voucher,
+          eligible: evalRes.eligible,
+          reason: evalRes.reason,
+          discountAmount: evalRes.discountAmount,
+          badgeText,
+          remainingCount,
+          isSelected: activeCode === voucher.code.toUpperCase(),
+        };
+      })
+      .sort((a, b) => {
+        if (a.eligible !== b.eligible) return a.eligible ? -1 : 1;
+        return b.discountAmount - a.discountAmount;
+      });
+  });
+
+  readonly eligibleVoucherCount = computed<number>(() => {
+    return this.modalVouchers().filter((item) => item.eligible).length;
+  });
 
   /**
    * Gom các dòng CartItem của cùng 1 sản phẩm (product.id) vào chung 1 thẻ chai,
@@ -257,6 +306,37 @@ export class CartPageComponent {
     }
   }
 
+  openVoucherModal(): void {
+    this.cartService.refreshVouchers();
+    this.isVoucherModalOpen.set(true);
+  }
+
+  closeVoucherModal(): void {
+    if (this.isVoucherModalOpen()) {
+      this.isVoucherModalOpen.set(false);
+    }
+  }
+
+  toggleVoucherFromModal(item: CartVoucherModalItem): void {
+    if (!item.eligible) return;
+    if (item.isSelected) {
+      this.removeVoucher();
+      return;
+    }
+    const result = this.cartService.applyVoucher(item.voucher.code);
+    this.voucherFeedback.set({
+      isError: !result.success,
+      message: result.message,
+    });
+    if (result.success) {
+      this.voucherInput.set('');
+      this.isVoucherModalOpen.set(false);
+      this.showToast(result.message, 'success');
+    } else {
+      this.showToast(result.message, 'error');
+    }
+  }
+
   applyVoucher(codeToApply?: string): void {
     const code = codeToApply || this.voucherInput();
     const result = this.cartService.applyVoucher(code);
@@ -265,7 +345,10 @@ export class CartPageComponent {
       message: result.message,
     });
     if (result.success) {
-      this.showToast(result.message);
+      this.voucherInput.set('');
+      this.showToast(result.message, 'success');
+    } else {
+      this.showToast(result.message, 'error');
     }
   }
 
