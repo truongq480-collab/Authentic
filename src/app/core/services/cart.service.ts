@@ -162,9 +162,22 @@ export class CartService {
     return selectedCount > 0 && selectedCount < this.items().length;
   });
 
-  /** Tạm tính chỉ của các sản phẩm đang được tích chọn (VNĐ) */
+  /** Tạm tính chỉ của các sản phẩm đang được tích chọn (VNĐ — đã trừ giảm giá trực tiếp nếu có) */
   readonly selectedSubtotal = computed<number>(() => {
     return this.selectedItems().reduce((total, item) => total + item.subtotal, 0);
+  });
+
+  /** Tổng tiền hàng theo giá niêm yết gốc của các sản phẩm đang được tích chọn (VNĐ) */
+  readonly selectedOriginalSubtotal = computed<number>(() => {
+    return this.selectedItems().reduce((total, item) => {
+      const listPrice = Math.max(item.selectedVariant?.price || 0, item.unitPrice);
+      return total + listPrice * item.quantity;
+    }, 0);
+  });
+
+  /** Tổng giảm giá trực tiếp trên sản phẩm (khi biến thể có salePrice < price) */
+  readonly selectedDirectDiscount = computed<number>(() => {
+    return Math.max(0, this.selectedOriginalSubtotal() - this.selectedSubtotal());
   });
 
   /** Mã voucher đang áp dụng */
@@ -540,13 +553,20 @@ export class CartService {
         return copy;
       }
 
+      const effectivePrice =
+        typeof variant.salePrice === 'number' &&
+        variant.salePrice > 0 &&
+        variant.salePrice < variant.price
+          ? variant.salePrice
+          : variant.price;
+
       const newItem: CartItem = {
         cartItemId,
         product,
         selectedVariant: variant,
         quantity,
-        unitPrice: variant.price,
-        subtotal: variant.price * quantity,
+        unitPrice: effectivePrice,
+        subtotal: effectivePrice * quantity,
         customNote,
       };
 
@@ -565,6 +585,12 @@ export class CartService {
     // Đồng bộ lên máy chủ MongoDB (Bảng 1.4 ERD: cart) nếu đã đăng nhập
     const userId = this.currentUserId();
     if (userId !== 'guest') {
+      const syncedUnitPrice =
+        typeof variant.salePrice === 'number' &&
+        variant.salePrice > 0 &&
+        variant.salePrice < variant.price
+          ? variant.salePrice
+          : variant.price;
       const payload = {
         userId,
         cartItemId,
@@ -574,7 +600,7 @@ export class CartService {
         volumeMl: variant.volumeMl || 10,
         isDecant: variant.isDecant !== false,
         quantity,
-        unitPrice: variant.price,
+        unitPrice: syncedUnitPrice,
         thumbnail: product.thumbnail || product.images?.[0] || '',
       };
 
