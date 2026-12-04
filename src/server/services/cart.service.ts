@@ -32,7 +32,7 @@ export class CartService {
       throw new AppError(400, 'Mã người dùng (userId) là bắt buộc');
     }
     const items = await CartItemModel.find({ userId })
-      .sort({ createdAt: -1 })
+      .sort({ updatedAt: -1, createdAt: -1 })
       .lean();
     return items as unknown as ICartItem[];
   }

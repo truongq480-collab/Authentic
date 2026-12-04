@@ -541,16 +541,16 @@ export class CartService {
       const existingIndex = currentItems.findIndex((item) => item.cartItemId === cartItemId);
 
       if (existingIndex >= 0) {
-        const copy = [...currentItems];
-        const existing = copy[existingIndex];
+        const existing = currentItems[existingIndex];
         const newQty = existing.quantity + quantity;
-        copy[existingIndex] = {
+        const updated: CartItem = {
           ...existing,
           quantity: newQty,
           subtotal: existing.unitPrice * newQty,
           customNote: customNote || existing.customNote,
         };
-        return copy;
+        const remaining = currentItems.filter((_, idx) => idx !== existingIndex);
+        return [updated, ...remaining];
       }
 
       const effectivePrice =
@@ -570,7 +570,7 @@ export class CartService {
         customNote,
       };
 
-      return [...currentItems, newItem];
+      return [newItem, ...currentItems];
     });
 
     // Tự động tích chọn lại sản phẩm nếu vừa thêm mới hoặc thêm lại
@@ -1055,19 +1055,23 @@ export class CartService {
     let mergedItems = [...userExistingItems];
 
     if (guestItems.length > 0) {
+      const prependedGuestItems: CartItem[] = [];
       for (const gItem of guestItems) {
         const existingIndex = mergedItems.findIndex((item) => item.cartItemId === gItem.cartItemId);
         if (existingIndex >= 0) {
           const updatedQty = mergedItems[existingIndex].quantity + gItem.quantity;
-          mergedItems[existingIndex] = {
+          const updated: CartItem = {
             ...mergedItems[existingIndex],
             quantity: updatedQty,
             subtotal: mergedItems[existingIndex].unitPrice * updatedQty,
           };
+          mergedItems.splice(existingIndex, 1);
+          prependedGuestItems.push(updated);
         } else {
-          mergedItems.push(gItem);
+          prependedGuestItems.push(gItem);
         }
       }
+      mergedItems = [...prependedGuestItems, ...mergedItems];
       this.storage.removeItem(guestKey);
     }
 
