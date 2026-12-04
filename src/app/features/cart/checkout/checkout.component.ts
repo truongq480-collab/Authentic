@@ -30,7 +30,6 @@ import {
   type CheckoutProductGroup,
   type CheckoutWardOption,
 } from './models/checkout.model';
-import { CartVoucherModalItem } from '../models/cart-page.model';
 import { CartItem } from '../../../core/models/cart.model';
 import { CheckoutQrModalComponent } from './components/checkout-qr-modal/checkout-qr-modal.component';
 
@@ -43,9 +42,6 @@ export type { CardOccasionPreset };
   templateUrl: './checkout.component.html',
   styleUrl: './checkout.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: {
-    '(document:keydown.escape)': 'closeVoucherModal()',
-  },
 })
 export class CheckoutComponent implements OnInit, OnDestroy {
   private readonly cartService = inject(CartService);
@@ -66,12 +62,6 @@ export class CheckoutComponent implements OnInit, OnDestroy {
       if (user) {
         this.populateUserAddress(user);
       }
-    });
-
-    // Đồng bộ mã voucher đang áp vào ô nhập (giống trang /cart)
-    effect(() => {
-      const activeCode = this.appliedVoucher()?.code ?? '';
-      this.voucherCodeInput.set(activeCode);
     });
   }
 
@@ -339,103 +329,6 @@ export class CheckoutComponent implements OnInit, OnDestroy {
    */
   toggleWaybill(): void {
     this.isWaybillExpanded.update((v) => !v);
-  }
-
-  // --- QUẢN LÝ VOUCHER TẠI CHECKOUT (ĐỒNG BỘ 100% VỚI /cart + MONGODB) ---
-  readonly voucherCodeInput = signal<string>(this.appliedVoucher()?.code ?? '');
-  readonly voucherFeedback = signal<{ isError: boolean; message: string } | null>(null);
-  readonly isVoucherModalOpen = signal<boolean>(false);
-  readonly availableVouchers = this.cartService.availableVouchers;
-
-  readonly isShowingAppliedVoucher = computed<boolean>(() => {
-    const activeCode = this.appliedVoucher()?.code?.trim().toUpperCase();
-    if (!activeCode) return false;
-    return this.voucherCodeInput().trim().toUpperCase() === activeCode;
-  });
-
-  readonly modalVouchers = computed<CartVoucherModalItem[]>(() => {
-    const selSub = this.subtotal();
-    const activeCode = this.appliedVoucher()?.code?.toUpperCase() || '';
-
-    return this.availableVouchers()
-      .map((voucher) => {
-        const evalRes = this.cartService.evaluateVoucherEligibility(voucher, selSub);
-        const isPercent = voucher.discountType === 'PERCENTAGE';
-        const badgeText = isPercent
-          ? `-${voucher.discountValue ?? 0}%`
-          : `-${Math.round((voucher.discountValue ?? voucher.discount ?? 0) / 1000)}K`;
-        const remainingCount =
-          typeof voucher.usageLimit === 'number' && voucher.usageLimit > 0
-            ? Math.max(0, voucher.usageLimit - (voucher.usedCount ?? 0))
-            : null;
-
-        return {
-          voucher,
-          eligible: evalRes.eligible,
-          reason: evalRes.reason,
-          discountAmount: evalRes.discountAmount,
-          badgeText,
-          remainingCount,
-          isSelected: activeCode === voucher.code.toUpperCase(),
-        };
-      })
-      .sort((a, b) => {
-        if (a.eligible !== b.eligible) return a.eligible ? -1 : 1;
-        return b.discountAmount - a.discountAmount;
-      });
-  });
-
-  readonly eligibleVoucherCount = computed<number>(() => {
-    return this.modalVouchers().filter((item) => item.eligible).length;
-  });
-
-  openVoucherModal(): void {
-    this.cartService.refreshVouchers();
-    this.isVoucherModalOpen.set(true);
-  }
-
-  closeVoucherModal(): void {
-    if (this.isVoucherModalOpen()) {
-      this.isVoucherModalOpen.set(false);
-    }
-  }
-
-  toggleVoucherFromModal(item: CartVoucherModalItem): void {
-    if (!item.eligible) return;
-    if (item.isSelected) {
-      this.removeVoucher();
-      return;
-    }
-    const result = this.cartService.applyVoucher(item.voucher.code);
-    this.voucherFeedback.set({ isError: !result.success, message: result.message });
-    if (result.success) {
-      this.voucherCodeInput.set(item.voucher.code);
-      this.isVoucherModalOpen.set(false);
-    }
-    this.showToast(result.message);
-  }
-
-  /**
-   * Áp dụng mã voucher trực tiếp tại Checkout (100% MongoDB)
-   */
-  applyVoucher(codeToApply?: string): void {
-    const code = (codeToApply ?? this.voucherCodeInput()).trim();
-    const result = this.cartService.applyVoucher(code);
-    this.voucherFeedback.set({ isError: !result.success, message: result.message });
-    if (result.success) {
-      this.voucherCodeInput.set(this.appliedVoucher()?.code || code.toUpperCase());
-    }
-    this.showToast(result.message);
-  }
-
-  /**
-   * Hủy bỏ mã voucher đang áp dụng
-   */
-  removeVoucher(): void {
-    this.cartService.removeVoucher();
-    this.voucherCodeInput.set('');
-    this.voucherFeedback.set(null);
-    this.showToast('Đã hủy áp dụng mã ưu đãi.');
   }
 
   // --- THÔNG TIN TÀI KHOẢN NGÂN HÀNG VIETQR (ĐỒNG BỘ TỪ /admin/settings) ---

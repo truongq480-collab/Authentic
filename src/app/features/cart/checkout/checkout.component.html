@@ -359,42 +359,7 @@
             }
           </div>
 
-          <!-- Voucher Bar (Đồng bộ 100% với /cart: 1 hàng ngang + Kho mã modal MongoDB) -->
-          <div class="checkout-voucher-box checkout-voucher-box--merged">
-            <label for="checkout-voucher-input" class="checkout-voucher-box__lbl">
-              Mã ưu đãi / Voucher AUTHENTIC
-            </label>
-            <div class="checkout-voucher-form">
-              <div class="checkout-voucher-form__input-wrap checkout-voucher-form__input-wrap--merged"
-                [class.checkout-voucher-form__input-wrap--applied]="isShowingAppliedVoucher()">
-                <span class="material-symbols-outlined checkout-voucher-form__icon" aria-hidden="true">sell</span>
-                <input id="checkout-voucher-input" type="text" class="checkout-voucher-form__input"
-                  [ngModel]="voucherCodeInput()" (ngModelChange)="voucherCodeInput.set($event)"
-                  (keydown.enter)="!isShowingAppliedVoucher() && applyVoucher()" placeholder="NHẬP MÃ ƯU ĐÃI..." />
-                <button type="button" class="checkout-voucher-form__inline-picker" (click)="openVoucherModal()"
-                  title="Mở kho voucher của bạn">
-                  Kho mã ({{ eligibleVoucherCount() }})
-                </button>
-              </div>
-              @if (isShowingAppliedVoucher()) {
-              <button type="button" class="checkout-voucher-form__btn-apply checkout-voucher-form__btn-apply--remove"
-                (click)="removeVoucher()" title="Gỡ mã ưu đãi đang áp dụng">
-                Gỡ mã
-              </button>
-              } @else {
-              <button type="button" class="checkout-voucher-form__btn-apply" (click)="applyVoucher()">
-                Áp dụng
-              </button>
-              }
-            </div>
-            @if (voucherFeedback(); as fb) {
-            @if (fb.isError) {
-            <p class="checkout-voucher-box__error">{{ fb.message }}</p>
-            }
-            }
-          </div>
-
-          <!-- Price Breakdown -->
+          <!-- Price Breakdown (Voucher chỉ hiển thị read-only từ trang Giỏ hàng) -->
           <div class="checkout-breakdown">
             <div class="checkout-breakdown__row">
               <span>Số lượng</span>
@@ -450,12 +415,12 @@
             @if (isLoggedIn()) {
               <button type="button" class="checkout-total-bar__btn-submit" (click)="placeOrder()">
                 <span class="material-symbols-outlined" aria-hidden="true">lock</span>
-                <span>XÁC NHẬN ĐẶT HÀNG &amp; THANH TOÁN ({{ finalTotal() | currencyVnd }})</span>
+                <span>XÁC NHẬN ĐẶT HÀNG &amp; THANH TOÁN</span>
               </button>
             } @else {
               <button type="button" class="checkout-total-bar__btn-submit checkout-total-bar__btn-submit--auth" (click)="openLogin()">
                 <span class="material-symbols-outlined" aria-hidden="true">lock</span>
-                <span>ĐĂNG NHẬP ĐỂ ĐẶT HÀNG ({{ finalTotal() | currencyVnd }})</span>
+                <span>ĐĂNG NHẬP ĐỂ ĐẶT HÀNG</span>
               </button>
             }
 
@@ -820,73 +785,6 @@
     (confirmRequested)="confirmPaymentDone()"
     (payLaterRequested)="payLater()"
   />
-
-  <!-- POPUP MODAL CHỌN VOUCHER Ở GIỮA MÀN HÌNH (100% MONGODB - ĐỒNG BỘ /cart) -->
-  @if (isVoucherModalOpen()) {
-  <div class="voucher-modal-backdrop" (click)="closeVoucherModal()" role="presentation">
-    <section class="voucher-modal" role="dialog" aria-modal="true" aria-labelledby="checkout-voucher-modal-title"
-      (click)="$event.stopPropagation()">
-      <header class="voucher-modal__header">
-        <div>
-          <h2 id="checkout-voucher-modal-title" class="voucher-modal__title">Kho Voucher Của Bạn</h2>
-          <p class="voucher-modal__subtitle">
-            Chọn mã ưu đãi áp dụng cho {{ totalQuantity() }} sản phẩm đang thanh toán
-          </p>
-        </div>
-        <button type="button" class="voucher-modal__close" (click)="closeVoucherModal()" aria-label="Đóng kho voucher">
-          <span class="material-symbols-outlined" aria-hidden="true">close</span>
-        </button>
-      </header>
-
-      <div class="voucher-modal__list">
-        @for (item of modalVouchers(); track item.voucher.code) {
-        <article class="voucher-modal__card" [class.voucher-modal__card--selected]="item.isSelected"
-          [class.voucher-modal__card--disabled]="!item.eligible">
-          <div class="voucher-modal__badge">{{ item.badgeText }}</div>
-
-          <div class="voucher-modal__info">
-            <div class="voucher-modal__code-row">
-              <strong class="voucher-modal__code">{{ item.voucher.code }}</strong>
-              @if (item.voucher.isExclusive) {
-              <span class="voucher-modal__prive-tag">Privé</span>
-              }
-            </div>
-            <p class="voucher-modal__desc">{{ item.voucher.desc }}</p>
-            @if (item.eligible) {
-            <span class="voucher-modal__meta">
-              @if ((item.voucher.minOrderValue || 0) > 0) {
-              Đơn từ {{ item.voucher.minOrderValue | currencyVnd }}
-              } @else {
-              Áp dụng mọi đơn hàng
-              }
-              @if (item.remainingCount !== null) {
-              · Còn {{ item.remainingCount }} lượt
-              }
-            </span>
-            } @else {
-            <span class="voucher-modal__reason">{{ item.reason }}</span>
-            }
-          </div>
-
-          <button type="button" class="voucher-modal__pick-btn"
-            [class.voucher-modal__pick-btn--selected]="item.isSelected" [disabled]="!item.eligible"
-            (click)="toggleVoucherFromModal(item)">
-            @if (item.isSelected) {
-            Bỏ chọn
-            } @else if (item.eligible) {
-            Áp dụng
-            } @else {
-            Chưa đủ ĐK
-            }
-          </button>
-        </article>
-        } @empty {
-        <p class="voucher-modal__empty">Hiện chưa có mã ưu đãi khả dụng.</p>
-        }
-      </div>
-    </section>
-  </div>
-  }
 
   <!-- TOAST FEEDBACK -->
   @if (toastMessage()) {

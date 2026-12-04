@@ -1742,7 +1742,7 @@
   background-color: $color-surface-lowest;
   border: 1px solid rgba(20, 18, 16, 0.08);
   box-shadow: $shadow-md;
-  padding: $space-lg;
+  padding: 18px $space-lg;
   border-radius: 0;
 
   @media (max-width: 768px) {
@@ -1753,8 +1753,8 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: $space-md;
-    padding-bottom: $space-sm;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
     border-bottom: 1px solid rgba(20, 18, 16, 0.06);
   }
 
@@ -1777,11 +1777,12 @@
   &__items-list {
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    max-height: 280px;
+    gap: 10px;
+    max-height: 195px;
     overflow-y: auto;
     padding-right: 4px;
-    margin-bottom: $space-md;
+    margin-bottom: 10px;
+    padding-bottom: 10px;
 
     &::-webkit-scrollbar {
       width: 4px;
@@ -2561,10 +2562,10 @@
 .checkout-breakdown {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: $space-md 0;
-  border-top: 1px solid rgba(20, 18, 16, 0.06);
-  border-bottom: 1px solid rgba(20, 18, 16, 0.06);
+  gap: 8px;
+  padding: 12px 0;
+  border-top: 1px solid rgba(20, 18, 16, 0.08);
+  border-bottom: 1px solid rgba(20, 18, 16, 0.08);
 
   &__row {
     display: flex;
@@ -2636,10 +2637,10 @@
 
 // Total Bar & Submit
 .checkout-total-bar {
-  padding-top: $space-md;
+  padding-top: 12px;
   display: flex;
   flex-direction: column;
-  gap: $space-md;
+  gap: 12px;
 
   &__header {
     display: flex;
@@ -2673,14 +2674,15 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 10px;
+    gap: 8px;
     background-color: $color-obsidian;
     color: #ffffff;
     border: 1px solid $color-gold-accent;
-    padding: 16px 20px;
-    font-size: 13px;
+    padding: 13px 18px;
+    font-size: 12px;
     font-weight: 700;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
     cursor: pointer;
     box-shadow: 0 4px 14px rgba(20, 18, 16, 0.25);
     transition: all $transition-base;
