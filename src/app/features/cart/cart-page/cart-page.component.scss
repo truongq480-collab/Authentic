@@ -1417,6 +1417,15 @@
         background: transparent;
       }
     }
+
+    &--applied {
+      border-color: rgba(140, 94, 40, 0.5);
+      background-color: rgba(140, 94, 40, 0.04);
+
+      .cart-summary-card__voucher-icon {
+        color: $color-primary;
+      }
+    }
   }
 
   &__voucher-inline-picker {
@@ -1468,17 +1477,31 @@
   &__voucher-apply-btn {
     background-color: $color-obsidian;
     color: $color-surface-lowest;
-    border: none;
+    border: 1px solid $color-obsidian;
     padding: 8px 14px;
     font-size: 11px;
     font-weight: 600;
     letter-spacing: 0.1em;
     text-transform: uppercase;
+    white-space: nowrap;
     cursor: pointer;
     transition: $transition-fast;
 
     &:hover {
       background-color: $color-primary;
+      border-color: $color-primary;
+    }
+
+    &--remove {
+      background-color: $color-surface-lowest;
+      color: $color-error;
+      border-color: rgba(153, 27, 27, 0.45);
+
+      &:hover {
+        background-color: $color-error;
+        border-color: $color-error;
+        color: $color-surface-lowest;
+      }
     }
   }
 

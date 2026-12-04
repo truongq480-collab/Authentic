@@ -6,7 +6,7 @@
  * và popup góc dưới-phải 4 trạng thái kèm nút Hoàn tác.
  */
 
-import { Component, ChangeDetectionStrategy, computed, inject, signal } from '@angular/core';
+import { Component, ChangeDetectionStrategy, computed, effect, inject, signal } from '@angular/core';
 import { CommonModule, NgOptimizedImage } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -58,12 +58,26 @@ export class CartPageComponent {
   readonly availableVouchers = this.cartService.availableVouchers;
 
   // --- TRẠNG THÁI LOCAL ---
-  readonly voucherInput = signal<string>('');
+  readonly voucherInput = signal<string>(this.appliedVoucher()?.code ?? '');
   readonly voucherFeedback = signal<{ isError: boolean; message: string } | null>(null);
   readonly isVoucherModalOpen = signal<boolean>(false);
   readonly toastState = signal<CartToastState | null>(null);
   private toastTick = 0;
   private toastTimer: ReturnType<typeof setTimeout> | null = null;
+
+  /** True khi ô nhập đang hiển thị đúng mã voucher đang được áp dụng */
+  readonly isShowingAppliedVoucher = computed<boolean>(() => {
+    const activeCode = this.appliedVoucher()?.code?.trim().toUpperCase();
+    if (!activeCode) return false;
+    return this.voucherInput().trim().toUpperCase() === activeCode;
+  });
+
+  constructor() {
+    effect(() => {
+      const activeCode = this.appliedVoucher()?.code ?? '';
+      this.voucherInput.set(activeCode);
+    });
+  }
 
   /**
    * Danh sách Voucher từ MongoDB đã đánh giá đủ / chưa đủ điều kiện theo tổng tiền sản phẩm chọn,
@@ -329,7 +343,7 @@ export class CartPageComponent {
       message: result.message,
     });
     if (result.success) {
-      this.voucherInput.set('');
+      this.voucherInput.set(item.voucher.code);
       this.isVoucherModalOpen.set(false);
       this.showToast(result.message, 'success');
     } else {
@@ -345,7 +359,7 @@ export class CartPageComponent {
       message: result.message,
     });
     if (result.success) {
-      this.voucherInput.set('');
+      this.voucherInput.set(this.appliedVoucher()?.code || code.trim().toUpperCase());
       this.showToast(result.message, 'success');
     } else {
       this.showToast(result.message, 'error');
@@ -354,6 +368,7 @@ export class CartPageComponent {
 
   removeVoucher(): void {
     this.cartService.removeVoucher();
+    this.voucherInput.set('');
     this.voucherFeedback.set(null);
     this.showToast('Đã hủy áp dụng mã ưu đãi.');
   }

@@ -269,7 +269,10 @@
               </label>
 
               <div class="cart-summary-card__voucher-input-row">
-                <div class="cart-summary-card__voucher-input-wrap cart-summary-card__voucher-input-wrap--merged">
+                <div
+                  class="cart-summary-card__voucher-input-wrap cart-summary-card__voucher-input-wrap--merged"
+                  [class.cart-summary-card__voucher-input-wrap--applied]="isShowingAppliedVoucher()"
+                >
                   <span class="material-symbols-outlined cart-summary-card__voucher-icon" aria-hidden="true">sell</span>
                   <input
                     id="voucher-input"
@@ -277,7 +280,7 @@
                     class="cart-summary-card__voucher-input"
                     [ngModel]="voucherInput()"
                     (ngModelChange)="voucherInput.set($event)"
-                    (keydown.enter)="applyVoucher()"
+                    (keydown.enter)="!isShowingAppliedVoucher() && applyVoucher()"
                     placeholder="NHẬP MÃ ƯU ĐÃI..."
                   />
                   <button
@@ -289,13 +292,24 @@
                     Kho mã ({{ eligibleVoucherCount() }})
                   </button>
                 </div>
-                <button
-                  type="button"
-                  class="cart-summary-card__voucher-apply-btn"
-                  (click)="applyVoucher()"
-                >
-                  Áp dụng
-                </button>
+                @if (isShowingAppliedVoucher()) {
+                  <button
+                    type="button"
+                    class="cart-summary-card__voucher-apply-btn cart-summary-card__voucher-apply-btn--remove"
+                    (click)="removeVoucher()"
+                    title="Gỡ mã ưu đãi đang áp dụng"
+                  >
+                    Gỡ mã
+                  </button>
+                } @else {
+                  <button
+                    type="button"
+                    class="cart-summary-card__voucher-apply-btn"
+                    (click)="applyVoucher()"
+                  >
+                    Áp dụng
+                  </button>
+                }
               </div>
 
               @if (voucherFeedback(); as fb) {
