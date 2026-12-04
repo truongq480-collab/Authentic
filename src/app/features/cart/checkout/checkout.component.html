@@ -359,6 +359,24 @@
             }
           </div>
 
+          <!-- Thông tin mã ưu đãi đã áp từ Giỏ hàng (chỉ hiển thị, không cho thay đổi) -->
+          @if (appliedVoucher(); as voucher) {
+          <div class="checkout-voucher-readonly">
+            <div class="checkout-voucher-readonly__left">
+              <span class="material-symbols-outlined checkout-voucher-readonly__icon" aria-hidden="true">sell</span>
+              <span class="checkout-voucher-readonly__label">Mã ưu đãi:</span>
+              <strong class="checkout-voucher-readonly__code">{{ voucher.code }}</strong>
+            </div>
+            <span class="checkout-voucher-readonly__badge">
+              @if (voucherDiscountAmount() > 0) {
+                -{{ voucherDiscountAmount() | currencyVnd }}
+              } @else {
+                Đã áp dụng
+              }
+            </span>
+          </div>
+          }
+
           <!-- Price Breakdown (Voucher chỉ hiển thị read-only từ trang Giỏ hàng) -->
           <div class="checkout-breakdown">
             <div class="checkout-breakdown__row">
