@@ -12,16 +12,16 @@
           <span class="checkout-tracker__step-name">Giỏ Hàng Tuyển Chọn</span>
         </div>
 
-        <!-- Thanh kết nối 1 -> 2 (Sáng màu nếu giỏ hàng có sản phẩm) -->
+        <!-- Thanh kết nối 1 -> 2 (Sáng màu nếu đã chọn sản phẩm thanh toán) -->
         <span
           class="checkout-tracker__connector"
-          [class.checkout-tracker__connector--completed]="items().length > 0"
+          [class.checkout-tracker__connector--completed]="selectedItems().length > 0"
         >
           <span class="checkout-tracker__connector-line"></span>
         </span>
 
         <!-- Step 2: Giao Hàng & Thanh Toán -->
-        @if (items().length > 0) {
+        @if (selectedItems().length > 0) {
           <a
             (click)="proceedToCheckout($event)"
             href="javascript:void(0)"
@@ -97,44 +97,88 @@
               </button>
             </header>
 
+            <!-- Thanh tích chọn tất cả sản phẩm để thanh toán -->
+            <div class="cart-items-card__select-bar">
+              <label class="cart-select-all">
+                <span class="cart-checkbox">
+                  <input
+                    type="checkbox"
+                    class="cart-checkbox__input"
+                    [checked]="isAllSelected()"
+                    [indeterminate]="isPartiallySelected()"
+                    (change)="toggleSelectAll()"
+                    aria-label="Chọn tất cả sản phẩm để thanh toán"
+                  />
+                  <span class="cart-checkbox__box" aria-hidden="true"></span>
+                </span>
+                <span class="cart-select-all__label">
+                  Chọn tất cả ({{ selectedItems().length }}/{{ items().length }})
+                </span>
+              </label>
+
+              <span class="cart-items-card__selected-meta">
+                @if (selectedItems().length > 0) {
+                  Đã chọn {{ selectedQuantityCount() }} chai để thanh toán
+                } @else {
+                  Chưa chọn sản phẩm nào
+                }
+              </span>
+            </div>
+
             <div class="cart-items-card__list">
               @for (item of items(); track item.cartItemId) {
-                <article class="cart-item-card">
-                  <div class="cart-item-card__media">
-                    <img
-                      [ngSrc]="item.product.thumbnail || item.product.images[0]"
-                      [alt]="item.product.name"
-                      class="cart-item-card__img"
-                      width="80"
-                      height="100"
-                    />
-                  </div>
+                <article
+                  class="cart-item-card"
+                  [class.cart-item-card--unselected]="!isItemSelected(item.cartItemId)"
+                >
+                  <div class="cart-item-card__lead">
+                    <label class="cart-checkbox cart-item-card__checkbox">
+                      <input
+                        type="checkbox"
+                        class="cart-checkbox__input"
+                        [checked]="isItemSelected(item.cartItemId)"
+                        (change)="toggleItemSelection(item.cartItemId)"
+                        [attr.aria-label]="'Chọn thanh toán ' + item.product.name + ' (' + getVariantButtonLabel(item, item.selectedVariant) + ')'"
+                      />
+                      <span class="cart-checkbox__box" aria-hidden="true"></span>
+                    </label>
 
-                  <div class="cart-item-card__body">
-                    <span class="cart-item-card__brand">{{ item.product.brand }}</span>
-                    <h3 class="cart-item-card__name">{{ item.product.name }}</h3>
-
-                    <!-- Chọn / đổi dung tích trực tiếp từ danh sách biến thể thật -->
-                    <div class="cart-item-card__variants" role="group" [attr.aria-label]="'Đổi dung tích cho ' + item.product.name">
-                      @for (variant of getProductVariants(item); track variant.id) {
-                        <button
-                          type="button"
-                          class="cart-item-card__variant-btn"
-                          [class.cart-item-card__variant-btn--active]="item.selectedVariant.id === variant.id"
-                          [disabled]="variant.stock !== undefined && variant.stock <= 0"
-                          (click)="selectVariant(item, variant)"
-                          [title]="getVariantButtonLabel(item, variant) + ' — ' + (variant.price | currencyVnd)"
-                        >
-                          {{ getVariantButtonLabel(item, variant) }}
-                        </button>
-                      }
+                    <div class="cart-item-card__media">
+                      <img
+                        [ngSrc]="item.product.thumbnail || item.product.images[0]"
+                        [alt]="item.product.name"
+                        class="cart-item-card__img"
+                        width="80"
+                        height="100"
+                      />
                     </div>
 
-                    @if (item.customNote) {
-                      <div class="cart-item-card__tags">
-                        <span class="cart-item-card__custom-note">{{ item.customNote }}</span>
+                    <div class="cart-item-card__body">
+                      <span class="cart-item-card__brand">{{ item.product.brand }}</span>
+                      <h3 class="cart-item-card__name">{{ item.product.name }}</h3>
+
+                      <!-- Chọn / đổi dung tích trực tiếp từ danh sách biến thể thật -->
+                      <div class="cart-item-card__variants" role="group" [attr.aria-label]="'Đổi dung tích cho ' + item.product.name">
+                        @for (variant of getProductVariants(item); track variant.id) {
+                          <button
+                            type="button"
+                            class="cart-item-card__variant-btn"
+                            [class.cart-item-card__variant-btn--active]="item.selectedVariant.id === variant.id"
+                            [disabled]="variant.stock !== undefined && variant.stock <= 0"
+                            (click)="selectVariant(item, variant)"
+                            [title]="getVariantButtonLabel(item, variant) + ' — ' + (variant.price | currencyVnd)"
+                          >
+                            {{ getVariantButtonLabel(item, variant) }}
+                          </button>
+                        }
                       </div>
-                    }
+
+                      @if (item.customNote) {
+                        <div class="cart-item-card__tags">
+                          <span class="cart-item-card__custom-note">{{ item.customNote }}</span>
+                        </div>
+                      }
+                    </div>
                   </div>
 
                   <div class="cart-item-card__actions">
@@ -271,7 +315,7 @@
             <!-- FINANCIAL BREAKDOWN -->
             <div class="cart-summary-card__breakdown">
               <div class="cart-summary-card__row">
-                <span class="cart-summary-card__row-lbl">Tạm tính ({{ items().length }} sản phẩm)</span>
+                <span class="cart-summary-card__row-lbl">Tạm tính ({{ selectedItems().length }} sản phẩm chọn)</span>
                 <span class="cart-summary-card__row-val">{{ subtotal() | currencyVnd }}</span>
               </div>
 
@@ -286,7 +330,9 @@
 
               <div class="cart-summary-card__row">
                 <span class="cart-summary-card__row-lbl">Phí vận chuyển</span>
-                @if (shippingFee() === 0) {
+                @if (selectedItems().length === 0) {
+                  <span class="cart-summary-card__row-val">{{ 0 | currencyVnd }}</span>
+                } @else if (shippingFee() === 0) {
                   <span class="cart-summary-card__row-val cart-summary-card__row-val--free">Miễn Phí</span>
                 } @else {
                   <span class="cart-summary-card__row-val">{{ shippingFee() | currencyVnd }}</span>
@@ -298,7 +344,7 @@
               <!-- Grand Total -->
               <div class="cart-summary-card__total-row">
                 <div class="cart-summary-card__total-meta">
-                  <strong class="cart-summary-card__total-title">Tổng tiền giỏ hàng</strong>
+                  <strong class="cart-summary-card__total-title">Tổng tiền thanh toán</strong>
                   <span class="cart-summary-card__total-subtext">(Đã bao gồm VAT &amp; Phí bảo hiểm)</span>
                 </div>
                 <div class="cart-summary-card__total-price-box">
@@ -317,10 +363,16 @@
               <button
                 type="button"
                 (click)="proceedToCheckout()"
+                [disabled]="selectedItems().length === 0"
                 class="cart-summary-card__btn-checkout"
+                [class.cart-summary-card__btn-checkout--disabled]="selectedItems().length === 0"
               >
-                <span>TIẾN HÀNH THANH TOÁN ({{ finalTotal() | currencyVnd }})</span>
-                <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+                @if (selectedItems().length > 0) {
+                  <span>TIẾN HÀNH THANH TOÁN ({{ selectedItems().length }} SP · {{ finalTotal() | currencyVnd }})</span>
+                  <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+                } @else {
+                  <span>CHỌN SẢN PHẨM ĐỂ THANH TOÁN</span>
+                }
               </button>
 
               <a routerLink="/products" class="cart-summary-card__btn-continue">

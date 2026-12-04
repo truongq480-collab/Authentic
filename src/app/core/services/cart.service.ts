@@ -101,6 +101,40 @@ export class CartService {
     return this.items().reduce((total, item) => total + item.subtotal, 0);
   });
 
+  /**
+   * Danh sách cartItemId đang bị bỏ tích chọn thanh toán (Opt-out Selection):
+   * Mọi sản phẩm mặc định đều được tích chọn sẵn khi thêm mới hoặc tải lại trang.
+   */
+  private readonly unselectedItemIds = signal<string[]>([]);
+
+  /** Danh sách các món đang được tích chọn để thanh toán */
+  readonly selectedItems = computed<CartItem[]>(() => {
+    const excluded = new Set(this.unselectedItemIds());
+    return this.items().filter((item) => !excluded.has(item.cartItemId));
+  });
+
+  /** Tổng số lượng chai/sản phẩm trong nhóm được tích chọn */
+  readonly selectedQuantityCount = computed<number>(() => {
+    return this.selectedItems().reduce((total, item) => total + item.quantity, 0);
+  });
+
+  /** Trạng thái đã tích chọn tất cả sản phẩm trong giỏ */
+  readonly isAllSelected = computed<boolean>(() => {
+    const all = this.items();
+    return all.length > 0 && this.selectedItems().length === all.length;
+  });
+
+  /** Trạng thái tích chọn một phần (dùng cho indeterminate của checkbox Chọn tất cả) */
+  readonly isPartiallySelected = computed<boolean>(() => {
+    const selectedCount = this.selectedItems().length;
+    return selectedCount > 0 && selectedCount < this.items().length;
+  });
+
+  /** Tạm tính chỉ của các sản phẩm đang được tích chọn (VNĐ) */
+  readonly selectedSubtotal = computed<number>(() => {
+    return this.selectedItems().reduce((total, item) => total + item.subtotal, 0);
+  });
+
   /** Mã voucher đang áp dụng */
   readonly appliedVoucher = signal<{ id?: string; code: string; discount: number; label: string } | null>(
     this.storage.getItem<{ id?: string; code: string; discount: number; label: string } | null>(
@@ -213,6 +247,53 @@ export class CartService {
     const voucherAndVipSaving = this.vipDiscountAmount() + this.voucherDiscountAmount();
     const { freeshipThreshold, standardShippingRate } = this.storeConfig.config();
     const shippingSaving = currentSubtotal >= freeshipThreshold ? standardShippingRate : 0;
+    return voucherAndVipSaving + shippingSaving;
+  });
+
+  /** Giảm giá voucher áp dụng cho nhóm sản phẩm đang tích chọn */
+  readonly selectedVoucherDiscount = computed<number>(() => {
+    const selSub = this.selectedSubtotal();
+    if (selSub <= 0) return 0;
+    return Math.min(selSub, this.voucherDiscountAmount());
+  });
+
+  /** Phí vận chuyển tính theo tổng giá trị sản phẩm đang tích chọn */
+  readonly selectedShippingFee = computed<number>(() => {
+    const selSub = this.selectedSubtotal();
+    const { freeshipThreshold, standardShippingRate } = this.storeConfig.config();
+    if (selSub === 0 || selSub >= freeshipThreshold) {
+      return 0;
+    }
+    return standardShippingRate;
+  });
+
+  /** Phụ phí hộp quà tính theo nhóm sản phẩm đang tích chọn */
+  readonly selectedGiftPackagingFee = computed<number>(() => {
+    const selSub = this.selectedSubtotal();
+    if (selSub <= 0) return 0;
+    if (this.selectedGiftBox() === 'bespoke_lacquer') {
+      return selSub >= 1500000 ? 0 : 150000;
+    }
+    return 0;
+  });
+
+  /** Tổng thanh toán cuối cùng của các sản phẩm đang tích chọn */
+  readonly selectedFinalTotal = computed<number>(() => {
+    const selSub = this.selectedSubtotal();
+    if (selSub <= 0) return 0;
+    const vipDisc = Math.round(selSub * this.vipDiscountRate());
+    const discounted = selSub - vipDisc - this.selectedVoucherDiscount();
+    return Math.max(0, discounted) + this.selectedShippingFee() + this.selectedGiftPackagingFee();
+  });
+
+  /** Tổng tiết kiệm thực tế của các sản phẩm đang tích chọn (Voucher + VIP + Freeship) */
+  readonly selectedTotalSavings = computed<number>(() => {
+    const selSub = this.selectedSubtotal();
+    if (selSub <= 0) return 0;
+    const vipDisc = Math.round(selSub * this.vipDiscountRate());
+    const voucherAndVipSaving = vipDisc + this.selectedVoucherDiscount();
+    const { freeshipThreshold, standardShippingRate } = this.storeConfig.config();
+    const shippingSaving = selSub >= freeshipThreshold ? standardShippingRate : 0;
     return voucherAndVipSaving + shippingSaving;
   });
 
@@ -365,6 +446,9 @@ export class CartService {
       return [...currentItems, newItem];
     });
 
+    // Tự động tích chọn lại sản phẩm nếu vừa thêm mới hoặc thêm lại
+    this.unselectedItemIds.update((ids) => ids.filter((id) => id !== cartItemId));
+
     this.saveToStorage();
     this.triggerAddedFeedback(product, variant, quantity);
     if (openMiniCart) {
@@ -486,6 +570,13 @@ export class CartService {
       );
     });
 
+    // Chuyển tiếp trạng thái tích chọn từ cartItemId cũ sang cartItemId mới
+    this.unselectedItemIds.update((ids) => {
+      if (!ids.includes(cartItemId)) return ids;
+      const cleaned = ids.filter((id) => id !== cartItemId);
+      return cleaned.includes(nextCartItemId) ? cleaned : [...cleaned, nextCartItemId];
+    });
+
     this.saveToStorage();
 
     // Đồng bộ biến thể mới lên máy chủ MongoDB (ERD 1.4 cart) nếu đã đăng nhập
@@ -521,6 +612,7 @@ export class CartService {
     this.items.update((currentItems) =>
       currentItems.filter((item) => item.cartItemId !== cartItemId)
     );
+    this.unselectedItemIds.update((ids) => ids.filter((id) => id !== cartItemId));
     this.saveToStorage();
 
     // Đồng bộ xóa trên máy chủ
@@ -534,10 +626,73 @@ export class CartService {
   }
 
   /**
+   * Kiểm tra một sản phẩm trong giỏ có đang được tích chọn để thanh toán hay không
+   */
+  isItemSelected(cartItemId: string): boolean {
+    return !this.unselectedItemIds().includes(cartItemId);
+  }
+
+  /**
+   * Đảo trạng thái tích chọn thanh toán của một sản phẩm
+   */
+  toggleItemSelection(cartItemId: string): void {
+    this.unselectedItemIds.update((ids) =>
+      ids.includes(cartItemId) ? ids.filter((id) => id !== cartItemId) : [...ids, cartItemId]
+    );
+  }
+
+  /**
+   * Tích chọn tất cả hoặc bỏ chọn tất cả sản phẩm trong giỏ hàng
+   */
+  toggleSelectAll(): void {
+    if (this.isAllSelected()) {
+      this.unselectedItemIds.set(this.items().map((item) => item.cartItemId));
+    } else {
+      this.unselectedItemIds.set([]);
+    }
+  }
+
+  /**
+   * Chỉ xóa các sản phẩm đã được tích chọn sau khi đặt hàng thành công,
+   * giữ nguyên các sản phẩm chưa được chọn lại trong giỏ (LocalStorage & MongoDB).
+   */
+  removeSelectedItems(): void {
+    const toRemove = this.selectedItems();
+    if (toRemove.length === 0) return;
+
+    const removeSet = new Set(toRemove.map((item) => item.cartItemId));
+    this.items.update((currentItems) =>
+      currentItems.filter((item) => !removeSet.has(item.cartItemId))
+    );
+    this.unselectedItemIds.update((ids) => ids.filter((id) => !removeSet.has(id)));
+    this.appliedVoucher.set(null);
+    this.storage.removeItem(STORAGE_KEYS.CLIENT_CART + '_voucher');
+    this.saveToStorage();
+
+    const userId = this.currentUserId();
+    if (userId !== 'guest') {
+      if (this.items().length === 0) {
+        this.http
+          .delete(`${environment.apiUrl}/cart?userId=${userId}`)
+          .pipe(take(1), catchError(() => of(null)))
+          .subscribe();
+      } else {
+        for (const item of toRemove) {
+          this.http
+            .delete(`${environment.apiUrl}/cart/${item.cartItemId}?userId=${userId}`)
+            .pipe(take(1), catchError(() => of(null)))
+            .subscribe();
+        }
+      }
+    }
+  }
+
+  /**
    * Xóa toàn bộ giỏ hàng
    */
   clearCart(): void {
     this.items.set([]);
+    this.unselectedItemIds.set([]);
     this.saveToStorage();
 
     // Đồng bộ làm rỗng giỏ trên máy chủ
@@ -559,7 +714,7 @@ export class CartService {
       return { success: false, message: 'Vui lòng nhập mã ưu đãi!' };
     }
 
-    const currentSubtotal = this.subtotal();
+    const currentSubtotal = this.selectedSubtotal() || this.subtotal();
 
     if (trimmed === 'PRIVE200K' || trimmed === 'ELIXIR200' || trimmed === 'AUTH200') {
       const voucher = { code: 'PRIVE200K', discount: 200000, label: 'PRIVE200K (-200.000₫ Đặc Quyền Privé)' };
@@ -948,6 +1103,7 @@ export class CartService {
 
     this.currentUserId.set('guest');
     this.items.set([]);
+    this.unselectedItemIds.set([]);
     this.storage.setItem(this.getCartStorageKey('guest'), []);
     this.storage.setItem(STORAGE_KEYS.CLIENT_CART, []);
 

@@ -9,6 +9,9 @@ import {
   afterNextRender,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
+import { NavigationEnd, Router } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { filter } from 'rxjs';
 import { CartService } from '../../../core/services/cart.service';
 import { AuthService } from '../../../core/services/auth.service';
 
@@ -31,10 +34,26 @@ import { AuthService } from '../../../core/services/auth.service';
 export class FloatingQuickDockComponent {
   private readonly platformId = inject(PLATFORM_ID);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly router = inject(Router);
   readonly cartService = inject(CartService);
   private readonly authService = inject(AuthService);
 
   private readonly isHeaderCartHidden = signal<boolean>(false);
+  private readonly currentUrl = signal<string>(this.router.url);
+
+  /**
+   * Nút giỏ hàng nổi ở góc màn hình chỉ hiển thị ở trang Sản phẩm (/products)
+   * và trang Bộ quà tặng (/gifts).
+   */
+  readonly showCartButton = computed<boolean>(() => {
+    const cleanPath = this.currentUrl().split('?')[0].split('#')[0];
+    return (
+      cleanPath === '/products' ||
+      cleanPath.startsWith('/products/') ||
+      cleanPath === '/gifts' ||
+      cleanPath.startsWith('/gifts/')
+    );
+  });
 
   readonly isVisible = computed<boolean>(() => {
     return (
@@ -45,6 +64,16 @@ export class FloatingQuickDockComponent {
   });
 
   constructor() {
+    this.router.events
+      .pipe(
+        filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe((event) => {
+        this.currentUrl.set(event.urlAfterRedirects);
+        this.checkHeaderCartVisibility();
+      });
+
     afterNextRender(() => {
       if (!isPlatformBrowser(this.platformId)) return;
 

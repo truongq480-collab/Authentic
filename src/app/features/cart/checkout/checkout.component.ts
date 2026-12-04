@@ -88,15 +88,15 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     }
   }
 
-  // --- DỮ LIỆU TỪ CART SERVICE ---
-  readonly cartItems = this.cartService.items;
-  readonly subtotal = this.cartService.subtotal;
-  readonly shippingFee = this.cartService.shippingFee;
+  // --- DỮ LIỆU TỪ CART SERVICE (CHỈ THANH TOÁN CÁC SẢN PHẨM ĐƯỢC TÍCH CHỌN) ---
+  readonly cartItems = this.cartService.selectedItems;
+  readonly subtotal = this.cartService.selectedSubtotal;
+  readonly shippingFee = this.cartService.selectedShippingFee;
   readonly appliedVoucher = this.cartService.appliedVoucher;
   readonly vipDiscountAmount = this.cartService.vipDiscountAmount;
-  readonly voucherDiscountAmount = this.cartService.voucherDiscountAmount;
-  readonly finalTotal = this.cartService.finalTotal;
-  readonly totalSavings = this.cartService.totalSavings;
+  readonly voucherDiscountAmount = this.cartService.selectedVoucherDiscount;
+  readonly finalTotal = this.cartService.selectedFinalTotal;
+  readonly totalSavings = this.cartService.selectedTotalSavings;
   readonly selectedComplimentaryVial = this.cartService.selectedComplimentaryVial;
   readonly giftNote = this.cartService.giftNote;
 
@@ -108,7 +108,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   readonly cardRecipientName = this.cartService.cardRecipientName;
   readonly cardSenderName = this.cartService.cardSenderName;
   readonly cardCalligraphyStyle = this.cartService.cardCalligraphyStyle;
-  readonly giftPackagingFee = this.cartService.giftPackagingFee;
+  readonly giftPackagingFee = this.cartService.selectedGiftPackagingFee;
   readonly occasionPresets = signal<CardOccasionPreset[]>(CARD_OCCASION_PRESETS);
 
   // --- THÔNG TIN GIAO NHẬN HÀNG (SECTION 1) ---
@@ -748,7 +748,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     this.paidAmount.set(finalAmount);
     this.placedOrder.set(order);
     this.storage.setItem('authentic_last_placed_order_id', order.id);
-    this.cartService.clearCart();
+    this.cartService.removeSelectedItems();
 
     if (paymentCode === 'VIETQR') {
       // Mở ngay Cửa Sổ Cổng Thanh Toán VietQR 24/7 trực tiếp trên màn hình

@@ -33,14 +33,18 @@ export class CartPageComponent {
   readonly isLoggedIn = this.authService.isLoggedIn;
   readonly currentUser = this.authService.currentUser;
 
-  // --- SIGNALS TỪ CART SERVICE (100% DỮ LIỆU THẬT) ---
+  // --- SIGNALS TỪ CART SERVICE (100% DỮ LIỆU THẬT, TÍNH THEO SẢN PHẨM ĐƯỢC TÍCH CHỌN) ---
   readonly items = this.cartService.items;
-  readonly subtotal = this.cartService.subtotal;
-  readonly shippingFee = this.cartService.shippingFee;
+  readonly selectedItems = this.cartService.selectedItems;
+  readonly selectedQuantityCount = this.cartService.selectedQuantityCount;
+  readonly isAllSelected = this.cartService.isAllSelected;
+  readonly isPartiallySelected = this.cartService.isPartiallySelected;
+  readonly subtotal = this.cartService.selectedSubtotal;
+  readonly shippingFee = this.cartService.selectedShippingFee;
   readonly appliedVoucher = this.cartService.appliedVoucher;
-  readonly voucherDiscountAmount = this.cartService.voucherDiscountAmount;
-  readonly finalTotal = this.cartService.finalTotal;
-  readonly totalSavings = this.cartService.totalSavings;
+  readonly voucherDiscountAmount = this.cartService.selectedVoucherDiscount;
+  readonly finalTotal = this.cartService.selectedFinalTotal;
+  readonly totalSavings = this.cartService.selectedTotalSavings;
   readonly availableVouchers = this.cartService.availableVouchers;
 
   // --- TRẠNG THÁI LOCAL ---
@@ -109,6 +113,18 @@ export class CartPageComponent {
     this.showToast('Đã xóa sản phẩm khỏi giỏ hàng.');
   }
 
+  isItemSelected(cartItemId: string): boolean {
+    return this.cartService.isItemSelected(cartItemId);
+  }
+
+  toggleItemSelection(cartItemId: string): void {
+    this.cartService.toggleItemSelection(cartItemId);
+  }
+
+  toggleSelectAll(): void {
+    this.cartService.toggleSelectAll();
+  }
+
   clearAll(): void {
     if (confirm('Quý khách có chắc chắn muốn xóa toàn bộ sản phẩm trong giỏ hàng?')) {
       this.cartService.clearCart();
@@ -143,6 +159,10 @@ export class CartPageComponent {
     }
     if (this.items().length === 0) {
       this.showToast('Giỏ hàng của quý khách đang trống.');
+      return;
+    }
+    if (this.selectedItems().length === 0) {
+      this.showToast('Quý khách vui lòng tích chọn ít nhất 1 sản phẩm để thanh toán.');
       return;
     }
     if (!this.authService.isLoggedIn()) {
