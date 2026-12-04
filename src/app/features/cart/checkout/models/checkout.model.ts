@@ -3,6 +3,24 @@
  * @description Models & Presets cho trang Thanh Toán & Quà Tặng Bespoke (chuẩn cấu trúc AGENTS.md).
  */
 
+import { CartItem } from '../../../../core/models/cart.model';
+import { Product } from '../../../../core/models/product.model';
+
+export interface CheckoutWardOption {
+  code: string;
+  name: string;
+  label: string;
+  districtName: string;
+}
+
+export interface CheckoutProductGroup {
+  productId: string;
+  product: Product;
+  items: CartItem[];
+  totalQuantity: number;
+  totalSubtotal: number;
+}
+
 export interface CardOccasionPreset {
   id: string;
   name: string;

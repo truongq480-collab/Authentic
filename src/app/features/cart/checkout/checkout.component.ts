@@ -21,11 +21,17 @@ import { UserAddressItem } from '../../profile/models/profile.model';
 import { ServerShippingAddressDto } from '../../../core/models/user.model';
 import { PaymentMethod } from '../../../core/models/payment-method.model';
 import { DecantOrderItem, Order, VatInvoiceInfo, GiftBoxType, CalligraphyStyle, GiftPackagingSelection } from '../../../core/models/order.model';
-import { AdministrativeProvince, AdministrativeDistrict, AdministrativeWard } from '../../../core/models/location.model';
+import { AdministrativeProvince } from '../../../core/models/location.model';
 import { POST_MERGER_VIETNAM_LOCATIONS } from '../../../core/constants/vietnam-locations.constant';
 import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
-import { PerfumeVolumePipe } from '../../../shared/pipes/perfume-volume.pipe';
-import { CARD_OCCASION_PRESETS, type CardOccasionPreset } from './models/checkout.model';
+import {
+  CARD_OCCASION_PRESETS,
+  type CardOccasionPreset,
+  type CheckoutProductGroup,
+  type CheckoutWardOption,
+} from './models/checkout.model';
+import { CartVoucherModalItem } from '../models/cart-page.model';
+import { CartItem } from '../../../core/models/cart.model';
 import { CheckoutQrModalComponent } from './components/checkout-qr-modal/checkout-qr-modal.component';
 
 export { CARD_OCCASION_PRESETS };
@@ -33,10 +39,13 @@ export type { CardOccasionPreset };
 
 @Component({
   selector: 'app-checkout',
-  imports: [CommonModule, FormsModule, RouterLink, CurrencyVndPipe, PerfumeVolumePipe, CheckoutQrModalComponent],
+  imports: [CommonModule, FormsModule, RouterLink, CurrencyVndPipe, CheckoutQrModalComponent],
   templateUrl: './checkout.component.html',
   styleUrl: './checkout.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '(document:keydown.escape)': 'closeVoucherModal()',
+  },
 })
 export class CheckoutComponent implements OnInit, OnDestroy {
   private readonly cartService = inject(CartService);
@@ -57,6 +66,12 @@ export class CheckoutComponent implements OnInit, OnDestroy {
       if (user) {
         this.populateUserAddress(user);
       }
+    });
+
+    // Đồng bộ mã voucher đang áp vào ô nhập (giống trang /cart)
+    effect(() => {
+      const activeCode = this.appliedVoucher()?.code ?? '';
+      this.voucherCodeInput.set(activeCode);
     });
   }
 
@@ -90,17 +105,96 @@ export class CheckoutComponent implements OnInit, OnDestroy {
 
   // --- DỮ LIỆU TỪ CART SERVICE (CHỈ THANH TOÁN CÁC SẢN PHẨM ĐƯỢC TÍCH CHỌN) ---
   readonly cartItems = this.cartService.selectedItems;
+  readonly totalQuantity = this.cartService.selectedQuantityCount;
   readonly subtotal = this.cartService.selectedSubtotal;
-  readonly shippingFee = this.cartService.selectedShippingFee;
+  readonly originalSubtotal = this.cartService.selectedOriginalSubtotal;
+  readonly directDiscountAmount = this.cartService.selectedDirectDiscount;
   readonly appliedVoucher = this.cartService.appliedVoucher;
   readonly vipDiscountAmount = this.cartService.vipDiscountAmount;
   readonly voucherDiscountAmount = this.cartService.selectedVoucherDiscount;
-  readonly finalTotal = this.cartService.selectedFinalTotal;
   readonly totalSavings = this.cartService.selectedTotalSavings;
   readonly selectedComplimentaryVial = this.cartService.selectedComplimentaryVial;
   readonly giftNote = this.cartService.giftNote;
 
-  // --- DỊCH VỤ GÓI QUÀ BESPOKE & THIỆP NIÊM PHONG SÁP ĐỎ (FT-05) ---
+  /**
+   * Gom các biến thể cùng 1 sản phẩm vào chung 1 khối trong Tóm Tắt Đơn Hàng
+   * (giữ nguyên thứ tự mới nhất → cũ nhất từ CartService).
+   */
+  readonly groupedItems = computed<CheckoutProductGroup[]>(() => {
+    const items = this.cartItems();
+    const map = new Map<string, CartItem[]>();
+    for (const item of items) {
+      const bucket = map.get(item.product.id);
+      if (bucket) {
+        bucket.push(item);
+      } else {
+        map.set(item.product.id, [item]);
+      }
+    }
+
+    const groups: CheckoutProductGroup[] = [];
+    for (const [productId, groupItems] of map.entries()) {
+      const sorted = [...groupItems].sort(
+        (a, b) => (a.selectedVariant.volumeMl || 0) - (b.selectedVariant.volumeMl || 0)
+      );
+      groups.push({
+        productId,
+        product: sorted[0].product,
+        items: sorted,
+        totalQuantity: sorted.reduce((sum, it) => sum + it.quantity, 0),
+        totalSubtotal: sorted.reduce((sum, it) => sum + it.subtotal, 0),
+      });
+    }
+    return groups;
+  });
+
+  /** Nhãn dung tích chuẩn (Chiết 10ml / Chai 100ml, không lặp chữ Fullbox) */
+  getVariantDisplayLabel(item: CartItem): string {
+    const variant = item.selectedVariant;
+    if (!variant) return 'Tiêu chuẩn';
+    if (item.product.categoryId === 'CAT-COFFRET') {
+      return variant.label || 'Bộ quà tặng';
+    }
+    const vol = variant.volumeMl;
+    const isDecant = variant.isDecant ?? (vol > 0 && vol < 50);
+    if (vol > 0) {
+      return isDecant ? `Chiết ${vol}ml` : `Chai ${vol}ml`;
+    }
+    return variant.label || 'Tiêu chuẩn';
+  }
+
+  /** Phí giao hỏa tốc 2H động theo StoreConfigService */
+  readonly expressShippingFee = computed<number>(() => {
+    const sub = this.subtotal();
+    const { freeshipThreshold, expressColdShippingRate } = this.storeConfigService.config();
+    if (sub <= 0 || sub >= freeshipThreshold) return 0;
+    return expressColdShippingRate;
+  });
+
+  /** Phí giao tiêu chuẩn động theo StoreConfigService */
+  readonly standardShippingFee = computed<number>(() => {
+    const sub = this.subtotal();
+    const { freeshipThreshold, standardShippingRate } = this.storeConfigService.config();
+    if (sub <= 0 || sub >= freeshipThreshold) return 0;
+    return standardShippingRate;
+  });
+
+  /** Phí vận chuyển thực tế theo phương thức giao hàng đang chọn */
+  readonly shippingFee = computed<number>(() => {
+    return this.shippingMethod() === 'express_2h'
+      ? this.expressShippingFee()
+      : this.standardShippingFee();
+  });
+
+  /** Tổng tiền thanh toán cuối cùng trên /checkout */
+  readonly finalTotal = computed<number>(() => {
+    const sub = this.subtotal();
+    if (sub <= 0) return 0;
+    const discounted = Math.max(0, sub - this.vipDiscountAmount() - this.voucherDiscountAmount());
+    return discounted + this.shippingFee();
+  });
+
+  // --- DỊCH VỤ GÓI QUÀ BESPOKE (CHỈ GIỮ READ-ONLY CHO STEP 3 VẬN ĐƠN CŨ) ---
   readonly selectedGiftBox = this.cartService.selectedGiftBox;
   readonly hasWaxSeal = this.cartService.hasWaxSeal;
   readonly hasHandwrittenCard = this.cartService.hasHandwrittenCard;
@@ -116,30 +210,49 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   readonly phone = signal<string>('');
   readonly email = signal<string>('');
 
-  // --- BỘ LỌC ĐỊA CHỈ LIÊN HOÀN ĐỘNG SAU SÁP NHẬP (FT-04) ---
+  // --- BỘ LỌC ĐỊA CHỈ 2 CẤP (TỈNH / THÀNH PHỐ -> PHƯỜNG / XÃ SAU SÁP NHẬP) ---
   readonly provinces = signal<AdministrativeProvince[]>(POST_MERGER_VIETNAM_LOCATIONS);
   readonly selectedProvince = signal<string>('TP. Hồ Chí Minh');
-  readonly selectedDistrict = signal<string>('Quận 1');
+  readonly selectedDistrict = signal<string>('');
   readonly selectedWard = signal<string>('Phường Bến Nghé');
 
   /**
-   * Danh sách Quận / Huyện thuộc Tỉnh / Thành phố đang chọn
+   * Danh sách toàn bộ Phường / Xã trực thuộc Tỉnh / Thành phố đang chọn (gộp 2 cấp).
+   * Tự động kèm tên khu vực trong ngoặc nếu có tên phường trùng nhau trong cùng tỉnh.
    */
-  readonly availableDistricts = computed<AdministrativeDistrict[]>(() => {
+  readonly availableWards = computed<CheckoutWardOption[]>(() => {
     const prov = this.provinces().find((p) => p.name === this.selectedProvince());
-    return prov ? prov.districts : [];
-  });
+    if (!prov) return [];
 
-  /**
-   * Danh sách Phường / Xã thuộc Quận / Huyện đang chọn (chuẩn sau sáp nhập)
-   */
-  readonly availableWards = computed<AdministrativeWard[]>(() => {
-    const dist = this.availableDistricts().find((d) => d.name === this.selectedDistrict());
-    return dist ? dist.wards : [];
+    const nameCount = new Map<string, number>();
+    for (const dist of prov.districts) {
+      for (const w of dist.wards) {
+        nameCount.set(w.name, (nameCount.get(w.name) || 0) + 1);
+      }
+    }
+
+    const options: CheckoutWardOption[] = [];
+    for (const dist of prov.districts) {
+      for (const w of dist.wards) {
+        const isDup = (nameCount.get(w.name) || 0) > 1;
+        const suffix = isDup
+          ? ` (${dist.name})`
+          : w.legacyHint
+            ? ` (${w.legacyHint})`
+            : '';
+        options.push({
+          code: `${dist.code}-${w.code}`,
+          name: isDup ? `${w.name}, ${dist.name}` : w.name,
+          label: `${w.name}${suffix}`,
+          districtName: dist.name,
+        });
+      }
+    }
+    return options;
   });
 
   readonly detailedAddress = signal<string>('');
-  readonly deliveryNotes = signal<string>('Giao giờ hành chính, gọi trước khi đến 15 phút');
+  readonly deliveryNotes = signal<string>('');
 
   // --- THÔNG TIN XUẤT HÓA ĐƠN ĐIỆN TỬ VAT (FT-03) ---
   readonly requiresVatInvoice = signal<boolean>(false);
@@ -228,25 +341,91 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     this.isWaybillExpanded.update((v) => !v);
   }
 
-  // --- QUẢN LÝ VOUCHER TẠI CHECKOUT (FT-01) ---
-  readonly voucherCodeInput = signal<string>('');
+  // --- QUẢN LÝ VOUCHER TẠI CHECKOUT (ĐỒNG BỘ 100% VỚI /cart + MONGODB) ---
+  readonly voucherCodeInput = signal<string>(this.appliedVoucher()?.code ?? '');
+  readonly voucherFeedback = signal<{ isError: boolean; message: string } | null>(null);
+  readonly isVoucherModalOpen = signal<boolean>(false);
   readonly availableVouchers = this.cartService.availableVouchers;
 
-  /**
-   * Áp dụng mã voucher trực tiếp tại Checkout
-   */
-  applyVoucher(): void {
-    const code = this.voucherCodeInput().trim();
-    if (!code) {
-      this.showToast('Vui lòng nhập mã ưu đãi!');
+  readonly isShowingAppliedVoucher = computed<boolean>(() => {
+    const activeCode = this.appliedVoucher()?.code?.trim().toUpperCase();
+    if (!activeCode) return false;
+    return this.voucherCodeInput().trim().toUpperCase() === activeCode;
+  });
+
+  readonly modalVouchers = computed<CartVoucherModalItem[]>(() => {
+    const selSub = this.subtotal();
+    const activeCode = this.appliedVoucher()?.code?.toUpperCase() || '';
+
+    return this.availableVouchers()
+      .map((voucher) => {
+        const evalRes = this.cartService.evaluateVoucherEligibility(voucher, selSub);
+        const isPercent = voucher.discountType === 'PERCENTAGE';
+        const badgeText = isPercent
+          ? `-${voucher.discountValue ?? 0}%`
+          : `-${Math.round((voucher.discountValue ?? voucher.discount ?? 0) / 1000)}K`;
+        const remainingCount =
+          typeof voucher.usageLimit === 'number' && voucher.usageLimit > 0
+            ? Math.max(0, voucher.usageLimit - (voucher.usedCount ?? 0))
+            : null;
+
+        return {
+          voucher,
+          eligible: evalRes.eligible,
+          reason: evalRes.reason,
+          discountAmount: evalRes.discountAmount,
+          badgeText,
+          remainingCount,
+          isSelected: activeCode === voucher.code.toUpperCase(),
+        };
+      })
+      .sort((a, b) => {
+        if (a.eligible !== b.eligible) return a.eligible ? -1 : 1;
+        return b.discountAmount - a.discountAmount;
+      });
+  });
+
+  readonly eligibleVoucherCount = computed<number>(() => {
+    return this.modalVouchers().filter((item) => item.eligible).length;
+  });
+
+  openVoucherModal(): void {
+    this.cartService.refreshVouchers();
+    this.isVoucherModalOpen.set(true);
+  }
+
+  closeVoucherModal(): void {
+    if (this.isVoucherModalOpen()) {
+      this.isVoucherModalOpen.set(false);
+    }
+  }
+
+  toggleVoucherFromModal(item: CartVoucherModalItem): void {
+    if (!item.eligible) return;
+    if (item.isSelected) {
+      this.removeVoucher();
       return;
     }
-
-    const result = this.cartService.applyVoucher(code);
-    this.showToast(result.message);
+    const result = this.cartService.applyVoucher(item.voucher.code);
+    this.voucherFeedback.set({ isError: !result.success, message: result.message });
     if (result.success) {
-      this.voucherCodeInput.set('');
+      this.voucherCodeInput.set(item.voucher.code);
+      this.isVoucherModalOpen.set(false);
     }
+    this.showToast(result.message);
+  }
+
+  /**
+   * Áp dụng mã voucher trực tiếp tại Checkout (100% MongoDB)
+   */
+  applyVoucher(codeToApply?: string): void {
+    const code = (codeToApply ?? this.voucherCodeInput()).trim();
+    const result = this.cartService.applyVoucher(code);
+    this.voucherFeedback.set({ isError: !result.success, message: result.message });
+    if (result.success) {
+      this.voucherCodeInput.set(this.appliedVoucher()?.code || code.toUpperCase());
+    }
+    this.showToast(result.message);
   }
 
   /**
@@ -254,15 +433,9 @@ export class CheckoutComponent implements OnInit, OnDestroy {
    */
   removeVoucher(): void {
     this.cartService.removeVoucher();
-    this.showToast('Đã gỡ bỏ mã giảm giá.');
-  }
-
-  /**
-   * Chọn nhanh voucher từ gợi ý
-   */
-  quickApplyVoucher(code: string): void {
-    this.voucherCodeInput.set(code);
-    this.applyVoucher();
+    this.voucherCodeInput.set('');
+    this.voucherFeedback.set(null);
+    this.showToast('Đã hủy áp dụng mã ưu đãi.');
   }
 
   // --- THÔNG TIN TÀI KHOẢN NGÂN HÀNG VIETQR (ĐỒNG BỘ TỪ /admin/settings) ---
@@ -362,28 +535,15 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Khi đổi Tỉnh / Thành phố: Tự động cập nhật Quận và Phường đầu tiên của tỉnh đó
+   * Khi đổi Tỉnh / Thành phố: Tự động chọn Phường / Xã đầu tiên của tỉnh đó
    */
   onProvinceChange(provinceName: string): void {
     this.selectedProvince.set(provinceName);
-    const districts = this.availableDistricts();
-    if (districts.length > 0) {
-      this.selectedDistrict.set(districts[0].name);
-      const wards = districts[0].wards;
-      if (wards.length > 0) {
-        this.selectedWard.set(wards[0].name);
-      }
-    }
-  }
-
-  /**
-   * Khi đổi Quận / Huyện: Tự động cập nhật Phường đầu tiên của quận đó
-   */
-  onDistrictChange(districtName: string): void {
-    this.selectedDistrict.set(districtName);
     const wards = this.availableWards();
     if (wards.length > 0) {
       this.selectedWard.set(wards[0].name);
+    } else {
+      this.selectedWard.set('');
     }
   }
 
@@ -660,56 +820,15 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     }));
 
     const finalAmount = this.finalTotal();
-    const fullAddress = `${this.detailedAddress()}, ${this.selectedWard()}, ${this.selectedDistrict()}, ${this.selectedProvince()}`;
+    const fullAddress = [this.detailedAddress().trim(), this.selectedWard(), this.selectedProvince()]
+      .filter(Boolean)
+      .join(', ');
     const shippingDesc =
       this.shippingMethod() === 'express_2h'
         ? '[HỎA TỐC 2H BẢO ÔN 20-22°C]'
-        : '[GIAO NHANH NIÊM PHONG SÁP ĐỎ]';
+        : '[GIAO NHANH TIÊU CHUẨN TOÀN QUỐC]';
 
-    const giftBoxTitle =
-      this.selectedGiftBox() === 'bespoke_lacquer'
-        ? `[GÓI QUÀ BESPOKE SƠN MÀI${this.hasWaxSeal() ? ' + NIÊM PHONG SÁP ĐỎ' : ''}]`
-        : '[GÓI QUÀ HỘP NHUNG TIÊU CHUẨN]';
-
-    const cardSummary =
-      this.hasHandwrittenCard() && this.giftNote()
-        ? `Thiệp (${this.cardCalligraphyStyle() === 'royal_gold' ? 'Nhũ Vàng' : 'Mực Nâu'}): Gửi ${this.cardRecipientName()} - Từ ${this.cardSenderName()}: "${this.giftNote()}"`
-        : '';
-
-    const fullCustomerNote = [
-      shippingDesc,
-      giftBoxTitle,
-      cardSummary,
-      this.deliveryNotes() ? `Dặn dò: ${this.deliveryNotes()}` : '',
-      `Mẫu thử 2ml: ${this.selectedComplimentaryVial()}`,
-    ]
-      .filter(Boolean)
-      .join(' | ');
-
-    const vatData: VatInvoiceInfo | undefined = this.requiresVatInvoice()
-      ? {
-          companyName: this.vatCompanyName().trim(),
-          taxCode: this.vatTaxCode().trim().toUpperCase(),
-          companyAddress: this.vatAddress().trim(),
-          invoiceEmail: this.vatEmail().trim(),
-        }
-      : undefined;
-
-    const giftPackagingData: GiftPackagingSelection = {
-      boxType: this.selectedGiftBox(),
-      boxName:
-        this.selectedGiftBox() === 'bespoke_lacquer'
-          ? 'Hộp Sơn Mài Thủ Công Khắc Laser & Dát Kim Authentic'
-          : 'Hộp Nhung Đen & Túi Giấy Quai Lụa Tiêu Chuẩn',
-      boxFee: this.giftPackagingFee(),
-      hasWaxSeal: this.hasWaxSeal(),
-      hasHandwrittenCard: this.hasHandwrittenCard(),
-      cardOccasion: this.cardOccasion(),
-      cardRecipientName: this.cardRecipientName(),
-      cardSenderName: this.cardSenderName(),
-      cardMessage: this.giftNote(),
-      cardCalligraphyStyle: this.cardCalligraphyStyle(),
-    };
+    const fullCustomerNote = shippingDesc;
 
     const activePayment = this.selectedPaymentMethod();
     const paymentCode = activePayment?.code || this.selectedPaymentCode();
@@ -740,8 +859,6 @@ export class CheckoutComponent implements OnInit, OnDestroy {
       paymentMethodId: paymentMethodId,
       paymentStatus: isOnlinePaid ? 'PAID' : 'UNPAID',
       shippingMethod: this.shippingMethod(),
-      vatInvoice: vatData,
-      giftPackaging: giftPackagingData,
     });
 
     this.orderCode.set(order.id);
