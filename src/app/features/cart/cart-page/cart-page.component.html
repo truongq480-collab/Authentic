@@ -262,14 +262,14 @@
               <h2 class="cart-summary-card__title">Tóm Tắt Giỏ Hàng</h2>
             </header>
 
-            <!-- VOUCHER CODE BOX (100% TỪ MONGODB + POPUP CHỌN MÃ GIỮA MÀN HÌNH) -->
+            <!-- VOUCHER CODE BOX (1 HÀNG TÍCH HỢP: NHẬP TRỰC TIẾP + MỞ KHO MÃ GIỮA MÀN HÌNH) -->
             <div class="cart-summary-card__voucher-box">
               <label for="voucher-input" class="cart-summary-card__voucher-lbl">
                 Mã ưu đãi / Voucher AUTHENTIC
               </label>
 
               <div class="cart-summary-card__voucher-input-row">
-                <div class="cart-summary-card__voucher-input-wrap">
+                <div class="cart-summary-card__voucher-input-wrap cart-summary-card__voucher-input-wrap--merged">
                   <span class="material-symbols-outlined cart-summary-card__voucher-icon" aria-hidden="true">sell</span>
                   <input
                     id="voucher-input"
@@ -280,6 +280,14 @@
                     (keydown.enter)="applyVoucher()"
                     placeholder="NHẬP MÃ ƯU ĐÃI..."
                   />
+                  <button
+                    type="button"
+                    class="cart-summary-card__voucher-inline-picker"
+                    (click)="openVoucherModal()"
+                    title="Mở kho voucher của bạn"
+                  >
+                    Kho mã ({{ eligibleVoucherCount() }})
+                  </button>
                 </div>
                 <button
                   type="button"
@@ -295,23 +303,6 @@
                   <p class="cart-summary-card__voucher-error">{{ fb.message }}</p>
                 }
               }
-
-              <!-- Nút mở Popup Kho Voucher ở giữa màn hình -->
-              <button
-                type="button"
-                class="cart-summary-card__voucher-picker-btn"
-                (click)="openVoucherModal()"
-              >
-                <span class="cart-summary-card__voucher-picker-left">
-                  <span class="material-symbols-outlined cart-summary-card__quick-vouchers-icon" aria-hidden="true">stars</span>
-                  @if (appliedVoucher(); as voucher) {
-                    <span>Đang dùng: <strong>{{ voucher.code }}</strong> (-{{ voucherDiscountAmount() | currencyVnd }})</span>
-                  } @else {
-                    <span>Chọn Voucher của bạn ({{ eligibleVoucherCount() }} mã đủ điều kiện)</span>
-                  }
-                </span>
-                <span class="cart-summary-card__voucher-picker-cta">Mở kho mã &rarr;</span>
-              </button>
             </div>
 
             <!-- FINANCIAL BREAKDOWN -->
