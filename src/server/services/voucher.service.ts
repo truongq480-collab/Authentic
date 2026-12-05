@@ -1,15 +1,25 @@
 /**
  * @file voucher.service.ts
- * @description Service xử lý truy vấn và quản lý mã khuyến mãi (Vouchers) từ MongoDB theo ERD Bảng 3.2.
+ * @description Service xử lý truy vấn và quản lý mã khuyến mãi (Vouchers) từ MongoDB theo ERD 18 bảng (Bảng 3.2 & §6 Soft Delete).
  */
 
-import { VoucherModel, IVoucher } from '../models';
+import { VoucherModel, IVoucher, normalizeVoucherDiscountType } from '../models';
 import { AppError } from '../middlewares/error.middleware';
+
+function normalizeLeanVoucher<T extends { discountType?: string; expiryDate?: Date; endDate?: Date }>(v: T): T {
+  const expiry = v.expiryDate || v.endDate;
+  return {
+    ...v,
+    discountType: normalizeVoucherDiscountType(v.discountType),
+    expiryDate: expiry,
+    endDate: expiry,
+  };
+}
 
 export class VoucherService {
   async getVouchers(): Promise<IVoucher[]> {
     const vouchers = await VoucherModel.find().sort({ createdAt: -1 }).lean();
-    return vouchers as unknown as IVoucher[];
+    return (vouchers as unknown as IVoucher[]).map((v) => normalizeLeanVoucher(v));
   }
 
   async getVoucherByCode(code: string): Promise<IVoucher> {
@@ -23,39 +33,41 @@ export class VoucherService {
     }
 
     const now = new Date();
+    const expiry = voucher.expiryDate || voucher.endDate;
     if (voucher.startDate && new Date(voucher.startDate) > now) {
       throw new AppError(400, `Mã ưu đãi '${code}' chưa đến thời gian áp dụng`);
     }
-    if (voucher.endDate && new Date(voucher.endDate) < now) {
+    if (expiry && new Date(expiry) < now) {
       throw new AppError(400, `Mã ưu đãi '${code}' đã hết hạn sử dụng`);
     }
     if (voucher.usageLimit && voucher.usedCount >= voucher.usageLimit) {
       throw new AppError(400, `Mã ưu đãi '${code}' đã hết lượt sử dụng`);
     }
 
-    return voucher as unknown as IVoucher;
+    return normalizeLeanVoucher(voucher as unknown as IVoucher);
   }
 
   async createVoucher(data: Partial<IVoucher>): Promise<IVoucher> {
-    if (!data.code || !data.title || data.discountValue === undefined) {
-      throw new AppError(400, 'Thiếu thông tin bắt buộc: code, title, discountValue');
+    if (!data.code || data.discountValue === undefined) {
+      throw new AppError(400, 'Thiếu thông tin bắt buộc: code, discountValue');
     }
 
     if (data.discountValue <= 0) {
       throw new AppError(400, 'Giá trị giảm phải lớn hơn 0');
     }
 
-    const discountType = data.discountType || 'FIXED_AMOUNT';
-    if (discountType === 'PERCENTAGE' && data.discountValue > 100) {
+    const discountType = normalizeVoucherDiscountType(data.discountType || 'FIXED');
+    if (discountType === 'PERCENT' && data.discountValue > 100) {
       throw new AppError(400, 'Mức giảm theo phần trăm không được vượt quá 100%');
     }
 
     const startDate = data.startDate ? new Date(data.startDate) : new Date();
-    const endDate = data.endDate
-      ? new Date(data.endDate)
+    const rawExpiry = data.expiryDate || data.endDate;
+    const expiryDate = rawExpiry
+      ? new Date(rawExpiry)
       : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
 
-    if (endDate.getTime() <= startDate.getTime()) {
+    if (expiryDate.getTime() <= startDate.getTime()) {
       throw new AppError(400, 'Ngày hết hạn phải sau ngày bắt đầu hiệu lực');
     }
 
@@ -66,20 +78,21 @@ export class VoucherService {
     }
 
     const id = data.id || `VOUCHER-${Date.now()}`;
+    const desc = (data.description || '').trim();
     const voucher = await VoucherModel.create({
       id,
       code,
-      title: data.title.trim(),
-      description: (data.description || '').trim(),
+      title: (data.title || desc.slice(0, 100) || code).trim(),
+      description: desc,
       discountType,
       discountValue: data.discountValue,
       minOrderValue: Math.max(0, data.minOrderValue || 0),
-      maxDiscount: discountType === 'PERCENTAGE' ? data.maxDiscount : undefined,
+      maxDiscount: discountType === 'PERCENT' ? data.maxDiscount : undefined,
       startDate,
-      endDate,
-      usageLimit: data.usageLimit || 100,
+      expiryDate,
+      endDate: expiryDate,
+      usageLimit: data.usageLimit ?? null,
       usedCount: data.usedCount || 0,
-      isDecantOffset: Boolean(data.isDecantOffset),
       isActive: data.isActive !== false,
     });
 
@@ -103,19 +116,22 @@ export class VoucherService {
       }
     }
 
-    const nextType = data.discountType ?? existing.discountType;
+    const nextType = data.discountType
+      ? normalizeVoucherDiscountType(data.discountType)
+      : normalizeVoucherDiscountType(existing.discountType);
     const nextValue = data.discountValue ?? existing.discountValue;
 
     if (nextValue <= 0) {
       throw new AppError(400, 'Giá trị giảm phải lớn hơn 0');
     }
-    if (nextType === 'PERCENTAGE' && nextValue > 100) {
+    if (nextType === 'PERCENT' && nextValue > 100) {
       throw new AppError(400, 'Mức giảm theo phần trăm không được vượt quá 100%');
     }
 
     const nextStart = data.startDate ? new Date(data.startDate) : existing.startDate;
-    const nextEnd = data.endDate ? new Date(data.endDate) : existing.endDate;
-    if (nextStart && nextEnd && nextEnd.getTime() <= nextStart.getTime()) {
+    const rawNextExpiry = data.expiryDate || data.endDate;
+    const nextExpiry = rawNextExpiry ? new Date(rawNextExpiry) : existing.expiryDate || existing.endDate;
+    if (nextStart && nextExpiry && nextExpiry.getTime() <= nextStart.getTime()) {
       throw new AppError(400, 'Ngày hết hạn phải sau ngày bắt đầu hiệu lực');
     }
 
@@ -125,24 +141,33 @@ export class VoucherService {
     existing.discountValue = nextValue;
     if (data.minOrderValue !== undefined) existing.minOrderValue = Math.max(0, data.minOrderValue);
     existing.maxDiscount =
-      nextType === 'PERCENTAGE'
+      nextType === 'PERCENT'
         ? data.maxDiscount !== undefined
           ? data.maxDiscount
           : existing.maxDiscount
         : undefined;
     if (data.usageLimit !== undefined) existing.usageLimit = data.usageLimit;
     if (data.startDate !== undefined) existing.startDate = nextStart;
-    if (data.endDate !== undefined) existing.endDate = nextEnd;
-    if (data.isDecantOffset !== undefined) existing.isDecantOffset = data.isDecantOffset;
+    if (rawNextExpiry !== undefined) {
+      existing.expiryDate = nextExpiry;
+      existing.endDate = nextExpiry;
+    }
     if (data.isActive !== undefined) existing.isActive = data.isActive;
 
     await existing.save({ validateModifiedOnly: true });
     return existing;
   }
 
+  /**
+   * Xóa mềm (Soft Delete: đặt is_active = false) thay vì xóa cứng để không phá vỡ FK orders.voucher_id (ERD §6).
+   */
   async deleteVoucher(id: string): Promise<void> {
-    const result = await VoucherModel.deleteOne({ id });
-    if (result.deletedCount === 0) {
+    const updated = await VoucherModel.findOneAndUpdate(
+      { id },
+      { $set: { isActive: false } },
+      { returnDocument: 'after' }
+    );
+    if (!updated) {
       throw new AppError(404, `Không tìm thấy mã ưu đãi với mã: ${id}`);
     }
   }

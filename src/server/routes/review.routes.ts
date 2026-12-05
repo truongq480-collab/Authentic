@@ -9,8 +9,8 @@ import { optionalAuth, requireAuth, requireRole } from '../middlewares/auth.midd
 import { validate } from '../middlewares/validate.middleware';
 import {
   CreateReviewSchema,
+  UpdateReviewSchema,
   UpdateReviewStatusSchema,
-  ReplyReviewSchema,
 } from '../validations/review.validation';
 
 const router = Router();
@@ -27,12 +27,13 @@ router.post('/', requireAuth, validate(CreateReviewSchema), (req, res, next) => 
   reviewController.createReview(req, res, next);
 });
 
-router.patch('/:id/status', requireRole(['admin']), validate(UpdateReviewStatusSchema), (req, res, next) => {
-  reviewController.updateStatus(req, res, next);
+// Khách hàng chỉnh sửa đánh giá của chính mình (ERD 3.5: reviews.updated_at)
+router.put('/:id', requireAuth, validate(UpdateReviewSchema), (req, res, next) => {
+  reviewController.updateReviewByCustomer(req, res, next);
 });
 
-router.patch('/:id/reply', requireRole(['admin']), validate(ReplyReviewSchema), (req, res, next) => {
-  reviewController.replyReview(req, res, next);
+router.patch('/:id/status', requireRole(['admin']), validate(UpdateReviewStatusSchema), (req, res, next) => {
+  reviewController.updateStatus(req, res, next);
 });
 
 router.delete('/:id', requireRole(['admin']), (req, res, next) => {

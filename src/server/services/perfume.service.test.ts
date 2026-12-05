@@ -5,7 +5,7 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { PerfumeService } from './perfume.service';
-import { PerfumeModel } from '../models';
+import { PerfumeModel, BrandModel } from '../models';
 
 describe('PerfumeService - Quản lý tồn kho biến thể dung tích (ERD Volume Stock)', () => {
   const service = new PerfumeService();
@@ -44,7 +44,10 @@ describe('PerfumeService - Admin CRUD sản phẩm & biến thể (POST / PUT / 
     );
   });
 
-  it('createPerfume tạo sản phẩm hợp lệ kèm Olfactory Pyramid và gọi PerfumeModel.create', async () => {
+  it('createPerfume tạo sản phẩm hợp lệ kèm brandId FK, productImages và Olfactory Pyramid', async () => {
+    vi.spyOn(BrandModel, 'findOne').mockReturnValueOnce({
+      lean: vi.fn().mockResolvedValue({ id: 'BR-CREED', name: 'Creed' }),
+    } as any);
     const createSpy = vi
       .spyOn(PerfumeModel, 'create')
       .mockImplementation((async (doc: unknown) => doc) as never);
@@ -53,7 +56,7 @@ describe('PerfumeService - Admin CRUD sản phẩm & biến thể (POST / PUT / 
       name: 'Oud Royale',
       brand: 'Creed',
       concentration: 'EDP',
-      gender: 'Unisex',
+      gender: 'UNISEX',
       scentNotes: { topNotes: ['Cam Bergamot'], heartNotes: ['Trầm hương'], baseNotes: ['Xạ hương'] },
       variants: [
         { volumeMl: 10, price: 890000, stock: 20 },
@@ -63,13 +66,32 @@ describe('PerfumeService - Admin CRUD sản phẩm & biến thể (POST / PUT / 
 
     expect(createSpy).toHaveBeenCalledTimes(1);
     expect(created.name).toBe('Oud Royale');
+    expect(created.brandId).toBe('BR-CREED');
     expect(created.fullboxPrice).toBe(6500000);
     expect(created.variants).toHaveLength(2);
+    expect(created.productImages).toHaveLength(1);
     expect(created.scentNotes.topNotes).toEqual(['Cam Bergamot']);
   });
 
-  it('deletePerfume ném lỗi 404 khi không tìm thấy sản phẩm', async () => {
-    vi.spyOn(PerfumeModel, 'findOneAndDelete').mockResolvedValueOnce(null as never);
+  it('createPerfume từ chối 400 nếu trùng volumeMl trong cùng sản phẩm (UQ(product_id, volume_ml) ERD 2.5)', async () => {
+    vi.spyOn(BrandModel, 'findOne').mockReturnValueOnce({
+      lean: vi.fn().mockResolvedValue({ id: 'BR-CREED', name: 'Creed' }),
+    } as any);
+
+    await expect(
+      service.createPerfume({
+        name: 'Duplicate Vol',
+        brand: 'Creed',
+        variants: [
+          { volumeMl: 10, price: 500000, stock: 10 },
+          { volumeMl: 10, price: 550000, stock: 5 },
+        ],
+      })
+    ).rejects.toThrow('Trùng lặp dung tích 10ml');
+  });
+
+  it('deletePerfume thực hiện xóa mềm (isActive = false) và ném 404 nếu không tìm thấy (ERD §6)', async () => {
+    vi.spyOn(PerfumeModel, 'findOneAndUpdate').mockResolvedValueOnce(null as never);
     await expect(service.deletePerfume('PROD-MISSING')).rejects.toThrow('Không tìm thấy dòng nước hoa');
   });
 });

@@ -10,6 +10,8 @@ import mongoose, { Schema, model, Model, Document } from 'mongoose';
 export interface ICartItem extends Document {
   id: string;
   userId: string;
+  /** Khóa ngoại chuẩn ERD Bảng 1.4: cart.volume_id -> volume.id */
+  volumeId: string;
   productId: string;
   productName: string;
   brand: string;
@@ -32,6 +34,11 @@ const CartItemSchema = new Schema<ICartItem>(
       index: true,
     },
     userId: {
+      type: String,
+      required: true,
+      index: true,
+    },
+    volumeId: {
       type: String,
       required: true,
       index: true,

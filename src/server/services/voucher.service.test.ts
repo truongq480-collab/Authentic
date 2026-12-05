@@ -77,6 +77,21 @@ describe('VoucherService', () => {
 
     const updated = await service.updateVoucher('VOUCHER-01', { isActive: false });
     expect(updated.isActive).toBe(false);
+    expect(updated.discountType).toBe('PERCENT');
     expect(saveMock).toHaveBeenCalledWith({ validateModifiedOnly: true });
+  });
+
+  it('phải thực hiện xóa mềm (isActive = false) khi gọi deleteVoucher (ERD §6)', async () => {
+    const softSpy = vi.spyOn(VoucherModel, 'findOneAndUpdate').mockResolvedValueOnce({
+      id: 'VOUCHER-01',
+      isActive: false,
+    } as any);
+
+    await service.deleteVoucher('VOUCHER-01');
+    expect(softSpy).toHaveBeenCalledWith(
+      { id: 'VOUCHER-01' },
+      { $set: { isActive: false } },
+      { returnDocument: 'after' }
+    );
   });
 });

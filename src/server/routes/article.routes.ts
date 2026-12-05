@@ -5,17 +5,17 @@
 
 import { Router } from 'express';
 import { articleController } from '../controllers/article.controller';
-import { requireRole } from '../middlewares/auth.middleware';
+import { optionalAuth, requireRole } from '../middlewares/auth.middleware';
 import { validate } from '../middlewares/validate.middleware';
 import { CreateArticleSchema, UpdateArticleSchema } from '../validations/article.validation';
 
 const router = Router();
 
-router.get('/', (req, res, next) => {
+router.get('/', optionalAuth, (req, res, next) => {
   articleController.getArticles(req, res, next);
 });
 
-router.get('/:id', (req, res, next) => {
+router.get('/:id', optionalAuth, (req, res, next) => {
   articleController.getArticleById(req, res, next);
 });
 

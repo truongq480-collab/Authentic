@@ -77,6 +77,19 @@ export class BrandService {
     await brand.save();
     return brand;
   }
+
+  /** Xóa mềm thương hiệu (Soft Delete: is_active = false) để bảo toàn FK product.brand_id (ERD §6). */
+  async deleteBrand(id: string): Promise<{ id: string }> {
+    const updated = await BrandModel.findOneAndUpdate(
+      { id },
+      { $set: { isActive: false } },
+      { returnDocument: 'after' }
+    );
+    if (!updated) {
+      throw new AppError(404, `Không tìm thấy thương hiệu với mã: ${id}`);
+    }
+    return { id: updated.id };
+  }
 }
 
 export const brandService = new BrandService();

@@ -7,7 +7,7 @@ import { Router } from 'express';
 import { orderController } from '../controllers/order.controller';
 import { validate } from '../middlewares/validate.middleware';
 import { requireAuth, requireRole } from '../middlewares/auth.middleware';
-import { CreateOrderSchema, UpdateOrderStatusSchema } from '../validations/order.validation';
+import { CreateOrderSchema, UpdateOrderStatusSchema, CancelOrderSchema } from '../validations/order.validation';
 
 const router = Router();
 
@@ -33,6 +33,16 @@ router.patch(
   validate(UpdateOrderStatusSchema),
   (req, res, next) => {
     orderController.updateOrderStatus(req, res, next);
+  }
+);
+
+// Khách hàng tự hủy đơn hàng ở trạng thái PENDING (ERD 3.3: cancel_reason)
+router.patch(
+  '/:id/cancel',
+  requireAuth,
+  validate(CancelOrderSchema),
+  (req, res, next) => {
+    orderController.cancelOrderByCustomer(req, res, next);
   }
 );
 

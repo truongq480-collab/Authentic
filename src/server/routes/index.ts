@@ -51,6 +51,7 @@ router.use('/fragrance-groups', fragranceGroupRouter);
 router.use('/fragrances', fragranceRouter);
 router.use('/reviews', reviewRouter);
 router.use('/articles', articleRouter);
+router.use('/news', articleRouter); // Alias chuẩn ERD Bảng 4.1 `news`
 router.use('/vouchers', voucherRouter);
 router.use('/payment-methods', paymentMethodRouter);
 router.use('/cart', cartRouter);

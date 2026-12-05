@@ -8,6 +8,7 @@ import { z } from 'zod';
 export const AddToCartSchema = z.object({
   body: z.object({
     userId: z.string().optional(),
+    volumeId: z.string().optional(),
     productId: z.string().min(1, 'Mã sản phẩm không được để trống'),
     productName: z.string().min(1, 'Tên sản phẩm không được để trống'),
     brand: z.string().min(1, 'Tên thương hiệu không được để trống'),
@@ -35,6 +36,7 @@ export const SyncCartSchema = z.object({
     items: z.array(
       z.object({
         cartItemId: z.string().optional(),
+        volumeId: z.string().optional(),
         productId: z.string().min(1),
         productName: z.string().min(1),
         brand: z.string().min(1),

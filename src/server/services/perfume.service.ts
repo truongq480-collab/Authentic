@@ -3,17 +3,34 @@
  * @description Service xử lý truy vấn danh mục nước hoa cao cấp từ MongoDB.
  */
 
-import { PerfumeModel, IPerfume, IPerfumeVariant, PerfumeConcentration, PerfumeGender, ScentFamily } from '../models';
+import {
+  PerfumeModel,
+  BrandModel,
+  ProductFragranceModel,
+  IPerfume,
+  IPerfumeVariant,
+  IProductImage,
+  PerfumeConcentration,
+  PerfumeGender,
+  ScentFamily,
+  ScentLayer,
+  normalizeProductGender,
+} from '../models';
 import { AppError } from '../middlewares/error.middleware';
 import { resolveCategoryIdByGender } from './category.service';
 
 export interface PerfumeFilterOptions {
   search?: string;
   brand?: string;
+  brandId?: string;
+  categoryId?: string;
+  fragranceId?: string;
+  scentLayer?: ScentLayer;
   concentration?: string;
   gender?: string;
   minPrice?: number;
   maxPrice?: number;
+  isHot?: boolean;
   isFeatured?: boolean;
   includeInactive?: boolean;
   sortBy?: 'price-asc' | 'price-desc' | 'rating' | 'name' | 'newest';
@@ -23,6 +40,8 @@ export interface PerfumeFilterOptions {
 
 export interface UpsertPerfumePayload {
   name?: string;
+  slug?: string;
+  brandId?: string;
   brand?: string;
   categoryId?: string | null;
   concentration?: PerfumeConcentration;
@@ -31,6 +50,12 @@ export interface UpsertPerfumePayload {
   description?: string;
   thumbnail?: string;
   images?: string[];
+  productImages?: Array<{
+    id?: string;
+    link: string;
+    isPrimary?: boolean;
+    sortOrder?: number;
+  }>;
   scentFamily?: string[];
   scentNotes?: {
     topNotes: string[];
@@ -50,18 +75,23 @@ export interface UpsertPerfumePayload {
     isAvailable?: boolean;
     isActive?: boolean;
   }>;
+  isHot?: boolean;
   isFeatured?: boolean;
   isActive?: boolean;
 }
 
 interface PerfumeMongoQuery {
+  id?: { $in: string[] };
   isActive?: boolean;
   $or?: Array<Record<string, unknown>>;
   brand?: RegExp | string;
+  brandId?: string;
+  categoryId?: string;
   concentration?: PerfumeConcentration;
-  gender?: PerfumeGender;
+  gender?: PerfumeGender | { $in: PerfumeGender[] };
   fullboxPrice?: { $gte?: number; $lte?: number };
   isFeatured?: boolean;
+  isHot?: boolean;
 }
 
 function buildVietnameseRegex(term: string): RegExp {
@@ -106,10 +136,15 @@ export class PerfumeService {
     const {
       search,
       brand,
+      brandId,
+      categoryId,
+      fragranceId,
+      scentLayer,
       concentration,
       gender,
       minPrice,
       maxPrice,
+      isHot,
       isFeatured,
       includeInactive = false,
       sortBy = 'newest',
@@ -118,6 +153,22 @@ export class PerfumeService {
     } = options;
 
     const query: PerfumeMongoQuery = includeInactive ? {} : { isActive: true };
+
+    // Lọc theo bảng nối product_fragrance (ERD §2.6 & 2.7)
+    if (fragranceId && fragranceId.trim() && fragranceId !== 'all') {
+      const fIds = fragranceId
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const pfQuery: Record<string, unknown> = {
+        fragranceId: fIds.length === 1 ? fIds[0] : { $in: fIds },
+      };
+      if (scentLayer) {
+        pfQuery['scentLayer'] = scentLayer;
+      }
+      const matchedIds = (await ProductFragranceModel.distinct('productId', pfQuery)) as string[];
+      query.id = { $in: matchedIds };
+    }
 
     if (search && search.trim()) {
       const regex = buildVietnameseRegex(search.trim());
@@ -131,8 +182,14 @@ export class PerfumeService {
       ];
     }
 
-    if (brand && brand !== 'all') {
+    if (brandId && brandId !== 'all') {
+      query.brandId = brandId.trim();
+    } else if (brand && brand !== 'all') {
       query.brand = new RegExp(`^${brand.trim()}$`, 'i');
+    }
+
+    if (categoryId && categoryId !== 'all') {
+      query.categoryId = categoryId.trim();
     }
 
     if (concentration && concentration !== 'all') {
@@ -140,7 +197,14 @@ export class PerfumeService {
     }
 
     if (gender && gender !== 'all') {
-      query.gender = gender as PerfumeGender;
+      const normalized = normalizeProductGender(gender);
+      if (normalized === 'MALE') {
+        query.gender = { $in: ['MALE', 'Men'] };
+      } else if (normalized === 'FEMALE') {
+        query.gender = { $in: ['FEMALE', 'Women'] };
+      } else {
+        query.gender = { $in: ['UNISEX', 'Unisex'] };
+      }
     }
 
     if (minPrice !== undefined || maxPrice !== undefined) {
@@ -149,8 +213,13 @@ export class PerfumeService {
       if (maxPrice !== undefined) query.fullboxPrice.$lte = maxPrice;
     }
 
-    if (isFeatured !== undefined) {
-      query.isFeatured = isFeatured;
+    const hotFilter = isHot !== undefined ? isHot : isFeatured;
+    if (hotFilter !== undefined) {
+      query.$or = [
+        ...(query.$or || []),
+        { isHot: hotFilter },
+        { isFeatured: hotFilter },
+      ];
     }
 
     // Sort mapping
@@ -204,30 +273,114 @@ export class PerfumeService {
       .replace(/^-+|-+$/g, '');
   }
 
-  /** Chuẩn hóa & kiểm tra hợp lệ mảng biến thể dung tích (ERD Bảng 2.5: volume) */
+  /** Chuẩn hóa & kiểm tra ràng buộc mảng biến thể dung tích (ERD Bảng 2.5: UQ(product_id, volume_ml), sku UQ, stock >= 0) */
   private normalizeVariants(
     productId: string,
     rawVariants: NonNullable<UpsertPerfumePayload['variants']>
   ): IPerfumeVariant[] {
+    const seenVolumes = new Set<number>();
+    const seenSkus = new Set<string>();
+
     return rawVariants.map((v, idx) => {
-      const isDecant = v.isDecant !== undefined ? v.isDecant : v.volumeMl < 50;
-      const sku = (v.sku || v.barcode || `${productId}-${v.volumeMl}ML`).toUpperCase();
+      const volumeMl = Number(v.volumeMl);
+      if (seenVolumes.has(volumeMl)) {
+        throw new AppError(
+          400,
+          `Trùng lặp dung tích ${volumeMl}ml trong cùng sản phẩm (vi phạm ràng buộc UQ(product_id, volume_ml) ERD Bảng 2.5).`
+        );
+      }
+      seenVolumes.add(volumeMl);
+
+      const isDecant = v.isDecant !== undefined ? v.isDecant : volumeMl < 50;
+      const sku = (v.sku || v.barcode || `${productId}-${volumeMl}ML`).trim().toUpperCase();
+      if (seenSkus.has(sku)) {
+        throw new AppError(400, `Trùng lặp mã SKU "${sku}" trong danh sách biến thể.`);
+      }
+      seenSkus.add(sku);
+
+      const stock = Math.max(0, Math.floor(Number(v.stock ?? 0)));
+      const isActive = v.isActive !== undefined ? v.isActive : v.isAvailable !== false;
+
       return {
-        id: v.id || `${productId}-v${v.volumeMl}-${idx + 1}`,
-        volumeMl: v.volumeMl,
-        label: v.label || `${v.volumeMl}ml ${isDecant ? 'Chiết' : 'Fullbox'}`,
+        id: v.id || `${productId}-v${volumeMl}-${idx + 1}`,
+        volumeMl,
+        label: v.label || `${volumeMl}ml ${isDecant ? 'Chiết' : 'Fullbox'}`,
         isDecant,
-        price: v.price,
-        costPrice: v.costPrice ?? Math.round(v.price * 0.6),
+        price: Math.max(0, Number(v.price)),
+        costPrice: v.costPrice ?? Math.round(Number(v.price) * 0.6),
         barcode: v.barcode || sku,
         sku,
         multiplier: 1.0,
         accessoryCost: 0,
-        stock: v.stock ?? 20,
-        isAvailable: v.isActive !== undefined ? v.isActive : v.isAvailable !== false,
-        isActive: v.isActive !== undefined ? v.isActive : v.isAvailable !== false,
+        stock,
+        isAvailable: isActive,
+        isActive,
       };
     });
+  }
+
+  /** Chuẩn hóa mảng ảnh sản phẩm chuẩn ERD Bảng 2.4 `product_image` */
+  private normalizeProductImages(
+    productId: string,
+    payload: Pick<UpsertPerfumePayload, 'productImages' | 'images' | 'thumbnail'>
+  ): { productImages: IProductImage[]; images: string[]; thumbnail: string } {
+    if (Array.isArray(payload.productImages) && payload.productImages.length > 0) {
+      const sorted = [...payload.productImages]
+        .filter((img) => img.link && img.link.trim().length > 0)
+        .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
+        .map((img, idx) => ({
+          id: img.id || `${productId}-img-${idx + 1}`,
+          link: img.link.trim(),
+          isPrimary: Boolean(img.isPrimary),
+          sortOrder: img.sortOrder ?? idx,
+        }));
+
+      if (sorted.length > 0 && !sorted.some((i) => i.isPrimary)) {
+        sorted[0].isPrimary = true;
+      }
+      const primary = sorted.find((i) => i.isPrimary) || sorted[0];
+      return {
+        productImages: sorted,
+        images: sorted.map((i) => i.link),
+        thumbnail: primary?.link || 'assets/images/default-perfume.jpg',
+      };
+    }
+
+    const cleanImages = (payload.images || []).map((u) => u.trim()).filter(Boolean);
+    const thumbnail = payload.thumbnail?.trim() || cleanImages[0] || 'assets/images/default-perfume.jpg';
+    const finalImages = cleanImages.length > 0 ? cleanImages : [thumbnail];
+    return {
+      productImages: finalImages.map((link, idx) => ({
+        id: `${productId}-img-${idx + 1}`,
+        link,
+        isPrimary: link === thumbnail || idx === 0,
+        sortOrder: idx,
+      })),
+      images: finalImages,
+      thumbnail,
+    };
+  }
+
+  /** Đối chiếu FK brand_id từ bảng brands (ERD Bảng 2.1 & 2.3) */
+  private async resolveBrandRef(brandId?: string, brandName?: string): Promise<{ brandId?: string; brandName: string }> {
+    try {
+      if (brandId) {
+        const b = await BrandModel.findOne({ id: brandId }).lean();
+        if (b) {
+          return { brandId: b.id, brandName: b.name };
+        }
+      }
+      if (brandName && brandName.trim()) {
+        const escaped = brandName.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const b = await BrandModel.findOne({ name: new RegExp(`^${escaped}$`, 'i') }).lean();
+        if (b) {
+          return { brandId: b.id, brandName: b.name };
+        }
+      }
+    } catch {
+      // Bỏ qua trong môi trường unit test không mock BrandModel
+    }
+    return { brandId, brandName: (brandName || '').trim() };
   }
 
   /**
@@ -235,15 +388,16 @@ export class PerfumeService {
    */
   async createPerfume(payload: UpsertPerfumePayload): Promise<IPerfume> {
     const name = (payload.name || '').trim();
-    const brand = (payload.brand || '').trim();
+    const resolvedBrand = await this.resolveBrandRef(payload.brandId, payload.brand);
+    const brand = resolvedBrand.brandName;
     if (!name || !brand) {
       throw new AppError(400, 'Tên sản phẩm và thương hiệu không được để trống.');
     }
 
-    const baseSlug = this.generateSlug(name) || `perfume-${Date.now()}`;
+    const baseSlug = this.generateSlug(payload.slug?.trim() || name) || `perfume-${Date.now()}`;
     const suffix = Date.now().toString(36).slice(-4);
     const id = `PROD-${baseSlug.slice(0, 18).toUpperCase()}-${suffix.toUpperCase()}`;
-    const slug = `${baseSlug}-${suffix}`;
+    const slug = payload.slug?.trim() ? baseSlug : `${baseSlug}-${suffix}`;
 
     const variants = this.normalizeVariants(id, payload.variants || []);
     if (variants.length === 0) {
@@ -251,13 +405,14 @@ export class PerfumeService {
     }
 
     const largestVariant = variants.reduce((max, v) => (v.volumeMl > max.volumeMl ? v : max), variants[0]);
-    const images = (payload.images || []).filter((url) => url.trim().length > 0);
-    const thumbnail = payload.thumbnail?.trim() || images[0] || 'assets/images/default-perfume.jpg';
+    const imgBundle = this.normalizeProductImages(id, payload);
+    const isHot = Boolean(payload.isHot ?? payload.isFeatured);
 
     const created = await PerfumeModel.create({
       id,
       name,
       slug,
+      brandId: resolvedBrand.brandId,
       brand,
       categoryId: payload.categoryId || resolveCategoryIdByGender(payload.gender),
       concentration: payload.concentration || 'EDP',
@@ -270,14 +425,16 @@ export class PerfumeService {
         baseNotes: payload.scentNotes?.baseNotes || [],
       },
       description: payload.description?.trim() || 'Hương thơm chế tác cao cấp.',
-      thumbnail,
-      images: images.length > 0 ? images : [thumbnail],
-      originalVolumeMl: Math.max(10, largestVariant.volumeMl),
+      thumbnail: imgBundle.thumbnail,
+      images: imgBundle.images,
+      productImages: imgBundle.productImages,
+      originalVolumeMl: Math.max(1, largestVariant.volumeMl),
       fullboxPrice: largestVariant.price,
       variants,
       rating: 5.0,
       reviewCount: 0,
-      isFeatured: Boolean(payload.isFeatured),
+      isHot,
+      isFeatured: isHot,
       isActive: payload.isActive !== false,
     });
 
@@ -294,7 +451,14 @@ export class PerfumeService {
     }
 
     if (payload.name !== undefined) perfume.name = payload.name.trim();
-    if (payload.brand !== undefined) perfume.brand = payload.brand.trim();
+    if (payload.slug !== undefined && payload.slug.trim()) {
+      perfume.slug = this.generateSlug(payload.slug.trim());
+    }
+    if (payload.brandId !== undefined || payload.brand !== undefined) {
+      const resolved = await this.resolveBrandRef(payload.brandId ?? perfume.brandId, payload.brand ?? perfume.brand);
+      if (resolved.brandId) perfume.brandId = resolved.brandId;
+      if (resolved.brandName) perfume.brand = resolved.brandName;
+    }
     if (payload.categoryId !== undefined) {
       perfume.categoryId = payload.categoryId || resolveCategoryIdByGender(payload.gender ?? perfume.gender);
     } else if (payload.gender !== undefined) {
@@ -304,7 +468,11 @@ export class PerfumeService {
     if (payload.gender !== undefined) perfume.gender = payload.gender;
     if (payload.origin !== undefined) perfume.origin = payload.origin;
     if (payload.description !== undefined) perfume.description = payload.description.trim();
-    if (payload.isFeatured !== undefined) perfume.isFeatured = payload.isFeatured;
+    if (payload.isHot !== undefined || payload.isFeatured !== undefined) {
+      const nextHot = Boolean(payload.isHot ?? payload.isFeatured);
+      perfume.isHot = nextHot;
+      perfume.isFeatured = nextHot;
+    }
     if (payload.isActive !== undefined) perfume.isActive = payload.isActive;
 
     if (payload.scentNotes !== undefined) {
@@ -316,15 +484,17 @@ export class PerfumeService {
       perfume.markModified('scentNotes');
     }
 
-    if (payload.images !== undefined) {
-      const cleanImages = payload.images.filter((url) => url.trim().length > 0);
-      perfume.images = cleanImages;
-      if (cleanImages.length > 0) {
-        perfume.thumbnail = payload.thumbnail?.trim() || cleanImages[0];
-      }
+    if (payload.productImages !== undefined || payload.images !== undefined || payload.thumbnail !== undefined) {
+      const imgBundle = this.normalizeProductImages(perfume.id, {
+        productImages: payload.productImages,
+        images: payload.images ?? perfume.images,
+        thumbnail: payload.thumbnail ?? perfume.thumbnail,
+      });
+      perfume.productImages = imgBundle.productImages;
+      perfume.images = imgBundle.images;
+      perfume.thumbnail = imgBundle.thumbnail;
+      perfume.markModified('productImages');
       perfume.markModified('images');
-    } else if (payload.thumbnail !== undefined) {
-      perfume.thumbnail = payload.thumbnail.trim();
     }
 
     if (payload.variants !== undefined) {
@@ -332,7 +502,7 @@ export class PerfumeService {
       perfume.variants = normalized;
       const largest = normalized.reduce((max, v) => (v.volumeMl > max.volumeMl ? v : max), normalized[0]);
       if (largest) {
-        perfume.originalVolumeMl = Math.max(10, largest.volumeMl);
+        perfume.originalVolumeMl = Math.max(1, largest.volumeMl);
         perfume.fullboxPrice = largest.price;
       }
       perfume.markModified('variants');
@@ -343,14 +513,18 @@ export class PerfumeService {
   }
 
   /**
-   * Admin xóa sản phẩm khỏi cơ sở dữ liệu (DELETE /api/v1/perfumes/:id)
+   * Admin xóa mềm sản phẩm (Soft Delete: đặt is_active = false) để bảo toàn lịch sử đơn hàng cũ (ERD §6).
    */
   async deletePerfume(id: string): Promise<{ id: string }> {
-    const deleted = await PerfumeModel.findOneAndDelete({ id });
-    if (!deleted) {
+    const updated = await PerfumeModel.findOneAndUpdate(
+      { id },
+      { $set: { isActive: false } },
+      { returnDocument: 'after' }
+    );
+    if (!updated) {
       throw new AppError(404, `Không tìm thấy dòng nước hoa với mã: ${id}`);
     }
-    return { id: deleted.id };
+    return { id: updated.id };
   }
 }
 

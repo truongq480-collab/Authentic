@@ -5,7 +5,7 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { ReviewService } from './review.service';
-import { ReviewModel, OrderModel, PerfumeModel } from '../models';
+import { ReviewModel, ReviewImageModel, OrderModel, PerfumeModel } from '../models';
 
 describe('ReviewService', () => {
   const service = new ReviewService();
@@ -14,13 +14,13 @@ describe('ReviewService', () => {
     vi.restoreAllMocks();
   });
 
-  it('phải tạo review service instance thành công', () => {
+  it('phải tạo review service instance thành công (chuẩn ERD 3.5 & 3.6)', () => {
     expect(service).toBeDefined();
     expect(typeof service.getReviewsByProduct).toBe('function');
     expect(typeof service.createReview).toBe('function');
+    expect(typeof service.updateReviewByCustomer).toBe('function');
     expect(typeof service.getAllReviews).toBe('function');
     expect(typeof service.updateReviewStatus).toBe('function');
-    expect(typeof service.replyReview).toBe('function');
     expect(typeof service.deleteReview).toBe('function');
   });
 
@@ -149,13 +149,13 @@ describe('ReviewService', () => {
     ).rejects.toThrow('Mỗi sản phẩm đã mua chỉ được gửi đánh giá tối đa 1 lần');
   });
 
-  it('phải tạo thành công đánh giá kèm hình ảnh feedback (Bảng 3.5 & 3.6 ERD)', async () => {
+  it('phải tạo thành công đánh giá kèm đồng bộ bảng review_image (Bảng 3.5 & 3.6 ERD)', async () => {
     vi.spyOn(OrderModel, 'findOne').mockReturnValue({
       lean: vi.fn().mockResolvedValue({
         id: 'ord-1',
         userId: 'usr-1',
         status: 'COMPLETED',
-        items: [{ itemId: 'item-1' }],
+        items: [{ itemId: 'item-1', productId: 'prod-1', volumeMl: 10 }],
       }),
     } as any);
 
@@ -174,7 +174,11 @@ describe('ReviewService', () => {
     };
 
     vi.spyOn(ReviewModel, 'create').mockResolvedValue(mockCreated as any);
-    vi.spyOn(ReviewModel, 'find').mockResolvedValue([mockCreated] as any);
+    const delImgSpy = vi.spyOn(ReviewImageModel, 'deleteMany').mockResolvedValue({ deletedCount: 0 } as any);
+    const insImgSpy = vi.spyOn(ReviewImageModel, 'insertMany').mockResolvedValue([] as any);
+    vi.spyOn(ReviewModel, 'find').mockReturnValue({
+      lean: vi.fn().mockResolvedValue([mockCreated]),
+    } as any);
     vi.spyOn(PerfumeModel, 'updateOne').mockResolvedValue({} as any);
 
     const result = await service.createReview({
@@ -190,6 +194,27 @@ describe('ReviewService', () => {
     expect(result.id).toBe('REV-12345');
     expect(result.rating).toBe(5);
     expect(result.images).toHaveLength(1);
-    expect(result.images[0]).toBe('https://example.com/perfume-real.jpg');
+    expect(delImgSpy).toHaveBeenCalledWith({ reviewId: 'REV-12345' });
+    expect(insImgSpy).toHaveBeenCalledWith([
+      expect.objectContaining({
+        reviewId: 'REV-12345',
+        link: 'https://example.com/perfume-real.jpg',
+        sortOrder: 0,
+      }),
+    ]);
+  });
+
+  it('phải chặn đính kèm quá 5 hình ảnh cho một đánh giá (ERD §3.6)', async () => {
+    await expect(
+      service.createReview({
+        userId: 'usr-1',
+        userName: 'Test User',
+        productId: 'prod-1',
+        orderDetailId: 'item-1',
+        rating: 5,
+        comment: 'Nhiều ảnh quá',
+        images: ['1.jpg', '2.jpg', '3.jpg', '4.jpg', '5.jpg', '6.jpg'],
+      })
+    ).rejects.toThrow('tối đa 5 hình ảnh');
   });
 });

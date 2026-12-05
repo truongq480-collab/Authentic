@@ -121,6 +121,23 @@ export class OrderController {
       next(error);
     }
   }
+
+  async cancelOrderByCustomer(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
+    try {
+      if (!req.user) {
+        return next(new AppError(401, 'Vui lòng đăng nhập để hủy đơn hàng.'));
+      }
+      const id = req.params['id'] as string;
+      const { cancelReason } = req.body as { cancelReason: string };
+      const order = await orderService.cancelOrderByCustomer(id, req.user.id, cancelReason);
+      res.status(200).json({
+        success: true,
+        data: order,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
 }
 
 export const orderController = new OrderController();

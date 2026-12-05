@@ -39,11 +39,13 @@ const PaymentMethodSchema = new Schema<IPaymentMethod>(
     name: {
       type: String,
       required: true,
+      unique: true,
+      maxlength: 100,
       trim: true,
     },
     description: {
       type: String,
-      required: true,
+      default: '',
       trim: true,
     },
     icon: {

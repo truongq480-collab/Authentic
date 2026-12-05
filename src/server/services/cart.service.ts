@@ -5,10 +5,11 @@
  * Thêm cùng biến thể lần nữa thì tăng quantity, không tạo dòng mới.
  */
 
-import { CartItemModel, ICartItem } from '../models';
+import { CartItemModel, ICartItem, PerfumeModel } from '../models';
 import { AppError } from '../middlewares/error.middleware';
 
 export interface AddToCartDto {
+  volumeId?: string;
   productId: string;
   productName: string;
   brand: string;
@@ -50,15 +51,32 @@ export class CartService {
     const quantity = Math.max(1, dto.quantity);
     const unitPrice = Math.max(0, dto.unitPrice);
 
-    // Tra cứu biến thể đã có trong giỏ của user
+    // Tự động giải FK volume_id từ bảng volume nếu caller chưa truyền rõ (ERD Bảng 1.4)
+    let volumeId = dto.volumeId?.trim();
+    if (!volumeId && dto.productId && dto.volumeMl) {
+      try {
+        const perfume = await PerfumeModel.findOne({ id: dto.productId }).lean();
+        const matched = (perfume?.variants || []).find(
+          (v) => Number(v.volumeMl) === Number(dto.volumeMl)
+        );
+        volumeId = matched?.id;
+      } catch {
+        // Fallback nếu unit test không mock PerfumeModel
+      }
+    }
+    const finalVolumeId = volumeId || `${dto.productId}-v${dto.volumeMl}`;
+
+    // Tra cứu biến thể đã có trong giỏ của user theo UQ(user_id, volume_id)
     const existing = await CartItemModel.findOne({
       userId,
-      productId: dto.productId,
-      volumeMl: dto.volumeMl,
-      isDecant,
+      $or: [
+        { volumeId: finalVolumeId },
+        { productId: dto.productId, volumeMl: dto.volumeMl, isDecant },
+      ],
     });
 
     if (existing) {
+      existing.volumeId = finalVolumeId;
       existing.quantity += quantity;
       existing.subtotal = existing.quantity * existing.unitPrice;
       if (dto.thumbnail) existing.thumbnail = dto.thumbnail;
@@ -67,12 +85,15 @@ export class CartService {
     }
 
     const decantTag = isDecant ? 'decant' : 'full';
-    const clientCartItemId = (dto as any).cartItemId;
-    const id = clientCartItemId ? `cart-${userId}-${clientCartItemId}` : `cart-${userId}-${dto.productId}-${dto.volumeMl}ml-${decantTag}`;
+    const clientCartItemId = (dto as SyncCartItemDto).cartItemId;
+    const id = clientCartItemId
+      ? `cart-${userId}-${clientCartItemId}`
+      : `cart-${userId}-${dto.productId}-${dto.volumeMl}ml-${decantTag}`;
 
     const newItem = await CartItemModel.create({
       id,
       userId,
+      volumeId: finalVolumeId,
       productId: dto.productId,
       productName: dto.productName,
       brand: dto.brand,

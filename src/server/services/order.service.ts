@@ -4,7 +4,17 @@
  * chống ReDoS và khấu trừ tồn kho nguyên tử (Atomic Stock Guard) theo chuẩn ERD Bảng 2.5, 3.2, 3.3, 3.4.
  */
 
-import { OrderModel, IOrder, OrderChannel, OrderDecantStatus, PerfumeModel, VoucherModel } from '../models';
+import {
+  OrderModel,
+  IOrder,
+  OrderChannel,
+  OrderStatus,
+  OrderDecantStatus,
+  normalizeOrderStatus,
+  PerfumeModel,
+  VoucherModel,
+  PaymentMethodModel,
+} from '../models';
 import { AppError } from '../middlewares/error.middleware';
 import type { UserRole } from '../middlewares/auth.middleware';
 
@@ -25,10 +35,28 @@ export interface CreateOrderContext {
 
 interface OrderMongoQuery {
   userId?: string;
-  status?: OrderDecantStatus;
+  status?: OrderDecantStatus | { $in: string[] };
   orderChannel?: OrderChannel;
   'customer.phone'?: RegExp;
   createdAt?: { $gte?: Date; $lte?: Date };
+}
+
+function mapStatusFilter(status: OrderDecantStatus): { $in: string[] } | OrderStatus {
+  const canonical = normalizeOrderStatus(status);
+  if (canonical === 'PENDING') {
+    return { $in: ['PENDING', 'PENDING_DECANT'] };
+  }
+  if (canonical === 'CONFIRMED') {
+    return { $in: ['CONFIRMED', 'DECANTING', 'DECANTED_COMPLETED'] };
+  }
+  return canonical;
+}
+
+function normalizeLeanOrder<T extends { status?: string }>(order: T): T {
+  return {
+    ...order,
+    status: normalizeOrderStatus(order.status),
+  };
 }
 
 function escapeRegex(input: string): string {
@@ -69,19 +97,20 @@ export class OrderService {
     totalPages: number;
   }> {
     const { userId, status, channel, phone, startDate, endDate, page = 1, limit = 50 } = options;
-    const query: OrderMongoQuery = {};
+    const query: Record<string, unknown> = {};
 
-    if (userId) query.userId = userId;
-    if (status) query.status = status;
-    if (channel) query.orderChannel = channel;
+    if (userId) query['userId'] = userId;
+    if (status) query['status'] = mapStatusFilter(status);
+    if (channel) query['orderChannel'] = channel;
     if (phone && phone.trim()) {
       query['customer.phone'] = new RegExp(escapeRegex(phone.trim()), 'i');
     }
 
     if (startDate || endDate) {
-      query.createdAt = {};
-      if (startDate) query.createdAt.$gte = new Date(startDate);
-      if (endDate) query.createdAt.$lte = new Date(endDate);
+      const dateRange: { $gte?: Date; $lte?: Date } = {};
+      if (startDate) dateRange.$gte = new Date(startDate);
+      if (endDate) dateRange.$lte = new Date(endDate);
+      query['createdAt'] = dateRange;
     }
 
     const skip = (page - 1) * limit;
@@ -92,7 +121,7 @@ export class OrderService {
     ]);
 
     return {
-      items: items as unknown as IOrder[],
+      items: (items as unknown as IOrder[]).map((o) => normalizeLeanOrder(o)),
       total,
       page,
       limit,
@@ -108,7 +137,7 @@ export class OrderService {
     if (!order) {
       throw new AppError(404, `Không tìm thấy đơn hàng với mã: ${id}`);
     }
-    return order as unknown as IOrder;
+    return normalizeLeanOrder(order as unknown as IOrder);
   }
 
   /**
@@ -142,8 +171,11 @@ export class OrderService {
         if (orderData.paymentStatus && orderData.paymentStatus !== existing.paymentStatus) {
           existing.paymentStatus = orderData.paymentStatus;
         }
-        if (orderData.status && orderData.status !== existing.status) {
-          existing.status = orderData.status;
+        if (orderData.status) {
+          const normalized = normalizeOrderStatus(orderData.status);
+          if (normalized !== existing.status) {
+            existing.status = normalized;
+          }
         }
         existing.updatedAt = new Date();
         await existing.save();
@@ -180,6 +212,8 @@ export class OrderService {
     for (const item of orderData.items) {
       const qty = Math.max(1, Math.floor(Number(item.quantity) || 1));
       let verifiedUnitPrice = Number(item.unitPrice) || 0;
+      let resolvedVolumeId = item.volumeId;
+      let resolvedImage = item.image || '';
 
       if (item.productId && item.volumeMl) {
         const perfume = await PerfumeModel.findOne({ id: item.productId }).lean();
@@ -188,7 +222,9 @@ export class OrderService {
             throw new AppError(400, `Sản phẩm "${perfume.name}" hiện đang tạm ngừng kinh doanh.`);
           }
           const matchedVariant = (perfume.variants || []).find(
-            (v) => Number(v.volumeMl) === Number(item.volumeMl)
+            (v) =>
+              (item.volumeId && v.id === item.volumeId) ||
+              Number(v.volumeMl) === Number(item.volumeMl)
           );
           if (!matchedVariant) {
             throw new AppError(
@@ -206,8 +242,14 @@ export class OrderService {
             );
           }
 
-          // Luôn dùng giá bán thực tế từ DB (ERD Bảng 2.5: volume.price)
+          // Luôn dùng giá bán thực tế từ DB (ERD Bảng 2.5: volume.price) & lưu FK volume_id + snapshot image (ERD Bảng 3.4)
           verifiedUnitPrice = matchedVariant.price;
+          resolvedVolumeId = matchedVariant.id || resolvedVolumeId;
+          resolvedImage =
+            resolvedImage ||
+            perfume.thumbnail ||
+            (Array.isArray(perfume.images) && perfume.images[0]) ||
+            '';
           stockDeductions.push({
             productId: item.productId,
             volumeMl: Number(item.volumeMl),
@@ -220,7 +262,10 @@ export class OrderService {
       const verifiedTotalPrice = verifiedUnitPrice * qty;
       verifiedItems.push({
         ...item,
+        volumeId: resolvedVolumeId,
+        image: resolvedImage,
         quantity: qty,
+        priceAtPurchase: verifiedUnitPrice,
         unitPrice: verifiedUnitPrice,
         totalPrice: verifiedTotalPrice,
         ...(item.isDecant
@@ -254,7 +299,8 @@ export class OrderService {
       if (voucher.startDate && new Date(voucher.startDate) > now) {
         throw new AppError(400, `Mã ưu đãi '${voucher.code}' chưa đến thời gian hiệu lực.`);
       }
-      if (voucher.endDate && new Date(voucher.endDate) < now) {
+      const voucherExpiry = voucher.expiryDate || voucher.endDate;
+      if (voucherExpiry && new Date(voucherExpiry) < now) {
         throw new AppError(400, `Mã ưu đãi '${voucher.code}' đã hết hạn sử dụng.`);
       }
       if (voucher.minOrderValue && calculatedSubtotal < voucher.minOrderValue) {
@@ -267,7 +313,9 @@ export class OrderService {
         throw new AppError(400, `Mã ưu đãi '${voucher.code}' đã đạt giới hạn lượt sử dụng.`);
       }
 
-      if (voucher.discountType === 'PERCENTAGE') {
+      const isPercentVoucher =
+        voucher.discountType === 'PERCENT' || (voucher.discountType as string) === 'PERCENTAGE';
+      if (isPercentVoucher) {
         const pctDiscount = Math.round((calculatedSubtotal * voucher.discountValue) / 100);
         verifiedDiscount =
           voucher.maxDiscount && voucher.maxDiscount > 0
@@ -327,12 +375,27 @@ export class OrderService {
       appliedDeductions.push(d);
     }
 
-    // 4. Khóa trạng thái khởi tạo an toàn: đơn ONLINE từ khách luôn bắt đầu là PENDING_DECANT & UNPAID
+    // 4. Khóa trạng thái khởi tạo an toàn (ERD 3.3: PENDING & UNPAID) và đảm bảo FK paymentMethodId NN
+    let resolvedPaymentMethodId = orderData.paymentMethodId;
+    if (!resolvedPaymentMethodId && orderData.paymentMethod) {
+      try {
+        const pm = await PaymentMethodModel.findOne({
+          $or: [
+            { code: String(orderData.paymentMethod).trim().toUpperCase() },
+            { name: orderData.paymentMethod },
+          ],
+        }).lean();
+        resolvedPaymentMethodId = pm?.id || `PM-${String(orderData.paymentMethod).trim().toUpperCase()}`;
+      } catch {
+        resolvedPaymentMethodId = `PM-${String(orderData.paymentMethod).trim().toUpperCase()}`;
+      }
+    }
+
     const isPos = orderData.orderChannel === 'POS';
-    const defaultStatus: OrderDecantStatus =
+    const defaultStatus: OrderStatus =
       isPos && isStaff
-        ? orderData.status || 'COMPLETED'
-        : 'PENDING_DECANT';
+        ? normalizeOrderStatus(orderData.status || 'COMPLETED')
+        : 'PENDING';
     const defaultPaymentStatus: 'UNPAID' | 'PAID' | 'REFUNDED' =
       isPos && isStaff
         ? orderData.paymentStatus || 'PAID'
@@ -343,6 +406,7 @@ export class OrderService {
       id: orderId,
       userId: orderData.userId,
       orderCode,
+      paymentMethodId: resolvedPaymentMethodId || 'PM-COD',
       status: defaultStatus,
       paymentStatus: defaultPaymentStatus,
       voucherId: finalVoucherId,
@@ -381,8 +445,8 @@ export class OrderService {
     }
 
     const payload = typeof update === 'string' ? { status: update } : update;
-    const prevStatus = order.status;
-    const nextStatus = payload.status || prevStatus;
+    const prevStatus = normalizeOrderStatus(order.status);
+    const nextStatus = payload.status ? normalizeOrderStatus(payload.status) : prevStatus;
     const prevPayment = order.paymentStatus || 'UNPAID';
 
     if (payload.paymentStatus && payload.paymentStatus !== prevPayment) {
@@ -406,11 +470,11 @@ export class OrderService {
     }
 
     if (payload.status) {
-      order.status = payload.status;
+      order.status = nextStatus;
     }
     if (payload.paymentStatus) {
       order.paymentStatus = payload.paymentStatus;
-    } else if (payload.status === 'COMPLETED' && prevPayment === 'UNPAID') {
+    } else if (nextStatus === 'COMPLETED' && prevPayment === 'UNPAID') {
       order.paymentStatus = 'PAID';
     }
     if (payload.cancelReason !== undefined) {
@@ -421,16 +485,7 @@ export class OrderService {
     }
     order.updatedAt = new Date();
 
-    if (payload.status === 'DECANTED_COMPLETED') {
-      order.items.forEach((it) => {
-        if (it.isDecant) {
-          it.isExtracted = true;
-          it.extractedAt = new Date();
-        }
-      });
-    }
-
-    if (payload.status === 'CANCELLED' && prevStatus !== 'CANCELLED') {
+    if (nextStatus === 'CANCELLED' && prevStatus !== 'CANCELLED') {
       for (const item of order.items || []) {
         if (item.productId && item.volumeMl) {
           await PerfumeModel.updateOne(
@@ -443,6 +498,33 @@ export class OrderService {
 
     await order.save({ validateModifiedOnly: true });
     return order;
+  }
+
+  /**
+   * Khách hàng tự hủy đơn hàng của mình khi đơn đang ở trạng thái PENDING (ERD Bảng 3.3: cancel_reason).
+   * Tự động hoàn trả tồn kho `volume.stock`.
+   */
+  async cancelOrderByCustomer(id: string, userId: string, cancelReason: string): Promise<IOrder> {
+    const order = await OrderModel.findOne({ id });
+    if (!order) {
+      throw new AppError(404, `Không tìm thấy đơn hàng với mã: ${id}`);
+    }
+    if (order.userId !== userId) {
+      throw new AppError(403, 'Quý khách không có quyền hủy đơn hàng của tài khoản khác.');
+    }
+
+    const currentStatus = normalizeOrderStatus(order.status);
+    if (currentStatus !== 'PENDING') {
+      throw new AppError(
+        400,
+        'Chỉ có thể tự hủy đơn hàng đang ở trạng thái Chờ xác nhận (PENDING). Vui lòng liên hệ cửa hàng để được hỗ trợ.'
+      );
+    }
+
+    return this.updateOrderStatus(id, {
+      status: 'CANCELLED',
+      cancelReason,
+    });
   }
 }
 

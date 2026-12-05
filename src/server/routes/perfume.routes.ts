@@ -12,6 +12,7 @@ import {
   GetPerfumeByIdSchema,
   CreatePerfumeSchema,
   UpdatePerfumeSchema,
+  ReplaceProductFragrancesSchema,
 } from '../validations/perfume.validation';
 
 const router = Router();
@@ -32,6 +33,19 @@ router.post('/', requireRole(['admin']), validate(CreatePerfumeSchema), (req, re
 router.put('/:id', requireRole(['admin']), validate(UpdatePerfumeSchema), (req, res, next) => {
   perfumeController.updatePerfume(req, res, next);
 });
+
+router.get('/:id/fragrances', validate(GetPerfumeByIdSchema), (req, res, next) => {
+  perfumeController.getProductFragrances(req, res, next);
+});
+
+router.put(
+  '/:id/fragrances',
+  requireRole(['admin']),
+  validate(ReplaceProductFragrancesSchema),
+  (req, res, next) => {
+    perfumeController.replaceProductFragrances(req, res, next);
+  }
+);
 
 router.delete('/:id', requireRole(['admin']), validate(GetPerfumeByIdSchema), (req, res, next) => {
   perfumeController.deletePerfume(req, res, next);

@@ -6,6 +6,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { CartService } from './cart.service';
 import { CartItemModel } from '../models/cart.model';
+import { PerfumeModel } from '../models/perfume.model';
 
 describe('CartService (ERD Bảng 1.4: cart)', () => {
   const service = new CartService();
@@ -24,7 +25,13 @@ describe('CartService (ERD Bảng 1.4: cart)', () => {
     expect(typeof service.syncCart).toBe('function');
   });
 
-  it('phải tạo dòng giỏ hàng mới nếu biến thể chưa có trong giỏ', async () => {
+  it('phải tạo dòng giỏ hàng mới kèm khóa ngoại volumeId nếu biến thể chưa có trong giỏ', async () => {
+    vi.spyOn(PerfumeModel, 'findOne').mockReturnValueOnce({
+      lean: vi.fn().mockResolvedValue({
+        id: 'p-aventus',
+        variants: [{ id: 'vol-aventus-10', volumeMl: 10, price: 850000 }],
+      }),
+    } as any);
     vi.spyOn(CartItemModel, 'findOne').mockResolvedValueOnce(null);
     const createSpy = vi.spyOn(CartItemModel, 'create').mockImplementationOnce(async (data: any) => ({
       ...data,
@@ -44,6 +51,7 @@ describe('CartService (ERD Bảng 1.4: cart)', () => {
     expect(createSpy).toHaveBeenCalledWith(
       expect.objectContaining({
         userId: 'usr-001',
+        volumeId: 'vol-aventus-10',
         productId: 'p-aventus',
         volumeMl: 10,
         isDecant: true,
@@ -59,6 +67,7 @@ describe('CartService (ERD Bảng 1.4: cart)', () => {
     const existingDoc: any = {
       id: 'cart-item-1',
       userId: 'usr-001',
+      volumeId: 'vol-aventus-10',
       productId: 'p-aventus',
       volumeMl: 10,
       isDecant: true,
@@ -72,6 +81,7 @@ describe('CartService (ERD Bảng 1.4: cart)', () => {
     const createSpy = vi.spyOn(CartItemModel, 'create');
 
     const result = await service.addToCart('usr-001', {
+      volumeId: 'vol-aventus-10',
       productId: 'p-aventus',
       productName: 'Aventus',
       brand: 'Creed',

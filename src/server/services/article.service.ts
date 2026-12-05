@@ -1,6 +1,6 @@
 /**
  * @file article.service.ts
- * @description Service xử lý truy vấn và quản lý Tin tức & Bài viết (/api/v1/articles) theo chuẩn ERD Bảng 4.1 `news`.
+ * @description Service xử lý truy vấn và quản lý Tin tức & Bài viết (/api/v1/news & /api/v1/articles) theo chuẩn ERD Bảng 4.1 `news`.
  */
 
 import { ArticleModel, IArticle } from '../models';
@@ -17,17 +17,47 @@ export function toVietnameseSlug(text: string): string {
     .replace(/(^-|-$)/g, '');
 }
 
+function normalizeLeanNews<T extends Record<string, unknown>>(doc: T): T {
+  const summary = String(doc['summary'] || doc['excerpt'] || '');
+  const image = String(doc['image'] || doc['thumbnail'] || '');
+  const isActive =
+    doc['isActive'] !== undefined
+      ? Boolean(doc['isActive'])
+      : doc['isPublished'] !== false;
+
+  return {
+    ...doc,
+    summary,
+    excerpt: summary,
+    image,
+    thumbnail: image,
+    isActive,
+    isPublished: isActive,
+  };
+}
+
 export class ArticleService {
-  async getArticles(category?: string): Promise<IArticle[]> {
+  /**
+   * Lấy danh sách bài viết: khách công khai chỉ nhận bài `is_active = true`; Admin có thể truyền `includeInactive = true`.
+   */
+  async getArticles(category?: string, includeInactive = false): Promise<IArticle[]> {
     const filter: Record<string, unknown> = {};
     if (category && category !== 'all') {
       filter['category'] = category;
     }
-    const articles = await ArticleModel.find(filter).sort({ publishedAt: -1, createdAt: -1 }).lean();
-    return articles as unknown as IArticle[];
+    if (!includeInactive) {
+      filter['$or'] = [
+        { isActive: true },
+        { isActive: { $exists: false }, isPublished: { $ne: false } },
+      ];
+    }
+    const articles = await ArticleModel.find(filter).sort({ createdAt: -1 }).lean();
+    return (articles as unknown as Array<Record<string, unknown>>).map((a) =>
+      normalizeLeanNews(a)
+    ) as unknown as IArticle[];
   }
 
-  async getArticleByIdOrSlug(idOrSlug: string): Promise<IArticle> {
+  async getArticleByIdOrSlug(idOrSlug: string, includeInactive = false): Promise<IArticle> {
     const article = await ArticleModel.findOne({
       $or: [{ id: idOrSlug }, { slug: idOrSlug }],
     }).lean();
@@ -36,7 +66,13 @@ export class ArticleService {
       throw new AppError(404, `Không tìm thấy bài viết với mã hoặc slug: ${idOrSlug}`);
     }
 
-    return article as unknown as IArticle;
+    const isActive =
+      article.isActive !== undefined ? Boolean(article.isActive) : article.isPublished !== false;
+    if (!includeInactive && !isActive) {
+      throw new AppError(404, `Bài viết "${idOrSlug}" hiện đang tạm ẩn.`);
+    }
+
+    return normalizeLeanNews(article as unknown as Record<string, unknown>) as unknown as IArticle;
   }
 
   async createArticle(data: Partial<IArticle>): Promise<IArticle> {
@@ -54,20 +90,28 @@ export class ArticleService {
       throw new AppError(409, `Bài viết với mã hoặc slug '${slug}' đã tồn tại`);
     }
 
+    const summary = (data.summary ?? data.excerpt ?? titleClean).trim().slice(0, 500);
+    const image =
+      (data.image ?? data.thumbnail ?? '').trim() ||
+      'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?q=80&w=1200&auto=format&fit=crop';
+    const isActive =
+      data.isActive !== undefined ? data.isActive : data.isPublished !== false;
+
     const created = await ArticleModel.create({
       id,
       title: titleClean,
       slug,
+      summary,
+      excerpt: summary,
+      content: (data.content || summary || titleClean).trim(),
+      image,
+      thumbnail: image,
+      isActive,
+      isPublished: isActive,
       category: (data.category || 'Kiến Thức Mùi Hương').trim(),
-      excerpt: (data.excerpt || titleClean).trim(),
-      content: (data.content || data.excerpt || titleClean).trim(),
       author: (data.author || 'Authentic Editorial').trim(),
-      thumbnail:
-        (data.thumbnail || '').trim() ||
-        'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?q=80&w=1200&auto=format&fit=crop',
       tags: Array.isArray(data.tags) ? data.tags : [],
       readTimeMinutes: data.readTimeMinutes || 5,
-      isPublished: data.isPublished !== false,
       publishedAt: data.publishedAt || new Date(),
       views: data.views || 0,
     });
@@ -93,19 +137,29 @@ export class ArticleService {
     }
 
     if (data.title !== undefined) existing.title = data.title.trim();
-    if (data.category !== undefined) existing.category = data.category.trim();
-    if (data.excerpt !== undefined) existing.excerpt = data.excerpt.trim();
+    if (data.summary !== undefined || data.excerpt !== undefined) {
+      const nextSummary = (data.summary ?? data.excerpt ?? '').trim().slice(0, 500);
+      existing.summary = nextSummary;
+      existing.excerpt = nextSummary;
+    }
     if (data.content !== undefined) existing.content = data.content.trim();
-    if (data.author !== undefined) existing.author = data.author.trim();
-    if (data.thumbnail !== undefined) existing.thumbnail = data.thumbnail.trim();
-    if (data.tags !== undefined && Array.isArray(data.tags)) existing.tags = data.tags;
-    if (data.readTimeMinutes !== undefined) existing.readTimeMinutes = data.readTimeMinutes;
-    if (data.isPublished !== undefined) {
-      existing.isPublished = data.isPublished;
-      if (data.isPublished && !existing.publishedAt) {
+    if (data.image !== undefined || data.thumbnail !== undefined) {
+      const nextImg = (data.image ?? data.thumbnail ?? '').trim();
+      existing.image = nextImg;
+      existing.thumbnail = nextImg;
+    }
+    if (data.isActive !== undefined || data.isPublished !== undefined) {
+      const nextActive = data.isActive !== undefined ? data.isActive : Boolean(data.isPublished);
+      existing.isActive = nextActive;
+      existing.isPublished = nextActive;
+      if (nextActive && !existing.publishedAt) {
         existing.publishedAt = new Date();
       }
     }
+    if (data.category !== undefined) existing.category = data.category.trim();
+    if (data.author !== undefined) existing.author = data.author.trim();
+    if (data.tags !== undefined && Array.isArray(data.tags)) existing.tags = data.tags;
+    if (data.readTimeMinutes !== undefined) existing.readTimeMinutes = data.readTimeMinutes;
 
     await existing.save({ validateModifiedOnly: true });
     return existing;

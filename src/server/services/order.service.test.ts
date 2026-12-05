@@ -5,7 +5,7 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { OrderService } from './order.service';
-import { OrderModel, VoucherModel, PerfumeModel } from '../models';
+import { OrderModel, VoucherModel, PerfumeModel, PaymentMethodModel } from '../models';
 
 describe('OrderService - Xác thực tính toán tiền đơn hàng (Cart Calculations)', () => {
   const service = new OrderService();
@@ -98,14 +98,18 @@ describe('OrderService - Xác thực tính toán tiền đơn hàng (Cart Calcul
       lean: vi.fn().mockResolvedValue({
         id: 'p1',
         name: 'Baccarat Rouge 540',
+        thumbnail: 'https://example.com/br540.jpg',
         isActive: true,
-        variants: [{ volumeMl: 10, price: 1200000, stock: 10, isActive: true }],
+        variants: [{ id: 'v-p1-10', volumeMl: 10, price: 1200000, stock: 10, isActive: true }],
       }),
+    } as any);
+    vi.spyOn(PaymentMethodModel, 'findOne').mockReturnValueOnce({
+      lean: vi.fn().mockResolvedValue({ id: 'PM-VIETQR', code: 'VIETQR', name: 'VietQR' }),
     } as any);
     vi.spyOn(VoucherModel, 'findOne').mockResolvedValueOnce({
       id: 'VOUCHER-PRIVE200K',
       code: 'PRIVE200K',
-      discountType: 'FIXED_AMOUNT',
+      discountType: 'FIXED',
       discountValue: 200000,
       minOrderValue: 1000000,
       isActive: true,
@@ -158,10 +162,11 @@ describe('OrderService - Xác thực tính toán tiền đơn hàng (Cart Calcul
       expect.objectContaining({
         voucherId: 'VOUCHER-PRIVE200K',
         voucherCode: 'PRIVE200K',
+        paymentMethodId: 'PM-VIETQR',
         discountAmount: 200000,
         finalTotal: 1000000,
         paymentStatus: 'UNPAID',
-        status: 'PENDING_DECANT',
+        status: 'PENDING',
       })
     );
   });
@@ -171,9 +176,13 @@ describe('OrderService - Xác thực tính toán tiền đơn hàng (Cart Calcul
       lean: vi.fn().mockResolvedValue({
         id: 'PROD-ROJA-ELYSIUM',
         name: 'Roja Elysium',
+        thumbnail: 'https://example.com/roja.jpg',
         isActive: true,
-        variants: [{ volumeMl: 100, price: 8900000, stock: 5, isActive: true }],
+        variants: [{ id: 'v-roja-100', volumeMl: 100, price: 8900000, stock: 5, isActive: true }],
       }),
+    } as any);
+    vi.spyOn(PaymentMethodModel, 'findOne').mockReturnValueOnce({
+      lean: vi.fn().mockResolvedValue({ id: 'PM-VIETQR', code: 'VIETQR', name: 'VietQR' }),
     } as any);
     vi.spyOn(OrderModel, 'exists').mockResolvedValue(null as any);
     vi.spyOn(PerfumeModel, 'updateOne').mockResolvedValue({ modifiedCount: 1 } as any);
@@ -215,7 +224,7 @@ describe('OrderService - Xác thực tính toán tiền đơn hàng (Cart Calcul
         subtotal: 8900000,
         finalTotal: 8900000,
         paymentStatus: 'UNPAID',
-        status: 'PENDING_DECANT',
+        status: 'PENDING',
       })
     );
   });

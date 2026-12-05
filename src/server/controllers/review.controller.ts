@@ -60,8 +60,9 @@ export class ReviewController {
   async updateStatus(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
     try {
       const id = req.params['id'] as string;
-      const { status } = req.body;
-      const review = await reviewService.updateReviewStatus(id, status);
+      const { status, isActive } = req.body;
+      const nextVal = typeof isActive === 'boolean' ? isActive : status;
+      const review = await reviewService.updateReviewStatus(id, nextVal);
       res.status(200).json({
         success: true,
         data: review,
@@ -71,11 +72,13 @@ export class ReviewController {
     }
   }
 
-  async replyReview(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
+  async updateReviewByCustomer(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
     try {
+      if (!req.user) {
+        return next(new AppError(401, 'Vui lòng đăng nhập để chỉnh sửa đánh giá.'));
+      }
       const id = req.params['id'] as string;
-      const { adminReply } = req.body;
-      const review = await reviewService.replyReview(id, adminReply || '');
+      const review = await reviewService.updateReviewByCustomer(id, req.user.id, req.body);
       res.status(200).json({
         success: true,
         data: review,
