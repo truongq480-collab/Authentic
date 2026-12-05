@@ -80,25 +80,16 @@ export class QuickAddTrayComponent {
 
   onVariantClick(variant: PerfumeVariant, event: MouseEvent): void {
     event.stopPropagation();
-    if (this.isDesktopPointer()) {
-      // Desktop: nhấp trực tiếp là thêm luôn vào giỏ hàng
-      this.addVariant.emit(variant);
-    } else {
-      // Mobile: chạm để ghim chọn & xem giá trước khi bấm cột Giỏ hàng
-      this.selectedVariant.set(variant);
-    }
+    // Nhấp chọn dung tích để ghim & xem giá; bấm nút giỏ hàng bên phải để thêm vào giỏ
+    this.selectedVariant.set(variant);
   }
 
   onCartColumnClick(event: MouseEvent): void {
     event.stopPropagation();
-    // Trên Desktop: icon giỏ hàng chỉ hiển thị trực quan, không kích hoạt hành động
-    if (this.isDesktopPointer()) {
-      return;
-    }
-
     const opts = this.decantOptions();
-    const chosen = this.selectedVariant() ?? opts[0];
+    const chosen = this.selectedVariant() ?? this.hoveredVariant() ?? opts[0];
     if (chosen) {
+      this.selectedVariant.set(chosen);
       this.addVariant.emit(chosen);
     }
   }

@@ -3,35 +3,9 @@
   (click)="$event.stopPropagation()"
   (mouseleave)="onVariantLeave()"
 >
-  <!-- CỘT 1 (Tỷ lệ 1fr — Trái): Biểu tượng Giỏ hàng (chỉ hoạt động bấm trên Mobile) -->
-  <button
-    type="button"
-    class="quick-add-tray__cart-col"
-    (click)="onCartColumnClick($event)"
-    [attr.tabindex]="isDesktopPointer() ? -1 : 0"
-    [attr.aria-label]="
-      activeDisplayVariant()
-        ? 'Thêm ' + productName() + ' chiết ' + activeDisplayVariant()!.volumeMl + 'ml vào giỏ hàng'
-        : 'Thêm nhanh ' + productName() + ' vào giỏ hàng'
-    "
-  >
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="1.9"
-      class="quick-add-tray__cart-icon"
-      aria-hidden="true"
-    >
-      <circle cx="9" cy="21" r="1"></circle>
-      <circle cx="20" cy="21" r="1"></circle>
-      <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
-    </svg>
-  </button>
-
-  <!-- CỘT 2 (Tỷ lệ 3fr — Phải): 2 hàng (Giá động ở trên + Các nút dung tích ở dưới) -->
+  <!-- CỘT 1 (Tỷ lệ 3fr — Trái): 2 hàng (Giá động ở trên + Các nút dung tích ở dưới) -->
   <div class="quick-add-tray__detail-col">
-    <!-- Hàng trên: Hiện "Chọn dung tích" mặc định, đổi sang tên & giá khi rê chuột / chạm -->
+    <!-- Hàng trên: Cố định chiều cao 19px giữa 2 trạng thái để không bị nhảy layout -->
     <div class="quick-add-tray__price-row">
       @if (activeDisplayVariant(); as active) {
         <span class="quick-add-tray__price-label">
@@ -43,7 +17,7 @@
       }
     </div>
 
-    <!-- Hàng dưới: 4 nút dung tích đồng đều (2, 5, 10, 20ml) — không tô nổi sẵn 10ml -->
+    <!-- Hàng dưới: 4 nút dung tích đồng đều (2, 5, 10, 20ml) -->
     <div
       class="quick-add-tray__sizes-row"
       [style.gridTemplateColumns]="'repeat(' + (decantOptions().length || 1) + ', minmax(0, 1fr))'"
@@ -65,4 +39,30 @@
       }
     </div>
   </div>
+
+  <!-- CỘT 2 (Tỷ lệ 1fr — Phải): Nút biểu tượng Giỏ hàng màu thương hiệu -->
+  <button
+    type="button"
+    class="quick-add-tray__cart-col"
+    (click)="onCartColumnClick($event)"
+    [attr.aria-label]="
+      activeDisplayVariant()
+        ? 'Thêm ' + productName() + ' chiết ' + activeDisplayVariant()!.volumeMl + 'ml vào giỏ hàng'
+        : 'Thêm nhanh ' + productName() + ' vào giỏ hàng'
+    "
+    title="Thêm vào giỏ hàng"
+  >
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.9"
+      class="quick-add-tray__cart-icon"
+      aria-hidden="true"
+    >
+      <circle cx="9" cy="21" r="1"></circle>
+      <circle cx="20" cy="21" r="1"></circle>
+      <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+    </svg>
+  </button>
 </div>
