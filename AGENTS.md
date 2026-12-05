@@ -123,7 +123,7 @@ Mọi tác vụ liên quan đến xây dựng, chỉnh sửa hoặc kiểm thử
 
 ## 6. Tiêu Chuẩn Bắt Buộc Tuân Thủ Tuyệt Đối Sơ Đồ ERD (Strict ERD Compliance - MANDATORY)
 
-> **Tài liệu căn cứ gốc**: [`Mô tả cấu trúc cơ sở dữ liệu ERD - 17 bảng.md`](file:///c:/Authentic/Mô%20tả%20cấu%20trúc%20cơ%20sở%20dữ%20liệu%20ERD%20-%2017%20bảng.md)
+> **Tài liệu căn cứ gốc**: [`Mô tả cấu trúc cơ sở dữ liệu ERD - 18 bảng.md`](file:///c:/Authentic/Mô%20tả%20cấu%20trúc%20cơ%20sở%20dữ%20liệu%20ERD%20-%2018%20bảng.md)
 
 Mọi tác vụ liên quan đến Database Schema (Mongoose/MongoDB), API Endpoints, Data Services và UI Components BẮT BUỘC phải tuân thủ nghiêm ngặt theo các nguyên tắc sau:
 
@@ -133,10 +133,10 @@ Mọi tác vụ liên quan đến Database Schema (Mongoose/MongoDB), API Endpoi
    - Nếu khách hàng chưa đăng nhập khi bấm "Thanh toán" hoặc truy cập `/cart/checkout`, hệ thống BẮT BUỘC phải chặn lại và mở Modal Đăng nhập / Đăng ký hoặc điều hướng tới trang xác thực danh tính. Tuyệt đối không cho phép tạo đơn hàng online mà không có `userId`.
 
 2. **Rà Soát Đối Chiếu ERD Trước Mọi Thay Đổi (Pre-Change ERD Verification)**:
-   - Trước khi tạo mới, chỉnh sửa Schema, Model, Service, hoặc Router, Agent BẮT BUỘC phải mở và đối soát với tài liệu `Mô tả cấu trúc cơ sở dữ liệu ERD - 17 bảng.md`.
-   - Mọi thực thể phải bám sát cấu trúc của ERD:
-     + Bảng 1.4 `cart`: Lưu trữ và đồng bộ giỏ hàng theo từng tài khoản `user_id`.
-     + Bảng 3.1 `payment_methods`: Quản lý danh mục phương thức thanh toán động (COD, VietQR, VNPay, MoMo, Card...), cho phép Admin cấu hình bật/tắt.
-     + Bảng 3.2 & 3.3: Đơn hàng `orders` BẮT BUỘC lưu vết `voucher_id` (hoặc `voucherId` / `voucherCode`) khi áp dụng mã giảm giá và cập nhật `vouchers.used_count`.
-     + Bảng 1.3 `favorites`: Đồng bộ danh sách yêu thích của người dùng với server.
+   - Trước khi tạo mới, chỉnh sửa Schema, Model, Service, hoặc Router, Agent BẮT BUỘC phải mở và đối soát với tài liệu `Mô tả cấu trúc cơ sở dữ liệu ERD - 18 bảng.md`.
+   - Mọi thực thể phải bám sát cấu trúc 18 bảng của ERD:
+     + Nhóm Người dùng: `user`, `shipping_address`, `favorites`, `cart` (`volume_id`, `quantity`, `UQ(user_id, volume_id)`).
+     + Nhóm Sản phẩm: `brands`, `categories`, `product`, `product_image`, `volume` (`volume_ml`, `price`, `stock`, `sku`, `is_active`), `fragrance` (nhóm hương), `product_fragrance` (`scent_layer: TOP|HEART|BASE`).
+     + Nhóm Đơn hàng & Thanh toán: `payment_methods`, `vouchers` (`discount_type: PERCENT|FIXED`, `used_count`), `orders` (`status: PENDING|CONFIRMED|SHIPPING|COMPLETED|CANCELLED`, `payment_status: UNPAID|PAID|REFUNDED`, `voucher_id`), `order_details`, `reviews` (`order_details_id` UQ, `rating`, `comment`, `is_active`), `review_image` (`review_id`/`reviews_id`, `link`, `sort_order`).
+     + Nhóm Nội dung: `news` (`title`, `summary`, `content`, `image`, `slug`, `is_active`).
 
