@@ -164,13 +164,21 @@
                   </div>
 
                   <div class="cart-variant-row__right">
-                    <div class="cart-item-card__qty-control cart-item-card__qty-control--ghost">
-                      <button type="button" class="cart-item-card__qty-btn" (click)="decreaseQty(item)"
+                    <div class="cart-qty-stepper">
+                      <button type="button" class="cart-qty-stepper__btn"
+                        [class.cart-qty-stepper__btn--locked]="item.quantity <= 1"
+                        [attr.aria-disabled]="item.quantity <= 1 ? 'true' : null"
+                        (click)="decreaseQty(item)"
                         aria-label="Giảm số lượng">
                         &minus;
                       </button>
-                      <span class="cart-item-card__qty-val">{{ item.quantity }}</span>
-                      <button type="button" class="cart-item-card__qty-btn" (click)="increaseQty(item)"
+                      <input type="text" inputmode="numeric" pattern="[0-9]*"
+                        class="cart-qty-stepper__input"
+                        [value]="item.quantity"
+                        (change)="onQuantityInputCommit(item, $event)"
+                        (keydown.enter)="onQuantityInputCommit(item, $event)"
+                        [attr.aria-label]="'Số lượng ' + item.product.name + ' (' + getSelectedVariantLabel(item) + ')'" />
+                      <button type="button" class="cart-qty-stepper__btn" (click)="increaseQty(item)"
                         aria-label="Tăng số lượng">
                         +
                       </button>

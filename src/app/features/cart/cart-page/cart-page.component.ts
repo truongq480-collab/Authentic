@@ -274,7 +274,18 @@ export class CartPageComponent {
 
   updateQuantity(item: CartItem, newQty: number): void {
     if (newQty < 1) {
-      this.removeItem(item);
+      this.showToast(
+        'Số lượng tối thiểu là 1. Nhấn biểu tượng thùng rác nếu quý khách muốn xóa sản phẩm.',
+        'info',
+        undefined,
+        3200
+      );
+      return;
+    }
+    const maxStock = item.selectedVariant?.stock;
+    if (typeof maxStock === 'number' && maxStock > 0 && newQty > maxStock) {
+      this.cartService.updateQuantity(item.cartItemId, maxStock);
+      this.showToast(`Số lượng tối đa hiện có tại salon là ${maxStock} chai.`, 'info', undefined, 3000);
       return;
     }
     this.cartService.updateQuantity(item.cartItemId, newQty);
@@ -285,7 +296,49 @@ export class CartPageComponent {
   }
 
   decreaseQty(item: CartItem): void {
+    if (item.quantity <= 1) {
+      this.showToast(
+        'Số lượng tối thiểu là 1. Nhấn biểu tượng thùng rác nếu quý khách muốn xóa sản phẩm.',
+        'info',
+        undefined,
+        3200
+      );
+      return;
+    }
     this.updateQuantity(item, item.quantity - 1);
+  }
+
+  /** Xử lý khi khách nhập trực tiếp số lượng vào ô input */
+  onQuantityInputCommit(item: CartItem, event: Event): void {
+    const input = event.target as HTMLInputElement | null;
+    if (!input) return;
+
+    const raw = input.value.trim();
+    const parsed = Number.parseInt(raw, 10);
+
+    if (!raw || Number.isNaN(parsed) || parsed < 1) {
+      input.value = String(item.quantity);
+      this.showToast(
+        'Số lượng tối thiểu là 1. Nhấn biểu tượng thùng rác nếu quý khách muốn xóa sản phẩm.',
+        'info',
+        undefined,
+        3200
+      );
+      return;
+    }
+
+    const maxStock = item.selectedVariant?.stock;
+    if (typeof maxStock === 'number' && maxStock > 0 && parsed > maxStock) {
+      input.value = String(maxStock);
+      this.cartService.updateQuantity(item.cartItemId, maxStock);
+      this.showToast(`Số lượng tối đa hiện có tại salon là ${maxStock} chai.`, 'info', undefined, 3000);
+      return;
+    }
+
+    input.value = String(parsed);
+    if (parsed !== item.quantity) {
+      this.cartService.updateQuantity(item.cartItemId, parsed);
+    }
   }
 
   removeItem(item: CartItem): void {
