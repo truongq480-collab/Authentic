@@ -27,8 +27,6 @@ export interface AdminProductVariant {
   name: string;
   volumeMl: number;
   price: number;
-  /** Giá khuyến mãi do Admin cấu hình (ERD Bảng 2.5: volume.sale_price). null = không khuyến mãi */
-  salePrice?: number | null;
   stock: number;
   isActive: boolean;
 }
@@ -52,7 +50,6 @@ export interface AdminProductItem {
   stockStatus: 'active' | 'low' | 'hidden';
   totalStock: number;
   lowStockVariantsCount: number;
-  onSaleVariantsCount: number;
   variants: AdminProductVariant[];
   topNotes: string[];
   heartNotes: string[];
@@ -165,7 +162,6 @@ export class ProductsComponent implements OnInit {
         name: v.label || `${v.volumeMl}ml`,
         volumeMl: v.volumeMl,
         price: v.price,
-        salePrice: v.salePrice ?? null,
         stock,
         isActive: v.isAvailable !== false && stock > 0,
       };
@@ -173,9 +169,6 @@ export class ProductsComponent implements OnInit {
 
     const totalStock = variants.reduce((sum, v) => sum + v.stock, 0);
     const lowStockVariantsCount = variants.filter((v) => v.stock <= LOW_STOCK_THRESHOLD).length;
-    const onSaleVariantsCount = variants.filter(
-      (v) => typeof v.salePrice === 'number' && v.salePrice > 0 && v.salePrice < v.price
-    ).length;
 
     const isActive = p.isActive !== false;
     const stockStatus: 'active' | 'low' | 'hidden' = !isActive
@@ -212,7 +205,6 @@ export class ProductsComponent implements OnInit {
       stockStatus,
       totalStock,
       lowStockVariantsCount,
-      onSaleVariantsCount,
       variants,
       topNotes: p.scentNotes?.top || [],
       heartNotes: p.scentNotes?.middle || [],
@@ -289,8 +281,8 @@ export class ProductsComponent implements OnInit {
     this.products().filter((p) => p.stockStatus === 'low').length
   );
 
-  readonly onSaleVariantsCount = computed(() =>
-    this.products().reduce((sum, p) => sum + p.onSaleVariantsCount, 0)
+  readonly hotProductsCount = computed(() =>
+    this.products().filter((p) => p.isHot && p.isActive).length
   );
 
   /** Danh sách sản phẩm sau khi lọc & sắp xếp theo Tab hiện tại */
@@ -328,11 +320,7 @@ export class ProductsComponent implements OnInit {
     const factor = dir === 'asc' ? 1 : -1;
     const getMinPrice = (item: AdminProductItem): number => {
       if (!item.variants.length) return 0;
-      return Math.min(
-        ...item.variants.map((v) =>
-          typeof v.salePrice === 'number' && v.salePrice > 0 && v.salePrice < v.price ? v.salePrice : v.price
-        )
-      );
+      return Math.min(...item.variants.map((v) => v.price));
     };
 
     return [...filtered].sort((a, b) => {
@@ -453,8 +441,8 @@ export class ProductsComponent implements OnInit {
         this.drawerConcentration.set('EDP');
         this.drawerGender.set('UNISEX');
         this.drawerVariants.set([
-          { sku: 'COFFRET-3X2ML', name: 'Hộp 3×2ml', volumeMl: 6, price: 420000, salePrice: null, stock: 25, isActive: true },
-          { sku: 'COFFRET-3X5ML', name: 'Hộp 3×5ml', volumeMl: 15, price: 890000, salePrice: null, stock: 15, isActive: true },
+          { sku: 'COFFRET-3X2ML', name: 'Hộp 3×2ml', volumeMl: 6, price: 420000, stock: 25, isActive: true },
+          { sku: 'COFFRET-3X5ML', name: 'Hộp 3×5ml', volumeMl: 15, price: 890000, stock: 15, isActive: true },
         ]);
         this.drawerTopNotes.set([]);
         this.drawerHeartNotes.set([]);
@@ -465,8 +453,8 @@ export class ProductsComponent implements OnInit {
         this.drawerConcentration.set('EDP');
         this.drawerGender.set('UNISEX');
         this.drawerVariants.set([
-          { sku: 'ACC-5ML', name: 'Vỏ chiết 5ml Mạ Vàng', volumeMl: 5, price: 95000, salePrice: null, stock: 50, isActive: true },
-          { sku: 'ACC-10ML', name: 'Vỏ chiết 10ml Mạ Vàng', volumeMl: 10, price: 120000, salePrice: null, stock: 50, isActive: true },
+          { sku: 'ACC-5ML', name: 'Vỏ chiết 5ml Mạ Vàng', volumeMl: 5, price: 95000, stock: 50, isActive: true },
+          { sku: 'ACC-10ML', name: 'Vỏ chiết 10ml Mạ Vàng', volumeMl: 10, price: 120000, stock: 50, isActive: true },
         ]);
         this.drawerTopNotes.set([]);
         this.drawerHeartNotes.set([]);
@@ -477,9 +465,9 @@ export class ProductsComponent implements OnInit {
         this.drawerConcentration.set('EDP');
         this.drawerGender.set('UNISEX');
         this.drawerVariants.set([
-          { sku: 'NEW-10ML', name: '10ml', volumeMl: 10, price: 790000, salePrice: null, stock: 25, isActive: true },
-          { sku: 'NEW-50ML', name: '50ml', volumeMl: 50, price: 3200000, salePrice: null, stock: 15, isActive: true },
-          { sku: 'NEW-100ML', name: '100ml', volumeMl: 100, price: 5400000, salePrice: null, stock: 10, isActive: true },
+          { sku: 'NEW-10ML', name: '10ml', volumeMl: 10, price: 790000, stock: 25, isActive: true },
+          { sku: 'NEW-50ML', name: '50ml', volumeMl: 50, price: 3200000, stock: 15, isActive: true },
+          { sku: 'NEW-100ML', name: '100ml', volumeMl: 100, price: 5400000, stock: 10, isActive: true },
         ]);
         this.drawerTopNotes.set(['Cam Bergamot']);
         this.drawerHeartNotes.set(['Hoa diên vĩ']);
@@ -531,7 +519,6 @@ export class ProductsComponent implements OnInit {
           name: 'Hộp 5×2ml',
           volumeMl: 10,
           price: 650000,
-          salePrice: null,
           stock: 20,
           isActive: true,
         },
@@ -547,7 +534,6 @@ export class ProductsComponent implements OnInit {
           name: 'Phân loại mới (10ml)',
           volumeMl: 10,
           price: 150000,
-          salePrice: null,
           stock: 30,
           isActive: true,
         },
@@ -562,7 +548,6 @@ export class ProductsComponent implements OnInit {
         name: '30ml',
         volumeMl: 30,
         price: 1850000,
-        salePrice: null,
         stock: 20,
         isActive: true,
       },
@@ -648,24 +633,6 @@ export class ProductsComponent implements OnInit {
       const labelText = (v.name || '').trim() || `${volumeMl}ml`;
       const price = Number(v.price) || 0;
       const stock = Math.max(0, Math.floor(Number(v.stock) || 0));
-      const rawSale = v.salePrice;
-      const numericSale =
-        rawSale === null || rawSale === undefined || String(rawSale).trim() === ''
-          ? null
-          : Number(rawSale);
-
-      if (numericSale !== null) {
-        if (!Number.isFinite(numericSale) || numericSale <= 0) {
-          this.showToast(`Giá khuyến mãi của biến thể ${labelText} phải lớn hơn 0!`);
-          return;
-        }
-        if (numericSale >= price) {
-          this.showToast(
-            `Giá khuyến mãi của biến thể ${labelText} phải nhỏ hơn giá niêm yết (${price.toLocaleString('vi-VN')}₫)!`
-          );
-          return;
-        }
-      }
 
       cleanedVariants.push({
         ...v,
@@ -673,7 +640,6 @@ export class ProductsComponent implements OnInit {
         name: type === 'perfumes' ? `${volumeMl}ml` : labelText,
         price,
         stock,
-        salePrice: numericSale,
       });
     }
 
@@ -733,7 +699,6 @@ export class ProductsComponent implements OnInit {
         volumeMl: v.volumeMl,
         isDecant: type === 'perfumes' ? v.volumeMl < 50 : true,
         price: v.price,
-        salePrice: v.salePrice ?? null,
         stock: v.stock,
         isAvailable: v.isActive,
         isActive: v.isActive,

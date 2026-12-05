@@ -93,18 +93,7 @@ export class GiftsPageComponent {
   }
 
   getEffectivePrice(variant: PerfumeVariant | undefined): number {
-    if (!variant) return 0;
-    const raw = variant as PerfumeVariant & { salePrice?: number | null };
-    if (typeof raw.salePrice === 'number' && raw.salePrice > 0 && raw.salePrice < variant.price) {
-      return raw.salePrice;
-    }
-    return variant.price;
-  }
-
-  hasSalePrice(variant: PerfumeVariant | undefined): boolean {
-    if (!variant) return false;
-    const raw = variant as PerfumeVariant & { salePrice?: number | null };
-    return typeof raw.salePrice === 'number' && raw.salePrice > 0 && raw.salePrice < variant.price;
+    return variant?.price ?? 0;
   }
 
   getNotesPreview(product: Product): string {

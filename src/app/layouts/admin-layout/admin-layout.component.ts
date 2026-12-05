@@ -124,15 +124,15 @@ export class AdminLayoutComponent implements OnInit {
       }
     }
 
-    // 3. Đánh giá chờ duyệt
+    // 3. Đánh giá đang ẩn (ERD Bảng 3.5 `reviews.is_active = false`)
     for (const review of this.pendingReviews().slice(0, 4)) {
       items.push({
         id: `notif-review-${review.id}`,
         type: 'review',
         title: `Đánh giá ${review.rating}★ từ ${review.userName}`,
-        subtitle: review.comment?.slice(0, 72) || 'Đánh giá mới đang chờ kiểm duyệt',
+        subtitle: review.comment?.slice(0, 72) || 'Đánh giá đang ở trạng thái ẩn',
         route: '/admin/reviews',
-        badgeText: 'Chờ duyệt',
+        badgeText: 'Đang ẩn',
         severity: 'info',
       });
     }
@@ -223,13 +223,16 @@ export class AdminLayoutComponent implements OnInit {
   readonly adminEmail = computed<string>(
     () => this.authService.currentUser()?.email ?? 'admin@authentic.vn'
   );
-  readonly adminRole = computed<string>(
-    () => this.authService.currentUser()?.tierLabel ?? 'Quản lý Hệ thống'
-  );
+  readonly adminRole = computed<string>(() => {
+    const role = this.authService.currentUser()?.role;
+    if (role === 'admin') return 'Quản trị viên';
+    if (role === 'cashier') return 'Thu ngân POS';
+    return 'Nhân viên hệ thống';
+  });
 
   ngOnInit(): void {
     this.apiService
-      .getAllReviews('pending')
+      .getAllReviews('hidden')
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((reviews) => {
         this.pendingReviews.set(reviews);

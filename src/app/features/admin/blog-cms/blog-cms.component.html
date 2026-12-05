@@ -35,7 +35,7 @@
  <span class="admin-blog__kpi-value font-headline font-mono">{{ totalArticlesCount() }}</span>
  <span class="admin-blog__kpi-unit">bài viết</span>
  </div>
- <p class="admin-blog__kpi-sub">Thuộc {{ availableCategories().length }} chuyên mục nội dung</p>
+ <p class="admin-blog__kpi-sub">Lưu trữ theo chuẩn mục Tin tức</p>
  </div>
  <div class="admin-blog__kpi-icon-box admin-blog__kpi-icon-box--primary">
  <span class="material-symbols-outlined text-[22px]" aria-hidden="true">auto_stories</span>
@@ -72,17 +72,17 @@
 
  <article class="admin-blog__kpi-card">
  <div class="admin-blog__kpi-info">
- <span class="admin-blog__kpi-label font-label">Tổng Lượt Đọc</span>
+ <span class="admin-blog__kpi-label font-label">Có Ảnh Đại Diện</span>
  <div class="admin-blog__kpi-val-group">
  <span class="admin-blog__kpi-value font-headline font-mono text-primary">
- {{ totalViewsCount() | number }}
+ {{ withThumbnailCount() }}
  </span>
- <span class="admin-blog__kpi-unit">lượt</span>
+ <span class="admin-blog__kpi-unit">/ {{ totalArticlesCount() }} bài</span>
  </div>
- <p class="admin-blog__kpi-sub">Trung bình {{ avgViewsPerArticle() | number }} lượt / bài</p>
+ <p class="admin-blog__kpi-sub">Đạt chuẩn hiển thị ảnh bìa trang độc giả</p>
  </div>
  <div class="admin-blog__kpi-icon-box admin-blog__kpi-icon-box--tertiary">
- <span class="material-symbols-outlined text-[22px]" aria-hidden="true">visibility</span>
+ <span class="material-symbols-outlined text-[22px]" aria-hidden="true">image</span>
  </div>
  </article>
  </section>
@@ -95,21 +95,10 @@
  <input
  type="text"
  class="admin-blog__search-input"
- placeholder="Tìm theo tiêu đề, đường dẫn slug, tóm tắt hoặc tác giả..."
+ placeholder="Tìm theo tiêu đề, đường dẫn slug hoặc đoạn tóm tắt..."
  [ngModel]="searchQuery()"
  (ngModelChange)="searchQuery.set($event); onFilterChange()" />
  </div>
-
- <select
- class="admin-blog__select"
- aria-label="Lọc theo chuyên mục"
- [ngModel]="categoryFilter()"
- (ngModelChange)="categoryFilter.set($event); onFilterChange()">
- <option value="all">Tất cả chuyên mục</option>
- @for (cat of availableCategories(); track cat) {
- <option [value]="cat">{{ cat }}</option>
- }
- </select>
 
  <select
  class="admin-blog__select"
@@ -143,12 +132,10 @@
  <table class="admin-blog__table">
  <thead>
  <tr class="font-label">
- <th scope="col" style="width: 38%">Bài Viết &amp; Đường Dẫn</th>
- <th scope="col" style="width: 14%">Chuyên Mục</th>
- <th scope="col" style="width: 13%">Tác Giả</th>
- <th scope="col" class="text-right" style="width: 10%">Lượt Đọc</th>
- <th scope="col" class="text-center" style="width: 12%">Trạng Thái</th>
- <th scope="col" class="text-right" style="width: 13%">Thao Tác</th>
+ <th scope="col" style="width: 56%">Bài Viết &amp; Đường Dẫn</th>
+ <th scope="col" style="width: 16%">Ngày Cập Nhật</th>
+ <th scope="col" class="text-center" style="width: 14%">Trạng Thái</th>
+ <th scope="col" class="text-right" style="width: 14%">Thao Tác</th>
  </tr>
  </thead>
  <tbody>
@@ -157,7 +144,7 @@
  class="admin-blog__tr"
  [class.admin-blog__tr--draft]="!art.isPublished"
  (click)="openEditDrawer(art)">
- <!-- Col 1: Thumbnail + Title + Slug -->
+ <!-- Col 1: Thumbnail + Title + Slug + Summary -->
  <td>
  <div class="admin-blog__article-cell">
  @if (art.thumbnail) {
@@ -176,28 +163,19 @@
  <div class="admin-blog__article-text">
  <strong class="admin-blog__article-title">{{ art.title }}</strong>
  <span class="admin-blog__article-slug font-mono">/knowledge/{{ art.slug }}</span>
- <span class="admin-blog__article-date">Đăng ngày {{ art.updatedAtStr }}</span>
+ @if (art.excerpt) {
+ <span class="admin-blog__article-date">{{ art.excerpt }}</span>
+ }
  </div>
  </div>
  </td>
 
- <!-- Col 2: Category -->
+ <!-- Col 2: Updated Date -->
  <td>
- <span class="admin-blog__cat-pill">{{ art.category }}</span>
+ <span class="admin-blog__author-name font-mono">{{ art.updatedAtStr }}</span>
  </td>
 
- <!-- Col 3: Author -->
- <td>
- <span class="admin-blog__author-name">{{ art.author }}</span>
- </td>
-
- <!-- Col 4: Views + Read Time -->
- <td class="text-right">
- <strong class="font-mono">{{ art.views | number }}</strong>
- <div class="admin-blog__read-time">{{ art.readTimeMinutes }} phút đọc</div>
- </td>
-
- <!-- Col 5: Status Pill (Zero fake pulsing dot) -->
+ <!-- Col 3: Status Pill (ERD `is_active`) -->
  <td class="text-center">
  <span
  class="admin-blog__status-pill font-label"
@@ -207,7 +185,7 @@
  </span>
  </td>
 
- <!-- Col 6: Actions -->
+ <!-- Col 4: Actions -->
  <td class="text-right">
  <div class="admin-blog__actions-group" (click)="$event.stopPropagation()">
  <button
@@ -240,7 +218,7 @@
  </tr>
  } @empty {
  <tr>
- <td colspan="6" class="admin-blog__empty-cell">
+ <td colspan="4" class="admin-blog__empty-cell">
  <span class="material-symbols-outlined text-[32px]" aria-hidden="true">auto_stories</span>
  <p>Không tìm thấy bài viết nào phù hợp với bộ lọc.</p>
  </td>
@@ -307,15 +285,9 @@
  @if (drawerTab() === 'preview') {
  <!-- Live Reader Preview Mode (Zero innerHTML — 100% XSS-safe) -->
  <article class="admin-blog__reader-preview">
- <span class="admin-blog__cat-pill">{{ formPreview().category }}</span>
  <h1 class="admin-blog__reader-title font-headline">
  {{ formPreview().title || 'Chưa nhập tiêu đề bài viết' }}
  </h1>
- <div class="admin-blog__reader-meta font-mono">
- <span>{{ formPreview().author }}</span>
- <span>·</span>
- <span>{{ formPreview().readTimeMinutes }} phút đọc</span>
- </div>
  @if (formPreview().thumbnail) {
  <img
  [src]="formPreview().thumbnail"
@@ -394,29 +366,7 @@
  </div>
  </div>
 
- <!-- Standardized Category Dropdown + Author + Read time -->
- <div class="admin-blog__field-row-3">
- <div class="admin-blog__field">
- <label for="artCategorySelect">Chuyên mục *</label>
- <select id="artCategorySelect" class="admin-blog__field-select" formControlName="category">
- @for (cat of standardCategories; track cat) {
- <option [value]="cat">{{ cat }}</option>
- }
- </select>
- </div>
-
- <div class="admin-blog__field">
- <label for="artAuthorInput">Tác giả *</label>
- <input id="artAuthorInput" type="text" formControlName="author" />
- </div>
-
- <div class="admin-blog__field">
- <label for="artReadTimeInput">Phút đọc</label>
- <input id="artReadTimeInput" type="number" class="font-mono" min="1" max="60" formControlName="readTimeMinutes" />
- </div>
- </div>
-
- <!-- Thumbnail URL + Direct File Upload -->
+ <!-- Thumbnail URL + Direct File Upload (ERD `image`) -->
  <div class="admin-blog__field">
  <label for="artThumbInput">Ảnh đại diện (Dán URL hoặc Tải từ máy ≤ 2MB)</label>
  <div class="admin-blog__thumb-input-row">
@@ -485,16 +435,6 @@
  rows="8"
  placeholder="Nhập toàn bộ nội dung bài viết (dùng thanh công cụ phía trên để chèn tiêu đề, trích dẫn, ảnh)..."
  formControlName="content"></textarea>
- </div>
-
- <!-- Tags -->
- <div class="admin-blog__field">
- <label for="artTagsInput">Thẻ từ khóa (phân cách bằng dấu phẩy)</label>
- <input
- id="artTagsInput"
- type="text"
- placeholder="VD: nước hoa niche, lưu hương, layering"
- formControlName="tagsText" />
  </div>
 
  <!-- Publish Toggle (ERD `is_active`) -->

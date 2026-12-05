@@ -177,8 +177,8 @@
 
  <div class="admin-dashboard__vip-stat-box">
  <div class="admin-dashboard__vip-type">
- <span>Đang giảm giá</span>
- <strong>{{ inventoryStats().onSaleVariantsCount }}</strong>
+ <span>Tổng biến thể</span>
+ <strong>{{ inventoryStats().totalVariantsCount }}</strong>
  </div>
  <div class="admin-dashboard__vip-type admin-dashboard__vip-type--right">
  <span>Tồn kho thấp</span>
@@ -226,11 +226,7 @@
  </td>
  <td class="text-right font-mono font-medium">{{ v.volumeMl }} ml</td>
  <td class="text-right font-mono">
- @if (v.salePrice && v.salePrice < v.price) {
- <strong class="text-primary">{{ v.salePrice | currencyVnd }}</strong>
- } @else {
  <span>{{ v.price | currencyVnd }}</span>
- }
  </td>
  <td class="text-right font-mono font-semibold">{{ v.stock }}</td>
  <td class="text-right">
@@ -692,9 +688,6 @@
  <span class="admin-dashboard__product-name font-headline">{{ item.name }}</span>
  @if (item.isHot) {
  <span class="admin-dashboard__current-tag">Nổi bật</span>
- }
- @if (item.onSaleCount > 0) {
- <span class="admin-dashboard__growth-pill">Đang KM ({{ item.onSaleCount }})</span>
  }
  </div>
  <span class="admin-dashboard__product-brand">{{ item.brand }} • {{ item.concentration }}</span>

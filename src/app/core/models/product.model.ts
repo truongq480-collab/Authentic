@@ -39,13 +39,8 @@ export interface PerfumeVariant {
   label: string;
   /** Đánh dấu là hàng chiết hay chai nguyên seal */
   isDecant: boolean;
-  /** Giá bán lẻ niêm yết (VNĐ) */
+  /** Giá bán lẻ niêm yết (VNĐ — ERD Bảng 2.5: volume.price) */
   price: number;
-  /**
-   * Giá khuyến mãi do Admin cấu hình (ERD Bảng 2.5: volume.sale_price).
-   * Chỉ có hiệu lực khi 0 < salePrice < price; null/undefined = không khuyến mãi.
-   */
-  salePrice?: number | null;
   /** Giá vốn ước tính (VNĐ) */
   costPrice: number;
   /** Mã vạch Barcode dán trên thân chai dùng cho súng quét POS (Ví dụ: 'MFK-BR540-EXT-10ML') */

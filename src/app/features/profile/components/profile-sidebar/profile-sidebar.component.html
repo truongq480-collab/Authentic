@@ -1,53 +1,16 @@
-<!-- Profile Tier Card -->
+<!-- Profile User Card (Chuẩn ERD Bảng 1.1 `user`) -->
 <div class="profile-tier-card">
   <div class="profile-tier-card__header">
     <div class="profile-tier-card__avatar-wrap">
       <img
         [src]="currentUser()?.avatarUrl || '/images/localized/asset-cb24dbef51.jpg'"
         [alt]="currentUser()?.name || 'Avatar'" class="profile-tier-card__avatar" />
-      <span class="profile-tier-card__crown" title="Hội viên VIP Gold">
-        <span class="material-symbols-outlined" aria-hidden="true">workspace_premium</span>
-      </span>
     </div>
 
     <div class="profile-tier-card__user-info">
-      <strong class="profile-tier-card__user-name">{{ currentUser()?.name || 'Thượng khách VIP' }}</strong>
+      <strong class="profile-tier-card__user-name">{{ currentUser()?.name || 'Khách Hàng' }}</strong>
       <span class="profile-tier-card__user-email">{{ currentUser()?.email || '' }}</span>
-      <div class="profile-tier-card__badge-pill">
-        <span class="material-symbols-outlined" aria-hidden="true">verified</span>
-        <span>{{ currentUser()?.tierLabel || 'Hội Viên' }}</span>
-      </div>
     </div>
-  </div>
-
-  <!-- Tier Progress Bar -->
-  <div class="profile-tier-progress">
-    <div class="profile-tier-progress__label-row">
-      <span class="profile-tier-progress__label">Tiến độ thăng hạng Platinum</span>
-      <strong class="profile-tier-progress__points">{{ currentUser()?.points || 0 }} / 5.000 pts</strong>
-    </div>
-
-    <div class="profile-tier-progress__track" role="progressbar" [attr.aria-valuenow]="tierProgressPercent()"
-      aria-valuemin="0" aria-valuemax="100">
-      <div class="profile-tier-progress__fill" [style.width.%]="tierProgressPercent()"></div>
-    </div>
-
-    <div class="profile-tier-progress__sub-row">
-      <span>Đã tích {{ currentUser()?.points || 4850 }} điểm</span>
-      <span class="profile-tier-progress__highlight">Cần thêm {{ pointsNeededForNextTier() }} pts (-8% trọn đời)</span>
-    </div>
-  </div>
-
-  <!-- Meta Info -->
-  <div class="profile-tier-card__meta-row">
-    <span class="profile-tier-card__meta-item">
-      <span class="material-symbols-outlined" aria-hidden="true">calendar_month</span>
-      <span>Thành viên từ {{ currentUser()?.joinedDate || '10/2023' }}</span>
-    </span>
-    <span class="profile-tier-card__meta-item">
-      <span class="material-symbols-outlined" aria-hidden="true">pin_drop</span>
-      <span>{{ currentUser()?.city || 'TP. Hồ Chí Minh' }}</span>
-    </span>
   </div>
 
   <!-- Quick Action Buttons -->
@@ -60,7 +23,7 @@
     <button type="button" class="profile-tier-card__btn-quick" (click)="selectTab('security')"
       title="Bảo mật &amp; Mật khẩu">
       <span class="material-symbols-outlined" aria-hidden="true">lock_reset</span>
-      <span>Bảo mật &amp; Mật khẩu</span>
+      <span>Đổi mật khẩu</span>
     </button>
   </div>
 </div>
@@ -82,7 +45,7 @@
       <span class="material-symbols-outlined profile-nav__icon" aria-hidden="true">local_shipping</span>
       <span>Lịch sử &amp; Theo dõi đơn hàng</span>
     </div>
-    <span class="profile-nav__badge profile-nav__badge--amber">1 đang giao</span>
+    <span class="material-symbols-outlined profile-nav__chevron" aria-hidden="true">chevron_right</span>
   </button>
 
   <button type="button" class="profile-nav__item" [class.profile-nav__item--active]="activeTab() === 'wishlist'"
@@ -107,9 +70,9 @@
     (click)="selectTab('vouchers')">
     <div class="profile-nav__item-left">
       <span class="material-symbols-outlined profile-nav__icon" aria-hidden="true">confirmation_number</span>
-      <span>Ưu đãi &amp; Voucher của tôi</span>
+      <span>Mã giảm giá (Voucher)</span>
     </div>
-    <span class="profile-nav__badge profile-nav__badge--gold">4 mã</span>
+    <span class="material-symbols-outlined profile-nav__chevron" aria-hidden="true">chevron_right</span>
   </button>
 
   <button type="button" class="profile-nav__item" [class.profile-nav__item--active]="activeTab() === 'security'"
@@ -130,25 +93,3 @@
     </div>
   </button>
 </nav>
-
-<!-- Dedicated Sommelier Assistance Card -->
-<div class="profile-concierge-card">
-  <div class="profile-concierge-card__badge">
-    <span class="material-symbols-outlined" aria-hidden="true">support_agent</span>
-    <span>Chuyên Viên Mùi Hương Riêng</span>
-  </div>
-  <h4 class="profile-concierge-card__title">Cố Vấn Hương Thơm VIP</h4>
-  <p class="profile-concierge-card__desc">
-    Quý khách muốn thử mùi hương hiếm trước khi chiết? Liên hệ ngay cố vấn riêng phụ trách tài khoản để nhận mẫu
-    thử 2ml miễn phí tại boutique.
-  </p>
-  <div class="profile-concierge-card__actions">
-    <a href="tel:19008899" class="profile-concierge-card__btn-msg">
-      Nhắn Tin Chuyên Viên
-    </a>
-    <a href="tel:19008899" class="profile-concierge-card__btn-call" title="Gọi Hotline VIP"
-      aria-label="Gọi Hotline VIP">
-      <span class="material-symbols-outlined" aria-hidden="true">call</span>
-    </a>
-  </div>
-</div>

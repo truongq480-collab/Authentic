@@ -465,102 +465,14 @@
             </div>
 
             <a
-              routerLink="/decant"
+              routerLink="/products"
+              [queryParams]="{ size: '10ml' }"
               class="knowledge-sidebar-widget__link"
             >
-              Khám phá 250+ chai chiết chính hãng →
+              Khám phá bộ sưu tập chai chiết chính hãng →
             </a>
           </div>
-
-          <!-- Widget 2: Decant Preservation Starter Kit Banner -->
-          <div class="knowledge-kit-banner">
-            <div>
-              <span class="knowledge-kit-banner__kicker">Bộ Dụng Cụ Độc Quyền</span>
-              <h4 class="knowledge-kit-banner__title">Set Bảo Quản Nước Hoa Chiết Chuyên Dụng</h4>
-              <p class="knowledge-kit-banner__desc">
-                Gồm 03 lọ thủy tinh tráng UV, nắp vặn ren Teflon chống bay hơi và túi nhung đen chống sốc nhiệt.
-              </p>
-            </div>
-            <div class="knowledge-kit-banner__footer">
-              <span class="knowledge-kit-banner__price">290.000đ</span>
-              <a
-                routerLink="/decant"
-                class="knowledge-kit-banner__btn"
-              >
-                Mua Ngay
-              </a>
-            </div>
-          </div>
         </aside>
-      </div>
-    </div>
-  </section>
-
-  <!-- ========================================================================= -->
-  <!-- SECTION 7: BOX ĐĂNG KÝ BẢN TIN CHUYÊN GIA HƯƠNG THƠM HÀNG TUẦN           -->
-  <!-- ========================================================================= -->
-  <section class="knowledge-newsletter">
-    <div class="knowledge-newsletter__container">
-      <div class="knowledge-newsletter__card">
-        <!-- Form Column -->
-        <div class="knowledge-newsletter__form-side">
-          <div class="knowledge-newsletter__kicker">
-            <span class="material-symbols-outlined" aria-hidden="true">mark_email_read</span>
-            <span>Thư Gửi Người Mộ Điệu</span>
-          </div>
-
-          <h3 class="knowledge-newsletter__title">
-            Đăng Ký Nhận Bản Tin Chuyên Gia Hàng Tuần
-          </h3>
-
-          <p class="knowledge-newsletter__desc">
-            Mỗi thứ Sáu, nhận ngay 01 bí quyết thẩm hương độc quyền, phân tích công thức điều chế hiếm và nhận vé mời tham dự các buổi Workshop thử mùi hương giới hạn tại Boutique AUTHENTIC.
-          </p>
-
-          <!-- Newsletter Form -->
-          <form class="knowledge-newsletter__form" (submit)="onSubscribe(); $event.preventDefault()">
-            <div class="knowledge-newsletter__input-wrap">
-              <input
-                type="email"
-                class="knowledge-newsletter__input"
-                placeholder="Nhập địa chỉ email của bạn..."
-                [(ngModel)]="emailSubscription"
-                name="email"
-                required
-              />
-            </div>
-            <button
-              type="submit"
-              class="knowledge-newsletter__submit-btn"
-            >
-              Gia Nhập Ngay
-            </button>
-          </form>
-
-          @if (isSubscribed()) {
-            <p class="knowledge-newsletter__success-msg">
-              ✓ Quý khách đã đăng ký thành công! Chúng tôi sẽ gửi bí quyết thẩm hương vào thứ Sáu tới.
-            </p>
-          }
-
-          <span class="knowledge-newsletter__security-note">
-            *Chúng tôi cam kết bảo mật tuyệt đối. Hủy đăng ký bất kỳ lúc nào chỉ bằng 1 cú nhấp chuột.
-          </span>
-        </div>
-
-        <!-- VIP Club Card Accent -->
-        <div class="knowledge-newsletter__vip-card">
-          <div class="knowledge-newsletter__vip-icon-wrap">
-            <span class="material-symbols-outlined" aria-hidden="true">cruelty_free</span>
-          </div>
-          <span class="knowledge-newsletter__vip-title">Private Fragrance Club</span>
-          <span class="knowledge-newsletter__vip-desc">Đặc quyền hội viên VIP</span>
-          <div class="knowledge-newsletter__vip-perks">
-            <span>• Sample hiếm</span>
-            <span>• Private Sale</span>
-            <span>• Workshop</span>
-          </div>
-        </div>
       </div>
     </div>
   </section>

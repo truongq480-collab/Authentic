@@ -151,21 +151,6 @@ export class ProductApiService {
     );
   }
 
-  updateVariantSalePrice(productId: string, variantId: string, salePrice: number | null): Observable<Product | null> {
-    return this.http
-      .patch<ApiResponse<Product>>(
-        `${environment.apiUrl}/perfumes/${encodeURIComponent(productId)}/variants/${encodeURIComponent(variantId)}/sale-price`,
-        { salePrice }
-      )
-      .pipe(
-        map((res) => (res?.data ? normalizeProduct(res.data) : null)),
-        tap((updated) => {
-          if (updated) this.updateProduct(updated);
-        }),
-        catchError(() => of(null))
-      );
-  }
-
   createPerfumeApi(payload: Record<string, unknown>): Observable<Product | null> {
     return this.http.post<ApiResponse<Product>>(`${environment.apiUrl}/perfumes`, payload).pipe(
       map((res) => (res?.data ? normalizeProduct(res.data) : null)),

@@ -1,52 +1,4 @@
 <header class="header">
-  <!-- 1. TOP BAR THÔNG BÁO HOÀNG GIA (#181411 Obsidian Dark) -->
-  <div class="header__topbar">
-    <div class="container header__topbar-inner">
-      <div class="header__topbar-left">
-        <div class="header__topbar-item">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-            class="header__topbar-icon header__topbar-icon--gold">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-            <polyline points="9 12 11 14 15 10"></polyline>
-          </svg>
-          <span>Cam kết 100% Nước Hoa Chính Hãng - Đền gấp 10 lần nếu phát hiện hàng giả</span>
-        </div>
-        <span class="header__topbar-divider">|</span>
-        <div class="header__topbar-item header__topbar-item--hide-mobile">
-          <span>Miễn phí giao hàng đơn từ 1.000.000đ</span>
-        </div>
-        <span class="header__topbar-divider header__topbar-item--hide-mobile">|</span>
-        <div class="header__topbar-item header__topbar-hotline">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-            class="header__topbar-icon header__topbar-icon--gold">
-            <path
-              d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z">
-            </path>
-          </svg>
-          <span>Hotline: <strong>1900 8899</strong></span>
-        </div>
-      </div>
-
-      <div class="header__topbar-right">
-        <div class="header__topbar-item">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-            class="header__topbar-icon header__topbar-icon--gold">
-            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-            <circle cx="12" cy="10" r="3"></circle>
-          </svg>
-          <span>Boutique: TP. HCM &amp; Hà Nội</span>
-        </div>
-        <span class="header__topbar-divider">|</span>
-        <div class="header__topbar-currency" title="Tiền tệ hiển thị">
-          <span>VND (₫)</span>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="header__topbar-caret">
-            <polyline points="6 9 12 15 18 9"></polyline>
-          </svg>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <!-- 2. MAIN CENTER ROW (Haute Cream #fcf9f4, 60px) -->
   <div class="header__main">
     <div class="container header__main-inner">
@@ -281,11 +233,9 @@
         </a>
 
         <!-- Cart Link dẫn thẳng tới trang Giỏ hàng chi tiết /cart (có hiệu ứng nhảy số khi thêm mới) -->
-        <a routerLink="/cart" class="header__cart-link"
-          [class.header__cart-link--pulsing]="isCartPulsing()"
+        <a routerLink="/cart" class="header__cart-link" [class.header__cart-link--pulsing]="isCartPulsing()"
           (click)="closeMobileMenu(); isUserMenuOpen.set(false)"
-          [attr.aria-label]="'Xem giỏ hàng chi tiết với ' + cartCount() + ' sản phẩm'"
-          title="Xem giỏ hàng chi tiết">
+          [attr.aria-label]="'Xem giỏ hàng chi tiết với ' + cartCount() + ' sản phẩm'" title="Xem giỏ hàng chi tiết">
           <div class="header__action-circle header__action-circle--cart">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="header__cart-svg">
               <circle cx="9" cy="21" r="1"></circle>
@@ -294,7 +244,7 @@
             </svg>
             <span class="header__badge-cart">{{ cartCount() }}</span>
             @if (isCartPulsing()) {
-              <span class="header__cart-plus" aria-hidden="true">+{{ lastAddedQty() }}</span>
+            <span class="header__cart-plus" aria-hidden="true">+{{ lastAddedQty() }}</span>
             }
           </div>
           <div class="header__cart-meta">
@@ -305,20 +255,18 @@
 
         <div class="header__vertical-divider"></div>
 
-        <!-- AUTH STATE: Khách VIP vs Khách Vãng Lai -->
+        <!-- AUTH STATE: Khách Đã Đăng Nhập vs Khách Vãng Lai -->
         @if (isLoggedIn()) {
-        <!-- Trạng Thái 01: Khách VIP Đã Đăng Nhập -->
+        <!-- Trạng Thái 01: Khách Hàng Đã Đăng Nhập -->
         <div class="header__user-wrapper">
           <button type="button" class="header__user-profile" (click)="toggleUserMenu()"
             aria-label="Tài khoản khách hàng">
             <div class="header__avatar-box">
               <img [src]="currentUser()?.avatarUrl || '/images/localized/asset-1fee5eb35e.jpg'"
                 [alt]="currentUser()?.name || 'Avatar'" class="header__avatar-img" />
-              <span class="header__avatar-star" title="Thành viên VIP">★</span>
             </div>
             <div class="header__user-meta">
               <span class="header__user-name">{{ currentUser()?.name }}</span>
-              <span class="header__user-vip-pill">{{ currentUser()?.tierLabel || 'VIP' }}</span>
             </div>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="header__user-chevron">
               <polyline points="6 9 12 15 18 9"></polyline>
@@ -330,14 +278,13 @@
           <div class="header__user-dropdown" (click)="$event.stopPropagation()">
             <div class="header__dropdown-header">
               <strong>{{ currentUser()?.name }}</strong>
-              <span class="header__dropdown-tier">Hội Viên {{ currentUser()?.tierLabel }} ({{ currentUser()?.points }}
-                Điểm Privé)</span>
+              <span class="header__dropdown-tier">{{ currentUser()?.email }}</span>
             </div>
             <div class="header__dropdown-divider"></div>
             <a routerLink="/profile" class="header__dropdown-item" (click)="isUserMenuOpen.set(false)">
               <span class="material-symbols-outlined" aria-hidden="true"
                 style="font-size: 16px; margin-right: 6px;">person</span>
-              <span>Hồ Sơ &amp; Salon Privé</span>
+              <span>Tài Khoản Của Tôi</span>
             </a>
             <a routerLink="/profile" [queryParams]="{tab: 'orders'}" class="header__dropdown-item"
               (click)="isUserMenuOpen.set(false)">
@@ -359,7 +306,7 @@
                 <polyline points="16 17 21 12 16 7"></polyline>
                 <line x1="21" y1="12" x2="9" y2="12"></line>
               </svg>
-              <span>Đăng Xuất (Về Khách Vãng Lai)</span>
+              <span>Đăng Xuất</span>
             </button>
           </div>
           }
@@ -368,16 +315,16 @@
         <!-- Trạng Thái 02: Khách Vãng Lai Chưa Đăng Nhập -->
         <div class="header__guest-auth">
           <button type="button" class="header__guest-login" (click)="openLogin($event)"
-            title="Đăng nhập vào AUTHENTIC Privé">
+            title="Đăng nhập tài khoản AUTHENTIC">
             Đăng Nhập
           </button>
           <button type="button" class="header__guest-register" (click)="openRegister($event)"
-            title="Gia nhập AUTHENTIC Privé Club nhận Voucher 200k">
+            title="Đăng ký tài khoản thành viên AUTHENTIC">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="header__guest-icon">
               <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
               <circle cx="12" cy="7" r="4"></circle>
             </svg>
-            <span>Gia Nhập Privé</span>
+            <span>Đăng Ký</span>
           </button>
         </div>
         }

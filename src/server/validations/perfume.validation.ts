@@ -41,7 +41,6 @@ const PerfumeVariantInputSchema = z.object({
   volumeMl: z.coerce.number().int().min(1, 'Dung tích phải lớn hơn 0'),
   isDecant: z.boolean().optional(),
   price: z.coerce.number().min(0, 'Giá niêm yết không được âm'),
-  salePrice: z.coerce.number().positive('Giá khuyến mãi phải lớn hơn 0').nullable().optional(),
   costPrice: z.coerce.number().min(0).optional(),
   stock: z.coerce.number().int().min(0, 'Tồn kho không được âm').default(20),
   isAvailable: z.boolean().optional().default(true),
@@ -96,19 +95,5 @@ export const UpdatePerfumeSchema = z.object({
     variants: z.array(PerfumeVariantInputSchema).min(1).optional(),
     isFeatured: z.boolean().optional(),
     isActive: z.boolean().optional(),
-  }),
-});
-
-/**
- * Admin cấu hình giá khuyến mãi cho biến thể (ERD Bảng 2.5: volume.sale_price).
- * Gửi `salePrice: null` để gỡ khuyến mãi.
- */
-export const UpdateVariantSalePriceSchema = z.object({
-  params: z.object({
-    id: z.string().min(1, 'ID sản phẩm không được để trống'),
-    variantId: z.string().min(1, 'ID biến thể không được để trống'),
-  }),
-  body: z.object({
-    salePrice: z.number().positive('Giá khuyến mãi phải lớn hơn 0').nullable(),
   }),
 });

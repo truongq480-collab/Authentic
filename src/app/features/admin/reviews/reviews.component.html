@@ -4,7 +4,7 @@
  <div class="admin-reviews__header-left">
  <h1 class="admin-reviews__title font-headline">Đánh Giá Khách Hàng</h1>
  <p class="admin-reviews__subtitle font-body">
- Kiểm duyệt cảm nhận sản phẩm, ảnh thực tế từ đơn hàng đã hoàn tất và phản hồi trực tiếp khách hàng.
+ Kiểm duyệt cảm nhận sản phẩm và ảnh phản hồi thực tế từ đơn hàng đã hoàn tất (ERD Bảng 3.5 &amp; 3.6).
  </p>
  </div>
 
@@ -38,22 +38,22 @@
  </span>
  </article>
 
- <article class="admin-reviews__kpi-card" [class.admin-reviews__kpi-card--alert]="pendingCount() > 0">
- <div class="admin-reviews__kpi-header">
- <span class="admin-reviews__kpi-label">Đang Chờ Duyệt</span>
- <span class="material-symbols-outlined text-amber-600" aria-hidden="true">hourglass_top</span>
- </div>
- <strong class="admin-reviews__kpi-val font-mono">{{ pendingCount() }} bài</strong>
- <span class="admin-reviews__kpi-sub">Cần kiểm duyệt nội dung &amp; hình ảnh</span>
- </article>
-
  <article class="admin-reviews__kpi-card">
  <div class="admin-reviews__kpi-header">
  <span class="admin-reviews__kpi-label">Đang Hiển Thị</span>
  <span class="material-symbols-outlined text-emerald-600" aria-hidden="true">verified</span>
  </div>
- <strong class="admin-reviews__kpi-val font-mono">{{ approvedCount() }} bài</strong>
+ <strong class="admin-reviews__kpi-val font-mono">{{ visibleCount() }} bài</strong>
  <span class="admin-reviews__kpi-sub">Công khai tại trang chi tiết sản phẩm</span>
+ </article>
+
+ <article class="admin-reviews__kpi-card">
+ <div class="admin-reviews__kpi-header">
+ <span class="admin-reviews__kpi-label">Đã Ẩn</span>
+ <span class="material-symbols-outlined text-stone-500" aria-hidden="true">visibility_off</span>
+ </div>
+ <strong class="admin-reviews__kpi-val font-mono">{{ hiddenCount() }} bài</strong>
+ <span class="admin-reviews__kpi-sub">Ẩn cả nội dung và ảnh phản hồi kèm theo</span>
  </article>
  </section>
 
@@ -89,8 +89,7 @@
  [ngModel]="statusFilter()"
  (ngModelChange)="statusFilter.set($event); onFilterChange()">
  <option value="all">Tất cả trạng thái</option>
- <option value="approved">Đã duyệt hiển thị</option>
- <option value="pending">Chờ phê duyệt</option>
+ <option value="active">Đang hiển thị</option>
  <option value="hidden">Đã ẩn khỏi website</option>
  </select>
 
@@ -112,8 +111,7 @@
  @for (rev of pagedReviews(); track rev.id) {
  <article
  class="admin-review-card"
- [class.admin-review-card--pending]="rev.status === 'pending'"
- [class.admin-review-card--hidden]="rev.status === 'hidden'">
+ [class.admin-review-card--hidden]="!rev.isActive">
  <div class="admin-review-card__header">
  <!-- Left: Customer info (Zero fake VIP Gold badge) -->
  <div class="admin-review-card__customer">
@@ -159,10 +157,9 @@
  </div>
  <span
  class="admin-review-card__status-tag"
- [class.admin-review-card__status-tag--approved]="rev.status === 'approved'"
- [class.admin-review-card__status-tag--pending]="rev.status === 'pending'"
- [class.admin-review-card__status-tag--hidden]="rev.status === 'hidden'">
- {{ rev.statusLabel }}
+ [class.admin-review-card__status-tag--approved]="rev.isActive"
+ [class.admin-review-card__status-tag--hidden]="!rev.isActive">
+ {{ rev.isActive ? 'Đang hiển thị' : 'Đã ẩn' }}
  </span>
  </div>
  </div>
@@ -193,31 +190,20 @@
  </div>
  }
 
- @if (rev.adminReply) {
- <div class="admin-review-card__reply-box">
- <div class="admin-review-card__reply-header">
- <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">verified_user</span>
- <strong>Phản hồi từ AUTHENTIC:</strong>
- </div>
- <p class="admin-review-card__reply-text font-body">{{ rev.adminReply }}</p>
- </div>
- }
  </div>
 
  <!-- Actions Bar -->
  <footer class="admin-review-card__actions">
  <div class="admin-review-card__actions-left">
- @if (rev.status === 'pending' || rev.status === 'hidden') {
+ @if (!rev.isActive) {
  <button
  type="button"
  class="admin-review-btn admin-review-btn--approve"
  (click)="approveReview(rev)">
- <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check_circle</span>
- <span>Duyệt Hiển Thị</span>
+ <span class="material-symbols-outlined text-[16px]" aria-hidden="true">visibility</span>
+ <span>Hiện Lại</span>
  </button>
- }
-
- @if (rev.status === 'approved') {
+ } @else {
  <button
  type="button"
  class="admin-review-btn admin-review-btn--hide"
@@ -226,14 +212,6 @@
  <span>Tạm Ẩn</span>
  </button>
  }
-
- <button
- type="button"
- class="admin-review-btn admin-review-btn--reply"
- (click)="openReplyModal(rev)">
- <span class="material-symbols-outlined text-[16px]" aria-hidden="true">reply</span>
- <span>{{ rev.adminReply ? 'Sửa Phản Hồi' : 'Viết Phản Hồi' }}</span>
- </button>
  </div>
 
  <button
@@ -256,59 +234,6 @@
  </app-pagination>
  }
  </section>
-
- <!-- Centered Reply Modal -->
- @if (selectedReviewForReply(); as r) {
- <div class="admin-reviews-modal-backdrop" (click)="closeReplyModal()" role="presentation">
- <div
- class="admin-reviews-modal"
- role="dialog"
- aria-modal="true"
- aria-labelledby="replyModalTitle"
- (click)="$event.stopPropagation()">
- <header class="admin-reviews-modal__header">
- <div>
- <span class="admin-reviews-modal__kicker">PHẢN HỒI KHÁCH HÀNG</span>
- <h3 id="replyModalTitle" class="admin-reviews-modal__title">Phản Hồi Đánh Giá</h3>
- </div>
- <button type="button" class="admin-reviews-modal__close" (click)="closeReplyModal()" aria-label="Đóng">&times;</button>
- </header>
-
- <div class="admin-reviews-modal__body">
- <div class="admin-reviews-modal__review-preview">
- <p class="admin-reviews-modal__author"><strong>{{ r.customerName }}</strong> &bull; <em>{{ r.productName }}</em> ({{ r.rating }}&#9733;)</p>
- <blockquote class="admin-reviews-modal__quote">&ldquo;{{ r.content }}&rdquo;</blockquote>
- </div>
-
- <div class="admin-reviews-modal__field">
- <label for="adminReplyInput" class="admin-reviews-modal__label">
- Nội dung phản hồi chính thức từ cửa hàng:
- </label>
- <textarea
- id="adminReplyInput"
- class="admin-reviews-modal__textarea"
- rows="4"
- placeholder="Nhập lời cảm ơn hoặc tư vấn chi tiết cho khách hàng..."
- [ngModel]="replyText()"
- (ngModelChange)="replyText.set($event)"></textarea>
- </div>
- </div>
-
- <footer class="admin-reviews-modal__footer">
- <button type="button" class="admin-reviews-modal__btn-cancel" (click)="closeReplyModal()">
- Hủy Bỏ
- </button>
- <button
- type="button"
- class="admin-reviews-modal__btn-submit"
- [disabled]="!replyText().trim()"
- (click)="submitReply()">
- Lưu Phản Hồi
- </button>
- </footer>
- </div>
- </div>
- }
 
  <!-- Centered Delete Confirmation Modal (Zero window.confirm) -->
  @if (pendingDeleteReview(); as del) {

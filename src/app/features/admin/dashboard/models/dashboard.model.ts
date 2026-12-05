@@ -33,7 +33,6 @@ export interface VolumeStockAlert {
   volumeMl: number;
   sku: string;
   price: number;
-  salePrice?: number | null;
   stock: number;
   urgency: 'critical' | 'warning' | 'normal';
   urgencyLabel: string;
@@ -48,7 +47,6 @@ export interface ProductLeaderboardItem {
   imageAlt: string;
   isHot: boolean;
   variantsCount: number;
-  onSaleCount: number;
   unitsSold: number;
   volumeMlSold: number;
   ordersCount: number;

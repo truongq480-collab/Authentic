@@ -12,7 +12,6 @@ import {
   GetPerfumeByIdSchema,
   CreatePerfumeSchema,
   UpdatePerfumeSchema,
-  UpdateVariantSalePriceSchema,
 } from '../validations/perfume.validation';
 
 const router = Router();
@@ -37,15 +36,5 @@ router.put('/:id', requireRole(['admin']), validate(UpdatePerfumeSchema), (req, 
 router.delete('/:id', requireRole(['admin']), validate(GetPerfumeByIdSchema), (req, res, next) => {
   perfumeController.deletePerfume(req, res, next);
 });
-
-// Admin cấu hình giá khuyến mãi biến thể (ERD Bảng 2.5: volume.sale_price)
-router.patch(
-  '/:id/variants/:variantId/sale-price',
-  requireRole(['admin']),
-  validate(UpdateVariantSalePriceSchema),
-  (req, res, next) => {
-    perfumeController.updateVariantSalePrice(req, res, next);
-  }
-);
 
 export const perfumeRouter = router;

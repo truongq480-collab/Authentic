@@ -1,15 +1,15 @@
 <div class="home-page">
   <!-- Toast thông báo thêm giỏ hàng thành công -->
   @if (toastMessage()) {
-    <div class="home-toast" role="status" aria-live="polite">
-      <div class="home-toast__icon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="home-toast__svg">
-          <polyline points="20 6 9 17 4 12"></polyline>
-        </svg>
-      </div>
-      <div class="home-toast__text">{{ toastMessage() }}</div>
-      <a routerLink="/cart" class="home-toast__link">Xem giỏ hàng &rarr;</a>
+  <div class="home-toast" role="status" aria-live="polite">
+    <div class="home-toast__icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="home-toast__svg">
+        <polyline points="20 6 9 17 4 12"></polyline>
+      </svg>
     </div>
+    <div class="home-toast__text">{{ toastMessage() }}</div>
+    <a routerLink="/cart" class="home-toast__link">Xem giỏ hàng &rarr;</a>
+  </div>
   }
 
   <!-- ========================================================================= -->
@@ -26,22 +26,28 @@
           </h1>
 
           <p class="editorial-hero__desc">
-            Chúng tôi san chiết từng ống 10ml từ chai gốc nguyên bản bằng xi-lanh áp suất y khoa. Trải nghiệm mùi hương chân thật trên da trọn một tuần trước khi bạn quyết định đầu tư một chai Fullbox đắt đỏ.
+            Chúng tôi san chiết từng ống 10ml từ chai gốc nguyên bản bằng xi-lanh áp suất y khoa. Trải nghiệm mùi hương
+            chân thật trên da trọn một tuần trước khi bạn quyết định đầu tư một chai Fullbox đắt đỏ.
           </p>
 
           <!-- Dual Call to Actions -->
           <div class="editorial-hero__actions">
             <a routerLink="/products" class="btn-obsidian editorial-hero__btn-primary">
-              <span>Khám phá Bộ Sưu Tập</span>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="editorial-hero__btn-arrow">
+              <span>Khám phá Sản phẩm</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                class="editorial-hero__btn-arrow">
                 <line x1="5" y1="12" x2="19" y2="12"></line>
                 <polyline points="12 5 19 12 12 19"></polyline>
               </svg>
             </a>
 
-            <a [routerLink]="['/products']" [queryParams]="{ size: '10ml' }" class="btn-white editorial-hero__btn-secondary">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="editorial-hero__btn-icon">
-                <path d="M10 2v6.29a3 3 0 0 0 .88 2.12L19 18.5a3 3 0 0 1-2.12 5.12H7.12A3 3 0 0 1 5 18.5l8.12-8.09A3 3 0 0 0 14 8.29V2"></path>
+            <a [routerLink]="['/products']" [queryParams]="{ size: '10ml' }"
+              class="btn-white editorial-hero__btn-secondary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                class="editorial-hero__btn-icon">
+                <path
+                  d="M10 2v6.29a3 3 0 0 0 .88 2.12L19 18.5a3 3 0 0 1-2.12 5.12H7.12A3 3 0 0 1 5 18.5l8.12-8.09A3 3 0 0 0 14 8.29V2">
+                </path>
                 <line x1="8" y1="2" x2="16" y2="2"></line>
               </svg>
               <span>Thử Mẫu Chiết Từ 180k</span>
@@ -61,8 +67,8 @@
             </div>
             <div class="editorial-hero__meta-divider"></div>
             <div class="editorial-hero__meta-col">
-              <span class="editorial-hero__meta-num">30 Ngày</span>
-              <span class="editorial-hero__meta-label">Khấu trừ trọn tiền lên Fullbox</span>
+              <span class="editorial-hero__meta-num">Chính Hãng</span>
+              <span class="editorial-hero__meta-label">Đầy đủ tem nhãn &amp; hóa đơn</span>
             </div>
           </div>
         </div>
@@ -71,20 +77,17 @@
         <div class="editorial-hero__mosaic">
           <!-- Ảnh chính 4:5 Baccarat 540 trên đá travertine (LCP Priority) -->
           <div class="editorial-hero__main-frame">
-            <img
-              [ngSrc]="heroMainImage"
-              alt="Baccarat Rouge 540 Extrait de Parfum trên đá Travertine"
-              class="editorial-hero__main-img"
-              fill
-              priority
-            />
+            <img [ngSrc]="heroMainImage" alt="Baccarat Rouge 540 Extrait de Parfum trên đá Travertine"
+              class="editorial-hero__main-img" fill priority />
 
             <!-- Floating Olfactory Badge -->
             <div class="editorial-hero__floating-card">
               <div class="editorial-hero__floating-left">
                 <span class="editorial-hero__floating-icon-box">
                   <svg viewBox="0 0 24 24" fill="currentColor" class="editorial-hero__floating-svg">
-                    <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"></path>
+                    <path
+                      d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z">
+                    </path>
                   </svg>
                 </span>
                 <div class="editorial-hero__floating-text">
@@ -101,12 +104,8 @@
 
           <!-- Staggered Accent Visual (Xoay 2.5 độ ở góc trên phải) -->
           <div class="editorial-hero__accent-frame">
-            <img
-              [ngSrc]="heroAccentImage"
-              alt="Ống chiết thủy tinh nghệ nhân phun sương"
-              class="editorial-hero__accent-img"
-              fill
-            />
+            <img [ngSrc]="heroAccentImage" alt="Ống chiết thủy tinh nghệ nhân phun sương"
+              class="editorial-hero__accent-img" fill />
           </div>
         </div>
       </div>
@@ -116,144 +115,26 @@
     <div class="trust-perks container">
       <div class="trust-perks__grid">
         @for (perk of craftPerks; track perk.id) {
-          <div class="trust-perks__item">
-            <div class="trust-perks__icon-box">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="trust-perks__icon">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                <polyline points="9 12 11 14 15 10"></polyline>
-              </svg>
-            </div>
-            <div class="trust-perks__content">
-              <h4 class="trust-perks__title">{{ perk.title }}</h4>
-              <p class="trust-perks__desc">{{ perk.detail }}</p>
-              <span class="trust-perks__provenance">{{ perk.provenance }}</span>
-            </div>
+        <div class="trust-perks__item">
+          <div class="trust-perks__icon-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="trust-perks__icon">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              <polyline points="9 12 11 14 15 10"></polyline>
+            </svg>
           </div>
+          <div class="trust-perks__content">
+            <h4 class="trust-perks__title">{{ perk.title }}</h4>
+            <p class="trust-perks__desc">{{ perk.detail }}</p>
+            <span class="trust-perks__provenance">{{ perk.provenance }}</span>
+          </div>
+        </div>
         }
       </div>
     </div>
   </section>
 
   <!-- ========================================================================= -->
-  <!-- 2. BÀN ĐÀM HƯƠNG CÙNG SOMMELIER (PERSONALIZED HUMAN CONSULTATION)        -->
-  <!-- ========================================================================= -->
-  <section class="sommelier-desk">
-    <div class="container">
-      <div class="sommelier-desk__inner">
-        <!-- Khung trò chuyện tư vấn mùi hương -->
-        <div class="sommelier-desk__card">
-          <!-- BƯỚC 1: Chọn Hoàn Cảnh / Bối Cảnh Sử Dụng -->
-          @if (sommelierStep() === 1) {
-            <div class="sommelier-desk__content">
-              <h2 class="sommelier-desk__question">{{ sommelierSteps[0].question }}</h2>
-              <p class="sommelier-desk__helper">{{ sommelierSteps[0].helper }}</p>
-
-              <div class="sommelier-desk__options-grid">
-                @for (opt of sommelierSteps[0].options; track opt.id) {
-                  <button
-                    type="button"
-                    class="sommelier-desk__option-btn"
-                    (click)="onSelectOccasion(opt.familyKey)"
-                  >
-                    <strong class="sommelier-desk__option-label">{{ opt.label }}</strong>
-                    <span class="sommelier-desk__option-sub">{{ opt.sublabel }}</span>
-                  </button>
-                }
-              </div>
-            </div>
-          }
-
-          <!-- BƯỚC 2: Chọn Tông Nốt Hương Yêu Thích -->
-          @if (sommelierStep() === 2) {
-            <div class="sommelier-desk__content">
-              <h2 class="sommelier-desk__question">{{ sommelierSteps[1].question }}</h2>
-              <p class="sommelier-desk__helper">{{ sommelierSteps[1].helper }}</p>
-
-              <div class="sommelier-desk__options-grid">
-                @for (opt of sommelierSteps[1].options; track opt.id) {
-                  <button
-                    type="button"
-                    class="sommelier-desk__option-btn"
-                    (click)="onSelectNoteMood(opt.familyKey)"
-                  >
-                    <strong class="sommelier-desk__option-label">{{ opt.label }}</strong>
-                    <span class="sommelier-desk__option-sub">{{ opt.sublabel }}</span>
-                  </button>
-                }
-              </div>
-
-              <div class="sommelier-desk__back-row">
-                <button type="button" class="sommelier-desk__back-btn" (click)="sommelierStep.set(1)">
-                  &larr; Quay lại câu hỏi trước
-                </button>
-              </div>
-            </div>
-          }
-
-          <!-- BƯỚC 3: Kết Quả & Lời Bình Chân Thật Của Chuyên Gia -->
-          @if (sommelierStep() === 3 && recommendedPerfume(); as rec) {
-            <div class="sommelier-desk__content sommelier-desk__result">
-              <div class="sommelier-desk__result-grid">
-                <div class="sommelier-desk__result-media">
-                  <img
-                    [src]="rec.image"
-                    [alt]="rec.name"
-                    class="sommelier-desk__result-img"
-                  />
-                  <span class="sommelier-desk__result-badge">Chai khuyên dùng cho bạn</span>
-                </div>
-
-                <div class="sommelier-desk__result-info">
-                  <span class="sommelier-desk__result-brand">{{ rec.brand }}</span>
-                  <h3 class="sommelier-desk__result-title">{{ rec.name }}</h3>
-                  <p class="sommelier-desk__result-notes">
-                    <strong>Nốt hương nổi bật:</strong> {{ rec.notes }}
-                  </p>
-
-                  <!-- Lời khuyên thẳng thắn từ Sommelier -->
-                  @if (rec.honestWarning) {
-                    <div class="sommelier-desk__warning-box">
-                      <div class="sommelier-desk__warning-icon">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="sommelier-desk__quill-svg">
-                          <path d="M12 20h9"></path>
-                          <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
-                        </svg>
-                      </div>
-                      <div class="sommelier-desk__warning-text">
-                        <strong>Lời dặn dò từ Chuyên gia thẩm hương:</strong>
-                        <p>{{ rec.honestWarning }}</p>
-                      </div>
-                    </div>
-                  }
-
-                  <div class="sommelier-desk__result-actions">
-                    <button
-                      type="button"
-                      class="btn-obsidian sommelier-desk__btn-add"
-                      (click)="onAddToCart(rec, 'decant', $event)"
-                    >
-                      <span>Thử ống chiết 10ml ({{ rec.decantPrice | currencyVnd }})</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      class="btn-outline sommelier-desk__btn-restart"
-                      (click)="resetSommelier()"
-                    >
-                      <span>Thử gu khác &olarr;</span>
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          }
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ========================================================================= -->
-  <!-- 3. DANH MỤC NỔI BẬT (CATEGORIES SPOTLIGHT)                                -->
+  <!-- 2. DANH MỤC NỔI BẬT (CATEGORIES SPOTLIGHT)                                -->
   <!-- ========================================================================= -->
   <section class="cat-spotlight" appScrollReveal>
     <div class="container">
@@ -262,32 +143,35 @@
           <h2 class="cat-spotlight__title">Không Gian Thưởng Hương</h2>
         </div>
         <p class="cat-spotlight__desc">
-          Mỗi danh mục là một không gian khứu giác biệt lập, được tinh tuyển để đồng điệu với khí chất và phong cách sống của bạn.
+          Mỗi danh mục là một không gian khứu giác biệt lập, được tinh tuyển để đồng điệu với khí chất và phong cách
+          sống của bạn.
         </p>
       </div>
 
       <div class="cat-spotlight__grid">
         @for (cat of categories(); track cat.id) {
-          <a [routerLink]="cat.route ? [cat.route] : ['/products']" [queryParams]="cat.queryParam" class="cat-spotlight__card">
-            <div class="cat-spotlight__media">
-              <img [ngSrc]="cat.image" [alt]="cat.name" class="cat-spotlight__img" fill />
-              <div class="cat-spotlight__overlay"></div>
-              @if (cat.tag) {
-                <span class="cat-spotlight__badge">{{ cat.tag }}</span>
-              }
+        <a [routerLink]="cat.route ? [cat.route] : ['/products']" [queryParams]="cat.queryParam"
+          class="cat-spotlight__card">
+          <div class="cat-spotlight__media">
+            <img [ngSrc]="cat.image" [alt]="cat.name" class="cat-spotlight__img" fill />
+            <div class="cat-spotlight__overlay"></div>
+            @if (cat.tag) {
+            <span class="cat-spotlight__badge">{{ cat.tag }}</span>
+            }
+          </div>
+          <div class="cat-spotlight__info">
+            <h3 class="cat-spotlight__name">{{ cat.name }}</h3>
+            <p class="cat-spotlight__subtitle">{{ cat.subtitle }}</p>
+            <div class="cat-spotlight__cta">
+              <span>{{ cat.countCta }}</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                class="cat-spotlight__cta-arrow">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
             </div>
-            <div class="cat-spotlight__info">
-              <h3 class="cat-spotlight__name">{{ cat.name }}</h3>
-              <p class="cat-spotlight__subtitle">{{ cat.subtitle }}</p>
-              <div class="cat-spotlight__cta">
-                <span>{{ cat.countCta }}</span>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="cat-spotlight__cta-arrow">
-                  <line x1="5" y1="12" x2="19" y2="12"></line>
-                  <polyline points="12 5 19 12 12 19"></polyline>
-                </svg>
-              </div>
-            </div>
-          </a>
+          </div>
+        </a>
         }
       </div>
     </div>
@@ -305,36 +189,20 @@
 
         <!-- Filter Pills -->
         <div class="bestsellers__tabs">
-          <button
-            type="button"
-            class="bestsellers__tab"
-            [class.bestsellers__tab--active]="activeFilter() === 'all'"
-            (click)="setFilter('all')"
-          >
+          <button type="button" class="bestsellers__tab" [class.bestsellers__tab--active]="activeFilter() === 'all'"
+            (click)="setFilter('all')">
             Tất cả
           </button>
-          <button
-            type="button"
-            class="bestsellers__tab"
-            [class.bestsellers__tab--active]="activeFilter() === 'woody'"
-            (click)="setFilter('woody')"
-          >
+          <button type="button" class="bestsellers__tab" [class.bestsellers__tab--active]="activeFilter() === 'woody'"
+            (click)="setFilter('woody')">
             Gỗ &amp; Da Thuộc
           </button>
-          <button
-            type="button"
-            class="bestsellers__tab"
-            [class.bestsellers__tab--active]="activeFilter() === 'amber'"
-            (click)="setFilter('amber')"
-          >
+          <button type="button" class="bestsellers__tab" [class.bestsellers__tab--active]="activeFilter() === 'amber'"
+            (click)="setFilter('amber')">
             Hổ Phách &amp; Vani
           </button>
-          <button
-            type="button"
-            class="bestsellers__tab"
-            [class.bestsellers__tab--active]="activeFilter() === 'fresh'"
-            (click)="setFilter('fresh')"
-          >
+          <button type="button" class="bestsellers__tab" [class.bestsellers__tab--active]="activeFilter() === 'fresh'"
+            (click)="setFilter('fresh')">
             Tươi Mát &amp; Biển
           </button>
         </div>
@@ -343,99 +211,99 @@
       <!-- Specialized Stitch Bestseller Cards Grid -->
       <div class="bestsellers__grid">
         @for (item of filteredBestsellers(); track item.id) {
-          <article class="bestseller-card" (click)="navigateToProduct(item)">
-            <!-- Khung ảnh sản phẩm -->
-            <div class="bestseller-card__media">
-              <img [ngSrc]="item.image" [alt]="item.name" class="bestseller-card__img" fill />
+        <article class="bestseller-card" (click)="navigateToProduct(item)">
+          <!-- Khung ảnh sản phẩm -->
+          <div class="bestseller-card__media">
+            <img [ngSrc]="item.image" [alt]="item.name" class="bestseller-card__img" fill />
 
-              <!-- Badges -->
-              <div class="bestseller-card__badges">
-                <span class="bestseller-card__badge bestseller-card__badge--dark">{{ item.badges[0] }}</span>
-                @if (item.badges[1]) {
-                  <span class="bestseller-card__badge bestseller-card__badge--gold">{{ item.badges[1] }}</span>
-                }
-              </div>
-
-              <!-- Nút Favorite -->
-              <button
-                type="button"
-                class="bestseller-card__fav-btn"
-                [class.bestseller-card__fav-btn--active]="isFavorite(item.id)"
-                (click)="toggleFavorite(item.id, $event)"
-                [attr.aria-label]="'Thêm ' + item.name + ' vào danh sách yêu thích'"
-                title="Thêm vào yêu thích"
-              >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="bestseller-card__fav-icon">
-                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-                </svg>
-              </button>
-
-              <!-- Quick-Add Volume Tray 1:3 đồng bộ với Bộ Sưu Tập -->
-              <div class="bestseller-card__hover-actions bestseller-card__hover-actions--volumes" (click)="$event.stopPropagation()">
-                <app-quick-add-tray
-                  [variants]="item.variants || []"
-                  [productName]="item.name"
-                  (addVariant)="onQuickAddBestsellerVariant(item, $event)"
-                />
-              </div>
-            </div>
-
-            <!-- Nội dung chi tiết sản phẩm -->
-            <div class="bestseller-card__body">
-              <span class="bestseller-card__brand">{{ item.brand }}</span>
-              <h4 class="bestseller-card__title">{{ item.name }}</h4>
-              <p class="bestseller-card__notes">{{ item.notes }}</p>
-
-              <!-- Ghi chú thẩm hương riêng của từng chai -->
-              @if (item.honestWarning) {
-                <div class="bestseller-card__warning">
-                  <span class="bestseller-card__warning-badge">Ghi chú thẩm hương</span>
-                  <p class="bestseller-card__warning-text">{{ item.honestWarning }}</p>
-                </div>
+            <!-- Badges -->
+            <div class="bestseller-card__badges">
+              <span class="bestseller-card__badge bestseller-card__badge--dark">{{ item.badges[0] }}</span>
+              @if (item.badges[1]) {
+              <span class="bestseller-card__badge bestseller-card__badge--gold">{{ item.badges[1] }}</span>
               }
+            </div>
 
-              <!-- Đánh giá sao -->
-              <div class="bestseller-card__rating">
-                <div class="bestseller-card__stars" aria-hidden="true">★★★★★</div>
-                @if (item.reviewCount > 0) {
-                  <span class="bestseller-card__reviews">{{ item.rating }} ({{ item.reviewCount }} đánh giá)</span>
-                } @else {
-                  <span class="bestseller-card__reviews">{{ item.rating }} · Chiết chuẩn salon</span>
-                }
+            <!-- Nút Favorite -->
+            <button type="button" class="bestseller-card__fav-btn"
+              [class.bestseller-card__fav-btn--active]="isFavorite(item.id)" (click)="toggleFavorite(item.id, $event)"
+              [attr.aria-label]="'Thêm ' + item.name + ' vào danh sách yêu thích'" title="Thêm vào yêu thích">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                class="bestseller-card__fav-icon">
+                <path
+                  d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z">
+                </path>
+              </svg>
+            </button>
+
+            <!-- Quick-Add Volume Tray 1:3 đồng bộ với Bộ Sưu Tập -->
+            <div class="bestseller-card__hover-actions bestseller-card__hover-actions--volumes"
+              (click)="$event.stopPropagation()">
+              <app-quick-add-tray [variants]="item.variants || []" [productName]="item.name"
+                (addVariant)="onQuickAddBestsellerVariant(item, $event)" />
+            </div>
+          </div>
+
+          <!-- Nội dung chi tiết sản phẩm -->
+          <div class="bestseller-card__body">
+            <span class="bestseller-card__brand">{{ item.brand }}</span>
+            <h4 class="bestseller-card__title">{{ item.name }}</h4>
+            <p class="bestseller-card__notes">{{ item.notes }}</p>
+
+            <!-- Ghi chú thẩm hương riêng của từng chai -->
+            @if (item.honestWarning) {
+            <div class="bestseller-card__warning">
+              <span class="bestseller-card__warning-badge">Ghi chú thẩm hương</span>
+              <p class="bestseller-card__warning-text">{{ item.honestWarning }}</p>
+            </div>
+            }
+
+            <!-- Đánh giá sao -->
+            <div class="bestseller-card__rating">
+              <div class="bestseller-card__stars" aria-hidden="true">★★★★★</div>
+              @if (item.reviewCount > 0) {
+              <span class="bestseller-card__reviews">{{ item.rating }} ({{ item.reviewCount }} đánh giá)</span>
+              } @else {
+              <span class="bestseller-card__reviews">{{ item.rating }} · Chiết chuẩn salon</span>
+              }
+            </div>
+
+            <!-- Price Tier Distinction Box (Chiết 10ml vs Fullbox cạnh nhau) -->
+            <div class="bestseller-card__price-box">
+              <div class="bestseller-card__price-tier" (click)="onAddToCart(item, 'decant', $event)"
+                title="Nhấn để chọn mua chiết 10ml">
+                <span class="bestseller-card__tier-label">{{ item.decantLabel }}</span>
+                <strong class="bestseller-card__tier-val bestseller-card__tier-val--gold">
+                  {{ item.decantPrice | currencyVnd }}
+                </strong>
               </div>
 
-              <!-- Price Tier Distinction Box (Chiết 10ml vs Fullbox cạnh nhau) -->
-              <div class="bestseller-card__price-box">
-                <div class="bestseller-card__price-tier" (click)="onAddToCart(item, 'decant', $event)" title="Nhấn để chọn mua chiết 10ml">
-                  <span class="bestseller-card__tier-label">{{ item.decantLabel }}</span>
-                  <strong class="bestseller-card__tier-val bestseller-card__tier-val--gold">
-                    {{ item.decantPrice | currencyVnd }}
-                  </strong>
-                </div>
+              <div class="bestseller-card__tier-divider"></div>
 
-                <div class="bestseller-card__tier-divider"></div>
-
-                <div class="bestseller-card__price-tier bestseller-card__price-tier--right" (click)="onAddToCart(item, 'fullbox', $event)" title="Nhấn để chọn mua Fullbox">
-                  <span class="bestseller-card__tier-label">{{ item.fullboxLabel }}</span>
-                  <strong class="bestseller-card__tier-val">
-                    {{ item.fullboxPrice | currencyVnd }}
-                  </strong>
-                </div>
+              <div class="bestseller-card__price-tier bestseller-card__price-tier--right"
+                (click)="onAddToCart(item, 'fullbox', $event)" title="Nhấn để chọn mua Fullbox">
+                <span class="bestseller-card__tier-label">{{ item.fullboxLabel }}</span>
+                <strong class="bestseller-card__tier-val">
+                  {{ item.fullboxPrice | currencyVnd }}
+                </strong>
               </div>
             </div>
-          </article>
-        } @empty {
-          <div class="bestsellers__empty col-span-full py-12 text-center text-stone-500">
-            <p>Đang đồng bộ danh mục nước hoa từ máy chủ...</p>
           </div>
+        </article>
+        } @empty {
+        <div class="bestsellers__empty col-span-full py-12 text-center text-stone-500">
+          <p>Đang đồng bộ danh mục nước hoa từ máy chủ...</p>
+        </div>
         }
       </div>
 
       <!-- Big CTA to Decant Collection -->
       <div class="bestsellers__cta-wrap">
         <a [routerLink]="['/products']" [queryParams]="{ size: '10ml' }" class="bestsellers__cta-btn">
-          <span>Xem Toàn Bộ {{ totalCatalogCount() > 0 ? totalCatalogCount() + ' Tuyệt Tác' : 'Bộ Sưu Tập' }} Chiết 10ml Chính Hãng</span>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="bestsellers__cta-arrow" aria-hidden="true">
+          <span>Xem Toàn Bộ {{ totalCatalogCount() > 0 ? totalCatalogCount() + ' Tuyệt Tác' : 'Bộ Sưu Tập' }} Chiết 10ml
+            Chính Hãng</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="bestsellers__cta-arrow"
+            aria-hidden="true">
             <line x1="5" y1="12" x2="19" y2="12"></line>
             <polyline points="12 5 19 12 12 19"></polyline>
           </svg>
@@ -445,430 +313,81 @@
   </section>
 
   <!-- ========================================================================= -->
-  <!-- 4B. CÔNG CỤ TƯƠNG TÁC SỐNG: ƯỚC TÍNH NGÀY THƯỞNG HƯƠNG & GIÁ MỖI NHÁT XỊT -->
+  <!-- 4. THƯƠNG HIỆU NỔI BẬT (FEATURED BRANDS)                                   -->
   <!-- ========================================================================= -->
-  @if (calcSelectedProduct(); as calcProd) {
-    @let metrics = calcMetrics();
-    <section class="atelier-calc" appScrollReveal [appScrollRevealDelay]="40" aria-label="Công cụ ước tính số ngày dùng và chi phí mỗi ngày">
-      <div class="container">
-        <div class="atelier-calc__shell">
-          <div class="atelier-calc__controls">
-            <h2 class="atelier-calc__title">Ước Tính Số Ngày Thưởng Hương</h2>
-            <p class="atelier-calc__desc">
-              Chọn một chai bạn muốn thử và tần suất xịt hằng ngày để xem số ngày sử dụng thực tế cùng chi phí cho mỗi lần ra khỏi cửa.
-            </p>
-
-            <!-- Chọn sản phẩm -->
-            <div class="atelier-calc__group">
-              <label class="atelier-calc__label" for="atelierCalcProduct">Tác phẩm nước hoa</label>
-              <select
-                id="atelierCalcProduct"
-                class="atelier-calc__select"
-                [ngModel]="calcProd.id"
-                (ngModelChange)="calcProductId.set($event)"
-              >
-                @for (p of bestsellersList(); track p.id) {
-                  <option [value]="p.id">{{ p.brand }} — {{ p.name }}</option>
-                }
-              </select>
-            </div>
-
-            <!-- Chọn dung tích -->
-            <div class="atelier-calc__group">
-              <span class="atelier-calc__label">Dung tích muốn thử</span>
-              <div class="atelier-calc__btn-row" role="group" aria-label="Chọn dung tích">
-                @for (ml of calcVolumeOptions; track ml) {
-                  <button
-                    type="button"
-                    class="atelier-calc__chip"
-                    [class.atelier-calc__chip--active]="calcVolumeMl() === ml"
-                    (click)="calcVolumeMl.set(ml)"
-                  >
-                    {{ ml >= 100 ? 'Fullbox' : ml + 'ml' }}
-                  </button>
-                }
-              </div>
-            </div>
-
-            <!-- Chọn số nhát xịt / ngày -->
-            <div class="atelier-calc__group">
-              <span class="atelier-calc__label">Tần suất xịt mỗi ngày</span>
-              <div class="atelier-calc__btn-row" role="group" aria-label="Số nhát xịt mỗi ngày">
-                @for (sp of calcSprayOptions; track sp) {
-                  <button
-                    type="button"
-                    class="atelier-calc__chip"
-                    [class.atelier-calc__chip--active]="calcSpraysPerDay() === sp"
-                    (click)="calcSpraysPerDay.set(sp)"
-                  >
-                    {{ sp }} nhát/ngày
-                  </button>
-                }
-              </div>
-            </div>
-          </div>
-
-          <!-- Bảng readout con số trực tiếp (tabular-nums) -->
-          <div class="atelier-calc__readout">
-            <div class="atelier-calc__product-head">
-              <img [src]="calcProd.thumbnail || calcProd.images[0]" [alt]="calcProd.name" class="atelier-calc__thumb" width="56" height="70" />
-              <div class="atelier-calc__product-meta">
-                <span class="atelier-calc__brand">{{ calcProd.brand }}</span>
-                <strong class="atelier-calc__name">{{ calcProd.name }}</strong>
-                <span class="atelier-calc__vol">{{ metrics.isFullbox ? 'Chai Fullbox ' + metrics.volumeMl + 'ml' : 'Ống chiết ' + metrics.volumeMl + 'ml' }} &middot; {{ metrics.price | currencyVnd }}</span>
-              </div>
-            </div>
-
-            <div class="atelier-calc__stats">
-              <div class="atelier-calc__stat">
-                <span class="atelier-calc__stat-label">Tổng số nhát xịt</span>
-                <strong class="atelier-calc__stat-val">~{{ metrics.totalSprays | number }} nhát</strong>
-              </div>
-              <div class="atelier-calc__stat">
-                <span class="atelier-calc__stat-label">Thời gian sử dụng</span>
-                <strong class="atelier-calc__stat-val">~{{ metrics.wearDays | number }} ngày</strong>
-              </div>
-              <div class="atelier-calc__stat">
-                <span class="atelier-calc__stat-label">Chi phí mỗi ngày</span>
-                <strong class="atelier-calc__stat-val atelier-calc__stat-val--accent">{{ metrics.costPerDay | currencyVnd }}</strong>
-              </div>
-              <div class="atelier-calc__stat">
-                <span class="atelier-calc__stat-label">Giá mỗi nhát xịt</span>
-                <strong class="atelier-calc__stat-val">{{ metrics.costPerSpray | currencyVnd }}</strong>
-              </div>
-            </div>
-
-            @if (!metrics.isFullbox && metrics.blindBuySaved > 0) {
-              <p class="atelier-calc__savings">
-                Thay vì mua mù chai gốc ngay, bạn giữ lại <strong>{{ metrics.blindBuySaved | currencyVnd }}</strong> và vẫn được khấu trừ 100% tiền chiết nếu nâng cấp trong 30 ngày.
-              </p>
-            }
-
-            <div class="atelier-calc__actions">
-              <button type="button" class="btn-obsidian atelier-calc__cta" (click)="onAddCalcToCart()">
-                Thêm {{ metrics.isFullbox ? 'Fullbox' : 'Chiết ' + metrics.volumeMl + 'ml' }} ({{ metrics.price | currencyVnd }})
-              </button>
-              <a [routerLink]="['/products', calcProd.id]" class="atelier-calc__link">Xem diễn tiến 3 tầng hương &rarr;</a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  }
-
-  <!-- ========================================================================= -->
-  <!-- 5. KHAY PHỐI HỘP KHÁM PHÁ 3X10ML (THE BESPOKE COFFRET TRAY)               -->
-  <!-- ========================================================================= -->
-  <section class="discovery-tray" appScrollReveal [appScrollRevealDelay]="40">
+  @if (brandsList().length > 0) {
+  <section class="brands-showcase">
     <div class="container">
-      <div class="discovery-tray__header">
-        <h2 class="discovery-tray__title">Tự Phối Hộp Thử Hương 3 Chai 10ml</h2>
-        <p class="discovery-tray__desc">
-          Gắp 3 mùi hương bạn tò mò nhất vào khay nhung. Tiết kiệm ngay 15% tổng giá trị và nhận kèm thiệp chúc mừng dập sáp niêm phong thủ công.
+      <div class="brands-showcase__header">
+        <h2 class="brands-showcase__title">Các Nhà Nước Hoa Hàng Đầu</h2>
+        <p class="brands-showcase__desc">
+          Hợp tác và nhập khẩu chính ngạch từ các biểu tượng chế tác hương thơm danh giá bậc nhất thế giới.
         </p>
       </div>
 
-      <div class="discovery-tray__body">
-        <!-- Khay nhung 3 khe cắm ống chiết -->
-        <div class="discovery-tray__board">
-          <div class="discovery-tray__slots-grid">
-            @for (slot of coffretSlots(); track $index; let idx = $index) {
-              <div class="coffret-slot" [class.coffret-slot--filled]="slot !== null">
-                @if (slot) {
-                  <button
-                    type="button"
-                    class="coffret-slot__remove-btn"
-                    (click)="removeFromCoffret(idx)"
-                    title="Gỡ chai này khỏi khay"
-                    aria-label="Gỡ chai này khỏi khay"
-                  >
-                    &times;
-                  </button>
-                  <img [src]="slot.image" [alt]="slot.name" class="coffret-slot__img" />
-                  <div class="coffret-slot__meta">
-                    <span class="coffret-slot__brand">{{ slot.brand }}</span>
-                    <strong class="coffret-slot__name">{{ slot.name }}</strong>
-                    <span class="coffret-slot__price">10ml · {{ slot.decantPrice | currencyVnd }}</span>
-                  </div>
-                } @else {
-                  <div class="coffret-slot__empty">
-                    <div class="coffret-slot__empty-icon">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="coffret-slot__plus-svg">
-                        <line x1="12" y1="5" x2="12" y2="19"></line>
-                        <line x1="5" y1="12" x2="19" y2="12"></line>
-                      </svg>
-                    </div>
-                    <span class="coffret-slot__empty-label">Khe cắm ống {{ idx + 1 }}</span>
-                    <span class="coffret-slot__empty-hint">Chọn chai bên dưới</span>
-                  </div>
-                }
-              </div>
-            }
-          </div>
-
-          <!-- Thanh tổng hợp & Nút đặt hộp combo -->
-          <div class="discovery-tray__summary-bar">
-            <div class="discovery-tray__summary-left">
-              <div class="discovery-tray__progress">
-                Đã chọn: <strong>{{ coffretFilledCount() }}/3 chai</strong>
-              </div>
-              <div class="discovery-tray__pricing">
-                @if (coffretFilledCount() === 3) {
-                  <span class="discovery-tray__old-price">{{ coffretOriginalTotal() | currencyVnd }}</span>
-                  <strong class="discovery-tray__combo-price">{{ coffretFinalPrice() | currencyVnd }}</strong>
-                  <span class="discovery-tray__discount-tag">Tiết kiệm {{ coffretSavings() | currencyVnd }} (-15%)</span>
-                } @else {
-                  <span class="discovery-tray__pending-note">Chọn đủ 3 chai để kích hoạt ưu đãi -15% &amp; Hộp nhung</span>
-                }
-              </div>
-            </div>
-
-            <button
-              type="button"
-              class="discovery-tray__cta-btn"
-              [disabled]="coffretFilledCount() < 3"
-              [class.discovery-tray__cta-btn--ready]="coffretFilledCount() === 3"
-              (click)="addCoffretBoxToCart()"
-            >
-              @if (coffretFilledCount() === 3) {
-                <span>Đưa Hộp Khám Phá Vào Giỏ Hàng &rarr;</span>
-              } @else {
-                <span>Vui lòng chọn đủ 3 chai (còn thiếu {{ 3 - coffretFilledCount() }})</span>
-              }
-            </button>
-          </div>
-
-          <!-- Thanh thông báo trạng thái & tương tác của khay (Interactive Feedback Bar) -->
-          <div
-            class="discovery-tray__feedback-bar"
-            [class.discovery-tray__feedback-bar--info]="coffretFeedback().type === 'info'"
-            [class.discovery-tray__feedback-bar--success]="coffretFeedback().type === 'success'"
-            [class.discovery-tray__feedback-bar--warn]="coffretFeedback().type === 'warn'"
-            [class.discovery-tray__feedback-bar--remove]="coffretFeedback().type === 'remove'"
-            role="status"
-          >
-            <div class="discovery-tray__feedback-left">
-              <span class="material-symbols-outlined discovery-tray__feedback-icon" aria-hidden="true">
-                {{ coffretFeedback().icon }}
-              </span>
-              <div class="discovery-tray__feedback-content">
-                <strong class="discovery-tray__feedback-title">{{ coffretFeedback().title }}</strong>
-                <p class="discovery-tray__feedback-msg">{{ coffretFeedback().message }}</p>
-              </div>
-            </div>
-
-            @if (coffretFilledCount() > 0) {
-              <button
-                type="button"
-                class="discovery-tray__feedback-clear-btn"
-                (click)="clearCoffret()"
-                title="Làm trống khay để chọn lại từ đầu"
-              >
-                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">delete_sweep</span>
-                <span>Làm trống khay</span>
-              </button>
-            }
-          </div>
-        </div>
-
-        <!-- Danh sách các chai chiết để gắp vào khay -->
-        <div class="discovery-tray__selector">
-          <div class="discovery-tray__selector-header">
-            <div class="discovery-tray__selector-meta">
-              <h3 class="discovery-tray__selector-title">Tuyển Chọn 6 Kiệt Tác San Chiết (Khay 3x10ml)</h3>
-              <p class="discovery-tray__selector-sub">
-                Tự do chọn 3 mùi hương theo ý muốn hoặc kích hoạt nhanh các bộ phối phong cách:
-              </p>
-            </div>
-
-            <!-- 3 Bộ Gợi Ý Set Sẵn Đa Dạng Theo Bối Cảnh -->
-            <div class="discovery-tray__presets-group" role="group" aria-label="Bộ gợi ý phối hương theo chủ đề">
-              @for (preset of starterPresets(); track preset.key) {
-                <button
-                  type="button"
-                  class="discovery-tray__preset-btn"
-                  [class.discovery-tray__preset-btn--active]="activePreset() === preset.key"
-                  (click)="applyStarterPreset(preset.key)"
-                  [title]="preset.desc"
-                >
-                  <strong class="discovery-tray__preset-badge">{{ preset.badge }}</strong>
-                  <span class="discovery-tray__preset-desc">{{ preset.desc }}</span>
-                </button>
-              }
-            </div>
-          </div>
-
-          <div class="discovery-tray__pills-row">
-            @for (item of bestsellersList(); track item.id) {
-              @let vibe = getProductVibe(item.id);
-              <button
-                type="button"
-                class="coffret-pill"
-                [class.coffret-pill--selected]="isInCoffret(item.id)"
-                (click)="addToCoffret(item)"
-                [attr.aria-pressed]="isInCoffret(item.id)"
-                [title]="isInCoffret(item.id) ? 'Bấm để gỡ chai này khỏi khay' : 'Bấm để thêm chai này vào khay'"
-              >
-                <img [src]="item.image" [alt]="item.name" class="coffret-pill__thumb" />
-                <div class="coffret-pill__info">
-                  <div class="coffret-pill__header-row">
-                    <span class="coffret-pill__brand">{{ item.brand }}</span>
-                    <span class="coffret-pill__badge">{{ vibe.badge }}</span>
-                  </div>
-                  <strong class="coffret-pill__name">{{ item.name }}</strong>
-                  <p class="coffret-pill__vibe">
-                    <strong>Hương:</strong> {{ vibe.vibe }}
-                  </p>
-                  <p class="coffret-pill__occasion">
-                    <strong>Phù hợp:</strong> {{ vibe.occasion }}
-                  </p>
-                  <div class="coffret-pill__bottom-row">
-                    <span class="coffret-pill__price">10ml &bull; {{ item.decantPrice | currencyVnd }}</span>
-                    <span class="coffret-pill__action">
-                      @if (isInCoffret(item.id)) {
-                        <span class="coffret-pill__action--active">Đã chọn (Gỡ)</span>
-                      } @else {
-                        <span>+ Thêm</span>
-                      }
-                    </span>
-                  </div>
-                </div>
-              </button>
-            }
-          </div>
-        </div>
+      <div class="brands-showcase__grid">
+        @for (brand of brandsList(); track brand.id) {
+        <a [routerLink]="['/products']" [queryParams]="{ brand: brand.name }" class="brand-item">
+          <h3 class="brand-item__name">{{ brand.name }}</h3>
+          <span class="brand-item__sub">{{ brand.sub }}</span>
+          <span class="brand-item__count">{{ brand.count }}</span>
+        </a>
+        }
       </div>
     </div>
   </section>
-
-  <!-- ========================================================================= -->
-  <!-- 6. THƯƠNG HIỆU NỔI BẬT (FEATURED BRANDS)                                   -->
-  <!-- ========================================================================= -->
-  @if (brandsList().length > 0) {
-    <section class="brands-showcase">
-      <div class="container">
-        <div class="brands-showcase__header">
-          <h2 class="brands-showcase__title">Các Nhà Nước Hoa Hàng Đầu</h2>
-          <p class="brands-showcase__desc">
-            Hợp tác và nhập khẩu chính ngạch từ các biểu tượng chế tác hương thơm danh giá bậc nhất thế giới.
-          </p>
-        </div>
-
-        <div class="brands-showcase__grid">
-          @for (brand of brandsList(); track brand.id) {
-            <a [routerLink]="['/products']" [queryParams]="{ brand: brand.name }" class="brand-item">
-              <h3 class="brand-item__name">{{ brand.name }}</h3>
-              <span class="brand-item__sub">{{ brand.sub }}</span>
-              <span class="brand-item__count">{{ brand.count }}</span>
-            </a>
-          }
-        </div>
-      </div>
-    </section>
   }
 
   <!-- ========================================================================= -->
   <!-- 7. CÂU CHUYỆN THƯỞNG HƯƠNG TỪ THỰC TẾ (CUSTOMER EXPERIENCES)               -->
   <!-- ========================================================================= -->
   @if (approvedReviews().length > 0) {
-    <section class="reviews-section">
-      <div class="container">
-        <div class="reviews-section__header">
-          <div>
-            <h2 class="reviews-section__title">Trải Nghiệm Thật Của Thượng Khách</h2>
-            <p class="reviews-section__subtitle">Ghi nhận từ những người đã sống cùng giọt hương chiết trên da.</p>
-          </div>
-
-          <div class="reviews-section__rating-summary">
-            <div class="reviews-section__stars">★★★★★</div>
-            <strong class="reviews-section__score">{{ averageScore() }}/5.0</strong>
-            <span class="reviews-section__count">({{ approvedReviews().length }} đánh giá xác thực)</span>
-          </div>
+  <section class="reviews-section">
+    <div class="container">
+      <div class="reviews-section__header">
+        <div>
+          <h2 class="reviews-section__title">Trải Nghiệm Thật Của Thượng Khách</h2>
+          <p class="reviews-section__subtitle">Ghi nhận từ những người đã sống cùng giọt hương chiết trên da.</p>
         </div>
 
-        <div class="reviews-section__grid">
-          @for (review of approvedReviews(); track review.id) {
-            <article class="review-box">
-              <div class="review-box__upper">
-                <div class="review-box__rating-row">
-                  <span class="review-box__stars">★★★★★</span>
-                  <span class="review-box__badge">{{ review.variantPurchased || 'Nước hoa chiết' }}</span>
-                </div>
-                <p class="review-box__quote">“{{ review.comment }}”</p>
-              </div>
-
-              <div class="review-box__author-row">
-                @if (review.userAvatar) {
-                  <img [src]="review.userAvatar" [alt]="review.userName || 'Thượng khách'" class="review-box__avatar" width="48" height="48" />
-                } @else {
-                  <div class="review-box__avatar review-box__avatar--fallback">
-                    {{ (review.userName || 'T').charAt(0).toUpperCase() }}
-                  </div>
-                }
-                <div class="review-box__author-meta">
-                  <strong class="review-box__author-name">{{ review.userName || 'Thượng khách xác thực' }}</strong>
-                  <span class="review-box__author-role">
-                    {{ review.createdAt ? (review.createdAt | date: 'dd/MM/yyyy') : 'Trải nghiệm xác thực' }}
-                  </span>
-                </div>
-              </div>
-            </article>
-          }
+        <div class="reviews-section__rating-summary">
+          <div class="reviews-section__stars">★★★★★</div>
+          <strong class="reviews-section__score">{{ averageScore() }}/5.0</strong>
+          <span class="reviews-section__count">({{ approvedReviews().length }} đánh giá xác thực)</span>
         </div>
       </div>
-    </section>
-  }
 
-  <!-- ========================================================================= -->
-  <!-- 7. THIỆP MỜI TRẢI NGHIỆM PRIVÉ & VOUCHER 200.000₫                         -->
-  <!-- ========================================================================= -->
-  <section class="vip-voucher">
-    <div class="container">
-      <div class="vip-voucher__card">
-        <div class="vip-voucher__inner">
-          <div class="vip-voucher__content">
-            <h3 class="vip-voucher__title">
-              Nhận Voucher <span class="vip-voucher__title-gold">200.000₫</span> Cho Đơn Chiết Đầu Tiên
-            </h3>
-
-            <p class="vip-voucher__desc">
-              Đăng ký để nhận ngay ấn phẩm “Cẩm Nang Thẩm Định Nốt Hương Niche”, nhận đặc quyền thử mẫu hương hiếm trước ngày mở mẻ chiết chính thức.
-            </p>
+      <div class="reviews-section__grid">
+        @for (review of approvedReviews(); track review.id) {
+        <article class="review-box">
+          <div class="review-box__upper">
+            <div class="review-box__rating-row">
+              <span class="review-box__stars">★★★★★</span>
+              <span class="review-box__badge">{{ review.variantPurchased || 'Nước hoa chiết' }}</span>
+            </div>
+            <p class="review-box__quote">“{{ review.comment }}”</p>
           </div>
 
-          <div class="vip-voucher__action">
-            @if (isVoucherSubscribed()) {
-              <div class="vip-voucher__success">
-                <strong>✓ Đăng ký thành công!</strong>
-                <p>Mã voucher 200.000₫ &amp; liên kết tải cẩm nang đã được gửi về email của bạn.</p>
-              </div>
+          <div class="review-box__author-row">
+            @if (review.userAvatar) {
+            <img [src]="review.userAvatar" [alt]="review.userName || 'Thượng khách'" class="review-box__avatar"
+              width="48" height="48" />
             } @else {
-              <form class="vip-voucher__form" (submit)="onSubscribeVoucher(); $event.preventDefault()">
-                <input
-                  type="email"
-                  [(ngModel)]="emailInput"
-                  name="vipEmail"
-                  placeholder="Nhập email của quý khách..."
-                  required
-                  class="vip-voucher__input"
-                />
-                <button type="submit" class="vip-voucher__btn">
-                  Nhận Ưu Đãi
-                </button>
-              </form>
-
-              <div class="vip-voucher__security">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="vip-voucher__lock-icon">
-                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                  <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-                </svg>
-                <span>Bảo mật thông tin 100%. Quý khách có thể hủy đăng ký bất cứ lúc nào.</span>
-              </div>
+            <div class="review-box__avatar review-box__avatar--fallback">
+              {{ (review.userName || 'T').charAt(0).toUpperCase() }}
+            </div>
             }
+            <div class="review-box__author-meta">
+              <strong class="review-box__author-name">{{ review.userName || 'Thượng khách xác thực' }}</strong>
+              <span class="review-box__author-role">
+                {{ review.createdAt ? (review.createdAt | date: 'dd/MM/yyyy') : 'Trải nghiệm xác thực' }}
+              </span>
+            </div>
           </div>
-        </div>
+        </article>
+        }
       </div>
     </div>
   </section>
+  }
 </div>
-

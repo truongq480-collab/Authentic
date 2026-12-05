@@ -82,20 +82,20 @@
  </div>
  </article>
 
- <!-- KPI 4: Biến thể đang khuyến mãi (volume.sale_price) -->
+ <!-- KPI 4: Sản phẩm nổi bật (product.is_hot) -->
  <article class="admin-products__stat-card">
  <div class="admin-products__stat-info">
- <span class="admin-products__stat-label">Đang Khuyến Mãi</span>
+ <span class="admin-products__stat-label">Sản Phẩm Nổi Bật</span>
  <div class="admin-products__stat-value-group">
  <span class="admin-products__stat-number admin-products__stat-number--tertiary font-headline font-mono">
- {{ onSaleVariantsCount() }}
+ {{ hotProductsCount() }}
  </span>
- <span class="admin-products__stat-unit">biến thể KM</span>
+ <span class="admin-products__stat-unit">dòng nổi bật</span>
  </div>
- <p class="admin-products__stat-desc">Hiển thị tự động trên trang Ưu đãi</p>
+ <p class="admin-products__stat-desc">Hiển thị ưu tiên trên Trang chủ</p>
  </div>
  <div class="admin-products__stat-icon-wrap admin-products__stat-icon-wrap--tertiary">
- <span class="material-symbols-outlined text-[24px]" aria-hidden="true">sell</span>
+ <span class="material-symbols-outlined text-[24px]" aria-hidden="true">star</span>
  </div>
  </article>
  </section>
@@ -357,21 +357,13 @@
  @for (v of p.variants; track v.sku) {
  <span
  class="admin-products__variant-chip"
- [class.admin-products__variant-chip--disabled]="!v.isActive"
- [class.admin-products__variant-chip--sale]="v.salePrice && v.salePrice < v.price">
+ [class.admin-products__variant-chip--disabled]="!v.isActive">
  <span class="admin-products__variant-name">
  {{ activeTab() === 'perfumes' ? v.volumeMl + 'ml:' : v.name + ':' }}
  </span>
- @if (v.salePrice && v.salePrice > 0 && v.salePrice < v.price) {
- <strong class="admin-products__variant-price text-primary">
- {{ v.salePrice | currencyVnd }}
- </strong>
- <span class="admin-products__chip-sale-tag">KM</span>
- } @else {
  <strong class="admin-products__variant-price">
  {{ v.price | currencyVnd }}
  </strong>
- }
  </span>
  }
  </div>
@@ -732,8 +724,7 @@
  {{ drawerType() === 'perfumes' ? 'Dung tích (ml)' : drawerType() === 'coffret' ? 'Quy cách hộp' : 'Tên phân loại / Màu' }}
  </th>
  <th scope="col">Mã SKU</th>
- <th scope="col">Giá niêm yết (₫)</th>
- <th scope="col">Giá KM </th>
+ <th scope="col">Giá bán (₫)</th>
  <th scope="col">Tồn kho</th>
  <th scope="col" class="text-center">Bán</th>
  <th scope="col" class="text-center">Xóa</th>
@@ -776,22 +767,6 @@
  class="admin-products__variant-price-input font-mono font-bold"
  [ngModel]="v.price"
  (ngModelChange)="v.price = $event" />
- </td>
- <td>
- <div class="admin-products__sale-cell">
- <input
- type="number"
- min="0"
- class="admin-products__variant-price-input font-mono font-bold"
- placeholder="Không KM"
- [ngModel]="v.salePrice"
- (ngModelChange)="v.salePrice = $event" />
- @if (v.salePrice && v.salePrice > 0 && v.salePrice < v.price) {
- <span class="admin-products__chip-sale-tag">
- -{{ ((v.price - v.salePrice) / v.price * 100) | number:'1.0-0' }}%
- </span>
- }
- </div>
  </td>
  <td>
  <input

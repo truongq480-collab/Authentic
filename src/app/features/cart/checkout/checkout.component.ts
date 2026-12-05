@@ -97,8 +97,6 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   readonly cartItems = this.cartService.selectedItems;
   readonly totalQuantity = this.cartService.selectedQuantityCount;
   readonly subtotal = this.cartService.selectedSubtotal;
-  readonly originalSubtotal = this.cartService.selectedOriginalSubtotal;
-  readonly directDiscountAmount = this.cartService.selectedDirectDiscount;
   readonly appliedVoucher = this.cartService.appliedVoucher;
   readonly vipDiscountAmount = this.cartService.vipDiscountAmount;
   readonly voucherDiscountAmount = this.cartService.selectedVoucherDiscount;

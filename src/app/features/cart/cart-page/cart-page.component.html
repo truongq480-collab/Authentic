@@ -257,15 +257,8 @@
 
             <div class="cart-summary-card__row">
               <span class="cart-summary-card__row-lbl">Tổng tiền hàng</span>
-              <span class="cart-summary-card__row-val">{{ originalSubtotal() | currencyVnd }}</span>
+              <span class="cart-summary-card__row-val">{{ subtotal() | currencyVnd }}</span>
             </div>
-
-            @if (directDiscountAmount() > 0) {
-            <div class="cart-summary-card__row cart-summary-card__row--discount">
-              <span class="cart-summary-card__row-lbl">Giảm giá trực tiếp</span>
-              <span class="cart-summary-card__row-val">-{{ directDiscountAmount() | currencyVnd }}</span>
-            </div>
-            }
 
             @if (voucherDiscountAmount() > 0) {
             <div class="cart-summary-card__row cart-summary-card__row--discount">

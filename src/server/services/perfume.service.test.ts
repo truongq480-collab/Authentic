@@ -31,28 +31,6 @@ describe('PerfumeService - Quản lý tồn kho biến thể dung tích (ERD Vol
   });
 });
 
-describe('PerfumeService - Giá khuyến mãi biến thể (ERD Bảng 2.5: volume.sale_price)', () => {
-  const service = new PerfumeService();
-
-  it('chấp nhận giá khuyến mãi nằm trong khoảng 0 < sale_price < price', () => {
-    expect(service.validateSalePrice(790000, 650000)).toBeNull();
-  });
-
-  it('chấp nhận null để gỡ khuyến mãi', () => {
-    expect(service.validateSalePrice(790000, null)).toBeNull();
-  });
-
-  it('từ chối giá khuyến mãi bằng 0 hoặc âm', () => {
-    expect(service.validateSalePrice(790000, 0)).toBe('Giá khuyến mãi phải lớn hơn 0.');
-    expect(service.validateSalePrice(790000, -1000)).toBe('Giá khuyến mãi phải lớn hơn 0.');
-  });
-
-  it('từ chối giá khuyến mãi lớn hơn hoặc bằng giá niêm yết', () => {
-    expect(service.validateSalePrice(790000, 790000)).toBe('Giá khuyến mãi phải nhỏ hơn giá niêm yết.');
-    expect(service.validateSalePrice(790000, 900000)).toBe('Giá khuyến mãi phải nhỏ hơn giá niêm yết.');
-  });
-});
-
 describe('PerfumeService - Admin CRUD sản phẩm & biến thể (POST / PUT / DELETE)', () => {
   const service = new PerfumeService();
 
@@ -64,16 +42,6 @@ describe('PerfumeService - Admin CRUD sản phẩm & biến thể (POST / PUT / 
     expect(service.generateSlug("Angels' Share — Phiên Bản Đặc Biệt")).toBe(
       'angels-share-phien-ban-dac-biet'
     );
-  });
-
-  it('createPerfume phải từ chối khi biến thể có salePrice >= price', async () => {
-    await expect(
-      service.createPerfume({
-        name: 'Test Oud',
-        brand: 'Authentic',
-        variants: [{ volumeMl: 10, price: 500000, salePrice: 550000, stock: 10 }],
-      })
-    ).rejects.toThrow('Giá khuyến mãi phải nhỏ hơn giá niêm yết');
   });
 
   it('createPerfume tạo sản phẩm hợp lệ kèm Olfactory Pyramid và gọi PerfumeModel.create', async () => {
@@ -88,8 +56,8 @@ describe('PerfumeService - Admin CRUD sản phẩm & biến thể (POST / PUT / 
       gender: 'Unisex',
       scentNotes: { topNotes: ['Cam Bergamot'], heartNotes: ['Trầm hương'], baseNotes: ['Xạ hương'] },
       variants: [
-        { volumeMl: 10, price: 890000, salePrice: 750000, stock: 20 },
-        { volumeMl: 100, price: 6500000, salePrice: null, stock: 5 },
+        { volumeMl: 10, price: 890000, stock: 20 },
+        { volumeMl: 100, price: 6500000, stock: 5 },
       ],
     });
 

@@ -109,7 +109,7 @@
  <input
  type="text"
  class="admin-vouchers__search-input"
- placeholder="Tìm theo mã code, tên chương trình hoặc mô tả..."
+ placeholder="Tìm theo mã voucher hoặc mô tả..."
  [ngModel]="searchQuery()"
  (ngModelChange)="searchQuery.set($event); onFilterChange()" />
  </div>
@@ -162,7 +162,7 @@
  <table class="admin-vouchers__table">
  <thead>
  <tr class="font-label">
- <th scope="col" style="width: 26%">Mã &amp; Chương Trình</th>
+ <th scope="col" style="width: 26%">Mã &amp; Mô Tả</th>
  <th scope="col" style="width: 19%">Mức Ưu Đãi &amp; Điều Kiện</th>
  <th scope="col" style="width: 16%">Thời Hạn Hiệu Lực</th>
  <th scope="col" style="width: 14%">Lượt Sử Dụng</th>
@@ -193,7 +193,7 @@
  <span class="material-symbols-outlined text-[14px]" aria-hidden="true">content_copy</span>
  </button>
  </div>
- <span class="admin-vouchers__name-text">{{ v.title }}</span>
+ <span class="admin-vouchers__name-text">{{ v.description || 'Mã ưu đãi áp dụng khi thanh toán' }}</span>
  </div>
  </div>
  </td>
@@ -281,14 +281,6 @@
  {{ v.isActive ? 'pause_circle' : 'play_circle' }}
  </span>
  </button>
-
- <button
- type="button"
- class="admin-vouchers__icon-btn admin-vouchers__icon-btn--danger"
- title="Xóa mã giảm giá"
- (click)="requestDelete(v)">
- <span class="material-symbols-outlined text-[17px]" aria-hidden="true">delete</span>
- </button>
  </div>
  </td>
  </tr>
@@ -350,7 +342,7 @@
  {{ (formPreview().code || 'VOUCHER').toUpperCase() }}
  </strong>
  <span class="admin-vouchers__preview-title">
- {{ formPreview().title || 'Tên chương trình ưu đãi' }}
+ {{ formPreview().description || 'Mô tả phạm vi áp dụng mã ưu đãi' }}
  </span>
  </div>
  <div class="admin-vouchers__preview-right">
@@ -388,16 +380,6 @@
  Sinh Mã
  </button>
  </div>
- </div>
-
- <!-- Title -->
- <div class="admin-vouchers__field">
- <label for="vTitleInput">Tên chương trình *</label>
- <input
- id="vTitleInput"
- type="text"
- placeholder="VD: Ưu đãi thành viên Privé tháng 11"
- formControlName="title" />
  </div>
 
  <!-- Description (ERD Table 3.2 `description`) -->
@@ -541,37 +523,6 @@
  </footer>
  </form>
  </aside>
- </div>
- }
-
- <!-- 6. Delete Confirmation Modal -->
- @if (pendingDeleteVoucher(); as del) {
- <div class="admin-vouchers__modal-backdrop" (click)="cancelDelete()" role="presentation">
- <section
- class="admin-vouchers__confirm-modal"
- role="dialog"
- aria-modal="true"
- aria-labelledby="deleteVoucherTitle"
- (click)="$event.stopPropagation()">
- <h2 id="deleteVoucherTitle" class="admin-vouchers__confirm-title font-headline">
- Xác nhận xóa mã {{ del.code }}?
- </h2>
- <p class="admin-vouchers__confirm-desc">
- Mã giảm giá <strong>{{ del.title }}</strong> (đã dùng {{ del.usedCount }}/{{ del.usageLimit }} lượt) sẽ bị xóa khỏi hệ thống. Các đơn hàng cũ đã áp dụng mã vẫn giữ nguyên lịch sử.
- </p>
- <footer class="admin-vouchers__confirm-actions">
- <button type="button" class="admin-vouchers__btn-secondary" (click)="cancelDelete()">
- Giữ Lại
- </button>
- <button
- type="button"
- class="admin-vouchers__btn-danger"
- [disabled]="isDeleting()"
- (click)="confirmDelete()">
- {{ isDeleting() ? 'Đang Xóa...' : 'Xác Nhận Xóa' }}
- </button>
- </footer>
- </section>
  </div>
  }
 

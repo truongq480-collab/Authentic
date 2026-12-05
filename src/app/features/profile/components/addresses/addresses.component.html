@@ -1,32 +1,21 @@
 <div class="profile-addresses">
-  <!-- Top Breadcrumb & Status Ribbon -->
+  <!-- Top Breadcrumb -->
   <div class="profile-addresses__status-ribbon">
     <div class="profile-addresses__breadcrumb">
-      <span class="profile-addresses__breadcrumb-link">Tài Khoản VIP</span>
+      <span class="profile-addresses__breadcrumb-link">Tài Khoản</span>
       <span class="profile-addresses__breadcrumb-divider">/</span>
-      <span class="profile-addresses__breadcrumb-current">Sổ Địa Chỉ & Điểm Hẹn Salon Privé</span>
-    </div>
-    <div class="profile-addresses__live-network">
-      <span class="profile-addresses__network-emblem" aria-hidden="true">⚜</span>
-      <span class="profile-addresses__network-text">
-        Hệ Thống Phân Phối Trực Tiếp: 
-        <strong class="profile-addresses__network-highlight">{{ activeDeliveryCount() }} Điểm Nhận Hoạt Động</strong>
-      </span>
+      <span class="profile-addresses__breadcrumb-current">Sổ Địa Chỉ Giao Hàng</span>
     </div>
   </div>
 
   <!-- Header Section with Title & Primary Add Action -->
   <header class="profile-addresses__header">
     <div class="profile-addresses__title-group">
-      <div class="profile-addresses__eyebrow">
-        <span class="material-symbols-outlined profile-addresses__eyebrow-icon" aria-hidden="true">distance</span>
-        <span>DANH MỤC GIAO NHẬN THƯỢNG KHÁCH</span>
-      </div>
       <h1 class="profile-addresses__title">
-        Sổ Địa Chỉ Giao Hàng & Điểm Hẹn Salon Privé
+        Sổ Địa Chỉ Giao Hàng
       </h1>
       <p class="profile-addresses__subtitle">
-        Quản lý các địa chỉ giao tận nhà, văn phòng và đặc quyền ghé chiết hương trực tiếp vô trùng tại hệ thống Salon L'Élixir toàn quốc.
+        Quản lý danh sách địa chỉ nhận hàng mặc định để thanh toán nhanh chóng tại AUTHENTIC (ERD Bảng 1.2).
       </p>
     </div>
 
@@ -159,12 +148,11 @@
             </div>
           </div>
 
-          <!-- Logistics Special Instructions Box -->
           @if (addr.handlingInstructions) {
             <div class="profile-addresses__logistics-note">
-              <span class="material-symbols-outlined profile-addresses__logistics-icon" aria-hidden="true">ac_unit</span>
+              <span class="material-symbols-outlined profile-addresses__logistics-icon" aria-hidden="true">notes</span>
               <div class="profile-addresses__logistics-text">
-                <strong class="profile-addresses__logistics-title">Chỉ dẫn chuyên viên giao nhận L'Élixir Express:</strong>
+                <strong class="profile-addresses__logistics-title">Ghi chú giao hàng:</strong>
                 "{{ addr.handlingInstructions }}"
               </div>
             </div>
@@ -320,11 +308,11 @@
         }
       </div>
 
-      <!-- Row 4: Conservation & Shipper Instructions -->
+      <!-- Row 4: Delivery Note -->
       <div class="profile-addresses__form-group">
         <div class="profile-addresses__label-row">
           <label class="profile-addresses__label" for="handlingInstructions">
-            Ghi chú điều kiện bảo quản cho Shipper L'Élixir Express
+            Ghi chú giao hàng
           </label>
           <span class="profile-addresses__optional-badge">Không bắt buộc</span>
         </div>
@@ -332,7 +320,7 @@
           id="handlingInstructions"
           rows="2"
           class="profile-addresses__textarea"
-          placeholder="Ví dụ: Gọi trước 20 phút để tôi sắp xếp lễ tân đón nhận kiện hàng bằng khay nhung, giữ nhiệt độ 20°C..."
+          placeholder="Ví dụ: Giao giờ hành chính, gọi trước khi đến..."
           formControlName="handlingInstructions"></textarea>
       </div>
 
@@ -384,155 +372,4 @@
       </div>
     </form>
   </section>
-
-  <!-- SHIPPING STANDARDS INFO BANNER -->
-  <section class="profile-addresses__standards">
-    <div class="profile-addresses__standards-header">
-      <span class="material-symbols-outlined profile-addresses__standards-icon" aria-hidden="true">security</span>
-      <div>
-        <span class="profile-addresses__standards-eyebrow">Cam Kết Thượng Khách</span>
-        <h3 class="profile-addresses__standards-title">Quy Chuẩn Vận Chuyển Hương Thơm L'Élixir Logistics</h3>
-      </div>
-    </div>
-
-    <div class="profile-addresses__standards-grid">
-      <!-- Standard 1 -->
-      <div class="profile-addresses__standard-card">
-        <div class="profile-addresses__standard-content">
-          <div class="profile-addresses__standard-badge-icon">
-            <span class="material-symbols-outlined" aria-hidden="true">layers</span>
-          </div>
-          <h4 class="profile-addresses__standard-name">Đóng Gói Chống Rung 3 Lớp</h4>
-          <p class="profile-addresses__standard-desc">
-            Flacon thủy tinh được cố định trong foam đúc mật độ cao, bảo vệ triệt để liên kết phân tử tinh dầu nước hoa quý giá.
-          </p>
-        </div>
-        <span class="profile-addresses__standard-tag font-mono">• Chuẩn Anti-Shock IFRA</span>
-      </div>
-
-      <!-- Standard 2 -->
-      <div class="profile-addresses__standard-card">
-        <div class="profile-addresses__standard-content">
-          <div class="profile-addresses__standard-badge-icon">
-            <span class="material-symbols-outlined" aria-hidden="true">thermostat</span>
-          </div>
-          <h4 class="profile-addresses__standard-name">Kiểm Định Nhiệt Độ 20°C - 22°C</h4>
-          <p class="profile-addresses__standard-desc">
-            Toàn bộ kiện hàng được vận chuyển bằng xe chuyên dụng có kiểm soát nhiệt độ, ngăn cản hiện tượng gãy nốt hương do sốc nhiệt.
-          </p>
-        </div>
-        <span class="profile-addresses__standard-tag font-mono">• Sensor Nhiệt Gắn Kèm</span>
-      </div>
-
-      <!-- Standard 3 -->
-      <div class="profile-addresses__standard-card">
-        <div class="profile-addresses__standard-content">
-          <div class="profile-addresses__standard-badge-icon">
-            <span class="material-symbols-outlined" aria-hidden="true">fingerprint</span>
-          </div>
-          <h4 class="profile-addresses__standard-name">Niêm Phong Seal Sáp Thủ Công</h4>
-          <p class="profile-addresses__standard-desc">
-            Mỗi kiện hàng được chiết và niêm phong sáp ong khắc huy hiệu L'Élixir, kèm thẻ chứng thư có chữ ký chuyên gia thẩm hương.
-          </p>
-        </div>
-        <span class="profile-addresses__standard-tag font-mono">• Chữ Ký Sommelier</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- Salon Privé Direct Pickup Booking Modal -->
-  @if (isSalonBookingModalOpen()) {
-    <div
-      class="profile-addresses__modal-backdrop"
-      (click)="closeSalonBookingModal()"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="salonBookingTitle">
-      <div
-        class="profile-addresses__modal"
-        (click)="$event.stopPropagation()">
-        
-        <header class="profile-addresses__modal-header">
-          <div>
-            <span class="profile-addresses__modal-eyebrow">ĐẶC QUYỀN HỘI VIÊN VIP GOLD</span>
-            <h3 id="salonBookingTitle" class="profile-addresses__modal-title">
-              Đặt Lịch Thử Mùi & Lấy Hàng Tại Salon Privé
-            </h3>
-            <p class="profile-addresses__modal-subtitle">
-              Chi nhánh: {{ selectedSalon()?.recipientName }} - {{ selectedSalon()?.streetAddress }}
-            </p>
-          </div>
-          <button
-            type="button"
-            class="profile-addresses__modal-close"
-            (click)="closeSalonBookingModal()"
-            aria-label="Đóng modal">
-            <span class="material-symbols-outlined" aria-hidden="true">close</span>
-          </button>
-        </header>
-
-        <form [formGroup]="bookingForm" (ngSubmit)="confirmSalonBooking()" class="profile-addresses__modal-form">
-          <div class="profile-addresses__form-row profile-addresses__form-row--2cols">
-            <div class="profile-addresses__form-group">
-              <label class="profile-addresses__label" for="bookingDate">Ngày trải nghiệm *</label>
-              <input
-                id="bookingDate"
-                type="date"
-                class="profile-addresses__input"
-                formControlName="appointmentDate" />
-            </div>
-
-            <div class="profile-addresses__form-group">
-              <label class="profile-addresses__label" for="bookingTime">Khung giờ tiếp đón *</label>
-              <div class="profile-addresses__select-wrap">
-                <select id="bookingTime" class="profile-addresses__select" formControlName="timeSlot">
-                  <option value="10:00">10:00 - 11:30 (Sáng tĩnh lặng)</option>
-                  <option value="14:00">14:00 - 15:30 (Trà chiều Atelier)</option>
-                  <option value="15:30">15:30 - 17:00 (Thử mẻ Extrait mới)</option>
-                  <option value="18:30">18:30 - 20:00 (Dạ tiệc Champagne)</option>
-                </select>
-                <span class="material-symbols-outlined profile-addresses__select-icon" aria-hidden="true">expand_more</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="profile-addresses__form-group">
-            <label class="profile-addresses__label" for="bookingSommelier">Nose Sommelier phụ trách *</label>
-            <div class="profile-addresses__select-wrap">
-              <select id="bookingSommelier" class="profile-addresses__select" formControlName="sommelierPreference">
-                <option value="Jean-Paul Vũ (Master Grasse)">Jean-Paul Vũ (Master Grasse Diploma • Hương Gỗ & Hổ Phách)</option>
-                <option value="Clara Nguyễn (Givaudan Paris)">Clara Nguyễn (Chuyên gia Nốt Hoa Trắng & Gourmand)</option>
-              </select>
-              <span class="material-symbols-outlined profile-addresses__select-icon" aria-hidden="true">expand_more</span>
-            </div>
-          </div>
-
-          <div class="profile-addresses__form-group">
-            <label class="profile-addresses__label" for="bookingNote">Lời nhắn trước cho Sommelier</label>
-            <textarea
-              id="bookingNote"
-              rows="3"
-              class="profile-addresses__textarea"
-              placeholder="Yêu cầu nốt hương đối sánh, rượu vang kèm theo hoặc chuẩn bị mẫu thử đặc biệt..."
-              formControlName="customerNote"></textarea>
-          </div>
-
-          <div class="profile-addresses__modal-actions">
-            <button
-              type="button"
-              class="profile-addresses__btn-cancel"
-              (click)="closeSalonBookingModal()">
-              Đóng
-            </button>
-            <button
-              type="submit"
-              class="profile-addresses__btn-submit">
-              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">verified</span>
-              <span>Xác Nhận Đặt Lịch Hẹn VIP</span>
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
-  }
 </div>

@@ -196,14 +196,13 @@ export class DashboardComponent implements OnInit {
 
   /**
    * KPI 4 (ERD Bảng 2.3 `product` & Bảng 2.5 `volume`):
-   * Tổng tồn kho biến thể (`SUM(volume.stock)`), số sản phẩm `is_active`, số biến thể `volume` và số biến thể đang giảm giá (`sale_price`)
+   * Tổng tồn kho biến thể (`SUM(volume.stock)`), số sản phẩm `is_active`, số biến thể `volume` và biến thể tồn kho thấp
    */
   readonly inventoryStats = computed(() => {
     const products = this.apiService.products() || [];
     const activeProducts = products.filter((p) => p.isActive !== false);
     let totalVariantsCount = 0;
     let totalVariantStock = 0;
-    let onSaleVariantsCount = 0;
     let lowStockVariantsCount = 0;
 
     for (const p of activeProducts) {
@@ -214,9 +213,6 @@ export class DashboardComponent implements OnInit {
         if (stock <= 15) {
           lowStockVariantsCount++;
         }
-        if (typeof v.salePrice === 'number' && v.salePrice > 0 && v.salePrice < v.price) {
-          onSaleVariantsCount++;
-        }
       }
     }
 
@@ -224,7 +220,6 @@ export class DashboardComponent implements OnInit {
       activeProductsCount: activeProducts.length,
       totalVariantsCount,
       totalVariantStock,
-      onSaleVariantsCount,
       lowStockVariantsCount,
     };
   });
@@ -459,7 +454,6 @@ export class DashboardComponent implements OnInit {
           volumeMl: v.volumeMl,
           sku: v.sku || v.barcode || v.id,
           price: v.price,
-          salePrice: v.salePrice ?? null,
           stock,
           urgency,
           urgencyLabel,
@@ -596,9 +590,6 @@ export class DashboardComponent implements OnInit {
         (sum, v) => sum + (typeof v.stock === 'number' ? v.stock : 20),
         0
       );
-      const onSaleCount = variants.filter(
-        (v) => typeof v.salePrice === 'number' && v.salePrice > 0 && v.salePrice < v.price
-      ).length;
 
       let stockStatus = `${totalStock} đv (${variants.length} biến thể)`;
       let stockStatusTone: ProductLeaderboardItem['stockStatusTone'] = 'normal';
@@ -619,7 +610,6 @@ export class DashboardComponent implements OnInit {
         imageAlt: p.name,
         isHot: Boolean(p.isFeatured),
         variantsCount: variants.length,
-        onSaleCount,
         unitsSold: stat.unitsSold,
         volumeMlSold: stat.volumeMlSold,
         ordersCount: stat.ordersCount,
@@ -710,10 +700,10 @@ export class DashboardComponent implements OnInit {
     csvRows.push('');
 
     csvRows.push(`"2. TỒN KHO BIẾN THỂ DUNG TÍCH (ERD: volume)"`);
-    csvRows.push(`"Mã SP","Tên Sản Phẩm","Thương Hiệu","Dung Tích (ml)","SKU","Giá Niêm Yết","Giá KM","Tồn Kho (stock)","Trạng Thái"`);
+    csvRows.push(`"Mã SP","Tên Sản Phẩm","Thương Hiệu","Dung Tích (ml)","SKU","Giá Bán","Tồn Kho (stock)","Trạng Thái"`);
     for (const v of this.volumeStockAlerts()) {
       csvRows.push(
-        `"${v.productId}","${v.productName}","${v.brand}","${v.volumeMl}ml","${v.sku}","${v.price}","${v.salePrice || ''}","${v.stock}","${v.urgencyLabel}"`
+        `"${v.productId}","${v.productName}","${v.brand}","${v.volumeMl}ml","${v.sku}","${v.price}","${v.stock}","${v.urgencyLabel}"`
       );
     }
 

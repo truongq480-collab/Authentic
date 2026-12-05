@@ -82,20 +82,9 @@ export class ProductDetailComponent implements OnInit {
     return base;
   });
 
-  // Giá hiển thị động theo variant được chọn
+  // Giá hiển thị động theo variant được chọn (ERD Bảng 2.5: volume.price)
   readonly selectedPrice = computed<number>(() => {
     return this.selectedVariant()?.price ?? this.product()?.fullboxPrice ?? 0;
-  });
-
-  // Giá gốc trước khi giảm (giả lập ưu đãi 15% của salon Authentic)
-  readonly originalPrice = computed<number>(() => {
-    const currentPrice = this.selectedPrice();
-    return Math.round(currentPrice * 1.15 / 10000) * 10000;
-  });
-
-  // Điểm tích lũy VIP (1% giá trị đơn hàng)
-  readonly vipPoints = computed<number>(() => {
-    return Math.floor(this.selectedPrice() / 100);
   });
 
   // Ước tính thực tế số nhát xịt, số ngày sử dụng & chi phí mỗi ngày theo dung tích đang chọn

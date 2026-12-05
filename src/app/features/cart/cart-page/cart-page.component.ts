@@ -50,23 +50,21 @@ export class CartPageComponent {
   readonly isAllSelected = this.cartService.isAllSelected;
   readonly isPartiallySelected = this.cartService.isPartiallySelected;
   readonly subtotal = this.cartService.selectedSubtotal;
-  readonly originalSubtotal = this.cartService.selectedOriginalSubtotal;
-  readonly directDiscountAmount = this.cartService.selectedDirectDiscount;
   readonly appliedVoucher = this.cartService.appliedVoucher;
   readonly voucherDiscountAmount = this.cartService.selectedVoucherDiscount;
   readonly availableVouchers = this.cartService.availableVouchers;
 
-  /** Tổng tiền tạm tính ở trang giỏ hàng (đã trừ giảm giá trực tiếp & voucher, chưa gồm phí vận chuyển) */
+  /** Tổng tiền tạm tính ở trang giỏ hàng (đã trừ voucher, chưa gồm phí vận chuyển) */
   readonly finalTotal = computed<number>(() => {
     const selSub = this.subtotal();
     if (selSub <= 0) return 0;
     return Math.max(0, selSub - this.voucherDiscountAmount());
   });
 
-  /** Tổng tiền tiết kiệm được ở trang giỏ hàng (Giảm giá trực tiếp + Voucher) */
+  /** Tổng tiền tiết kiệm được ở trang giỏ hàng (Voucher) */
   readonly totalSavings = computed<number>(() => {
     if (this.subtotal() <= 0) return 0;
-    return this.directDiscountAmount() + this.voucherDiscountAmount();
+    return this.voucherDiscountAmount();
   });
 
   // --- TRẠNG THÁI LOCAL ---

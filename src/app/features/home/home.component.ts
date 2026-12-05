@@ -1,7 +1,6 @@
 import { Component, ChangeDetectionStrategy, inject, signal, computed } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { FormsModule } from '@angular/forms';
-import { NgOptimizedImage, DatePipe, DecimalPipe } from '@angular/common';
+import { NgOptimizedImage, DatePipe } from '@angular/common';
 import { take } from 'rxjs';
 import { CurrencyVndPipe } from '../../shared/pipes/currency-vnd.pipe';
 import { CartService } from '../../core/services/cart.service';
@@ -29,11 +28,9 @@ import { QuickAddTrayComponent } from '../../shared/components/quick-add-tray/qu
   selector: 'app-home',
   imports: [
     RouterLink,
-    FormsModule,
     CurrencyVndPipe,
     NgOptimizedImage,
     DatePipe,
-    DecimalPipe,
     ScrollRevealDirective,
     QuickAddTrayComponent,
   ],

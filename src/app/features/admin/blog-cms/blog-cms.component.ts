@@ -200,7 +200,7 @@ export class BlogCmsComponent implements OnInit {
     return Array.from(set).sort((a, b) => a.localeCompare(b));
   });
 
-  // 4 KPI 100% dữ liệu thật từ MongoDB `articles`
+  // 4 KPI 100% dữ liệu thật từ MongoDB (chuẩn ERD 4.1 `news`)
   readonly totalArticlesCount = computed(() => this.articlesList().length);
   readonly publishedCount = computed(
     () => this.articlesList().filter((a) => a.isPublished).length
@@ -208,13 +208,9 @@ export class BlogCmsComponent implements OnInit {
   readonly draftCount = computed(
     () => this.articlesList().filter((a) => !a.isPublished).length
   );
-  readonly totalViewsCount = computed(() =>
-    this.articlesList().reduce((sum, a) => sum + a.views, 0)
+  readonly withThumbnailCount = computed(
+    () => this.articlesList().filter((a) => Boolean(a.thumbnail && a.thumbnail.trim())).length
   );
-  readonly avgViewsPerArticle = computed(() => {
-    const total = this.totalArticlesCount();
-    return total > 0 ? Math.round(this.totalViewsCount() / total) : 0;
-  });
 
   // Lọc & phân trang
   readonly filteredArticles = computed<AdminArticleView[]>(() => {

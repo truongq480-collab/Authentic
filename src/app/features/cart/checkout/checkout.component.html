@@ -72,27 +72,31 @@
       <!-- CỘT TRÁI (60%): ĐỊA CHỈ, VẬN CHUYỂN, CỔNG THANH TOÁN -->
       <div class="checkout-main-col">
         @if (!isLoggedIn()) {
-          <div class="checkout-auth-banner checkout-auth-banner--required">
-            <div class="checkout-auth-banner__left">
-              <span class="material-symbols-outlined checkout-auth-banner__icon checkout-auth-banner__icon--alert" aria-hidden="true">lock</span>
-              <div class="checkout-auth-banner__meta">
-                <strong class="checkout-auth-banner__title">Yêu Cầu Đăng Nhập Tài Khoản</strong>
-                <p class="checkout-auth-banner__sub">
-                  Để đảm bảo tính xác thực, bảo mật hành trình chiết và lưu trữ vận đơn, quý khách vui lòng đăng nhập trước khi hoàn tất đặt hàng.
-                </p>
-              </div>
-            </div>
-            <div class="checkout-auth-banner__actions">
-              <button type="button" class="checkout-auth-banner__btn checkout-auth-banner__btn--login" (click)="openLogin()">
-                <span class="material-symbols-outlined" aria-hidden="true">login</span>
-                <span>ĐĂNG NHẬP</span>
-              </button>
-              <button type="button" class="checkout-auth-banner__btn checkout-auth-banner__btn--register" (click)="openRegister()">
-                <span class="material-symbols-outlined" aria-hidden="true">person_add</span>
-                <span>ĐĂNG KÝ HỘI VIÊN</span>
-              </button>
+        <div class="checkout-auth-banner checkout-auth-banner--required">
+          <div class="checkout-auth-banner__left">
+            <span class="material-symbols-outlined checkout-auth-banner__icon checkout-auth-banner__icon--alert"
+              aria-hidden="true">lock</span>
+            <div class="checkout-auth-banner__meta">
+              <strong class="checkout-auth-banner__title">Yêu Cầu Đăng Nhập Tài Khoản</strong>
+              <p class="checkout-auth-banner__sub">
+                Để đảm bảo tính xác thực, bảo mật hành trình chiết và lưu trữ vận đơn, quý khách vui lòng đăng nhập
+                trước khi hoàn tất đặt hàng.
+              </p>
             </div>
           </div>
+          <div class="checkout-auth-banner__actions">
+            <button type="button" class="checkout-auth-banner__btn checkout-auth-banner__btn--login"
+              (click)="openLogin()">
+              <span class="material-symbols-outlined" aria-hidden="true">login</span>
+              <span>ĐĂNG NHẬP</span>
+            </button>
+            <button type="button" class="checkout-auth-banner__btn checkout-auth-banner__btn--register"
+              (click)="openRegister()">
+              <span class="material-symbols-outlined" aria-hidden="true">person_add</span>
+              <span>ĐĂNG KÝ HỘI VIÊN</span>
+            </button>
+          </div>
+        </div>
         }
 
         <!-- 1. THÔNG TIN GIAO NHẬN HÀNG -->
@@ -200,9 +204,9 @@
                   </div>
                   <span class="checkout-shipping-card__fee">
                     @if (expressShippingFee() === 0) {
-                      Miễn Phí
+                    Miễn Phí
                     } @else {
-                      {{ expressShippingFee() | currencyVnd }}
+                    {{ expressShippingFee() | currencyVnd }}
                     }
                   </span>
                 </div>
@@ -240,9 +244,9 @@
                   </div>
                   <span class="checkout-shipping-card__fee">
                     @if (standardShippingFee() === 0) {
-                      Miễn Phí
+                    Miễn Phí
                     } @else {
-                      {{ standardShippingFee() | currencyVnd }}
+                    {{ standardShippingFee() | currencyVnd }}
                     }
                   </span>
                 </div>
@@ -386,15 +390,8 @@
 
             <div class="checkout-breakdown__row">
               <span>Tổng tiền hàng</span>
-              <strong>{{ originalSubtotal() | currencyVnd }}</strong>
+              <strong>{{ subtotal() | currencyVnd }}</strong>
             </div>
-
-            @if (directDiscountAmount() > 0) {
-            <div class="checkout-breakdown__row checkout-breakdown__row--primary">
-              <span>Giảm giá trực tiếp</span>
-              <strong>-{{ directDiscountAmount() | currencyVnd }}</strong>
-            </div>
-            }
 
             @if (voucherDiscountAmount() > 0) {
             <div class="checkout-breakdown__row checkout-breakdown__row--primary">
@@ -411,7 +408,8 @@
             }
 
             <div class="checkout-breakdown__row">
-              <span>{{ shippingMethod() === 'express_2h' ? 'Phí vận chuyển hỏa tốc 2H' : 'Phí vận chuyển tiêu chuẩn' }}</span>
+              <span>{{ shippingMethod() === 'express_2h' ? 'Phí vận chuyển hỏa tốc 2H' : 'Phí vận chuyển tiêu chuẩn'
+                }}</span>
               @if (shippingFee() === 0) {
               <strong class="checkout-breakdown__free-ship">Miễn phí (0₫)</strong>
               } @else {
@@ -431,15 +429,16 @@
 
             <!-- Big Royale CTA Button -->
             @if (isLoggedIn()) {
-              <button type="button" class="checkout-total-bar__btn-submit" (click)="placeOrder()">
-                <span class="material-symbols-outlined" aria-hidden="true">lock</span>
-                <span>XÁC NHẬN ĐẶT HÀNG &amp; THANH TOÁN</span>
-              </button>
+            <button type="button" class="checkout-total-bar__btn-submit" (click)="placeOrder()">
+              <span class="material-symbols-outlined" aria-hidden="true">lock</span>
+              <span>XÁC NHẬN ĐẶT HÀNG &amp; THANH TOÁN</span>
+            </button>
             } @else {
-              <button type="button" class="checkout-total-bar__btn-submit checkout-total-bar__btn-submit--auth" (click)="openLogin()">
-                <span class="material-symbols-outlined" aria-hidden="true">lock</span>
-                <span>ĐĂNG NHẬP ĐỂ ĐẶT HÀNG</span>
-              </button>
+            <button type="button" class="checkout-total-bar__btn-submit checkout-total-bar__btn-submit--auth"
+              (click)="openLogin()">
+              <span class="material-symbols-outlined" aria-hidden="true">lock</span>
+              <span>ĐĂNG NHẬP ĐỂ ĐẶT HÀNG</span>
+            </button>
             }
 
             <div class="checkout-total-bar__back-wrap">
@@ -494,8 +493,8 @@
 
             <!-- 1. Mã Đơn Hàng (Order ID) -->
             <div class="checkout-waybill-card__code-block">
-              <span
-                class="material-symbols-outlined checkout-waybill-card__icon checkout-waybill-card__icon--order" aria-hidden="true">receipt_long</span>
+              <span class="material-symbols-outlined checkout-waybill-card__icon checkout-waybill-card__icon--order"
+                aria-hidden="true">receipt_long</span>
               <div class="checkout-waybill-card__code-meta">
                 <span class="checkout-waybill-card__label">Mã Đơn Hàng (Order ID)</span>
                 <div class="checkout-waybill-card__code-row">
@@ -513,7 +512,8 @@
 
             <!-- 2. Mã Vận Đơn Bưu Chính (Tracking No.) -->
             <div class="checkout-waybill-card__code-block">
-              <span class="material-symbols-outlined checkout-waybill-card__icon" aria-hidden="true">local_shipping</span>
+              <span class="material-symbols-outlined checkout-waybill-card__icon"
+                aria-hidden="true">local_shipping</span>
               <div class="checkout-waybill-card__code-meta">
                 <span class="checkout-waybill-card__label">Mã Vận Đơn (Tracking No.)</span>
                 <div class="checkout-waybill-card__code-row">
@@ -547,7 +547,8 @@
               {{ shippingMethod() === 'express_2h' ? 'Hỏa Tốc Bảo Ôn 2H' : 'Giao Hàng Nhanh Toàn Quốc' }}
             </p>
             <span class="checkout-waybill-card__val-sub-badge">
-              <span class="material-symbols-outlined" aria-hidden="true">{{ shippingMethod() === 'express_2h' ? 'ac_unit' : 'verified'
+              <span class="material-symbols-outlined" aria-hidden="true">{{ shippingMethod() === 'express_2h' ?
+                'ac_unit' : 'verified'
                 }}</span>
               <span>{{ shippingMethod() === 'express_2h' ? 'Thùng Lạnh 20°C' : 'Tuyến Nhanh 24H' }}</span>
             </span>
@@ -568,28 +569,7 @@
             </span>
           </div>
 
-          <!-- Ô 3: Quy Cách Đóng Gói (Rút gọn tinh tế) -->
-          <div class="checkout-waybill-card__cell">
-            <span class="checkout-waybill-card__cell-title">
-              <span class="material-symbols-outlined" aria-hidden="true">inventory_2</span>
-              <span>Quy Cách Đóng Gói</span>
-            </span>
-            <p class="checkout-waybill-card__cell-val">
-              {{ (placedOrder()?.giftPackaging?.boxType || selectedGiftBox()) === 'bespoke_lacquer' ? 'Hộp Sơn Mài Dát
-              Kim' : 'Hộp Nhung Đen Tiêu Chuẩn' }}
-            </p>
-            <span class="checkout-waybill-card__val-sub-badge">
-              <span class="material-symbols-outlined" aria-hidden="true">
-                {{ (placedOrder()?.giftPackaging?.hasWaxSeal ?? hasWaxSeal()) ? 'verified' : 'lock' }}
-              </span>
-              <span>
-                {{ (placedOrder()?.giftPackaging?.hasWaxSeal ?? hasWaxSeal()) ? 'Niêm Phong Sáp Đỏ Ruby' : 'Chuẩn Haute
-                Couture' }}
-              </span>
-            </span>
-          </div>
-
-          <!-- Ô 4: Địa Chỉ Người Nhận -->
+          <!-- Ô 3: Địa Chỉ Người Nhận -->
           <div class="checkout-waybill-card__cell">
             <span class="checkout-waybill-card__cell-title">
               <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
@@ -604,38 +584,18 @@
           </div>
         </div>
 
-        <!-- Thanh Chỉ Dẫn Bưu Tá / Dặn Dò Giao Hàng & Thiệp Viết Tay -->
-        @if (deliveryNotes() || giftNote() || placedOrder()?.customer?.customerNote) {
+        <!-- Ghi chú giao hàng nếu có -->
+        @if (deliveryNotes() || placedOrder()?.customer?.customerNote) {
         <div class="checkout-waybill-card__notes-bar">
           <div class="checkout-waybill-card__note-col">
             <span class="checkout-waybill-card__note-label">
               <span class="material-symbols-outlined" aria-hidden="true">directions_bike</span>
-              <span>Chỉ Dẫn Shipper / Dặn Dò Giao Hàng:</span>
+              <span>Ghi Chú Giao Hàng:</span>
             </span>
             <p class="checkout-waybill-card__note-val">
-              {{ deliveryNotes() || 'Giao giờ hành chính, gọi trước khi đến 15 phút. Cho phép đồng kiểm ngoại quan.' }}
+              {{ placedOrder()?.customer?.customerNote || deliveryNotes() }}
             </p>
           </div>
-
-          @if ((placedOrder()?.giftPackaging?.hasHandwrittenCard ?? hasHandwrittenCard()) &&
-          (placedOrder()?.giftPackaging?.cardMessage || giftNote())) {
-          <div class="checkout-waybill-card__note-col checkout-waybill-card__note-col--gift">
-            <span class="checkout-waybill-card__note-label">
-              <span class="material-symbols-outlined" aria-hidden="true">stylus_note</span>
-              <span>
-                Thiệp Viết Tay (Nét {{ (placedOrder()?.giftPackaging?.cardCalligraphyStyle || cardCalligraphyStyle())
-                === 'royal_gold' ? 'Nhũ Vàng' : 'Mực Nâu' }}):
-              </span>
-              <span class="checkout-waybill-card__note-meta">
-                Gửi: <strong>{{ placedOrder()?.giftPackaging?.cardRecipientName || cardRecipientName() }}</strong>
-                &bull; Từ: <strong>{{ placedOrder()?.giftPackaging?.cardSenderName || cardSenderName() }}</strong>
-              </span>
-            </span>
-            <p class="checkout-waybill-card__note-val checkout-waybill-card__note-val--quote">
-              &ldquo;{{ placedOrder()?.giftPackaging?.cardMessage || giftNote() }}&rdquo;
-            </p>
-          </div>
-          }
         </div>
         }
 
@@ -649,13 +609,16 @@
             </span>
             <div class="checkout-waybill-card__payment-meta">
               <strong class="checkout-waybill-card__payment-title">
-                {{ selectedPaymentMethod()?.name || (selectedPaymentCode() === 'COD' ? 'Thanh Toán Tiền Mặt Khi Nhận Hàng (COD)' : 'Chuyển Khoản Trực Tuyến') }}
+                {{ selectedPaymentMethod()?.name || (selectedPaymentCode() === 'COD' ? 'Thanh Toán Tiền Mặt Khi Nhận
+                Hàng (COD)' : 'Chuyển Khoản Trực Tuyến') }}
               </strong>
               <p class="checkout-waybill-card__payment-sub">
                 {{
                 isPaymentPaid()
-                ? 'Hệ thống đã xác thực giao dịch chuyển khoản trực tuyến. Đơn hàng không phát sinh bất kỳ khoản phí nào khi nhận.'
-                : 'Quý khách vui lòng chuẩn bị đúng số tiền mặt khi nhận hàng. Quý khách được quyền mở hộp đồng kiểm ngoại quan trước khi trả tiền.'
+                ? 'Hệ thống đã xác thực giao dịch chuyển khoản trực tuyến. Đơn hàng không phát sinh bất kỳ khoản phí nào
+                khi nhận.'
+                : 'Quý khách vui lòng chuẩn bị đúng số tiền mặt khi nhận hàng. Quý khách được quyền mở hộp đồng kiểm
+                ngoại quan trước khi trả tiền.'
                 }}
               </p>
             </div>
@@ -789,20 +752,11 @@
   <!-- ===================================================================== -->
   <!-- POPUP MODAL CỔNG THANH TOÁN VIETQR 24/7 (Presentational Component)   -->
   <!-- ===================================================================== -->
-  <app-checkout-qr-modal
-    [open]="showQrModal()"
-    [orderCode]="orderCode()"
-    [formattedCountdown]="formattedCountdown()"
-    [vietQrUrl]="vietQrUrl()"
-    [paidAmount]="paidAmount()"
-    [isVerifyingPayment]="isVerifyingPayment()"
-    [bankDetails]="bankDetails()"
-    (closed)="closeQrModal()"
-    (downloadRequested)="downloadQr()"
-    (copyRequested)="copyTransferInfo($event.text, $event.label)"
-    (confirmRequested)="confirmPaymentDone()"
-    (payLaterRequested)="payLater()"
-  />
+  <app-checkout-qr-modal [open]="showQrModal()" [orderCode]="orderCode()" [formattedCountdown]="formattedCountdown()"
+    [vietQrUrl]="vietQrUrl()" [paidAmount]="paidAmount()" [isVerifyingPayment]="isVerifyingPayment()"
+    [bankDetails]="bankDetails()" (closed)="closeQrModal()" (downloadRequested)="downloadQr()"
+    (copyRequested)="copyTransferInfo($event.text, $event.label)" (confirmRequested)="confirmPaymentDone()"
+    (payLaterRequested)="payLater()" />
 
   <!-- TOAST FEEDBACK -->
   @if (toastMessage()) {

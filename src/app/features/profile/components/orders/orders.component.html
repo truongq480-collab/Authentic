@@ -18,7 +18,7 @@
         <strong class="profile-orders-stat-card__value profile-orders-stat-card__value--primary">100% Niche</strong>
       </div>
       <div class="profile-orders-stat-card profile-orders-stat-card--gold">
-        <span class="profile-orders-stat-card__label">Xe lạnh hỏa tốc</span>
+        <span class="profile-orders-stat-card__label">Đang vận chuyển</span>
         <strong class="profile-orders-stat-card__value profile-orders-stat-card__value--gold">{{ shippingCount() }} Đơn</strong>
       </div>
     </div>
@@ -41,13 +41,12 @@
       <button type="button" class="profile-orders-pill"
         [class.profile-orders-pill--active]="statusFilter() === 'lab'"
         (click)="setStatusFilter('lab')">
-        Đang chiết vô trùng ({{ labCount() }})
+        Đã xác nhận ({{ labCount() }})
       </button>
       <button type="button" class="profile-orders-pill profile-orders-pill--live"
         [class.profile-orders-pill--active]="statusFilter() === 'shipping'"
         (click)="setStatusFilter('shipping')">
-        <span class="profile-orders-pill__dot"></span>
-        <span>Đang giao hỏa tốc ({{ shippingCount() }})</span>
+        <span>Đang giao hàng ({{ shippingCount() }})</span>
       </button>
       <button type="button" class="profile-orders-pill"
         [class.profile-orders-pill--active]="statusFilter() === 'completed'"
@@ -146,39 +145,9 @@
         }
       </div>
 
-      <!-- Shipper Status Banner -->
-      <div class="profile-shipper-banner">
-        <div class="profile-shipper-banner__left">
-          <div class="profile-shipper-banner__avatar">
-            <span class="material-symbols-outlined" aria-hidden="true">two_wheeler</span>
-          </div>
-          <div class="profile-shipper-banner__meta">
-            <div class="profile-shipper-banner__name-row">
-              <strong class="profile-shipper-banner__name">Bưu tá hỏa tốc: {{ order.shipper.name }}</strong>
-              <span class="profile-shipper-banner__tag">{{ order.shipper.division }}</span>
-            </div>
-            <p class="profile-shipper-banner__specs">
-              <span>Nhiệt độ bảo ôn: <strong>{{ order.shipper.tempCelsius }}</strong> ({{ order.shipper.tempStandard }})</span>
-              <span>• Biển số xe: <strong>{{ order.shipper.licensePlate }}</strong></span>
-            </p>
-          </div>
-        </div>
-
-        <div class="profile-shipper-banner__actions">
-          <button type="button" class="profile-btn profile-btn--secondary" (click)="openGpsTracking()">
-            <span class="material-symbols-outlined" aria-hidden="true">near_me</span>
-            <span>Định vị GPS</span>
-          </button>
-          <button type="button" class="profile-btn profile-btn--primary" (click)="callShipper()">
-            <span class="material-symbols-outlined" aria-hidden="true">call</span>
-            <span>Liên hệ bưu tá</span>
-          </button>
-        </div>
-      </div>
-
       <!-- Products inside active shipment -->
       <div class="profile-shipment-items">
-        <h4 class="profile-shipment-items__title">Sản phẩm trong bưu kiện bảo ôn:</h4>
+        <h4 class="profile-shipment-items__title">Sản phẩm trong đơn hàng:</h4>
         <div class="profile-shipment-items__list">
           @for (item of order.items; track item.name) {
           <div class="profile-shipment-item">
@@ -191,7 +160,6 @@
               <p class="profile-shipment-item__specs">{{ item.specs }}</p>
             </div>
             <div class="profile-shipment-item__price-box">
-              <span class="profile-shipment-item__batch">{{ item.batchCode }}</span>
               <strong class="profile-shipment-item__price">{{ item.price | currencyVnd }}</strong>
               <span class="profile-shipment-item__qty">SL: {{ item.quantity }}</span>
             </div>
@@ -200,23 +168,6 @@
         </div>
       </div>
     </div>
-
-    <!-- Live Card Footer -->
-    <footer class="profile-order-live-card__footer">
-      <div class="profile-order-live-card__footer-left">
-        <span class="material-symbols-outlined" aria-hidden="true">verified</span>
-        <span>Thẩm định gốc chiết bởi Trưởng phòng Lab Trương Trọng</span>
-      </div>
-      <div class="profile-order-live-card__footer-right">
-        <button type="button" class="profile-btn-link" (click)="requestAtomizerSupport()">
-          Yêu cầu hỗ trợ vòi xịt
-        </button>
-        <span class="profile-footer-dot">•</span>
-        <button type="button" class="profile-btn-link" (click)="downloadInvoice()">
-          Hóa đơn VAT
-        </button>
-      </div>
-    </footer>
   </section>
   }
 
@@ -261,9 +212,6 @@
               @if (item.isFullbox) {
               <div class="profile-archive-item__price-box">
                 <strong class="profile-archive-item__price">{{ item.price | currencyVnd }}</strong>
-                @if (order.bonusPoints) {
-                <span class="profile-archive-item__bonus">+{{ order.bonusPoints }} VIP Pts</span>
-                }
               </div>
               }
               <div class="profile-archive-item__review-action">
@@ -296,14 +244,6 @@
               <span class="material-symbols-outlined" aria-hidden="true">shopping_cart_checkout</span>
               <span>Mua lại đơn này</span>
             </button>
-            <button type="button" class="profile-btn profile-btn--secondary"
-              (click)="reviewPerfume(order.items[0].name)">
-              <span>Viết đánh giá note hương</span>
-            </button>
-            <button type="button" class="profile-btn profile-btn--secondary" (click)="openCertificate(order.id)">
-              <span class="material-symbols-outlined" aria-hidden="true">shield</span>
-              <span>Chứng thư chính hãng</span>
-            </button>
           </div>
         </footer>
       </div>
@@ -330,141 +270,6 @@
       }
     </div>
   </section>
-  }
-
-  <!-- 5. QUALITY COMMITMENT BANNER -->
-  <aside class="profile-commitment-banner">
-    <div class="profile-commitment-banner__left">
-      <span class="profile-commitment-banner__tag">Cam Kết Thượng Phẩm L'Élixir</span>
-      <h3 class="profile-commitment-banner__title">Quy Chuẩn Chiết Vô Trùng Lab Y Khoa</h3>
-      <p class="profile-commitment-banner__desc">
-        Mỗi flacon chiết đều được trích xuất trong môi trường áp suất âm vô trùng, không pha cồn, bảo hành nắp xịt rò rỉ
-        vĩnh viễn và lưu trữ hồ sơ batch code độc quyền 3 năm.
-      </p>
-    </div>
-
-    <div class="profile-commitment-banner__features">
-      <div class="profile-commitment-feature">
-        <span class="material-symbols-outlined profile-commitment-feature__icon" aria-hidden="true">verified_user</span>
-        <div>
-          <strong class="profile-commitment-feature__title">Bảo hành rò rỉ</strong>
-          <span class="profile-commitment-feature__sub">1 đổi 1 ngay lập tức</span>
-        </div>
-      </div>
-
-      <div class="profile-commitment-feature">
-        <span class="material-symbols-outlined profile-commitment-feature__icon" aria-hidden="true">biotech</span>
-        <div>
-          <strong class="profile-commitment-feature__title">Batch code 3 năm</strong>
-          <span class="profile-commitment-feature__sub">Hồ sơ lưu trữ điện tử</span>
-        </div>
-      </div>
-    </div>
-  </aside>
-
-  <!-- MODAL: GPS TRACKING -->
-  @if (isGpsModalOpen() && liveOrder(); as order) {
-  <div class="profile-modal-backdrop" (click)="closeGpsTracking()">
-    <div class="profile-modal" (click)="$event.stopPropagation()">
-      <header class="profile-modal__header">
-        <div class="profile-modal__header-left">
-          <span class="material-symbols-outlined profile-modal__header-icon" aria-hidden="true">near_me</span>
-          <h3 class="profile-modal__title">Định Vị Bưu Tá Xe Lạnh Thời Gian Thực</h3>
-        </div>
-        <button type="button" class="profile-modal__btn-close" (click)="closeGpsTracking()">
-          <span class="material-symbols-outlined" aria-hidden="true">close</span>
-        </button>
-      </header>
-
-      <div class="profile-modal__body">
-        <div class="profile-gps-map-mock">
-          <div class="profile-gps-radar"></div>
-          <div class="profile-gps-vehicle">
-            <span class="material-symbols-outlined" aria-hidden="true">two_wheeler</span>
-          </div>
-          <div class="profile-gps-destination">
-            <span class="material-symbols-outlined" aria-hidden="true">home</span>
-          </div>
-        </div>
-
-        <div class="profile-gps-details">
-          <div class="profile-gps-detail-row">
-            <span>Bưu tá vận hành:</span>
-            <strong>{{ order.shipper.name }} ({{ order.shipper.phone }})</strong>
-          </div>
-          <div class="profile-gps-detail-row">
-            <span>Nhiệt độ hiện tại:</span>
-            <strong class="profile-gps-temp">{{ order.shipper.tempCelsius }}</strong>
-          </div>
-          <div class="profile-gps-detail-row">
-            <span>Khoảng cách đến điểm giao:</span>
-            <strong>2.4 km (Ước tính 15-20 phút)</strong>
-          </div>
-        </div>
-      </div>
-
-      <footer class="profile-modal__footer">
-        <button type="button" class="profile-btn profile-btn--secondary" (click)="closeGpsTracking()">
-          Đóng
-        </button>
-        <button type="button" class="profile-btn profile-btn--primary" (click)="callShipper()">
-          <span class="material-symbols-outlined" aria-hidden="true">call</span>
-          <span>Gọi bưu tá ngay</span>
-        </button>
-      </footer>
-    </div>
-  </div>
-  }
-
-  <!-- MODAL: CERTIFICATE -->
-  @if (isCertModalOpen() && currentCertData(); as cert) {
-  <div class="profile-modal-backdrop" (click)="closeCertificate()">
-    <div class="profile-modal profile-modal--cert" (click)="$event.stopPropagation()">
-      <div class="profile-cert-card">
-        <header class="profile-cert-card__header">
-          <div class="profile-cert-card__brand">
-            <span class="material-symbols-outlined profile-cert-card__crown" aria-hidden="true">workspace_premium</span>
-            <span>AUTHENTIC HAUTE PARFUMERIE</span>
-          </div>
-          <h3 class="profile-cert-card__title">CHỨNG THƯ THẨM ĐỊNH MÙI HƯƠNG NGUYÊN BẢN</h3>
-          <p class="profile-cert-card__seal-code">{{ cert.sealCode }}</p>
-        </header>
-
-        <div class="profile-cert-card__body">
-          <div class="profile-cert-row">
-            <span>Mã đơn hàng bảo lưu:</span>
-            <strong>#{{ cert.orderId }}</strong>
-          </div>
-          <div class="profile-cert-row">
-            <span>Chuyên gia thẩm định:</span>
-            <strong>{{ cert.inspector }}</strong>
-          </div>
-          <div class="profile-cert-row">
-            <span>Không gian phòng Lab:</span>
-            <strong>{{ cert.location }}</strong>
-          </div>
-          <div class="profile-cert-row">
-            <span>Độ tinh khiết chiết xuất:</span>
-            <strong class="profile-cert-purity">{{ cert.purity }}</strong>
-          </div>
-          <div class="profile-cert-row">
-            <span>Thời điểm niêm phong:</span>
-            <strong>{{ cert.date }}</strong>
-          </div>
-        </div>
-
-        <footer class="profile-cert-card__footer">
-          <div class="profile-cert-stamp">
-            <span class="material-symbols-outlined" aria-hidden="true">verified</span>
-            <span>ĐÃ NIÊM PHONG SÁP</span>
-          </div>
-          <button type="button" class="profile-btn profile-btn--primary" (click)="closeCertificate()">
-            Đóng chứng thư
-          </button>
-        </footer>
-      </div>
-    </div>
-  </div>
   }
 
   <!-- MODAL: REVIEW PERFUME (Bảng 3.5 & 3.6 ERD: reviews & review_image) -->

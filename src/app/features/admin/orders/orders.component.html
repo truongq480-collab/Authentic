@@ -575,28 +575,6 @@
  </div>
  </div>
 
- <!-- 7. Tracking Number Input -->
- @if (cur.statusKey === 'preparing' || cur.statusKey === 'shipping') {
- <div class="admin-orders__control-block admin-orders__no-print">
- <span class="admin-orders__section-label font-label">Mã Vận Đơn (tracking_number)</span>
- <div class="admin-orders__tracking-row">
- <input
- type="text"
- class="admin-orders__tracking-input font-mono"
- placeholder="VD: GHN-AUT-20261122-01"
- [ngModel]="trackingInput()"
- (ngModelChange)="trackingInput.set($event)" />
- <button
- type="button"
- class="admin-orders__btn-save-track font-label"
- [disabled]="isUpdating()"
- (click)="saveTrackingNumber(cur)">
- Lưu mã
- </button>
- </div>
- </div>
- }
-
  @if (cur.statusKey === 'completed') {
  <div class="admin-orders__completed-notice">
  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">verified</span>

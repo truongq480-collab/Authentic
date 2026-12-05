@@ -16,7 +16,7 @@
         </li>
         <li class="profile-breadcrumb__separator" aria-hidden="true">&rsaquo;</li>
         <li class="profile-breadcrumb__item profile-breadcrumb__item--active" aria-current="page">
-          Hồ Sơ Cá Nhân &amp; Salon Privé
+          Tài Khoản Của Tôi
         </li>
       </ol>
     </div>
@@ -25,28 +25,12 @@
   <div class="profile-page__container">
     <!-- Top Editorial Welcome Banner -->
     <header class="profile-hero">
-      <div class="profile-hero__glow" aria-hidden="true"></div>
       <div class="profile-hero__content">
         <div class="profile-hero__meta">
-          <div class="profile-hero__badge">
-            <span class="material-symbols-outlined profile-hero__badge-icon" aria-hidden="true">stars</span>
-            <span>Salon Privé &bull; Không Gian Thượng Khách</span>
-          </div>
-          <h1 class="profile-hero__title">Kính chào, {{ currentUser()?.name || 'Thượng Khách' }}</h1>
+          <h1 class="profile-hero__title">Xin chào, {{ currentUser()?.name || 'Khách Hàng' }}</h1>
           <p class="profile-hero__desc">
-            Tận hưởng đặc quyền chiết hương thủ công trong phòng vô trùng, tích lũy điểm thưởng và nhận các gợi ý khứu
-            giác dành riêng cho phong vị của quý cô.
+            Quản lý thông tin tài khoản, theo dõi đơn hàng, sổ địa chỉ giao hàng và danh sách mùi hương yêu thích của bạn tại AUTHENTIC.
           </p>
-        </div>
-
-        <div class="profile-hero__member-card">
-          <div class="profile-hero__card-icon">
-            <span class="material-symbols-outlined" aria-hidden="true">diamond</span>
-          </div>
-          <div class="profile-hero__card-info">
-            <span class="profile-hero__card-label">Thẻ Định Danh VIP</span>
-            <strong class="profile-hero__card-code">{{ currentUser()?.memberCode || 'VIP-PRIVE' }}</strong>
-          </div>
         </div>
       </div>
     </header>

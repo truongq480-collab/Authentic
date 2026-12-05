@@ -1,21 +1,12 @@
-<!-- 1. Quick Stats Cards -->
+<!-- 1. Quick Stats Cards (100% Real ERD counts) -->
 <div class="profile-stats-grid">
   <div class="profile-stat-card">
     <div class="profile-stat-card__header">
-      <span class="profile-stat-card__label">Điểm Thưởng</span>
-      <span class="material-symbols-outlined profile-stat-card__icon profile-stat-card__icon--primary" aria-hidden="true">toll</span>
-    </div>
-    <strong class="profile-stat-card__value">{{ (currentUser()?.points ?? 0) | number }}</strong>
-    <span class="profile-stat-card__sub">{{ ((currentUser()?.points ?? 0) * 50) | number }}₫</span>
-  </div>
-
-  <div class="profile-stat-card">
-    <div class="profile-stat-card__header">
-      <span class="profile-stat-card__label">Đã Mua Thành Công</span>
+      <span class="profile-stat-card__label">Đơn Hàng Của Tôi</span>
       <span class="material-symbols-outlined profile-stat-card__icon" aria-hidden="true">package_2</span>
     </div>
-    <strong class="profile-stat-card__value">{{ currentUser()?.totalOrdersCount ?? userOrders().length }} đơn</strong>
-    <span class="profile-stat-card__sub profile-stat-card__sub--muted">100% chính hãng</span>
+    <strong class="profile-stat-card__value">{{ userOrders().length }} đơn</strong>
+    <span class="profile-stat-card__sub profile-stat-card__sub--muted">Lịch sử đặt mua chính hãng</span>
   </div>
 
   <div class="profile-stat-card">
@@ -25,15 +16,6 @@
     </div>
     <strong class="profile-stat-card__value">{{ wishlistItems().length }} mục</strong>
     <span class="profile-stat-card__sub profile-stat-card__sub--muted">Bộ sưu tập cá nhân</span>
-  </div>
-
-  <div class="profile-stat-card">
-    <div class="profile-stat-card__header">
-      <span class="profile-stat-card__label">Hạng Hội Viên</span>
-      <span class="material-symbols-outlined profile-stat-card__icon profile-stat-card__icon--gold" aria-hidden="true">shield_with_heart</span>
-    </div>
-    <strong class="profile-stat-card__value">{{ currentUser()?.tierLabel || 'Thành Viên' }}</strong>
-    <span class="profile-stat-card__sub">-{{ currentUser()?.lifetimeDiscount || 0 }}% Mọi hóa đơn</span>
   </div>
 </div>
 
@@ -174,28 +156,6 @@
         </div>
       </div>
       }
-      @if (order.giftPackaging; as pkg) {
-      <div class="profile-order-item profile-order-item--gift">
-        <div class="profile-order-item__gift-icon-box">
-          <span class="material-symbols-outlined" aria-hidden="true">
-            {{ pkg.boxType === 'bespoke_lacquer' ? 'hotel_class' : 'inventory_2' }}
-          </span>
-        </div>
-        <div class="profile-order-item__info">
-          <span class="profile-order-item__brand">QUÀ TẶNG BESPOKE</span>
-          <strong class="profile-order-item__name">{{ pkg.boxName }}</strong>
-          <div class="profile-order-item__meta-row">
-            @if (pkg.hasWaxSeal) {
-            <span class="profile-order-item__tag profile-order-item__tag--ruby">Niêm Phong Sáp Đỏ</span>
-            }
-            @if (pkg.hasHandwrittenCard) {
-            <span class="profile-order-item__tag">Thiệp Viết Tay</span>
-            }
-          </div>
-          <span class="profile-order-item__price">{{ pkg.boxFee === 0 ? 'Đặc Quyền 0₫' : (pkg.boxFee | currencyVnd) }}</span>
-        </div>
-      </div>
-      }
     </div>
   </div>
 
@@ -235,11 +195,11 @@
 <div class="profile-form-card">
   <header class="profile-form-card__header">
     <div>
-      <div class="profile-form-card__badge">
-        <span class="material-symbols-outlined" aria-hidden="true">manage_accounts</span>
-        <span>Salon Privé &bull; Thông Tin Thượng Khách</span>
-      </div>
-      <h3 class="profile-form-card__title">Hồ Sơ Cá Nhân &amp; Cài Đặt Bảo Mật</h3>
+        <div class="profile-form-card__badge">
+          <span class="material-symbols-outlined" aria-hidden="true">manage_accounts</span>
+          <span>Thông Tin Tài Khoản</span>
+        </div>
+        <h3 class="profile-form-card__title">Hồ Sơ Cá Nhân &amp; Bảo Mật</h3>
     </div>
     <button type="button" class="profile-btn profile-btn--primary" (click)="onSaveProfile()">
       <span class="material-symbols-outlined" aria-hidden="true">save</span>
@@ -273,7 +233,7 @@
         </div>
 
         <div class="profile-form-group">
-          <label class="profile-form-label" for="profilePhone">Số điện thoại VIP</label>
+          <label class="profile-form-label" for="profilePhone">Số điện thoại</label>
           <div class="profile-input-wrap">
             <input id="profilePhone" type="tel" formControlName="phone" class="profile-input" />
             <span class="material-symbols-outlined profile-input-wrap__icon" aria-hidden="true">call</span>
@@ -281,33 +241,10 @@
         </div>
 
         <div class="profile-form-group">
-          <label class="profile-form-label" for="profileGender">Giới tính &amp; Danh xưng</label>
-          <div class="profile-input-wrap">
-            <select id="profileGender" formControlName="gender" class="profile-input profile-select">
-              <option value="female">Quý Cô (Nữ)</option>
-              <option value="male">Quý Ông (Nam)</option>
-              <option value="unisex">Unisex (Phi giới tính)</option>
-            </select>
-            <span class="material-symbols-outlined profile-input-wrap__icon" aria-hidden="true">wc</span>
-          </div>
-        </div>
-
-        <div class="profile-form-group">
-          <label class="profile-form-label" for="profileBirthday">Ngày sinh nhật</label>
-          <div class="profile-input-wrap">
-            <input id="profileBirthday" type="date" formControlName="birthday" class="profile-input" />
-            <span class="material-symbols-outlined profile-input-wrap__icon" aria-hidden="true">cake</span>
-          </div>
-          <p class="profile-form-note">
-            Đặc quyền VIP: Tặng Flacon 10ml nước hoa Niche tự chọn &amp; Voucher thường niên 500.000₫ trong tháng sinh nhật.
-          </p>
-        </div>
-
-        <div class="profile-form-group">
           <label class="profile-form-label" for="profileAddress">Địa chỉ liên hệ chính</label>
           <div class="profile-input-wrap">
             <input id="profileAddress" type="text" formControlName="primaryAddress" class="profile-input"
-              placeholder="Villa 18, Khu Đô Thị Sala, Phường An Lợi Đông, TP. Thủ Đức, TP. HCM" />
+              placeholder="Nhập địa chỉ nhận hàng mặc định của bạn" />
             <span class="material-symbols-outlined profile-input-wrap__icon" aria-hidden="true">pin_drop</span>
           </div>
         </div>
@@ -324,51 +261,10 @@
         <div class="profile-security-box">
           <div class="profile-security-box__info">
             <strong class="profile-security-box__title">Mật khẩu đăng nhập</strong>
-            <span class="profile-security-box__sub">Cập nhật lần cuối: 3 tháng trước</span>
+            <span class="profile-security-box__sub">Khuyến nghị sử dụng mật khẩu mạnh tối thiểu 8 ký tự</span>
           </div>
           <button type="button" class="profile-btn profile-btn--secondary" (click)="onRequestPasswordChange()">
             Đổi Mật Khẩu
-          </button>
-        </div>
-
-        <!-- Xác thực 2 bước (2FA) -->
-        <div class="profile-security-box">
-          <div class="profile-security-box__info">
-            <div class="profile-security-box__title-row">
-              <strong class="profile-security-box__title">Xác thực hai yếu tố (2FA)</strong>
-              <span class="profile-security-box__pill" [class.profile-security-box__pill--off]="!twoFactorEnabled()">
-                {{ twoFactorEnabled() ? 'Đang bật' : 'Đang tắt' }}
-              </span>
-            </div>
-            <span class="profile-security-box__sub">Bảo vệ bằng mã OTP SMS khi đăng nhập trên thiết bị lạ</span>
-          </div>
-          <button type="button" class="profile-btn profile-btn--secondary" (click)="onToggleTwoFactor()">
-            {{ twoFactorEnabled() ? 'Tắt' : 'Kích hoạt' }}
-          </button>
-        </div>
-
-        <!-- Thiết bị đang đăng nhập -->
-        <div class="profile-security-box profile-security-box--column">
-          <div class="profile-security-box__header-row">
-            <div class="profile-security-box__info">
-              <strong class="profile-security-box__title">Thiết bị đang đăng nhập</strong>
-              <span class="profile-security-box__sub">{{ devices().length }} thiết bị nhận diện tại TP. Hồ Chí Minh</span>
-            </div>
-            <span class="material-symbols-outlined profile-security-box__icon" aria-hidden="true">devices</span>
-          </div>
-
-          <div class="profile-device-list">
-            @for (dev of devices(); track dev.id) {
-            <div class="profile-device-item">
-              <span>{{ dev.name }}</span>
-              <strong class="profile-device-item__status">{{ dev.isCurrent ? 'Hoạt động' : 'Đã kết nối' }}</strong>
-            </div>
-            }
-          </div>
-
-          <button type="button" class="profile-btn profile-btn--danger" (click)="onLogoutOtherDevices()">
-            <span class="material-symbols-outlined" aria-hidden="true">power_settings_new</span>
-            <span>Đăng xuất thiết bị khác</span>
           </button>
         </div>
       </div>

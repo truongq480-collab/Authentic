@@ -130,9 +130,6 @@
               <img [ngSrc]="gift.thumbnail || '/images/promo-trio-authentic.jpg'" [alt]="gift.name" fill
                 class="gifts-card__cover-img" />
             </a>
-            @if (hasSalePrice(activeVar)) {
-            <span class="gifts-card__tag">ƯU ĐÃI</span>
-            }
             <button type="button" class="gifts-card__wish" [class.gifts-card__wish--active]="isFavorite(gift.id)"
               (click)="toggleFavorite(gift)" [attr.aria-label]="'Lưu ' + gift.name + ' vào danh sách yêu thích'">
               <span class="material-symbols-outlined" aria-hidden="true">
@@ -180,9 +177,6 @@
                   <strong class="gifts-card__price">
                     {{ (getEffectivePrice(activeVar) || gift.fullboxPrice) | currencyVnd }}
                   </strong>
-                  @if (hasSalePrice(activeVar)) {
-                  <span class="gifts-card__price-old">{{ activeVar.price | currencyVnd }}</span>
-                  }
                 </div>
               </div>
               <div class="gifts-card__btn-row">

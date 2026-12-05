@@ -71,25 +71,6 @@
           </button>
         </div>
       </div>
-
-      <!-- Lab Stock Status Select -->
-      <div class="profile-wishlist-filter__status-box">
-        <span class="material-symbols-outlined profile-wishlist-filter__status-icon" aria-hidden="true">filter_list</span>
-        <label for="wishlist-status-select" class="profile-wishlist-filter__label">Trạng thái:</label>
-        <div class="profile-wishlist-filter__select-wrap">
-          <select
-            id="wishlist-status-select"
-            class="profile-wishlist-filter__select"
-            [ngModel]="selectedStatus()"
-            (ngModelChange)="setStatusFilter($event)"
-            aria-label="Lọc theo trạng thái chiết rót tại Lab">
-            <option value="all">Tất cả trạng thái</option>
-            <option value="in_stock">Sẵn sàng chiết ngay</option>
-            <option value="lab_aging">Đang ủ hương tại Lab</option>
-          </select>
-          <span class="material-symbols-outlined profile-wishlist-filter__select-arrow" aria-hidden="true">expand_more</span>
-        </div>
-      </div>
     </div>
 
     <!-- Scent Family Sensory Filter -->
@@ -269,45 +250,7 @@
   </div>
   }
 
-  <!-- 4. AI Olfactory Sommelier Recommendation Banner -->
-  <aside class="profile-wishlist-ai-banner" aria-label="Gợi ý mùi hương từ AI Sommelier">
-    <div class="profile-wishlist-ai-banner__left">
-      <div class="profile-wishlist-ai-banner__avatar">
-        <span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span>
-      </div>
-      <div class="profile-wishlist-ai-banner__text">
-        <div class="profile-wishlist-ai-banner__header-meta">
-          <span class="profile-wishlist-ai-banner__subhead">AI Olfactory Sommelier</span>
-          <span class="profile-wishlist-ai-banner__dot" aria-hidden="true">&bull;</span>
-          <span class="profile-wishlist-ai-banner__desc-meta">Phân tích hồ sơ mùi hương của Trâm</span>
-        </div>
-        <h3 class="profile-wishlist-ai-banner__title">Khám Phá Hương Thơm Tiếp Theo Của Bạn</h3>
-        <p class="profile-wishlist-ai-banner__content">
-          Dựa trên sở thích nhóm <strong class="profile-wishlist-ai-banner__highlight">Gỗ Quý &amp; Rượu Sồi</strong>
-          trong danh sách yêu thích, chuyên gia gợi ý
-          <strong class="profile-wishlist-ai-banner__brand-highlight">BDK Gris Charnel Extrait</strong> &mdash; Sự hòa
-          quyện tuyệt tác giữa Trà đen, Quả sung và Đàn hương Bourbon.
-        </p>
-      </div>
-    </div>
-
-    <div class="profile-wishlist-ai-banner__right">
-      <div class="profile-wishlist-ai-banner__pricing">
-        <span class="profile-wishlist-ai-banner__pricing-label">Ưu đãi thử nghiệm VIP</span>
-        <strong class="profile-wishlist-ai-banner__pricing-val">Ống 2ml chỉ 160.000₫</strong>
-      </div>
-      <button
-        type="button"
-        class="profile-wishlist-btn profile-wishlist-btn--primary"
-        (click)="onAddRecommendation()"
-        aria-label="Thêm mẫu thử Discovery 2ml BDK Gris Charnel vào giỏ hàng">
-        <span class="material-symbols-outlined" aria-hidden="true">science</span>
-        <span>Thêm mẫu thử 2ml vào giỏ</span>
-      </button>
-    </div>
-  </aside>
-
-  <!-- 5. Guarantee & Assurance Badges -->
+  <!-- 4. Guarantee & Assurance Badges -->
   <section class="profile-wishlist-guarantees" aria-label="Cam kết chất lượng thượng khách">
     <div class="profile-wishlist-guarantee-card">
       <div class="profile-wishlist-guarantee-card__icon-box">

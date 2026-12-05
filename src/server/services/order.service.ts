@@ -206,12 +206,8 @@ export class OrderService {
             );
           }
 
-          // Luôn dùng giá bán thực tế từ DB (ưu tiên salePrice hợp lệ nếu có)
-          const hasValidSale =
-            typeof matchedVariant.salePrice === 'number' &&
-            matchedVariant.salePrice > 0 &&
-            matchedVariant.salePrice < matchedVariant.price;
-          verifiedUnitPrice = hasValidSale ? matchedVariant.salePrice! : matchedVariant.price;
+          // Luôn dùng giá bán thực tế từ DB (ERD Bảng 2.5: volume.price)
+          verifiedUnitPrice = matchedVariant.price;
           stockDeductions.push({
             productId: item.productId,
             volumeMl: Number(item.volumeMl),

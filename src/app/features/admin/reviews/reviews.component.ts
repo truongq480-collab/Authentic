@@ -37,9 +37,7 @@ export interface CustomerReviewItem {
   content: string;
   images: string[];
   date: string;
-  status: 'approved' | 'pending' | 'hidden';
-  statusLabel: string;
-  adminReply: string;
+  isActive: boolean;
   isVerifiedPurchase: boolean;
 }
 
@@ -65,8 +63,6 @@ export class ReviewsComponent implements OnInit {
   readonly actionToast = signal<string | null>(null);
 
   // Modals (Centered)
-  readonly selectedReviewForReply = signal<CustomerReviewItem | null>(null);
-  readonly replyText = signal<string>('');
   readonly pendingDeleteReview = signal<CustomerReviewItem | null>(null);
   readonly lightboxImageUrl = signal<string | null>(null);
 
@@ -86,7 +82,8 @@ export class ReviewsComponent implements OnInit {
         r.content.toLowerCase().includes(q);
 
       const matchStar = star === 'all' || r.rating === Number(star);
-      const matchStatus = st === 'all' || r.status === st;
+      const matchStatus =
+        st === 'all' || (st === 'active' && r.isActive) || (st === 'hidden' && !r.isActive);
 
       return matchQ && matchStar && matchStatus;
     });
@@ -97,14 +94,10 @@ export class ReviewsComponent implements OnInit {
     return this.filteredReviews().slice(start, start + this.pageSize());
   });
 
-  // 4 KPI thực tế 100% từ MongoDB `reviews`
+  // 4 KPI thực tế 100% từ MongoDB `reviews` (ERD Bảng 3.5: chỉ có 2 trạng thái is_active)
   readonly totalReviewsCount = computed(() => this.reviewsList().length);
-  readonly approvedCount = computed(
-    () => this.reviewsList().filter((r) => r.status === 'approved').length
-  );
-  readonly pendingCount = computed(
-    () => this.reviewsList().filter((r) => r.status === 'pending').length
-  );
+  readonly visibleCount = computed(() => this.reviewsList().filter((r) => r.isActive).length);
+  readonly hiddenCount = computed(() => this.reviewsList().filter((r) => !r.isActive).length);
   readonly averageRating = computed(() => {
     const list = this.reviewsList();
     if (!list.length) return '0.0';
@@ -150,21 +143,11 @@ export class ReviewsComponent implements OnInit {
     const prod = products.find((p) => p.id === r.productId);
     const raw = r as unknown as {
       status?: string;
-      adminReply?: string;
       images?: string[];
       orderDetailId?: string;
     };
 
-    const status: 'approved' | 'pending' | 'hidden' =
-      raw.status === 'pending' || raw.status === 'hidden'
-        ? raw.status
-        : r.isActive !== false
-          ? 'approved'
-          : 'hidden';
-
-    const statusLabel =
-      status === 'approved' ? 'Đã duyệt' : status === 'pending' ? 'Chờ duyệt' : 'Đã ẩn';
-
+    const isActive = raw.status === 'hidden' ? false : r.isActive !== false;
     const name = (r.userName || r.author || 'Khách hàng').trim();
 
     return {
@@ -182,9 +165,7 @@ export class ReviewsComponent implements OnInit {
       date: r.createdAt
         ? new Date(r.createdAt).toLocaleDateString('vi-VN')
         : r.date || 'Gần đây',
-      status,
-      statusLabel,
-      adminReply: raw.adminReply || '',
+      isActive,
       isVerifiedPurchase: Boolean(raw.orderDetailId),
     };
   }
@@ -202,18 +183,18 @@ export class ReviewsComponent implements OnInit {
 
   approveReview(rev: CustomerReviewItem): void {
     this.reviewsList.update((list) =>
-      list.map((r) => (r.id === rev.id ? { ...r, status: 'approved', statusLabel: 'Đã duyệt' } : r))
+      list.map((r) => (r.id === rev.id ? { ...r, isActive: true } : r))
     );
     this.apiService
       .updateReviewStatus(rev.id, 'approved')
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe();
-    this.showToast(`Đã duyệt hiển thị đánh giá của ${rev.customerName}.`);
+    this.showToast(`Đã hiển thị lại đánh giá của ${rev.customerName}.`);
   }
 
   hideReview(rev: CustomerReviewItem): void {
     this.reviewsList.update((list) =>
-      list.map((r) => (r.id === rev.id ? { ...r, status: 'hidden', statusLabel: 'Đã ẩn' } : r))
+      list.map((r) => (r.id === rev.id ? { ...r, isActive: false } : r))
     );
     this.apiService
       .updateReviewStatus(rev.id, 'hidden')
@@ -243,34 +224,6 @@ export class ReviewsComponent implements OnInit {
     this.showToast(`Đã xóa đánh giá của ${target.customerName}.`);
   }
 
-  openReplyModal(rev: CustomerReviewItem): void {
-    this.selectedReviewForReply.set(rev);
-    this.replyText.set(rev.adminReply || '');
-  }
-
-  closeReplyModal(): void {
-    this.selectedReviewForReply.set(null);
-    this.replyText.set('');
-  }
-
-  submitReply(): void {
-    const rev = this.selectedReviewForReply();
-    if (!rev) return;
-    const text = this.replyText().trim();
-    if (!text) return;
-
-    this.reviewsList.update((list) =>
-      list.map((r) => (r.id === rev.id ? { ...r, adminReply: text } : r))
-    );
-
-    this.apiService
-      .replyReview(rev.id, text)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe();
-    this.closeReplyModal();
-    this.showToast(`Đã lưu phản hồi cho đánh giá của ${rev.customerName}.`);
-  }
-
   openLightbox(imgUrl: string): void {
     this.lightboxImageUrl.set(imgUrl);
   }
@@ -284,8 +237,6 @@ export class ReviewsComponent implements OnInit {
       this.closeLightbox();
     } else if (this.pendingDeleteReview()) {
       this.cancelDelete();
-    } else if (this.selectedReviewForReply()) {
-      this.closeReplyModal();
     }
   }
 

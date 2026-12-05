@@ -74,8 +74,6 @@ export class ApiService {
   findProductByBarcode = (barcode: string) => this.productApi.findProductByBarcode(barcode);
   updateProduct = (updated: Product): void => this.productApi.updateProduct(updated);
   fetchProducts = (filter?: ProductFilter): Observable<Product[]> => this.productApi.fetchProducts(filter);
-  updateVariantSalePrice = (productId: string, variantId: string, salePrice: number | null) =>
-    this.productApi.updateVariantSalePrice(productId, variantId, salePrice);
   createPerfumeApi = (payload: Record<string, unknown>) => this.productApi.createPerfumeApi(payload);
   updatePerfumeApi = (productId: string, payload: Record<string, unknown>) =>
     this.productApi.updatePerfumeApi(productId, payload);

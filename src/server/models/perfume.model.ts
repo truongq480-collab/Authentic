@@ -25,8 +25,6 @@ export interface IPerfumeVariant {
   label: string;
   isDecant: boolean;
   price: number;
-  /** Giá khuyến mãi do Admin cấu hình (ERD Bảng 2.5: volume.sale_price). null = không khuyến mãi */
-  salePrice?: number | null;
   costPrice: number;
   barcode: string;
   multiplier: number;
@@ -86,7 +84,6 @@ const PerfumeVariantSchema = new Schema<IPerfumeVariant>(
     label: { type: String, required: true },
     isDecant: { type: Boolean, required: true },
     price: { type: Number, required: true, min: 0 },
-    salePrice: { type: Number, min: 0, default: null },
     costPrice: { type: Number, required: true, min: 0 },
     barcode: { type: String, required: true, index: true },
     multiplier: { type: Number, required: true, default: 1.0 },

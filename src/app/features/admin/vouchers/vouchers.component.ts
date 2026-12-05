@@ -96,10 +96,9 @@ export class VouchersComponent implements OnInit {
   // Toast phản hồi
   readonly toastMessage = signal<string | null>(null);
 
-  // Reactive Form chuẩn 12 cột ERD Bảng 3.2 `vouchers`
+  // Reactive Form chuẩn ERD Bảng 3.2 `vouchers` (không dùng cột title dư thừa)
   readonly voucherForm = this.fb.nonNullable.group({
     code: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(50)]],
-    title: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(150)]],
     description: ['', [Validators.maxLength(255)]],
     discountType: ['PERCENTAGE' as 'PERCENTAGE' | 'FIXED_AMOUNT', [Validators.required]],
     discountValue: [15, [Validators.required, Validators.min(1)]],
@@ -309,7 +308,6 @@ export class VouchersComponent implements OnInit {
     const nextMonth = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
     this.voucherForm.reset({
       code: '',
-      title: '',
       description: '',
       discountType: 'PERCENTAGE',
       discountValue: 15,
@@ -329,7 +327,6 @@ export class VouchersComponent implements OnInit {
     this.formError.set(null);
     this.voucherForm.reset({
       code: v.code,
-      title: v.title,
       description: v.description,
       discountType: v.discountType,
       discountValue: v.discountValue,
@@ -353,9 +350,7 @@ export class VouchersComponent implements OnInit {
   }
 
   handleEscape(): void {
-    if (this.pendingDeleteVoucher()) {
-      this.pendingDeleteVoucher.set(null);
-    } else if (this.isDrawerOpen()) {
+    if (this.isDrawerOpen()) {
       this.closeDrawer();
     }
   }
@@ -380,7 +375,7 @@ export class VouchersComponent implements OnInit {
     this.formError.set(null);
     if (this.voucherForm.invalid) {
       this.voucherForm.markAllAsTouched();
-      this.formError.set('Vui lòng kiểm tra lại các trường bắt buộc (mã ≥ 3 ký tự, tên chương trình, giá trị > 0).');
+      this.formError.set('Vui lòng kiểm tra lại các trường bắt buộc (mã ≥ 3 ký tự, giá trị giảm > 0).');
       return;
     }
 
@@ -405,7 +400,7 @@ export class VouchersComponent implements OnInit {
 
     const payload: Partial<Voucher> = {
       code: cleanCode,
-      title: val.title.trim(),
+      title: val.description.trim().slice(0, 100) || cleanCode,
       description: val.description.trim(),
       discountType: val.discountType,
       discountValue: Number(val.discountValue),
