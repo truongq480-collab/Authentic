@@ -51,8 +51,8 @@
     }
 
     &:checked + .drawer-checkbox__box {
-      background-color: $color-obsidian;
-      border-color: $color-obsidian;
+      background-color: $color-primary;
+      border-color: $color-primary;
 
       &::after {
         opacity: 1;
@@ -367,13 +367,13 @@
     }
 
     &--active {
-      background-color: $color-obsidian;
-      border-color: $color-obsidian;
+      background-color: $color-primary;
+      border-color: $color-primary;
       color: $text-light;
 
       &:hover:not(:disabled) {
-        background-color: $color-obsidian;
-        border-color: $color-obsidian;
+        background-color: $color-primary-dark;
+        border-color: $color-primary-dark;
         color: $text-light;
       }
     }

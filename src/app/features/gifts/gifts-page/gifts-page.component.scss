@@ -608,16 +608,18 @@ $ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   transition: background-color 0.2s $ease-out-expo, border-color 0.2s $ease-out-expo, color 0.2s $ease-out-expo;
 
   &:hover:not(:disabled) {
-    border-color: $ink;
-    color: $ink;
+    border-color: $bronze;
+    color: $bronze;
   }
 
   &--active {
-    background-color: $ink;
-    border-color: $ink;
+    background-color: $bronze;
+    border-color: $bronze;
     color: $surface;
 
     &:hover:not(:disabled) {
+      background-color: #5d492f;
+      border-color: #5d492f;
       color: $surface;
     }
   }

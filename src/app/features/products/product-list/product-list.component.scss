@@ -632,9 +632,9 @@ padding: 12px 20px;
   }
 
   &--checked {
-    background-color: $color-obsidian;
-    border-color: $color-obsidian;
-    color: $color-gold-accent;
+    background-color: $color-primary;
+    border-color: $color-primary;
+    color: #ffffff;
   }
 
   .material-symbols-outlined {
@@ -758,7 +758,7 @@ padding: 12px 20px;
   }
 
   &--active {
-    background-color: $color-obsidian;
+    background-color: $color-primary;
     color: $text-light;
     font-weight: 600;
   }
@@ -1037,7 +1037,7 @@ padding: 12px 20px;
   }
 
   &--active {
-    background-color: $color-obsidian;
+    background-color: $color-primary;
     color: $text-light;
     font-weight: 600;
   }

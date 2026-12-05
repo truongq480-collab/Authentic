@@ -528,17 +528,17 @@ box-shadow: $shadow-sm;
   }
 
   &--active {
-    background-color: $color-obsidian;
+    background-color: $color-primary;
     color: $text-light;
-    border-color: $color-obsidian;
+    border-color: $color-primary;
     box-shadow: $shadow-md;
 
     .pdp-variant-btn__price {
-      color: $color-gold-accent;
+      color: #ffffff;
     }
 
     .pdp-variant-btn__desc {
-      color: rgba(243, 240, 235, 0.75);
+      color: rgba(255, 255, 255, 0.85);
     }
   }
 
@@ -548,8 +548,8 @@ box-shadow: $shadow-sm;
     border-left: 3px solid $color-primary;
 
     &.pdp-variant-btn--active {
-      background-color: $color-obsidian;
-      border-left-color: $color-gold-accent;
+      background-color: $color-primary;
+      border-left-color: $color-primary-dark;
     }
   }
 

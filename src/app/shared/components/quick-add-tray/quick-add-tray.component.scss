@@ -126,13 +126,8 @@
 
     &--hovered,
     &--selected {
-      background-color: $color-obsidian;
-      color: $text-light;
-      border-color: $color-obsidian;
-    }
-
-    &--selected {
       background-color: $color-primary;
+      color: $text-light;
       border-color: $color-primary;
     }
 

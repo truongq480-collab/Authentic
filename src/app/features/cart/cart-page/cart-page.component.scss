@@ -451,8 +451,8 @@
     }
 
     &:checked + .cart-checkbox__box {
-      background-color: $color-obsidian;
-      border-color: $color-obsidian;
+      background-color: $color-primary;
+      border-color: $color-primary;
 
       &::after {
         opacity: 1;
@@ -516,7 +516,7 @@
   }
 
   &:hover &__box {
-    border-color: $color-obsidian;
+    border-color: $color-primary;
   }
 
   &--sm {
