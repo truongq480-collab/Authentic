@@ -9,7 +9,7 @@
         <!-- Step 1: Giỏ Hàng Tuyển Chọn (Đang ở bước này) -->
         <div class="checkout-tracker__step checkout-tracker__step--active">
           <span class="checkout-tracker__step-num checkout-tracker__step-num--gold">1</span>
-          <span class="checkout-tracker__step-name">Giỏ Hàng Tuyển Chọn</span>
+          <span class="checkout-tracker__step-name">Giỏ Hàng Của Bạn</span>
         </div>
 
         <!-- Thanh kết nối 1 -> 2 (Sáng màu nếu đã chọn sản phẩm thanh toán) -->
@@ -119,7 +119,6 @@
                   </h3>
 
                   @if (group.variants.length > 0) {
-                  <span class="cart-group-card__hint">Chạm để thêm hoặc bỏ dung tích ngay trong thẻ:</span>
                   <div class="cart-item-card__variants" role="group"
                     [attr.aria-label]="'Chọn nhiều dung tích cho ' + group.product.name">
                     @for (variant of group.variants; track variant.id) {
@@ -146,7 +145,7 @@
                 @for (item of group.items; track item.cartItemId) {
                 <div class="cart-variant-row" [class.cart-variant-row--unselected]="!isItemSelected(item.cartItemId)">
                   <div class="cart-variant-row__left">
-                    <label class="cart-checkbox">
+                    <label class="cart-checkbox cart-checkbox--sm">
                       <input type="checkbox" class="cart-checkbox__input" [checked]="isItemSelected(item.cartItemId)"
                         (change)="toggleItemSelection(item.cartItemId)"
                         [attr.aria-label]="'Chọn thanh toán ' + item.product.name + ' (' + getSelectedVariantLabel(item) + ')'" />
@@ -156,7 +155,7 @@
                     <div class="cart-variant-row__meta">
                       <strong class="cart-variant-row__label">{{ getSelectedVariantLabel(item) }}</strong>
                       <span class="cart-variant-row__unit">
-                        {{ item.unitPrice | currencyVnd }} / chai
+                        &middot; {{ item.unitPrice | currencyVnd }}
                       </span>
                       @if (item.customNote) {
                       <span class="cart-item-card__custom-note">{{ item.customNote }}</span>
@@ -165,7 +164,7 @@
                   </div>
 
                   <div class="cart-variant-row__right">
-                    <div class="cart-item-card__qty-control">
+                    <div class="cart-item-card__qty-control cart-item-card__qty-control--ghost">
                       <button type="button" class="cart-item-card__qty-btn" (click)="decreaseQty(item)"
                         aria-label="Giảm số lượng">
                         &minus;
