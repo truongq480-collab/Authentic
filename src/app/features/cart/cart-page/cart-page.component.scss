@@ -877,13 +877,13 @@
     }
 
     &--active {
-      background-color: $color-obsidian;
-      border-color: $color-obsidian;
+      background-color: $color-primary;
+      border-color: $color-primary;
       color: $text-light;
 
       &:hover:not(.cart-item-card__variant-btn--oos) {
-        background-color: $color-obsidian;
-        border-color: $color-obsidian;
+        background-color: $color-primary-dark;
+        border-color: $color-primary-dark;
         color: $text-light;
       }
     }
