@@ -578,7 +578,18 @@
  " />
  </div>
  <div>
- <label class="admin-products__form-label">Thương Hiệu *</label>
+ <label class="admin-products__form-label">Thương Hiệu (brand_id) *</label>
+ @if (brandsList().length > 0 && drawerType() === 'perfumes') {
+ <select
+ class="admin-products__form-select"
+ [ngModel]="drawerBrandId()"
+ (ngModelChange)="onDrawerBrandIdChange($event)">
+ <option value="">-- Chọn thương hiệu từ bảng brands --</option>
+ @for (b of brandsList(); track b.id) {
+ <option [value]="b.id">{{ b.name }}</option>
+ }
+ </select>
+ } @else {
  <input
  type="text"
  list="admin-brand-suggestions"
@@ -592,6 +603,25 @@
  <option [value]="b"></option>
  }
  </datalist>
+ }
+ </div>
+
+ <div class="admin-products__form-col-full">
+ <label class="admin-products__form-label">Đường dẫn URL (slug)</label>
+ <div class="admin-products__image-add-row">
+ <input
+ type="text"
+ class="admin-products__form-input font-mono"
+ [ngModel]="drawerSlug()"
+ (ngModelChange)="drawerSlug.set($event)"
+ placeholder="tu-dong-tao-tu-ten-san-pham" />
+ <button
+ type="button"
+ class="admin-products__btn-secondary"
+ (click)="generateDrawerSlug()">
+ Tạo Slug
+ </button>
+ </div>
  </div>
 
  @if (drawerType() === 'perfumes') {
@@ -814,6 +844,28 @@
  <span class="material-symbols-outlined text-primary text-[18px]" aria-hidden="true">wb_twilight</span>
  <span class="admin-products__tier-label font-label">Hương Đầu (TOP)</span>
  </div>
+ @if (fragrancesList().length > 0) {
+ <div class="admin-products__tags-container" style="margin-bottom: 6px;">
+ @for (link of getFragranceLinksByLayer('TOP'); track link.fragranceId) {
+ <span class="admin-products__note-tag">
+ <span>{{ getFragranceNameById(link.fragranceId) }}</span>
+ <button type="button" class="admin-products__tag-remove-btn" (click)="removeFragranceLink('TOP', link.fragranceId)">
+ <span class="material-symbols-outlined text-[14px]" aria-hidden="true">close</span>
+ </button>
+ </span>
+ }
+ <select
+ class="admin-products__form-select"
+ style="max-width: 220px; padding: 4px 8px; font-size: 12px;"
+ aria-label="Gắn nhóm hương tầng đầu"
+ (change)="addFragranceLink('TOP', $any($event.target).value); $any($event.target).value = ''">
+ <option value="">+ Gắn từ bảng fragrance...</option>
+ @for (f of fragrancesList(); track f.id) {
+ <option [value]="f.id">{{ f.name }}</option>
+ }
+ </select>
+ </div>
+ }
  <div class="admin-products__tags-container">
  @for (note of drawerTopNotes(); track note; let idx = $index) {
  <span class="admin-products__note-tag">
@@ -837,6 +889,28 @@
  <span class="material-symbols-outlined text-primary text-[18px]" aria-hidden="true">spa</span>
  <span class="admin-products__tier-label font-label">Hương Giữa (HEART)</span>
  </div>
+ @if (fragrancesList().length > 0) {
+ <div class="admin-products__tags-container" style="margin-bottom: 6px;">
+ @for (link of getFragranceLinksByLayer('HEART'); track link.fragranceId) {
+ <span class="admin-products__note-tag">
+ <span>{{ getFragranceNameById(link.fragranceId) }}</span>
+ <button type="button" class="admin-products__tag-remove-btn" (click)="removeFragranceLink('HEART', link.fragranceId)">
+ <span class="material-symbols-outlined text-[14px]" aria-hidden="true">close</span>
+ </button>
+ </span>
+ }
+ <select
+ class="admin-products__form-select"
+ style="max-width: 220px; padding: 4px 8px; font-size: 12px;"
+ aria-label="Gắn nhóm hương tầng giữa"
+ (change)="addFragranceLink('HEART', $any($event.target).value); $any($event.target).value = ''">
+ <option value="">+ Gắn từ bảng fragrance...</option>
+ @for (f of fragrancesList(); track f.id) {
+ <option [value]="f.id">{{ f.name }}</option>
+ }
+ </select>
+ </div>
+ }
  <div class="admin-products__tags-container">
  @for (note of drawerHeartNotes(); track note; let idx = $index) {
  <span class="admin-products__note-tag">
@@ -860,6 +934,28 @@
  <span class="material-symbols-outlined text-primary text-[18px]" aria-hidden="true">forest</span>
  <span class="admin-products__tier-label font-label">Hương Cuối (BASE)</span>
  </div>
+ @if (fragrancesList().length > 0) {
+ <div class="admin-products__tags-container" style="margin-bottom: 6px;">
+ @for (link of getFragranceLinksByLayer('BASE'); track link.fragranceId) {
+ <span class="admin-products__note-tag">
+ <span>{{ getFragranceNameById(link.fragranceId) }}</span>
+ <button type="button" class="admin-products__tag-remove-btn" (click)="removeFragranceLink('BASE', link.fragranceId)">
+ <span class="material-symbols-outlined text-[14px]" aria-hidden="true">close</span>
+ </button>
+ </span>
+ }
+ <select
+ class="admin-products__form-select"
+ style="max-width: 220px; padding: 4px 8px; font-size: 12px;"
+ aria-label="Gắn nhóm hương tầng cuối"
+ (change)="addFragranceLink('BASE', $any($event.target).value); $any($event.target).value = ''">
+ <option value="">+ Gắn từ bảng fragrance...</option>
+ @for (f of fragrancesList(); track f.id) {
+ <option [value]="f.id">{{ f.name }}</option>
+ }
+ </select>
+ </div>
+ }
  <div class="admin-products__tags-container">
  @for (note of drawerBaseNotes(); track note; let idx = $index) {
  <span class="admin-products__note-tag">
@@ -912,7 +1008,7 @@
  <div class="admin-products__gallery-item">
  <img [src]="imgUrl" [alt]="drawerName() + ' - ảnh ' + (imgIdx + 1)" class="admin-products__gallery-img" />
  @if (imgIdx === 0) {
- <span class="admin-products__gallery-badge font-label">Ảnh chính</span>
+ <span class="admin-products__gallery-badge font-label">Ảnh chính (#1)</span>
  } @else {
  <button
  type="button"
@@ -922,6 +1018,28 @@
  Đặt chính
  </button>
  }
+ <div style="position: absolute; bottom: 6px; left: 6px; display: flex; gap: 4px;">
+ @if (imgIdx > 0) {
+ <button
+ type="button"
+ class="admin-products__gallery-set-primary"
+ style="position: static;"
+ title="Di chuyển lên trước (sort_order)"
+ (click)="moveDrawerImage(imgIdx, -1)">
+ ←
+ </button>
+ }
+ @if (imgIdx < drawerImages().length - 1) {
+ <button
+ type="button"
+ class="admin-products__gallery-set-primary"
+ style="position: static;"
+ title="Di chuyển ra sau (sort_order)"
+ (click)="moveDrawerImage(imgIdx, 1)">
+ →
+ </button>
+ }
+ </div>
  <button
  type="button"
  class="admin-products__gallery-remove-btn"

@@ -13,7 +13,8 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ApiService } from '../../../core/services/api.service';
-import { Order, OrderDecantStatus, PaymentStatus } from '../../../core/models/order.model';
+import { Order, OrderDecantStatus, PaymentStatus, normalizeOrderStatus } from '../../../core/models/order.model';
+import { PaymentMethod } from '../../../core/models/payment-method.model';
 import { Product } from '../../../core/models/product.model';
 import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
 import { PaginationComponent } from '../../../shared/components/pagination/pagination.component';
@@ -88,6 +89,7 @@ export class OrdersComponent implements OnInit {
 
   readonly rawOrders = signal<Order[]>([]);
   readonly productsCatalog = signal<Product[]>([]);
+  readonly paymentMethodsList = signal<PaymentMethod[]>([]);
   readonly brokenImageIds = signal<Set<string>>(new Set());
 
   // Bộ lọc & phân trang
@@ -118,6 +120,15 @@ export class OrdersComponent implements OnInit {
       .subscribe((prods) => {
         if (prods?.length) {
           this.productsCatalog.set(prods);
+        }
+      });
+
+    this.apiService
+      .fetchPaymentMethods(true)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((methods) => {
+        if (methods?.length) {
+          this.paymentMethodsList.set(methods);
         }
       });
 
@@ -181,18 +192,19 @@ export class OrdersComponent implements OnInit {
             ? 'Đã hoàn tiền'
             : 'Chưa thanh toán';
 
+      const canonicalStatus = normalizeOrderStatus(order.status);
       let statusKey: AdminOrderStatusKey = 'pending';
       let statusLabel = 'Chờ xác nhận';
-      if (order.status === 'DECANTING' || order.status === 'DECANTED_COMPLETED') {
+      if (canonicalStatus === 'CONFIRMED') {
         statusKey = 'preparing';
-        statusLabel = 'Đang chuẩn bị';
-      } else if (order.status === 'SHIPPING') {
+        statusLabel = 'Đã xác nhận';
+      } else if (canonicalStatus === 'SHIPPING') {
         statusKey = 'shipping';
         statusLabel = 'Đang giao hàng';
-      } else if (order.status === 'COMPLETED') {
+      } else if (canonicalStatus === 'COMPLETED') {
         statusKey = 'completed';
         statusLabel = 'Đã hoàn thành';
-      } else if (order.status === 'CANCELLED') {
+      } else if (canonicalStatus === 'CANCELLED') {
         statusKey = 'cancelled';
         statusLabel = 'Đã hủy';
       }
@@ -204,8 +216,10 @@ export class OrdersComponent implements OnInit {
             p.name.trim().toLowerCase() === (item.productName || '').trim().toLowerCase()
         );
         const itemId = item.itemId || `${order.id}-item-${idx + 1}`;
-        const candidateImg = matchedProd?.thumbnail || matchedProd?.images?.[0] || '';
+        // Ưu tiên ảnh snapshot & đơn giá tại thời điểm mua (ERD Bảng 3.4: order_details.image & price_at_purchase)
+        const candidateImg = item.image || matchedProd?.thumbnail || matchedProd?.images?.[0] || '';
         const image = candidateImg && !broken.has(itemId) ? candidateImg : '';
+        const snapshotUnitPrice = item.priceAtPurchase ?? item.unitPrice ?? 0;
 
         return {
           id: itemId,
@@ -216,8 +230,8 @@ export class OrdersComponent implements OnInit {
           volumeMl: item.volumeMl,
           isDecant: item.isDecant !== false && item.volumeMl < 50,
           quantity: item.quantity,
-          unitPrice: item.unitPrice || 0,
-          totalPrice: item.totalPrice || (item.unitPrice || 0) * item.quantity,
+          unitPrice: snapshotUnitPrice,
+          totalPrice: item.totalPrice || snapshotUnitPrice * item.quantity,
           image,
           initials: this.buildInitials(item.productName),
         };
@@ -465,21 +479,20 @@ export class OrdersComponent implements OnInit {
     if (order.statusKey === 'pending') {
       this.updateOrderWorkflow(
         order,
-        { status: 'DECANTING' },
-        `Đã xác nhận đơn ${order.code} → chuyển sang Đang chuẩn bị hàng.`
+        { status: 'CONFIRMED' },
+        `Đã xác nhận đơn ${order.code} (CONFIRMED).`
       );
     } else if (order.statusKey === 'preparing') {
-      const tracking = this.trackingInput().trim() || undefined;
       this.updateOrderWorkflow(
         order,
-        { status: 'SHIPPING', trackingNumber: tracking },
-        `Đơn ${order.code} đã đóng gói xong → chuyển sang Đang giao hàng.`
+        { status: 'SHIPPING' },
+        `Đơn ${order.code} đã bàn giao vận chuyển → Đang giao hàng (SHIPPING).`
       );
     } else if (order.statusKey === 'shipping') {
       this.updateOrderWorkflow(
         order,
         { status: 'COMPLETED', paymentStatus: order.paymentStatus === 'UNPAID' ? 'PAID' : order.paymentStatus },
-        `Đơn ${order.code} đã giao thành công! Khách hàng đã có thể gửi đánh giá sản phẩm.`
+        `Đơn ${order.code} đã giao thành công (COMPLETED)! Khách hàng đã có thể gửi đánh giá sản phẩm.`
       );
     }
   }

@@ -153,7 +153,12 @@
  }
  <div class="admin-review-card__product-info">
  <span class="admin-review-card__product-brand">{{ rev.productBrand }}</span>
- <span class="admin-review-card__product-name">{{ rev.productName }}</span>
+ <span class="admin-review-card__product-name">
+ {{ rev.productName }}
+ @if (rev.purchasedVolumeMl) {
+ <span class="font-mono" style="opacity: 0.75;">({{ rev.purchasedVolumeMl }}ml)</span>
+ }
+ </span>
  </div>
  <span
  class="admin-review-card__status-tag"

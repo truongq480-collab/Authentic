@@ -7,6 +7,12 @@ export interface Article {
   id: string;
   title: string;
   slug: string;
+  /** Cột chuẩn ERD 4.1 `news.summary` */
+  summary?: string;
+  /** Cột chuẩn ERD 4.1 `news.image` */
+  image?: string;
+  /** Cột chuẩn ERD 4.1 `news.is_active` */
+  isActive?: boolean;
   category: string;
   excerpt: string;
   content: string;

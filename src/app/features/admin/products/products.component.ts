@@ -14,8 +14,10 @@ import { Component, ChangeDetectionStrategy, inject, signal, computed, OnInit, D
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Product } from '../../../core/models/product.model';
+import { Product, ProductFragranceLink } from '../../../core/models/product.model';
 import { Category } from '../../../core/models/category.model';
+import { BrandInfo } from '../../../core/models/brand.model';
+import { FragranceNote } from '../../../core/models/fragrance.model';
 import { ApiService } from '../../../core/services/api.service';
 import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
 import { PaginationComponent } from '../../../shared/components/pagination/pagination.component';
@@ -36,6 +38,8 @@ export interface AdminProductItem {
   id: string;
   sku: string;
   name: string;
+  slug: string;
+  brandId: string;
   brand: string;
   categoryId: string;
   concentration: 'EDC' | 'EDT' | 'EDP' | 'Parfum' | 'Extrait';
@@ -77,8 +81,10 @@ export class ProductsComponent implements OnInit {
   /** Tab quản trị hiện tại: Nước hoa | Bộ Quà Tặng Discovery | Phụ Kiện San Chiết */
   readonly activeTab = signal<AdminProductTab>('perfumes');
 
-  /** Danh sách danh mục nạp từ MongoDB (ERD Bảng 2.2 categories) */
+  /** Danh sách danh mục, thương hiệu & nhóm hương nạp từ MongoDB (ERD Bảng 2.1, 2.2, 2.6) */
   readonly categories = signal<Category[]>([]);
+  readonly brandsList = signal<BrandInfo[]>([]);
+  readonly fragrancesList = signal<FragranceNote[]>([]);
 
   /** Bộ lọc tìm kiếm chuẩn ERD */
   readonly searchQuery = signal<string>('');
@@ -119,6 +125,24 @@ export class ProductsComponent implements OnInit {
       .subscribe((cats) => {
         if (cats && cats.length > 0) {
           this.categories.set(cats);
+        }
+      });
+
+    this.apiService
+      .fetchBrands(true)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((brands) => {
+        if (brands && brands.length > 0) {
+          this.brandsList.set(brands);
+        }
+      });
+
+    this.apiService
+      .getFragrances(true)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((frags) => {
+        if (frags && frags.length > 0) {
+          this.fragrancesList.set(frags);
         }
       });
   }
@@ -178,11 +202,15 @@ export class ProductsComponent implements OnInit {
         : 'active';
 
     const images =
-      p.images && p.images.length > 0
-        ? p.images
-        : p.thumbnail
-          ? [p.thumbnail]
-          : ['assets/images/default-perfume.jpg'];
+      p.productImages && p.productImages.length > 0
+        ? [...p.productImages]
+            .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
+            .map((img) => img.link)
+        : p.images && p.images.length > 0
+          ? p.images
+          : p.thumbnail
+            ? [p.thumbnail]
+            : ['assets/images/default-perfume.jpg'];
 
     const rawRecord = p as unknown as Record<string, unknown>;
     const categoryId = typeof rawRecord['categoryId'] === 'string' ? rawRecord['categoryId'] : '';
@@ -191,6 +219,8 @@ export class ProductsComponent implements OnInit {
       id: p.id,
       sku: variants[0]?.sku || `AUT-${p.id.slice(-6).toUpperCase()}`,
       name: p.name,
+      slug: p.slug || '',
+      brandId: p.brandId || '',
       brand: p.brand,
       categoryId,
       concentration,
@@ -200,7 +230,7 @@ export class ProductsComponent implements OnInit {
       description: p.description || '',
       image: images[0],
       images,
-      isHot: Boolean(p.isFeatured),
+      isHot: Boolean(p.isHot ?? p.isFeatured),
       isActive,
       stockStatus,
       totalStock,
@@ -393,6 +423,8 @@ export class ProductsComponent implements OnInit {
   readonly editingProductId = signal<string | null>(null);
 
   readonly drawerName = signal<string>('');
+  readonly drawerSlug = signal<string>('');
+  readonly drawerBrandId = signal<string>('');
   readonly drawerBrand = signal<string>('');
   readonly drawerCategoryId = signal<string>('');
   readonly drawerConcentration = signal<'EDC' | 'EDT' | 'EDP' | 'Parfum' | 'Extrait'>('EDP');
@@ -403,9 +435,76 @@ export class ProductsComponent implements OnInit {
   readonly drawerTopNotes = signal<string[]>([]);
   readonly drawerHeartNotes = signal<string[]>([]);
   readonly drawerBaseNotes = signal<string[]>([]);
+  readonly drawerFragranceLinks = signal<ProductFragranceLink[]>([]);
   readonly drawerSelectedPerfumeNames = signal<string[]>([]);
   readonly drawerImages = signal<string[]>([]);
   readonly newImageUrl = signal<string>('');
+
+  onDrawerBrandIdChange(brandId: string): void {
+    this.drawerBrandId.set(brandId);
+    const matched = this.brandsList().find((b) => b.id === brandId);
+    if (matched) {
+      this.drawerBrand.set(matched.name);
+    }
+  }
+
+  generateDrawerSlug(): void {
+    const raw = this.drawerName()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd')
+      .replace(/Đ/g, 'd')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+    if (raw) {
+      this.drawerSlug.set(raw);
+    }
+  }
+
+  addFragranceLink(layer: 'TOP' | 'HEART' | 'BASE', fragranceId: string): void {
+    const id = fragranceId.trim();
+    if (!id) return;
+    const exists = this.drawerFragranceLinks().some(
+      (l) => l.fragranceId === id && l.scentLayer === layer
+    );
+    if (exists) return;
+    this.drawerFragranceLinks.update((list) => [...list, { fragranceId: id, scentLayer: layer }]);
+    const frag = this.fragrancesList().find((f) => f.id === id);
+    if (frag) {
+      if (layer === 'TOP' && !this.drawerTopNotes().includes(frag.name)) {
+        this.drawerTopNotes.update((n) => [...n, frag.name]);
+      } else if (layer === 'HEART' && !this.drawerHeartNotes().includes(frag.name)) {
+        this.drawerHeartNotes.update((n) => [...n, frag.name]);
+      } else if (layer === 'BASE' && !this.drawerBaseNotes().includes(frag.name)) {
+        this.drawerBaseNotes.update((n) => [...n, frag.name]);
+      }
+    }
+  }
+
+  removeFragranceLink(layer: 'TOP' | 'HEART' | 'BASE', fragranceId: string): void {
+    this.drawerFragranceLinks.update((list) =>
+      list.filter((l) => !(l.fragranceId === fragranceId && l.scentLayer === layer))
+    );
+  }
+
+  getFragranceLinksByLayer(layer: 'TOP' | 'HEART' | 'BASE'): ProductFragranceLink[] {
+    return this.drawerFragranceLinks().filter((l) => l.scentLayer === layer);
+  }
+
+  getFragranceNameById(fragranceId: string): string {
+    return this.fragrancesList().find((f) => f.id === fragranceId)?.name || fragranceId;
+  }
+
+  moveDrawerImage(index: number, delta: -1 | 1): void {
+    this.drawerImages.update((imgs) => {
+      const target = index + delta;
+      if (target < 0 || target >= imgs.length) return imgs;
+      const copy = [...imgs];
+      [copy[index], copy[target]] = [copy[target], copy[index]];
+      return copy;
+    });
+  }
 
   toggleCoffretPerfume(perfumeName: string): void {
     this.drawerSelectedPerfumeNames.update((list) =>
@@ -430,9 +529,12 @@ export class ProductsComponent implements OnInit {
     if (mode === 'new' || !item) {
       this.editingProductId.set(null);
       this.drawerName.set('');
+      this.drawerSlug.set('');
+      this.drawerBrandId.set('');
       this.drawerIsHot.set(false);
       this.drawerDescription.set('');
       this.drawerImages.set([]);
+      this.drawerFragranceLinks.set([]);
       this.drawerSelectedPerfumeNames.set([]);
 
       if (targetType === 'coffret') {
@@ -476,6 +578,11 @@ export class ProductsComponent implements OnInit {
     } else {
       this.editingProductId.set(item.id);
       this.drawerName.set(item.name);
+      this.drawerSlug.set(item.slug || '');
+      const matchedBrand =
+        this.brandsList().find((b) => b.id === item.brandId) ||
+        this.brandsList().find((b) => b.name.toLowerCase() === item.brand.toLowerCase());
+      this.drawerBrandId.set(item.brandId || matchedBrand?.id || '');
       this.drawerBrand.set(item.brand);
       this.drawerCategoryId.set(item.categoryId || '');
       this.drawerConcentration.set(item.concentration);
@@ -487,6 +594,16 @@ export class ProductsComponent implements OnInit {
       this.drawerHeartNotes.set([...item.heartNotes]);
       this.drawerBaseNotes.set([...item.baseNotes]);
       this.drawerImages.set([...item.images]);
+      this.drawerFragranceLinks.set([]);
+
+      if (targetType === 'perfumes') {
+        this.apiService
+          .getProductFragrances(item.id)
+          .pipe(takeUntilDestroyed(this.destroyRef))
+          .subscribe((links) => {
+            this.drawerFragranceLinks.set(links || []);
+          });
+      }
 
       if (targetType === 'coffret') {
         const matchedNames = this.perfumeItems()
@@ -627,15 +744,32 @@ export class ProductsComponent implements OnInit {
 
     const type = this.drawerType();
     const cleanedVariants: AdminProductVariant[] = [];
+    const seenVolumes = new Set<number>();
+    const seenSkus = new Set<string>();
+
     for (const v of this.drawerVariants()) {
       const rawVol = Number(v.volumeMl) || 10;
       const volumeMl = type === 'perfumes' ? Math.max(1, rawVol) : Math.min(Math.max(1, rawVol), 49);
       const labelText = (v.name || '').trim() || `${volumeMl}ml`;
+      const skuClean = (v.sku || '').trim().toUpperCase();
       const price = Number(v.price) || 0;
       const stock = Math.max(0, Math.floor(Number(v.stock) || 0));
 
+      if (type === 'perfumes' && seenVolumes.has(volumeMl)) {
+        this.showToast(`Trùng lặp dung tích ${volumeMl}ml! Mỗi sản phẩm chỉ có 1 biến thể cho mỗi dung tích (ERD 2.5).`);
+        return;
+      }
+      seenVolumes.add(volumeMl);
+
+      if (skuClean && seenSkus.has(skuClean)) {
+        this.showToast(`Trùng lặp mã SKU "${skuClean}" trong danh sách biến thể.`);
+        return;
+      }
+      if (skuClean) seenSkus.add(skuClean);
+
       cleanedVariants.push({
         ...v,
+        sku: skuClean || `${(this.drawerSlug() || 'AUT').slice(0, 8).toUpperCase()}-${volumeMl}ML`,
         volumeMl,
         name: type === 'perfumes' ? `${volumeMl}ml` : labelText,
         price,
@@ -673,15 +807,25 @@ export class ProductsComponent implements OnInit {
           ? 'CAT-ACCESSORY'
           : this.drawerCategoryId() || fallbackGenderCatId;
 
+    const productImages = this.drawerImages().map((link, idx) => ({
+      link,
+      isPrimary: idx === 0,
+      sortOrder: idx,
+    }));
+
     const payload: Record<string, unknown> = {
       name: this.drawerName().trim(),
+      slug: this.drawerSlug().trim() || undefined,
+      brandId: this.drawerBrandId() || undefined,
       brand: this.drawerBrand().trim(),
       categoryId: finalCategoryId,
       concentration: type === 'perfumes' ? this.drawerConcentration() : 'EDP',
       gender: type === 'perfumes' ? apiGender : 'Unisex',
       description: finalDescription,
+      isHot: this.drawerIsHot(),
       isFeatured: this.drawerIsHot(),
       images: this.drawerImages(),
+      productImages,
       thumbnail: this.drawerImages()[0] || 'assets/images/default-perfume.jpg',
       scentNotes:
         type === 'perfumes'
@@ -706,6 +850,10 @@ export class ProductsComponent implements OnInit {
     };
 
     const id = this.editingProductId();
+    const fragLinksToSave = this.drawerFragranceLinks().map((l) => ({
+      fragranceId: l.fragranceId,
+      scentLayer: l.scentLayer,
+    }));
     this.isSaving.set(true);
 
     if (id) {
@@ -715,6 +863,12 @@ export class ProductsComponent implements OnInit {
         .subscribe((updated) => {
           this.isSaving.set(false);
           if (updated) {
+            if (type === 'perfumes') {
+              this.apiService
+                .replaceProductFragrances(id, fragLinksToSave)
+                .pipe(takeUntilDestroyed(this.destroyRef))
+                .subscribe();
+            }
             const mapped = this.mapProductToAdminItem(updated);
             this.products.update((list) => list.map((p) => (p.id === id ? mapped : p)));
             this.closeProductDrawer();
@@ -730,6 +884,12 @@ export class ProductsComponent implements OnInit {
         .subscribe((created) => {
           this.isSaving.set(false);
           if (created) {
+            if (type === 'perfumes' && fragLinksToSave.length > 0) {
+              this.apiService
+                .replaceProductFragrances(created.id, fragLinksToSave)
+                .pipe(takeUntilDestroyed(this.destroyRef))
+                .subscribe();
+            }
             const mapped = this.mapProductToAdminItem(created);
             this.products.update((list) => [mapped, ...list]);
             this.currentPage.set(1);

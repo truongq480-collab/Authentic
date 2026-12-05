@@ -117,7 +117,7 @@
  class="admin-orders__tab-pill"
  [class.admin-orders__tab-pill--active]="lifecycleTab() === 'preparing'"
  (click)="setLifecycleTab('preparing')">
- <span>Đang chuẩn bị</span>
+ <span>Đã xác nhận</span>
  <span class="admin-orders__tab-count font-mono">{{ preparingCount() }}</span>
  </button>
 
@@ -169,12 +169,9 @@
  [ngModel]="paymentMethodFilter()"
  (ngModelChange)="paymentMethodFilter.set($event); onFilterChange()">
  <option value="all">Tất cả phương thức TT</option>
- <option value="COD">COD (Tiền mặt)</option>
- <option value="VIETQR">VietQR</option>
- <option value="MOMO">Ví MoMo</option>
- <option value="VNPAY">VNPay</option>
- <option value="CARD">Thẻ ngân hàng</option>
- <option value="CASH">Tiền mặt tại quầy</option>
+ @for (pm of paymentMethodsList(); track pm.id) {
+ <option [value]="pm.code">{{ pm.name }}</option>
+ }
  </select>
 
  <select
@@ -385,7 +382,7 @@
  2
  }
  </span>
- <span class="admin-orders__step-label">Chuẩn bị</span>
+ <span class="admin-orders__step-label">Đã xác nhận</span>
  </div>
 
  <div class="admin-orders__step-line" [class.admin-orders__step-line--done]="cur.stepIndex > 2"></div>

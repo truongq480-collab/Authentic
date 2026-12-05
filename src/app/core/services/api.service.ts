@@ -78,6 +78,11 @@ export class ApiService {
   updatePerfumeApi = (productId: string, payload: Record<string, unknown>) =>
     this.productApi.updatePerfumeApi(productId, payload);
   deletePerfumeApi = (productId: string) => this.productApi.deletePerfumeApi(productId);
+  getProductFragrances = (productId: string) => this.productApi.getProductFragrances(productId);
+  replaceProductFragrances = (
+    productId: string,
+    links: Array<{ fragranceId: string; scentLayer: 'TOP' | 'HEART' | 'BASE' }>
+  ) => this.productApi.replaceProductFragrances(productId, links);
 
   // --- Catalog Domain (Brands, Categories, Fragrances) ---
   getBrandById = (id: string): BrandInfo | undefined => this.catalogApi.getBrandById(id);
@@ -128,6 +133,8 @@ export class ApiService {
   ) => this.orderApi.updateOrderWorkflowApi(orderId, payload);
   syncOrderStatusToApi = (orderId: string, status: OrderDecantStatus) =>
     this.orderApi.syncOrderStatusToApi(orderId, status);
+  cancelOrderByCustomerApi = (orderId: string, cancelReason: string) =>
+    this.orderApi.cancelOrderByCustomerApi(orderId, cancelReason);
   syncPendingOrders = (): void => this.orderApi.syncPendingOrders();
 
   // --- Marketing Domain (Reviews, Articles, Vouchers) ---

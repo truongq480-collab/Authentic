@@ -4,6 +4,14 @@
  * Tuân thủ nghiêm ngặt Quy chuẩn Thư mục Models trong AGENTS.md.
  */
 
+/** Bản ghi ảnh phản hồi chuẩn ERD Bảng 3.6 `review_image` */
+export interface ReviewImageItem {
+  id: string;
+  reviewId: string;
+  link: string;
+  sortOrder: number;
+}
+
 export interface CustomerReview {
   id: string;
   rating: number;
@@ -20,8 +28,11 @@ export interface CustomerReview {
   /** Nội dung nhận xét & ảnh feedback */
   comment?: string;
   images?: string[];
+  /** Danh sách ảnh phản hồi chuẩn ERD 3.6 đã sắp theo `sortOrder` */
+  reviewImages?: ReviewImageItem[];
   isActive?: boolean;
   createdAt?: string;
+  updatedAt?: string;
 
   /** Dung tích mua được lấy từ order_details.volume_ml */
   purchasedVolumeMl?: number;

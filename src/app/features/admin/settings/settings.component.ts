@@ -403,8 +403,26 @@ export class SettingsComponent implements OnInit {
 
     const raw = this.methodForm.getRawValue();
     const editing = this.editingMethod();
+    const normalizedCode = raw.code.trim().toUpperCase();
+    const normalizedName = raw.name.trim().toLowerCase();
+
+    const duplicate = this.paymentMethods().find(
+      (m) =>
+        m.id !== editing?.id &&
+        (m.code.trim().toUpperCase() === normalizedCode ||
+          m.name.trim().toLowerCase() === normalizedName)
+    );
+    if (duplicate) {
+      this.formError.set(
+        duplicate.name.trim().toLowerCase() === normalizedName
+          ? `Tên phương thức "${raw.name.trim()}" đã tồn tại (ERD payment_methods.name UNIQUE).`
+          : `Mã phương thức "${normalizedCode}" đã tồn tại.`
+      );
+      return;
+    }
+
     const payload: Partial<PaymentMethod> = {
-      code: raw.code.trim().toUpperCase(),
+      code: normalizedCode,
       name: raw.name.trim(),
       icon: editing?.icon || 'payments',
       displayOrder: editing?.displayOrder ?? this.paymentMethods().length + 1,

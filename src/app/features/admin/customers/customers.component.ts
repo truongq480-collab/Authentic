@@ -1,10 +1,10 @@
 /**
  * @file customers.component.ts
  * @description Quản Lý Khách Hàng (Admin Customers Management).
- * Tuân thủ 100% Sơ đồ ERD 17 bảng:
+ * Tuân thủ 100% Sơ đồ ERD 18 bảng:
  * - Bảng 1.1 `user`: Tài khoản khách hàng (`id`, `full_name`, `email`, `phone`, `role`, `is_active`, `created_at`)
  * - Bảng 1.2 `shipping_address`: Sổ địa chỉ giao hàng
- * - Bảng 3.3 `orders` & 3.4 `order_details`: Lịch sử đơn hàng, LTV thực tế & phân bổ nhóm hương từ sản phẩm đã mua
+ * - Bảng 3.3 `orders` (`user_id NN`) & 3.4 `order_details`: Lịch sử đơn hàng, LTV thực tế & phân bổ nhóm hương từ sản phẩm đã mua
  */
 
 import {
@@ -24,7 +24,7 @@ import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
 import { PaginationComponent } from '../../../shared/components/pagination/pagination.component';
 import { ApiService } from '../../../core/services/api.service';
 import { AuthService, UserProfile } from '../../../core/services/auth.service';
-import { Order } from '../../../core/models/order.model';
+import { Order, normalizeOrderStatus } from '../../../core/models/order.model';
 import { Product } from '../../../core/models/product.model';
 
 export interface CustomerScentPref {
@@ -52,17 +52,14 @@ export interface AdminCustomerRecord {
   avatarUrl: string;
   email: string;
   phone: string;
-  tierKey: 'diamond' | 'gold' | 'member';
-  tierLabel: string;
   isActive: boolean;
   joinedDate: string;
   addresses: string[];
   totalOrders: number;
   completedOrders: number;
+  totalPurchasedItems: number;
   ltv: number;
   aov: number;
-  decantCount: number;
-  fullboxCount: number;
   scentPreferences: CustomerScentPref[];
   orders: CustomerOrderSummary[];
 }
@@ -105,7 +102,6 @@ export class CustomersComponent implements OnInit {
 
   // Bộ lọc & phân trang khách hàng
   readonly searchQuery = signal<string>('');
-  readonly tierFilter = signal<'all' | 'diamond' | 'gold' | 'member'>('all');
   readonly statusFilter = signal<'all' | 'active' | 'locked'>('all');
   readonly currentPage = signal<number>(1);
   readonly pageSize = signal<number>(6);
@@ -234,8 +230,7 @@ export class CustomersComponent implements OnInit {
   );
 
   /**
-   * Tổng hợp hồ sơ khách hàng 100% từ dữ liệu thật (`users` + `orders` + `perfumes`),
-   * không sinh email/mã ảo hay số phần trăm AI giả.
+   * Tổng hợp hồ sơ khách hàng 100% từ bảng `user` (ERD 1.1) liên kết với `orders` (`user_id` NN) & `product`.
    */
   readonly customersList = computed<AdminCustomerRecord[]>(() => {
     const users = this.rawUsers();
@@ -243,16 +238,14 @@ export class CustomersComponent implements OnInit {
     const catalog = this.productsCatalog();
 
     const records: AdminCustomerRecord[] = [];
-    const matchedOrderIds = new Set<string>();
 
     const buildMetricsFromOrders = (custOrders: Order[]) => {
-      const validOrders = custOrders.filter((o) => o.status !== 'CANCELLED');
+      const validOrders = custOrders.filter((o) => normalizeOrderStatus(o.status) !== 'CANCELLED');
       const ltv = validOrders.reduce((sum, o) => sum + (o.finalTotal ?? o.subtotal ?? 0), 0);
-      const completedOrders = custOrders.filter((o) => o.status === 'COMPLETED').length;
+      const completedOrders = custOrders.filter((o) => normalizeOrderStatus(o.status) === 'COMPLETED').length;
       const aov = validOrders.length > 0 ? Math.round(ltv / validOrders.length) : 0;
 
-      let decantCount = 0;
-      let fullboxCount = 0;
+      let totalPurchasedItems = 0;
       const familyCounts = new Map<string, number>();
       const addressSet = new Set<string>();
 
@@ -263,9 +256,7 @@ export class CustomersComponent implements OnInit {
         if (addr) addressSet.add(addr);
 
         for (const item of o.items || []) {
-          const isFullbox = item.isDecant === false || item.volumeMl >= 50;
-          if (isFullbox) fullboxCount += item.quantity;
-          else decantCount += item.quantity;
+          totalPurchasedItems += item.quantity || 0;
 
           const prod = catalog.find(
             (p) =>
@@ -294,15 +285,15 @@ export class CustomersComponent implements OnInit {
       const orderSummaries: CustomerOrderSummary[] = [...custOrders]
         .sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime())
         .map((o) => {
+          const normalized = normalizeOrderStatus(o.status);
           const statusMap: Record<string, { key: CustomerOrderSummary['statusKey']; label: string }> = {
-            PENDING_DECANT: { key: 'pending', label: 'Chờ xác nhận' },
-            DECANTING: { key: 'preparing', label: 'Đang chuẩn bị' },
-            DECANTED_COMPLETED: { key: 'preparing', label: 'Đang chuẩn bị' },
+            PENDING: { key: 'pending', label: 'Chờ xác nhận' },
+            CONFIRMED: { key: 'preparing', label: 'Đã xác nhận' },
             SHIPPING: { key: 'shipping', label: 'Đang giao' },
             COMPLETED: { key: 'completed', label: 'Hoàn thành' },
             CANCELLED: { key: 'cancelled', label: 'Đã hủy' },
           };
-          const st = statusMap[o.status] || { key: 'pending', label: 'Chờ xác nhận' };
+          const st = statusMap[normalized] || { key: 'pending', label: 'Chờ xác nhận' };
           return {
             id: o.id,
             code: o.orderCode || o.id,
@@ -324,21 +315,14 @@ export class CustomersComponent implements OnInit {
         ltv,
         aov,
         completedOrders,
-        decantCount,
-        fullboxCount,
+        totalPurchasedItems,
         scentPreferences,
         addresses: Array.from(addressSet),
         orders: orderSummaries,
       };
     };
 
-    const resolveTier = (ltv: number): { tierKey: 'diamond' | 'gold' | 'member'; tierLabel: string } => {
-      if (ltv >= 10000000) return { tierKey: 'diamond', tierLabel: 'VIP Diamond' };
-      if (ltv >= 3000000) return { tierKey: 'gold', tierLabel: 'Gold Member' };
-      return { tierKey: 'member', tierLabel: 'Thành viên' };
-    };
-
-    // 1. Nạp từ bảng `user` (ERD 1.1)
+    // Nạp chuẩn từ bảng `user` (ERD 1.1) — mỗi đơn hàng online bắt buộc gắn với `user_id`
     for (const u of users) {
       const custOrders = orders.filter(
         (o) =>
@@ -346,14 +330,12 @@ export class CustomersComponent implements OnInit {
           (u.phone && o.customer?.phone?.replace(/\s+/g, '') === u.phone.replace(/\s+/g, '')) ||
           (u.email && o.customer?.email?.toLowerCase() === u.email.toLowerCase())
       );
-      custOrders.forEach((o) => matchedOrderIds.add(o.id));
 
       const metrics = buildMetricsFromOrders(custOrders);
       const userAddresses = (u.addresses || [])
         .map((a) => [a.street, a.ward, a.district, a.city].filter(Boolean).join(', '))
         .filter(Boolean);
       const mergedAddresses = Array.from(new Set([...userAddresses, ...metrics.addresses]));
-      const { tierKey, tierLabel } = resolveTier(metrics.ltv);
 
       records.push({
         id: u.id,
@@ -363,61 +345,14 @@ export class CustomersComponent implements OnInit {
         avatarUrl: u.avatarUrl || '',
         email: u.email || '—',
         phone: u.phone || 'Chưa cập nhật',
-        tierKey,
-        tierLabel,
         isActive: u.isActive !== false,
         joinedDate: u.joinedDate || '—',
         addresses: mergedAddresses,
         totalOrders: custOrders.length,
         completedOrders: metrics.completedOrders,
+        totalPurchasedItems: metrics.totalPurchasedItems,
         ltv: metrics.ltv,
         aov: metrics.aov,
-        decantCount: metrics.decantCount,
-        fullboxCount: metrics.fullboxCount,
-        scentPreferences: metrics.scentPreferences,
-        orders: metrics.orders,
-      });
-    }
-
-    // 2. Gom các đơn hàng phát sinh có người nhận chưa có bản ghi CUSTOMER riêng trong `users`
-    const orphanGroups = new Map<string, Order[]>();
-    for (const o of orders) {
-      if (matchedOrderIds.has(o.id)) continue;
-      const key =
-        o.customer?.phone?.replace(/\s+/g, '') ||
-        o.customer?.email?.trim().toLowerCase() ||
-        o.customer?.name?.trim().toLowerCase() ||
-        o.id;
-      const list = orphanGroups.get(key) || [];
-      list.push(o);
-      orphanGroups.set(key, list);
-    }
-
-    for (const [key, groupOrders] of orphanGroups) {
-      const sample = groupOrders[0];
-      const metrics = buildMetricsFromOrders(groupOrders);
-      const { tierKey, tierLabel } = resolveTier(metrics.ltv);
-      const name = sample.customer?.name || 'Khách đặt hàng';
-
-      records.push({
-        id: sample.userId || `GUEST-${key.slice(-6).toUpperCase()}`,
-        isRegisteredUser: false,
-        name,
-        initials: this.buildInitials(name),
-        avatarUrl: '',
-        email: sample.customer?.email || 'Chưa cung cấp email',
-        phone: sample.customer?.phone || 'Chưa cập nhật',
-        tierKey,
-        tierLabel,
-        isActive: true,
-        joinedDate: sample.createdAt ? new Date(sample.createdAt).toLocaleDateString('vi-VN') : '—',
-        addresses: metrics.addresses,
-        totalOrders: groupOrders.length,
-        completedOrders: metrics.completedOrders,
-        ltv: metrics.ltv,
-        aov: metrics.aov,
-        decantCount: metrics.decantCount,
-        fullboxCount: metrics.fullboxCount,
         scentPreferences: metrics.scentPreferences,
         orders: metrics.orders,
       });
@@ -451,7 +386,6 @@ export class CustomersComponent implements OnInit {
   // --- LỌC & PHÂN TRANG ---
   readonly filteredCustomers = computed<AdminCustomerRecord[]>(() => {
     const q = this.searchQuery().toLowerCase().trim();
-    const tier = this.tierFilter();
     const status = this.statusFilter();
 
     return this.customersList().filter((c) => {
@@ -461,10 +395,9 @@ export class CustomersComponent implements OnInit {
         c.id.toLowerCase().includes(q) ||
         c.phone.toLowerCase().includes(q) ||
         c.email.toLowerCase().includes(q);
-      const matchTier = tier === 'all' || c.tierKey === tier;
       const matchStatus =
         status === 'all' || (status === 'active' && c.isActive) || (status === 'locked' && !c.isActive);
-      return matchQ && matchTier && matchStatus;
+      return matchQ && matchStatus;
     });
   });
 
@@ -494,7 +427,6 @@ export class CustomersComponent implements OnInit {
 
   resetFilters(): void {
     this.searchQuery.set('');
-    this.tierFilter.set('all');
     this.statusFilter.set('all');
     this.currentPage.set(1);
   }
@@ -606,16 +538,15 @@ export class CustomersComponent implements OnInit {
   exportCustomersCsv(): void {
     const list = this.filteredCustomers();
     const rows = [
-      ['Mã KH', 'Họ tên', 'SĐT', 'Email', 'Hạng', 'Số đơn', 'Chiết', 'Fullbox', 'Tổng chi tiêu (LTV)', 'Trạng thái'],
+      ['Mã KH', 'Họ tên', 'SĐT', 'Email', 'Số đơn', 'Hoàn thành', 'Sản phẩm đã mua', 'Tổng chi tiêu (LTV)', 'Trạng thái'],
       ...list.map((c) => [
         c.id,
         c.name,
         c.phone,
         c.email,
-        c.tierLabel,
         String(c.totalOrders),
-        String(c.decantCount),
-        String(c.fullboxCount),
+        String(c.completedOrders),
+        String(c.totalPurchasedItems),
         String(c.ltv),
         c.isActive ? 'Đang hoạt động' : 'Tạm khóa',
       ]),

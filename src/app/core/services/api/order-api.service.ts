@@ -80,7 +80,7 @@ export class OrderApiService {
       id: orderId,
       orderChannel: dto.orderChannel,
       userId: dto.userId,
-      status: dto.status ?? (dto.orderChannel === 'POS' ? 'COMPLETED' : 'PENDING_DECANT'),
+      status: dto.status ?? (dto.orderChannel === 'POS' ? 'COMPLETED' : 'PENDING'),
       customer: dto.customer,
       items: dto.items,
       subtotal: dto.subtotal,
@@ -231,6 +231,22 @@ export class OrderApiService {
       .pipe(
         map((res) => ({ success: res?.success ?? true })),
         catchError(() => of({ success: false }))
+      );
+  }
+
+  cancelOrderByCustomerApi(orderId: string, cancelReason: string): Observable<Order | null> {
+    return this.http
+      .patch<ApiResponse<Order>>(`${environment.apiUrl}/orders/${encodeURIComponent(orderId)}/cancel`, {
+        cancelReason,
+      })
+      .pipe(
+        map((res) => res?.data || null),
+        tap((updated) => {
+          if (updated) {
+            this.orders.update((list) => list.map((o) => (o.id === orderId ? updated : o)));
+          }
+        }),
+        catchError(() => of(null))
       );
   }
 

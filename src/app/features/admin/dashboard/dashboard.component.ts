@@ -664,7 +664,7 @@ export class DashboardComponent implements OnInit {
    */
   confirmOrderQuick(task: RecentOrderTask): void {
     this.confirmedOrderIds.update((ids) => [...ids, task.id]);
-    this.apiService.updateOrderStatus(task.id, 'DECANTING');
+    this.apiService.updateOrderStatus(task.id, 'CONFIRMED');
     this.actionToast.set(`Đã xác nhận đơn hàng #${task.orderCode} của khách ${task.receiverName}.`);
     setTimeout(() => this.actionToast.set(null), 4000);
   }

@@ -11,14 +11,34 @@ import { PerfumeConcentration } from './product.model';
 /** Phân loại kênh bán hàng */
 export type OrderChannel = 'ONLINE' | 'POS';
 
-/** Trạng thái tiến trình của đơn hàng và trạm chiết */
+/** 5 trạng thái đơn hàng chuẩn ERD Bảng 3.3 `orders.status` */
+export type OrderStatus = 'PENDING' | 'CONFIRMED' | 'SHIPPING' | 'COMPLETED' | 'CANCELLED';
+
+/** Trạng thái tiến trình đơn hàng (hỗ trợ cả 5 giá trị ERD mới và giá trị cũ chuyển tiếp) */
 export type OrderDecantStatus =
-  | 'PENDING_DECANT'       // Đơn mới - Đang chờ đưa vào trạm san chiết
-  | 'DECANTING'            // Kỹ thuật viên đang tiến hành chiết tinh dầu tại xưởng
-  | 'DECANTED_COMPLETED'   // Đã chiết xong, dán tem nhãn, đóng gói
-  | 'SHIPPING'             // Đang giao hàng (dành cho đơn Online)
-  | 'COMPLETED'            // Đơn hàng hoàn tất (Khách đã nhận hoặc đã thanh toán tại quầy)
-  | 'CANCELLED';           // Đơn đã hủy
+  | OrderStatus
+  | 'PENDING_DECANT'
+  | 'DECANTING'
+  | 'DECANTED_COMPLETED';
+
+export function normalizeOrderStatus(status?: string): OrderStatus {
+  switch ((status || '').trim().toUpperCase()) {
+    case 'CONFIRMED':
+    case 'DECANTING':
+    case 'DECANTED_COMPLETED':
+      return 'CONFIRMED';
+    case 'SHIPPING':
+      return 'SHIPPING';
+    case 'COMPLETED':
+      return 'COMPLETED';
+    case 'CANCELLED':
+      return 'CANCELLED';
+    case 'PENDING':
+    case 'PENDING_DECANT':
+    default:
+      return 'PENDING';
+  }
+}
 
 /** Trạng thái thanh toán */
 export type PaymentStatus = 'UNPAID' | 'PAID' | 'REFUNDED';
@@ -29,7 +49,11 @@ export type PaymentStatus = 'UNPAID' | 'PAID' | 'REFUNDED';
 export interface DecantOrderItem {
   itemId: string;
   productId: string;
+  /** Khóa ngoại chuẩn ERD Bảng 3.4: order_details.volume_id -> volume.id */
+  volumeId?: string;
   productName: string;
+  /** Snapshot ảnh sản phẩm tại thời điểm mua (ERD Bảng 3.4: order_details.image) */
+  image?: string;
   brand: string;
   concentration: PerfumeConcentration;
   /** Dung tích khách chọn: 2ml, 5ml, 10ml, 20ml hoặc Fullbox 70ml/100ml */
@@ -37,6 +61,8 @@ export interface DecantOrderItem {
   /** Là hàng chiết hay chai nguyên seal */
   isDecant: boolean;
   quantity: number;
+  /** Snapshot đơn giá tại thời điểm mua (ERD Bảng 3.4: order_details.price_at_purchase) */
+  priceAtPurchase?: number;
   unitPrice: number;
   totalPrice: number;
 

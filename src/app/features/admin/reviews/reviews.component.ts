@@ -33,6 +33,8 @@ export interface CustomerReviewItem {
   productName: string;
   productBrand: string;
   productImage: string;
+  /** Dung tích khách đã mua từ order_details.volume_ml (ERD §3.6) */
+  purchasedVolumeMl?: number;
   rating: number;
   content: string;
   images: string[];
@@ -149,6 +151,15 @@ export class ReviewsComponent implements OnInit {
 
     const isActive = raw.status === 'hidden' ? false : r.isActive !== false;
     const name = (r.userName || r.author || 'Khách hàng').trim();
+    const sortedImages =
+      Array.isArray(r.reviewImages) && r.reviewImages.length > 0
+        ? [...r.reviewImages]
+            .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
+            .map((img) => img.link)
+            .filter(Boolean)
+        : Array.isArray(raw.images)
+          ? raw.images.filter(Boolean)
+          : [];
 
     return {
       id: r.id,
@@ -159,9 +170,10 @@ export class ReviewsComponent implements OnInit {
       productName: prod?.name || 'Sản phẩm Authentic',
       productBrand: prod?.brand || 'Authentic',
       productImage: prod?.thumbnail || prod?.images?.[0] || '',
+      purchasedVolumeMl: r.purchasedVolumeMl,
       rating: r.rating || 5,
       content: r.comment || r.content || '',
-      images: Array.isArray(raw.images) ? raw.images.filter(Boolean) : [],
+      images: sortedImages,
       date: r.createdAt
         ? new Date(r.createdAt).toLocaleDateString('vi-VN')
         : r.date || 'Gần đây',

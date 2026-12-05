@@ -424,7 +424,7 @@
     gap: 12px;
 
     @media (min-width: 1024px) {
-      grid-template-columns: minmax(260px, 1.8fr) minmax(180px, 1fr) minmax(180px, 1fr) auto;
+      grid-template-columns: minmax(280px, 1fr) minmax(200px, 240px) auto;
       align-items: center;
     }
   }

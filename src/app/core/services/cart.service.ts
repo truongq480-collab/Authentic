@@ -14,6 +14,7 @@ import { StoreConfigService } from './store-config.service';
 import { CartItem, ServerCartItemDto } from '../models/cart.model';
 import { Product, PerfumeVariant } from '../models/product.model';
 import { GiftBoxType, CalligraphyStyle } from '../models/order.model';
+import { VoucherDiscountType, isPercentVoucher } from '../models/voucher.model';
 
 /** Thông tin một mã ưu đãi tải trực tiếp từ collection `vouchers` trong MongoDB (ERD 3.2) */
 export interface AvailableVoucher {
@@ -22,13 +23,14 @@ export interface AvailableVoucher {
   discount: number;
   label: string;
   desc: string;
-  discountType?: 'PERCENTAGE' | 'FIXED_AMOUNT';
+  discountType?: VoucherDiscountType | 'PERCENTAGE' | 'FIXED_AMOUNT';
   discountValue?: number;
   minOrderValue?: number;
   maxDiscount?: number;
   startDate?: string;
   endDate?: string;
-  usageLimit?: number;
+  expiryDate?: string;
+  usageLimit?: number | null;
   usedCount?: number;
   isActive?: boolean;
   isExclusive?: boolean; // Đặc quyền độc quyền Hội Viên Privé Club
@@ -88,7 +90,8 @@ export class CartService {
             const apiList: AvailableVoucher[] = vouchers
               .filter((v) => v.isActive)
               .map((v) => {
-                const isPercent = v.discountType === 'PERCENTAGE';
+                const isPercent = isPercentVoucher(v.discountType);
+                const resolvedEndDate = v.expiryDate || v.endDate;
                 return {
                   id: v.id,
                   code: v.code.trim().toUpperCase(),
@@ -100,8 +103,9 @@ export class CartService {
                   minOrderValue: v.minOrderValue ?? 0,
                   maxDiscount: v.maxDiscount,
                   startDate: v.startDate,
-                  endDate: v.endDate,
-                  usageLimit: v.usageLimit,
+                  endDate: resolvedEndDate,
+                  expiryDate: resolvedEndDate,
+                  usageLimit: v.usageLimit ?? null,
                   usedCount: v.usedCount ?? 0,
                   isActive: v.isActive,
                   isExclusive: v.isDecantOffset,
@@ -287,7 +291,7 @@ export class CartService {
    */
   calculateVoucherDiscount(voucher: AvailableVoucher, targetSubtotal: number): number {
     if (targetSubtotal <= 0) return 0;
-    if (voucher.discountType === 'PERCENTAGE') {
+    if (isPercentVoucher(voucher.discountType)) {
       const pct = voucher.discountValue ?? 0;
       const raw = Math.round(targetSubtotal * (pct / 100));
       const capped = voucher.maxDiscount && voucher.maxDiscount > 0 ? Math.min(voucher.maxDiscount, raw) : raw;

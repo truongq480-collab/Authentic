@@ -133,8 +133,8 @@
  [ngModel]="typeFilter()"
  (ngModelChange)="typeFilter.set($event); onFilterChange()">
  <option value="all">Tất cả loại giảm</option>
- <option value="PERCENTAGE">Giảm theo phần trăm (%)</option>
- <option value="FIXED_AMOUNT">Giảm tiền cố định (₫)</option>
+ <option value="PERCENT">Giảm theo phần trăm (%)</option>
+ <option value="FIXED">Giảm tiền cố định (₫)</option>
  </select>
 
  <button
@@ -180,7 +180,7 @@
  <td>
  <div class="admin-vouchers__code-cell">
  <div class="admin-vouchers__code-badge font-mono">
- {{ v.discountType === 'PERCENTAGE' ? v.discountValue + '%' : '₫' }}
+ {{ v.discountType === 'PERCENT' ? v.discountValue + '%' : '₫' }}
  </div>
  <div class="admin-vouchers__code-info">
  <div class="admin-vouchers__code-line">
@@ -201,7 +201,7 @@
  <!-- Col 2: Discount & Min Spend -->
  <td>
  <div class="admin-vouchers__disc-main font-mono">
- @if (v.discountType === 'PERCENTAGE') {
+ @if (v.discountType === 'PERCENT') {
  Giảm {{ v.discountValue }}%
  @if (v.maxDiscount) {
  <span class="admin-vouchers__disc-cap">· tối đa {{ v.maxDiscount | currencyVnd }}</span>
@@ -238,15 +238,22 @@
  <!-- Col 4: Usage Progress -->
  <td>
  <div class="admin-vouchers__usage-top font-mono">
+ @if (v.usageLimit !== null) {
  <strong>{{ v.usedCount }} / {{ v.usageLimit }}</strong>
  <span>{{ v.usagePercent }}%</span>
+ } @else {
+ <strong>{{ v.usedCount }} lượt</strong>
+ <span>Không giới hạn</span>
+ }
  </div>
+ @if (v.usageLimit !== null) {
  <div class="admin-vouchers__progress-track">
  <div
  class="admin-vouchers__progress-fill"
  [class.admin-vouchers__progress-fill--full]="v.usagePercent >= 90"
  [style.width.%]="v.usagePercent"></div>
  </div>
+ }
  </td>
 
  <!-- Col 5: Status Pill (Zero fake pulsing dot) -->
@@ -347,7 +354,7 @@
  </div>
  <div class="admin-vouchers__preview-right">
  <strong class="admin-vouchers__preview-val font-mono">
- @if (formPreview().discountType === 'PERCENTAGE') {
+ @if (formPreview().discountType === 'PERCENT') {
  -{{ formPreview().discountValue || 0 }}%
  } @else {
  -{{ (formPreview().discountValue || 0) | currencyVnd }}
@@ -392,22 +399,22 @@
  formControlName="description"></textarea>
  </div>
 
- <!-- Discount Type Segmented -->
+ <!-- Discount Type Segmented (ERD 3.2: PERCENT | FIXED) -->
  <div class="admin-vouchers__field">
  <label>Loại giảm giá *</label>
  <div class="admin-vouchers__type-toggle">
  <button
  type="button"
  class="admin-vouchers__type-btn"
- [class.admin-vouchers__type-btn--active]="formPreview().discountType === 'PERCENTAGE'"
- (click)="setDiscountType('PERCENTAGE')">
+ [class.admin-vouchers__type-btn--active]="formPreview().discountType === 'PERCENT'"
+ (click)="setDiscountType('PERCENT')">
  Theo phần trăm (%)
  </button>
  <button
  type="button"
  class="admin-vouchers__type-btn"
- [class.admin-vouchers__type-btn--active]="formPreview().discountType === 'FIXED_AMOUNT'"
- (click)="setDiscountType('FIXED_AMOUNT')">
+ [class.admin-vouchers__type-btn--active]="formPreview().discountType === 'FIXED'"
+ (click)="setDiscountType('FIXED')">
  Số tiền cố định (₫)
  </button>
  </div>
@@ -417,18 +424,18 @@
  <div class="admin-vouchers__field-row">
  <div class="admin-vouchers__field">
  <label for="vDiscountVal">
- {{ formPreview().discountType === 'PERCENTAGE' ? 'Mức giảm (%) *' : 'Số tiền giảm (VNĐ) *' }}
+ {{ formPreview().discountType === 'PERCENT' ? 'Mức giảm (%) *' : 'Số tiền giảm (VNĐ) *' }}
  </label>
  <input
  id="vDiscountVal"
  type="number"
  class="font-mono"
  min="1"
- [attr.max]="formPreview().discountType === 'PERCENTAGE' ? 100 : null"
+ [attr.max]="formPreview().discountType === 'PERCENT' ? 100 : null"
  formControlName="discountValue" />
  </div>
 
- @if (formPreview().discountType === 'PERCENTAGE') {
+ @if (formPreview().discountType === 'PERCENT') {
  <div class="admin-vouchers__field">
  <label for="vMaxDiscount">Giảm tối đa (VNĐ)</label>
  <input
@@ -455,12 +462,13 @@
  </div>
 
  <div class="admin-vouchers__field">
- <label for="vUsageLimit">Giới hạn lượt dùng *</label>
+ <label for="vUsageLimit">Giới hạn lượt dùng (để trống = không giới hạn)</label>
  <input
  id="vUsageLimit"
  type="number"
  class="font-mono"
  min="1"
+ placeholder="Không giới hạn"
  formControlName="usageLimit" />
  </div>
  </div>

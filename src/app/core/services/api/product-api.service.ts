@@ -8,7 +8,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, of, catchError, map, tap } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { ApiResponse } from '../../models/api-response.model';
-import { Product, normalizeProduct } from '../../models/product.model';
+import { Product, ProductFragranceLink, normalizeProduct } from '../../models/product.model';
 
 export interface ProductFilter {
   query?: string;
@@ -179,9 +179,41 @@ export class ProductApiService {
       .pipe(
         map((res) => Boolean(res?.success)),
         tap((ok) => {
-          if (ok) this.products.update((list) => list.filter((p) => p.id !== productId));
+          if (ok) {
+            this.products.update((list) =>
+              list.map((p) => (p.id === productId ? { ...p, isActive: false } : p))
+            );
+          }
         }),
         catchError(() => of(false))
+      );
+  }
+
+  /** Lấy danh sách nhóm hương theo tầng TOP/HEART/BASE của sản phẩm (ERD Bảng 2.7 `product_fragrance`) */
+  getProductFragrances(productId: string): Observable<ProductFragranceLink[]> {
+    return this.http
+      .get<ApiResponse<ProductFragranceLink[]>>(
+        `${environment.apiUrl}/perfumes/${encodeURIComponent(productId)}/fragrances`
+      )
+      .pipe(
+        map((res) => (Array.isArray(res?.data) ? res.data : [])),
+        catchError(() => of([]))
+      );
+  }
+
+  /** Thay thế toàn bộ liên kết nhóm hương theo tầng cho sản phẩm (ERD Bảng 2.7 `product_fragrance`) */
+  replaceProductFragrances(
+    productId: string,
+    links: Array<{ fragranceId: string; scentLayer: 'TOP' | 'HEART' | 'BASE' }>
+  ): Observable<ProductFragranceLink[]> {
+    return this.http
+      .put<ApiResponse<ProductFragranceLink[]>>(
+        `${environment.apiUrl}/perfumes/${encodeURIComponent(productId)}/fragrances`,
+        { links }
+      )
+      .pipe(
+        map((res) => (Array.isArray(res?.data) ? res.data : [])),
+        catchError(() => of([]))
       );
   }
 }

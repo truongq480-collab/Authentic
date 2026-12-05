@@ -22,7 +22,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
 import { PaginationComponent } from '../../../shared/components/pagination/pagination.component';
 import { ApiService } from '../../../core/services/api.service';
-import { Voucher } from '../../../core/models/voucher.model';
+import { Voucher, VoucherDiscountType, isPercentVoucher } from '../../../core/models/voucher.model';
 import { Order } from '../../../core/models/order.model';
 
 export type VoucherComputedStatus = 'active' | 'upcoming' | 'paused' | 'exhausted' | 'expired';
@@ -33,11 +33,11 @@ export interface AdminVoucherView {
   code: string;
   title: string;
   description: string;
-  discountType: 'PERCENTAGE' | 'FIXED_AMOUNT';
+  discountType: VoucherDiscountType;
   discountValue: number;
   minOrderValue: number;
   maxDiscount?: number;
-  usageLimit: number;
+  usageLimit: number | null;
   usedCount: number;
   usagePercent: number;
   startDateStr: string;
@@ -79,7 +79,7 @@ export class VouchersComponent implements OnInit {
   // Bộ lọc & phân trang
   readonly searchQuery = signal<string>('');
   readonly statusFilter = signal<'all' | VoucherComputedStatus>('all');
-  readonly typeFilter = signal<'all' | 'PERCENTAGE' | 'FIXED_AMOUNT'>('all');
+  readonly typeFilter = signal<'all' | VoucherDiscountType>('all');
   readonly currentPage = signal<number>(1);
   readonly pageSize = signal<number>(6);
 
@@ -96,21 +96,21 @@ export class VouchersComponent implements OnInit {
   // Toast phản hồi
   readonly toastMessage = signal<string | null>(null);
 
-  // Reactive Form chuẩn ERD Bảng 3.2 `vouchers` (không dùng cột title dư thừa)
-  readonly voucherForm = this.fb.nonNullable.group({
-    code: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(50)]],
-    description: ['', [Validators.maxLength(255)]],
-    discountType: ['PERCENTAGE' as 'PERCENTAGE' | 'FIXED_AMOUNT', [Validators.required]],
-    discountValue: [15, [Validators.required, Validators.min(1)]],
-    maxDiscount: [300000, [Validators.min(0)]],
-    minOrderValue: [1000000, [Validators.min(0)]],
-    usageLimit: [100, [Validators.required, Validators.min(1)]],
-    startDate: [this.toDateInputValue(new Date()), [Validators.required]],
-    endDate: [
+  // Reactive Form chuẩn ERD Bảng 3.2 `vouchers` (ENUM PERCENT|FIXED, usage_limit tùy chọn)
+  readonly voucherForm = this.fb.group({
+    code: this.fb.nonNullable.control('', [Validators.required, Validators.minLength(3), Validators.maxLength(50)]),
+    description: this.fb.nonNullable.control('', [Validators.maxLength(255)]),
+    discountType: this.fb.nonNullable.control<VoucherDiscountType>('PERCENT', [Validators.required]),
+    discountValue: this.fb.nonNullable.control(15, [Validators.required, Validators.min(1)]),
+    maxDiscount: this.fb.nonNullable.control(300000, [Validators.min(0)]),
+    minOrderValue: this.fb.nonNullable.control(1000000, [Validators.min(0)]),
+    usageLimit: this.fb.control<number | null>(null, [Validators.min(1)]),
+    startDate: this.fb.nonNullable.control(this.toDateInputValue(new Date()), [Validators.required]),
+    endDate: this.fb.nonNullable.control(
       this.toDateInputValue(new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)),
       [Validators.required],
-    ],
-    isActive: [true],
+    ),
+    isActive: this.fb.nonNullable.control(true),
   });
 
   // Preview signal đồng bộ theo form
@@ -157,9 +157,11 @@ export class VouchersComponent implements OnInit {
 
     return vouchers.map((v) => {
       const startMs = v.startDate ? new Date(v.startDate).getTime() : 0;
-      const endMs = v.endDate ? new Date(v.endDate).getTime() : Number.MAX_SAFE_INTEGER;
-      const limit = Math.max(1, v.usageLimit || 100);
+      const rawExpiry = v.expiryDate || v.endDate;
+      const endMs = rawExpiry ? new Date(rawExpiry).getTime() : Number.MAX_SAFE_INTEGER;
+      const limit = v.usageLimit != null && v.usageLimit > 0 ? v.usageLimit : null;
       const used = Math.max(0, v.usedCount || 0);
+      const canonicalType: VoucherDiscountType = isPercentVoucher(v.discountType) ? 'PERCENT' : 'FIXED';
 
       let status: VoucherComputedStatus = 'active';
       let statusLabel = 'Đang hoạt động';
@@ -173,13 +175,13 @@ export class VouchersComponent implements OnInit {
       } else if (startMs > now) {
         status = 'upcoming';
         statusLabel = 'Sắp diễn ra';
-      } else if (used >= limit) {
+      } else if (limit !== null && used >= limit) {
         status = 'exhausted';
         statusLabel = 'Đã hết lượt';
       }
 
       const daysLeft =
-        v.endDate && endMs >= now ? Math.ceil((endMs - now) / (1000 * 60 * 60 * 24)) : null;
+        rawExpiry && endMs >= now ? Math.ceil((endMs - now) / (1000 * 60 * 60 * 24)) : null;
 
       const appliedOrders = orders.filter(
         (o) =>
@@ -199,15 +201,15 @@ export class VouchersComponent implements OnInit {
         code: v.code,
         title: v.title || v.code,
         description: v.description || '',
-        discountType: v.discountType,
+        discountType: canonicalType,
         discountValue: v.discountValue,
         minOrderValue: v.minOrderValue || 0,
         maxDiscount: v.maxDiscount,
         usageLimit: limit,
         usedCount: used,
-        usagePercent: Math.min(100, Math.round((used / limit) * 100)),
+        usagePercent: limit ? Math.min(100, Math.round((used / limit) * 100)) : 0,
         startDateStr: v.startDate ? new Date(v.startDate).toLocaleDateString('vi-VN') : '—',
-        endDateStr: v.endDate ? new Date(v.endDate).toLocaleDateString('vi-VN') : '—',
+        endDateStr: rawExpiry ? new Date(rawExpiry).toLocaleDateString('vi-VN') : '—',
         daysLeft,
         status,
         statusLabel,
@@ -243,7 +245,7 @@ export class VouchersComponent implements OnInit {
     this.vouchersList().reduce((sum, v) => sum + v.usedCount, 0)
   );
   readonly totalLimitQuota = computed(() =>
-    this.vouchersList().reduce((sum, v) => sum + v.usageLimit, 0)
+    this.vouchersList().reduce((sum, v) => sum + (v.usageLimit ?? 0), 0)
   );
   readonly overallUsageRate = computed(() => {
     const limit = this.totalLimitQuota();
@@ -309,11 +311,11 @@ export class VouchersComponent implements OnInit {
     this.voucherForm.reset({
       code: '',
       description: '',
-      discountType: 'PERCENTAGE',
+      discountType: 'PERCENT',
       discountValue: 15,
       maxDiscount: 300000,
       minOrderValue: 1000000,
-      usageLimit: 100,
+      usageLimit: null,
       startDate: this.toDateInputValue(today),
       endDate: this.toDateInputValue(nextMonth),
       isActive: true,
@@ -325,6 +327,7 @@ export class VouchersComponent implements OnInit {
   openEditDrawer(v: AdminVoucherView): void {
     this.editingVoucherId.set(v.id);
     this.formError.set(null);
+    const rawExpiry = v.raw.expiryDate || v.raw.endDate;
     this.voucherForm.reset({
       code: v.code,
       description: v.description,
@@ -335,7 +338,7 @@ export class VouchersComponent implements OnInit {
       usageLimit: v.usageLimit,
       startDate: this.toDateInputValue(v.raw.startDate ? new Date(v.raw.startDate) : new Date()),
       endDate: this.toDateInputValue(
-        v.raw.endDate ? new Date(v.raw.endDate) : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
+        rawExpiry ? new Date(rawExpiry) : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
       ),
       isActive: v.isActive,
     });
@@ -362,11 +365,11 @@ export class VouchersComponent implements OnInit {
     this.voucherForm.controls.code.setValue(`${prefix}${suffix}`);
   }
 
-  setDiscountType(type: 'PERCENTAGE' | 'FIXED_AMOUNT'): void {
+  setDiscountType(type: VoucherDiscountType): void {
     this.voucherForm.controls.discountType.setValue(type);
-    if (type === 'PERCENTAGE' && this.voucherForm.controls.discountValue.value > 100) {
+    if (type === 'PERCENT' && this.voucherForm.controls.discountValue.value > 100) {
       this.voucherForm.controls.discountValue.setValue(15);
-    } else if (type === 'FIXED_AMOUNT' && this.voucherForm.controls.discountValue.value <= 100) {
+    } else if (type === 'FIXED' && this.voucherForm.controls.discountValue.value <= 100) {
       this.voucherForm.controls.discountValue.setValue(200000);
     }
   }
@@ -386,7 +389,7 @@ export class VouchersComponent implements OnInit {
       return;
     }
 
-    if (val.discountType === 'PERCENTAGE' && val.discountValue > 100) {
+    if (val.discountType === 'PERCENT' && val.discountValue > 100) {
       this.formError.set('Mức giảm theo phần trăm không được vượt quá 100%.');
       return;
     }
@@ -398,19 +401,24 @@ export class VouchersComponent implements OnInit {
       return;
     }
 
+    const parsedLimit =
+      val.usageLimit !== null && val.usageLimit !== undefined && Number(val.usageLimit) > 0
+        ? Math.floor(Number(val.usageLimit))
+        : null;
+
     const payload: Partial<Voucher> = {
       code: cleanCode,
-      title: val.description.trim().slice(0, 100) || cleanCode,
       description: val.description.trim(),
       discountType: val.discountType,
       discountValue: Number(val.discountValue),
       minOrderValue: Math.max(0, Number(val.minOrderValue) || 0),
       maxDiscount:
-        val.discountType === 'PERCENTAGE' && Number(val.maxDiscount) > 0
+        val.discountType === 'PERCENT' && Number(val.maxDiscount) > 0
           ? Number(val.maxDiscount)
           : undefined,
-      usageLimit: Math.max(1, Number(val.usageLimit) || 100),
+      usageLimit: parsedLimit,
       startDate: startIso,
+      expiryDate: endIso,
       endDate: endIso,
       isActive: val.isActive,
     };
@@ -528,12 +536,12 @@ export class VouchersComponent implements OnInit {
         v.code,
         v.title,
         v.description,
-        v.discountType === 'PERCENTAGE' ? 'Phần trăm (%)' : 'Tiền cố định (VNĐ)',
+        v.discountType === 'PERCENT' ? 'Phần trăm (%)' : 'Tiền cố định (VNĐ)',
         String(v.discountValue),
         v.maxDiscount ? String(v.maxDiscount) : '',
         String(v.minOrderValue),
         String(v.usedCount),
-        String(v.usageLimit),
+        v.usageLimit !== null ? String(v.usageLimit) : 'Không giới hạn',
         v.startDateStr,
         v.endDateStr,
         v.statusLabel,

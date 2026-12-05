@@ -142,17 +142,6 @@
 
  <select
  class="admin-customers__select"
- aria-label="Lọc theo hạng thành viên"
- [ngModel]="tierFilter()"
- (ngModelChange)="tierFilter.set($event); onFilterChange()">
- <option value="all">Tất cả hạng thành viên</option>
- <option value="diamond">VIP Diamond (≥ 10 triệu)</option>
- <option value="gold">Gold Member (3 – 10 triệu)</option>
- <option value="member">Thành viên (&lt; 3 triệu)</option>
- </select>
-
- <select
- class="admin-customers__select"
  aria-label="Lọc theo trạng thái tài khoản"
  [ngModel]="statusFilter()"
  (ngModelChange)="statusFilter.set($event); onFilterChange()">
@@ -211,12 +200,6 @@
  <div class="admin-customers__member-text">
  <div class="admin-customers__member-name-row">
  <span class="admin-customers__member-name">{{ c.name }}</span>
- <span
- class="admin-customers__tier-tag font-label"
- [class.admin-customers__tier-tag--diamond]="c.tierKey === 'diamond'"
- [class.admin-customers__tier-tag--gold]="c.tierKey === 'gold'">
- {{ c.tierLabel }}
- </span>
  </div>
  <span class="admin-customers__member-code font-mono">{{ c.id }}</span>
  </div>
@@ -231,7 +214,7 @@
  <td>
  <strong class="font-mono">{{ c.totalOrders }} đơn</strong>
  <div class="admin-customers__order-breakdown">
- {{ c.decantCount }} chiết · {{ c.fullboxCount }} fullbox
+ {{ c.completedOrders }} hoàn thành
  </div>
  </td>
 
@@ -388,8 +371,8 @@
  <strong class="font-mono">{{ cust.completedOrders }} / {{ cust.totalOrders }} hoàn thành</strong>
  </div>
  <div class="admin-customers__mini-tile">
- <span class="admin-customers__section-label font-label">Thói Quen Mua</span>
- <strong class="font-mono">{{ cust.decantCount }} chiết · {{ cust.fullboxCount }} fullbox</strong>
+ <span class="admin-customers__section-label font-label">Sản Phẩm Đã Mua</span>
+ <strong class="font-mono">{{ cust.totalPurchasedItems }} sản phẩm</strong>
  </div>
  </div>
 
@@ -397,7 +380,6 @@
  <div class="admin-customers__section-box">
  <div class="admin-customers__section-head">
  <span class="admin-customers__section-label font-label">Nhóm Hương Đã Mua (Dữ Liệu Thật)</span>
- <span class="admin-customers__tier-tag font-label">{{ cust.tierLabel }}</span>
  </div>
 
  @if (cust.scentPreferences.length > 0) {

@@ -149,14 +149,14 @@ export class BlogCmsComponent implements OnInit {
       title: a.title,
       slug: (a.slug || '').replace(/^\/+/, ''),
       category: LEGACY_CATEGORY_MAP[a.category] || a.category || 'Kiến Thức Mùi Hương',
-      excerpt: a.excerpt || '',
+      excerpt: a.summary || a.excerpt || '',
       content: a.content || '',
       author: a.author || 'Authentic Editorial',
-      thumbnail: a.thumbnail || '',
+      thumbnail: a.image || a.thumbnail || '',
       tags: Array.isArray(a.tags) ? a.tags : [],
       readTimeMinutes: a.readTimeMinutes || 5,
       views: a.views || 0,
-      isPublished: a.isPublished !== false,
+      isPublished: a.isActive !== undefined ? a.isActive : a.isPublished !== false,
       updatedAtStr: a.publishedAt
         ? new Date(a.publishedAt).toLocaleDateString('vi-VN')
         : 'Chưa cập nhật',
@@ -389,16 +389,21 @@ export class BlogCmsComponent implements OnInit {
       .map((t) => t.trim())
       .filter(Boolean);
 
+    const summaryVal = val.excerpt.trim() || val.title.trim();
+    const imageVal = val.thumbnail.trim();
     const payload: Partial<Article> = {
       title: val.title.trim(),
       slug: cleanSlug,
       category: val.category.trim(),
       author: val.author.trim(),
-      thumbnail: val.thumbnail.trim(),
-      excerpt: val.excerpt.trim() || val.title.trim(),
+      image: imageVal,
+      thumbnail: imageVal,
+      summary: summaryVal,
+      excerpt: summaryVal,
       content: val.content.trim(),
       tags,
       readTimeMinutes: Math.max(1, Number(val.readTimeMinutes) || 5),
+      isActive: val.isPublished,
       isPublished: val.isPublished,
     };
 
@@ -441,7 +446,7 @@ export class BlogCmsComponent implements OnInit {
   togglePublishStatus(art: AdminArticleView): void {
     const nextPublished = !art.isPublished;
     this.apiService
-      .updateArticle(art.id, { isPublished: nextPublished })
+      .updateArticle(art.id, { isActive: nextPublished, isPublished: nextPublished })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((updated) => {
         if (updated) {

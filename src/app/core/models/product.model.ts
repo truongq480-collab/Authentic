@@ -12,8 +12,24 @@ export type PerfumeConcentration =
   | 'Parfum'     // Parfum / Pure Perfume (20 - 30% tinh dầu)
   | 'Extrait';   // Extrait de Parfum (30 - 40%+ tinh dầu đậm đặc)
 
-/** Phân loại đối tượng mùi hương */
-export type PerfumeGender = 'Men' | 'Women' | 'Unisex';
+/** Phân loại đối tượng mùi hương (hỗ trợ cả ENUM chuẩn ERD 2.3 MALE|FEMALE|UNISEX và Men|Women|Unisex) */
+export type PerfumeGender = 'MALE' | 'FEMALE' | 'UNISEX' | 'Men' | 'Women' | 'Unisex';
+
+/** Cấu trúc ảnh sản phẩm chuẩn ERD Bảng 2.4 `product_image` */
+export interface ProductImage {
+  id: string;
+  link: string;
+  isPrimary: boolean;
+  sortOrder: number;
+}
+
+/** Liên kết nhóm hương theo tầng chuẩn ERD Bảng 2.7 `product_fragrance` */
+export interface ProductFragranceLink {
+  id?: string;
+  productId?: string;
+  fragranceId: string;
+  scentLayer: 'TOP' | 'HEART' | 'BASE';
+}
 
 /** Các nhóm hương chính (Olfactory Fragrance Families) */
 export type ScentFamily =
@@ -85,6 +101,8 @@ export interface Product {
   name: string;
   /** Chuỗi định danh URL thân thiện cho SEO (Ví dụ: 'baccarat-rouge-540-extrait') */
   slug?: string;
+  /** Khóa ngoại thương hiệu (ERD Bảng 2.3: product.brand_id -> brands.id) */
+  brandId?: string;
   /** Thương hiệu nhà hương (Ví dụ: 'Maison Francis Kurkdjian', 'Tom Ford', 'Le Labo') */
   brand: string;
   /** Mã danh mục định dạng sản phẩm (Ví dụ: 'CAT-DECANT', 'CAT-FULLBOX') */
@@ -109,6 +127,8 @@ export interface Product {
   thumbnail: string;
   /** Bộ sưu tập ảnh chi tiết */
   images: string[];
+  /** Cấu trúc ảnh sản phẩm chuẩn ERD Bảng 2.4 `product_image` */
+  productImages?: ProductImage[];
   /** Dung tích chai gốc chuẩn của nhà sản xuất (Ví dụ: 70ml hoặc 100ml) */
   originalVolumeMl: number;
   /** Giá niêm yết chai Fullbox nguyên seal của hãng (VNĐ) */
@@ -119,6 +139,8 @@ export interface Product {
   rating: number;
   /** Số lượt đánh giá */
   reviewCount: number;
+  /** Sản phẩm nổi bật (ERD Bảng 2.3: product.is_hot, đồng bộ với isFeatured) */
+  isHot?: boolean;
   /** Sản phẩm nổi bật / Best-seller trên trang chủ */
   isFeatured: boolean;
   /** Trạng thái kinh doanh */
@@ -144,6 +166,7 @@ export function normalizeProduct(raw: Partial<Product>): Product {
     id: raw.id || '',
     name: raw.name || '',
     slug: raw.slug || (raw.name ? raw.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') : ''),
+    brandId: raw.brandId || '',
     brand: raw.brand || '',
     categoryId: raw.categoryId || '',
     concentration: raw.concentration || 'EDP',
@@ -163,12 +186,23 @@ export function normalizeProduct(raw: Partial<Product>): Product {
     description: raw.description || '',
     thumbnail: raw.thumbnail || '',
     images: Array.isArray(raw.images) ? raw.images : [],
+    productImages: Array.isArray(raw.productImages)
+      ? [...raw.productImages].sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
+      : Array.isArray(raw.images)
+        ? raw.images.map((link, idx) => ({
+            id: `${raw.id || 'IMG'}-${idx + 1}`,
+            link,
+            isPrimary: link === raw.thumbnail || idx === 0,
+            sortOrder: idx,
+          }))
+        : [],
     originalVolumeMl: raw.originalVolumeMl || 100,
     fullboxPrice: raw.fullboxPrice || 0,
     variants: Array.isArray(raw.variants) ? raw.variants : [],
     rating: raw.rating || 5,
     reviewCount: raw.reviewCount || 0,
-    isFeatured: Boolean(raw.isFeatured),
+    isHot: Boolean(raw.isHot ?? raw.isFeatured),
+    isFeatured: Boolean(raw.isHot ?? raw.isFeatured),
     isActive: raw.isActive !== false,
   };
 }
