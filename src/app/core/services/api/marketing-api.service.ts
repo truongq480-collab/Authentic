@@ -34,6 +34,7 @@ export class MarketingApiService {
     rating: number;
     comment: string;
     images?: string[];
+    reviewImages?: Array<{ link: string; sortOrder?: number }>;
   }): Observable<{ success: boolean; data?: CustomerReview; message?: string }> {
     return this.http.post<ApiResponse<CustomerReview>>(`${environment.apiUrl}/reviews`, data).pipe(
       map((res) => ({ success: true, data: res?.data })),

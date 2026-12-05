@@ -213,11 +213,13 @@ export class ProductListComponent implements OnInit {
         }
         if (params['category']) {
           this.selectedCategory.set(String(params['category']).trim());
-        } else if (params['gender']) {
-          const g = String(params['gender']).toLowerCase();
-          if (g === 'nam' || g === 'men') this.selectedCategory.set('CAT-MEN');
-          else if (g === 'nu' || g === 'nữ' || g === 'women') this.selectedCategory.set('CAT-WOMEN');
-          else this.selectedCategory.set('CAT-UNISEX');
+        }
+        if (params['gender']) {
+          const g = String(params['gender']).trim().toLowerCase();
+          if (g === 'nam' || g === 'men' || g === 'male') this.selectedGender.set('Men');
+          else if (g === 'nu' || g === 'nữ' || g === 'women' || g === 'female') this.selectedGender.set('Women');
+          else if (g === 'unisex') this.selectedGender.set('Unisex');
+          else this.selectedGender.set('all');
         }
         if (params['group']) {
           const gParam = params['group'];
@@ -332,9 +334,15 @@ export class ProductListComponent implements OnInit {
       list = list.filter((p) => this.doesProductMatchCategory(p, key));
     }
 
-    // Lọc theo giới tính (tương thích ngược)
+    // Lọc theo giới tính chuẩn ERD 2.3 (MALE | FEMALE | UNISEX) — tách biệt hoàn toàn với categories
     if (this.selectedGender() !== 'all') {
-      list = list.filter((p) => p.gender === this.selectedGender() || p.gender === 'Unisex');
+      const target = this.selectedGender().toLowerCase();
+      list = list.filter((p) => {
+        const g = (p.gender || '').toLowerCase();
+        if (target === 'men' || target === 'male') return g === 'men' || g === 'male' || g === 'nam';
+        if (target === 'women' || target === 'female') return g === 'women' || g === 'female' || g === 'nữ' || g === 'nu';
+        return g === 'unisex';
+      });
     }
 
     // Lọc theo nồng độ (hỗ trợ chọn nhiều checkbox)
@@ -371,10 +379,10 @@ export class ProductListComponent implements OnInit {
       }
     }
 
-    // Lọc theo dung tích cụ thể
+    // Lọc theo dung tích cụ thể (chỉ tính các biến thể đang mở bán volume.is_active !== false)
     if (this.selectedSize() !== 'all') {
       const vol = Number(this.selectedSize());
-      list = list.filter((p) => p.variants.some((v) => v.volumeMl === vol));
+      list = list.filter((p) => p.variants.some((v) => v.isActive !== false && v.volumeMl === vol));
     }
 
     // Lọc theo khoảng giá

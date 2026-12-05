@@ -22,13 +22,49 @@ export interface ActiveShipmentItem {
   batchCode: string;
   specs: string;
   price: number;
+  priceAtPurchase?: number;
   quantity: number;
+  image?: string;
+}
+
+export interface ProfileOrderItemView {
+  itemId: string;
+  productId: string;
+  brand: string;
+  name: string;
+  volumeMl: number;
+  quantity: number;
+  unitPrice: number;
+  price: number;
+  image?: string;
+  details: string;
+  isFullbox?: boolean;
+  batchCode?: string;
+}
+
+export interface ProfileOrderCardView {
+  id: string;
+  orderCode: string;
+  createdDate: string;
+  status: 'PENDING' | 'CONFIRMED' | 'SHIPPING' | 'COMPLETED' | 'CANCELLED';
+  statusLabel: string;
+  paymentStatus: 'UNPAID' | 'PAID' | 'REFUNDED';
+  paymentStatusLabel: string;
+  paymentMethodLabel: string;
+  totalPrice: number;
+  itemCount: number;
+  cancelReason?: string;
+  canCancel: boolean;
+  items: ProfileOrderItemView[];
 }
 
 export interface CompletedArchiveOrder {
   id: string;
+  orderCode?: string;
   completedDate: string;
   verifiedLabel: string;
+  paymentStatus?: 'UNPAID' | 'PAID' | 'REFUNDED';
+  paymentStatusLabel?: string;
   totalPrice: number;
   itemCount: number;
   bonusPoints?: number;
@@ -39,6 +75,9 @@ export interface CompletedArchiveOrder {
     name: string;
     details: string;
     price: number;
+    unitPrice?: number;
+    quantity?: number;
+    image?: string;
     isFullbox?: boolean;
     batchCode?: string;
   }[];
@@ -46,6 +85,12 @@ export interface CompletedArchiveOrder {
 
 export interface ActiveTrackingOrder {
   id: string;
+  orderId?: string;
+  orderCode?: string;
+  status?: 'PENDING' | 'CONFIRMED' | 'SHIPPING' | 'COMPLETED' | 'CANCELLED';
+  paymentStatus?: 'UNPAID' | 'PAID' | 'REFUNDED';
+  paymentStatusLabel?: string;
+  canCancel?: boolean;
   orderTime: string;
   shippingType: string;
   etaNotice: string;

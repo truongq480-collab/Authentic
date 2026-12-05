@@ -20,7 +20,7 @@ import { StorageService } from '../../../core/services/storage.service';
 import { UserAddressItem } from '../../profile/models/profile.model';
 import { ServerShippingAddressDto } from '../../../core/models/user.model';
 import { PaymentMethod } from '../../../core/models/payment-method.model';
-import { DecantOrderItem, Order, VatInvoiceInfo, GiftBoxType, CalligraphyStyle, GiftPackagingSelection } from '../../../core/models/order.model';
+import { DecantOrderItem, Order, VatInvoiceInfo, GiftBoxType, CalligraphyStyle, GiftPackagingSelection, normalizeOrderStatus } from '../../../core/models/order.model';
 import { AdministrativeProvince } from '../../../core/models/location.model';
 import { POST_MERGER_VIETNAM_LOCATIONS } from '../../../core/constants/vietnam-locations.constant';
 import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
@@ -242,6 +242,11 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   readonly detailedAddress = signal<string>('');
   readonly deliveryNotes = signal<string>('');
 
+  // --- SỔ ĐỊA CHỈ ĐÃ LƯU (ERD BẢNG 1.2: shipping_address) ---
+  readonly savedAddresses = signal<UserAddressItem[]>([]);
+  readonly isAddressPickerOpen = signal<boolean>(false);
+  readonly selectedSavedAddressId = signal<string | null>(null);
+
   // --- THÔNG TIN XUẤT HÓA ĐƠN ĐIỆN TỬ VAT (FT-03) ---
   readonly requiresVatInvoice = signal<boolean>(false);
   readonly vatCompanyName = signal<string>('');
@@ -462,6 +467,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     // 1. Kiểm tra Sổ địa chỉ cá nhân của tài khoản trong StorageService
     const key = `authentic_user_addresses_${user.id}`;
     const savedAddresses = this.storage.getItem<UserAddressItem[]>(key, []);
+    this.savedAddresses.set(savedAddresses.filter((a) => !a.isSalonPickup));
 
     // Đồng bộ danh sách địa chỉ mới nhất từ MongoDB (Bảng 1.2 ERD: shipping_address)
     this.http
@@ -484,17 +490,13 @@ export class CheckoutComponent implements OnInit, OnDestroy {
             isDefault: d.isDefault ?? false,
           }));
           this.storage.setItem(key, mapped);
+          this.savedAddresses.set(mapped.filter((a) => !a.isSalonPickup));
 
           // Nếu form hiện tại chưa được điền địa chỉ chi tiết, tự động điền từ MongoDB
           if (!this.detailedAddress()) {
             const defaultServerAddr = mapped.find((a) => a.isDefault) || mapped[0];
             if (defaultServerAddr) {
-              this.fullName.set(defaultServerAddr.recipientName || user.name);
-              this.phone.set(defaultServerAddr.phone.replace(/\*/g, '9') || user.phone);
-              if (defaultServerAddr.province) this.selectedProvince.set(defaultServerAddr.province);
-              if (defaultServerAddr.district) this.selectedDistrict.set(defaultServerAddr.district);
-              if (defaultServerAddr.ward) this.selectedWard.set(defaultServerAddr.ward);
-              this.detailedAddress.set(defaultServerAddr.streetAddress);
+              this.applySavedAddressItem(defaultServerAddr, user, false);
             }
           }
         }
@@ -531,7 +533,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Tải địa chỉ có sẵn từ sổ địa chỉ của tài khoản đang đăng nhập
+   * Mở / đóng danh sách chọn Sổ địa chỉ đã lưu (ERD Bảng 1.2 `shipping_address`)
    */
   useSavedAddress(): void {
     const user = this.authService.currentUser();
@@ -541,11 +543,37 @@ export class CheckoutComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const applied = this.populateUserAddress(user);
-    if (applied) {
-      this.showToast(`Đã áp dụng địa chỉ mặc định từ Sổ địa chỉ của ${user.name}!`);
-    } else {
-      this.showToast('Chưa tìm thấy địa chỉ mặc định trong Sổ địa chỉ.');
+    if (this.savedAddresses().length === 0) {
+      this.populateUserAddress(user);
+    }
+    this.isAddressPickerOpen.update((v) => !v);
+  }
+
+  /**
+   * Áp dụng một địa chỉ bất kỳ từ Sổ địa chỉ (`shipping_address`) vào biểu mẫu giao hàng
+   */
+  applySavedAddressItem(addr: UserAddressItem, userOverride?: UserProfile | null, notify = true): void {
+    const user = userOverride ?? this.authService.currentUser();
+    this.selectedSavedAddressId.set(addr.id);
+    this.fullName.set(addr.recipientName || user?.name || '');
+    this.phone.set((addr.phone || user?.phone || '').replace(/\*/g, '9'));
+    if (user?.email) this.email.set(user.email);
+    if (addr.province) {
+      this.selectedProvince.set(addr.province);
+    }
+    if (addr.district) {
+      this.selectedDistrict.set(addr.district);
+    }
+    if (addr.ward) {
+      this.selectedWard.set(addr.ward);
+    }
+    this.detailedAddress.set(addr.streetAddress || addr.fullAddress || '');
+    if (addr.handlingInstructions) {
+      this.deliveryNotes.set(addr.handlingInstructions);
+    }
+    this.isAddressPickerOpen.set(false);
+    if (notify) {
+      this.showToast(`Đã chọn địa chỉ nhận hàng: ${addr.recipientName || user?.name || ''}`);
     }
   }
 
@@ -692,6 +720,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     const orderItems: DecantOrderItem[] = items.map((ci, idx) => ({
       itemId: `ITEM-ONL-${idx + 1}`,
       productId: ci.product.id,
+      volumeId: ci.selectedVariant.id,
       productName: ci.product.name,
       brand: ci.product.brand,
       concentration: ci.product.concentration,
@@ -699,7 +728,9 @@ export class CheckoutComponent implements OnInit, OnDestroy {
       isDecant: ci.selectedVariant.isDecant,
       quantity: ci.quantity,
       unitPrice: ci.unitPrice,
+      priceAtPurchase: ci.unitPrice,
       totalPrice: ci.subtotal,
+      image: ci.product.thumbnail || ci.product.images?.[0] || '',
       sourceFlaconId: `FLACON-${ci.product.id.slice(5, 12)}-001 (#1)`,
       sourceBatchCode: '23241A',
       volumeToExtractPerUnitMl: ci.selectedVariant.volumeMl,
@@ -736,8 +767,9 @@ export class CheckoutComponent implements OnInit, OnDestroy {
       customer: {
         name: this.fullName(),
         phone: this.phone(),
+        email: this.email() || user.email,
         shippingAddress: fullAddress,
-        customerNote: fullCustomerNote,
+        customerNote: this.deliveryNotes().trim() || fullCustomerNote,
       },
       items: orderItems,
       subtotal: this.subtotal(),
@@ -851,9 +883,10 @@ export class CheckoutComponent implements OnInit, OnDestroy {
    * Kiểm tra bước trong Stepper 5 bước đã hoàn tất hay chưa dựa theo trạng thái đơn hàng thực tế
    */
   isStepCompleted(stepNum: number): boolean {
-    const status = this.placedOrder()?.status || 'PENDING_DECANT';
+    const status = normalizeOrderStatus(this.placedOrder()?.status);
     if (status === 'COMPLETED') return true;
-    if (status === 'SHIPPING' || status === 'DECANTED_COMPLETED') return stepNum <= 2;
+    if (status === 'SHIPPING') return stepNum <= 2;
+    if (status === 'CONFIRMED') return stepNum <= 1;
     return stepNum <= 1;
   }
 
@@ -861,10 +894,11 @@ export class CheckoutComponent implements OnInit, OnDestroy {
    * Kiểm tra bước trong Stepper 5 bước đang chạy (active) hay chưa
    */
   isStepActive(stepNum: number): boolean {
-    const status = this.placedOrder()?.status || 'PENDING_DECANT';
-    if (status === 'COMPLETED') return false;
-    if (status === 'SHIPPING' || status === 'DECANTED_COMPLETED') return stepNum === 3;
-    return stepNum === 2;
+    const status = normalizeOrderStatus(this.placedOrder()?.status);
+    if (status === 'COMPLETED' || status === 'CANCELLED') return false;
+    if (status === 'SHIPPING') return stepNum === 3;
+    if (status === 'CONFIRMED') return stepNum === 2;
+    return stepNum === 1;
   }
 
   ngOnDestroy(): void {

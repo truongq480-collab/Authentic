@@ -108,9 +108,46 @@
             </div>
             <button type="button" class="checkout-card__btn-saved-address" (click)="useSavedAddress()">
               <span class="material-symbols-outlined" aria-hidden="true">menu_book</span>
-              <span>Sổ địa chỉ có sẵn</span>
+              <span>Sổ địa chỉ có sẵn ({{ savedAddresses().length }})</span>
             </button>
           </header>
+
+          @if (isAddressPickerOpen()) {
+          <div class="checkout-address-picker" role="region" aria-label="Chọn địa chỉ từ sổ địa chỉ đã lưu">
+            <div class="checkout-address-picker__header">
+              <strong>Chọn địa chỉ nhận hàng đã lưu</strong>
+              <a routerLink="/profile" [queryParams]="{ tab: 'addresses' }" class="checkout-address-picker__manage">
+                Quản lý sổ địa chỉ
+              </a>
+            </div>
+            @if (savedAddresses().length > 0) {
+              <div class="checkout-address-picker__list">
+                @for (addr of savedAddresses(); track addr.id) {
+                <button
+                  type="button"
+                  class="checkout-address-picker__item"
+                  [class.checkout-address-picker__item--active]="selectedSavedAddressId() === addr.id"
+                  (click)="applySavedAddressItem(addr)">
+                  <div class="checkout-address-picker__top">
+                    <strong>{{ addr.recipientName }}</strong>
+                    <span class="checkout-address-picker__phone">{{ addr.phone }}</span>
+                    @if (addr.isDefault) {
+                      <span class="checkout-address-picker__default">Mặc định</span>
+                    }
+                  </div>
+                  <p class="checkout-address-picker__addr">
+                    {{ addr.fullAddress || (addr.streetAddress + ', ' + addr.ward + ', ' + addr.province) }}
+                  </p>
+                </button>
+                }
+              </div>
+            } @else {
+              <p class="checkout-address-picker__empty">
+                Bạn chưa lưu địa chỉ nào. Bạn có thể nhập trực tiếp bên dưới hoặc thêm địa chỉ trong Tài Khoản.
+              </p>
+            }
+          </div>
+          }
 
           <div class="checkout-form-grid">
             <!-- Họ tên & SĐT -->

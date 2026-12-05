@@ -1672,3 +1672,109 @@ z-index: 2000;
   font-size: 13px;
   font-style: italic;
 }
+
+.profile-order-item-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 2px;
+  display: block;
+}
+
+.profile-order-payment-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 2px;
+  background-color: rgba(180, 134, 11, 0.12);
+  color: #7c5600;
+
+  &--paid {
+    background-color: rgba(21, 128, 61, 0.12);
+    color: #166534;
+  }
+
+  &--refunded {
+    background-color: rgba(30, 64, 175, 0.12);
+    color: #1e40af;
+  }
+}
+
+.profile-order-status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border-radius: 2px;
+  background-color: $color-surface-container;
+  color: $color-obsidian;
+
+  &--shipping {
+    background-color: rgba(180, 134, 11, 0.16);
+    color: #6b4b00;
+  }
+
+  &--cancelled {
+    background-color: rgba(185, 28, 28, 0.12);
+    color: #991b1b;
+  }
+}
+
+.profile-order-cancel-reason {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background-color: rgba(185, 28, 28, 0.06);
+  border-bottom: 1px solid rgba(185, 28, 28, 0.12);
+  color: #991b1b;
+  font-size: 12.5px;
+
+  .material-symbols-outlined {
+    font-size: 16px;
+  }
+}
+
+.profile-order-cancel-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border: 1px solid rgba(185, 28, 28, 0.4);
+  background: transparent;
+  color: #991b1b;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+
+  &:hover:not(:disabled) {
+    background-color: #991b1b;
+    color: #ffffff;
+  }
+
+  &--solid {
+    background-color: #991b1b;
+    color: #ffffff;
+    border-color: #991b1b;
+
+    &:hover:not(:disabled) {
+      background-color: #7f1d1d;
+    }
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .material-symbols-outlined {
+    font-size: 16px;
+  }
+}

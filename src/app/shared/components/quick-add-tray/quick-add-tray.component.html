@@ -28,10 +28,15 @@
           class="quick-add-tray__size-btn"
           [class.quick-add-tray__size-btn--selected]="selectedVariant()?.id === variant.id"
           [class.quick-add-tray__size-btn--hovered]="hoveredVariant()?.id === variant.id"
+          [disabled]="(variant.stock ?? 0) <= 0"
           (mouseenter)="onVariantEnter(variant)"
           (focus)="onVariantEnter(variant)"
           (click)="onVariantClick(variant, $event)"
-          [attr.aria-label]="'Chọn dung tích ' + variant.volumeMl + 'ml cho ' + productName()"
+          [attr.aria-label]="
+            (variant.stock ?? 0) <= 0
+              ? 'Dung tích ' + variant.volumeMl + 'ml đã hết hàng'
+              : 'Chọn dung tích ' + variant.volumeMl + 'ml cho ' + productName()
+          "
           [attr.aria-pressed]="selectedVariant()?.id === variant.id"
         >
           {{ variant.volumeMl }}ml
@@ -44,6 +49,7 @@
   <button
     type="button"
     class="quick-add-tray__cart-col"
+    [disabled]="!hasAvailableStock()"
     (click)="onCartColumnClick($event)"
     [attr.aria-label]="
       activeDisplayVariant()

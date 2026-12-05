@@ -18,6 +18,7 @@ import { CartService } from '../../../core/services/cart.service';
 import { WishlistService } from '../../../core/services/wishlist.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { Product, PerfumeVariant } from '../../../core/models/product.model';
+import { normalizeOrderStatus } from '../../../core/models/order.model';
 import { CustomerReview } from '../../../core/models/review.model';
 import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
 import { PerfumeVolumePipe } from '../../../shared/pipes/perfume-volume.pipe';
@@ -70,16 +71,38 @@ export class ProductDetailComponent implements OnInit {
     'Set quà tặng Signature: Hộp cứng dập kim, thiệp viết tay & nơ lụa vàng',
   ];
 
-  // Gallery images của sản phẩm từ hệ thống
+  // Gallery images ưu tiên từ bảng product_image (isPrimary -> sortOrder) theo ERD 2.4
   readonly galleryImages = computed<string[]>(() => {
     const p = this.product();
     if (!p) return [];
+
+    if (Array.isArray(p.productImages) && p.productImages.length > 0) {
+      return [...p.productImages]
+        .sort((a, b) => Number(Boolean(b.isPrimary)) - Number(Boolean(a.isPrimary)) || (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
+        .map((img) => img.link)
+        .filter(Boolean);
+    }
 
     const base = Array.isArray(p.images) && p.images.length > 0 ? [...p.images] : [];
     if (base.length === 0 && p.thumbnail) {
       base.push(p.thumbnail);
     }
     return base;
+  });
+
+  // Chỉ hiển thị các biến thể dung tích còn mở bán (ERD 2.5 volume.is_active = true)
+  readonly activeVariants = computed<PerfumeVariant[]>(() => {
+    return (this.product()?.variants || []).filter((v) => v.isActive !== false);
+  });
+
+  // Số lượng tối đa được phép mua theo tồn kho thực tế của biến thể (ERD 2.5 volume.stock)
+  readonly maxSelectableQty = computed<number>(() => {
+    return Math.max(0, this.selectedVariant()?.stock ?? 0);
+  });
+
+  readonly isSelectedVariantOutOfStock = computed<boolean>(() => {
+    const v = this.selectedVariant();
+    return !v || (v.stock ?? 0) <= 0;
   });
 
   // Giá hiển thị động theo variant được chọn (ERD Bảng 2.5: volume.price)
@@ -142,10 +165,11 @@ export class ProductDetailComponent implements OnInit {
     });
   });
 
-  // State quản lý Modal Viết Đánh Giá Thượng Khách (ERD Bảng 3.5 & 3.6)
+  // State quản lý Modal Viết Đánh Giá (ERD Bảng 3.5 reviews & 3.6 review_image — bắt buộc gắn order_details đơn COMPLETED)
   readonly isReviewModalOpen = signal<boolean>(false);
   readonly reviewRating = signal<number>(5);
-  readonly reviewSelectedVariant = signal<string>('Chai chiết 10ml');
+  readonly reviewSelectedOrderDetailId = signal<string>('');
+  readonly reviewSelectedVariant = signal<string>('');
   readonly reviewTitle = signal<string>('');
   readonly reviewComment = signal<string>('');
   readonly reviewPhotos = signal<string[]>([]);
@@ -154,21 +178,48 @@ export class ProductDetailComponent implements OnInit {
   readonly reviewError = signal<string | null>(null);
   readonly reviewSuccess = signal<string | null>(null);
 
-  // Danh mục ảnh unboxing mẫu tại salon giúp thượng khách chọn nhanh
-  readonly sampleUnboxingPhotos: { label: string; url: string }[] = [
-    {
-      label: 'Hộp Quà & Nơ Lụa',
-      url: 'https://images.unsplash.com/photo-1547887537-6158d64c35b3?auto=format&fit=crop&w=600&q=80',
-    },
-    {
-      label: 'Chai Chiết 10ml Kim Loại',
-      url: 'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=600&q=80',
-    },
-    {
-      label: 'Flacon Fullbox Nguyên Seal',
-      url: 'https://images.unsplash.com/photo-1523293182086-7651a899d37f?auto=format&fit=crop&w=600&q=80',
-    },
-  ];
+  /** Danh sách dòng order_details thuộc đơn COMPLETED của khách hiện tại cho sản phẩm này (chưa đánh giá) */
+  readonly eligibleOrderItems = computed<
+    { orderId: string; orderCode: string; orderDetailId: string; volumeMl: number; label: string }[]
+  >(() => {
+    const prod = this.product();
+    const user = this.authService.currentUser();
+    if (!prod || !user?.id) return [];
+
+    const reviewedIds = new Set(
+      this.allReviews()
+        .filter((r) => r.userId === user.id && r.orderDetailId)
+        .map((r) => r.orderDetailId!)
+    );
+
+    const eligible: { orderId: string; orderCode: string; orderDetailId: string; volumeMl: number; label: string }[] = [];
+    for (const order of this.apiService.orders()) {
+      if (normalizeOrderStatus(order.status) !== 'COMPLETED') continue;
+      const belongsToUser =
+        (order.userId && order.userId === user.id) ||
+        (user.email && order.customer?.email?.toLowerCase() === user.email.toLowerCase());
+      if (!belongsToUser) continue;
+
+      for (const item of order.items || []) {
+        const matchesProduct =
+          item.productId === prod.id ||
+          item.productName?.trim().toLowerCase() === prod.name.trim().toLowerCase();
+        if (!matchesProduct) continue;
+
+        const detailId = item.itemId || `${order.id}-${item.productId}-${item.volumeMl}`;
+        if (reviewedIds.has(detailId)) continue;
+
+        eligible.push({
+          orderId: order.id,
+          orderCode: order.orderCode || order.id,
+          orderDetailId: detailId,
+          volumeMl: item.volumeMl,
+          label: `${item.volumeMl}ml (Đơn #${order.orderCode || order.id})`,
+        });
+      }
+    }
+    return eligible;
+  });
 
   // Lọc đánh giá theo tab chip
   readonly filteredReviews = computed<CustomerReview[]>(() => {
@@ -229,15 +280,32 @@ export class ProductDetailComponent implements OnInit {
           this.allReviews.set([]);
         }
 
+        const visibleVariants = (found?.variants || []).filter((v) => v.isActive !== false);
+        const inStockVariants = visibleVariants.filter((v) => (v.stock ?? 0) > 0);
         const defaultVariant =
-          found?.variants.find((v) => v.volumeMl === 10) ?? found?.variants[0] ?? null;
+          inStockVariants.find((v) => v.volumeMl === 10) ??
+          inStockVariants[0] ??
+          visibleVariants[0] ??
+          null;
         this.selectedVariant.set(defaultVariant);
         this.quantity.set(1);
+
+        if (this.authService.isLoggedIn()) {
+          this.apiService.fetchOrders().pipe(takeUntilDestroyed(this.destroyRef)).subscribe();
+        }
       });
   }
 
   private mapToCustomerReview(r: CustomerReview): CustomerReview {
-  const images = r.images && r.images.length > 0 ? r.images : (r.photos || []);
+  const orderedImages =
+    Array.isArray(r.reviewImages) && r.reviewImages.length > 0
+      ? [...r.reviewImages]
+          .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
+          .map((img) => img.link)
+          .filter(Boolean)
+      : r.images && r.images.length > 0
+        ? r.images
+        : r.photos || [];
   const authorName = r.userName || r.author || 'Khách hàng ẩn danh';
   const initials =
     authorName
@@ -261,15 +329,21 @@ export class ProductDetailComponent implements OnInit {
     verified: r.verified ?? true,
     variantPurchased:
       r.variantPurchased ||
-      (r.purchasedVolumeMl ? `Chiết ${r.purchasedVolumeMl}ml` : 'Fullbox chính hãng'),
+      (r.purchasedVolumeMl ? `Dung tích ${r.purchasedVolumeMl}ml` : 'Đã xác thực mua hàng'),
     avatarLetter: initials,
-    hasPhoto: images.length > 0,
-    photos: images,
+    hasPhoto: orderedImages.length > 0,
+    photos: orderedImages,
+    images: orderedImages,
   };
 }
 
 selectVariant(variant: PerfumeVariant): void {
+  const stock = variant.stock ?? 0;
+  if (variant.isActive === false || stock <= 0) return;
   this.selectedVariant.set(variant);
+  if (this.quantity() > stock) {
+    this.quantity.set(Math.max(1, stock));
+  }
 }
 
 selectImage(index: number): void {
@@ -277,16 +351,17 @@ selectImage(index: number): void {
 }
 
 increaseQty(): void {
-  if(this.quantity() < 10) {
-  this.quantity.update((q) => q + 1);
-}
+  const max = this.maxSelectableQty();
+  if (max > 0 && this.quantity() < max) {
+    this.quantity.update((q) => q + 1);
   }
+}
 
 decreaseQty(): void {
-  if(this.quantity() > 1) {
-  this.quantity.update((q) => q - 1);
-}
+  if (this.quantity() > 1) {
+    this.quantity.update((q) => q - 1);
   }
+}
 
 toggleWishlist(): void {
   const prod = this.product();
@@ -314,22 +389,24 @@ addToCart(): void {
   const prod = this.product();
   const variant = this.selectedVariant();
   const qty = this.quantity();
+  const stock = variant?.stock ?? 0;
 
-  if(prod && variant && qty > 0) {
-  this.cartService.addItem(prod, variant, qty);
-}
+  if (prod && variant && variant.isActive !== false && stock > 0 && qty > 0) {
+    this.cartService.addItem(prod, variant, Math.min(qty, stock));
   }
+}
 
 buyNow2H(): void {
   const prod = this.product();
   const variant = this.selectedVariant();
   const qty = this.quantity();
+  const stock = variant?.stock ?? 0;
 
-  if(prod && variant && qty > 0) {
-  this.cartService.addItem(prod, variant, qty, undefined, false);
-  this.router.navigate(['/cart']);
-}
+  if (prod && variant && variant.isActive !== false && stock > 0 && qty > 0) {
+    this.cartService.addItem(prod, variant, Math.min(qty, stock), undefined, false);
+    this.router.navigate(['/cart']);
   }
+}
 
 onRelatedProductClick(prod: Product): void {
   this.router.navigate(['/products', prod.id]);
@@ -338,15 +415,17 @@ onRelatedProductClick(prod: Product): void {
 
 /**
  * Mở modal đánh giá sản phẩm (ERD Bảng 3.5 & 3.6).
- * Yêu cầu khách hàng đăng nhập tài khoản Privé trước khi gửi phản hồi.
+ * Yêu cầu đăng nhập & chỉ cho phép gửi khi có dòng `order_details` thuộc đơn `COMPLETED` chưa đánh giá.
  */
 openReviewModal(): void {
   if (!this.authService.isLoggedIn()) {
     this.authService.openLogin();
     return;
   }
-  const currentVariant = this.selectedVariant();
-  this.reviewSelectedVariant.set(currentVariant ? currentVariant.label : 'Chai chiết 10ml');
+  const eligible = this.eligibleOrderItems();
+  const firstEligible = eligible[0] ?? null;
+  this.reviewSelectedOrderDetailId.set(firstEligible?.orderDetailId || '');
+  this.reviewSelectedVariant.set(firstEligible?.label || '');
   this.reviewRating.set(5);
   this.reviewTitle.set('');
   this.reviewComment.set('');
@@ -355,6 +434,11 @@ openReviewModal(): void {
   this.reviewError.set(null);
   this.reviewSuccess.set(null);
   this.isReviewModalOpen.set(true);
+}
+
+selectEligibleOrderDetail(detailId: string, label: string): void {
+  this.reviewSelectedOrderDetailId.set(detailId);
+  this.reviewSelectedVariant.set(label);
 }
 
 closeReviewModal(): void {
@@ -389,8 +473,12 @@ getRatingLabel(stars: number): string {
 addReviewPhoto(customUrl?: string): void {
   const url = (customUrl || this.reviewPhotoInput()).trim();
   if (!url) return;
-  if (this.reviewPhotos().length >= 4) {
-    this.reviewError.set('Quý khách chỉ có thể đính kèm tối đa 4 hình ảnh unboxing.');
+  if (this.reviewPhotos().length >= 5) {
+    this.reviewError.set('Quý khách chỉ có thể đính kèm tối đa 5 hình ảnh thực tế.');
+    return;
+  }
+  if (!url.startsWith('http://') && !url.startsWith('https://') && !url.startsWith('/')) {
+    this.reviewError.set('Đường dẫn ảnh phải bắt đầu bằng http://, https:// hoặc /.');
     return;
   }
   if (!this.reviewPhotos().includes(url)) {
@@ -398,6 +486,40 @@ addReviewPhoto(customUrl?: string): void {
   }
   this.reviewPhotoInput.set('');
   this.reviewError.set(null);
+}
+
+onReviewPhotoFileSelected(event: Event): void {
+  const input = event.target as HTMLInputElement;
+  const files = Array.from(input.files || []);
+  if (files.length === 0) return;
+
+  const remaining = 5 - this.reviewPhotos().length;
+  if (remaining <= 0) {
+    this.reviewError.set('Đã đạt giới hạn tối đa 5 hình ảnh cho mỗi đánh giá.');
+    input.value = '';
+    return;
+  }
+
+  const allowed = ['image/jpeg', 'image/png', 'image/webp'];
+  for (const file of files.slice(0, remaining)) {
+    if (!allowed.includes(file.type)) {
+      this.reviewError.set('Chỉ hỗ trợ ảnh định dạng JPG, PNG hoặc WebP.');
+      continue;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      this.reviewError.set('Mỗi ảnh tải lên không được vượt quá 2MB.');
+      continue;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string' && this.reviewPhotos().length < 5) {
+        this.reviewPhotos.update((photos) => [...photos, reader.result as string]);
+        this.reviewError.set(null);
+      }
+    };
+    reader.readAsDataURL(file);
+  }
+  input.value = '';
 }
 
 removeReviewPhoto(index: number): void {
@@ -420,19 +542,28 @@ submitReview(): void {
     return;
   }
 
+  const orderDetailId = this.reviewSelectedOrderDetailId();
+  if (!orderDetailId) {
+    this.reviewError.set(
+      'Chỉ khách hàng đã hoàn tất đơn hàng (COMPLETED) chứa sản phẩm này mới có thể gửi đánh giá.'
+    );
+    return;
+  }
+
   this.isSubmittingReview.set(true);
   this.reviewError.set(null);
 
-  const orderDetailId = `OD-${user.id}-${prod.id}-${Date.now()}`;
+  const photos = this.reviewPhotos();
   const payload = {
     userId: user.id,
-    userName: user.name || 'Thượng khách Privé',
+    userName: user.name || 'Khách hàng Authentic',
     userAvatar: user.avatarUrl || '',
     productId: prod.id,
     orderDetailId,
     rating: this.reviewRating(),
     comment,
-    images: this.reviewPhotos(),
+    images: photos,
+    reviewImages: photos.map((link, idx) => ({ link, sortOrder: idx })),
   };
 
   this.apiService
@@ -446,40 +577,17 @@ submitReview(): void {
           const mapped = this.mapToCustomerReview({
             ...res.data,
             title: customTitle || undefined,
-            variantPurchased: this.reviewSelectedVariant(),
           });
           this.allReviews.update((curr) => [mapped, ...curr]);
-          this.reviewSuccess.set('Cảm ơn quý khách đã chia sẻ cảm thụ khứu giác quý giá!');
-          setTimeout(() => this.closeReviewModal(), 1500);
+          this.reviewSuccess.set('Cảm ơn quý khách đã gửi đánh giá xác thực!');
+          setTimeout(() => this.closeReviewModal(), 1400);
         } else {
-          // Graceful fallback if MongoDB / API offline
-          const fallbackReview: CustomerReview = {
-            id: `REV-${Date.now()}`,
-            userId: user.id,
-            userName: user.name || 'Thượng khách Privé',
-            userAvatar: user.avatarUrl,
-            productId: prod.id,
-            orderDetailId,
-            rating: this.reviewRating(),
-            comment,
-            images: this.reviewPhotos(),
-            createdAt: new Date().toISOString(),
-            variantPurchased: this.reviewSelectedVariant(),
-            title:
-              customTitle ||
-              (this.reviewRating() === 5
-                ? 'Mùi hương tuyệt hảo và dịch vụ chu đáo!'
-                : 'Cảm thụ tác phẩm'),
-          };
-          const mapped = this.mapToCustomerReview(fallbackReview);
-          this.allReviews.update((curr) => [mapped, ...curr]);
-          this.reviewSuccess.set('Cảm ơn quý khách đã chia sẻ cảm thụ khứu giác quý giá!');
-          setTimeout(() => this.closeReviewModal(), 1500);
+          this.reviewError.set(res.message || 'Không thể gửi đánh giá. Vui lòng kiểm tra đơn hàng đã hoàn tất.');
         }
       },
-      error: () => {
+      error: (err) => {
         this.isSubmittingReview.set(false);
-        this.reviewError.set('Có lỗi xảy ra khi gửi đánh giá. Vui lòng thử lại sau.');
+        this.reviewError.set(err?.error?.error || 'Có lỗi xảy ra khi gửi đánh giá. Vui lòng thử lại sau.');
       },
     });
 }

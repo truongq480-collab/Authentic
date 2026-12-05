@@ -133,7 +133,7 @@
         <div class="pdp-header-info">
           <div class="pdp-header-info__top">
             <span class="pdp-header-info__brand">{{ item.brand }}</span>
-            <span class="pdp-header-info__sku">SKU: {{ selectedVariant()?.barcode ?? item.id }}</span>
+            <span class="pdp-header-info__sku">SKU: {{ selectedVariant()?.sku || selectedVariant()?.barcode || item.id }}</span>
           </div>
 
           <h1 class="pdp-header-info__title">{{ item.name }}</h1>
@@ -185,11 +185,15 @@
           </div>
 
           <div class="pdp-variant-grid">
-            @for (variant of item.variants; track variant.id) {
+            @for (variant of activeVariants(); track variant.id) {
             <button type="button" class="pdp-variant-btn"
               [class.pdp-variant-btn--active]="selectedVariant()?.id === variant.id"
-              [class.pdp-variant-btn--fullbox]="!variant.isDecant" (click)="selectVariant(variant)">
-              @if (variant.isDecant && variant.volumeMl === 10) {
+              [class.pdp-variant-btn--fullbox]="!variant.isDecant"
+              [disabled]="(variant.stock ?? 0) <= 0"
+              (click)="selectVariant(variant)">
+              @if ((variant.stock ?? 0) <= 0) {
+              <span class="pdp-variant-btn__badge">Hết hàng</span>
+              } @else if (variant.isDecant && variant.volumeMl === 10) {
               <span class="pdp-variant-btn__badge">Khuyên dùng</span>
               }
               <div class="pdp-variant-btn__top">
@@ -203,16 +207,10 @@
                 <span class="pdp-variant-btn__price">{{ variant.price | currencyVnd }}</span>
               </div>
               <span class="pdp-variant-btn__desc">
-                @if (variant.volumeMl === 2) {
-                Xịt được ~30 lần để cảm nhận nốt hương
-                } @else if (variant.volumeMl === 5) {
-                Nhỏ gọn mang theo tiệc tùng, công tác
-                } @else if (variant.volumeMl === 10) {
-                Đủ dùng 2-3 tháng liên tục hàng ngày
-                } @else if (variant.volumeMl === 20) {
-                Giá tốt hơn mua lẻ 10ml, vỏ thủy tinh dày
+                @if ((variant.stock ?? 0) <= 0) {
+                Tạm hết tồn kho — Vui lòng chọn dung tích khác
                 } @else {
-                ★ Tặng kèm 2 vial chiết 5ml + Khắc tên laser miễn phí
+                Còn {{ variant.stock }} sản phẩm sẵn kho
                 }
               </span>
             </button>
@@ -236,27 +234,27 @@
         <div class="pdp-action-suite">
           <div class="pdp-action-suite__row">
             <div class="pdp-qty-stepper">
-              <button type="button" class="pdp-qty-stepper__btn" (click)="decreaseQty()" [disabled]="quantity() <= 1"
+              <button type="button" class="pdp-qty-stepper__btn" (click)="decreaseQty()" [disabled]="quantity() <= 1 || isSelectedVariantOutOfStock()"
                 aria-label="Giảm số lượng">
                 -
               </button>
               <span class="pdp-qty-stepper__val">{{ quantity() }}</span>
-              <button type="button" class="pdp-qty-stepper__btn" (click)="increaseQty()" [disabled]="quantity() >= 10"
+              <button type="button" class="pdp-qty-stepper__btn" (click)="increaseQty()" [disabled]="quantity() >= maxSelectableQty() || isSelectedVariantOutOfStock()"
                 aria-label="Tăng số lượng">
                 +
               </button>
             </div>
 
-            <button type="button" class="pdp-btn-add-cart" (click)="addToCart()">
+            <button type="button" class="pdp-btn-add-cart" (click)="addToCart()" [disabled]="isSelectedVariantOutOfStock()">
               <span class="material-symbols-outlined" aria-hidden="true">add_shopping_cart</span>
-              <span>Thêm Vào Giỏ</span>
+              <span>{{ isSelectedVariantOutOfStock() ? 'Tạm Hết Hàng' : 'Thêm Vào Giỏ' }}</span>
             </button>
           </div>
 
           <!-- Nút Mua Ngay Hỏa Tốc Nổi Bật Màu Hổ Phách -->
-          <button type="button" class="pdp-btn-buynow" (click)="buyNow2H()">
+          <button type="button" class="pdp-btn-buynow" (click)="buyNow2H()" [disabled]="isSelectedVariantOutOfStock()">
             <span class="material-symbols-outlined" aria-hidden="true">bolt</span>
-            <span>Mua Ngay — Giao Nhanh 2 Giờ Nội Thành</span>
+            <span>{{ isSelectedVariantOutOfStock() ? 'Hết Hàng Tạm Thời' : 'Mua Ngay — Giao Nhanh Nội Thành' }}</span>
           </button>
         </div>
 
@@ -532,23 +530,32 @@
           </div>
         </div>
 
-        <!-- 2. Phiên bản đã trải nghiệm -->
+        <!-- 2. Chọn dòng đơn hàng đã mua & hoàn tất (ERD 3.5 reviews.order_details_id UQ) -->
         <div class="pdp-modal-field">
-          <label class="pdp-modal-field__label">Dung tích / Phiên bản đã thẩm hương</label>
+          <label class="pdp-modal-field__label">
+            Đơn hàng đã hoàn tất xác thực <span class="text-error">*</span>
+          </label>
+          @if (eligibleOrderItems().length > 0) {
           <div class="pdp-modal-variant-chips">
-            @for (v of item.variants; track v.volumeMl) {
+            @for (elig of eligibleOrderItems(); track elig.orderDetailId) {
             <button type="button" class="pdp-modal-variant-chip"
-              [class.pdp-modal-variant-chip--active]="reviewSelectedVariant() === v.label"
-              (click)="reviewSelectedVariant.set(v.label)">
-              {{ v.label }}
+              [class.pdp-modal-variant-chip--active]="reviewSelectedOrderDetailId() === elig.orderDetailId"
+              (click)="selectEligibleOrderDetail(elig.orderDetailId, elig.label)">
+              {{ elig.label }}
             </button>
             }
-            <button type="button" class="pdp-modal-variant-chip"
-              [class.pdp-modal-variant-chip--active]="reviewSelectedVariant() === 'Chai Fullbox chính hãng'"
-              (click)="reviewSelectedVariant.set('Chai Fullbox chính hãng')">
-              Fullbox chính hãng
-            </button>
           </div>
+          } @else {
+          <div class="pdp-modal-alert pdp-modal-alert--error" role="status">
+            <span class="material-symbols-outlined" aria-hidden="true">verified_user</span>
+            <span>
+              Chỉ khách hàng đã mua sản phẩm này và có đơn ở trạng thái <strong>Hoàn thành</strong> mới có thể gửi đánh giá.
+              <a routerLink="/profile" [queryParams]="{ tab: 'orders' }" (click)="closeReviewModal()" style="text-decoration: underline; font-weight: 600;">
+                Xem đơn hàng của bạn
+              </a>
+            </span>
+          </div>
+          }
         </div>
 
         <!-- 3. Tiêu đề cảm nhận (tùy chọn) -->
@@ -575,36 +582,28 @@
             maxlength="2000"></textarea>
         </div>
 
-        <!-- 5. Ảnh unboxing / trải nghiệm thực tế (ERD Bảng 3.6 review_image) -->
+        <!-- 5. Ảnh trải nghiệm thực tế (ERD Bảng 3.6 review_image — tối đa 5 ảnh) -->
         <div class="pdp-modal-field">
           <label class="pdp-modal-field__label">
-            Ảnh chụp trải nghiệm / Unboxing thực tế (Tối đa 4 ảnh)
+            Ảnh chụp trải nghiệm thực tế ({{ reviewPhotos().length }}/5 ảnh — JPG/PNG/WebP hoặc URL)
           </label>
 
-          <!-- Mẫu unboxing nhanh từ salon -->
-          <div class="pdp-modal-samples">
-            <span class="pdp-modal-samples__prompt">Chọn ảnh mẫu từ salon:</span>
-            <div class="pdp-modal-samples__list">
-              @for (sample of sampleUnboxingPhotos; track sample.url) {
-              <button type="button" class="pdp-modal-sample-btn" (click)="addReviewPhoto(sample.url)"
-                [disabled]="reviewPhotos().includes(sample.url) || reviewPhotos().length >= 4">
-                <span class="material-symbols-outlined" aria-hidden="true">add_photo_alternate</span>
-                <span>{{ sample.label }}</span>
-              </button>
-              }
-            </div>
-          </div>
-
-          <!-- Input thêm URL ảnh thủ công -->
+          <!-- Input thêm URL hoặc tải file từ máy -->
           <div class="pdp-modal-photo-input-group">
             <input type="url" class="pdp-modal-field__input" [(ngModel)]="reviewPhotoInput"
               placeholder="Dán link ảnh chụp (https://...)"
               (keydown.enter)="$event.preventDefault(); addReviewPhoto()" />
             <button type="button" class="pdp-modal-add-photo-btn" (click)="addReviewPhoto()"
-              [disabled]="!reviewPhotoInput().trim() || reviewPhotos().length >= 4">
+              [disabled]="!reviewPhotoInput().trim() || reviewPhotos().length >= 5">
               <span class="material-symbols-outlined" aria-hidden="true">add</span>
-              <span>Thêm</span>
+              <span>Thêm link</span>
             </button>
+            <label class="pdp-modal-add-photo-btn" style="cursor: pointer;">
+              <span class="material-symbols-outlined" aria-hidden="true">upload</span>
+              <span>Tải ảnh</span>
+              <input type="file" accept="image/jpeg,image/png,image/webp" multiple hidden
+                [disabled]="reviewPhotos().length >= 5" (change)="onReviewPhotoFileSelected($event)" />
+            </label>
           </div>
 
           <!-- Danh sách ảnh đã chọn -->
@@ -646,7 +645,7 @@
           Hủy Bỏ
         </button>
         <button type="button" class="pdp-modal-btn pdp-modal-btn--primary" (click)="submitReview()"
-          [disabled]="reviewComment().trim().length < 3 || isSubmittingReview()">
+          [disabled]="!reviewSelectedOrderDetailId() || reviewComment().trim().length < 3 || isSubmittingReview()">
           @if (isSubmittingReview()) {
           <span class="material-symbols-outlined animate-spin" aria-hidden="true">progress_activity</span>
           <span>Đang Xác Thực...</span>

@@ -152,7 +152,7 @@
             </div>
 
             <a
-              routerLink="/products"
+              [routerLink]="['/knowledge', article.slug]"
               class="knowledge-spotlight__cta-btn"
             >
               <span>Đọc chi tiết</span>
@@ -367,7 +367,7 @@
           <!-- Article List -->
           <div class="knowledge-articles__list">
             @for (article of filteredPopularArticles(); track article.id) {
-              <article class="knowledge-articles__card group">
+              <article class="knowledge-articles__card group" [routerLink]="['/knowledge', article.slug || article.id]" style="cursor: pointer;">
                 <div class="knowledge-articles__card-media">
                   <img
                     class="knowledge-articles__card-img"

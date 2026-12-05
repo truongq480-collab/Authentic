@@ -42,9 +42,9 @@ export class QuickAddTrayComponent {
   /** Dung tích đang được chạm ghim trên Mobile */
   readonly selectedVariant = signal<PerfumeVariant | null>(null);
 
-  /** Chuẩn hóa danh sách tối đa 4 dung tích chiết: 2, 5, 10, 20ml */
+  /** Chuẩn hóa danh sách tối đa 4 dung tích đang mở bán (volume.is_active !== false) */
   readonly decantOptions = computed<PerfumeVariant[]>(() => {
-    const all = this.variants() || [];
+    const all = (this.variants() || []).filter((v) => v.isActive !== false);
     const targetVolumes = [2, 5, 10, 20];
     const decants = all.filter((v) => v.isDecant);
     const ordered = targetVolumes
@@ -53,6 +53,10 @@ export class QuickAddTrayComponent {
 
     if (ordered.length > 0) return ordered;
     return all.slice(0, 4);
+  });
+
+  readonly hasAvailableStock = computed<boolean>(() => {
+    return this.decantOptions().some((v) => (v.stock ?? 0) > 0);
   });
 
   /** Biến thể đang hiển thị ở hàng trên (null = trống hoàn toàn) */
@@ -80,14 +84,20 @@ export class QuickAddTrayComponent {
 
   onVariantClick(variant: PerfumeVariant, event: MouseEvent): void {
     event.stopPropagation();
+    if ((variant.stock ?? 0) <= 0) return;
     // Nhấp chọn dung tích để ghim & xem giá; bấm nút giỏ hàng bên phải để thêm vào giỏ
     this.selectedVariant.set(variant);
   }
 
   onCartColumnClick(event: MouseEvent): void {
     event.stopPropagation();
-    const opts = this.decantOptions();
-    const chosen = this.selectedVariant() ?? this.hoveredVariant() ?? opts[0];
+    const opts = this.decantOptions().filter((v) => (v.stock ?? 0) > 0);
+    const selected = this.selectedVariant();
+    const hovered = this.hoveredVariant();
+    const chosen =
+      (selected && (selected.stock ?? 0) > 0 ? selected : null) ??
+      (hovered && (hovered.stock ?? 0) > 0 ? hovered : null) ??
+      opts[0];
     if (chosen) {
       this.selectedVariant.set(chosen);
       this.addVariant.emit(chosen);

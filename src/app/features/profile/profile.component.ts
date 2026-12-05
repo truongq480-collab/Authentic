@@ -21,7 +21,7 @@ import { AuthService, UserProfile } from '../../core/services/auth.service';
 import { CartService } from '../../core/services/cart.service';
 import { ApiService } from '../../core/services/api.service';
 import { WishlistService } from '../../core/services/wishlist.service';
-import { Order, OrderDecantStatus } from '../../core/models/order.model';
+import { Order, normalizeOrderStatus } from '../../core/models/order.model';
 import { CurrencyVndPipe } from '../../shared/pipes/currency-vnd.pipe';
 import { PerfumeVolumePipe } from '../../shared/pipes/perfume-volume.pipe';
 import { ProfileTab, WishlistItem, ActiveDevice } from './models/profile.model';
@@ -100,18 +100,17 @@ export class ProfileComponent implements OnInit {
   /** ID của đơn hàng đang được chọn để xem chi tiết / vận đơn */
   readonly selectedOrderId = signal<string | null>(null);
 
-  /** Danh sách tất cả đơn hàng thuộc về thượng khách hiện tại (đồng bộ từ ApiService) */
+  /** Danh sách tất cả đơn hàng thuộc về thượng khách hiện tại (ưu tiên FK orders.user_id theo ERD 3.3) */
   readonly userOrders = computed<Order[]>(() => {
     const all = this.apiService.orders();
     const user = this.currentUser();
     if (!user) return [];
-    const userFiltered = all.filter(
+    return all.filter(
       (o) =>
+        (user.id && o.userId && o.userId === user.id) ||
         (user.email && o.customer?.email?.toLowerCase() === user.email.toLowerCase()) ||
-        (user.phone && o.customer?.phone === user.phone) ||
-        (user.name && o.customer?.name && o.customer.name.toLowerCase() === user.name.toLowerCase())
+        (user.phone && o.customer?.phone === user.phone)
     );
-    return userFiltered;
   });
 
   /** Danh sách đơn hàng sau khi lọc theo tab con */
@@ -120,11 +119,12 @@ export class ProfileComponent implements OnInit {
     const orders = this.userOrders();
     switch (filter) {
       case 'ACTIVE':
-        return orders.filter(
-          (o) => o.status !== 'COMPLETED' && o.status !== 'CANCELLED'
-        );
+        return orders.filter((o) => {
+          const st = normalizeOrderStatus(o.status);
+          return st !== 'COMPLETED' && st !== 'CANCELLED';
+        });
       case 'COMPLETED':
-        return orders.filter((o) => o.status === 'COMPLETED');
+        return orders.filter((o) => normalizeOrderStatus(o.status) === 'COMPLETED');
       default:
         return orders;
     }
@@ -132,14 +132,15 @@ export class ProfileComponent implements OnInit {
 
   /** Số lượng đơn đang xử lý / đang giao vận */
   readonly activeOrdersCount = computed<number>(() => {
-    return this.userOrders().filter(
-      (o) => o.status !== 'COMPLETED' && o.status !== 'CANCELLED'
-    ).length;
+    return this.userOrders().filter((o) => {
+      const st = normalizeOrderStatus(o.status);
+      return st !== 'COMPLETED' && st !== 'CANCELLED';
+    }).length;
   });
 
   /** Số lượng đơn đã hoàn tất */
   readonly completedOrdersCount = computed<number>(() => {
-    return this.userOrders().filter((o) => o.status === 'COMPLETED').length;
+    return this.userOrders().filter((o) => normalizeOrderStatus(o.status) === 'COMPLETED').length;
   });
 
   /** Đơn hàng đang được xem theo dõi chi tiết (Active Order / Waybill) */
@@ -263,6 +264,10 @@ export class ProfileComponent implements OnInit {
         this.activeTab.set(params['tab'] as ProfileTab);
       }
     });
+
+    if (this.currentUser()) {
+      this.apiService.fetchOrders().pipe(takeUntilDestroyed(this.destroyRef)).subscribe();
+    }
   }
 
   /**
@@ -282,23 +287,37 @@ export class ProfileComponent implements OnInit {
   }
 
   /**
-   * Lưu thông tin hồ sơ
+   * Lưu thông tin hồ sơ xuống MongoDB (`PATCH /api/v1/users/profile`)
    */
   saveProfile(): void {
     if (this.profileForm.invalid) {
+      this.profileForm.markAllAsTouched();
       this.showToast('Vui lòng kiểm tra lại thông tin nhập!');
       return;
     }
     const val = this.profileForm.value;
-    this.authService.updateProfile({
-      name: val.name,
-      phone: val.phone,
-      gender: val.gender,
-      birthday: val.birthday,
-      primaryAddress: val.primaryAddress,
-    });
-    this.profileForm.markAsPristine();
-    this.showToast('Đã lưu thông tin hồ sơ thành công!');
+    this.authService
+      .updateProfile({
+        name: val.name,
+        phone: val.phone,
+        gender: val.gender,
+        birthday: val.birthday,
+        primaryAddress: val.primaryAddress,
+      })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (res) => {
+          if (res.success) {
+            this.profileForm.markAsPristine();
+            this.showToast('Đã lưu thông tin hồ sơ thành công!');
+          } else {
+            this.showToast(res.message || 'Không thể lưu thông tin hồ sơ.');
+          }
+        },
+        error: () => {
+          this.showToast('Lỗi kết nối khi lưu thông tin hồ sơ. Vui lòng thử lại.');
+        },
+      });
   }
 
   /**

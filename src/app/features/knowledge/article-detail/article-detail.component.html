@@ -1,0 +1,112 @@
+<div class="article-detail">
+  <div class="article-detail__container">
+    <!-- Breadcrumb -->
+    <nav class="article-detail__breadcrumb" aria-label="Breadcrumb">
+      <a routerLink="/" class="article-detail__crumb-link">Trang Chủ</a>
+      <span aria-hidden="true">/</span>
+      <a routerLink="/knowledge" class="article-detail__crumb-link">Cẩm Nang Mùi Hương</a>
+      @if (article(); as art) {
+        <span aria-hidden="true">/</span>
+        <span class="article-detail__crumb-current" aria-current="page">{{ art.title }}</span>
+      }
+    </nav>
+
+    @if (isLoading()) {
+      <div class="article-detail__state">
+        <span class="material-symbols-outlined article-detail__spinner" aria-hidden="true">progress_activity</span>
+        <p>Đang tải nội dung bài viết...</p>
+      </div>
+    } @else if (article(); as art) {
+      <article class="article-detail__article">
+        <header class="article-detail__header">
+          <div class="article-detail__meta">
+            <span>{{ art.category || 'Cẩm Nang Mùi Hương' }}</span>
+            <span aria-hidden="true">·</span>
+            <span>{{ publishedDateLabel() }}</span>
+          </div>
+          <h1 class="article-detail__title">{{ art.title }}</h1>
+          @if (articleSummary()) {
+            <p class="article-detail__summary">{{ articleSummary() }}</p>
+          }
+        </header>
+
+        @if (coverImage()) {
+          <figure class="article-detail__cover">
+            <img [src]="coverImage()" [alt]="art.title" class="article-detail__cover-img" />
+          </figure>
+        }
+
+        <div class="article-detail__body">
+          @for (block of contentBlocks(); track $index) {
+            @switch (block.type) {
+              @case ('h2') {
+                <h2 class="article-detail__h2">{{ block.text }}</h2>
+              }
+              @case ('h3') {
+                <h3 class="article-detail__h3">{{ block.text }}</h3>
+              }
+              @case ('quote') {
+                <blockquote class="article-detail__quote">{{ block.text }}</blockquote>
+              }
+              @case ('list') {
+                <p class="article-detail__list-item">• {{ block.text }}</p>
+              }
+              @case ('image') {
+                <figure class="article-detail__inline-media">
+                  <img [src]="block.text" alt="Ảnh minh họa bài viết" loading="lazy" />
+                </figure>
+              }
+              @default {
+                <p class="article-detail__paragraph">{{ block.text }}</p>
+              }
+            }
+          } @empty {
+            <p class="article-detail__paragraph">{{ art.content }}</p>
+          }
+        </div>
+
+        <footer class="article-detail__footer">
+          <a routerLink="/knowledge" class="article-detail__back-btn">
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+            <span>Quay lại Cẩm Nang Mùi Hương</span>
+          </a>
+          <a routerLink="/products" class="article-detail__shop-btn">
+            <span>Khám phá Bộ Sưu Tập Nước Hoa</span>
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+          </a>
+        </footer>
+      </article>
+
+      @if (relatedArticles().length > 0) {
+        <section class="article-detail__related" aria-label="Bài viết liên quan">
+          <h2 class="article-detail__related-title">Bài Viết Liên Quan</h2>
+          <div class="article-detail__related-grid">
+            @for (rel of relatedArticles(); track rel.id) {
+              <a [routerLink]="['/knowledge', rel.slug || rel.id]" class="article-detail__related-card">
+                @if (rel.image || rel.thumbnail) {
+                  <div class="article-detail__related-media">
+                    <img [src]="rel.image || rel.thumbnail" [alt]="rel.title" loading="lazy" />
+                  </div>
+                }
+                <div class="article-detail__related-body">
+                  <h3 class="article-detail__related-card-title">{{ rel.title }}</h3>
+                  <p class="article-detail__related-card-summary">{{ rel.summary || rel.excerpt }}</p>
+                </div>
+              </a>
+            }
+          </div>
+        </section>
+      }
+    } @else {
+      <div class="article-detail__state">
+        <span class="material-symbols-outlined article-detail__empty-icon" aria-hidden="true">article</span>
+        <h2>Không tìm thấy bài viết</h2>
+        <p>Bài viết bạn tìm có thể đã tạm ẩn hoặc đường dẫn không còn tồn tại.</p>
+        <a routerLink="/knowledge" class="article-detail__back-btn">
+          <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+          <span>Về danh sách bài viết</span>
+        </a>
+      </div>
+    }
+  </div>
+</div>

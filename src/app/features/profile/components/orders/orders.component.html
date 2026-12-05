@@ -99,13 +99,31 @@
     <!-- Card Header -->
     <header class="profile-order-live-card__header">
       <div class="profile-order-live-card__header-left">
-        <h3 class="profile-order-live-card__id">Đơn hàng #{{ order.id }}</h3>
+        <h3 class="profile-order-live-card__id">Đơn hàng #{{ order.orderCode || order.id }}</h3>
         <span class="profile-order-live-card__type-badge">{{ order.shippingType }}</span>
+        @if (order.paymentStatusLabel) {
+          <span
+            class="profile-order-payment-pill"
+            [class.profile-order-payment-pill--paid]="order.paymentStatus === 'PAID'"
+            [class.profile-order-payment-pill--refunded]="order.paymentStatus === 'REFUNDED'">
+            {{ order.paymentStatusLabel }}
+          </span>
+        }
         <span class="profile-order-live-card__time">Đặt lúc {{ order.orderTime }}</span>
       </div>
       <div class="profile-order-live-card__eta">
-        <span class="profile-order-live-card__eta-dot"></span>
-        <span>{{ order.etaNotice }}</span>
+        @if (order.canCancel && order.orderId) {
+          <button
+            type="button"
+            class="profile-order-cancel-btn"
+            (click)="openCancelModal(order.orderId, order.orderCode || order.id)">
+            <span class="material-symbols-outlined" aria-hidden="true">cancel</span>
+            <span>Hủy đơn</span>
+          </button>
+        } @else {
+          <span class="profile-order-live-card__eta-dot"></span>
+          <span>{{ order.etaNotice }}</span>
+        }
       </div>
     </header>
 
@@ -149,10 +167,14 @@
       <div class="profile-shipment-items">
         <h4 class="profile-shipment-items__title">Sản phẩm trong đơn hàng:</h4>
         <div class="profile-shipment-items__list">
-          @for (item of order.items; track item.name) {
+          @for (item of order.items; track $index) {
           <div class="profile-shipment-item">
             <div class="profile-shipment-item__icon-wrap">
-              <span class="material-symbols-outlined" aria-hidden="true">science</span>
+              @if (item.image) {
+                <img [src]="item.image" [alt]="item.name" class="profile-order-item-thumb" />
+              } @else {
+                <span class="material-symbols-outlined" aria-hidden="true">science</span>
+              }
             </div>
             <div class="profile-shipment-item__meta">
               <span class="profile-shipment-item__brand">{{ item.brand }}</span>
@@ -171,6 +193,105 @@
   </section>
   }
 
+  <!-- 3.5 ORDERS LIST FOR PENDING / CONFIRMED / SHIPPING / CANCELLED (ERD 3.3 5-status) -->
+  @if (statusFilter() !== 'completed' && filteredStatusOrders().length > 0) {
+  <section class="profile-orders-archive" aria-label="Danh sách đơn hàng theo trạng thái">
+    <div class="profile-orders-archive__header">
+      <h2 class="profile-orders-archive__title">
+        @switch (statusFilter()) {
+          @case ('pending') { Đơn Hàng Chờ Xác Nhận }
+          @case ('lab') { Đơn Hàng Đã Xác Nhận }
+          @case ('shipping') { Đơn Hàng Đang Giao }
+          @case ('cancelled') { Đơn Hàng Đã Hủy }
+          @default { Đơn Hàng Đang Xử Lý &amp; Đã Hủy }
+        }
+      </h2>
+      <span class="profile-orders-archive__sub">{{ filteredStatusOrders().length }} đơn hàng</span>
+    </div>
+
+    <div class="profile-orders-archive__list">
+      @for (order of filteredStatusOrders(); track order.id) {
+      <div class="profile-archive-card">
+        <header class="profile-archive-card__header">
+          <div class="profile-archive-card__header-left">
+            <strong class="profile-archive-card__id">Đơn hàng #{{ order.orderCode }}</strong>
+            <span class="profile-archive-card__date-badge">{{ order.createdDate }}</span>
+            <span
+              class="profile-order-payment-pill"
+              [class.profile-order-payment-pill--paid]="order.paymentStatus === 'PAID'"
+              [class.profile-order-payment-pill--refunded]="order.paymentStatus === 'REFUNDED'">
+              {{ order.paymentStatusLabel }}
+            </span>
+          </div>
+          <span
+            class="profile-order-status-pill"
+            [class.profile-order-status-pill--cancelled]="order.status === 'CANCELLED'"
+            [class.profile-order-status-pill--shipping]="order.status === 'SHIPPING'">
+            {{ order.statusLabel }}
+          </span>
+        </header>
+
+        @if (order.status === 'CANCELLED' && order.cancelReason) {
+          <div class="profile-order-cancel-reason">
+            <span class="material-symbols-outlined" aria-hidden="true">info</span>
+            <span>Lý do hủy: {{ order.cancelReason }}</span>
+          </div>
+        }
+
+        <div class="profile-archive-card__items-grid">
+          @for (item of order.items; track item.itemId) {
+          <div class="profile-archive-item">
+            <div class="profile-archive-item__icon-wrap">
+              @if (item.image) {
+                <img [src]="item.image" [alt]="item.name" class="profile-order-item-thumb" />
+              } @else {
+                <span class="material-symbols-outlined" aria-hidden="true">
+                  {{ item.isFullbox ? 'local_mall' : 'science' }}
+                </span>
+              }
+            </div>
+            <div class="profile-archive-item__info">
+              <span class="profile-archive-item__brand">{{ item.brand }}</span>
+              <h5 class="profile-archive-item__name">{{ item.name }}</h5>
+              <p class="profile-archive-item__details">{{ item.details }}</p>
+            </div>
+            <div class="profile-archive-item__right">
+              <div class="profile-archive-item__price-box">
+                <strong class="profile-archive-item__price">{{ item.price | currencyVnd }}</strong>
+              </div>
+            </div>
+          </div>
+          }
+        </div>
+
+        <footer class="profile-archive-card__footer">
+          <span class="profile-archive-card__total-wrap">
+            Tổng thanh toán: <strong class="profile-archive-card__total">{{ order.totalPrice | currencyVnd }}</strong>
+            ({{ order.itemCount }} sản phẩm · {{ order.paymentMethodLabel }})
+          </span>
+
+          @if (order.canCancel) {
+          <div class="profile-archive-card__actions">
+            <button
+              type="button"
+              class="profile-order-cancel-btn"
+              (click)="openCancelModal(order.id, order.orderCode)">
+              <span class="material-symbols-outlined" aria-hidden="true">cancel</span>
+              <span>Hủy đơn hàng</span>
+            </button>
+          </div>
+          }
+        </footer>
+      </div>
+      }
+    </div>
+  </section>
+  } @else if (statusFilter() !== 'all' && statusFilter() !== 'completed') {
+  <div class="profile-orders-empty-sub">
+    <p>Không có đơn hàng nào ở trạng thái này.</p>
+  </div>
+  }
+
   <!-- 4. COMPLETED ORDERS ARCHIVE (Hiển thị khi chọn 'all' hoặc 'completed') -->
   @if (statusFilter() === 'all' || statusFilter() === 'completed') {
   <section class="profile-orders-archive">
@@ -185,23 +306,29 @@
         <!-- Archive Card Header -->
         <header class="profile-archive-card__header">
           <div class="profile-archive-card__header-left">
-            <strong class="profile-archive-card__id">Đơn hàng #{{ order.id }}</strong>
+            <strong class="profile-archive-card__id">Đơn hàng #{{ order.orderCode || order.id }}</strong>
             <span class="profile-archive-card__date-badge">{{ order.completedDate }}</span>
           </div>
-          <span class="profile-archive-card__verified">
-            <span class="material-symbols-outlined" aria-hidden="true">verified</span>
-            <span>{{ order.verifiedLabel }}</span>
+          <span
+            class="profile-order-payment-pill"
+            [class.profile-order-payment-pill--paid]="order.paymentStatus === 'PAID'"
+            [class.profile-order-payment-pill--refunded]="order.paymentStatus === 'REFUNDED'">
+            {{ order.paymentStatusLabel || order.verifiedLabel }}
           </span>
         </header>
 
         <!-- Archive Items Grid -->
         <div class="profile-archive-card__items-grid">
-          @for (item of order.items; track item.name) {
+          @for (item of order.items; track item.itemId) {
           <div class="profile-archive-item">
             <div class="profile-archive-item__icon-wrap">
-              <span class="material-symbols-outlined" aria-hidden="true">
-                {{ item.isFullbox ? 'local_mall' : 'science' }}
-              </span>
+              @if (item.image) {
+                <img [src]="item.image" [alt]="item.name" class="profile-order-item-thumb" />
+              } @else {
+                <span class="material-symbols-outlined" aria-hidden="true">
+                  {{ item.isFullbox ? 'local_mall' : 'science' }}
+                </span>
+              }
             </div>
             <div class="profile-archive-item__info">
               <span class="profile-archive-item__brand">{{ item.brand }}</span>
@@ -209,11 +336,9 @@
               <p class="profile-archive-item__details">{{ item.details }}</p>
             </div>
             <div class="profile-archive-item__right">
-              @if (item.isFullbox) {
               <div class="profile-archive-item__price-box">
                 <strong class="profile-archive-item__price">{{ item.price | currencyVnd }}</strong>
               </div>
-              }
               <div class="profile-archive-item__review-action">
                 @if (reviewedItemIds().has(item.itemId)) {
                 <span class="profile-archive-item__reviewed-badge">
@@ -337,10 +462,10 @@
           </textarea>
         </div>
 
-        <!-- 3. Photo attachments (Bảng 3.6 ERD review_image) -->
+        <!-- 3. Photo attachments (Bảng 3.6 ERD review_image — tối đa 5 ảnh) -->
         <div class="profile-review-field">
           <label class="profile-review-field__label">
-            Ảnh feedback thực tế (Bảng 3.6 review_image):
+            Ảnh feedback thực tế ({{ reviewImages().length }}/5 ảnh — JPG/PNG/WebP hoặc URL):
           </label>
           <div class="profile-review-img-input-row">
             <input
@@ -354,10 +479,21 @@
               type="button"
               class="profile-btn profile-btn--secondary"
               (click)="addReviewImage()"
-              [disabled]="!reviewImageUrl().trim()">
+              [disabled]="!reviewImageUrl().trim() || reviewImages().length >= 5">
               <span class="material-symbols-outlined" aria-hidden="true">add_photo_alternate</span>
-              <span>Thêm ảnh</span>
+              <span>Thêm link</span>
             </button>
+            <label class="profile-btn profile-btn--secondary" style="cursor: pointer;">
+              <span class="material-symbols-outlined" aria-hidden="true">upload</span>
+              <span>Tải ảnh</span>
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                multiple
+                hidden
+                [disabled]="reviewImages().length >= 5"
+                (change)="onReviewFileSelected($event)" />
+            </label>
           </div>
 
           @if (reviewImages().length > 0) {
@@ -391,6 +527,61 @@
             <span class="material-symbols-outlined" aria-hidden="true">verified</span>
             <span>Gửi Đánh Giá Thẩm Định</span>
           }
+        </button>
+      </footer>
+    </div>
+  </div>
+  }
+
+  <!-- MODAL: HỦY ĐƠN HÀNG (ERD 3.3 orders.cancel_reason) -->
+  @if (isCancelModalOpen() && cancelTargetOrder(); as target) {
+  <div class="profile-modal-backdrop" (click)="closeCancelModal()">
+    <div class="profile-modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+      <header class="profile-modal__header">
+        <div class="profile-modal__header-left">
+          <span class="material-symbols-outlined profile-modal__header-icon" aria-hidden="true">cancel</span>
+          <div>
+            <h3 class="profile-modal__title">Xác Nhận Hủy Đơn Hàng</h3>
+            <p class="profile-modal__subtitle">Đơn hàng #{{ target.orderCode }}</p>
+          </div>
+        </div>
+        <button type="button" class="profile-modal__btn-close" (click)="closeCancelModal()" aria-label="Đóng">
+          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        </button>
+      </header>
+
+      <div class="profile-modal__body">
+        @if (cancelError()) {
+          <div class="profile-review-error">
+            <span class="material-symbols-outlined" aria-hidden="true">error</span>
+            <span>{{ cancelError() }}</span>
+          </div>
+        }
+
+        <div class="profile-review-field">
+          <label class="profile-review-field__label" for="cancelReasonInput">
+            Lý do hủy đơn hàng (Bắt buộc):
+          </label>
+          <textarea
+            id="cancelReasonInput"
+            rows="3"
+            class="profile-review-textarea"
+            placeholder="Ví dụ: Đổi dung tích sản phẩm, thay đổi địa chỉ nhận hàng..."
+            [value]="cancelReason()"
+            (input)="onCancelReasonInput($event)"></textarea>
+        </div>
+      </div>
+
+      <footer class="profile-modal__footer">
+        <button type="button" class="profile-btn profile-btn--secondary" (click)="closeCancelModal()" [disabled]="isCancellingOrder()">
+          Giữ lại đơn
+        </button>
+        <button
+          type="button"
+          class="profile-order-cancel-btn profile-order-cancel-btn--solid"
+          (click)="confirmCancelOrder()"
+          [disabled]="isCancellingOrder() || cancelReason().trim().length < 3">
+          <span>{{ isCancellingOrder() ? 'Đang xử lý...' : 'Xác nhận hủy đơn' }}</span>
         </button>
       </footer>
     </div>
