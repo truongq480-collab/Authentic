@@ -173,201 +173,30 @@ export class OrdersComponent implements OnInit {
       : 'Vừa xong';
 
     const status = normalizeOrderStatus(active.status);
-    let stepper: OrderTrackingStep[];
+    const activeStepNum =
+      status === 'COMPLETED' ? 6 : status === 'SHIPPING' ? 3 : status === 'CONFIRMED' ? 2 : 1;
 
-    if (status === 'SHIPPING') {
-      stepper = [
-        {
-          step: 1,
-          titleLines: ['Tiếp Nhận Đơn', '& Ghi Sổ Boutique'],
-          badge: 'Đã Tiếp Nhận Đơn',
-          badgeType: 'success',
-          time: 'Vừa xong • Hoàn tất',
-          icon: 'check',
-          status: 'completed',
-        },
-        {
-          step: 2,
-          titleLines: ['Nghệ Thuật Chiết', '& Niêm Phong Khí Trơ'],
-          badge: 'Đang Chuẩn Bị Hàng',
-          badgeType: 'success',
-          time: '10:30 • Hoàn tất',
-          icon: 'science',
-          status: 'completed',
-        },
-        {
-          step: 3,
-          titleLines: ['Hành Trình Bảo Ôn', 'Tiêu Chuẩn 20°C'],
-          badge: 'Đang Giao Hàng',
-          badgeType: 'active',
-          time: '11:15 • Thùng xe 19.5°C',
-          icon: 'ac_unit',
-          status: 'active',
-        },
-        {
-          step: 4,
-          titleLines: ['Bàn Giao Bưu Kiện', 'Tận Tay Quý Khách'],
-          badge: 'Giao Hàng Xong',
-          badgeType: 'default',
-          time: 'Chờ giao đến',
-          icon: 'home_pin',
-          status: 'pending',
-        },
-        {
-          step: 5,
-          titleLines: ['Khai Mở Mùi Hương', '& Kích Hoạt Bảo Hành'],
-          badge: 'Đơn Hàng Hoàn Tất',
-          badgeType: 'default',
-          time: 'Đặc quyền VIP',
-          icon: 'verified',
-          status: 'pending',
-        },
-      ];
-    } else if (status === 'COMPLETED') {
-      stepper = [
-        {
-          step: 1,
-          titleLines: ['Tiếp Nhận Đơn', '& Ghi Sổ Boutique'],
-          badge: 'Đã Tiếp Nhận Đơn',
-          badgeType: 'success',
-          time: 'Hoàn tất',
-          icon: 'check',
-          status: 'completed',
-        },
-        {
-          step: 2,
-          titleLines: ['Nghệ Thuật Chiết', '& Niêm Phong Khí Trơ'],
-          badge: 'Đã San Chiết Xong',
-          badgeType: 'success',
-          time: 'Hoàn tất',
-          icon: 'science',
-          status: 'completed',
-        },
-        {
-          step: 3,
-          titleLines: ['Hành Trình Bảo Ôn', 'Tiêu Chuẩn 20°C'],
-          badge: 'Đã Giao Vận Bảo Ôn',
-          badgeType: 'success',
-          time: 'Hoàn tất',
-          icon: 'ac_unit',
-          status: 'completed',
-        },
-        {
-          step: 4,
-          titleLines: ['Bàn Giao Bưu Kiện', 'Tận Tay Quý Khách'],
-          badge: 'Đã Ký Nhận An Toàn',
-          badgeType: 'success',
-          time: 'Hoàn tất',
-          icon: 'home_pin',
-          status: 'completed',
-        },
-        {
-          step: 5,
-          titleLines: ['Khai Mở Mùi Hương', '& Kích Hoạt Bảo Hành'],
-          badge: 'Đã Kích Hoạt Bảo Hành',
-          badgeType: 'success',
-          time: 'VIP 3 Năm',
-          icon: 'verified',
-          status: 'completed',
-        },
-      ];
-    } else if (status === 'CONFIRMED') {
-      stepper = [
-        {
-          step: 1,
-          titleLines: ['Tiếp Nhận Đơn', '& Ghi Sổ Boutique'],
-          badge: 'Đã Tiếp Nhận Đơn',
-          badgeType: 'success',
-          time: 'Vừa xong • Hoàn tất',
-          icon: 'check',
-          status: 'completed',
-        },
-        {
-          step: 2,
-          titleLines: ['Nghệ Thuật Chiết', '& Niêm Phong Khí Trơ'],
-          badge: 'Đang Chuẩn Bị Hàng',
-          badgeType: 'active',
-          time: 'Đang xử lý tại Lab...',
-          icon: 'science',
-          status: 'active',
-        },
-        {
-          step: 3,
-          titleLines: ['Hành Trình Bảo Ôn', 'Tiêu Chuẩn 20°C'],
-          badge: 'Đang Giao Hàng',
-          badgeType: 'default',
-          time: 'Dự kiến theo lịch trình',
-          icon: 'ac_unit',
-          status: 'pending',
-        },
-        {
-          step: 4,
-          titleLines: ['Bàn Giao Bưu Kiện', 'Tận Tay Quý Khách'],
-          badge: 'Giao Hàng Xong',
-          badgeType: 'default',
-          time: 'Chờ giao đến',
-          icon: 'home_pin',
-          status: 'pending',
-        },
-        {
-          step: 5,
-          titleLines: ['Khai Mở Mùi Hương', '& Kích Hoạt Bảo Hành'],
-          badge: 'Đơn Hàng Hoàn Tất',
-          badgeType: 'default',
-          time: 'Đặc quyền VIP',
-          icon: 'verified',
-          status: 'pending',
-        },
-      ];
-    } else {
-      stepper = [
-        {
-          step: 1,
-          titleLines: ['Tiếp Nhận Đơn', '& Ghi Sổ Boutique'],
-          badge: 'Đã Tiếp Nhận Đơn',
-          badgeType: 'active',
-          time: 'Chờ Lab điều phối...',
-          icon: 'check',
-          status: 'active',
-        },
-        {
-          step: 2,
-          titleLines: ['Nghệ Thuật Chiết', '& Niêm Phong Khí Trơ'],
-          badge: 'Chờ Chuẩn Bị Hàng',
-          badgeType: 'default',
-          time: 'Chờ ca chiết tiếp theo',
-          icon: 'science',
-          status: 'pending',
-        },
-        {
-          step: 3,
-          titleLines: ['Hành Trình Bảo Ôn', 'Tiêu Chuẩn 20°C'],
-          badge: 'Đang Giao Hàng',
-          badgeType: 'default',
-          time: 'Dự kiến theo lịch trình',
-          icon: 'ac_unit',
-          status: 'pending',
-        },
-        {
-          step: 4,
-          titleLines: ['Bàn Giao Bưu Kiện', 'Tận Tay Quý Khách'],
-          badge: 'Giao Hàng Xong',
-          badgeType: 'default',
-          time: 'Chờ giao đến',
-          icon: 'home_pin',
-          status: 'pending',
-        },
-        {
-          step: 5,
-          titleLines: ['Khai Mở Mùi Hương', '& Kích Hoạt Bảo Hành'],
-          badge: 'Đơn Hàng Hoàn Tất',
-          badgeType: 'default',
-          time: 'Đặc quyền VIP',
-          icon: 'verified',
-          status: 'pending',
-        },
-      ];
-    }
+    const stepDefs: Array<{ step: number; label: string; icon: string }> = [
+      { step: 1, label: 'Chờ xác nhận', icon: 'receipt_long' },
+      { step: 2, label: 'Đã xác nhận', icon: 'inventory_2' },
+      { step: 3, label: 'Đang giao hàng', icon: 'local_shipping' },
+      { step: 4, label: 'Đã giao hàng', icon: 'home_pin' },
+      { step: 5, label: 'Hoàn tất', icon: 'verified' },
+    ];
+
+    const stepper: OrderTrackingStep[] = stepDefs.map((def) => {
+      const isCompleted = def.step < activeStepNum;
+      const isActive = def.step === activeStepNum;
+      return {
+        step: def.step,
+        titleLines: ['', ''],
+        badge: def.label,
+        badgeType: isCompleted ? 'success' : isActive ? 'active' : 'default',
+        time: '',
+        icon: isCompleted && def.step < 5 ? 'check' : def.icon,
+        status: isCompleted ? 'completed' : isActive ? 'active' : 'pending',
+      };
+    });
 
     const items: ActiveShipmentItem[] = active.items.map((i) => ({
       brand: i.brand,

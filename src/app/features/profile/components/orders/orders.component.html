@@ -141,18 +141,11 @@
             }
           </div>
           <div class="checkout-step__content">
-            <h4 class="checkout-step__title">
-              {{ s.titleLines[0] }}<br />{{ s.titleLines[1] }}
-            </h4>
             <div class="checkout-step__badge"
               [class.checkout-step__badge--success]="s.badgeType === 'success'"
               [class.checkout-step__badge--active]="s.badgeType === 'active'">
               <span>{{ s.badge }}</span>
             </div>
-            <span class="checkout-step__time"
-              [class.checkout-step__time--active]="s.status === 'active'">
-              {{ s.time }}
-            </span>
           </div>
         </div>
 
