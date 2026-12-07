@@ -725,94 +725,75 @@
         }
       </div>
 
-      <!-- 3. Thanh Tiến Trình San Chiết & Vận Đơn 5 Bước 2 Tầng (Dual-Tier Timeline) -->
+      <!-- 3. Thanh Tiến Trình Giao Hàng 5 Bước Tinh Gọn -->
       <div class="checkout-timeline-block">
-        <!-- <div class="checkout-timeline-block__header">
-          <span class="material-symbols-outlined checkout-timeline-block__icon" aria-hidden="true">timeline</span>
-          <div>
-            <h3 class="checkout-timeline-block__title">Hành Trình Chế Tác & Giao Vận Thượng Lưu</h3>
-            <p class="checkout-timeline-block__subtitle">Theo dõi thời gian thực tiến trình san chiết vô trùng và bàn
-              giao bưu kiện</p>
-          </div>
-        </div> -->
-
         <div class="checkout-stepper">
-          <!-- Bước 1: Tiếp Nhận & Ghi Sổ Boutique -->
-          <div class="checkout-step checkout-step--completed">
-            <div class="checkout-step__marker">
-              <span class="material-symbols-outlined" aria-hidden="true">check</span>
-            </div>
-            <div class="checkout-step__content">
-              <h4 class="checkout-step__title">Tiếp Nhận Đơn<br />& Ghi Sổ Boutique</h4>
-              <div class="checkout-step__badge checkout-step__badge--success">
-                <span>Đã Tiếp Nhận Đơn</span>
-              </div>
-              <span class="checkout-step__time">Vừa xong &bull; Hoàn tất</span>
-            </div>
-          </div>
-
-          <div class="checkout-step-connector checkout-step-connector--active"></div>
-
-          <!-- Bước 2: Nghệ Thuật Chiết & Niêm Phong (Đang thực hiện) -->
+          <!-- Bước 1: Chờ xác nhận -->
           <div class="checkout-step checkout-step--active">
             <div class="checkout-step__marker">
-              <span class="material-symbols-outlined" aria-hidden="true">science</span>
+              <span class="material-symbols-outlined" aria-hidden="true">receipt_long</span>
               <span class="checkout-step__pulse-ring"></span>
             </div>
             <div class="checkout-step__content">
-              <h4 class="checkout-step__title">Nghệ Thuật Chiết<br />& Niêm Phong Khí Trơ</h4>
               <div class="checkout-step__badge checkout-step__badge--active">
-                <span>Đang Chuẩn Bị Hàng</span>
+                <span>Chờ xác nhận</span>
               </div>
-              <span class="checkout-step__time checkout-step__time--active">Đang xử lý tại Lab...</span>
             </div>
           </div>
 
           <div class="checkout-step-connector"></div>
 
-          <!-- Bước 3: Hành Trình Bảo Ôn 20°C -->
+          <!-- Bước 2: Đã xác nhận -->
           <div class="checkout-step">
             <div class="checkout-step__marker">
-              <span class="material-symbols-outlined" aria-hidden="true">ac_unit</span>
+              <span class="material-symbols-outlined" aria-hidden="true">inventory_2</span>
             </div>
             <div class="checkout-step__content">
-              <h4 class="checkout-step__title">Hành Trình Bảo Ôn<br />Tiêu Chuẩn 20°C</h4>
               <div class="checkout-step__badge">
-                <span>Đang Giao Hàng</span>
+                <span>Đã xác nhận</span>
               </div>
-              <span class="checkout-step__time">Dự kiến theo lịch trình</span>
             </div>
           </div>
 
           <div class="checkout-step-connector"></div>
 
-          <!-- Bước 4: Bàn Giao Tận Tay Quý Khách -->
+          <!-- Bước 3: Đang giao hàng -->
+          <div class="checkout-step">
+            <div class="checkout-step__marker">
+              <span class="material-symbols-outlined" aria-hidden="true">local_shipping</span>
+            </div>
+            <div class="checkout-step__content">
+              <div class="checkout-step__badge">
+                <span>Đang giao hàng</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="checkout-step-connector"></div>
+
+          <!-- Bước 4: Đã giao hàng -->
           <div class="checkout-step">
             <div class="checkout-step__marker">
               <span class="material-symbols-outlined" aria-hidden="true">home_pin</span>
             </div>
             <div class="checkout-step__content">
-              <h4 class="checkout-step__title">Bàn Giao Bưu Kiện<br />Tận Tay Quý Khách</h4>
               <div class="checkout-step__badge">
-                <span>Giao Hàng Xong</span>
+                <span>Đã giao hàng</span>
               </div>
-              <span class="checkout-step__time">Chờ giao đến</span>
             </div>
           </div>
 
           <div class="checkout-step-connector"></div>
 
-          <!-- Bước 5: Khai Mở Hương & Bảo Hành -->
+          <!-- Bước 5: Hoàn tất -->
           <div class="checkout-step">
             <div class="checkout-step__marker">
               <span class="material-symbols-outlined" aria-hidden="true">verified</span>
             </div>
             <div class="checkout-step__content">
-              <h4 class="checkout-step__title">Khai Mở Mùi Hương<br />& Kích Hoạt Bảo Hành</h4>
               <div class="checkout-step__badge">
-                <span>Đơn Hàng Hoàn Tất</span>
+                <span>Hoàn tất</span>
               </div>
-              <span class="checkout-step__time">Đặc quyền VIP</span>
             </div>
           </div>
         </div>

@@ -352,7 +352,7 @@
  </header>
 
  <div class="admin-orders__drawer-body">
- <!-- 1. 4-Step Visual Order Stepper (or Cancelled Banner) -->
+ <!-- 1. 5-Step Visual Order Stepper (or Cancelled Banner) -->
  @if (cur.statusKey !== 'cancelled') {
  <div class="admin-orders__stepper" aria-label="Tiến trình đơn hàng">
  <div
@@ -398,7 +398,7 @@
  3
  }
  </span>
- <span class="admin-orders__step-label">Đang giao</span>
+ <span class="admin-orders__step-label">Đang giao hàng</span>
  </div>
 
  <div class="admin-orders__step-line" [class.admin-orders__step-line--done]="cur.stepIndex > 3"></div>
@@ -413,14 +413,29 @@
  4
  }
  </span>
- <span class="admin-orders__step-label">Hoàn thành</span>
+ <span class="admin-orders__step-label">Đã giao hàng</span>
+ </div>
+
+ <div class="admin-orders__step-line" [class.admin-orders__step-line--done]="cur.stepIndex >= 4"></div>
+
+ <div
+ class="admin-orders__step"
+ [class.admin-orders__step--done]="cur.stepIndex >= 4">
+ <span class="admin-orders__step-dot">
+ @if (cur.stepIndex >= 4) {
+ <span class="material-symbols-outlined text-[14px]" aria-hidden="true">check</span>
+ } @else {
+ 5
+ }
+ </span>
+ <span class="admin-orders__step-label">Hoàn tất</span>
  </div>
  </div>
  } @else {
  <div class="admin-orders__cancelled-notice">
  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">cancel</span>
  <div>
- <strong>Đơn hàng đã hủy</strong>
+ <strong>Đã hủy</strong>
  <p>{{ cur.cancelReason || 'Đã hủy theo yêu cầu quản trị và hoàn trả tồn kho.' }}</p>
  </div>
  </div>
