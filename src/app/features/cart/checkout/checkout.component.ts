@@ -232,6 +232,28 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   readonly detailedAddress = signal<string>('');
   readonly deliveryNotes = signal<string>('');
 
+  // --- DRAFT SIGNALS CHO POPUP THÊM ĐỊA CHỈ MỚI (Không làm thay đổi Box 1 bên ngoài cho tới khi bấm Lưu) ---
+  readonly draftFullName = signal<string>('');
+  readonly draftPhone = signal<string>('');
+  readonly draftProvince = signal<string>('Thành phố Hồ Chí Minh');
+  readonly draftWard = signal<string>('');
+  readonly draftDetailedAddress = signal<string>('');
+
+  readonly draftWardOptions = computed<SearchableSelectOption[]>(() => {
+    const prov = this.provinces().find((p) => p.name === this.draftProvince());
+    if (!prov) return [];
+    return prov.wards.map((w) => ({
+      value: w.name,
+      label: w.legacyHint ? `${w.name} (${w.legacyHint})` : w.name,
+    }));
+  });
+
+  onDraftProvinceChange(provName: string): void {
+    this.draftProvince.set(provName);
+    const firstWard = this.draftWardOptions()[0]?.value || '';
+    this.draftWard.set(firstWard);
+  }
+
   // --- SỔ ĐỊA CHỈ ĐÃ LƯU (ERD BẢNG 1.2: shipping_address) ---
   readonly savedAddresses = signal<UserAddressItem[]>([]);
   readonly isAddressPickerOpen = signal<boolean>(false);
@@ -572,22 +594,20 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Mở form thêm địa chỉ mới ngay bên trong Popup Modal
+   * Mở form thêm địa chỉ mới ngay bên trong Popup Modal (chỉ cập nhật draft, không đổi Box 1 bên ngoài)
    */
   openNewAddressForm(): void {
     const user = this.authService.currentUser();
     this.isAddressPickerOpen.set(true);
     this.isAddingNewAddress.set(true);
     this.saveAsDefaultAddress.set(this.savedAddresses().length === 0);
-    if (user) {
-      this.fullName.set(user.name || '');
-      this.phone.set(user.phone || '');
-    }
-    const firstWard = this.availableWards()[0]?.name || '';
-    if (firstWard) {
-      this.selectedWard.set(firstWard);
-    }
-    this.detailedAddress.set('');
+    this.draftFullName.set(user?.name || '');
+    this.draftPhone.set(user?.phone || '');
+    const defaultProv = this.selectedProvince() || 'Thành phố Hồ Chí Minh';
+    this.draftProvince.set(defaultProv);
+    const firstWard = this.draftWardOptions()[0]?.value || '';
+    this.draftWard.set(firstWard);
+    this.draftDetailedAddress.set('');
   }
 
   /**
@@ -626,16 +646,19 @@ export class CheckoutComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const receiverName = this.fullName().trim();
-    const receiverPhone = this.phone().trim();
-    const street = this.detailedAddress().trim();
+    const fromModal = this.isAddingNewAddress();
+    const receiverName = (fromModal ? this.draftFullName() : this.fullName()).trim();
+    const receiverPhone = (fromModal ? this.draftPhone() : this.phone()).trim();
+    const provinceVal = fromModal ? this.draftProvince() : this.selectedProvince();
+    const wardVal = fromModal ? this.draftWard() : this.selectedWard();
+    const street = (fromModal ? this.draftDetailedAddress() : this.detailedAddress()).trim();
 
     if (!receiverName || !receiverPhone || !street) {
       this.showToast('Vui lòng nhập đầy đủ Họ tên, Số điện thoại và Địa chỉ chi tiết (*)!');
       return;
     }
 
-    const fullAddr = [street, this.selectedWard(), this.selectedProvince()]
+    const fullAddr = [street, wardVal, provinceVal]
       .filter(Boolean)
       .join(', ');
     const shouldBeDefault = this.savedAddresses().length === 0 || this.saveAsDefaultAddress();
@@ -648,8 +671,8 @@ export class CheckoutComponent implements OnInit, OnDestroy {
           receiverName,
           receiverPhone,
           receiverAddress: fullAddr,
-          province: this.selectedProvince(),
-          ward: this.selectedWard(),
+          province: provinceVal,
+          ward: wardVal,
           streetAddress: street,
           addressType: 'home',
           isDefault: shouldBeDefault,
@@ -663,8 +686,8 @@ export class CheckoutComponent implements OnInit, OnDestroy {
             id: res.data.id,
             recipientName: res.data.receiverName || receiverName,
             phone: res.data.receiverPhone || receiverPhone,
-            province: res.data.province || this.selectedProvince(),
-            ward: res.data.ward || this.selectedWard(),
+            province: res.data.province || provinceVal,
+            ward: res.data.ward || wardVal,
             streetAddress: res.data.streetAddress || street,
             fullAddress: res.data.receiverAddress || fullAddr,
             addressType: (res.data.addressType as UserAddressItem['addressType']) || 'home',

@@ -208,16 +208,16 @@
                             <label for="modalFullNameInput" class="checkout-field__label">
                               Họ và tên người nhận *
                             </label>
-                            <input id="modalFullNameInput" type="text" class="checkout-field__input" [ngModel]="fullName()"
-                              (ngModelChange)="fullName.set($event)" placeholder="Nhập họ và tên..." required />
+                            <input id="modalFullNameInput" type="text" class="checkout-field__input" [ngModel]="draftFullName()"
+                              (ngModelChange)="draftFullName.set($event)" placeholder="Nhập họ và tên..." required />
                           </div>
 
                           <div class="checkout-field">
                             <label for="modalPhoneInput" class="checkout-field__label">
                               Số điện thoại *
                             </label>
-                            <input id="modalPhoneInput" type="tel" class="checkout-field__input" [ngModel]="phone()"
-                              (ngModelChange)="phone.set($event)" placeholder="Ví dụ: 0918 345 678" required />
+                            <input id="modalPhoneInput" type="tel" class="checkout-field__input" [ngModel]="draftPhone()"
+                              (ngModelChange)="draftPhone.set($event)" placeholder="Ví dụ: 0918 345 678" required />
                           </div>
                         </div>
 
@@ -230,8 +230,8 @@
                               placeholder="Chọn Tỉnh / Thành phố"
                               searchPlaceholder="Tìm Tỉnh / Thành phố..."
                               [options]="provinceOptions()"
-                              [value]="selectedProvince()"
-                              (valueChange)="onProvinceChange($event)" />
+                              [value]="draftProvince()"
+                              (valueChange)="onDraftProvinceChange($event)" />
                           </div>
 
                           <div class="checkout-field">
@@ -241,9 +241,9 @@
                               ariaLabel="Chọn Phường / Xã"
                               placeholder="Chọn Phường / Xã"
                               searchPlaceholder="Tìm Phường / Xã..."
-                              [options]="wardOptions()"
-                              [value]="selectedWard()"
-                              (valueChange)="onWardChange($event)" />
+                              [options]="draftWardOptions()"
+                              [value]="draftWard()"
+                              (valueChange)="draftWard.set($event)" />
                           </div>
                         </div>
 
@@ -251,8 +251,8 @@
                           <label for="modalDetailedAddressInput" class="checkout-field__label">
                             Địa chỉ chi tiết (Số nhà, Tòa nhà, Căn hộ) *
                           </label>
-                          <input id="modalDetailedAddressInput" type="text" class="checkout-field__input" [ngModel]="detailedAddress()"
-                            (ngModelChange)="detailedAddress.set($event)"
+                          <input id="modalDetailedAddressInput" type="text" class="checkout-field__input" [ngModel]="draftDetailedAddress()"
+                            (ngModelChange)="draftDetailedAddress.set($event)"
                             placeholder="Ví dụ: Căn hộ 12B Landmark Riverside, 2 Bis Tôn Đức Thắng" required />
                         </div>
 
