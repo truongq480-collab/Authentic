@@ -174,7 +174,8 @@
             <!-- Chọn dung tích 1 chạm trực tiếp trên thẻ (volume.stock thật) -->
             <div class="pos-card__variants">
               @for (v of perfume.variants; track v.variantId) {
-              <button type="button" class="pos-var-btn" [class.pos-var-btn--low]="v.stock > 0 && v.stock <= 3"
+              <button type="button" class="pos-var-btn" [class.pos-var-btn--fullbox]="v.isFullbox"
+                [class.pos-var-btn--low]="v.stock > 0 && v.stock <= 3"
                 [class.pos-var-btn--out]="v.stock <= 0" [disabled]="v.stock <= 0" (click)="quickAddToCart(perfume, v)"
                 [title]="v.sku + ' · Tồn kho: ' + v.stock">
                 <div class="pos-var-btn__top">

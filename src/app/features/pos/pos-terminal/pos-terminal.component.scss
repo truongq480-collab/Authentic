@@ -652,33 +652,44 @@
 }
 
 .pos-var-btn {
+  position: relative;
   text-align: left;
-  padding: 7px 8px;
-  background-color: $color-surface;
+  padding: 8px 10px;
+  background-color: $color-surface-lowest;
   border: 1px solid $color-surface-dim;
   color: $text-primary;
   cursor: pointer;
   display: flex;
   flex-direction: column;
   gap: 3px;
-  transition: $transition-fast;
+  box-shadow: $shadow-sm;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease-out, color 0.2s ease-out, background-color 0.2s ease-out, border-color 0.2s ease-out;
 
   &:hover:not(:disabled) {
-    background-color: $color-obsidian;
-    border-color: $color-obsidian;
-    color: $color-surface-lowest;
-
-    .pos-var-btn__price {
-      color: $color-primary-container;
-    }
-
-    .pos-var-btn__stock {
-      color: $color-gold-light;
-    }
+    border-color: $color-primary;
+    background-color: $color-surface-low;
   }
 
   &:active:not(:disabled) {
+    background-color: $color-primary;
+    border-color: $color-primary;
+    color: $text-light;
+    box-shadow: $shadow-md;
     transform: scale(0.98);
+
+    .pos-var-btn__price,
+    .pos-var-btn__stock {
+      color: $color-surface-lowest;
+    }
+  }
+
+  &--fullbox {
+    background-color: $color-surface-lowest;
+    border-left: 3px solid $color-primary;
+
+    &:active:not(:disabled) {
+      border-left-color: $color-primary-dark;
+    }
   }
 
   &--low {
@@ -692,6 +703,7 @@
   &--out {
     background-color: $color-surface-low;
     opacity: 0.55;
+    box-shadow: none;
     cursor: not-allowed;
 
     .pos-var-btn__stock {
