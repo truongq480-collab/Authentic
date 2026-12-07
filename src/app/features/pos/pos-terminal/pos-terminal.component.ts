@@ -64,6 +64,7 @@ const DEFAULT_GUEST_CUSTOMER: PosCustomerSelection = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '(window:keydown)': 'handleGlobalKeydown($event)',
+    '(document:click)': 'onDocumentClick($event)',
   },
 })
 export class PosTerminalComponent implements OnInit, OnDestroy {
@@ -895,6 +896,14 @@ export class PosTerminalComponent implements OnInit, OnDestroy {
   onLogout(): void {
     this.authService.logout();
     this.router.navigate(['/admin/login']);
+  }
+
+  onDocumentClick(event: MouseEvent): void {
+    if (!this.showCustomerDropdown()) return;
+    const target = event.target as HTMLElement | null;
+    if (!target?.closest('.pos-customer__search-wrap')) {
+      this.showCustomerDropdown.set(false);
+    }
   }
 
   handleGlobalKeydown(e: KeyboardEvent): void {

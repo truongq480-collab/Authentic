@@ -109,11 +109,12 @@
     transition: border-color 0.15s ease;
 
     &::placeholder {
-      color: #8f8375;
+      color: #b3a696;
     }
 
-    &:focus {
-      outline: none;
+    &:focus-visible {
+      outline: 2px solid $color-gold-accent;
+      outline-offset: -1px;
       border-color: $color-gold-accent;
     }
   }
@@ -334,6 +335,11 @@
   min-height: 0;
   display: flex;
   overflow: hidden;
+
+  @media (max-width: 960px) {
+    flex-direction: column;
+    overflow-y: auto;
+  }
 }
 
 // ==============================================================================
@@ -346,6 +352,12 @@
   flex-direction: column;
   background-color: $color-surface;
   border-right: 1px solid $color-surface-dim;
+
+  @media (max-width: 960px) {
+    width: 100%;
+    border-right: none;
+    border-bottom: 1px solid $color-surface-dim;
+  }
 
   &__body {
     flex: 1;
@@ -423,6 +435,10 @@
   &:hover {
     border-color: $color-primary;
     color: $text-primary;
+  }
+
+  &:active {
+    transform: scale(0.97);
   }
 
   &--active {
@@ -686,6 +702,13 @@
   flex-direction: column;
   background-color: $color-surface-lowest;
   overflow: hidden;
+
+  @media (max-width: 960px) {
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    overflow: visible;
+  }
 }
 
 .pos-customer {
@@ -1007,18 +1030,29 @@
   }
 
   &__remove {
+    width: 30px;
+    height: 30px;
     background: transparent;
     border: none;
     color: $text-muted;
     cursor: pointer;
-    padding: 2px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: $transition-fast;
 
     &:hover {
+      background-color: $color-error-container;
       color: $color-error;
     }
 
+    &:active {
+      transform: scale(0.95);
+    }
+
     .material-symbols-outlined {
-      font-size: 16px;
+      font-size: 17px;
     }
   }
 
@@ -1107,17 +1141,22 @@
   background-color: $color-surface-lowest;
 
   &__btn {
-    width: 30px;
-    height: 28px;
+    width: 34px;
+    height: 32px;
     background: transparent;
     border: none;
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 700;
     color: $text-primary;
     cursor: pointer;
+    transition: $transition-fast;
 
     &:hover:not(:disabled) {
       background-color: $color-surface-container;
+    }
+
+    &:active:not(:disabled) {
+      transform: scale(0.95);
     }
 
     &:disabled {
@@ -1256,10 +1295,11 @@
   &__grand-val {
     font-family: $font-mono;
     font-variant-numeric: tabular-nums;
-    font-size: 22px;
+    font-size: clamp(18px, 1.45vw, 22px);
     font-weight: 700;
     color: $color-primary;
     line-height: 1;
+    white-space: nowrap;
   }
 }
 
@@ -1284,6 +1324,10 @@
   &:hover {
     border-color: $color-primary;
     color: $text-primary;
+  }
+
+  &:active {
+    transform: scale(0.97);
   }
 
   &--active {
@@ -1356,14 +1400,14 @@
       color: $color-juniper;
     }
 
-    &--short {
-      color: $color-error !important;
+    strong.pos-cash-box__change--short {
+      color: $color-error;
     }
   }
 }
 
 .pos-cash-chip {
-  padding: 4px 8px;
+  padding: 5px 8px;
   background-color: $color-surface-low;
   border: 1px solid $color-surface-highest;
   font-family: $font-mono;
@@ -1372,9 +1416,14 @@
   font-weight: 600;
   color: $text-primary;
   cursor: pointer;
+  transition: $transition-fast;
 
   &:hover {
     background-color: $color-surface-high;
+  }
+
+  &:active {
+    transform: scale(0.96);
   }
 
   &--exact {
@@ -1402,6 +1451,9 @@
   }
 
   &__info {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
     display: flex;
     flex-direction: column;
     gap: 2px;
@@ -1460,6 +1512,10 @@
     background-color: $color-error-container;
     border-color: $color-error;
     color: $color-error;
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.97);
   }
 
   &:disabled {
@@ -1532,6 +1588,7 @@
   background-color: $color-surface-lowest;
   border: 1px solid rgba(22, 20, 18, 0.2);
   box-shadow: $shadow-drawer;
+  animation: posSurfaceIn 180ms $ease-out-quint;
 
   &--sm {
     max-width: 380px;
@@ -1655,6 +1712,7 @@
   flex-direction: column;
   gap: 12px;
   max-height: 92vh;
+  animation: posSurfaceIn 200ms $ease-out-quint;
 }
 
 .pos-k80-paper {
@@ -1786,10 +1844,73 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  animation: posToastIn 180ms $ease-out-quint;
 
   &__icon {
     font-size: 18px;
     color: $color-gold-champagne;
+  }
+}
+
+.pos-spin {
+  animation: posSpin 0.85s linear infinite;
+}
+
+// Focus-visible chuẩn WCAG AA cho toàn bộ nút và input trong POS
+.pos-shell button:focus-visible,
+.pos-shell a:focus-visible,
+.pos-shell select:focus-visible,
+.pos-shell input:focus-visible {
+  outline: 2px solid $color-primary;
+  outline-offset: 2px;
+}
+
+.pos-header button:focus-visible,
+.pos-header a:focus-visible {
+  outline-color: $color-gold-accent;
+}
+
+@keyframes posSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes posSurfaceIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes posToastIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pos-modal,
+  .pos-k80-wrapper,
+  .pos-toast,
+  .pos-spin {
+    animation: none;
+  }
+
+  .pos-shell * {
+    transition-duration: 0.01ms !important;
   }
 }
 
