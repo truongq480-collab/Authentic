@@ -58,7 +58,9 @@ export class OrdersComponent implements OnInit {
 
   readonly statusFilter = signal<OrderStatusFilter>('all');
   readonly searchQuery = signal<string>('');
+  readonly selectedMonth = signal<string>('all');
   readonly selectedYear = signal<string>('Tất cả');
+  readonly monthOptions = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'];
   readonly filterDecantOnly = signal<boolean>(false);
 
   /** Modal Xem chi tiết đơn hàng khi bấm vào 1 đơn trong danh sách */
@@ -256,6 +258,7 @@ export class OrdersComponent implements OnInit {
   readonly unifiedOrders = computed(() => {
     const filter = this.statusFilter();
     const q = this.searchQuery().trim().toLowerCase();
+    const month = this.selectedMonth();
     const year = this.selectedYear();
     const decantOnly = this.filterDecantOnly();
 
@@ -326,7 +329,10 @@ export class OrdersComponent implements OnInit {
           batchCode: i.sourceBatchCode,
         }));
 
-        const createdDate = o.createdAt ? new Date(o.createdAt).toLocaleDateString('vi-VN') : 'Gần đây';
+        const createdDateObj = o.createdAt ? new Date(o.createdAt) : null;
+        const createdMonth = createdDateObj && !Number.isNaN(createdDateObj.getTime()) ? String(createdDateObj.getMonth() + 1) : '';
+        const createdYear = createdDateObj && !Number.isNaN(createdDateObj.getTime()) ? String(createdDateObj.getFullYear()) : '';
+        const createdDate = createdDateObj ? createdDateObj.toLocaleDateString('vi-VN') : 'Gần đây';
         const createdDateTime = o.createdAt
           ? new Date(o.createdAt).toLocaleString('vi-VN', {
               hour: '2-digit',
@@ -343,6 +349,8 @@ export class OrdersComponent implements OnInit {
           id: o.id,
           orderCode: o.orderCode || o.id,
           createdDate,
+          createdMonth,
+          createdYear,
           createdDateTime,
           status: st,
           statusLabel: st === 'COMPLETED' && !fullyDone ? 'Đã giao · Chờ nhận tiền' : statusLabelMap[st],
@@ -368,7 +376,10 @@ export class OrdersComponent implements OnInit {
         };
       })
       .filter((card) => {
-        if (year !== 'Tất cả' && !card.createdDate.includes(year) && !card.orderCode.includes(year)) {
+        if (month !== 'all' && card.createdMonth !== month) {
+          return false;
+        }
+        if (year !== 'Tất cả' && card.createdYear !== year && !card.createdDate.includes(year)) {
           return false;
         }
         if (decantOnly && !card.items.some((i) => !i.isFullbox || i.volumeMl < 50)) {

@@ -72,6 +72,20 @@
 
       <div class="profile-orders-quick-filters">
         <div class="profile-orders-year-wrap">
+          <span class="material-symbols-outlined profile-orders-year-wrap__icon" aria-hidden="true">date_range</span>
+          <select
+            class="profile-orders-year-select"
+            aria-label="Lọc đơn hàng theo tháng"
+            [ngModel]="selectedMonth()"
+            (ngModelChange)="selectedMonth.set($event)">
+            <option value="all">Tất cả tháng</option>
+            @for (m of monthOptions; track m) {
+              <option [value]="m">Tháng {{ m }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="profile-orders-year-wrap">
           <span class="material-symbols-outlined profile-orders-year-wrap__icon" aria-hidden="true">calendar_today</span>
           <select
             class="profile-orders-year-select"
