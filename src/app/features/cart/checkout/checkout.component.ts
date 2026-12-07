@@ -245,7 +245,42 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   // --- SỔ ĐỊA CHỈ ĐÃ LƯU (ERD BẢNG 1.2: shipping_address) ---
   readonly savedAddresses = signal<UserAddressItem[]>([]);
   readonly isAddressPickerOpen = signal<boolean>(false);
+  readonly isAddingNewAddress = signal<boolean>(false);
+  readonly isSavingAddress = signal<boolean>(false);
+  readonly saveAsDefaultAddress = signal<boolean>(true);
   readonly selectedSavedAddressId = signal<string | null>(null);
+
+  /** Địa chỉ đang được chọn từ sổ địa chỉ đã lưu */
+  readonly selectedSavedAddress = computed<UserAddressItem | null>(() => {
+    const list = this.savedAddresses();
+    if (list.length === 0) return null;
+    const id = this.selectedSavedAddressId();
+    return (id ? list.find((a) => a.id === id) : null) ?? list.find((a) => a.isDefault) ?? list[0] ?? null;
+  });
+
+  /**
+   * Kiểu B:
+   * - Đã có địa chỉ lưu trong `shipping_address` -> Hiển thị dạng Text Card gọn gàng.
+   * - Tài khoản mới tạo chưa có địa chỉ (hoặc bấm "+ Thêm địa chỉ mới") -> Mở form inline lần đầu.
+   */
+  readonly shouldShowInlineAddressForm = computed<boolean>(() => {
+    return (
+      this.isAddingNewAddress() ||
+      this.savedAddresses().length === 0 ||
+      !this.detailedAddress().trim()
+    );
+  });
+
+  /** Chuỗi địa chỉ giao hàng đầy đủ để hiển thị trên thẻ Text */
+  readonly formattedShippingAddress = computed<string>(() => {
+    const saved = this.selectedSavedAddress();
+    if (!this.isAddingNewAddress() && saved?.fullAddress) {
+      return saved.fullAddress;
+    }
+    return [this.detailedAddress().trim(), this.selectedWard(), this.selectedProvince()]
+      .filter(Boolean)
+      .join(', ');
+  });
 
   // --- THÔNG TIN XUẤT HÓA ĐƠN ĐIỆN TỬ VAT (FT-03) ---
   readonly requiresVatInvoice = signal<boolean>(false);
@@ -280,18 +315,20 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   // --- PHƯƠNG THỨC GIAO HÀNG (SECTION 2) ---
   readonly shippingMethod = signal<'express_2h' | 'standard'>('express_2h');
 
-  // --- PHƯƠNG THỨC THANH TOÁN ĐỘNG (BẢNG 3.1 ERD: payment_methods) ---
+  // --- PHƯƠNG THỨC THANH TOÁN ĐỘNG (BẢNG 3.1 ERD: payment_methods — chỉ hiển thị phương thức Online, ẩn CASH POS) ---
   readonly paymentMethods = this.apiService.paymentMethods;
+  readonly onlinePaymentMethods = computed<PaymentMethod[]>(() =>
+    this.paymentMethods().filter((m) => m.isActive !== false && m.code.toUpperCase() !== 'CASH')
+  );
   readonly selectedPaymentCode = signal<string>('VIETQR');
 
   readonly selectedPaymentMethod = computed<PaymentMethod | undefined>(() => {
-    const list = this.paymentMethods();
+    const list = this.onlinePaymentMethods();
     return list.find((m) => m.code === this.selectedPaymentCode()) || list[0];
   });
 
   readonly isPaymentPaid = computed<boolean>(() => {
-    const code = this.selectedPaymentCode();
-    return code === 'VIETQR' || code === 'MOMO' || code === 'VNPAY' || code === 'CARD';
+    return this.placedOrder()?.paymentStatus === 'PAID';
   });
 
   readonly selectedPayment = computed<'vietqr' | 'cod'>(() => {
@@ -299,6 +336,8 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   });
 
   // --- TRẠNG THÁI HOÀN TẤT ĐƠN HÀNG & POPUP VIETQR MODAL ---
+  readonly isPlacingOrder = signal<boolean>(false);
+  readonly orderSubmitError = signal<string | null>(null);
   readonly isOrderPlaced = signal<boolean>(false);
   readonly showQrModal = signal<boolean>(false);
   readonly isVerifyingPayment = signal<boolean>(false);
@@ -451,23 +490,30 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Tự động nạp thông tin địa chỉ từ tài khoản Profile hoặc Sổ địa chỉ
+   * Tự động nạp thông tin địa chỉ từ tài khoản Profile hoặc Sổ địa chỉ (tách biệt chặt theo userId)
    */
   private populateUserAddress(user: UserProfile | null): boolean {
+    // Reset trạng thái địa chỉ cũ trước khi nạp tài khoản mới (chống rò rỉ dữ liệu giữa 2 tài khoản)
+    this.selectedSavedAddressId.set(null);
+    this.isAddressPickerOpen.set(false);
+    this.isAddingNewAddress.set(false);
+    this.detailedAddress.set('');
+    this.deliveryNotes.set('');
+
     if (!user) {
-      // Khách vãng lai: để trống để khách tự nhập thông tin của họ
+      this.savedAddresses.set([]);
       this.fullName.set('');
       this.phone.set('');
       this.email.set('');
-      this.detailedAddress.set('');
-      this.deliveryNotes.set('');
       return false;
     }
 
     // 1. Kiểm tra Sổ địa chỉ cá nhân của tài khoản trong StorageService
     const key = `authentic_user_addresses_${user.id}`;
-    const savedAddresses = this.storage.getItem<UserAddressItem[]>(key, []);
-    this.savedAddresses.set(savedAddresses.filter((a) => !a.isSalonPickup));
+    const savedAddresses = this.storage
+      .getItem<UserAddressItem[]>(key, [])
+      .filter((a) => !a.isSalonPickup);
+    this.savedAddresses.set(savedAddresses);
 
     // Đồng bộ danh sách địa chỉ mới nhất từ MongoDB (Bảng 1.2 ERD: shipping_address)
     this.http
@@ -476,24 +522,25 @@ export class CheckoutComponent implements OnInit, OnDestroy {
       )
       .pipe(take(1), catchError(() => of(null)))
       .subscribe((res) => {
-        if (res && res.success && Array.isArray(res.data) && res.data.length > 0) {
-          const mapped: UserAddressItem[] = res.data.map((d) => ({
-            id: d.id,
-            recipientName: d.receiverName || d.recipientName || '',
-            phone: d.receiverPhone || d.phone || '',
-            province: d.province || '',
-            district: d.district || '',
-            ward: d.ward || '',
-            streetAddress: d.streetAddress || '',
-            fullAddress: d.receiverAddress || d.fullAddress || '',
-            addressType: (d.addressType as UserAddressItem['addressType']) || 'home',
-            isDefault: d.isDefault ?? false,
-          }));
+        if (res && res.success && Array.isArray(res.data)) {
+          const mapped: UserAddressItem[] = res.data
+            .map<UserAddressItem>((d) => ({
+              id: d.id,
+              recipientName: d.receiverName || d.recipientName || '',
+              phone: d.receiverPhone || d.phone || '',
+              province: d.province || '',
+              district: d.district || '',
+              ward: d.ward || '',
+              streetAddress: d.streetAddress || '',
+              fullAddress: d.receiverAddress || d.fullAddress || '',
+              addressType: (d.addressType as UserAddressItem['addressType']) || 'home',
+              isDefault: d.isDefault ?? false,
+            }))
+            .filter((a) => !a.isSalonPickup);
           this.storage.setItem(key, mapped);
-          this.savedAddresses.set(mapped.filter((a) => !a.isSalonPickup));
+          this.savedAddresses.set(mapped);
 
-          // Nếu form hiện tại chưa được điền địa chỉ chi tiết, tự động điền từ MongoDB
-          if (!this.detailedAddress()) {
+          if (mapped.length > 0 && !this.isAddingNewAddress()) {
             const defaultServerAddr = mapped.find((a) => a.isDefault) || mapped[0];
             if (defaultServerAddr) {
               this.applySavedAddressItem(defaultServerAddr, user, false);
@@ -502,33 +549,20 @@ export class CheckoutComponent implements OnInit, OnDestroy {
         }
       });
 
-    // Ưu tiên địa chỉ mặc định, hoặc địa chỉ đầu tiên (không phải điểm salon pickup)
-    const defaultAddr =
-      savedAddresses.find((a) => a.isDefault && !a.isSalonPickup) ||
-      savedAddresses.find((a) => !a.isSalonPickup);
+    // Ưu tiên địa chỉ mặc định, hoặc địa chỉ đầu tiên
+    const defaultAddr = savedAddresses.find((a) => a.isDefault) || savedAddresses[0];
 
     if (defaultAddr) {
-      this.fullName.set(defaultAddr.recipientName || user.name);
-      this.phone.set(defaultAddr.phone.replace(/\*/g, '9') || user.phone);
-      this.email.set(user.email);
-      if (defaultAddr.province) this.selectedProvince.set(defaultAddr.province);
-      if (defaultAddr.district) this.selectedDistrict.set(defaultAddr.district);
-      if (defaultAddr.ward) this.selectedWard.set(defaultAddr.ward);
-      this.detailedAddress.set(defaultAddr.streetAddress);
-      if (defaultAddr.handlingInstructions) {
-        this.deliveryNotes.set(defaultAddr.handlingInstructions);
-      }
+      this.applySavedAddressItem(defaultAddr, user, false);
       return true;
     }
 
-    // 2. Nếu chưa có sổ địa chỉ riêng, lấy thông tin cơ bản từ UserProfile
-    this.fullName.set(user.name);
-    this.phone.set(user.phone);
-    this.email.set(user.email);
+    // 2. Tài khoản mới tạo chưa có địa chỉ trong `shipping_address`:
+    // Điền sẵn Họ tên & SĐT từ tài khoản, tự mở form inline lần đầu (Kiểu B)
+    this.fullName.set(user.name || '');
+    this.phone.set(user.phone || '');
+    this.email.set(user.email || '');
     if (user.city) this.selectedProvince.set(user.city);
-    if (user.primaryAddress) {
-      this.detailedAddress.set(user.primaryAddress);
-    }
     return true;
   }
 
@@ -543,14 +577,111 @@ export class CheckoutComponent implements OnInit, OnDestroy {
       return;
     }
 
-    if (this.savedAddresses().length === 0) {
-      this.populateUserAddress(user);
-    }
+    this.isAddingNewAddress.set(false);
     this.isAddressPickerOpen.update((v) => !v);
   }
 
   /**
-   * Áp dụng một địa chỉ bất kỳ từ Sổ địa chỉ (`shipping_address`) vào biểu mẫu giao hàng
+   * Mở form thêm địa chỉ mới ngay trong Box 1 (Kiểu B)
+   */
+  openNewAddressForm(): void {
+    const user = this.authService.currentUser();
+    this.isAddressPickerOpen.set(false);
+    this.isAddingNewAddress.set(true);
+    this.saveAsDefaultAddress.set(this.savedAddresses().length === 0);
+    if (user) {
+      this.fullName.set(user.name || '');
+      this.phone.set(user.phone || '');
+    }
+    this.detailedAddress.set('');
+  }
+
+  /**
+   * Hủy thêm địa chỉ mới và quay lại thẻ Text của địa chỉ đã chọn
+   */
+  cancelNewAddressForm(): void {
+    const current = this.selectedSavedAddress();
+    this.isAddingNewAddress.set(false);
+    if (current) {
+      this.applySavedAddressItem(current, this.authService.currentUser(), false);
+    }
+  }
+
+  /**
+   * Lưu địa chỉ mới vào MongoDB (`POST /api/v1/shipping-addresses`) và thu gọn Box 1 về dạng Text Card
+   */
+  saveAddressToBook(notify = true): void {
+    const user = this.authService.currentUser();
+    if (!user?.id) {
+      this.authService.openLogin();
+      return;
+    }
+
+    const receiverName = this.fullName().trim();
+    const receiverPhone = this.phone().trim();
+    const street = this.detailedAddress().trim();
+
+    if (!receiverName || !receiverPhone || !street) {
+      this.showToast('Vui lòng nhập đầy đủ Họ tên, Số điện thoại và Địa chỉ chi tiết (*)!');
+      return;
+    }
+
+    const fullAddr = [street, this.selectedWard(), this.selectedProvince()]
+      .filter(Boolean)
+      .join(', ');
+    const shouldBeDefault = this.savedAddresses().length === 0 || this.saveAsDefaultAddress();
+
+    this.isSavingAddress.set(true);
+    this.http
+      .post<{ success: boolean; data: ServerShippingAddressDto }>(
+        `${environment.apiUrl}/shipping-addresses`,
+        {
+          receiverName,
+          receiverPhone,
+          receiverAddress: fullAddr,
+          province: this.selectedProvince(),
+          district: this.selectedDistrict(),
+          ward: this.selectedWard(),
+          streetAddress: street,
+          addressType: 'home',
+          isDefault: shouldBeDefault,
+        }
+      )
+      .pipe(take(1), catchError(() => of(null)))
+      .subscribe((res) => {
+        this.isSavingAddress.set(false);
+        if (res?.success && res.data?.id) {
+          const created: UserAddressItem = {
+            id: res.data.id,
+            recipientName: res.data.receiverName || receiverName,
+            phone: res.data.receiverPhone || receiverPhone,
+            province: res.data.province || this.selectedProvince(),
+            district: res.data.district || this.selectedDistrict(),
+            ward: res.data.ward || this.selectedWard(),
+            streetAddress: res.data.streetAddress || street,
+            fullAddress: res.data.receiverAddress || fullAddr,
+            addressType: (res.data.addressType as UserAddressItem['addressType']) || 'home',
+            isDefault: res.data.isDefault ?? shouldBeDefault,
+          };
+
+          this.savedAddresses.update((list) => {
+            const base = created.isDefault ? list.map((a) => ({ ...a, isDefault: false })) : [...list];
+            return [created, ...base.filter((a) => a.id !== created.id)];
+          });
+          this.storage.setItem(`authentic_user_addresses_${user.id}`, this.savedAddresses());
+          this.applySavedAddressItem(created, user, false);
+          this.isAddingNewAddress.set(false);
+          if (notify) {
+            this.showToast('Đã lưu địa chỉ vào Sổ địa chỉ cá nhân!');
+          }
+        } else if (notify) {
+          this.showToast('Không thể lưu địa chỉ lên máy chủ. Vui lòng thử lại.');
+        }
+      });
+  }
+
+  /**
+   * Áp dụng một địa chỉ bất kỳ từ Sổ địa chỉ (`shipping_address`) vào thẻ Text giao hàng
    */
   applySavedAddressItem(addr: UserAddressItem, userOverride?: UserProfile | null, notify = true): void {
     const user = userOverride ?? this.authService.currentUser();
@@ -572,6 +703,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
       this.deliveryNotes.set(addr.handlingInstructions);
     }
     this.isAddressPickerOpen.set(false);
+    this.isAddingNewAddress.set(false);
     if (notify) {
       this.showToast(`Đã chọn địa chỉ nhận hàng: ${addr.recipientName || user?.name || ''}`);
     }
@@ -690,10 +822,13 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Xác nhận đặt hàng & tạo đơn chuyển sang Phòng Lab San Chiết
-   * BẮT BUỘC ĐĂNG NHẬP THEO ERD (Bảng 3.3 orders.user_id NOT NULL)
+   * Xác nhận đặt hàng & chờ máy chủ xác thực tạo đơn (`POST /api/v1/orders`).
+   * BẮT BUỘC ĐĂNG NHẬP THEO ERD (Bảng 3.3 orders.user_id NOT NULL).
+   * Chỉ xóa giỏ hàng và mở VietQR / Bước 3 khi server trả về thành công (chống mất giỏ khi lỗi 4xx/5xx).
    */
   placeOrder(): void {
+    if (this.isPlacingOrder()) return;
+
     const user = this.authService.currentUser();
     if (!this.authService.isLoggedIn() || !user) {
       this.authService.openLogin();
@@ -707,7 +842,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
       return;
     }
 
-    if (!this.fullName() || !this.phone() || !this.detailedAddress()) {
+    if (!this.fullName().trim() || !this.phone().trim() || !this.detailedAddress().trim()) {
       this.showToast('Vui lòng điền đầy đủ các thông tin giao nhận bắt buộc (*)!');
       return;
     }
@@ -742,61 +877,76 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     }));
 
     const finalAmount = this.finalTotal();
-    const fullAddress = [this.detailedAddress().trim(), this.selectedWard(), this.selectedProvince()]
-      .filter(Boolean)
-      .join(', ');
+    const fullAddress = this.formattedShippingAddress();
     const shippingDesc =
       this.shippingMethod() === 'express_2h'
         ? '[HỎA TỐC 2H BẢO ÔN 20-22°C]'
         : '[GIAO NHANH TIÊU CHUẨN TOÀN QUỐC]';
 
-    const fullCustomerNote = shippingDesc;
-
     const activePayment = this.selectedPaymentMethod();
     const paymentCode = activePayment?.code || this.selectedPaymentCode();
     const paymentMethodId = activePayment?.id;
-    const isOnlinePaid =
-      paymentCode === 'VIETQR' ||
-      paymentCode === 'MOMO' ||
-      paymentCode === 'VNPAY' ||
-      paymentCode === 'CARD';
 
-    const order = this.apiService.createOrder({
-      orderChannel: 'ONLINE',
-      userId: user.id,
-      customer: {
-        name: this.fullName(),
-        phone: this.phone(),
-        email: this.email() || user.email,
-        shippingAddress: fullAddress,
-        customerNote: this.deliveryNotes().trim() || fullCustomerNote,
-      },
-      items: orderItems,
-      subtotal: this.subtotal(),
-      discountAmount: this.vipDiscountAmount() + this.voucherDiscountAmount(),
-      voucherId: this.appliedVoucher()?.id,
-      voucherCode: this.appliedVoucher()?.code,
-      shippingFee: this.shippingFee(),
-      finalTotal: finalAmount,
-      paymentMethod: paymentCode,
-      paymentMethodId: paymentMethodId,
-      paymentStatus: isOnlinePaid ? 'PAID' : 'UNPAID',
-      shippingMethod: this.shippingMethod(),
-    });
+    // Nếu tài khoản mới nhập địa chỉ lần đầu mà bấm đặt hàng luôn -> tự động lưu vào Sổ địa chỉ
+    const shouldAutoSaveFirstAddress = this.savedAddresses().length === 0;
 
-    this.orderCode.set(order.id);
-    this.paidAmount.set(finalAmount);
-    this.placedOrder.set(order);
-    this.storage.setItem('authentic_last_placed_order_id', order.id);
-    this.cartService.removeSelectedItems();
+    this.isPlacingOrder.set(true);
+    this.orderSubmitError.set(null);
 
-    if (paymentCode === 'VIETQR') {
-      // Mở ngay Cửa Sổ Cổng Thanh Toán VietQR 24/7 trực tiếp trên màn hình
-      this.openQrModal();
-    } else {
-      this.isOrderPlaced.set(true);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+    this.apiService
+      .submitOnlineOrderApi({
+        orderChannel: 'ONLINE',
+        userId: user.id,
+        status: 'PENDING',
+        customer: {
+          name: this.fullName().trim(),
+          phone: this.phone().trim(),
+          email: this.email() || user.email,
+          shippingAddress: fullAddress,
+          customerNote: this.deliveryNotes().trim() || shippingDesc,
+        },
+        items: orderItems,
+        subtotal: this.subtotal(),
+        discountAmount: this.vipDiscountAmount() + this.voucherDiscountAmount(),
+        voucherId: this.appliedVoucher()?.id,
+        voucherCode: this.appliedVoucher()?.code,
+        shippingFee: this.shippingFee(),
+        finalTotal: finalAmount,
+        paymentMethod: paymentCode,
+        paymentMethodId,
+        paymentStatus: 'UNPAID',
+        shippingMethod: this.shippingMethod(),
+      })
+      .pipe(take(1))
+      .subscribe((res) => {
+        this.isPlacingOrder.set(false);
+        if (!res.success || !res.data) {
+          const errMsg =
+            res.error || 'Không thể tạo đơn hàng lúc này. Giỏ hàng của bạn vẫn được giữ nguyên.';
+          this.orderSubmitError.set(errMsg);
+          this.showToast(errMsg);
+          return;
+        }
+
+        if (shouldAutoSaveFirstAddress) {
+          this.saveAddressToBook(false);
+        }
+
+        const createdOrder = res.data;
+        const displayCode = createdOrder.orderCode || createdOrder.id;
+        this.orderCode.set(displayCode);
+        this.paidAmount.set(createdOrder.finalTotal ?? finalAmount);
+        this.placedOrder.set(createdOrder);
+        this.storage.setItem('authentic_last_placed_order_id', createdOrder.id);
+        this.cartService.removeSelectedItems();
+
+        if (paymentCode === 'VIETQR') {
+          this.openQrModal();
+        } else {
+          this.isOrderPlaced.set(true);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      });
   }
 
   /**

@@ -274,6 +274,7 @@ export class AddressesComponent {
     const targetId = this.editingAddressId();
     const willBeDefault = formVal.isDefault;
 
+    let tempNewId: string | null = null;
     if (targetId) {
       // Update existing address
       this.addresses.update(list =>
@@ -301,9 +302,10 @@ export class AddressesComponent {
       );
       this.toastNotify.emit('Đã cập nhật địa chỉ giao hàng thành công!');
     } else {
-      // Add new address
+      // Add new address (temporary ID will be swapped with real MongoDB ID upon POST response)
+      tempNewId = `addr-user-${Date.now()}`;
       const newAddress: UserAddressItem = {
-        id: `addr-user-${Date.now()}`,
+        id: tempNewId,
         recipientName: formVal.recipientName,
         phone: formVal.phone,
         province: formVal.province,
@@ -312,13 +314,13 @@ export class AddressesComponent {
         streetAddress: formVal.streetAddress,
         fullAddress: fullAddr,
         addressType: formVal.addressType as AddressType,
-        isDefault: willBeDefault,
+        isDefault: willBeDefault || this.activeDeliveryCount() === 0,
         isVerified: true,
         handlingInstructions: formVal.handlingInstructions || undefined,
       };
 
       this.addresses.update(list => {
-        let updatedList = willBeDefault ? list.map(a => ({ ...a, isDefault: false })) : [...list];
+        let updatedList = newAddress.isDefault ? list.map(a => ({ ...a, isDefault: false })) : [...list];
         // Insert new user address before the Salon pickup point
         const salonIndex = updatedList.findIndex(a => a.isSalonPickup);
         if (salonIndex >= 0) {
@@ -327,7 +329,7 @@ export class AddressesComponent {
         }
         return [...updatedList, newAddress];
       });
-      this.toastNotify.emit('Đã thêm địa chỉ giao hàng mới vào Sổ địa chỉ VIP!');
+      this.toastNotify.emit('Đã thêm địa chỉ giao hàng mới vào Sổ địa chỉ!');
     }
 
     this.saveAddresses();
@@ -358,13 +360,25 @@ export class AddressesComponent {
           .pipe(take(1), catchError(() => of(null)))
           .subscribe();
       } else {
+        const createdTempId = tempNewId;
         this.http
           .post<{ success: boolean; data: ServerShippingAddressDto }>(
             `${environment.apiUrl}/shipping-addresses`,
             payload
           )
           .pipe(take(1), catchError(() => of(null)))
-          .subscribe();
+          .subscribe((res) => {
+            if (res?.success && res.data?.id && createdTempId) {
+              this.addresses.update((list) =>
+                list.map((a) =>
+                  a.id === createdTempId
+                    ? { ...a, id: res.data.id, isDefault: res.data.isDefault ?? a.isDefault }
+                    : a
+                )
+              );
+              this.saveAddresses();
+            }
+          });
       }
     }
   }

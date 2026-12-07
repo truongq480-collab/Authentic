@@ -65,7 +65,7 @@ export class OrderApiService {
     );
   }
 
-  createOrder(dto: CreateOrderDto): Order {
+  private buildOrderPayload(dto: CreateOrderDto): Order {
     const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
     const prefix = dto.orderChannel === 'POS' ? 'HD-POS' : 'ORD-ONL';
     const orderId = `${prefix}-${dateStr}-${Math.floor(100000 + Math.random() * 900000)}`;
@@ -76,7 +76,7 @@ export class OrderApiService {
     const trackingNumber = `${carrierCode}-${dateStr}-${Math.floor(1000 + Math.random() * 9000)}`;
     const now = new Date();
 
-    const newOrder: Order = {
+    return {
       id: orderId,
       orderChannel: dto.orderChannel,
       userId: dto.userId,
@@ -113,10 +113,45 @@ export class OrderApiService {
       vatInvoice: dto.vatInvoice,
       giftPackaging: dto.giftPackaging,
     };
+  }
 
+  createOrder(dto: CreateOrderDto): Order {
+    const newOrder = this.buildOrderPayload(dto);
     this.orders.update((list) => [newOrder, ...list]);
     this.syncOrderToApi(newOrder).pipe(take(1)).subscribe();
     return newOrder;
+  }
+
+  /**
+   * Tạo đơn hàng Online có xác thực phản hồi thật từ máy chủ (`POST /api/v1/orders`).
+   * Chỉ cập nhật state cục bộ khi server trả về thành công (tránh mất giỏ hàng khi lỗi 4xx/5xx).
+   */
+  submitOnlineOrderApi(
+    dto: CreateOrderDto
+  ): Observable<{ success: boolean; data?: Order; error?: string }> {
+    const payload = this.buildOrderPayload({
+      ...dto,
+      orderChannel: 'ONLINE',
+      status: 'PENDING',
+      paymentStatus: 'UNPAID',
+    });
+
+    return this.http.post<ApiResponse<Order>>(`${environment.apiUrl}/orders`, payload).pipe(
+      map((res) => {
+        const created = res?.data || payload;
+        this.orders.update((list) => [created, ...list.filter((o) => o.id !== created.id)]);
+        return { success: true, data: created };
+      }),
+      catchError((err) =>
+        of({
+          success: false,
+          error:
+            err?.error?.error ||
+            err?.error?.message ||
+            'Không thể tạo đơn hàng lúc này. Vui lòng kiểm tra kết nối hoặc thử lại.',
+        })
+      )
+    );
   }
 
   updateOrderStatus(orderId: string, status: OrderDecantStatus): boolean {

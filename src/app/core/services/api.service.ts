@@ -115,6 +115,7 @@ export class ApiService {
   getOrderById = (orderId: string): Order | undefined => this.orderApi.getOrderById(orderId);
   findOrder = (query: string): Order | undefined => this.orderApi.findOrder(query);
   createOrder = (dto: CreateOrderDto): Order => this.orderApi.createOrder(dto);
+  submitOnlineOrderApi = (dto: CreateOrderDto) => this.orderApi.submitOnlineOrderApi(dto);
   updateOrderStatus = (orderId: string, status: OrderDecantStatus): boolean =>
     this.orderApi.updateOrderStatus(orderId, status);
   markOrderItemExtracted = (orderId: string, itemId: string, technicianName?: string): boolean =>
