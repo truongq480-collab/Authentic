@@ -154,6 +154,38 @@ export class OrderApiService {
     );
   }
 
+  /**
+   * Tạo đơn hàng tại quầy POS có xác thực phản hồi thật từ MongoDB (`POST /api/v1/orders`).
+   * Đảm bảo trừ tồn kho thành công trước khi mở hóa đơn nhiệt K80.
+   */
+  submitPosOrderApi(
+    dto: CreateOrderDto
+  ): Observable<{ success: boolean; data?: Order; error?: string }> {
+    const payload = this.buildOrderPayload({
+      ...dto,
+      orderChannel: 'POS',
+      status: 'COMPLETED',
+      paymentStatus: 'PAID',
+    });
+
+    return this.http.post<ApiResponse<Order>>(`${environment.apiUrl}/orders`, payload).pipe(
+      map((res) => {
+        const created = res?.data || payload;
+        this.orders.update((list) => [created, ...list.filter((o) => o.id !== created.id)]);
+        return { success: true, data: created };
+      }),
+      catchError((err) =>
+        of({
+          success: false,
+          error:
+            err?.error?.error ||
+            err?.error?.message ||
+            'Không thể lưu hóa đơn POS vào máy chủ. Vui lòng kiểm tra tồn kho hoặc kết nối.',
+        })
+      )
+    );
+  }
+
   updateOrderStatus(orderId: string, status: OrderDecantStatus): boolean {
     let success = false;
     this.orders.update((list) =>

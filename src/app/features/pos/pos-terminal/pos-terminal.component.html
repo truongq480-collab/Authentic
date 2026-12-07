@@ -1,541 +1,874 @@
-<div class="pos-app">
-  <!-- Toast Notification -->
-  @if (toastMessage()) {
-    <div class="pos-app__toast" role="status" aria-live="polite">
-      <span class="material-symbols-outlined text-[18px]">verified</span>
-      <span>{{ toastMessage() }}</span>
-      @if (lastCreatedOrderId()) {
-        <button type="button" class="pos-app__toast-link" (click)="openLastReceipt()">
-          Xem Bill K80
-        </button>
-      }
+<div class="pos-shell">
+  <!-- ======================================================================= -->
+  <!-- A. HEADER DUY NHẤT (~60px): LOGO | BARCODE SEARCH (F2) | TIỆN ÍCH      -->
+  <!-- ======================================================================= -->
+  <header class="pos-header">
+    <!-- Trái: Logo + Chi nhánh -->
+    <div class="pos-header__brand">
+      <div class="pos-header__logo" aria-hidden="true">
+        <span class="material-symbols-outlined">point_of_sale</span>
+      </div>
+      <div class="pos-header__brand-info">
+        <span class="pos-header__brand-title">AUTHENTIC POS</span>
+        <span class="pos-header__brand-sub">{{ boutiqueLocation() }} · Quầy 01</span>
+      </div>
     </div>
-  }
 
-  <!-- POS Workspace Main Container: Split Desktop Grid -->
-  <main class="pos-workspace">
-    <!-- ================= LEFT AREA: PRODUCT & DECANT CATALOG ================= -->
-    <section class="pos-catalog" aria-label="Danh mục nước hoa và lọ chiết">
-      <!-- Top Search & POS Controls Bar -->
-      <div class="pos-catalog__search-bar">
-        <div class="pos-catalog__search-input-wrap">
-          <span class="material-symbols-outlined pos-catalog__search-icon">search</span>
-          <input
-            #searchInput
-            type="text"
-            class="pos-catalog__search-input font-body"
-            placeholder="Tìm tên nước hoa, thương hiệu, nốt hương hoặc quét mã SKU..."
-            [ngModel]="searchKeyword()"
-            (ngModelChange)="searchKeyword.set($event)"
-            (keydown.enter)="handleBarcodeScan(searchKeyword())" />
-          <kbd class="pos-catalog__kbd-badge font-label">F2</kbd>
-        </div>
-
-        <div class="pos-catalog__util-buttons">
+    <!-- Giữa: Thanh tìm kiếm & Quét mã vạch Barcode HID -->
+    <div class="pos-header__search-zone">
+      <div class="pos-header__search-wrap">
+        <span class="material-symbols-outlined pos-header__search-icon" aria-hidden="true">search</span>
+        <input
+          #searchInput
+          type="text"
+          class="pos-header__search-input"
+          placeholder="Tìm tên nước hoa, thương hiệu, nốt hương hoặc quét mã SKU..."
+          aria-label="Tìm kiếm sản phẩm hoặc quét mã vạch SKU"
+          [ngModel]="searchKeyword()"
+          (ngModelChange)="searchKeyword.set($event)"
+          (keydown.enter)="handleBarcodeScan(searchKeyword())"
+        />
+        @if (searchKeyword()) {
           <button
             type="button"
-            class="pos-catalog__btn-scan font-label font-semibold"
-            (click)="focusSearchForScan()"
-            title="Sẵn sàng nhận súng quét Barcode HID">
-            <span class="material-symbols-outlined text-[18px]">barcode_scanner</span>
-            <span>Quét Mã</span>
-          </button>
-
-          <button
-            type="button"
-            class="pos-catalog__btn-icon"
-            (click)="reloadProducts(); showToast('Đã đồng bộ tồn kho sản phẩm mới nhất từ máy chủ.')"
-            title="Đồng bộ tồn kho từ MongoDB">
-            <span class="material-symbols-outlined text-[18px]">sync</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Quick Category Filter Tabs -->
-      <div class="pos-catalog__cat-tabs font-label" role="tablist">
-        <button
-          type="button"
-          class="pos-cat-pill font-medium"
-          [class.pos-cat-pill--active]="selectedCategory() === 'all'"
-          (click)="selectedCategory.set('all')">
-          Tất cả ({{ perfumes().length }})
-        </button>
-
-        <button
-          type="button"
-          class="pos-cat-pill font-medium"
-          [class.pos-cat-pill--active]="selectedCategory() === 'hot'"
-          (click)="selectedCategory.set('hot')">
-          Nổi bật
-        </button>
-
-        <button
-          type="button"
-          class="pos-cat-pill font-medium"
-          [class.pos-cat-pill--active]="selectedCategory() === 'nam'"
-          (click)="selectedCategory.set('nam')">
-          Nam
-        </button>
-
-        <button
-          type="button"
-          class="pos-cat-pill font-medium"
-          [class.pos-cat-pill--active]="selectedCategory() === 'nu'"
-          (click)="selectedCategory.set('nu')">
-          Nữ
-        </button>
-
-        <button
-          type="button"
-          class="pos-cat-pill font-medium"
-          [class.pos-cat-pill--active]="selectedCategory() === 'unisex'"
-          (click)="selectedCategory.set('unisex')">
-          Unisex
-        </button>
-
-        <button
-          type="button"
-          class="pos-cat-pill font-medium"
-          [class.pos-cat-pill--active]="selectedCategory() === 'fullbox'"
-          (click)="selectedCategory.set('fullbox')">
-          Fullbox
-        </button>
-
-        <button
-          type="button"
-          class="pos-cat-pill font-medium"
-          [class.pos-cat-pill--active]="selectedCategory() === 'coffret'"
-          (click)="selectedCategory.set('coffret')">
-          Discovery Set
-        </button>
-
-        <button
-          type="button"
-          class="pos-cat-pill font-medium"
-          [class.pos-cat-pill--active]="selectedCategory() === 'accessory'"
-          (click)="selectedCategory.set('accessory')">
-          Phụ Kiện
-        </button>
-      </div>
-
-      <!-- Dynamic Brand Pills Filter -->
-      <div class="pos-catalog__brand-bar font-label font-semibold">
-        <span class="pos-catalog__brand-label">Thương hiệu:</span>
-        <button
-          type="button"
-          class="pos-brand-pill"
-          [class.pos-brand-pill--active]="selectedBrand() === 'all'"
-          (click)="selectedBrand.set('all')">
-          Tất Cả
-        </button>
-        @for (b of availableBrands(); track b) {
-          <button
-            type="button"
-            class="pos-brand-pill"
-            [class.pos-brand-pill--active]="selectedBrand().toLowerCase() === b.toLowerCase()"
-            (click)="selectedBrand.set(b)">
-            {{ b }}
+            class="pos-header__search-clear"
+            aria-label="Xóa từ khóa"
+            (click)="searchKeyword.set('')"
+          >
+            <span class="material-symbols-outlined" aria-hidden="true">close</span>
           </button>
         }
+        <kbd class="pos-header__kbd">F2</kbd>
       </div>
 
-      <!-- Atelier Perfume Product Grid -->
-      <div class="pos-catalog__grid">
-        @for (perfume of filteredPerfumes(); track perfume.id) {
-          <article class="pos-card group">
-            <div class="pos-card__top">
-              <div class="pos-card__media">
-                @if (perfume.image) {
-                  <img
-                    [src]="perfume.image"
-                    [alt]="perfume.name"
-                    width="72"
-                    height="72"
-                    loading="lazy"
-                    class="pos-card__img group-hover:scale-105 transition-transform duration-500" />
-                } @else {
-                  <div class="pos-card__img-fallback">
-                    <span class="material-symbols-outlined">liquor</span>
-                  </div>
-                }
-              </div>
+      <button
+        type="button"
+        class="pos-header__btn-scan"
+        (click)="focusSearchForScan(true)"
+        title="Sẵn sàng nhận súng quét Barcode HID"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">barcode_scanner</span>
+        <span class="pos-header__btn-scan-label">Quét Mã</span>
+      </button>
 
-              <div class="pos-card__info">
-                <div class="pos-card__header-row font-label">
-                  <span class="pos-card__concentration font-bold">
-                    {{ perfume.concentration }} · {{ perfume.brand }}
-                  </span>
+      <button
+        type="button"
+        class="pos-header__btn-icon"
+        (click)="reloadProducts(true)"
+        [disabled]="isLoadingCatalog()"
+        title="Đồng bộ tồn kho từ MongoDB"
+        aria-label="Đồng bộ tồn kho từ MongoDB"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">sync</span>
+      </button>
+    </div>
 
-                  <div class="pos-card__stock-tag" [title]="'Tổng tồn kho các biến thể: ' + perfume.totalStock + ' sp'">
-                    <span class="pos-card__stock-val font-medium font-mono">
-                      Tồn: {{ perfume.totalStock }}
-                    </span>
-                  </div>
-                </div>
+    <!-- Phải: Phím tắt, Trạng thái K80/Mạng, Thu ngân, Admin, Thoát -->
+    <div class="pos-header__actions">
+      <button
+        type="button"
+        class="pos-header__btn-util"
+        (click)="openShortcutsModal()"
+        title="Bảng phím tắt thu ngân"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">keyboard</span>
+        <span class="pos-header__util-text">Phím tắt</span>
+      </button>
 
-                <h3 class="pos-card__name font-headline font-semibold">
-                  {{ perfume.name }}
-                </h3>
+      <div
+        class="pos-header__status-pill"
+        [class.pos-header__status-pill--offline]="!isOnline()"
+        [title]="isOnline() ? 'Đã kết nối MongoDB · Máy in nhiệt K80 sẵn sàng' : 'Mất kết nối mạng'"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">
+          {{ isOnline() ? 'print' : 'cloud_off' }}
+        </span>
+        <span>{{ isOnline() ? 'K80 Sẵn sàng' : 'Offline' }}</span>
+      </div>
 
-                <p class="pos-card__notes font-body">
-                  {{ perfume.notes }}
-                </p>
+      <div class="pos-header__divider" aria-hidden="true"></div>
 
-                <div class="pos-card__tags-row font-label">
-                  <span class="pos-card__category-tag font-semibold">
-                    {{ perfume.categoryTag }}
-                  </span>
-                  <span class="pos-card__lot-code font-mono">
-                    {{ perfume.lotCode }}
-                  </span>
-                </div>
-              </div>
-            </div>
+      <div class="pos-header__cashier">
+        <span class="pos-header__cashier-label">Thu ngân</span>
+        <span class="pos-header__cashier-name">{{ cashierName() }}</span>
+      </div>
 
-            <!-- 1-Touch Quick Variant Selector -->
-            <div class="pos-card__selector-box">
-              <span class="pos-card__selector-label font-label font-semibold">Chọn Dung Tích (Chạm để thêm)</span>
-              <div class="pos-card__variants-grid">
-                @for (v of perfume.variants; track v.variantId) {
-                  <button
-                    type="button"
-                    class="pos-variant-btn"
-                    [class.pos-variant-btn--hot]="v.isHot && v.stock > 0"
-                    [disabled]="v.stock <= 0"
-                    [title]="v.stock > 0 ? ('Tồn kho: ' + v.stock + ' sp · SKU: ' + v.sku) : 'Hết hàng'"
-                    (click)="quickAddToCart(perfume, v)">
-                    @if (v.isHot && v.stock > 0) {
-                      <span class="pos-variant-btn__hot-badge font-label">HOT</span>
+      @if (isAdmin()) {
+        <a routerLink="/admin/dashboard" class="pos-header__btn-nav" title="Về Bảng Quản Trị Admin">
+          Admin
+        </a>
+      }
+
+      <button
+        type="button"
+        class="pos-header__btn-nav pos-header__btn-nav--logout"
+        (click)="onLogout()"
+        title="Đăng xuất phiên thu ngân"
+      >
+        Thoát
+      </button>
+    </div>
+  </header>
+
+  <!-- ======================================================================= -->
+  <!-- B & C. KHU VỰC LÀM VIỆC 2 CỘT (65% SẢN PHẨM | 35% GIỎ HÀNG & K80)      -->
+  <!-- ======================================================================= -->
+  <main class="pos-workspace">
+    <!-- ==================== B. CỘT TRÁI (~65%): SẢN PHẨM ==================== -->
+    <section class="pos-catalog" aria-label="Danh mục nước hoa và tồn kho">
+      <!-- B1. Thanh lọc nhanh 1 hàng duy nhất -->
+      <div class="pos-filter-bar">
+        <div class="pos-filter-bar__pills" role="tablist" aria-label="Lọc theo loại sản phẩm">
+          <button
+            type="button"
+            role="tab"
+            class="pos-filter-pill"
+            [class.pos-filter-pill--active]="selectedType() === 'all'"
+            [attr.aria-selected]="selectedType() === 'all'"
+            (click)="selectedType.set('all')"
+          >
+            <span>Tất cả</span>
+            <span class="pos-filter-pill__count">({{ perfumes().length }})</span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            class="pos-filter-pill"
+            [class.pos-filter-pill--active]="selectedType() === 'decant'"
+            [attr.aria-selected]="selectedType() === 'decant'"
+            (click)="selectedType.set('decant')"
+          >
+            Chiết (Decant)
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            class="pos-filter-pill"
+            [class.pos-filter-pill--active]="selectedType() === 'fullbox'"
+            [attr.aria-selected]="selectedType() === 'fullbox'"
+            (click)="selectedType.set('fullbox')"
+          >
+            Fullbox
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            class="pos-filter-pill"
+            [class.pos-filter-pill--active]="selectedType() === 'accessory'"
+            [attr.aria-selected]="selectedType() === 'accessory'"
+            (click)="selectedType.set('accessory')"
+          >
+            Phụ kiện
+          </button>
+        </div>
+
+        <div class="pos-filter-bar__selects">
+          <select
+            class="pos-filter-select"
+            aria-label="Lọc theo thương hiệu"
+            [ngModel]="selectedBrand()"
+            (ngModelChange)="selectedBrand.set($event)"
+          >
+            <option value="all">Tất cả thương hiệu</option>
+            @for (b of availableBrands(); track b) {
+              <option [value]="b">{{ b }}</option>
+            }
+          </select>
+
+          <select
+            class="pos-filter-select"
+            aria-label="Lọc theo nhóm hương"
+            [ngModel]="selectedScent()"
+            (ngModelChange)="selectedScent.set($event)"
+          >
+            <option value="all">Tất cả nhóm hương</option>
+            @for (scent of availableScents(); track scent) {
+              <option [value]="scent">{{ scent }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <!-- B2. Lưới sản phẩm cuộn độc lập (3 cột) -->
+      <div class="pos-catalog__body">
+        <div class="pos-catalog__meta-row">
+          <span>
+            Hiển thị <strong>{{ filteredPerfumes().length }}</strong> sản phẩm thật từ MongoDB · Bấm
+            <strong>1 chạm</strong> vào dung tích để thêm ngay vào đơn
+          </span>
+        </div>
+
+        @if (isLoadingCatalog() && perfumes().length === 0) {
+          <div class="pos-catalog__empty">
+            <span class="material-symbols-outlined pos-catalog__empty-icon" aria-hidden="true">sync</span>
+            <p>Đang tải danh mục nước hoa và tồn kho từ MongoDB...</p>
+          </div>
+        } @else {
+          <div class="pos-grid">
+            @for (perfume of filteredPerfumes(); track perfume.id) {
+              <article class="pos-card">
+                <div class="pos-card__top">
+                  <div class="pos-card__media">
+                    @if (perfume.image) {
+                      <img
+                        [src]="perfume.image"
+                        [alt]="perfume.name"
+                        width="56"
+                        height="64"
+                        loading="lazy"
+                        class="pos-card__img"
+                      />
+                    } @else {
+                      <span class="material-symbols-outlined pos-card__img-fallback" aria-hidden="true">
+                        liquor
+                      </span>
                     }
-                    <span class="pos-variant-btn__vol font-bold">{{ v.volumeLabel }}</span>
-                    <span class="pos-variant-btn__price font-mono">
-                      {{ v.stock > 0 ? v.priceShort : 'Hết' }}
-                    </span>
-                  </button>
-                }
+                  </div>
+
+                  <div class="pos-card__info">
+                    <div class="pos-card__top-row">
+                      <span class="pos-card__brand">{{ perfume.brand }}</span>
+                      <span
+                        class="pos-card__stock-badge"
+                        [class.pos-card__stock-badge--out]="perfume.totalStock === 0"
+                        [class.pos-card__stock-badge--low]="perfume.totalStock > 0 && perfume.hasLowStock"
+                      >
+                        @if (perfume.totalStock === 0) {
+                          Hết hàng
+                        } @else if (perfume.hasLowStock) {
+                          Sắp hết · {{ perfume.totalStock }}
+                        } @else {
+                          Tồn {{ perfume.totalStock }}
+                        }
+                      </span>
+                    </div>
+
+                    <h3 class="pos-card__name" [title]="perfume.name">{{ perfume.name }}</h3>
+
+                    <div class="pos-card__sub">
+                      <span>{{ perfume.concentration }}</span>
+                      @if (perfume.scentFamilies.length > 0) {
+                        <span>· {{ perfume.scentFamilies[0] }}</span>
+                      }
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Chọn dung tích 1 chạm trực tiếp trên thẻ (volume.stock thật) -->
+                <div class="pos-card__variants">
+                  @for (v of perfume.variants; track v.variantId) {
+                    <button
+                      type="button"
+                      class="pos-var-btn"
+                      [class.pos-var-btn--low]="v.stock > 0 && v.stock <= 3"
+                      [class.pos-var-btn--out]="v.stock <= 0"
+                      [disabled]="v.stock <= 0"
+                      (click)="quickAddToCart(perfume, v)"
+                      [title]="v.sku + ' · Tồn kho: ' + v.stock"
+                    >
+                      <div class="pos-var-btn__top">
+                        <span class="pos-var-btn__vol">{{ v.volumeLabel }}</span>
+                        <span class="pos-var-btn__stock">
+                          {{ v.stock <= 0 ? 'Hết' : 'SL ' + v.stock }}
+                        </span>
+                      </div>
+                      <span class="pos-var-btn__price">{{ v.priceShort }}</span>
+                    </button>
+                  } @empty {
+                    <span class="pos-card__no-variant">Chưa có biến thể mở bán</span>
+                  }
+                </div>
+              </article>
+            } @empty {
+              <div class="pos-catalog__empty">
+                <span class="material-symbols-outlined pos-catalog__empty-icon" aria-hidden="true">
+                  search_off
+                </span>
+                <p>Không tìm thấy nước hoa nào khớp bộ lọc hiện tại.</p>
               </div>
-            </div>
-          </article>
+            }
+          </div>
         }
       </div>
     </section>
 
-    <!-- ================= RIGHT AREA: CHECKOUT & ORDER CART ================= -->
-    <aside class="pos-cart" aria-label="Giỏ hàng và tính tiền quầy">
-      <!-- Quick Bill Action Header -->
-      <div class="pos-cart__tabs-bar">
-        <div class="pos-cart__tab-btn pos-cart__tab-btn--active">
-          <span>Hóa Đơn Hiện Tại</span>
+    <!-- =================== C. CỘT PHẢI (~35%): ĐƠN HÀNG & THANH TOÁN =================== -->
+    <aside class="pos-checkout" aria-label="Giỏ hàng và thanh toán quầy POS">
+      <!-- C1. Khách hàng (Tìm kiếm thật + nút '+' tạo khách nhanh) -->
+      <div class="pos-customer">
+        <div class="pos-customer__head">
+          <span class="pos-customer__label">Khách hàng</span>
         </div>
-        <button
-          type="button"
-          class="pos-cart__btn-add-bill"
-          (click)="createNewBill()"
-          title="Tạo đơn mới / Tạm giữ đơn hiện tại (F1)">
-          <span class="material-symbols-outlined text-[18px]">add</span>
-          <span class="font-label font-bold text-[10px]">Đơn Mới (F1)</span>
-        </button>
-      </div>
 
-      <!-- Inline Customer Search Card (Zero window.prompt) -->
-      <div class="pos-cart__vip-card">
-        <div class="pos-cart__vip-search">
-          <div class="pos-cart__vip-input-wrap">
-            <span class="material-symbols-outlined text-outline text-[18px]">person_search</span>
+        <div class="pos-customer__controls">
+          <div class="pos-customer__search-wrap">
             <input
               type="text"
-              class="pos-cart__vip-input font-body font-medium"
+              class="pos-customer__input"
               placeholder="Tìm SĐT, tên hoặc email khách hàng..."
+              aria-label="Tìm kiếm khách hàng theo số điện thoại hoặc tên"
               [ngModel]="customerSearchQuery()"
-              (ngModelChange)="customerSearchQuery.set($event)"
-              (keydown.enter)="searchCustomers()" />
+              (ngModelChange)="customerSearchQuery.set($event); searchCustomers()"
+            />
+
+            @if (showCustomerDropdown()) {
+              <div class="pos-customer__dropdown" role="listbox">
+                @if (isSearchingCustomer()) {
+                  <div class="pos-customer__dropdown-msg">Đang tìm trong MongoDB...</div>
+                } @else {
+                  @for (user of customerSearchResults(); track user.id) {
+                    <button
+                      type="button"
+                      class="pos-customer__dropdown-item"
+                      (click)="selectCustomer(user)"
+                    >
+                      <strong>{{ user.name }}</strong>
+                      <span>{{ user.phone || 'Chưa có SĐT' }} · {{ user.email }}</span>
+                    </button>
+                  } @empty {
+                    <div class="pos-customer__dropdown-msg">
+                      Không tìm thấy khách hàng — bấm <strong>+ Khách mới</strong> để tạo nhanh.
+                    </div>
+                  }
+                }
+              </div>
+            }
           </div>
+
           <button
             type="button"
-            class="pos-cart__btn-icon-square"
-            (click)="searchCustomers()"
-            title="Tìm khách hàng trong hệ thống">
-            <span class="material-symbols-outlined text-[18px]">search</span>
+            class="pos-customer__btn-add"
+            (click)="openAddCustomerModal()"
+            title="Thêm khách hàng mới nhanh vào hệ thống"
+          >
+            <span class="material-symbols-outlined" aria-hidden="true">person_add</span>
+            <span>Khách mới</span>
           </button>
         </div>
 
-        @if (showCustomerDropdown()) {
-          <div class="pos-cart__cust-dropdown">
-            @if (isSearchingCustomer()) {
-              <div class="pos-cart__cust-empty">Đang tra cứu khách hàng...</div>
-            } @else if (customerSearchResults().length === 0) {
-              <div class="pos-cart__cust-empty">Không tìm thấy khách hàng phù hợp.</div>
-            } @else {
-              @for (u of customerSearchResults(); track u.id) {
-                <button
-                  type="button"
-                  class="pos-cart__cust-option"
-                  (click)="selectCustomer(u)">
-                  <div>
-                    <strong>{{ u.name }}</strong>
-                    <span class="block text-[11px] font-mono">{{ u.phone || u.email }}</span>
-                  </div>
-                  <span class="pos-cart__cust-tier">{{ u.tier || 'MEMBER' }}</span>
-                </button>
-              }
-            }
-          </div>
-        }
-
-        <!-- Identified Customer Info -->
-        <div class="pos-cart__vip-info-box">
-          <div class="pos-cart__vip-details">
-            <div class="pos-cart__vip-badge font-label font-bold">
-              {{ currentVip().tierBadge }}
-            </div>
-            <div>
-              <p class="pos-cart__vip-name font-semibold">
-                {{ currentVip().name }}
-              </p>
-              <p class="pos-cart__vip-points font-body">
-                {{ currentVip().userId ? (currentVip().phone + ' · Giảm VIP ' + (currentVip().discountRate * 100) + '%') : 'Chưa gắn tài khoản thành viên' }}
-              </p>
-            </div>
-          </div>
-          @if (currentVip().userId) {
-            <button
-              type="button"
-              class="pos-cart__btn-change-vip font-label font-semibold"
-              (click)="resetGuestCustomer()">
-              Gỡ khách
-            </button>
-          }
-        </div>
-      </div>
-
-      <!-- Order Items List -->
-      <div class="pos-cart__items-list">
-        @if (cartItems().length === 0) {
-          <div class="pos-cart__empty-state">
-            <span class="material-symbols-outlined pos-cart__empty-icon">science</span>
-            <p class="font-headline font-semibold text-sm">Đơn hàng quầy đang trống</p>
-            <p class="text-[11px] text-outline">Chọn dung tích bên trái hoặc quét mã SKU để thêm món</p>
-          </div>
-        }
-
-        @for (item of cartItems(); track item.id) {
-          <div class="pos-cart-item">
-            <div class="pos-cart-item__header">
-              <div class="pos-cart-item__title-wrap">
-                <h4 class="pos-cart-item__title font-semibold truncate">{{ item.perfumeName }}</h4>
-                <p class="pos-cart-item__spec font-body">{{ item.specTitle }} · Tồn: {{ item.maxStock }}</p>
-              </div>
-              <button
-                type="button"
-                class="pos-cart-item__btn-remove"
-                (click)="removeItem(item.id)"
-                title="Xóa sản phẩm">
-                <span class="material-symbols-outlined text-[16px]">delete</span>
-              </button>
-            </div>
-
-            <div class="pos-cart-item__qty-row">
-              <div class="pos-cart-item__stepper">
-                <button
-                  type="button"
-                  class="pos-cart-item__step-btn font-bold"
-                  (click)="updateQuantity(item.id, -1)">
-                  -
-                </button>
-                <span class="pos-cart-item__step-val font-mono font-semibold">{{ item.quantity }}</span>
-                <button
-                  type="button"
-                  class="pos-cart-item__step-btn font-bold"
-                  (click)="updateQuantity(item.id, 1)">
-                  +
-                </button>
-              </div>
-
-              <div class="pos-cart-item__price-wrap font-body text-right">
-                @if (item.quantity > 1) {
-                  <span class="pos-cart-item__unit-price font-body block">
-                    {{ item.unitPrice | currencyVnd }} &times; {{ item.quantity }}
-                  </span>
+        <div class="pos-customer__active">
+          <span class="pos-customer__avatar">{{ customerInitials() }}</span>
+          <div class="pos-customer__active-info">
+            <strong class="pos-customer__active-name">{{ selectedCustomer().name }}</strong>
+            <span class="pos-customer__active-sub">
+              @if (selectedCustomer().isGuest) {
+                Mặc định tại quầy · Không yêu cầu tài khoản
+              } @else {
+                {{ selectedCustomer().phone || 'Chưa có SĐT' }}
+                @if (selectedCustomer().email) {
+                  · {{ selectedCustomer().email }}
                 }
-                <span class="pos-cart-item__line-price font-mono font-bold text-primary block">
-                  {{ (item.unitPrice * item.quantity) | currencyVnd }}
-                </span>
-              </div>
-            </div>
-          </div>
-        }
-      </div>
-
-      <!-- Payment Summary + Voucher -->
-      <div class="pos-cart__summary-box font-body">
-        <div class="pos-cart__voucher-row">
-          <input
-            type="text"
-            class="pos-cart__voucher-input font-mono"
-            placeholder="Nhập mã Voucher..."
-            [ngModel]="voucherInput()"
-            (ngModelChange)="voucherInput.set($event)"
-            (keydown.enter)="applyVoucherCode()" />
-          @if (appliedVoucher()) {
-            <button type="button" class="pos-cart__voucher-btn pos-cart__voucher-btn--remove" (click)="removeVoucher()">
-              Gỡ {{ appliedVoucher()!.code }}
-            </button>
-          } @else {
-            <button type="button" class="pos-cart__voucher-btn" (click)="applyVoucherCode()">
-              Áp dụng
-            </button>
-          }
-        </div>
-        @if (voucherError()) {
-          <p class="pos-cart__voucher-error">{{ voucherError() }}</p>
-        }
-
-        <div class="pos-cart__summary-row">
-          <span>Tạm tính ({{ cartItems().length }} dòng)</span>
-          <span class="font-mono font-semibold text-on-surface">{{ subtotal() | currencyVnd }}</span>
-        </div>
-
-        @if (vipDiscountAmount() > 0) {
-          <div class="pos-cart__summary-row">
-            <span>Ưu đãi thành viên ({{ currentVip().discountRate * 100 }}%)</span>
-            <span class="font-mono text-error font-medium">-{{ vipDiscountAmount() | currencyVnd }}</span>
-          </div>
-        }
-
-        @if (voucherDiscountAmount() > 0) {
-          <div class="pos-cart__summary-row">
-            <span>Mã ưu đãi ({{ appliedVoucher()?.code }})</span>
-            <span class="font-mono text-error font-medium">-{{ voucherDiscountAmount() | currencyVnd }}</span>
-          </div>
-        }
-
-        <div class="pos-cart__grand-total-callout">
-          <div>
-            <span class="pos-cart__grand-total-title font-label font-bold block">TỔNG THANH TOÁN</span>
-            <span class="pos-cart__grand-total-sub font-body">Khấu trừ tồn kho tự động</span>
-          </div>
-          <div class="text-right">
-            <span class="pos-cart__grand-total-amount font-headline font-mono font-bold">
-              {{ grandTotal() | currencyVnd }}
+              }
             </span>
           </div>
+          @if (!selectedCustomer().isGuest) {
+            <button type="button" class="pos-customer__btn-reset" (click)="resetGuestCustomer(true)">
+              Đặt lại
+            </button>
+          }
         </div>
       </div>
 
-      <!-- Payment Methods & Cash Processing Panel -->
-      <div class="pos-cart__checkout-panel">
-        <div class="pos-cart__methods-grid font-label">
+      <!-- C2. Danh sách sản phẩm trong đơn (cuộn độc lập + Ghi chú từng món) -->
+      <div class="pos-cart">
+        <div class="pos-cart__header">
+          <span class="pos-cart__title">Chi tiết đơn hàng</span>
+          <span class="pos-cart__count">{{ totalCartQuantity() }} món</span>
+        </div>
+
+        <div class="pos-cart__list">
+          @for (item of cartItems(); track item.id) {
+            <div class="pos-cart-item">
+              <div class="pos-cart-item__top">
+                <div class="pos-cart-item__meta">
+                  <strong class="pos-cart-item__name">{{ item.perfumeName }}</strong>
+                  <div class="pos-cart-item__tags">
+                    <span class="pos-cart-item__vol">{{ item.volumeLabel }}</span>
+                    <span class="pos-cart-item__unit">{{ item.unitPrice | currencyVnd }}</span>
+                    <button
+                      type="button"
+                      class="pos-cart-item__note-trigger"
+                      (click)="toggleItemNoteEditor(item)"
+                    >
+                      {{ item.note ? 'Sửa ghi chú' : '+ Ghi chú' }}
+                    </button>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  class="pos-cart-item__remove"
+                  aria-label="Xóa sản phẩm khỏi đơn"
+                  (click)="removeItem(item.id)"
+                >
+                  <span class="material-symbols-outlined" aria-hidden="true">close</span>
+                </button>
+              </div>
+
+              @if (item.note && editingNoteItemId() !== item.id) {
+                <div class="pos-cart-item__note-display">Ghi chú: {{ item.note }}</div>
+              }
+
+              @if (editingNoteItemId() === item.id) {
+                <div class="pos-cart-item__note-editor">
+                  <div class="pos-cart-item__note-row">
+                    <input
+                      type="text"
+                      class="pos-cart-item__note-input"
+                      placeholder="VD: Gói quà, Dán nhãn tên..."
+                      [ngModel]="draftNoteText()"
+                      (ngModelChange)="draftNoteText.set($event)"
+                      (keydown.enter)="saveItemNote(item.id)"
+                    />
+                    <button
+                      type="button"
+                      class="pos-cart-item__note-save"
+                      (click)="saveItemNote(item.id)"
+                    >
+                      Lưu
+                    </button>
+                  </div>
+                  <div class="pos-cart-item__note-presets">
+                    <button type="button" (click)="applyQuickNotePreset(item.id, 'Gói quà')">+ Gói quà</button>
+                    <button type="button" (click)="applyQuickNotePreset(item.id, 'Dán nhãn tên')">+ Dán nhãn tên</button>
+                    <button type="button" (click)="applyQuickNotePreset(item.id, 'Kèm túi giấy')">+ Kèm túi giấy</button>
+                  </div>
+                </div>
+              }
+
+              <div class="pos-cart-item__bottom">
+                <div class="pos-qty">
+                  <button
+                    type="button"
+                    class="pos-qty__btn"
+                    aria-label="Giảm số lượng"
+                    (click)="updateQuantity(item.id, -1)"
+                  >
+                    −
+                  </button>
+                  <span class="pos-qty__val">{{ item.quantity }}</span>
+                  <button
+                    type="button"
+                    class="pos-qty__btn"
+                    aria-label="Tăng số lượng"
+                    [disabled]="item.quantity >= item.maxStock"
+                    (click)="updateQuantity(item.id, 1)"
+                  >
+                    +
+                  </button>
+                </div>
+
+                <strong class="pos-cart-item__line-total">
+                  {{ (item.unitPrice * item.quantity) | currencyVnd }}
+                </strong>
+              </div>
+            </div>
+          } @empty {
+            <div class="pos-cart__empty">
+              <span class="material-symbols-outlined pos-cart__empty-icon" aria-hidden="true">
+                shopping_bag
+              </span>
+              <strong>Đơn hàng đang trống</strong>
+              <p>Bấm 1 chạm vào dung tích sản phẩm bên trái hoặc quét mã vạch SKU.</p>
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- C3. Tổng kết, Voucher thật, 3 Phương thức thanh toán & 2 Nút hành động -->
+      <div class="pos-summary">
+        <!-- Mã Voucher (ERD 3.2 vouchers) -->
+        <div class="pos-voucher-row">
+          <input
+            type="text"
+            class="pos-voucher-row__input"
+            placeholder="Nhập mã Voucher (bảng vouchers)..."
+            aria-label="Nhập mã giảm giá"
+            [ngModel]="voucherInput()"
+            (ngModelChange)="voucherInput.set($event)"
+            (keydown.enter)="applyVoucherCode()"
+          />
+          <button
+            type="button"
+            class="pos-voucher-row__btn"
+            [disabled]="isCheckingVoucher() || !voucherInput().trim()"
+            (click)="applyVoucherCode()"
+          >
+            {{ isCheckingVoucher() ? '...' : 'Áp mã' }}
+          </button>
+        </div>
+
+        @if (voucherError()) {
+          <div class="pos-voucher-error" role="alert">{{ voucherError() }}</div>
+        }
+
+        @if (appliedVoucher(); as voucher) {
+          <div class="pos-voucher-applied">
+            <span><strong>{{ voucher.code }}</strong> · {{ voucher.description }}</span>
+            <button type="button" (click)="removeVoucher()">Gỡ</button>
+          </div>
+        }
+
+        <!-- Tạm tính / Giảm giá / Tổng cộng -->
+        <div class="pos-totals">
+          <div class="pos-totals__row">
+            <span>Tạm tính</span>
+            <span class="pos-totals__mono">{{ subtotal() | currencyVnd }}</span>
+          </div>
+          @if (voucherDiscountAmount() > 0) {
+            <div class="pos-totals__row pos-totals__row--discount">
+              <span>Giảm giá Voucher</span>
+              <span class="pos-totals__mono">-{{ voucherDiscountAmount() | currencyVnd }}</span>
+            </div>
+          }
+          <div class="pos-totals__grand">
+            <span class="pos-totals__grand-label">Tổng thanh toán</span>
+            <strong class="pos-totals__grand-val">{{ grandTotal() | currencyVnd }}</strong>
+          </div>
+        </div>
+
+        <!-- 3 Nút chọn phương thức thanh toán -->
+        <div class="pos-pay-methods" role="radiogroup" aria-label="Phương thức thanh toán">
           <button
             type="button"
             class="pos-pay-btn"
             [class.pos-pay-btn--active]="payMethod() === 'cash'"
-            (click)="setPaymentMethod('cash')">
-            <span class="material-symbols-outlined text-[18px]">payments</span>
-            <span>Tiền Mặt (F6)</span>
+            (click)="setPaymentMethod('cash')"
+          >
+            Tiền mặt
           </button>
-
           <button
             type="button"
             class="pos-pay-btn"
             [class.pos-pay-btn--active]="payMethod() === 'qr'"
-            (click)="setPaymentMethod('qr')">
-            <span class="material-symbols-outlined text-[18px]">qr_code_2</span>
-            <span>VietQR</span>
+            (click)="setPaymentMethod('qr')"
+          >
+            Chuyển khoản QR
           </button>
-
           <button
             type="button"
             class="pos-pay-btn"
-            [class.pos-pay-btn--active]="payMethod() === 'pos'"
-            (click)="setPaymentMethod('pos')">
-            <span class="material-symbols-outlined text-[18px]">credit_card</span>
-            <span>Quẹt Thẻ (F8)</span>
+            [class.pos-pay-btn--active]="payMethod() === 'card'"
+            (click)="setPaymentMethod('card')"
+          >
+            Thẻ POS
           </button>
         </div>
 
+        <!-- Khay phụ theo phương thức thanh toán -->
         @if (payMethod() === 'cash') {
-          <div class="pos-cart__cash-box font-body">
-            <div class="pos-cart__cash-input-row">
-              <span class="pos-cart__cash-label font-medium text-[11px] whitespace-nowrap">Tiền khách đưa:</span>
-              <div class="pos-cart__cash-field">
-                <input
-                  type="text"
-                  class="pos-cart__cash-input font-mono font-bold text-xs"
-                  [ngModel]="cashGivenInputString()"
-                  (ngModelChange)="onCashInputChange($event)" />
-                <span class="text-[10px] text-outline ml-1">đ</span>
-              </div>
+          <div class="pos-cash-box">
+            <div class="pos-cash-box__row">
+              <label for="posCashInput" class="pos-cash-box__label">Khách đưa:</label>
+              <input
+                id="posCashInput"
+                type="text"
+                inputmode="numeric"
+                class="pos-cash-box__input"
+                [ngModel]="cashGivenInputString()"
+                (ngModelChange)="onCashInputChange($event)"
+              />
             </div>
 
-            <div class="pos-cart__denom-grid font-mono">
+            <div class="pos-cash-box__chips">
               <button
                 type="button"
-                class="pos-cart__denom-btn"
-                (click)="setCashQuick('exact')">
-                Đúng số
+                class="pos-cash-chip pos-cash-chip--exact"
+                (click)="setCashQuick('exact')"
+              >
+                Đủ tiền
               </button>
               @for (amt of quickCashOptions(); track amt) {
-                <button
-                  type="button"
-                  class="pos-cart__denom-btn"
-                  (click)="setCashQuick(amt)">
+                <button type="button" class="pos-cash-chip" (click)="setCashQuick(amt)">
                   {{ (amt / 1000).toLocaleString('vi-VN') }}k
                 </button>
               }
             </div>
 
-            <div class="pos-cart__change-row">
-              <span class="font-medium">Tiền thối lại khách:</span>
-              <span class="pos-cart__change-amount font-mono font-bold text-primary">
-                {{ changeReturn() | currencyVnd }}
-              </span>
+            <div class="pos-cash-box__change">
+              <span>Tiền thừa trả khách:</span>
+              <strong [class.pos-cash-box__change--short]="changeDue() < 0">
+                @if (changeDue() < 0) {
+                  Thiếu {{ (-changeDue()) | currencyVnd }}
+                } @else {
+                  {{ changeDue() | currencyVnd }}
+                }
+              </strong>
             </div>
+          </div>
+        } @else if (payMethod() === 'qr') {
+          <div class="pos-qr-box">
+            @if (grandTotal() > 0) {
+              <img
+                [src]="posVietQrUrl()"
+                alt="Mã VietQR thanh toán tại quầy POS"
+                width="72"
+                height="72"
+                class="pos-qr-box__img"
+              />
+            }
+            <div class="pos-qr-box__info">
+              <strong>VietQR động · {{ storeConfig().bankName }}</strong>
+              <span>STK: {{ storeConfig().bankAccountNumber }} ({{ storeConfig().bankAccountHolder }})</span>
+              <span class="pos-qr-box__amount">Số tiền: {{ grandTotal() | currencyVnd }}</span>
+            </div>
+          </div>
+        } @else {
+          <div class="pos-card-box">
+            Quẹt / chạm thẻ Visa, Mastercard, JCB trên máy POS rồi bấm
+            <strong>Thanh toán &amp; In Bill K80</strong>.
           </div>
         }
 
-        @if (payMethod() === 'qr') {
-          <div class="pos-cart__qr-box font-body">
-            <img
-              [src]="posVietQrUrl()"
-              alt="Mã VietQR chuyển khoản tại quầy"
-              width="84"
-              height="84"
-              loading="lazy"
-              class="pos-cart__qr-img" />
-            <div class="pos-cart__qr-info">
-              <span class="pos-cart__qr-title">Quét VietQR Thanh Toán Tại Quầy</span>
-              <span class="pos-cart__qr-bank">
-                {{ posBankInfo().bankName }}: {{ posBankInfo().bankAccountNumber }}
-              </span>
-              <span class="pos-cart__qr-holder">
-                {{ posBankInfo().bankAccountHolder }}
-              </span>
-              <span class="pos-cart__qr-amount">
-                Số tiền: {{ grandTotal() | currencyVnd }}
-              </span>
-            </div>
-          </div>
+        @if (checkoutError()) {
+          <div class="pos-checkout-error" role="alert">{{ checkoutError() }}</div>
         }
 
-        <div class="pos-cart__actions-grid font-label">
+        <!-- 2 Nút hành động chính -->
+        <div class="pos-action-row">
           <button
             type="button"
-            class="pos-cart__btn-hold font-semibold uppercase"
-            (click)="holdBill()">
-            <span class="material-symbols-outlined text-[16px]">pause_circle</span>
-            <span>Giữ Đơn (F3)</span>
+            class="pos-btn-cancel"
+            [disabled]="isSubmitting()"
+            (click)="cancelCurrentOrder()"
+          >
+            Hủy đơn
           </button>
 
           <button
             type="button"
-            class="pos-cart__btn-checkout font-bold uppercase tracking-widest"
+            class="pos-btn-pay"
             [disabled]="isSubmitting() || cartItems().length === 0"
-            (click)="completeCheckout()">
-            <span class="material-symbols-outlined text-[18px]">receipt_long</span>
-            <span>{{ isSubmitting() ? 'Đang Lưu...' : 'Thanh Toán (F9)' }}</span>
+            (click)="completeCheckout()"
+          >
+            <span class="material-symbols-outlined" aria-hidden="true">
+              {{ isSubmitting() ? 'progress_activity' : 'print' }}
+            </span>
+            <span>
+              {{ isSubmitting() ? 'Đang lưu đơn...' : 'Thanh toán & In Bill K80' }}
+            </span>
+            <kbd class="pos-btn-pay__kbd">F9</kbd>
           </button>
         </div>
       </div>
     </aside>
   </main>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 1: THÊM KHÁCH HÀNG MỚI NHANH ('+ Khách mới')                      -->
+  <!-- ======================================================================= -->
+  @if (isAddCustomerModalOpen()) {
+    <div class="pos-modal-backdrop" (click)="closeAddCustomerModal()">
+      <section
+        class="pos-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="addCustModalTitle"
+        (click)="$event.stopPropagation()"
+      >
+        <header class="pos-modal__header">
+          <div>
+            <span class="pos-modal__eyebrow">BẢNG USER · TẠO NHANH KHÁCH HÀNG</span>
+            <h2 id="addCustModalTitle" class="pos-modal__title">Thêm Khách Hàng Mới</h2>
+          </div>
+          <button
+            type="button"
+            class="pos-modal__close"
+            aria-label="Đóng"
+            (click)="closeAddCustomerModal()"
+          >
+            <span class="material-symbols-outlined" aria-hidden="true">close</span>
+          </button>
+        </header>
+
+        <form class="pos-modal__body" [formGroup]="newCustomerForm" (ngSubmit)="submitNewCustomer()">
+          @if (addCustomerError()) {
+            <div class="pos-checkout-error" role="alert">{{ addCustomerError() }}</div>
+          }
+
+          <div class="pos-field">
+            <label for="posNewCustName">Họ và tên *</label>
+            <input
+              id="posNewCustName"
+              type="text"
+              formControlName="name"
+              placeholder="VD: Nguyễn Minh Anh"
+            />
+          </div>
+
+          <div class="pos-field">
+            <label for="posNewCustPhone">Số điện thoại *</label>
+            <input
+              id="posNewCustPhone"
+              type="tel"
+              formControlName="phone"
+              placeholder="VD: 0912 345 678"
+            />
+          </div>
+
+          <div class="pos-field">
+            <label for="posNewCustEmail">Email (tùy chọn)</label>
+            <input
+              id="posNewCustEmail"
+              type="email"
+              formControlName="email"
+              placeholder="VD: minhanh@gmail.com"
+            />
+          </div>
+
+          <footer class="pos-modal__footer">
+            <button
+              type="button"
+              class="pos-btn-cancel"
+              [disabled]="isCreatingCustomer()"
+              (click)="closeAddCustomerModal()"
+            >
+              Hủy
+            </button>
+            <button type="submit" class="pos-btn-pay" [disabled]="isCreatingCustomer()">
+              <span>{{ isCreatingCustomer() ? 'Đang tạo...' : 'Tạo & Gắn Vào Đơn' }}</span>
+            </button>
+          </footer>
+        </form>
+      </section>
+    </div>
+  }
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 2: XEM TRƯỚC HÓA ĐƠN NHIỆT K80 NGAY TRÊN MÀN HÌNH POS             -->
+  <!-- ======================================================================= -->
+  @if (isK80ModalOpen() && k80Receipt(); as bill) {
+    <div class="pos-modal-backdrop pos-modal-backdrop--print" (click)="closeK80AndStartNewOrder()">
+      <div class="pos-k80-wrapper" (click)="$event.stopPropagation()">
+        <article class="pos-k80-paper" id="k80PrintableReceipt">
+          <div class="pos-k80-paper__header">
+            <strong class="pos-k80-paper__brand">AUTHENTIC</strong>
+            <span class="pos-k80-paper__sub">Haute Parfumerie · Khổ in nhiệt K80</span>
+            <span class="pos-k80-paper__addr">{{ bill.storeAddress }}</span>
+            <span class="pos-k80-paper__addr">Hotline: {{ bill.storeHotline }}</span>
+          </div>
+
+          <div class="pos-k80-paper__meta">
+            <div><span>Mã HĐ:</span><strong>{{ bill.orderCode }}</strong></div>
+            <div><span>Ngày giờ:</span><span>{{ bill.createdAtText }}</span></div>
+            <div><span>Thu ngân:</span><span>{{ bill.cashierName }}</span></div>
+            <div>
+              <span>Khách hàng:</span>
+              <span>
+                {{ bill.customerName }}
+                @if (bill.customerPhone) {
+                  ({{ bill.customerPhone }})
+                }
+              </span>
+            </div>
+            <div><span>Thanh toán:</span><strong>{{ bill.paymentMethodLabel }}</strong></div>
+          </div>
+
+          <div class="pos-k80-paper__items">
+            @for (it of bill.items; track $index) {
+              <div class="pos-k80-paper__item">
+                <div class="pos-k80-paper__item-name">{{ it.name }} ({{ it.volumeLabel }})</div>
+                <div class="pos-k80-paper__item-calc">
+                  <span>{{ it.quantity }} × {{ it.unitPrice | currencyVnd }}</span>
+                  <strong>{{ it.totalPrice | currencyVnd }}</strong>
+                </div>
+                @if (it.note) {
+                  <div class="pos-k80-paper__item-note">* {{ it.note }}</div>
+                }
+              </div>
+            }
+          </div>
+
+          <div class="pos-k80-paper__totals">
+            <div><span>Tạm tính:</span><span>{{ bill.subtotal | currencyVnd }}</span></div>
+            @if (bill.discountAmount > 0) {
+              <div>
+                <span>Voucher ({{ bill.voucherCode }}):</span>
+                <span>-{{ bill.discountAmount | currencyVnd }}</span>
+              </div>
+            }
+            <div class="pos-k80-paper__grand">
+              <span>TỔNG CỘNG:</span>
+              <strong>{{ bill.grandTotal | currencyVnd }}</strong>
+            </div>
+            @if (bill.paymentCode === 'CASH') {
+              <div><span>Khách đưa:</span><span>{{ bill.cashGiven | currencyVnd }}</span></div>
+              <div><span>Tiền thừa:</span><strong>{{ bill.changeDue | currencyVnd }}</strong></div>
+            }
+          </div>
+
+          <div class="pos-k80-paper__footer">
+            <span>Cảm ơn quý khách đã chọn AUTHENTIC!</span>
+            <span>Bảo hành mùi hương chính hãng · Giữ bill để đối chiếu</span>
+          </div>
+        </article>
+
+        <div class="pos-k80-actions">
+          <button type="button" class="pos-btn-cancel" (click)="closeK80AndStartNewOrder()">
+            Tạo đơn mới (Esc)
+          </button>
+          <button type="button" class="pos-btn-pay" (click)="printK80Receipt()">
+            <span class="material-symbols-outlined" aria-hidden="true">print</span>
+            <span>In Bill K80 (Enter)</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 3: BẢNG PHÍM TẮT THU NGÂN                                         -->
+  <!-- ======================================================================= -->
+  @if (isShortcutsModalOpen()) {
+    <div class="pos-modal-backdrop" (click)="isShortcutsModalOpen.set(false)">
+      <section
+        class="pos-modal pos-modal--sm"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="shortcutsModalTitle"
+        (click)="$event.stopPropagation()"
+      >
+        <header class="pos-modal__header">
+          <h2 id="shortcutsModalTitle" class="pos-modal__title">Phím Tắt Thu Ngân POS</h2>
+          <button
+            type="button"
+            class="pos-modal__close"
+            aria-label="Đóng"
+            (click)="isShortcutsModalOpen.set(false)"
+          >
+            <span class="material-symbols-outlined" aria-hidden="true">close</span>
+          </button>
+        </header>
+        <div class="pos-modal__body pos-shortcuts-list">
+          <div class="pos-shortcuts-row">
+            <span>Tìm kiếm / Quét mã vạch SKU</span>
+            <kbd>F2</kbd>
+          </div>
+          <div class="pos-shortcuts-row">
+            <span>Thanh toán &amp; Mở xem trước Bill K80</span>
+            <kbd>F9</kbd>
+          </div>
+          <div class="pos-shortcuts-row">
+            <span>In ngay khi đang xem Bill K80</span>
+            <kbd>Enter</kbd>
+          </div>
+          <div class="pos-shortcuts-row">
+            <span>Đóng hộp thoại / Tạo đơn mới</span>
+            <kbd>Esc</kbd>
+          </div>
+        </div>
+      </section>
+    </div>
+  }
+
+  <!-- Toast phản hồi -->
+  @if (toastMessage()) {
+    <div class="pos-toast" role="status" aria-live="polite">
+      <span class="material-symbols-outlined pos-toast__icon" aria-hidden="true">verified</span>
+      <span>{{ toastMessage() }}</span>
+    </div>
+  }
 </div>
