@@ -248,7 +248,7 @@
               class="profile-addresses__select"
               formControlName="province"
               (change)="onProvinceChange($event)">
-              @for (prov of provinces; track prov) {
+              @for (prov of provinces(); track prov) {
                 <option [value]="prov">{{ prov }}</option>
               }
             </select>

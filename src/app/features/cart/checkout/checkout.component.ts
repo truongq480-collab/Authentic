@@ -17,12 +17,11 @@ import { ApiService } from '../../../core/services/api.service';
 import { StoreConfigService } from '../../../core/services/store-config.service';
 import { AuthService, UserProfile } from '../../../core/services/auth.service';
 import { StorageService } from '../../../core/services/storage.service';
+import { LocationService } from '../../../core/services/location.service';
 import { UserAddressItem } from '../../profile/models/profile.model';
 import { ServerShippingAddressDto } from '../../../core/models/user.model';
 import { PaymentMethod } from '../../../core/models/payment-method.model';
 import { DecantOrderItem, Order, VatInvoiceInfo, GiftBoxType, CalligraphyStyle, GiftPackagingSelection, normalizeOrderStatus } from '../../../core/models/order.model';
-import { AdministrativeProvince } from '../../../core/models/location.model';
-import { POST_MERGER_VIETNAM_LOCATIONS } from '../../../core/constants/vietnam-locations.constant';
 import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
 import {
   CARD_OCCASION_PRESETS,
@@ -49,6 +48,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   private readonly authService = inject(AuthService);
   private readonly storeConfigService = inject(StoreConfigService);
   private readonly storage = inject(StorageService);
+  private readonly locationService = inject(LocationService);
   private readonly http = inject(HttpClient);
 
   // --- THÔNG TIN HỘI VIÊN AUTHENTIC PRIVÉ (ERD BẢNG 3.3) ---
@@ -199,8 +199,8 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   readonly email = signal<string>('');
 
   // --- BỘ LỌC ĐỊA CHỈ 2 CẤP (TỈNH / THÀNH PHỐ -> PHƯỜNG / XÃ SAU SÁP NHẬP) ---
-  readonly provinces = signal<AdministrativeProvince[]>(POST_MERGER_VIETNAM_LOCATIONS);
-  readonly selectedProvince = signal<string>('TP. Hồ Chí Minh');
+  readonly provinces = this.locationService.provinces;
+  readonly selectedProvince = signal<string>('Thành phố Hồ Chí Minh');
   readonly selectedWard = signal<string>('Phường Bến Nghé');
 
   /**

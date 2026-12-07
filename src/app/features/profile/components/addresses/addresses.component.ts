@@ -12,9 +12,9 @@ import { take, catchError, of } from 'rxjs';
 import { environment } from '../../../../../environments/environment';
 import { UserProfile } from '../../../../core/services/auth.service';
 import { StorageService } from '../../../../core/services/storage.service';
+import { LocationService } from '../../../../core/services/location.service';
 import { UserAddressItem, AddressType } from '../../models/profile.model';
 import { ServerShippingAddressDto } from '../../../../core/models/user.model';
-import { POST_MERGER_VIETNAM_LOCATIONS } from '../../../../core/constants/vietnam-locations.constant';
 
 export interface SalonPickupBooking {
   salonName: string;
@@ -35,6 +35,7 @@ export interface SalonPickupBooking {
 export class AddressesComponent {
   private readonly fb = inject(FormBuilder);
   private readonly storage = inject(StorageService);
+  private readonly locationService = inject(LocationService);
   private readonly http = inject(HttpClient);
 
   // Inputs & Outputs
@@ -100,12 +101,14 @@ export class AddressesComponent {
   readonly selectedSalon = signal<UserAddressItem | null>(null);
 
   // Administrative selection signals for 2-level location cascades (Tỉnh/Thành -> Phường/Xã)
-  readonly selectedProvince = signal<string>('TP. Hồ Chí Minh');
+  readonly selectedProvince = signal<string>('Thành phố Hồ Chí Minh');
 
-  readonly provinces = POST_MERGER_VIETNAM_LOCATIONS.map((p) => p.name);
+  readonly provinces = computed<string[]>(() =>
+    this.locationService.provinces().map((p) => p.name)
+  );
 
   readonly currentWards = computed<string[]>(() => {
-    const prov = POST_MERGER_VIETNAM_LOCATIONS.find((p) => p.name === this.selectedProvince());
+    const prov = this.locationService.provinces().find((p) => p.name === this.selectedProvince());
     return prov ? prov.wards.map((w) => w.name) : [];
   });
 
@@ -113,7 +116,7 @@ export class AddressesComponent {
   readonly addressForm: FormGroup = this.fb.group({
     recipientName: ['', [Validators.required, Validators.minLength(2)]],
     phone: ['', [Validators.required, Validators.pattern(/^[0-9+() -]{9,15}$/)]],
-    province: ['TP. Hồ Chí Minh', [Validators.required]],
+    province: ['Thành phố Hồ Chí Minh', [Validators.required]],
     ward: ['Phường Bến Nghé', [Validators.required]],
     streetAddress: ['', [Validators.required, Validators.minLength(5)]],
     handlingInstructions: [''],
