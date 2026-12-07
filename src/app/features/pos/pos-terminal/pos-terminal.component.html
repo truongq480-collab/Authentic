@@ -3,14 +3,14 @@
   <!-- A. HEADER DUY NHẤT (~60px): LOGO | BARCODE SEARCH (F2) | TIỆN ÍCH      -->
   <!-- ======================================================================= -->
   <header class="pos-header">
-    <!-- Trái: Logo + Chi nhánh -->
+    <!-- Trái: Logo thương hiệu + Tên hệ thống -->
     <div class="pos-header__brand">
-      <div class="pos-header__logo" aria-hidden="true">
-        <span class="material-symbols-outlined">point_of_sale</span>
+      <div class="pos-header__logo">
+        <img ngSrc="/images/localized/asset-3e62effe96.png" alt="Logo Authentic" class="pos-header__logo-img"
+          width="36" height="36" priority />
       </div>
       <div class="pos-header__brand-info">
-        <span class="pos-header__brand-title">AUTHENTIC POS</span>
-        <span class="pos-header__brand-sub">{{ boutiqueLocation() }} · Quầy 01</span>
+        <span class="pos-header__brand-title">Authentic</span>
       </div>
     </div>
 
@@ -49,13 +49,15 @@
         <span class="pos-header__util-text">Phím tắt</span>
       </button>
 
-      <div class="pos-header__status-pill" [class.pos-header__status-pill--offline]="!isOnline()"
-        [title]="isOnline() ? 'Đã kết nối MongoDB · Máy in nhiệt K80 sẵn sàng' : 'Mất kết nối mạng'">
+      <button type="button" class="pos-header__status-pill" [class.pos-header__status-pill--offline]="!isOnline()"
+        (click)="triggerHeaderPrint()"
+        [title]="isOnline() ? 'Nhấn để mở chức năng in của máy (K80 Sẵn sàng)' : 'Mất kết nối mạng · Nhấn để mở chức năng in của máy'"
+        aria-label="Mở chức năng in của máy">
         <span class="material-symbols-outlined" aria-hidden="true">
           {{ isOnline() ? 'print' : 'cloud_off' }}
         </span>
         <span>{{ isOnline() ? 'K80 Sẵn sàng' : 'Offline' }}</span>
-      </div>
+      </button>
 
       <div class="pos-header__divider" aria-hidden="true"></div>
 

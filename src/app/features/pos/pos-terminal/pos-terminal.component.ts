@@ -20,6 +20,7 @@ import {
   ElementRef,
   viewChild,
 } from '@angular/core';
+import { NgOptimizedImage } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HttpClient } from '@angular/common/http';
 import { FormsModule, ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
@@ -58,7 +59,7 @@ const DEFAULT_GUEST_CUSTOMER: PosCustomerSelection = {
 
 @Component({
   selector: 'app-pos-terminal',
-  imports: [FormsModule, ReactiveFormsModule, RouterLink, CurrencyVndPipe],
+  imports: [NgOptimizedImage, FormsModule, ReactiveFormsModule, RouterLink, CurrencyVndPipe],
   templateUrl: './pos-terminal.component.html',
   styleUrl: './pos-terminal.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -845,6 +846,11 @@ export class PosTerminalComponent implements OnInit, OnDestroy {
   }
 
   printK80Receipt(): void {
+    this.printService.printReceipt();
+  }
+
+  /** Liên kết nút trạng thái máy in trên Header trực tiếp tới hộp thoại in của máy */
+  triggerHeaderPrint(): void {
     this.printService.printReceipt();
   }
 
