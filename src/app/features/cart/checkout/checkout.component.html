@@ -309,22 +309,6 @@
                     }
                   </span>
                 </div>
-
-                <p class="checkout-shipping-card__desc">
-                  Đặc quyền vận chuyển bằng túi bảo ôn nhiệt chuyên dụng, giữ trọn vẹn cấu trúc nốt hương và tinh dầu
-                  quý trong điều kiện lý tưởng 20°C - 22°C.
-                </p>
-
-                <div class="checkout-shipping-card__perks">
-                  <span class="checkout-shipping-card__perk-item">
-                    <span class="material-symbols-outlined" aria-hidden="true">ac_unit</span>
-                    <span>Thùng giữ lạnh chuẩn salon</span>
-                  </span>
-                  <span class="checkout-shipping-card__perk-item">
-                    <span class="material-symbols-outlined" aria-hidden="true">schedule</span>
-                    <span>Dự kiến nhận: Hôm nay (trước 16:30)</span>
-                  </span>
-                </div>
               </div>
             </label>
 
@@ -349,10 +333,6 @@
                     }
                   </span>
                 </div>
-
-                <p class="checkout-shipping-card__desc">
-                  Đóng gói chống sốc 3 lớp bóng khí bọc màng co chuyên dụng cho thủy tinh pha lê mỏng manh.
-                </p>
               </div>
             </label>
           </div>
@@ -392,15 +372,6 @@
                 <span class="checkout-gateway-card__badge-tag">Bảo Mật</span>
                 }
               </div>
-              <p class="checkout-gateway-card__desc">
-                {{ method.description }}
-              </p>
-              @if (method.instructions && selectedPaymentCode() === method.code) {
-              <div class="checkout-gateway-card__instructions">
-                <span class="material-symbols-outlined" aria-hidden="true">info</span>
-                <span>{{ method.instructions }}</span>
-              </div>
-              }
             </label>
             }
           </div>
