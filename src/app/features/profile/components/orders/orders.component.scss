@@ -1791,3 +1791,12 @@ z-index: 2000;
   font-weight: 600;
   color: #1f5c35;
 }
+
+
+.profile-shipment-item__icon-wrap {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 3px;
+}
