@@ -13,8 +13,12 @@
 
 import { Component, ChangeDetectionStrategy, inject, signal, computed, OnInit, DestroyRef, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
 import { Router, RouterLink, ActivatedRoute } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { catchError, of, take } from 'rxjs';
+import { environment } from '../../../environments/environment';
+import { ServerShippingAddressDto } from '../../core/models/user.model';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Title } from '@angular/platform-browser';
 import { AuthService, UserProfile } from '../../core/services/auth.service';
@@ -57,6 +61,7 @@ export type { ProfileTab, WishlistItem, ActiveDevice };
 })
 export class ProfileComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
+  private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
@@ -232,14 +237,41 @@ export class ProfileComponent implements OnInit {
     effect(() => {
       const user = this.currentUser();
       if (user && this.profileForm.pristine) {
+        const inlineFallback = (user.addresses || [])
+          .map((a) => a.address || [a.street, a.ward, a.city].filter(Boolean).join(', '))
+          .find(Boolean);
+        const initialPrimary = user.primaryAddress || inlineFallback || '';
+
         this.profileForm.patchValue({
           name: user.name,
           email: user.email,
           phone: user.phone,
           gender: user.gender || 'female',
           birthday: user.birthday || '1994-11-28',
-          primaryAddress: user.primaryAddress || '',
+          primaryAddress: initialPrimary,
         });
+
+        if (!initialPrimary && user.id) {
+          this.http
+            .get<{ success: boolean; data: ServerShippingAddressDto[] }>(
+              `${environment.apiUrl}/shipping-addresses`
+            )
+            .pipe(take(1), catchError(() => of(null)))
+            .subscribe((res) => {
+              if (!this.profileForm.pristine) return;
+              const list = res?.success && Array.isArray(res.data) ? res.data : [];
+              const preferred = list.find((a) => a.isDefault) || list[0];
+              const addrText =
+                preferred?.receiverAddress ||
+                preferred?.fullAddress ||
+                [preferred?.streetAddress, preferred?.ward, preferred?.province]
+                  .filter(Boolean)
+                  .join(', ');
+              if (addrText) {
+                this.profileForm.patchValue({ primaryAddress: addrText });
+              }
+            });
+        }
       }
     });
 
