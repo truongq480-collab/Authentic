@@ -5007,3 +5007,54 @@
     animation: none;
   }
 }
+
+
+.checkout-addr-modal {
+  .checkout-save-address-bar__check {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: $text-primary;
+    cursor: pointer;
+    margin-top: 2px;
+
+    input[type='checkbox'] {
+      width: 16px;
+      height: 16px;
+      accent-color: $color-primary;
+      cursor: pointer;
+      margin: 0;
+    }
+  }
+
+  .checkout-save-address-bar__btn {
+    height: 38px;
+    padding: 0 18px;
+    background-color: $color-primary;
+    border: 1px solid $color-primary;
+    color: #ffffff;
+    font-size: 12.5px;
+    font-weight: 600;
+    border-radius: 3px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+
+    .material-symbols-outlined {
+      font-size: 17px;
+    }
+
+    &:hover:not(:disabled) {
+      background-color: $color-primary-dark;
+      border-color: $color-primary-dark;
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  }
+}

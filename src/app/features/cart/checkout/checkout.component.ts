@@ -571,6 +571,10 @@ export class CheckoutComponent implements OnInit, OnDestroy {
       this.fullName.set(user.name || '');
       this.phone.set(user.phone || '');
     }
+    const firstWard = this.availableWards()[0]?.name || '';
+    if (firstWard) {
+      this.selectedWard.set(firstWard);
+    }
     this.detailedAddress.set('');
   }
 
