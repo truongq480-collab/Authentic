@@ -264,10 +264,13 @@ export class OrdersComponent implements OnInit {
       CANCELLED: 'Đã hủy',
     };
 
+    const liveId = filter === 'all' ? this.liveTrackingOrder()?.id : undefined;
+
     return this.userOrders()
       .filter((o) => {
         const st = normalizeOrderStatus(o.status);
         const fullyDone = isOrderFullyCompleted(o);
+        if (liveId && o.id === liveId) return false;
         if (filter === 'pending') return st === 'PENDING';
         if (filter === 'lab') return st === 'CONFIRMED';
         if (filter === 'shipping') return st === 'SHIPPING' || (st === 'COMPLETED' && !fullyDone);
