@@ -1189,3 +1189,26 @@
     color: $text-secondary;
   }
 }
+
+
+.profile-stat-card--interactive {
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  font-family: $font-sans;
+
+  &:hover {
+    border-color: $color-primary;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $color-primary;
+    outline-offset: 2px;
+  }
+}
+
+.profile-input--readonly {
+  background-color: $color-surface-low;
+  color: $text-secondary;
+  cursor: not-allowed;
+}

@@ -32,7 +32,15 @@ export const updateProfileSchema = z.object({
     avatar: z.string().optional(),
     birthday: z.string().optional(),
     gender: z.enum(['female', 'male', 'other']).optional(),
+    primaryAddress: z.string().optional(),
     addresses: z.array(z.any()).optional(),
+  }),
+});
+
+export const changePasswordSchema = z.object({
+  body: z.object({
+    currentPassword: z.string().min(1, 'Vui lòng nhập mật khẩu hiện tại'),
+    newPassword: z.string().min(8, 'Mật khẩu mới phải có tối thiểu 8 ký tự'),
   }),
 });
 

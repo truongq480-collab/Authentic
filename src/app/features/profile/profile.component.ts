@@ -317,12 +317,65 @@ export class ProfileComponent implements OnInit {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
+  /** Trạng thái Modal Đổi mật khẩu */
+  readonly isPasswordModalOpen = signal<boolean>(false);
+  readonly isChangingPassword = signal<boolean>(false);
+  readonly passwordError = signal<string | null>(null);
+
+  readonly passwordForm: FormGroup = this.fb.group({
+    currentPassword: ['', [Validators.required]],
+    newPassword: ['', [Validators.required, Validators.minLength(8)]],
+    confirmPassword: ['', [Validators.required]],
+  });
+
   /**
-   * Gửi yêu cầu đổi mật khẩu
+   * Mở Modal Đổi mật khẩu thật
    */
   requestPasswordChange(): void {
-    const email = this.profileForm.get('email')?.value || this.currentUser()?.email || 'email của quý khách';
-    this.showToast(`Đã gửi liên kết thay đổi mật khẩu an toàn tới ${email}. Vui lòng kiểm tra hộp thư!`);
+    this.passwordForm.reset();
+    this.passwordError.set(null);
+    this.isPasswordModalOpen.set(true);
+  }
+
+  closePasswordModal(): void {
+    if (this.isChangingPassword()) return;
+    this.isPasswordModalOpen.set(false);
+    this.passwordError.set(null);
+  }
+
+  submitPasswordChange(): void {
+    this.passwordError.set(null);
+    if (this.passwordForm.invalid) {
+      this.passwordForm.markAllAsTouched();
+      this.passwordError.set('Vui lòng nhập đầy đủ mật khẩu hiện tại và mật khẩu mới (tối thiểu 8 ký tự).');
+      return;
+    }
+
+    const { currentPassword, newPassword, confirmPassword } = this.passwordForm.value as {
+      currentPassword: string;
+      newPassword: string;
+      confirmPassword: string;
+    };
+
+    if (newPassword !== confirmPassword) {
+      this.passwordError.set('Mật khẩu xác nhận không khớp với mật khẩu mới.');
+      return;
+    }
+
+    this.isChangingPassword.set(true);
+    this.authService
+      .changePassword(currentPassword, newPassword)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((res) => {
+        this.isChangingPassword.set(false);
+        if (res.success) {
+          this.isPasswordModalOpen.set(false);
+          this.passwordForm.reset();
+          this.showToast(res.message || 'Đổi mật khẩu thành công!');
+        } else {
+          this.passwordError.set(res.message);
+        }
+      });
   }
 
   /**

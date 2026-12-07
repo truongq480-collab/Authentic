@@ -1,22 +1,22 @@
-<!-- 1. Quick Stats Cards (100% Real ERD counts) -->
+<!-- 1. Quick Stats Cards (100% Real ERD counts — Clickable to jump to tab) -->
 <div class="profile-stats-grid">
-  <div class="profile-stat-card">
+  <button type="button" class="profile-stat-card profile-stat-card--interactive" (click)="onSelectTab('orders')">
     <div class="profile-stat-card__header">
       <span class="profile-stat-card__label">Đơn Hàng Của Tôi</span>
       <span class="material-symbols-outlined profile-stat-card__icon" aria-hidden="true">package_2</span>
     </div>
     <strong class="profile-stat-card__value">{{ userOrders().length }} đơn</strong>
-    <span class="profile-stat-card__sub profile-stat-card__sub--muted">Lịch sử đặt mua chính hãng</span>
-  </div>
+    <span class="profile-stat-card__sub profile-stat-card__sub--muted">Xem lịch sử đặt mua chính hãng &rarr;</span>
+  </button>
 
-  <div class="profile-stat-card">
+  <button type="button" class="profile-stat-card profile-stat-card--interactive" (click)="onSelectTab('wishlist')">
     <div class="profile-stat-card__header">
       <span class="profile-stat-card__label">Yêu Thích</span>
       <span class="material-symbols-outlined profile-stat-card__icon profile-stat-card__icon--primary" aria-hidden="true">favorite</span>
     </div>
     <strong class="profile-stat-card__value">{{ wishlistItems().length }} mục</strong>
-    <span class="profile-stat-card__sub profile-stat-card__sub--muted">Bộ sưu tập cá nhân</span>
-  </div>
+    <span class="profile-stat-card__sub profile-stat-card__sub--muted">Mở bộ sưu tập cá nhân &rarr;</span>
+  </button>
 </div>
 
 <!-- 2. Active Order Tracking Box -->
@@ -246,10 +246,11 @@
         </div>
 
         <div class="profile-form-group">
-          <label class="profile-form-label" for="profileEmail">Địa chỉ Email</label>
+          <label class="profile-form-label" for="profileEmail">Địa chỉ Email (cố định)</label>
           <div class="profile-input-wrap">
-            <input id="profileEmail" type="email" formControlName="email" class="profile-input" />
-            <span class="material-symbols-outlined profile-input-wrap__icon" aria-hidden="true">mail</span>
+            <input id="profileEmail" type="email" formControlName="email" class="profile-input profile-input--readonly"
+              readonly title="Email đăng nhập không thể thay đổi trực tiếp" />
+            <span class="material-symbols-outlined profile-input-wrap__icon" aria-hidden="true">lock</span>
           </div>
         </div>
 

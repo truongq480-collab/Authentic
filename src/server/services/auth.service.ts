@@ -209,6 +209,36 @@ export class AuthService {
   }
 
   /**
+   * Đổi mật khẩu đăng nhập (xác thực mật khẩu cũ bằng bcrypt và băm mật khẩu mới)
+   */
+  async changePassword(userId: string, currentPassword: string, newPassword: string): Promise<void> {
+    const user = await UserModel.findOne({ id: userId }).select('+password');
+    if (!user) {
+      throw new AppError(404, 'Không tìm thấy tài khoản người dùng.');
+    }
+
+    const rawUser = user as unknown as Record<string, unknown>;
+    const storedPassword =
+      user.password ||
+      (typeof rawUser['password_hash'] === 'string' ? (rawUser['password_hash'] as string) : '');
+
+    const isMatch = storedPassword
+      ? await bcrypt.compare(currentPassword, storedPassword).catch(() => false)
+      : false;
+    if (!isMatch) {
+      throw new AppError(400, 'Mật khẩu hiện tại không chính xác.');
+    }
+
+    if (currentPassword === newPassword) {
+      throw new AppError(400, 'Mật khẩu mới không được trùng với mật khẩu hiện tại.');
+    }
+
+    const salt = await bcrypt.genSalt(10);
+    user.password = await bcrypt.hash(newPassword, salt);
+    await user.save();
+  }
+
+  /**
    * Tạo tài khoản Nhân viên Thu ngân POS (role = CASHIER) — chỉ dành cho Admin
    */
   async createStaff(data: {

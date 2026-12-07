@@ -385,6 +385,32 @@ export class AuthService {
   }
 
   /**
+   * Đổi mật khẩu đăng nhập qua Backend API (`PUT /api/v1/auth/password`)
+   */
+  changePassword(currentPassword: string, newPassword: string): Observable<{ success: boolean; message: string }> {
+    const current = this.currentUser();
+    if (!current) {
+      return of({ success: false, message: 'Vui lòng đăng nhập để đổi mật khẩu.' });
+    }
+
+    return this.http
+      .put<{ success: boolean; data?: { message?: string }; error?: string }>(
+        `${environment.apiUrl}/auth/password`,
+        { currentPassword, newPassword }
+      )
+      .pipe(
+        map((res) => ({
+          success: Boolean(res?.success),
+          message: res?.data?.message || 'Đổi mật khẩu thành công!',
+        })),
+        catchError((err) => {
+          const errMsg = err?.error?.error || err?.error?.message || 'Không thể đổi mật khẩu. Vui lòng thử lại.';
+          return of({ success: false, message: errMsg });
+        })
+      );
+  }
+
+  /**
    * Danh sách người dùng (dành cho Admin & Thu ngân POS)
    */
   getUsers(params?: {

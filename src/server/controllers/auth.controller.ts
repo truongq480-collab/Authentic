@@ -88,6 +88,32 @@ export class AuthController {
   }
 
   /**
+   * Đổi mật khẩu tài khoản
+   * PUT /api/v1/auth/password
+   */
+  async changePassword(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const userId = req.user?.id;
+      if (!userId) {
+        res.status(401).json({ success: false, error: 'Chưa đăng nhập' });
+        return;
+      }
+      const { currentPassword, newPassword } = req.body as {
+        currentPassword: string;
+        newPassword: string;
+      };
+      await authService.changePassword(userId, currentPassword, newPassword);
+
+      res.status(200).json({
+        success: true,
+        data: { message: 'Đổi mật khẩu thành công.' },
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  /**
    * Danh sách người dùng (Admin / POS)
    * GET /api/v1/users
    */

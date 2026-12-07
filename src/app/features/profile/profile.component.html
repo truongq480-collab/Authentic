@@ -107,4 +107,56 @@
       </section>
     </div>
   </div>
+
+  <!-- Modal Đổi Mật Khẩu Thật (Kết nối PUT /api/v1/auth/password) -->
+  @if (isPasswordModalOpen()) {
+  <div class="profile-pwd-backdrop" role="dialog" aria-modal="true" aria-labelledby="pwdModalTitle"
+    (click)="closePasswordModal()">
+    <div class="profile-pwd-modal" (click)="$event.stopPropagation()">
+      <header class="profile-pwd-modal__header">
+        <div>
+          <h3 id="pwdModalTitle" class="profile-pwd-modal__title">Đổi Mật Khẩu Tài Khoản</h3>
+          <p class="profile-pwd-modal__sub">Mật khẩu mới tối thiểu 8 ký tự để bảo vệ tài khoản của bạn</p>
+        </div>
+        <button type="button" class="profile-pwd-modal__close" aria-label="Đóng" (click)="closePasswordModal()">
+          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        </button>
+      </header>
+
+      <form [formGroup]="passwordForm" (ngSubmit)="submitPasswordChange()" class="profile-pwd-modal__body">
+        <div class="profile-pwd-modal__field">
+          <label for="pwdCurrent">Mật khẩu hiện tại *</label>
+          <input id="pwdCurrent" type="password" formControlName="currentPassword" autocomplete="current-password"
+            placeholder="Nhập mật khẩu hiện tại" />
+        </div>
+
+        <div class="profile-pwd-modal__field">
+          <label for="pwdNew">Mật khẩu mới (tối thiểu 8 ký tự) *</label>
+          <input id="pwdNew" type="password" formControlName="newPassword" autocomplete="new-password"
+            placeholder="Nhập mật khẩu mới" />
+        </div>
+
+        <div class="profile-pwd-modal__field">
+          <label for="pwdConfirm">Xác nhận mật khẩu mới *</label>
+          <input id="pwdConfirm" type="password" formControlName="confirmPassword" autocomplete="new-password"
+            placeholder="Nhập lại mật khẩu mới" />
+        </div>
+
+        @if (passwordError()) {
+        <div class="profile-pwd-modal__error" role="alert">{{ passwordError() }}</div>
+        }
+
+        <div class="profile-pwd-modal__actions">
+          <button type="button" class="profile-pwd-modal__btn-cancel" [disabled]="isChangingPassword()"
+            (click)="closePasswordModal()">
+            Hủy
+          </button>
+          <button type="submit" class="profile-pwd-modal__btn-submit" [disabled]="isChangingPassword()">
+            {{ isChangingPassword() ? 'Đang cập nhật...' : 'Xác Nhận Đổi Mật Khẩu' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+  }
 </div>
