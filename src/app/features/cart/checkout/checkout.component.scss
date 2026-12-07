@@ -5058,3 +5058,14 @@
     }
   }
 }
+
+
+.checkout-addr-modal {
+  max-width: 640px;
+  overflow: visible;
+
+  &__body {
+    overflow: visible;
+    padding-bottom: 24px;
+  }
+}
