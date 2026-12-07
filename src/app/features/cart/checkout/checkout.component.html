@@ -141,40 +141,82 @@
               </div>
             </div>
 
-            <!-- DANH SÁCH CHỌN NHANH TỪ SỔ ĐỊA CHỈ (Mở khi bấm "Thay đổi") -->
+            <!-- POPUP MODAL CHỌN ĐỊA CHỈ TỪ SỔ ĐỊA CHỈ (Mở khi bấm "Thay đổi") -->
             @if (isAddressPickerOpen()) {
-              <div class="checkout-address-picker" role="region" aria-label="Chọn địa chỉ từ sổ địa chỉ đã lưu">
-                <div class="checkout-address-picker__header">
-                  <strong>Chọn địa chỉ nhận hàng ({{ savedAddresses().length }})</strong>
-                  <div class="checkout-address-picker__header-actions">
-                    <button type="button" class="checkout-address-picker__add-btn" (click)="openNewAddressForm()">
-                      <span class="material-symbols-outlined" aria-hidden="true">add</span>
-                      <span>Thêm địa chỉ mới</span>
+              <div
+                class="checkout-addr-modal-backdrop"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="checkoutAddrModalTitle"
+                (click)="toggleAddressPicker()">
+                <div class="checkout-addr-modal" (click)="$event.stopPropagation()">
+                  <header class="checkout-addr-modal__header">
+                    <div>
+                      <h3 id="checkoutAddrModalTitle" class="checkout-addr-modal__title">
+                        Chọn Địa Chỉ Nhận Hàng ({{ savedAddresses().length }})
+                      </h3>
+                      <p class="checkout-addr-modal__sub">
+                        Chọn từ sổ địa chỉ đã lưu hoặc thêm địa chỉ giao hàng mới
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      class="checkout-addr-modal__close"
+                      aria-label="Đóng cửa sổ chọn địa chỉ"
+                      (click)="toggleAddressPicker()">
+                      <span class="material-symbols-outlined" aria-hidden="true">close</span>
                     </button>
-                    <a routerLink="/profile" [queryParams]="{ tab: 'addresses' }" class="checkout-address-picker__manage">
-                      Quản lý sổ địa chỉ
-                    </a>
-                  </div>
-                </div>
-                <div class="checkout-address-picker__list">
-                  @for (addr of savedAddresses(); track addr.id) {
-                  <button
-                    type="button"
-                    class="checkout-address-picker__item"
-                    [class.checkout-address-picker__item--active]="selectedSavedAddress()?.id === addr.id"
-                    (click)="applySavedAddressItem(addr)">
-                    <div class="checkout-address-picker__top">
-                      <strong>{{ addr.recipientName }}</strong>
-                      <span class="checkout-address-picker__phone">{{ addr.phone }}</span>
-                      @if (addr.isDefault) {
-                        <span class="checkout-address-picker__default">Mặc định</span>
+                  </header>
+
+                  <div class="checkout-addr-modal__body">
+                    <div class="checkout-address-picker__list">
+                      @for (addr of savedAddresses(); track addr.id) {
+                      <button
+                        type="button"
+                        class="checkout-address-picker__item"
+                        [class.checkout-address-picker__item--active]="selectedSavedAddress()?.id === addr.id"
+                        (click)="applySavedAddressItem(addr)">
+                        <div class="checkout-address-picker__top">
+                          <strong>{{ addr.recipientName }}</strong>
+                          <span class="checkout-address-picker__phone">{{ addr.phone }}</span>
+                          @if (addr.isDefault) {
+                            <span class="checkout-address-picker__default">Mặc định</span>
+                          }
+                          @if (selectedSavedAddress()?.id === addr.id) {
+                            <span class="checkout-addr-modal__check material-symbols-outlined" aria-hidden="true">check_circle</span>
+                          }
+                        </div>
+                        <p class="checkout-address-picker__addr">
+                          {{ addr.fullAddress || (addr.streetAddress + ', ' + addr.ward + ', ' + addr.province) }}
+                        </p>
+                      </button>
                       }
                     </div>
-                    <p class="checkout-address-picker__addr">
-                      {{ addr.fullAddress || (addr.streetAddress + ', ' + addr.ward + ', ' + addr.province) }}
-                    </p>
-                  </button>
-                  }
+                  </div>
+
+                  <footer class="checkout-addr-modal__footer">
+                    <a
+                      routerLink="/profile"
+                      [queryParams]="{ tab: 'addresses' }"
+                      class="checkout-address-picker__manage">
+                      Quản lý sổ địa chỉ
+                    </a>
+                    <div class="checkout-addr-modal__footer-right">
+                      <button
+                        type="button"
+                        class="checkout-address-picker__add-btn"
+                        (click)="openNewAddressForm()">
+                        <span class="material-symbols-outlined" aria-hidden="true">add</span>
+                        <span>Thêm địa chỉ mới</span>
+                      </button>
+                      <button
+                        type="button"
+                        class="checkout-addr-modal__btn-close"
+                        (click)="toggleAddressPicker()">
+                        Đóng
+                      </button>
+                    </div>
+                  </footer>
                 </div>
               </div>
             }
