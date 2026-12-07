@@ -242,11 +242,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
    * - Tài khoản mới tạo chưa có địa chỉ (hoặc bấm "+ Thêm địa chỉ mới") -> Mở form inline lần đầu.
    */
   readonly shouldShowInlineAddressForm = computed<boolean>(() => {
-    return (
-      this.isAddingNewAddress() ||
-      this.savedAddresses().length === 0 ||
-      !this.detailedAddress().trim()
-    );
+    return this.savedAddresses().length === 0;
   });
 
   /** Chuỗi địa chỉ giao hàng đầy đủ để hiển thị trên thẻ Text */
@@ -564,11 +560,11 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Mở form thêm địa chỉ mới ngay trong Box 1 (Kiểu B)
+   * Mở form thêm địa chỉ mới ngay bên trong Popup Modal
    */
   openNewAddressForm(): void {
     const user = this.authService.currentUser();
-    this.isAddressPickerOpen.set(false);
+    this.isAddressPickerOpen.set(true);
     this.isAddingNewAddress.set(true);
     this.saveAsDefaultAddress.set(this.savedAddresses().length === 0);
     if (user) {
@@ -579,14 +575,29 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Hủy thêm địa chỉ mới và quay lại thẻ Text của địa chỉ đã chọn
+   * Quay lại danh sách địa chỉ đã lưu ngay trong Popup Modal
    */
   cancelNewAddressForm(): void {
     const current = this.selectedSavedAddress();
     this.isAddingNewAddress.set(false);
     if (current) {
       this.applySavedAddressItem(current, this.authService.currentUser(), false);
+      this.isAddressPickerOpen.set(true);
     }
+  }
+
+  /**
+   * Đóng Popup Modal chọn / thêm địa chỉ
+   */
+  closeAddressModal(): void {
+    if (this.isAddingNewAddress()) {
+      const current = this.selectedSavedAddress();
+      this.isAddingNewAddress.set(false);
+      if (current) {
+        this.applySavedAddressItem(current, this.authService.currentUser(), false);
+      }
+    }
+    this.isAddressPickerOpen.set(false);
   }
 
   /**
