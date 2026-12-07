@@ -85,44 +85,26 @@
   <main class="pos-workspace">
     <!-- ==================== B. CỘT TRÁI (75%): SẢN PHẨM ==================== -->
     <section class="pos-catalog" aria-label="Danh mục nước hoa và tồn kho">
-      <!-- B1. Thanh lọc nhanh 1 hàng duy nhất -->
+      <!-- B1. Thanh lọc nhanh 1 hàng duy nhất theo Thương hiệu & Nhóm hương -->
       <div class="pos-filter-bar">
-        <div class="pos-filter-bar__pills" role="tablist" aria-label="Lọc theo loại sản phẩm">
+        <div class="pos-filter-bar__pills" role="tablist" aria-label="Lọc theo thương hiệu">
           <button type="button" role="tab" class="pos-filter-pill"
-            [class.pos-filter-pill--active]="selectedType() === 'all'" [attr.aria-selected]="selectedType() === 'all'"
-            (click)="selectedType.set('all')">
+            [class.pos-filter-pill--active]="selectedBrand() === 'all'" [attr.aria-selected]="selectedBrand() === 'all'"
+            (click)="selectedBrand.set('all')">
             <span>Tất cả</span>
             <span class="pos-filter-pill__count">({{ perfumes().length }})</span>
           </button>
 
+          @for (b of availableBrands(); track b) {
           <button type="button" role="tab" class="pos-filter-pill"
-            [class.pos-filter-pill--active]="selectedType() === 'decant'"
-            [attr.aria-selected]="selectedType() === 'decant'" (click)="selectedType.set('decant')">
-            Chiết (Decant)
+            [class.pos-filter-pill--active]="selectedBrand() === b" [attr.aria-selected]="selectedBrand() === b"
+            (click)="selectedBrand.set(b)">
+            {{ b }}
           </button>
-
-          <button type="button" role="tab" class="pos-filter-pill"
-            [class.pos-filter-pill--active]="selectedType() === 'fullbox'"
-            [attr.aria-selected]="selectedType() === 'fullbox'" (click)="selectedType.set('fullbox')">
-            Fullbox
-          </button>
-
-          <button type="button" role="tab" class="pos-filter-pill"
-            [class.pos-filter-pill--active]="selectedType() === 'accessory'"
-            [attr.aria-selected]="selectedType() === 'accessory'" (click)="selectedType.set('accessory')">
-            Phụ kiện
-          </button>
+          }
         </div>
 
         <div class="pos-filter-bar__selects">
-          <select class="pos-filter-select" aria-label="Lọc theo thương hiệu" [ngModel]="selectedBrand()"
-            (ngModelChange)="selectedBrand.set($event)">
-            <option value="all">Tất cả thương hiệu</option>
-            @for (b of availableBrands(); track b) {
-            <option [value]="b">{{ b }}</option>
-            }
-          </select>
-
           <select class="pos-filter-select" aria-label="Lọc theo nhóm hương" [ngModel]="selectedScent()"
             (ngModelChange)="selectedScent.set($event)">
             <option value="all">Tất cả nhóm hương</option>
