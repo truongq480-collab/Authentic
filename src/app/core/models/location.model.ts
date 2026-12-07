@@ -1,6 +1,6 @@
 /**
  * @file location.model.ts
- * @description Định nghĩa mô hình dữ liệu Đơn vị Hành chính Việt Nam (Tỉnh/Thành, Quận/Huyện, Phường/Xã)
+ * @description Định nghĩa mô hình dữ liệu Đơn vị Hành chính Việt Nam 2 cấp (Tỉnh/Thành, Phường/Xã)
  * Hỗ trợ tiêu chuẩn cập nhật sắp xếp & sáp nhập địa giới hành chính theo Nghị quyết Quốc hội 2023 - 2025.
  */
 
@@ -15,22 +15,11 @@ export interface AdministrativeWard {
   isMerged?: boolean;
 }
 
-export interface AdministrativeDistrict {
-  /** Mã quận/huyện */
-  code: string;
-  /** Tên quận/huyện (Ví dụ: 'Quận 1', 'Quận 3', 'TP. Thủ Đức') */
-  name: string;
-  /** Chú thích khu vực sáp nhập nếu có */
-  note?: string;
-  /** Danh sách các phường/xã trực thuộc */
-  wards: AdministrativeWard[];
-}
-
 export interface AdministrativeProvince {
   /** Mã tỉnh/thành */
   code: string;
   /** Tên tỉnh/thành phố trực thuộc trung ương */
   name: string;
-  /** Danh sách các quận/huyện/thị xã */
-  districts: AdministrativeDistrict[];
+  /** Danh sách các phường/xã trực thuộc */
+  wards: AdministrativeWard[];
 }

@@ -14,6 +14,7 @@ import { UserProfile } from '../../../../core/services/auth.service';
 import { StorageService } from '../../../../core/services/storage.service';
 import { UserAddressItem, AddressType } from '../../models/profile.model';
 import { ServerShippingAddressDto } from '../../../../core/models/user.model';
+import { POST_MERGER_VIETNAM_LOCATIONS } from '../../../../core/constants/vietnam-locations.constant';
 
 export interface SalonPickupBooking {
   salonName: string;
@@ -68,7 +69,6 @@ export class AddressesComponent {
                 recipientName: d.receiverName || d.recipientName || '',
                 phone: d.receiverPhone || d.phone || '',
                 province: d.province || '',
-                district: d.district || '',
                 ward: d.ward || '',
                 streetAddress: d.streetAddress || '',
                 fullAddress: d.receiverAddress || d.fullAddress || '',
@@ -99,46 +99,14 @@ export class AddressesComponent {
   readonly isSalonBookingModalOpen = signal<boolean>(false);
   readonly selectedSalon = signal<UserAddressItem | null>(null);
 
-  // Administrative selection signals for location cascades
+  // Administrative selection signals for 2-level location cascades (Tỉnh/Thành -> Phường/Xã)
   readonly selectedProvince = signal<string>('TP. Hồ Chí Minh');
-  readonly selectedDistrict = signal<string>('Quận 1');
 
-  // Location data maps
-  readonly provinces = ['TP. Hồ Chí Minh', 'Hà Nội', 'Đà Nẵng', 'Hải Phòng'];
+  readonly provinces = POST_MERGER_VIETNAM_LOCATIONS.map((p) => p.name);
 
-  readonly districtsMap: Record<string, string[]> = {
-    'TP. Hồ Chí Minh': ['Quận 1', 'Quận 3', 'TP. Thủ Đức (Quận 2)', 'Quận 7', 'Quận Bình Thạnh', 'Quận Phú Nhuận'],
-    'Hà Nội': ['Quận Hoàn Kiếm', 'Quận Ba Đình', 'Quận Tây Hồ', 'Quận Cầu Giấy', 'Quận Đống Đa'],
-    'Đà Nẵng': ['Quận Hải Châu', 'Quận Sơn Trà', 'Quận Ngũ Hành Sơn'],
-    'Hải Phòng': ['Quận Hồng Bàng', 'Quận Ngô Quyền', 'Quận Lê Chân'],
-  };
-
-  readonly wardsMap: Record<string, string[]> = {
-    'Quận 1': ['Phường Bến Nghé', 'Phường Bến Thành', 'Phường Đa Kao', 'Phường Tân Định', 'Phường Phạm Ngũ Lão'],
-    'Quận 3': ['Phường Võ Thị Sáu', 'Phường 1', 'Phường 2', 'Phường 3', 'Phường 4'],
-    'TP. Thủ Đức (Quận 2)': ['Phường An Phú', 'Phường Thảo Điền', 'Phường An Khánh', 'Phường Bình An'],
-    'Quận 7': ['Phường Tân Phong', 'Phường Tân Phú', 'Phường Phú Mỹ', 'Phường Tân Thuận Đông'],
-    'Quận Bình Thạnh': ['Phường 19', 'Phường 22', 'Phường 25'],
-    'Quận Phú Nhuận': ['Phường 1', 'Phường 2', 'Phường 7'],
-    'Quận Hoàn Kiếm': ['Phường Tràng Tiền', 'Phường Lý Thái Tổ', 'Phường Hàng Bạc', 'Phường Cửa Nam'],
-    'Quận Ba Đình': ['Phường Điện Biên', 'Phường Quán Thánh', 'Phường Kim Mã'],
-    'Quận Tây Hồ': ['Phường Quảng An', 'Phường Xuân La', 'Phường Yên Phụ'],
-    'Quận Cầu Giấy': ['Phường Dịch Vọng', 'Phường Yên Hòa', 'Phường Trung Hòa'],
-    'Quận Đống Đa': ['Phường Ô Chợ Dừa', 'Phường Láng Hạ', 'Phường Cát Linh'],
-    'Quận Hải Châu': ['Phường Thạch Thang', 'Phường Hải Châu I', 'Phường Bình Thuận'],
-    'Quận Sơn Trà': ['Phường An Hải Bắc', 'Phường Phước Mỹ'],
-    'Quận Ngũ Hành Sơn': ['Phường Khuê Mỹ', 'Phường Mỹ An'],
-    'Quận Hồng Bàng': ['Phường Minh Khai', 'Phường Hoàng Văn Thụ'],
-    'Quận Ngô Quyền': ['Phường Lạc Viên', 'Phường Cầu Đất'],
-    'Quận Lê Chân': ['Phường An Biên', 'Phường Trại Cau'],
-  };
-
-  readonly currentDistricts = computed(() => {
-    return this.districtsMap[this.selectedProvince()] || ['Quận 1'];
-  });
-
-  readonly currentWards = computed(() => {
-    return this.wardsMap[this.selectedDistrict()] || ['Phường Bến Nghé'];
+  readonly currentWards = computed<string[]>(() => {
+    const prov = POST_MERGER_VIETNAM_LOCATIONS.find((p) => p.name === this.selectedProvince());
+    return prov ? prov.wards.map((w) => w.name) : [];
   });
 
   // Reactive Address Form
@@ -146,7 +114,6 @@ export class AddressesComponent {
     recipientName: ['', [Validators.required, Validators.minLength(2)]],
     phone: ['', [Validators.required, Validators.pattern(/^[0-9+() -]{9,15}$/)]],
     province: ['TP. Hồ Chí Minh', [Validators.required]],
-    district: ['Quận 1', [Validators.required]],
     ward: ['Phường Bến Nghé', [Validators.required]],
     streetAddress: ['', [Validators.required, Validators.minLength(5)]],
     handlingInstructions: [''],
@@ -173,27 +140,10 @@ export class AddressesComponent {
   onProvinceChange(event: Event): void {
     const val = (event.target as HTMLSelectElement).value;
     this.selectedProvince.set(val);
-    const firstDistrict = this.districtsMap[val]?.[0] || '';
-    this.selectedDistrict.set(firstDistrict);
-    const firstWard = this.wardsMap[firstDistrict]?.[0] || '';
+    const firstWard = this.currentWards()[0] || '';
 
     this.addressForm.patchValue({
       province: val,
-      district: firstDistrict,
-      ward: firstWard,
-    });
-  }
-
-  /**
-   * Thay đổi Quận / Huyện
-   */
-  onDistrictChange(event: Event): void {
-    const val = (event.target as HTMLSelectElement).value;
-    this.selectedDistrict.set(val);
-    const firstWard = this.wardsMap[val]?.[0] || '';
-
-    this.addressForm.patchValue({
-      district: val,
       ward: firstWard,
     });
   }
@@ -204,13 +154,11 @@ export class AddressesComponent {
   openAddAddressForm(): void {
     this.editingAddressId.set(null);
     this.selectedProvince.set('TP. Hồ Chí Minh');
-    this.selectedDistrict.set('Quận 1');
 
     this.addressForm.reset({
       recipientName: this.currentUser()?.name || '',
       phone: this.currentUser()?.phone || '',
       province: 'TP. Hồ Chí Minh',
-      district: 'Quận 1',
       ward: 'Phường Bến Nghé',
       streetAddress: '',
       handlingInstructions: '',
@@ -233,13 +181,11 @@ export class AddressesComponent {
 
     this.editingAddressId.set(addr.id);
     this.selectedProvince.set(addr.province);
-    this.selectedDistrict.set(addr.district);
 
     this.addressForm.patchValue({
       recipientName: addr.recipientName,
       phone: addr.phone.replace(/\*/g, '9'),
       province: addr.province,
-      district: addr.district,
       ward: addr.ward,
       streetAddress: addr.streetAddress,
       handlingInstructions: addr.handlingInstructions || '',
@@ -270,7 +216,7 @@ export class AddressesComponent {
     }
 
     const formVal = this.addressForm.value;
-    const fullAddr = `${formVal.streetAddress}, ${formVal.ward}, ${formVal.district}, ${formVal.province}`;
+    const fullAddr = `${formVal.streetAddress}, ${formVal.ward}, ${formVal.province}`;
     const targetId = this.editingAddressId();
     const willBeDefault = formVal.isDefault;
 
@@ -285,7 +231,6 @@ export class AddressesComponent {
               recipientName: formVal.recipientName,
               phone: formVal.phone,
               province: formVal.province,
-              district: formVal.district,
               ward: formVal.ward,
               streetAddress: formVal.streetAddress,
               fullAddress: fullAddr,
@@ -309,7 +254,6 @@ export class AddressesComponent {
         recipientName: formVal.recipientName,
         phone: formVal.phone,
         province: formVal.province,
-        district: formVal.district,
         ward: formVal.ward,
         streetAddress: formVal.streetAddress,
         fullAddress: fullAddr,
@@ -344,7 +288,6 @@ export class AddressesComponent {
         receiverPhone: formVal.phone,
         receiverAddress: fullAddr,
         province: formVal.province,
-        district: formVal.district,
         ward: formVal.ward,
         streetAddress: formVal.streetAddress,
         addressType: formVal.addressType,

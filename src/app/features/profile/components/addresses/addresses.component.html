@@ -236,8 +236,8 @@
         </div>
       </div>
 
-      <!-- Row 2: Location Dropdowns (Province, District, Ward) -->
-      <div class="profile-addresses__form-row profile-addresses__form-row--3cols">
+      <!-- Row 2: Location Dropdowns (Province, Ward - 2 levels) -->
+      <div class="profile-addresses__form-row profile-addresses__form-row--2cols">
         <div class="profile-addresses__form-group">
           <label class="profile-addresses__label" for="province">
             Tỉnh / Thành phố <span class="profile-addresses__required">*</span>
@@ -250,24 +250,6 @@
               (change)="onProvinceChange($event)">
               @for (prov of provinces; track prov) {
                 <option [value]="prov">{{ prov }}</option>
-              }
-            </select>
-            <span class="material-symbols-outlined profile-addresses__select-icon" aria-hidden="true">expand_more</span>
-          </div>
-        </div>
-
-        <div class="profile-addresses__form-group">
-          <label class="profile-addresses__label" for="district">
-            Quận / Huyện <span class="profile-addresses__required">*</span>
-          </label>
-          <div class="profile-addresses__select-wrap">
-            <select
-              id="district"
-              class="profile-addresses__select"
-              formControlName="district"
-              (change)="onDistrictChange($event)">
-              @for (dist of currentDistricts(); track dist) {
-                <option [value]="dist">{{ dist }}</option>
               }
             </select>
             <span class="material-symbols-outlined profile-addresses__select-icon" aria-hidden="true">expand_more</span>

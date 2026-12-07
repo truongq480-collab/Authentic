@@ -250,7 +250,7 @@ export class CustomersComponent implements OnInit {
       const addressSet = new Set<string>();
 
       for (const o of custOrders) {
-        const addr = [o.customer?.shippingAddress, o.customer?.district, o.customer?.city]
+        const addr = [o.customer?.shippingAddress, o.customer?.city]
           .filter((x) => Boolean(x && x.trim()))
           .join(', ');
         if (addr) addressSet.add(addr);
@@ -333,7 +333,7 @@ export class CustomersComponent implements OnInit {
 
       const metrics = buildMetricsFromOrders(custOrders);
       const userAddresses = (u.addresses || [])
-        .map((a) => [a.street, a.ward, a.district, a.city].filter(Boolean).join(', '))
+        .map((a) => [a.street, a.ward, a.city].filter(Boolean).join(', '))
         .filter(Boolean);
       const mergedAddresses = Array.from(new Set([...userAddresses, ...metrics.addresses]));
 

@@ -93,7 +93,6 @@ export interface CustomerOrderInfo {
   phone: string;
   email?: string;
   shippingAddress?: string;
-  district?: string;
   city?: string;
   customerNote?: string;
 }

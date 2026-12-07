@@ -201,42 +201,20 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   // --- BỘ LỌC ĐỊA CHỈ 2 CẤP (TỈNH / THÀNH PHỐ -> PHƯỜNG / XÃ SAU SÁP NHẬP) ---
   readonly provinces = signal<AdministrativeProvince[]>(POST_MERGER_VIETNAM_LOCATIONS);
   readonly selectedProvince = signal<string>('TP. Hồ Chí Minh');
-  readonly selectedDistrict = signal<string>('');
   readonly selectedWard = signal<string>('Phường Bến Nghé');
 
   /**
-   * Danh sách toàn bộ Phường / Xã trực thuộc Tỉnh / Thành phố đang chọn (gộp 2 cấp).
-   * Tự động kèm tên khu vực trong ngoặc nếu có tên phường trùng nhau trong cùng tỉnh.
+   * Danh sách toàn bộ Phường / Xã trực thuộc Tỉnh / Thành phố đang chọn (2 cấp).
    */
   readonly availableWards = computed<CheckoutWardOption[]>(() => {
     const prov = this.provinces().find((p) => p.name === this.selectedProvince());
     if (!prov) return [];
 
-    const nameCount = new Map<string, number>();
-    for (const dist of prov.districts) {
-      for (const w of dist.wards) {
-        nameCount.set(w.name, (nameCount.get(w.name) || 0) + 1);
-      }
-    }
-
-    const options: CheckoutWardOption[] = [];
-    for (const dist of prov.districts) {
-      for (const w of dist.wards) {
-        const isDup = (nameCount.get(w.name) || 0) > 1;
-        const suffix = isDup
-          ? ` (${dist.name})`
-          : w.legacyHint
-            ? ` (${w.legacyHint})`
-            : '';
-        options.push({
-          code: `${dist.code}-${w.code}`,
-          name: isDup ? `${w.name}, ${dist.name}` : w.name,
-          label: `${w.name}${suffix}`,
-          districtName: dist.name,
-        });
-      }
-    }
-    return options;
+    return prov.wards.map((w) => ({
+      code: w.code,
+      name: w.name,
+      label: w.legacyHint ? `${w.name} (${w.legacyHint})` : w.name,
+    }));
   });
 
   readonly detailedAddress = signal<string>('');
@@ -529,7 +507,6 @@ export class CheckoutComponent implements OnInit, OnDestroy {
               recipientName: d.receiverName || d.recipientName || '',
               phone: d.receiverPhone || d.phone || '',
               province: d.province || '',
-              district: d.district || '',
               ward: d.ward || '',
               streetAddress: d.streetAddress || '',
               fullAddress: d.receiverAddress || d.fullAddress || '',
@@ -640,7 +617,6 @@ export class CheckoutComponent implements OnInit, OnDestroy {
           receiverPhone,
           receiverAddress: fullAddr,
           province: this.selectedProvince(),
-          district: this.selectedDistrict(),
           ward: this.selectedWard(),
           streetAddress: street,
           addressType: 'home',
@@ -656,7 +632,6 @@ export class CheckoutComponent implements OnInit, OnDestroy {
             recipientName: res.data.receiverName || receiverName,
             phone: res.data.receiverPhone || receiverPhone,
             province: res.data.province || this.selectedProvince(),
-            district: res.data.district || this.selectedDistrict(),
             ward: res.data.ward || this.selectedWard(),
             streetAddress: res.data.streetAddress || street,
             fullAddress: res.data.receiverAddress || fullAddr,
@@ -691,9 +666,6 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     if (user?.email) this.email.set(user.email);
     if (addr.province) {
       this.selectedProvince.set(addr.province);
-    }
-    if (addr.district) {
-      this.selectedDistrict.set(addr.district);
     }
     if (addr.ward) {
       this.selectedWard.set(addr.ward);

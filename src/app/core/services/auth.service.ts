@@ -33,7 +33,6 @@ export interface UserProfile {
   addresses?: Array<{
     street?: string;
     ward?: string;
-    district?: string;
     city?: string;
     address?: string;
   }>;

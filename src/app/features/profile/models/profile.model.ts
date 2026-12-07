@@ -40,7 +40,6 @@ export interface UserAddressItem {
   recipientName: string;
   phone: string;
   province: string;
-  district: string;
   ward: string;
   streetAddress: string;
   fullAddress: string;
@@ -59,10 +58,9 @@ export const SALON_FLAGSHIP_ADDRESS: UserAddressItem = {
   recipientName: 'Salon Privé Flagship Boutique Quận 1',
   phone: '1800 6828',
   province: 'TP. Hồ Chí Minh',
-  district: 'Quận 1',
   ward: 'Phường Bến Nghé',
   streetAddress: 'Số 72 Lê Lợi',
-  fullAddress: 'Số 72 Lê Lợi, Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh',
+  fullAddress: 'Số 72 Lê Lợi, Phường Bến Nghé, TP. Hồ Chí Minh',
   addressType: 'salon',
   isDefault: false,
   isSalonPickup: true,

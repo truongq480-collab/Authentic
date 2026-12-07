@@ -35,7 +35,6 @@ export interface ServerShippingAddressDto {
   receiverAddress?: string;
   fullAddress?: string;
   province?: string;
-  district?: string;
   ward?: string;
   streetAddress?: string;
   addressType?: 'home' | 'office' | 'boutique' | string;

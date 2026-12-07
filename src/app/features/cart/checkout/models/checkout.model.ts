@@ -10,7 +10,6 @@ export interface CheckoutWardOption {
   code: string;
   name: string;
   label: string;
-  districtName: string;
 }
 
 export interface CheckoutProductGroup {

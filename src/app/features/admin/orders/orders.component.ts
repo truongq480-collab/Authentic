@@ -240,7 +240,7 @@ export class OrdersComponent implements OnInit {
       const itemsSummary =
         items.map((i) => `${i.quantity}× ${i.productName} (${i.volumeMl}ml)`).join(', ') || 'Đơn hàng Authentic';
 
-      const addressParts = [order.customer?.shippingAddress, order.customer?.district, order.customer?.city].filter(
+      const addressParts = [order.customer?.shippingAddress, order.customer?.city].filter(
         (part) => Boolean(part && part.trim())
       );
 
