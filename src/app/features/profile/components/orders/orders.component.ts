@@ -264,7 +264,7 @@ export class OrdersComponent implements OnInit {
       CANCELLED: 'Đã hủy',
     };
 
-    const liveId = filter === 'all' ? this.liveTrackingOrder()?.id : undefined;
+    const liveId = filter === 'all' ? (this.activeTrackingOrder()?.orderId || this.activeTrackingOrder()?.id) : undefined;
 
     return this.userOrders()
       .filter((o) => {
