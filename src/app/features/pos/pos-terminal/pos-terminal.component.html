@@ -114,7 +114,7 @@
   <!-- B & C. KHU VỰC LÀM VIỆC 2 CỘT (65% SẢN PHẨM | 35% GIỎ HÀNG & K80)      -->
   <!-- ======================================================================= -->
   <main class="pos-workspace">
-    <!-- ==================== B. CỘT TRÁI (~65%): SẢN PHẨM ==================== -->
+    <!-- ==================== B. CỘT TRÁI (75%): SẢN PHẨM ==================== -->
     <section class="pos-catalog" aria-label="Danh mục nước hoa và tồn kho">
       <!-- B1. Thanh lọc nhanh 1 hàng duy nhất -->
       <div class="pos-filter-bar">
@@ -295,7 +295,7 @@
       </div>
     </section>
 
-    <!-- =================== C. CỘT PHẢI (~35%): ĐƠN HÀNG & THANH TOÁN =================== -->
+    <!-- =================== C. CỘT PHẢI (25%): ĐƠN HÀNG & THANH TOÁN =================== -->
     <aside class="pos-checkout" aria-label="Giỏ hàng và thanh toán quầy POS">
       <!-- C1. Khách hàng (Tìm kiếm thật + nút '+' tạo khách nhanh) -->
       <div class="pos-customer">
@@ -546,7 +546,7 @@
             [class.pos-pay-btn--active]="payMethod() === 'qr'"
             (click)="setPaymentMethod('qr')"
           >
-            Chuyển khoản QR
+            CK / VietQR
           </button>
           <button
             type="button"
@@ -648,7 +648,7 @@
               {{ isSubmitting() ? 'progress_activity' : 'print' }}
             </span>
             <span>
-              {{ isSubmitting() ? 'Đang lưu đơn...' : 'Thanh toán & In Bill K80' }}
+              {{ isSubmitting() ? 'Đang lưu...' : 'Thanh toán & In K80' }}
             </span>
             <kbd class="pos-btn-pay__kbd">F9</kbd>
           </button>

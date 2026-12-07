@@ -327,7 +327,7 @@
 }
 
 // ==============================================================================
-// MAIN WORKSPACE: 65% LEFT CATALOG | 35% RIGHT CHECKOUT
+// MAIN WORKSPACE: 75% LEFT CATALOG | 25% RIGHT CHECKOUT
 // ==============================================================================
 .pos-workspace {
   flex: 1;
@@ -337,10 +337,10 @@
 }
 
 // ==============================================================================
-// B. LEFT COLUMN (~65%): 1-ROW FILTER BAR + 3-COL PRODUCT GRID
+// B. LEFT COLUMN (75%): 1-ROW FILTER BAR + 3-4 COL PRODUCT GRID
 // ==============================================================================
 .pos-catalog {
-  width: 65%;
+  width: 75%;
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -461,10 +461,14 @@
 
 .pos-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
 
-  @media (max-width: 1280px) {
+  @media (max-width: 1439px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  @media (max-width: 1120px) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -672,11 +676,11 @@
 }
 
 // ==============================================================================
-// C. RIGHT COLUMN (~35%): CUSTOMER + CART + SUMMARY & PAYMENT
+// C. RIGHT COLUMN (25%): CUSTOMER + CART + SUMMARY & PAYMENT
 // ==============================================================================
 .pos-checkout {
-  width: 35%;
-  min-width: 360px;
+  width: 25%;
+  min-width: 310px;
   height: 100%;
   display: flex;
   flex-direction: column;
@@ -686,7 +690,7 @@
 
 .pos-customer {
   flex-shrink: 0;
-  padding: 12px 16px;
+  padding: 10px 12px;
   background-color: $color-surface-low;
   border-bottom: 1px solid $color-surface-dim;
 
@@ -777,15 +781,15 @@
 
   &__btn-add {
     height: 36px;
-    padding: 0 11px;
+    padding: 0 9px;
     background-color: $color-obsidian;
     border: 1px solid $color-obsidian;
     color: $color-surface-lowest;
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 600;
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: 4px;
     flex-shrink: 0;
     cursor: pointer;
     transition: $transition-fast;
@@ -872,7 +876,7 @@
 
   &__header {
     flex-shrink: 0;
-    padding: 8px 16px;
+    padding: 8px 12px;
     border-bottom: 1px solid $color-surface-container;
     display: flex;
     align-items: center;
@@ -901,7 +905,7 @@
     flex: 1;
     min-height: 0;
     overflow-y: auto;
-    padding: 0 16px;
+    padding: 0 12px;
     scrollbar-width: thin;
     scrollbar-color: rgba(22, 20, 18, 0.22) transparent;
   }
@@ -1136,10 +1140,10 @@
   flex-shrink: 0;
   background-color: $color-surface;
   border-top: 2px solid $color-obsidian;
-  padding: 12px 16px 14px;
+  padding: 10px 12px 12px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 .pos-voucher-row {
@@ -1266,12 +1270,14 @@
 }
 
 .pos-pay-btn {
-  height: 36px;
+  height: 34px;
+  padding: 0 4px;
   background-color: $color-surface-lowest;
   border: 1px solid $color-surface-dim;
   color: $text-secondary;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
   transition: $transition-fast;
 
@@ -1313,15 +1319,15 @@
   }
 
   &__input {
-    width: 150px;
-    height: 32px;
+    width: 132px;
+    height: 30px;
     text-align: right;
-    padding: 0 10px;
+    padding: 0 8px;
     background-color: $color-surface;
     border: 1px solid $color-surface-dim;
     font-family: $font-mono;
     font-variant-numeric: tabular-nums;
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 700;
 
     &:focus {
@@ -1434,18 +1440,19 @@
 
 .pos-action-row {
   display: grid;
-  grid-template-columns: 106px 1fr;
-  gap: 8px;
+  grid-template-columns: 82px 1fr;
+  gap: 6px;
 }
 
 .pos-btn-cancel {
-  height: 46px;
-  padding: 0 12px;
+  height: 44px;
+  padding: 0 8px;
   background-color: $color-surface-lowest;
   border: 1px solid $color-surface-dim;
   color: $text-secondary;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
   transition: $transition-fast;
 
@@ -1462,19 +1469,20 @@
 }
 
 .pos-btn-pay {
-  height: 46px;
-  padding: 0 16px;
+  height: 44px;
+  padding: 0 10px;
   background-color: $color-primary;
   border: 1px solid $color-primary;
   color: $color-surface-lowest;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
   text-transform: uppercase;
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 6px;
   cursor: pointer;
   transition: $transition-fast;
 
