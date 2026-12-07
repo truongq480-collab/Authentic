@@ -25,13 +25,15 @@
   <header class="profile-waybill-section__header">
     <div class="profile-waybill-section__badge-live">
       <span class="material-symbols-outlined" aria-hidden="true">
-        {{ normalizedActiveStatus() === 'CANCELLED' ? 'cancel' : normalizedActiveStatus() === 'COMPLETED' ? 'verified' : 'local_shipping' }}
+        {{ normalizedActiveStatus() === 'CANCELLED' ? 'cancel' : isActiveOrderCompleted() ? 'verified' : 'local_shipping' }}
       </span>
       <span>
-        @if (normalizedActiveStatus() === 'COMPLETED') {
-          Đơn Hàng Đã Giao Thành Công
+        @if (isActiveOrderCompleted()) {
+          Đơn Hàng Đã Hoàn Tất
         } @else if (normalizedActiveStatus() === 'CANCELLED') {
           Đơn Hàng Gần Nhất (Đã Hủy)
+        } @else if (normalizedActiveStatus() === 'COMPLETED') {
+          Đã Giao Hàng &bull; Chờ Xác Nhận Thanh Toán
         } @else {
           Theo Dõi Đơn Hàng Thời Gian Thực
         }
@@ -44,13 +46,18 @@
           Khởi tạo: {{ order.createdAt | date:'dd/MM/yyyy HH:mm' }} &bull; Đơn vị: {{ order.carrierName || 'Giao Hàng Hỏa Tốc Bảo Ôn' }}
         </p>
       </div>
-      @if (normalizedActiveStatus() === 'COMPLETED') {
+      @if (isActiveOrderCompleted()) {
       <div class="profile-waybill-section__eta-badge profile-waybill-section__eta-badge--done">
         <span>Hoàn tất</span>
       </div>
       } @else if (normalizedActiveStatus() === 'CANCELLED') {
       <div class="profile-waybill-section__eta-badge profile-waybill-section__eta-badge--cancelled">
         <span>Đã hủy</span>
+      </div>
+      } @else if (normalizedActiveStatus() === 'COMPLETED') {
+      <div class="profile-waybill-section__eta-badge">
+        <span class="profile-waybill-section__eta-pulse"></span>
+        <span>Đã giao &bull; Chờ nhận tiền</span>
       </div>
       } @else {
       <div class="profile-waybill-section__eta-badge">

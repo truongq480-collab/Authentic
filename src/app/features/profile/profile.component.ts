@@ -25,7 +25,7 @@ import { AuthService, UserProfile } from '../../core/services/auth.service';
 import { CartService } from '../../core/services/cart.service';
 import { ApiService } from '../../core/services/api.service';
 import { WishlistService } from '../../core/services/wishlist.service';
-import { Order, normalizeOrderStatus } from '../../core/models/order.model';
+import { Order, normalizeOrderStatus, isOrderFullyCompleted } from '../../core/models/order.model';
 import { CurrencyVndPipe } from '../../shared/pipes/currency-vnd.pipe';
 import { PerfumeVolumePipe } from '../../shared/pipes/perfume-volume.pipe';
 import { ProfileTab, WishlistItem, ActiveDevice } from './models/profile.model';
@@ -126,10 +126,10 @@ export class ProfileComponent implements OnInit {
       case 'ACTIVE':
         return orders.filter((o) => {
           const st = normalizeOrderStatus(o.status);
-          return st !== 'COMPLETED' && st !== 'CANCELLED';
+          return !isOrderFullyCompleted(o) && st !== 'CANCELLED';
         });
       case 'COMPLETED':
-        return orders.filter((o) => normalizeOrderStatus(o.status) === 'COMPLETED');
+        return orders.filter((o) => isOrderFullyCompleted(o));
       default:
         return orders;
     }
@@ -139,13 +139,13 @@ export class ProfileComponent implements OnInit {
   readonly activeOrdersCount = computed<number>(() => {
     return this.userOrders().filter((o) => {
       const st = normalizeOrderStatus(o.status);
-      return st !== 'COMPLETED' && st !== 'CANCELLED';
+      return !isOrderFullyCompleted(o) && st !== 'CANCELLED';
     }).length;
   });
 
-  /** Số lượng đơn đã hoàn tất */
+  /** Số lượng đơn đã hoàn tất (chỉ khi đã nhận đủ tiền PAID và giao hàng thành công) */
   readonly completedOrdersCount = computed<number>(() => {
-    return this.userOrders().filter((o) => normalizeOrderStatus(o.status) === 'COMPLETED').length;
+    return this.userOrders().filter((o) => isOrderFullyCompleted(o)).length;
   });
 
   /** Đơn hàng đang được xem theo dõi chi tiết (Active Order / Waybill) */
@@ -160,11 +160,11 @@ export class ProfileComponent implements OnInit {
     // Ưu tiên chọn đơn đang hoạt động gần nhất (không bị hủy / chưa hoàn tất), sau đó mới tới đơn hoàn tất gần nhất
     const activeCandidate = orders.find((o) => {
       const st = normalizeOrderStatus(o.status);
-      return st !== 'CANCELLED' && st !== 'COMPLETED';
+      return st !== 'CANCELLED' && !isOrderFullyCompleted(o);
     });
     if (activeCandidate) return activeCandidate;
 
-    const completedCandidate = orders.find((o) => normalizeOrderStatus(o.status) === 'COMPLETED');
+    const completedCandidate = orders.find((o) => isOrderFullyCompleted(o));
     return completedCandidate || orders[0];
   });
 

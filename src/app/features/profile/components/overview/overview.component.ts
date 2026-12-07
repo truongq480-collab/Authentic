@@ -9,7 +9,7 @@ import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { UserProfile } from '../../../../core/services/auth.service';
-import { Order, normalizeOrderStatus } from '../../../../core/models/order.model';
+import { Order, normalizeOrderStatus, isOrderFullyCompleted } from '../../../../core/models/order.model';
 import { WishlistItem, ActiveDevice, ProfileTab } from '../../models/profile.model';
 import { CurrencyVndPipe } from '../../../../shared/pipes/currency-vnd.pipe';
 import { PerfumeVolumePipe } from '../../../../shared/pipes/perfume-volume.pipe';
@@ -88,13 +88,17 @@ export class OverviewComponent {
     return order ? normalizeOrderStatus(order.status) : null;
   });
 
+  /** Chỉ tính là Hoàn tất khi đồng thời đã giao thành công (COMPLETED) VÀ đã nhận đủ tiền (PAID) */
+  readonly isActiveOrderCompleted = computed<boolean>(() => isOrderFullyCompleted(this.activeOrder()));
+
   /**
-   * Kiểm tra bước trong Stepper 5 bước đã hoàn tất hay chưa dựa theo trạng thái đơn hàng thực tế
+   * Kiểm tra bước trong Stepper 5 bước đã hoàn tất hay chưa dựa theo trạng thái đơn hàng & thanh toán thực tế
    */
   isStepCompleted(stepNum: number): boolean {
     const status = this.normalizedActiveStatus();
     if (!status || status === 'CANCELLED') return false;
-    if (status === 'COMPLETED') return true;
+    if (this.isActiveOrderCompleted()) return true;
+    if (status === 'COMPLETED') return stepNum <= 3; // Đã giao nhưng chưa nhận tiền -> Bước 4 đang chờ chốt tiền
     if (status === 'SHIPPING') return stepNum <= 2;
     if (status === 'CONFIRMED') return stepNum <= 1;
     return false;
@@ -105,7 +109,8 @@ export class OverviewComponent {
    */
   isStepActive(stepNum: number): boolean {
     const status = this.normalizedActiveStatus();
-    if (!status || status === 'CANCELLED' || status === 'COMPLETED') return false;
+    if (!status || status === 'CANCELLED' || this.isActiveOrderCompleted()) return false;
+    if (status === 'COMPLETED') return stepNum === 4;
     if (status === 'SHIPPING') return stepNum === 3;
     if (status === 'CONFIRMED') return stepNum === 2;
     return stepNum === 1;

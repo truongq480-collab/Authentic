@@ -333,18 +333,33 @@ describe('OrderService - Xác thực tính toán tiền đơn hàng (Cart Calcul
     ).rejects.toThrow('Chỉ có thể hoàn tiền cho đơn hàng đã thanh toán');
   });
 
-  it('phải tự động chuyển paymentStatus sang PAID khi xác nhận giao thành công (COMPLETED) đơn UNPAID', async () => {
-    const mockSave = vi.fn().mockResolvedValue(true);
+  it('phải chặn chuyển sang COMPLETED nếu đơn chưa nhận đủ tiền (UNPAID) cho cả QR lẫn COD', async () => {
     const mockOrder: any = {
       id: 'ORD-ONL-20261122-004',
       status: 'SHIPPING',
       paymentStatus: 'UNPAID',
       items: [],
+      save: vi.fn(),
+    };
+    vi.spyOn(OrderModel, 'findOne').mockResolvedValue(mockOrder);
+
+    await expect(
+      service.updateOrderStatus('ORD-ONL-20261122-004', { status: 'COMPLETED' })
+    ).rejects.toThrow('Chỉ có thể hoàn thành đơn hàng khi đã nhận đủ tiền (PAID)');
+  });
+
+  it('cho phép chuyển sang COMPLETED khi đã xác nhận nhận đủ tiền (PAID) và giao hàng thành công', async () => {
+    const mockSave = vi.fn().mockResolvedValue(true);
+    const mockOrder: any = {
+      id: 'ORD-ONL-20261122-005',
+      status: 'SHIPPING',
+      paymentStatus: 'PAID',
+      items: [],
       save: mockSave,
     };
     vi.spyOn(OrderModel, 'findOne').mockResolvedValue(mockOrder);
 
-    const updated = await service.updateOrderStatus('ORD-ONL-20261122-004', { status: 'COMPLETED' });
+    const updated = await service.updateOrderStatus('ORD-ONL-20261122-005', { status: 'COMPLETED' });
     expect(updated.status).toBe('COMPLETED');
     expect(updated.paymentStatus).toBe('PAID');
     expect(mockSave).toHaveBeenCalledTimes(1);

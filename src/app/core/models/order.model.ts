@@ -199,3 +199,13 @@ export interface GiftPackagingSelection {
   /** Phong cách mực viết: Nhũ vàng hoàng gia hoặc Mực nâu cổ điển */
   cardCalligraphyStyle?: CalligraphyStyle;
 }
+
+
+/**
+ * Quy tắc nghiệp vụ bắt buộc (QR & COD):
+ * Chỉ tính đơn hàng đã HOÀN TẤT khi đồng thời đã giao hàng thành công (COMPLETED) VÀ đã nhận đủ tiền (PAID).
+ */
+export function isOrderFullyCompleted(order?: { status?: string; paymentStatus?: string } | null): boolean {
+  if (!order) return false;
+  return normalizeOrderStatus(order.status) === 'COMPLETED' && order.paymentStatus === 'PAID';
+}

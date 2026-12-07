@@ -469,13 +469,19 @@ export class OrderService {
       }
     }
 
+    const effectivePayment = payload.paymentStatus || prevPayment;
+    if (nextStatus === 'COMPLETED' && prevStatus !== 'COMPLETED' && effectivePayment !== 'PAID') {
+      throw new AppError(
+        400,
+        'Chỉ có thể hoàn thành đơn hàng khi đã nhận đủ tiền (PAID) và giao hàng thành công.'
+      );
+    }
+
     if (payload.status) {
       order.status = nextStatus;
     }
     if (payload.paymentStatus) {
       order.paymentStatus = payload.paymentStatus;
-    } else if (nextStatus === 'COMPLETED' && prevPayment === 'UNPAID') {
-      order.paymentStatus = 'PAID';
     }
     if (payload.cancelReason !== undefined) {
       order.cancelReason = payload.cancelReason.trim() || undefined;

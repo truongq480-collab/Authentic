@@ -201,9 +201,12 @@ export class OrdersComponent implements OnInit {
       } else if (canonicalStatus === 'SHIPPING') {
         statusKey = 'shipping';
         statusLabel = 'Đang giao hàng';
-      } else if (canonicalStatus === 'COMPLETED') {
+      } else if (canonicalStatus === 'COMPLETED' && paymentStatus === 'PAID') {
         statusKey = 'completed';
-        statusLabel = 'Đã hoàn thành';
+        statusLabel = 'Hoàn tất';
+      } else if (canonicalStatus === 'COMPLETED') {
+        statusKey = 'shipping';
+        statusLabel = 'Đã giao · Chờ nhận tiền';
       } else if (canonicalStatus === 'CANCELLED') {
         statusKey = 'cancelled';
         statusLabel = 'Đã hủy';
@@ -250,11 +253,13 @@ export class OrdersComponent implements OnInit {
           ? 1
           : statusKey === 'preparing'
             ? 2
-            : statusKey === 'shipping'
-              ? 3
-              : statusKey === 'completed'
-                ? 4
-                : 0;
+            : canonicalStatus === 'COMPLETED' && paymentStatus !== 'PAID'
+              ? 4
+              : statusKey === 'shipping'
+                ? 3
+                : statusKey === 'completed'
+                  ? 5
+                  : 0;
 
       return {
         id: order.id,
@@ -489,10 +494,16 @@ export class OrdersComponent implements OnInit {
         `Đơn ${order.code} đã bàn giao vận chuyển → Đang giao hàng (SHIPPING).`
       );
     } else if (order.statusKey === 'shipping') {
+      if (order.paymentStatus !== 'PAID') {
+        this.showToast(
+          `Chưa thể hoàn tất đơn ${order.code}: vui lòng xác nhận Đã nhận tiền (PAID) trước khi chốt hoàn tất (áp dụng cho cả QR & COD).`
+        );
+        return;
+      }
       this.updateOrderWorkflow(
         order,
-        { status: 'COMPLETED', paymentStatus: order.paymentStatus === 'UNPAID' ? 'PAID' : order.paymentStatus },
-        `Đơn ${order.code} đã giao thành công (COMPLETED)! Khách hàng đã có thể gửi đánh giá sản phẩm.`
+        { status: 'COMPLETED' },
+        `Đơn ${order.code} đã nhận đủ tiền và giao hàng thành công → Hoàn tất!`
       );
     }
   }

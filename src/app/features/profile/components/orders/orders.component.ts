@@ -19,7 +19,7 @@ import { CartService } from '../../../../core/services/cart.service';
 import { ApiService } from '../../../../core/services/api.service';
 import { AuthService } from '../../../../core/services/auth.service';
 import { CurrencyVndPipe } from '../../../../shared/pipes/currency-vnd.pipe';
-import { Order, normalizeOrderStatus } from '../../../../core/models/order.model';
+import { Order, normalizeOrderStatus, isOrderFullyCompleted } from '../../../../core/models/order.model';
 import type {
   OrderStatusFilter,
   OrderTrackingStep,
@@ -134,10 +134,14 @@ export class OrdersComponent implements OnInit {
     () => this.userOrders().filter((o) => normalizeOrderStatus(o.status) === 'CONFIRMED').length
   );
   readonly shippingCount = computed<number>(
-    () => this.userOrders().filter((o) => normalizeOrderStatus(o.status) === 'SHIPPING').length
+    () =>
+      this.userOrders().filter((o) => {
+        const st = normalizeOrderStatus(o.status);
+        return st === 'SHIPPING' || (st === 'COMPLETED' && !isOrderFullyCompleted(o));
+      }).length
   );
   readonly completedCount = computed<number>(
-    () => this.userOrders().filter((o) => normalizeOrderStatus(o.status) === 'COMPLETED').length
+    () => this.userOrders().filter((o) => isOrderFullyCompleted(o)).length
   );
   readonly cancelledCount = computed<number>(
     () => this.userOrders().filter((o) => normalizeOrderStatus(o.status) === 'CANCELLED').length
@@ -173,8 +177,9 @@ export class OrdersComponent implements OnInit {
       : 'Vừa xong';
 
     const status = normalizeOrderStatus(active.status);
+    const fullyDone = isOrderFullyCompleted(active);
     const activeStepNum =
-      status === 'COMPLETED' ? 6 : status === 'SHIPPING' ? 3 : status === 'CONFIRMED' ? 2 : 1;
+      fullyDone ? 6 : status === 'COMPLETED' ? 4 : status === 'SHIPPING' ? 3 : status === 'CONFIRMED' ? 2 : 1;
 
     const stepDefs: Array<{ step: number; label: string; icon: string }> = [
       { step: 1, label: 'Chờ xác nhận', icon: 'receipt_long' },
@@ -262,17 +267,19 @@ export class OrdersComponent implements OnInit {
     return this.userOrders()
       .filter((o) => {
         const st = normalizeOrderStatus(o.status);
+        const fullyDone = isOrderFullyCompleted(o);
         if (filter === 'pending') return st === 'PENDING';
         if (filter === 'lab') return st === 'CONFIRMED';
-        if (filter === 'shipping') return st === 'SHIPPING';
-        if (filter === 'completed') return st === 'COMPLETED';
+        if (filter === 'shipping') return st === 'SHIPPING' || (st === 'COMPLETED' && !fullyDone);
+        if (filter === 'completed') return fullyDone;
         if (filter === 'cancelled') return st === 'CANCELLED';
-        // Với 'all', hiển thị các đơn không phải COMPLETED (COMPLETED có section riêng bên dưới)
-        return st !== 'COMPLETED';
+        // Với 'all', hiển thị các đơn chưa hoàn tất (đơn hoàn tất cả giao + nhận tiền có section riêng bên dưới)
+        return !fullyDone;
       })
       .map<ProfileOrderCardView>((o) => {
         const st = normalizeOrderStatus(o.status);
         const paymentStatus = o.paymentStatus || 'UNPAID';
+        const fullyDone = isOrderFullyCompleted(o);
         const paymentStatusLabel =
           paymentStatus === 'PAID'
             ? 'Đã thanh toán'
@@ -284,7 +291,7 @@ export class OrdersComponent implements OnInit {
           orderCode: o.orderCode || o.id,
           createdDate: o.createdAt ? new Date(o.createdAt).toLocaleDateString('vi-VN') : 'Gần đây',
           status: st,
-          statusLabel: statusLabelMap[st],
+          statusLabel: st === 'COMPLETED' && !fullyDone ? 'Đã giao · Chờ nhận tiền' : statusLabelMap[st],
           paymentStatus,
           paymentStatusLabel,
           paymentMethodLabel: o.paymentMethod || 'COD',
@@ -331,7 +338,7 @@ export class OrdersComponent implements OnInit {
   readonly completedOrders = computed<CompletedArchiveOrder[]>(() => {
     const list: CompletedArchiveOrder[] = [];
     const orders = this.userOrders();
-    const completed = orders.filter((o) => normalizeOrderStatus(o.status) === 'COMPLETED');
+    const completed = orders.filter((o) => isOrderFullyCompleted(o));
     for (const o of completed) {
       const paymentStatus = o.paymentStatus || 'PAID';
       const paymentStatusLabel =
