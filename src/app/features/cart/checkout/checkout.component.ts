@@ -31,13 +31,17 @@ import {
 } from './models/checkout.model';
 import { CartItem } from '../../../core/models/cart.model';
 import { CheckoutQrModalComponent } from './components/checkout-qr-modal/checkout-qr-modal.component';
+import {
+  SearchableSelectComponent,
+  type SearchableSelectOption,
+} from '../../../shared/components/searchable-select/searchable-select.component';
 
 export { CARD_OCCASION_PRESETS };
 export type { CardOccasionPreset };
 
 @Component({
   selector: 'app-checkout',
-  imports: [CommonModule, FormsModule, RouterLink, CurrencyVndPipe, CheckoutQrModalComponent],
+  imports: [CommonModule, FormsModule, RouterLink, CurrencyVndPipe, CheckoutQrModalComponent, SearchableSelectComponent],
   templateUrl: './checkout.component.html',
   styleUrl: './checkout.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -202,6 +206,14 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   readonly provinces = this.locationService.provinces;
   readonly selectedProvince = signal<string>('Thành phố Hồ Chí Minh');
   readonly selectedWard = signal<string>('Phường Bến Nghé');
+
+  readonly provinceOptions = computed<SearchableSelectOption[]>(() =>
+    this.provinces().map((p) => ({ value: p.name, label: p.name }))
+  );
+
+  readonly wardOptions = computed<SearchableSelectOption[]>(() =>
+    this.availableWards().map((w) => ({ value: w.name, label: w.label }))
+  );
 
   /**
    * Danh sách toàn bộ Phường / Xã trực thuộc Tỉnh / Thành phố đang chọn (2 cấp).

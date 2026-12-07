@@ -15,6 +15,10 @@ import { StorageService } from '../../../../core/services/storage.service';
 import { LocationService } from '../../../../core/services/location.service';
 import { UserAddressItem, AddressType } from '../../models/profile.model';
 import { ServerShippingAddressDto } from '../../../../core/models/user.model';
+import {
+  SearchableSelectComponent,
+  type SearchableSelectOption,
+} from '../../../../shared/components/searchable-select/searchable-select.component';
 
 export interface SalonPickupBooking {
   salonName: string;
@@ -27,7 +31,7 @@ export interface SalonPickupBooking {
 
 @Component({
   selector: 'app-profile-addresses',
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, SearchableSelectComponent],
   templateUrl: './addresses.component.html',
   styleUrl: './addresses.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -112,6 +116,16 @@ export class AddressesComponent {
     return prov ? prov.wards.map((w) => w.name) : [];
   });
 
+  readonly provinceOptions = computed<SearchableSelectOption[]>(() =>
+    this.provinces().map((p) => ({ value: p, label: p }))
+  );
+
+  readonly wardOptions = computed<SearchableSelectOption[]>(() =>
+    this.currentWards().map((w) => ({ value: w, label: w }))
+  );
+
+  readonly selectedWard = signal<string>('Phường Bến Nghé');
+
   // Reactive Address Form
   readonly addressForm: FormGroup = this.fb.group({
     recipientName: ['', [Validators.required, Validators.minLength(2)]],
@@ -140,10 +154,10 @@ export class AddressesComponent {
   /**
    * Thay đổi Tỉnh / Thành phố
    */
-  onProvinceChange(event: Event): void {
-    const val = (event.target as HTMLSelectElement).value;
+  onProvinceChange(val: string): void {
     this.selectedProvince.set(val);
     const firstWard = this.currentWards()[0] || '';
+    this.selectedWard.set(firstWard);
 
     this.addressForm.patchValue({
       province: val,
@@ -151,12 +165,18 @@ export class AddressesComponent {
     });
   }
 
+  onWardChange(val: string): void {
+    this.selectedWard.set(val);
+    this.addressForm.patchValue({ ward: val });
+  }
+
   /**
    * Mở form thêm địa chỉ mới
    */
   openAddAddressForm(): void {
     this.editingAddressId.set(null);
-    this.selectedProvince.set('TP. Hồ Chí Minh');
+    this.selectedProvince.set('Thành phố Hồ Chí Minh');
+    this.selectedWard.set('Phường Bến Nghé');
 
     this.addressForm.reset({
       recipientName: this.currentUser()?.name || '',
@@ -184,6 +204,7 @@ export class AddressesComponent {
 
     this.editingAddressId.set(addr.id);
     this.selectedProvince.set(addr.province);
+    this.selectedWard.set(addr.ward);
 
     this.addressForm.patchValue({
       recipientName: addr.recipientName,

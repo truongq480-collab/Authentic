@@ -224,22 +224,26 @@
                         <div class="checkout-form-grid__row-2">
                           <div class="checkout-field">
                             <label for="modalProvinceSelect" class="checkout-field__label">Tỉnh / Thành phố *</label>
-                            <select id="modalProvinceSelect" class="checkout-field__select" [ngModel]="selectedProvince()"
-                              (ngModelChange)="onProvinceChange($event)">
-                              @for (province of provinces(); track province.code) {
-                              <option [value]="province.name">{{ province.name }}</option>
-                              }
-                            </select>
+                            <app-searchable-select
+                              inputId="modalProvinceSelect"
+                              ariaLabel="Chọn Tỉnh / Thành phố"
+                              placeholder="Chọn Tỉnh / Thành phố"
+                              searchPlaceholder="Tìm Tỉnh / Thành phố..."
+                              [options]="provinceOptions()"
+                              [value]="selectedProvince()"
+                              (valueChange)="onProvinceChange($event)" />
                           </div>
 
                           <div class="checkout-field">
                             <label for="modalWardSelect" class="checkout-field__label">Phường / Xã *</label>
-                            <select id="modalWardSelect" class="checkout-field__select" [ngModel]="selectedWard()"
-                              (ngModelChange)="onWardChange($event)">
-                              @for (ward of availableWards(); track ward.code) {
-                              <option [value]="ward.name">{{ ward.label }}</option>
-                              }
-                            </select>
+                            <app-searchable-select
+                              inputId="modalWardSelect"
+                              ariaLabel="Chọn Phường / Xã"
+                              placeholder="Chọn Phường / Xã"
+                              searchPlaceholder="Tìm Phường / Xã..."
+                              [options]="wardOptions()"
+                              [value]="selectedWard()"
+                              (valueChange)="onWardChange($event)" />
                           </div>
                         </div>
 
@@ -349,22 +353,26 @@
                 <div class="checkout-form-grid__row-2">
                   <div class="checkout-field">
                     <label for="provinceSelect" class="checkout-field__label">Tỉnh / Thành phố *</label>
-                    <select id="provinceSelect" class="checkout-field__select" [ngModel]="selectedProvince()"
-                      (ngModelChange)="onProvinceChange($event)">
-                      @for (province of provinces(); track province.code) {
-                      <option [value]="province.name">{{ province.name }}</option>
-                      }
-                    </select>
+                    <app-searchable-select
+                      inputId="provinceSelect"
+                      ariaLabel="Chọn Tỉnh / Thành phố"
+                      placeholder="Chọn Tỉnh / Thành phố"
+                      searchPlaceholder="Tìm Tỉnh / Thành phố..."
+                      [options]="provinceOptions()"
+                      [value]="selectedProvince()"
+                      (valueChange)="onProvinceChange($event)" />
                   </div>
 
                   <div class="checkout-field">
                     <label for="wardSelect" class="checkout-field__label">Phường / Xã *</label>
-                    <select id="wardSelect" class="checkout-field__select" [ngModel]="selectedWard()"
-                      (ngModelChange)="onWardChange($event)">
-                      @for (ward of availableWards(); track ward.code) {
-                      <option [value]="ward.name">{{ ward.label }}</option>
-                      }
-                    </select>
+                    <app-searchable-select
+                      inputId="wardSelect"
+                      ariaLabel="Chọn Phường / Xã"
+                      placeholder="Chọn Phường / Xã"
+                      searchPlaceholder="Tìm Phường / Xã..."
+                      [options]="wardOptions()"
+                      [value]="selectedWard()"
+                      (valueChange)="onWardChange($event)" />
                   </div>
                 </div>
               </div>

@@ -227,41 +227,34 @@
         </div>
       </div>
 
-      <!-- Row 2: Location Dropdowns (Province, Ward - 2 levels) -->
+      <!-- Row 2: Location Dropdowns (Province, Ward - 2 levels with search) -->
       <div class="profile-addresses__form-row profile-addresses__form-row--2cols">
         <div class="profile-addresses__form-group">
           <label class="profile-addresses__label" for="province">
             Tỉnh / Thành phố <span class="profile-addresses__required">*</span>
           </label>
-          <div class="profile-addresses__select-wrap">
-            <select
-              id="province"
-              class="profile-addresses__select"
-              formControlName="province"
-              (change)="onProvinceChange($event)">
-              @for (prov of provinces(); track prov) {
-                <option [value]="prov">{{ prov }}</option>
-              }
-            </select>
-            <span class="material-symbols-outlined profile-addresses__select-icon" aria-hidden="true">expand_more</span>
-          </div>
+          <app-searchable-select
+            inputId="province"
+            ariaLabel="Chọn Tỉnh / Thành phố"
+            placeholder="Chọn Tỉnh / Thành phố"
+            searchPlaceholder="Tìm Tỉnh / Thành phố..."
+            [options]="provinceOptions()"
+            [value]="selectedProvince()"
+            (valueChange)="onProvinceChange($event)" />
         </div>
 
         <div class="profile-addresses__form-group">
           <label class="profile-addresses__label" for="ward">
             Phường / Xã <span class="profile-addresses__required">*</span>
           </label>
-          <div class="profile-addresses__select-wrap">
-            <select
-              id="ward"
-              class="profile-addresses__select"
-              formControlName="ward">
-              @for (w of currentWards(); track w) {
-                <option [value]="w">{{ w }}</option>
-              }
-            </select>
-            <span class="material-symbols-outlined profile-addresses__select-icon" aria-hidden="true">expand_more</span>
-          </div>
+          <app-searchable-select
+            inputId="ward"
+            ariaLabel="Chọn Phường / Xã"
+            placeholder="Chọn Phường / Xã"
+            searchPlaceholder="Tìm Phường / Xã..."
+            [options]="wardOptions()"
+            [value]="selectedWard()"
+            (valueChange)="onWardChange($event)" />
         </div>
       </div>
 
