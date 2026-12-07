@@ -40,16 +40,6 @@ export const FALLBACK_PAYMENT_METHODS: PaymentMethod[] = [
     instructions: 'Quý khách vui lòng chuẩn bị đúng số tiền khi nhận hàng từ nhân viên giao vận chuyên dụng.',
   },
   {
-    id: 'pm-card',
-    code: 'CARD',
-    name: 'Thẻ Quốc tế (Visa / Master / JCB)',
-    description: 'Thanh toán thẻ tín dụng và ghi nợ quốc tế bảo mật chuẩn 3D-Secure.',
-    icon: 'credit_card',
-    isActive: true,
-    displayOrder: 3,
-    instructions: 'Xác thực mã OTP từ ngân hàng phát hành thẻ.',
-  },
-  {
     id: 'pm-cash',
     code: 'CASH',
     name: 'Tiền mặt tại Boutique / POS',
