@@ -61,6 +61,9 @@ export class OrdersComponent implements OnInit {
   readonly selectedYear = signal<string>('Tất cả');
   readonly filterDecantOnly = signal<boolean>(false);
 
+  /** Modal Xem chi tiết đơn hàng khi bấm vào 1 đơn trong danh sách */
+  readonly selectedOrderDetailId = signal<string | null>(null);
+
   /** Modal Hủy đơn hàng (ERD 3.3 orders.cancel_reason khi status === 'PENDING') */
   readonly isCancelModalOpen = signal<boolean>(false);
   readonly cancelTargetOrder = signal<{ id: string; orderCode: string } | null>(null);
@@ -248,6 +251,169 @@ export class OrdersComponent implements OnInit {
       paymentMethod: active.paymentMethod || 'COD',
     };
   });
+
+  /** Danh sách hợp nhất toàn bộ đơn hàng (dạng tóm tắt gọn, bấm vào để mở chi tiết) */
+  readonly unifiedOrders = computed(() => {
+    const filter = this.statusFilter();
+    const q = this.searchQuery().trim().toLowerCase();
+    const year = this.selectedYear();
+    const decantOnly = this.filterDecantOnly();
+
+    const statusLabelMap: Record<'PENDING' | 'CONFIRMED' | 'SHIPPING' | 'COMPLETED' | 'CANCELLED', string> = {
+      PENDING: 'Chờ xác nhận',
+      CONFIRMED: 'Đã xác nhận',
+      SHIPPING: 'Đang giao hàng',
+      COMPLETED: 'Hoàn tất',
+      CANCELLED: 'Đã hủy',
+    };
+
+    const stepDefs: Array<{ step: number; label: string; icon: string }> = [
+      { step: 1, label: 'Chờ xác nhận', icon: 'receipt_long' },
+      { step: 2, label: 'Đã xác nhận', icon: 'inventory_2' },
+      { step: 3, label: 'Đang giao hàng', icon: 'local_shipping' },
+      { step: 4, label: 'Đã giao hàng', icon: 'home_pin' },
+      { step: 5, label: 'Hoàn tất', icon: 'verified' },
+    ];
+
+    return this.userOrders()
+      .filter((o) => {
+        const st = normalizeOrderStatus(o.status);
+        const fullyDone = isOrderFullyCompleted(o);
+        if (filter === 'pending') return st === 'PENDING';
+        if (filter === 'lab') return st === 'CONFIRMED';
+        if (filter === 'shipping') return st === 'SHIPPING' || (st === 'COMPLETED' && !fullyDone);
+        if (filter === 'completed') return fullyDone;
+        if (filter === 'cancelled') return st === 'CANCELLED';
+        return true;
+      })
+      .map((o) => {
+        const st = normalizeOrderStatus(o.status);
+        const fullyDone = isOrderFullyCompleted(o);
+        const paymentStatus = o.paymentStatus || 'UNPAID';
+        const paymentStatusLabel =
+          paymentStatus === 'PAID'
+            ? 'Đã thanh toán'
+            : paymentStatus === 'REFUNDED'
+              ? 'Đã hoàn tiền'
+              : 'Chưa thanh toán';
+        const activeStepNum = fullyDone ? 6 : st === 'COMPLETED' ? 4 : st === 'SHIPPING' ? 3 : st === 'CONFIRMED' ? 2 : 1;
+        const stepper: OrderTrackingStep[] = stepDefs.map((def) => {
+          const isCompleted = def.step < activeStepNum;
+          const isActive = def.step === activeStepNum;
+          return {
+            step: def.step,
+            titleLines: ['', ''],
+            badge: def.label,
+            badgeType: isCompleted ? 'success' : isActive ? 'active' : 'default',
+            time: '',
+            icon: isCompleted && def.step < 5 ? 'check' : def.icon,
+            status: isCompleted ? 'completed' : isActive ? 'active' : 'pending',
+          };
+        });
+
+        const items = o.items.map((i) => ({
+          itemId: i.itemId || `${o.id}-${i.productId}-${i.volumeMl}`,
+          productId: i.productId || '',
+          brand: i.brand,
+          name: i.productName,
+          volumeMl: i.volumeMl,
+          quantity: i.quantity,
+          unitPrice: i.priceAtPurchase ?? i.unitPrice ?? 0,
+          price: i.totalPrice || (i.priceAtPurchase ?? i.unitPrice ?? 0) * i.quantity,
+          image: this.resolveItemImage(i),
+          details: `${i.volumeMl}ml × ${i.quantity} · Đơn giá ${(i.priceAtPurchase ?? i.unitPrice ?? 0).toLocaleString('vi-VN')}₫`,
+          isFullbox: !i.isDecant,
+          batchCode: i.sourceBatchCode,
+        }));
+
+        const createdDate = o.createdAt ? new Date(o.createdAt).toLocaleDateString('vi-VN') : 'Gần đây';
+        const createdDateTime = o.createdAt
+          ? new Date(o.createdAt).toLocaleString('vi-VN', {
+              hour: '2-digit',
+              minute: '2-digit',
+              day: '2-digit',
+              month: '2-digit',
+              year: 'numeric',
+            })
+          : 'Gần đây';
+        const receiverAddress = [o.customer?.shippingAddress, o.customer?.city].filter(Boolean).join(', ');
+        const discountAmount = Math.max(0, o.discountAmount || (o.subtotal > o.finalTotal ? o.subtotal - o.finalTotal : 0));
+
+        return {
+          id: o.id,
+          orderCode: o.orderCode || o.id,
+          createdDate,
+          createdDateTime,
+          status: st,
+          statusLabel: st === 'COMPLETED' && !fullyDone ? 'Đã giao · Chờ nhận tiền' : statusLabelMap[st],
+          isFullyCompleted: fullyDone,
+          isCancelled: st === 'CANCELLED',
+          paymentStatus,
+          paymentStatusLabel,
+          paymentMethodLabel: o.paymentMethod || 'COD',
+          subtotal: o.subtotal || o.finalTotal + discountAmount,
+          discountAmount,
+          shippingFee: o.shippingFee || 0,
+          totalPrice: o.finalTotal,
+          itemCount: items.length,
+          totalQuantity: items.reduce((s, it) => s + it.quantity, 0),
+          firstItem: items[0] || null,
+          receiverName: o.customer?.name || 'Khách hàng',
+          receiverPhone: o.customer?.phone || '',
+          receiverAddress: receiverAddress || 'Nhận tại Boutique',
+          cancelReason: o.cancelReason,
+          canCancel: st === 'PENDING',
+          stepper,
+          items,
+        };
+      })
+      .filter((card) => {
+        if (year !== 'Tất cả' && !card.createdDate.includes(year) && !card.orderCode.includes(year)) {
+          return false;
+        }
+        if (decantOnly && !card.items.some((i) => !i.isFullbox || i.volumeMl < 50)) {
+          return false;
+        }
+        if (!q) return true;
+        return (
+          card.orderCode.toLowerCase().includes(q) ||
+          card.id.toLowerCase().includes(q) ||
+          card.items.some((i) => i.name.toLowerCase().includes(q) || i.brand.toLowerCase().includes(q))
+        );
+      });
+  });
+
+  readonly selectedDetailOrder = computed(() => {
+    const id = this.selectedOrderDetailId();
+    if (!id) return null;
+    return this.unifiedOrders().find((o) => o.id === id) || null;
+  });
+
+  openOrderDetail(orderId: string): void {
+    this.selectedOrderDetailId.set(orderId);
+  }
+
+  closeOrderDetail(): void {
+    this.selectedOrderDetailId.set(null);
+  }
+
+  reorderFromDetail(order: { id: string; items: Array<{ name: string; isFullbox?: boolean }> }): void {
+    const liveProducts = this.apiService.products();
+    if (liveProducts.length === 0) return;
+    const defaultProduct = liveProducts[0];
+    for (const item of order.items) {
+      const product =
+        liveProducts.find((p) => p.name.toLowerCase().includes(item.name.toLowerCase().slice(0, 10))) ||
+        defaultProduct;
+      const variant =
+        product.variants.find((v) => (item.isFullbox ? !v.isDecant : v.isDecant)) || product.variants[0];
+      if (variant) {
+        this.cartService.addItem(product, variant, 1);
+      }
+    }
+    this.closeOrderDetail();
+    this.toastNotify.emit(`Đã thêm ${order.items.length} sản phẩm từ đơn #${order.id} vào giỏ hàng!`);
+  }
 
   /** Danh sách tổng hợp tất cả đơn hàng theo 5 trạng thái ERD 3.3 */
   readonly filteredStatusOrders = computed<ProfileOrderCardView[]>(() => {
