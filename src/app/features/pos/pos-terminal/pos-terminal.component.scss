@@ -24,9 +24,9 @@
 .pos-header {
   height: 60px;
   flex-shrink: 0;
-  background-color: $color-obsidian-variant;
-  color: $text-light;
-  border-bottom: 1px solid $color-obsidian-border;
+  background-color: $color-surface;
+  color: $text-primary;
+  border-bottom: 1px solid $color-surface-dim;
   padding: 0 16px;
   display: flex;
   align-items: center;
@@ -64,15 +64,15 @@
 
   &__brand-title {
     font-family: $font-serif;
-    font-size: 14.5px;
+    font-size: 16px;
     font-weight: 600;
     letter-spacing: 0.14em;
-    color: $color-surface-lowest;
+    color: $text-primary;
   }
 
   &__brand-sub {
     font-size: 11px;
-    color: #c7bba9;
+    color: $text-secondary;
   }
 
   &__search-zone {
@@ -94,29 +94,29 @@
     position: absolute;
     left: 11px;
     font-size: 18px;
-    color: $color-gold-accent;
+    color: $color-primary;
     pointer-events: none;
   }
 
   &__search-input {
     width: 100%;
     height: 38px;
-    background-color: #27221d;
-    border: 1px solid #3d352d;
-    color: $color-surface-lowest;
+    background-color: $color-surface-lowest;
+    border: 1px solid $color-surface-highest;
+    color: $text-primary;
     padding: 0 58px 0 36px;
     font-size: 13px;
     font-family: $font-sans;
     transition: border-color 0.15s ease;
 
     &::placeholder {
-      color: #b3a696;
+      color: $text-muted;
     }
 
     &:focus-visible {
-      outline: 2px solid $color-gold-accent;
+      outline: 2px solid $color-primary;
       outline-offset: -1px;
-      border-color: $color-gold-accent;
+      border-color: $color-primary;
     }
   }
 
@@ -125,10 +125,14 @@
     right: 34px;
     background: transparent;
     border: none;
-    color: #b8ac9c;
+    color: $text-secondary;
     cursor: pointer;
     display: flex;
     align-items: center;
+
+    &:hover {
+      color: $text-primary;
+    }
 
     .material-symbols-outlined {
       font-size: 16px;
@@ -141,9 +145,9 @@
     padding: 2px 6px;
     font-family: $font-mono;
     font-size: 10px;
-    background-color: $color-obsidian;
-    border: 1px solid #3d352d;
-    color: $color-gold-champagne;
+    background-color: $color-surface-low;
+    border: 1px solid $color-surface-highest;
+    color: $text-secondary;
   }
 
   &__btn-scan {
@@ -183,9 +187,9 @@
   &__btn-icon {
     width: 38px;
     height: 38px;
-    background-color: #27221d;
-    border: 1px solid #3d352d;
-    color: #d8d0c3;
+    background-color: $color-surface-lowest;
+    border: 1px solid $color-surface-highest;
+    color: $text-primary;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -194,8 +198,9 @@
     transition: $transition-fast;
 
     &:hover:not(:disabled) {
-      background-color: #342e27;
-      border-color: $color-gold-accent;
+      background-color: $color-surface-low;
+      border-color: $color-primary;
+      color: $color-primary;
     }
 
     .material-symbols-outlined {
@@ -213,9 +218,9 @@
   &__btn-util {
     height: 34px;
     padding: 0 10px;
-    background-color: #27221d;
-    border: 1px solid #3d352d;
-    color: #e8dfd1;
+    background-color: $color-surface-lowest;
+    border: 1px solid $color-surface-highest;
+    color: $text-primary;
     font-size: 12px;
     font-weight: 500;
     display: inline-flex;
@@ -225,13 +230,13 @@
     transition: $transition-fast;
 
     &:hover {
-      background-color: #342e27;
-      border-color: $color-gold-accent;
+      background-color: $color-surface-low;
+      border-color: $color-primary;
     }
 
     .material-symbols-outlined {
       font-size: 16px;
-      color: $color-gold-champagne;
+      color: $color-primary;
     }
   }
 
@@ -244,9 +249,9 @@
   &__status-pill {
     height: 34px;
     padding: 0 10px;
-    background-color: #222a25;
-    border: 1px solid #354c3f;
-    color: #b7d3c2;
+    background-color: #ebf5ee;
+    border: 1px solid #b8d8c2;
+    color: #1f5c35;
     font-family: $font-sans;
     font-size: 11px;
     font-weight: 600;
@@ -257,9 +262,9 @@
     transition: $transition-fast;
 
     &:hover {
-      background-color: #2b3830;
-      border-color: #4f735e;
-      color: #d8eee0;
+      background-color: #dff0e4;
+      border-color: #7eb893;
+      color: #164728;
     }
 
     &:active {
@@ -271,13 +276,13 @@
     }
 
     &--offline {
-      background-color: #3a2020;
-      border-color: $color-error;
-      color: #f5b8b8;
+      background-color: #fdf0ef;
+      border-color: #e6b4b0;
+      color: $color-error;
 
       &:hover {
-        background-color: #4a2828;
-        border-color: #e06c6c;
+        background-color: #fae2e0;
+        border-color: $color-error;
       }
     }
 
@@ -289,7 +294,7 @@
   &__divider {
     width: 1px;
     height: 22px;
-    background-color: $color-obsidian-border;
+    background-color: $color-surface-dim;
   }
 
   &__cashier {
@@ -307,21 +312,21 @@
     font-size: 10px;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: #9c8f7e;
+    color: $text-secondary;
   }
 
   &__cashier-name {
     font-size: 12px;
     font-weight: 600;
-    color: $color-surface-lowest;
+    color: $text-primary;
   }
 
   &__btn-nav {
     height: 34px;
     padding: 0 11px;
-    background-color: #27221d;
-    border: 1px solid #3d352d;
-    color: #d8d0c3;
+    background-color: $color-surface-lowest;
+    border: 1px solid $color-surface-highest;
+    color: $text-primary;
     font-size: 11.5px;
     font-weight: 600;
     text-decoration: none;
@@ -331,16 +336,20 @@
     transition: $transition-fast;
 
     &:hover {
-      background-color: #342e27;
-      color: $color-surface-lowest;
+      background-color: $color-surface-low;
+      border-color: $color-primary;
+      color: $color-primary;
     }
 
     &--logout {
       background-color: transparent;
+      border-color: $color-surface-highest;
+      color: $text-secondary;
 
       &:hover {
-        background-color: #3a2020;
+        background-color: #fdf0ef;
         border-color: $color-error;
+        color: $color-error;
       }
     }
   }
