@@ -296,7 +296,12 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   // --- PHƯƠNG THỨC THANH TOÁN ĐỘNG (BẢNG 3.1 ERD: payment_methods — chỉ hiển thị phương thức Online, ẩn CASH POS) ---
   readonly paymentMethods = this.apiService.paymentMethods;
   readonly onlinePaymentMethods = computed<PaymentMethod[]>(() =>
-    this.paymentMethods().filter((m) => m.isActive !== false && m.code.toUpperCase() !== 'CASH')
+    this.paymentMethods().filter(
+      (m) =>
+        m.isActive !== false &&
+        !['CASH', 'CARD', 'CREDIT_CARD'].includes(m.code.toUpperCase()) &&
+        !m.name.toLowerCase().includes('thẻ quốc tế')
+    )
   );
   readonly selectedPaymentCode = signal<string>('VIETQR');
 
