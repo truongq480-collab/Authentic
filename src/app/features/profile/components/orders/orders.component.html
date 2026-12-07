@@ -71,24 +71,19 @@
       </div>
 
       <div class="profile-orders-quick-filters">
-        <button
-          type="button"
-          class="profile-orders-filter-btn"
-          [class.profile-orders-filter-btn--active]="selectedYear() !== 'Tất cả'"
-          (click)="cycleYear()"
-          title="Bấm để đổi năm lọc đơn hàng (2025 -> 2024 -> Tất cả)">
-          <span class="material-symbols-outlined" aria-hidden="true">calendar_today</span>
-          <span>{{ selectedYear() === 'Tất cả' ? 'Tất cả năm' : 'Năm ' + selectedYear() }}</span>
-        </button>
-        <button
-          type="button"
-          class="profile-orders-filter-btn"
-          [class.profile-orders-filter-btn--active]="filterDecantOnly()"
-          (click)="toggleDecantFilter()"
-          title="Bấm để bật/tắt lọc đơn hàng chiết">
-          <span class="material-symbols-outlined" aria-hidden="true">filter_list</span>
-          <span>{{ filterDecantOnly() ? 'Đang lọc: Đơn chiết' : 'Lọc dòng chiết' }}</span>
-        </button>
+        <div class="profile-orders-year-wrap">
+          <span class="material-symbols-outlined profile-orders-year-wrap__icon" aria-hidden="true">calendar_today</span>
+          <select
+            class="profile-orders-year-select"
+            aria-label="Lọc đơn hàng theo năm"
+            [ngModel]="selectedYear()"
+            (ngModelChange)="selectedYear.set($event)">
+            <option value="Tất cả">Tất cả năm</option>
+            @for (y of availableYears(); track y) {
+              <option [value]="y">Năm {{ y }}</option>
+            }
+          </select>
+        </div>
       </div>
     </div>
   </div>

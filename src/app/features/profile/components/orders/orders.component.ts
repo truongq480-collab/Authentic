@@ -576,16 +576,20 @@ export class OrdersComponent implements OnInit {
     );
   });
 
-  /** Chuyển đổi bộ lọc năm (Tất cả -> 2026 -> 2025) */
-  cycleYear(): void {
-    const years = ['Tất cả', '2026', '2025'];
-    const nextIdx = (years.indexOf(this.selectedYear()) + 1) % years.length;
-    const newYear = years[nextIdx];
-    this.selectedYear.set(newYear);
-    this.toastNotify.emit(
-      newYear === 'Tất cả' ? 'Đang hiển thị đơn hàng tất cả các năm.' : `Đang lọc đơn hàng: Năm ${newYear}`
-    );
-  }
+  /** Danh sách năm đặt hàng động trích xuất từ dữ liệu đơn hàng */
+  readonly availableYears = computed<string[]>(() => {
+    const set = new Set<string>();
+    for (const o of this.userOrders()) {
+      if (o.createdAt) {
+        const y = new Date(o.createdAt).getFullYear();
+        if (!Number.isNaN(y)) set.add(String(y));
+      }
+    }
+    if (set.size === 0) {
+      set.add('2026');
+    }
+    return Array.from(set).sort((a, b) => Number(b) - Number(a));
+  });
 
   /** Mở modal hủy đơn hàng (chỉ áp dụng cho đơn PENDING theo ERD 3.3) */
   openCancelModal(orderId: string, orderCode: string): void {
