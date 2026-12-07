@@ -815,3 +815,40 @@
     margin: 0;
   }
 }
+
+
+.profile-vouchers__tab-btn--active {
+  background-color: $color-primary;
+  border-color: $color-primary;
+  color: #ffffff;
+}
+
+.profile-vouchers__btn-use {
+  background-color: $color-primary;
+  border-color: $color-primary;
+
+  &:hover {
+    background-color: $color-primary-dark;
+    border-color: $color-primary-dark;
+  }
+}
+
+.profile-vouchers__voucher-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.profile-vouchers__voucher-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.profile-vouchers__code-box {
+  margin-top: auto;
+}
+
+.profile-vouchers__voucher-discount {
+  text-transform: capitalize;
+}

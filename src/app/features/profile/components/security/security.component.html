@@ -1,16 +1,69 @@
 <div class="profile-tab-pane">
   <header class="profile-tab-pane__header">
     <h2 class="profile-tab-pane__title">Cài Đặt Mật Khẩu &amp; Bảo Mật</h2>
-    <p class="profile-tab-pane__subtitle">Quản lý mật khẩu đăng nhập tài khoản AUTHENTIC của bạn</p>
+    <p class="profile-tab-pane__subtitle">Quản lý mật khẩu, xác thực 2 lớp (2FA) và các thiết bị đang đăng nhập tài khoản AUTHENTIC</p>
   </header>
 
-  <div class="profile-security-box">
-    <div class="profile-security-box__info">
-      <strong class="profile-security-box__title">Mật khẩu đăng nhập</strong>
-      <span class="profile-security-box__sub">Khuyến nghị mật khẩu từ 8 ký tự bao gồm chữ hoa, chữ thường và số</span>
+  <div class="profile-security-stack">
+    <!-- 1. Mật khẩu đăng nhập -->
+    <div class="profile-security-box">
+      <div class="profile-security-box__info">
+        <strong class="profile-security-box__title">Mật khẩu đăng nhập</strong>
+        <span class="profile-security-box__sub">Khuyến nghị mật khẩu từ 8 ký tự bao gồm chữ hoa, chữ thường và số</span>
+      </div>
+      <button type="button" class="profile-btn profile-btn--primary" (click)="onRequestPasswordChange()">
+        Đổi Mật Khẩu
+      </button>
     </div>
-    <button type="button" class="profile-btn profile-btn--secondary" (click)="onRequestPasswordChange()">
-      Đổi Mật Khẩu
-    </button>
+
+    <!-- 2. Xác thực 2 lớp (2FA) -->
+    <div class="profile-security-box">
+      <div class="profile-security-box__info">
+        <div class="profile-security-box__title-row">
+          <strong class="profile-security-box__title">Xác thực hai lớp (2FA)</strong>
+          <span class="profile-security-badge" [class.profile-security-badge--on]="twoFactorEnabled()">
+            {{ twoFactorEnabled() ? 'Đang bật' : 'Đang tắt' }}
+          </span>
+        </div>
+        <span class="profile-security-box__sub">Bảo vệ tài khoản bằng mã xác nhận mỗi khi đăng nhập từ thiết bị lạ</span>
+      </div>
+      <button type="button" class="profile-btn profile-btn--outline" (click)="onToggleTwoFactor()">
+        {{ twoFactorEnabled() ? 'Tắt 2FA' : 'Bật 2FA' }}
+      </button>
+    </div>
+
+    <!-- 3. Thiết bị & Phiên đăng nhập -->
+    <div class="profile-security-devices">
+      <div class="profile-security-devices__head">
+        <div>
+          <strong class="profile-security-box__title">Thiết bị đang đăng nhập</strong>
+          <span class="profile-security-box__sub">Kiểm soát các phiên truy cập vào tài khoản của bạn</span>
+        </div>
+        @if (devices().length > 1) {
+          <button type="button" class="profile-btn profile-btn--outline" (click)="onLogoutOtherDevices()">
+            Đăng xuất thiết bị khác
+          </button>
+        }
+      </div>
+
+      <div class="profile-security-devices__list">
+        @for (dev of devices(); track dev.id) {
+          <div class="profile-device-row">
+            <span class="material-symbols-outlined profile-device-row__icon" aria-hidden="true">{{ dev.isCurrent ? 'computer' : 'devices' }}</span>
+            <div class="profile-device-row__info">
+              <div class="profile-device-row__name-row">
+                <strong>{{ dev.name }}</strong>
+                @if (dev.isCurrent) {
+                  <span class="profile-security-badge profile-security-badge--on">Phiên hiện tại</span>
+                }
+              </div>
+              <span class="profile-device-row__meta">{{ dev.location }} &bull; {{ dev.active ? 'Đang hoạt động' : 'Ngoại tuyến' }}</span>
+            </div>
+          </div>
+        } @empty {
+          <p class="profile-security-box__sub">Chỉ có phiên trình duyệt hiện tại đang hoạt động.</p>
+        }
+      </div>
+    </div>
   </div>
 </div>

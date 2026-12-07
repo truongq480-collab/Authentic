@@ -976,3 +976,14 @@ display: flex;
     border-top: 1px solid rgba($color-obsidian, 0.08);
   }
 }
+
+
+.profile-addresses__btn-add {
+  background-color: $color-primary;
+  border-color: $color-primary;
+
+  &:hover {
+    background-color: $color-primary-dark;
+    border-color: $color-primary-dark;
+  }
+}

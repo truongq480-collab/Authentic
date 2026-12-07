@@ -1,21 +1,12 @@
 <div class="profile-addresses">
-  <!-- Top Breadcrumb -->
-  <div class="profile-addresses__status-ribbon">
-    <div class="profile-addresses__breadcrumb">
-      <span class="profile-addresses__breadcrumb-link">Tài Khoản</span>
-      <span class="profile-addresses__breadcrumb-divider">/</span>
-      <span class="profile-addresses__breadcrumb-current">Sổ Địa Chỉ Giao Hàng</span>
-    </div>
-  </div>
-
   <!-- Header Section with Title & Primary Add Action -->
   <header class="profile-addresses__header">
     <div class="profile-addresses__title-group">
-      <h1 class="profile-addresses__title">
+      <h2 class="profile-addresses__title">
         Sổ Địa Chỉ Giao Hàng
-      </h1>
+      </h2>
       <p class="profile-addresses__subtitle">
-        Quản lý danh sách địa chỉ nhận hàng mặc định để thanh toán nhanh chóng tại AUTHENTIC (ERD Bảng 1.2).
+        Quản lý danh sách địa chỉ nhận hàng mặc định để thanh toán nhanh chóng tại AUTHENTIC.
       </p>
     </div>
 
@@ -45,15 +36,9 @@
         <div class="profile-addresses__card-top">
           <div class="profile-addresses__card-meta">
             <div class="profile-addresses__name-row">
-              <h2 class="profile-addresses__recipient-name">{{ addr.recipientName }}</h2>
+              <h3 class="profile-addresses__recipient-name">{{ addr.recipientName }}</h3>
               @if (addr.phone) {
                 <span class="profile-addresses__phone font-mono">{{ addr.phone }}</span>
-              }
-              @if (addr.isVerified) {
-                <span class="profile-addresses__badge-verified">
-                  <span class="material-symbols-outlined text-[13px]" aria-hidden="true">verified</span>
-                  <span>Đã xác minh</span>
-                </span>
               }
             </div>
 
@@ -66,6 +51,12 @@
               @if (addr.addressType === 'home') {
                 <span class="profile-addresses__tag profile-addresses__tag--neutral">
                   Nhà riêng
+                </span>
+              }
+              @if (addr.isVerified) {
+                <span class="profile-addresses__badge-verified">
+                  <span class="material-symbols-outlined text-[13px]" aria-hidden="true">verified</span>
+                  <span>Đã xác minh</span>
                 </span>
               }
               @if (addr.addressType === 'office') {

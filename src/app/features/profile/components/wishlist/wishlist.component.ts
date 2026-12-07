@@ -23,6 +23,7 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import {
   WishlistItem,
   VolumeFilterKey,
@@ -33,7 +34,7 @@ import { CurrencyVndPipe } from '../../../../shared/pipes/currency-vnd.pipe';
 
 @Component({
   selector: 'app-profile-wishlist',
-  imports: [CommonModule, FormsModule, CurrencyVndPipe],
+  imports: [CommonModule, FormsModule, RouterLink, CurrencyVndPipe],
   templateUrl: './wishlist.component.html',
   styleUrl: './wishlist.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

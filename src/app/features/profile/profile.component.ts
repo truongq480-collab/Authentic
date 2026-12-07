@@ -157,8 +157,15 @@ export class ProfileComponent implements OnInit {
       const found = orders.find((o) => o.id === selectedId);
       if (found) return found;
     }
-    // Mặc định chọn đơn hàng đầu tiên (mới nhất)
-    return orders[0];
+    // Ưu tiên chọn đơn đang hoạt động gần nhất (không bị hủy / chưa hoàn tất), sau đó mới tới đơn hoàn tất gần nhất
+    const activeCandidate = orders.find((o) => {
+      const st = normalizeOrderStatus(o.status);
+      return st !== 'CANCELLED' && st !== 'COMPLETED';
+    });
+    if (activeCandidate) return activeCandidate;
+
+    const completedCandidate = orders.find((o) => normalizeOrderStatus(o.status) === 'COMPLETED');
+    return completedCandidate || orders[0];
   });
 
   /** Danh sách thiết bị đăng nhập thực tế của phiên hiện tại */

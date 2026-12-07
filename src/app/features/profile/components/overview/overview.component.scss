@@ -1,14 +1,10 @@
 @use 'styles/variables' as *;
 
-// 1. Quick Stats Grid
+// 1. Quick Stats Grid (2 cột cân bằng toàn chiều ngang)
 .profile-stats-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: $space-md;
-
-  @media (max-width: 900px) {
-    grid-template-columns: repeat(2, 1fr);
-  }
 
   @media (max-width: 480px) {
     grid-template-columns: 1fr;
@@ -1128,5 +1124,68 @@
     color: $text-secondary;
     max-width: 480px;
     margin: 0 auto $space-lg;
+  }
+}
+
+.profile-waybill-section__eta-badge--done {
+  background-color: #ebf5ee;
+  border-color: #b8d8c2;
+  color: #1f5c35;
+}
+
+.profile-waybill-section__eta-badge--cancelled {
+  background-color: #fdf0ef;
+  border-color: #e6b4b0;
+  color: $color-error;
+}
+
+.profile-input-wrap--textarea {
+  align-items: flex-start;
+
+  .profile-input-wrap__icon {
+    top: 12px;
+    transform: none;
+  }
+}
+
+.profile-input--textarea {
+  min-height: 64px;
+  padding-top: 10px;
+  padding-bottom: 10px;
+  resize: vertical;
+  line-height: 1.45;
+  font-family: $font-sans;
+}
+
+.profile-security-box {
+  gap: 12px;
+
+  .profile-btn {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+}
+
+.profile-wishlist-empty {
+  background-color: #ffffff;
+  border: 1px dashed $color-surface-highest;
+  border-radius: 4px;
+  padding: $space-lg;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-md;
+  flex-wrap: wrap;
+
+  &__icon {
+    font-size: 22px;
+    color: $color-primary;
+  }
+
+  &__text {
+    flex: 1;
+    margin: 0;
+    font-size: 13px;
+    color: $text-secondary;
   }
 }

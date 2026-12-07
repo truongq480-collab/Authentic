@@ -901,3 +901,18 @@ font-size: 9px;
     margin: 2px 0 0;
   }
 }
+
+
+.profile-wishlist-header__title {
+  text-wrap: balance;
+}
+
+.profile-wishlist-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+a.profile-wishlist-btn {
+  text-decoration: none;
+}

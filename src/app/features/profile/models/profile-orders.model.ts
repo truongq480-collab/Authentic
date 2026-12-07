@@ -52,6 +52,7 @@ export interface ProfileOrderCardView {
   paymentStatusLabel: string;
   paymentMethodLabel: string;
   totalPrice: number;
+  discountAmount?: number;
   itemCount: number;
   cancelReason?: string;
   canCancel: boolean;
@@ -66,6 +67,7 @@ export interface CompletedArchiveOrder {
   paymentStatus?: 'UNPAID' | 'PAID' | 'REFUNDED';
   paymentStatusLabel?: string;
   totalPrice: number;
+  discountAmount?: number;
   itemCount: number;
   bonusPoints?: number;
   items: {

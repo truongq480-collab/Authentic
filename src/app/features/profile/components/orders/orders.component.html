@@ -2,7 +2,7 @@
   <!-- 1. HEADER & QUICK STATS -->
   <header class="profile-orders-header">
     <div class="profile-orders-header__left">
-      <h1 class="profile-orders-header__title">Lịch Sử &amp; Theo Dõi Đơn Hàng</h1>
+      <h2 class="profile-orders-header__title">Lịch Sử &amp; Theo Dõi Đơn Hàng</h2>
       <p class="profile-orders-header__desc">
         Quản lý lộ trình những giọt hương quý hiếm từ phòng chiết áp suất âm đến tận tay quý khách.
       </p>
@@ -238,7 +238,7 @@
           </div>
         }
 
-        <div class="profile-archive-card__items-grid">
+        <div class="profile-archive-card__items-grid" [class.profile-archive-card__items-grid--single]="order.items.length === 1">
           @for (item of order.items; track item.itemId) {
           <div class="profile-archive-item">
             <div class="profile-archive-item__icon-wrap">
@@ -267,6 +267,9 @@
         <footer class="profile-archive-card__footer">
           <span class="profile-archive-card__total-wrap">
             Tổng thanh toán: <strong class="profile-archive-card__total">{{ order.totalPrice | currencyVnd }}</strong>
+            @if (order.discountAmount && order.discountAmount > 0) {
+              <span class="profile-archive-card__discount-note">(Đã giảm {{ order.discountAmount | currencyVnd }})</span>
+            }
             ({{ order.itemCount }} sản phẩm · {{ order.paymentMethodLabel }})
           </span>
 
@@ -318,7 +321,7 @@
         </header>
 
         <!-- Archive Items Grid -->
-        <div class="profile-archive-card__items-grid">
+        <div class="profile-archive-card__items-grid" [class.profile-archive-card__items-grid--single]="order.items.length === 1">
           @for (item of order.items; track item.itemId) {
           <div class="profile-archive-item">
             <div class="profile-archive-item__icon-wrap">
@@ -361,6 +364,9 @@
         <footer class="profile-archive-card__footer">
           <span class="profile-archive-card__total-wrap">
             Tổng thanh toán: <strong class="profile-archive-card__total">{{ order.totalPrice | currencyVnd }}</strong>
+            @if (order.discountAmount && order.discountAmount > 0) {
+              <span class="profile-archive-card__discount-note">(Đã giảm {{ order.discountAmount | currencyVnd }})</span>
+            }
             ({{ order.itemCount }} sản phẩm)
           </span>
 

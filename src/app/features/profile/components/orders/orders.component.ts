@@ -109,6 +109,22 @@ export class OrdersComponent implements OnInit {
     }
   }
 
+  /** Tìm ảnh đại diện thực tế của sản phẩm từ catalog nếu bản ghi đơn hàng không lưu sẵn URL ảnh */
+  private resolveItemImage(item: { image?: string; productId?: string; productName?: string }): string {
+    if (item.image && item.image.trim()) return item.image;
+    const products = this.apiService.products();
+    const byId = item.productId ? products.find((p) => p.id === item.productId) : undefined;
+    if (byId) return byId.thumbnail || byId.images?.[0] || '';
+    const normName = (item.productName || '').trim().toLowerCase();
+    if (normName) {
+      const byName = products.find(
+        (p) => p.name.trim().toLowerCase() === normName || normName.includes(p.name.trim().toLowerCase())
+      );
+      if (byName) return byName.thumbnail || byName.images?.[0] || '';
+    }
+    return '';
+  }
+
   /** Các số lượng đơn hàng tính toán động theo 5 trạng thái chuẩn ERD 3.3 */
   readonly totalCount = computed<number>(() => this.userOrders().length);
   readonly pendingCount = computed<number>(
@@ -444,6 +460,7 @@ export class OrdersComponent implements OnInit {
           paymentStatusLabel,
           paymentMethodLabel: o.paymentMethod || 'COD',
           totalPrice: o.finalTotal,
+          discountAmount: Math.max(0, o.discountAmount || (o.subtotal > o.finalTotal ? o.subtotal - o.finalTotal : 0)),
           itemCount: o.items.length,
           cancelReason: o.cancelReason,
           canCancel: st === 'PENDING',
@@ -456,7 +473,7 @@ export class OrdersComponent implements OnInit {
             quantity: i.quantity,
             unitPrice: i.priceAtPurchase ?? i.unitPrice ?? 0,
             price: i.totalPrice || (i.priceAtPurchase ?? i.unitPrice ?? 0) * i.quantity,
-            image: i.image || '',
+            image: this.resolveItemImage(i),
             details: `${i.volumeMl}ml × ${i.quantity} · Đơn giá ${(i.priceAtPurchase ?? i.unitPrice ?? 0).toLocaleString('vi-VN')}₫`,
             isFullbox: !i.isDecant,
             batchCode: i.sourceBatchCode,
@@ -504,6 +521,7 @@ export class OrdersComponent implements OnInit {
         paymentStatus,
         paymentStatusLabel,
         totalPrice: o.finalTotal,
+        discountAmount: Math.max(0, o.discountAmount || (o.subtotal > o.finalTotal ? o.subtotal - o.finalTotal : 0)),
         itemCount: o.items.length,
         items: o.items.map((i) => ({
           itemId: i.itemId || `${o.id}-${i.productId}`,
@@ -514,7 +532,7 @@ export class OrdersComponent implements OnInit {
           price: i.totalPrice || (i.priceAtPurchase ?? i.unitPrice ?? 0) * i.quantity,
           unitPrice: i.priceAtPurchase ?? i.unitPrice ?? 0,
           quantity: i.quantity,
-          image: i.image || '',
+          image: this.resolveItemImage(i),
           isFullbox: !i.isDecant,
           batchCode: i.sourceBatchCode,
         })),

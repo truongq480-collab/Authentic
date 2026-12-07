@@ -17,6 +17,7 @@
       <button
         type="button"
         class="profile-wishlist-btn profile-wishlist-btn--secondary"
+        [disabled]="items().length === 0"
         (click)="onShare()"
         aria-label="Chia sẻ danh sách yêu thích">
         <span class="material-symbols-outlined profile-wishlist-btn__icon" aria-hidden="true">share</span>
@@ -26,6 +27,7 @@
       <button
         type="button"
         class="profile-wishlist-btn profile-wishlist-btn--primary"
+        [disabled]="items().length === 0"
         (click)="onAddAllToCart()"
         aria-label="Thêm tất cả sản phẩm vào giỏ hàng">
         <span class="material-symbols-outlined profile-wishlist-btn__icon" aria-hidden="true">add_shopping_cart</span>
@@ -34,6 +36,7 @@
     </div>
   </header>
 
+  @if (items().length > 0) {
   <!-- 2. Filter & Curation Bar -->
   <section class="profile-wishlist-filter" aria-label="Bộ lọc mùi hương yêu thích">
     <div class="profile-wishlist-filter__top-row">
@@ -126,6 +129,7 @@
       </div>
     </div>
   </section>
+  }
 
   <!-- 3. Wishlist Cards Grid -->
   @if (filteredItems().length > 0) {
@@ -232,11 +236,27 @@
     </article>
     }
   </section>
-  } @else {
-  <!-- Empty State -->
+  } @else if (items().length === 0) {
+  <!-- Truly Empty Wishlist State -->
   <div class="profile-wishlist-empty" role="status">
     <div class="profile-wishlist-empty__icon-wrap">
       <span class="material-symbols-outlined profile-wishlist-empty__icon" aria-hidden="true">favorite_border</span>
+    </div>
+    <h3 class="profile-wishlist-empty__title">Chưa có mùi hương yêu thích nào</h3>
+    <p class="profile-wishlist-empty__desc">
+      Quý khách chưa lưu sáng tạo hương nào vào danh sách yêu thích. Hãy khám phá bộ sưu tập nước hoa Niche và nhấn
+      biểu tượng trái tim để lưu giữ những mùi hương ưng ý.
+    </p>
+    <a routerLink="/products" class="profile-wishlist-btn profile-wishlist-btn--primary">
+      <span class="material-symbols-outlined" aria-hidden="true">explore</span>
+      <span>Khám phá bộ sưu tập hương thơm</span>
+    </a>
+  </div>
+  } @else {
+  <!-- Empty Filter Results State -->
+  <div class="profile-wishlist-empty" role="status">
+    <div class="profile-wishlist-empty__icon-wrap">
+      <span class="material-symbols-outlined profile-wishlist-empty__icon" aria-hidden="true">filter_alt_off</span>
     </div>
     <h3 class="profile-wishlist-empty__title">Không tìm thấy kiệt tác phù hợp</h3>
     <p class="profile-wishlist-empty__desc">
@@ -249,43 +269,4 @@
     </button>
   </div>
   }
-
-  <!-- 4. Guarantee & Assurance Badges -->
-  <section class="profile-wishlist-guarantees" aria-label="Cam kết chất lượng thượng khách">
-    <div class="profile-wishlist-guarantee-card">
-      <div class="profile-wishlist-guarantee-card__icon-box">
-        <span class="material-symbols-outlined" aria-hidden="true">sanitizer</span>
-      </div>
-      <div class="profile-wishlist-guarantee-card__content">
-        <h4 class="profile-wishlist-guarantee-card__title">Chiết Khép Kín Chuẩn ISO</h4>
-        <p class="profile-wishlist-guarantee-card__desc">
-          Áp suất chân không bảo toàn 100% nốt hương gốc.
-        </p>
-      </div>
-    </div>
-
-    <div class="profile-wishlist-guarantee-card">
-      <div class="profile-wishlist-guarantee-card__icon-box">
-        <span class="material-symbols-outlined" aria-hidden="true">verified_user</span>
-      </div>
-      <div class="profile-wishlist-guarantee-card__content">
-        <h4 class="profile-wishlist-guarantee-card__title">Cam Kết 100% Authentic</h4>
-        <p class="profile-wishlist-guarantee-card__desc">
-          Bảo hành giọt cuối cùng, đền 200% nếu phát hiện giả.
-        </p>
-      </div>
-    </div>
-
-    <div class="profile-wishlist-guarantee-card">
-      <div class="profile-wishlist-guarantee-card__icon-box">
-        <span class="material-symbols-outlined" aria-hidden="true">package</span>
-      </div>
-      <div class="profile-wishlist-guarantee-card__content">
-        <h4 class="profile-wishlist-guarantee-card__title">Hộp Lót Nhung Chống Sốc</h4>
-        <p class="profile-wishlist-guarantee-card__desc">
-          Bảo vệ cấu trúc phân tử tinh dầu trước nhiệt độ vận chuyển.
-        </p>
-      </div>
-    </div>
-  </section>
 </div>
