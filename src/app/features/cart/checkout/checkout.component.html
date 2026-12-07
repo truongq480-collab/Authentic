@@ -148,7 +148,7 @@
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="checkoutAddrModalTitle"
-                (click)="toggleAddressPicker()">
+                (click)="isAddressPickerOpen.set(false)">
                 <div class="checkout-addr-modal" (click)="$event.stopPropagation()">
                   <header class="checkout-addr-modal__header">
                     <div>
@@ -163,7 +163,7 @@
                       type="button"
                       class="checkout-addr-modal__close"
                       aria-label="Đóng cửa sổ chọn địa chỉ"
-                      (click)="toggleAddressPicker()">
+                      (click)="isAddressPickerOpen.set(false)">
                       <span class="material-symbols-outlined" aria-hidden="true">close</span>
                     </button>
                   </header>
@@ -212,7 +212,7 @@
                       <button
                         type="button"
                         class="checkout-addr-modal__btn-close"
-                        (click)="toggleAddressPicker()">
+                        (click)="isAddressPickerOpen.set(false)">
                         Đóng
                       </button>
                     </div>
