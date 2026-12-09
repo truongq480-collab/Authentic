@@ -1,5 +1,7 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Component, ChangeDetectionStrategy, inject, computed } from '@angular/core';
+import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { filter, map, startWith } from 'rxjs';
 import { HeaderComponent } from './header/header.component';
 import { FooterComponent } from './footer/footer.component';
 import { AuthModalComponent } from '../../shared/components/auth-modal/auth-modal.component';
@@ -22,4 +24,21 @@ import { CartAddedToastComponent } from '../../shared/components/cart-added-toas
   styleUrl: './client-layout.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ClientLayoutComponent { }
+export class ClientLayoutComponent {
+  private readonly router = inject(Router);
+
+  private readonly currentUrl = toSignal(
+    this.router.events.pipe(
+      filter((e): e is NavigationEnd => e instanceof NavigationEnd),
+      map((e) => e.urlAfterRedirects),
+      startWith(this.router.url)
+    ),
+    { initialValue: this.router.url }
+  );
+
+  /** Ẩn footer trên trang Giỏ hàng chi tiết (/cart) */
+  readonly showFooter = computed<boolean>(() => {
+    const path = (this.currentUrl() || '').split('?')[0].split('#')[0].replace(/\/+$/, '');
+    return path !== '/cart';
+  });
+}

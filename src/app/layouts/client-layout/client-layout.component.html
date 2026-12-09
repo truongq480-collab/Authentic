@@ -3,7 +3,9 @@
   <main class="client-layout__content">
     <router-outlet />
   </main>
-  <app-footer />
+  @if (showFooter()) {
+    <app-footer />
+  }
   <app-auth-modal />
   <app-cart-drawer />
   <app-cart-added-toast />
