@@ -1,3 +1,5 @@
+@use 'styles/variables' as *;
+
 $paper: #faf7f2;
 $surface: #fcf9f4;
 $surface-warm: #f3eee6;
@@ -42,7 +44,7 @@ $ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   &__title {
-    font-family: var(--font-serif, 'Cormorant Garamond', Georgia, serif);
+    font-family: $font-serif;
     font-size: clamp(2.5rem, 4.4vw, 3.6rem);
     font-weight: 600;
     line-height: 1.08;
@@ -81,7 +83,7 @@ $ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 
   &__fact {
     dt {
-      font-family: var(--font-serif, 'Cormorant Garamond', Georgia, serif);
+      font-family: $font-serif;
       font-size: 19px;
       font-weight: 600;
       color: $ink;
@@ -265,7 +267,7 @@ $ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   &__title {
-    font-family: var(--font-serif, 'Cormorant Garamond', Georgia, serif);
+    font-family: $font-serif;
     font-size: clamp(1.9rem, 3vw, 2.5rem);
     font-weight: 600;
     line-height: 1.15;
@@ -384,7 +386,7 @@ $ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   &__title {
-    font-family: var(--font-serif, 'Cormorant Garamond', Georgia, serif);
+    font-family: $font-serif;
     font-size: 24px;
     margin: 0 0 8px;
   }
@@ -500,7 +502,7 @@ $ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   &__title {
-    font-family: var(--font-serif, 'Cormorant Garamond', Georgia, serif);
+    font-family: $font-serif;
     font-size: 23px;
     font-weight: 600;
     line-height: 1.22;
@@ -649,7 +651,7 @@ $ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 
   &__num {
     display: block;
-    font-family: var(--font-serif, 'Cormorant Garamond', Georgia, serif);
+    font-family: $font-serif;
     font-size: 28px;
     font-weight: 600;
     color: $bronze;
@@ -657,7 +659,7 @@ $ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   &__title {
-    font-family: var(--font-serif, 'Cormorant Garamond', Georgia, serif);
+    font-family: $font-serif;
     font-size: 21px;
     font-weight: 600;
     margin: 0 0 8px;

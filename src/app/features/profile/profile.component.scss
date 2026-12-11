@@ -981,7 +981,7 @@
   }
 
   &__code {
-    font-family: monospace;
+    font-family: $font-mono;
     font-size: 14.5px;
     font-weight: 700;
     color: $color-primary-dark;
@@ -1695,7 +1695,7 @@
 
   &__batch {
     font-size: 9.5px;
-    font-family: monospace;
+    font-family: $font-mono;
     color: $color-primary-dark;
     background-color: rgba(140, 94, 40, 0.08);
     padding: 1px 5px;
@@ -1828,7 +1828,7 @@
   }
 
   &__id {
-    font-family: monospace;
+    font-family: $font-mono;
     font-size: 12px;
     font-weight: 700;
     color: $color-obsidian;
@@ -2060,7 +2060,7 @@
   }
 
   &__batch {
-    font-family: monospace;
+    font-family: $font-mono;
     color: $color-primary-dark;
   }
 
@@ -2995,7 +2995,7 @@ border: none;
   }
 
   &__code {
-    font-family: monospace;
+    font-family: $font-mono;
     font-size: 14px;
     color: $color-obsidian;
     letter-spacing: 0.05em;

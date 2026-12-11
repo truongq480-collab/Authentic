@@ -17,7 +17,7 @@ export const DEFAULT_SPOTLIGHT_ARTICLE: SpotlightArticle = {
   categoryTag: 'Cẩm Nang Lưu Hương',
   readTime: 'Đọc trong 5 phút',
   title: 'Bí Quyết Xịt Nước Hoa Lưu Hương Suốt Cả Ngày: Vị Trí Vàng & Kỹ Thuật Layering Đỉnh Cao',
-  lead: 'Khám phá cấu trúc rào cản lipid biểu bì và nghệ thuật phân tầng hương thơm giữa kem dưỡng trung tính với các nốt trầm xạ hương bền lâu.',
+  lead: 'Khám phá cấu trúc độ ẩm tự nhiên của da và nghệ thuật phân tầng hương thơm giữa kem dưỡng trung tính với các nốt trầm xạ hương bền lâu.',
   takeawayPoints: [
     'Quy tắc dưỡng ẩm bằng lotion không mùi trước 90 giây khi xịt.',
     '3 tọa độ nhiệt lý tưởng thay thế cho cổ tay bị ma sát.',

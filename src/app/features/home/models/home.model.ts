@@ -135,21 +135,21 @@ export interface CustomerStory {
 export const HOME_CRAFT_PERKS: AtelierCraftPerk[] = [
   {
     id: 'perk-syringe',
-    title: 'Rút Xi-Lanh Kín Áp Suất',
+    title: 'Chiết Kín Khí Giữ Mùi',
     detail: 'Không xịt phễu hở làm bay hơi cồn và đứt gãy nốt đầu. Tinh dầu đi thẳng từ chai gốc vào ống chiết.',
-    provenance: 'Quy chuẩn phòng vô trùng Class 100',
+    provenance: 'Giữ trọn hương đầu đến hương cuối',
   },
   {
     id: 'perk-batch',
-    title: 'Minh Bạch Batch Code Gốc',
+    title: 'Nguồn Gốc Rõ Ràng',
     detail: 'Mỗi ống chiết 10ml đều ghi rõ số lô sản xuất (Batch Code) và ngày chiết trực tiếp trên tem chai.',
-    provenance: 'Đối chiếu trực tiếp với chai mẹ',
+    provenance: 'Đối chiếu mã lô trực tiếp trên chai gốc',
   },
   {
     id: 'perk-uv-glass',
-    title: 'Thủy Tinh Tráng UV Kháng Quang',
+    title: 'Ống Thủy Tinh Dày Chống Sáng',
     detail: 'Vỏ chai chiết chuyên dụng phủ lớp cản tia cực tím, chống biến đổi tinh dầu khi mang theo hàng ngày.',
-    provenance: 'Vỏ flacon nhập khẩu tiêu chuẩn châu Âu',
+    provenance: 'Giúp bảo quản mùi hương ổn định lâu dài',
   },
   {
     id: 'perk-fullbox-rebate',
@@ -423,7 +423,7 @@ export interface ScienceBentoItem {
 export const HOME_SCIENCE_PILLARS: ScienceBentoItem[] = [
   {
     icon: 'sanitizer',
-    title: 'Rút Xi-Lanh Kín Áp Suất',
+    title: 'Chiết Kín Khí Giữ Mùi',
     desc: 'Không xịt phễu hở làm bay hơi cồn và đứt gãy nốt đầu. Tinh dầu đi thẳng từ chai gốc vào ống chiết.',
   },
   {
@@ -433,13 +433,13 @@ export const HOME_SCIENCE_PILLARS: ScienceBentoItem[] = [
   },
   {
     icon: 'view_column',
-    title: 'Minh Bạch Batch Code Gốc',
+    title: 'Nguồn Gốc Rõ Ràng',
     desc: 'Mỗi ống chiết 10ml đều ghi rõ số lô sản xuất (Batch Code) và ngày chiết đối chiếu trực tiếp chai mẹ.',
   },
   {
     icon: 'published_with_changes',
     title: 'Thủy Tinh Kháng UV',
-    desc: 'Vỏ flacon nhập khẩu tiêu chuẩn châu Âu chống oxy hóa và rò rỉ tinh dầu khi mang theo hàng ngày.',
+    desc: 'Giúp bảo quản mùi hương ổn định lâu dài chống oxy hóa và rò rỉ tinh dầu khi mang theo hàng ngày.',
   },
 ];
 

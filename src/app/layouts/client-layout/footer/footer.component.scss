@@ -360,7 +360,7 @@
   }
 
   &__hotline-num {
-    font-family: monospace;
+    font-family: $font-mono;
     font-size: 0.9375rem;
   }
 
@@ -446,7 +446,7 @@
   &__salon-tel {
     font-size: 11px;
     color: $color-primary;
-    font-family: monospace;
+    font-family: $font-mono;
   }
 
   &__salon-hotline-label {
@@ -464,7 +464,7 @@
     margin-top: 2px;
 
     strong {
-      font-family: monospace;
+      font-family: $font-mono;
       font-size: 0.8125rem;
     }
 
@@ -544,7 +544,7 @@
 
   &__pay-tag {
     font-size: 10px;
-    font-family: monospace;
+    font-family: $font-mono;
     background-color: #241e1a;
     border: 1px solid #383029;
     color: #dcdad5;

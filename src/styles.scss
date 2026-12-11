@@ -260,3 +260,25 @@
     }
   }
 }
+
+
+// ==============================================================================
+// TYPOGRAPHY CONSISTENCY (BỘ 1: Playfair Display + Plus Jakarta Sans + JetBrains Mono)
+// ==============================================================================
+.cart-summary-card__total-val,
+.promotions__ticket-value {
+  font-family: $font-sans !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.bestseller-card__tier-val,
+.catalog-card__tier-value,
+.pdp-price-card__current,
+.profile-order-item__price {
+  font-variant-numeric: tabular-nums;
+}
+
+.pdp-header-info__sku,
+.profile-order-item__batch {
+  font-family: $font-mono;
+}

@@ -70,14 +70,14 @@ export const routes: Routes = [
       },
       {
         path: 'checkout',
-        title: 'Thanh Toán An Toàn & Giao Xe Lạnh Chuyên Dụng | AUTHENTIC',
+        title: 'Thanh Toán & Giao Hàng | AUTHENTIC',
         canActivate: [authGuard],
         loadComponent: () =>
           import('./features/cart/checkout/checkout.component').then((m) => m.CheckoutComponent),
       },
       {
         path: 'profile',
-        title: 'Hồ Sơ Cá Nhân & Không Gian Thượng Khách | AUTHENTIC Haute Parfumerie',
+        title: 'Tài Khoản Của Tôi | AUTHENTIC',
         loadComponent: () =>
           import('./features/profile/profile.component').then((m) => m.ProfileComponent),
       },

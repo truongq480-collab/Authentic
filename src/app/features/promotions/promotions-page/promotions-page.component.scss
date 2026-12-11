@@ -681,7 +681,7 @@ color: $text-light;
     }
 
     &-code {
-      font-family: monospace;
+      font-family: $font-mono;
       font-size: 13px;
       font-weight: 700;
       color: $text-primary;

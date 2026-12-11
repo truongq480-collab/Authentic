@@ -6,12 +6,12 @@ import { authGuard } from '../../core/guards/auth.guard';
 export const CART_ROUTES: Routes = [
   {
     path: '',
-    title: 'Giỏ Hàng Mua Sắm & Tùy Chọn Hộp Quà Bespoke | AUTHENTIC',
+    title: 'Giỏ Hàng Của Bạn | AUTHENTIC',
     component: CartPageComponent,
   },
   {
     path: 'checkout',
-    title: 'Thanh Toán An Toàn & Đặt Lịch Giao Xe Lạnh Chuyên Dụng | AUTHENTIC',
+    title: 'Thanh Toán & Giao Hàng | AUTHENTIC',
     canActivate: [authGuard],
     component: CheckoutComponent,
   },

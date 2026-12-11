@@ -105,7 +105,7 @@
             <span class="material-symbols-outlined pdp-trust-item__icon" aria-hidden="true">security</span>
             <div class="pdp-trust-item__text">
               <span class="pdp-trust-item__title">Tem Vỡ Kiểm Định</span>
-              <span class="pdp-trust-item__sub">Check mã vạch &amp; batch code</span>
+              <span class="pdp-trust-item__sub">Kiểm tra mã vạch &amp; nguồn gốc</span>
             </div>
           </div>
 
@@ -265,7 +265,7 @@
             <span class="pdp-guarantee-box__title">Cam kết Chất lượng Tuyệt đối từ Authentic</span>
             <p class="pdp-guarantee-box__desc">
               100% Nước hoa chính hãng nguồn gốc Pháp, Ý &amp; Anh Quốc. Mỗi sản phẩm chiết đều có tem niêm phong chống
-              cạy mở và thẻ bảo hành mùi hương trọn đời. Quý khách được quyền đồng kiểm cùng shipper trước khi thanh
+              cạy mở và cam kết chính hãng 100%. Quý khách được quyền đồng kiểm cùng shipper trước khi thanh
               toán.
             </p>
           </div>
@@ -312,7 +312,7 @@
             </div>
             <div class="pdp-timeline__body">
               <h3 class="pdp-timeline__notes">{{ item.scentNotes.middle.join(' · ') }}</h3>
-              <p class="pdp-timeline__caption">Linh hồn của sáng tạo mùi hương, hài hòa cùng độ ấm làn da.</p>
+              <p class="pdp-timeline__caption">Tầng hương chính nổi bật và lưu lại lâu nhất trên da.</p>
               <div class="pdp-timeline__bar" aria-hidden="true">
                 <span class="pdp-timeline__fill pdp-timeline__fill--heart"></span>
               </div>
@@ -385,7 +385,7 @@
         <div class="pdp-reviews-action-panel">
           <button type="button" class="pdp-write-review-btn" (click)="openReviewModal()">
             <span class="material-symbols-outlined" aria-hidden="true">rate_review</span>
-            <span>Viết Đánh Giá Thượng Khách</span>
+            <span>Viết Đánh Giá</span>
           </button>
 
           <div class="pdp-reviews-filter-chips">
@@ -488,7 +488,7 @@
   </section>
   }
 
-  <!-- 7. MODAL VIẾT ĐÁNH GIÁ THƯỢNG KHÁCH (ERD Bảng 3.5 & 3.6) -->
+  <!-- 7. MODAL VIẾT ĐÁNH GIÁ (ERD Bảng 3.5 & 3.6) -->
   @if (isReviewModalOpen()) {
   <div class="pdp-modal" role="dialog" aria-modal="true" aria-labelledby="pdpReviewModalTitle">
     <div class="pdp-modal__backdrop" (click)="closeReviewModal()"></div>

@@ -286,12 +286,12 @@ export class ProfileComponent implements OnInit {
     effect(() => {
       const tab = this.activeTab();
       const tabTitles: Record<ProfileTab, string> = {
-        overview: 'Hồ Sơ Cá Nhân & Không Gian Thượng Khách Privé | AUTHENTIC',
-        orders: 'Lịch Sử Đơn Hàng & Vận Đơn Xe Lạnh • Salon Privé | AUTHENTIC',
-        wishlist: 'Bộ Sưu Tập Nước Hoa Yêu Thích • Salon Privé | AUTHENTIC',
-        addresses: 'Sổ Địa Chỉ Giao Hàng Thượng Khách • Salon Privé | AUTHENTIC',
-        vouchers: 'Ví Voucher & Điểm Thưởng VIP Privé • Salon Privé | AUTHENTIC',
-        security: 'Cài Đặt Bảo Mật & Xác Thực 2FA • Salon Privé | AUTHENTIC',
+        overview: 'Tổng Quan Tài Khoản | AUTHENTIC',
+        orders: 'Lịch Sử Đơn Hàng | AUTHENTIC',
+        wishlist: 'Danh Sách Yêu Thích | AUTHENTIC',
+        addresses: 'Sổ Địa Chỉ Giao Hàng | AUTHENTIC',
+        vouchers: 'Kho Mã Giảm Giá | AUTHENTIC',
+        security: 'Bảo Mật & Mật Khẩu | AUTHENTIC',
       };
       this.titleService.setTitle(tabTitles[tab] || 'Hồ Sơ Cá Nhân | AUTHENTIC');
     });
