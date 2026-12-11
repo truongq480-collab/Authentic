@@ -30,7 +30,8 @@
         <div class="profile-hero__meta">
           <h1 class="profile-hero__title">Xin chào, {{ currentUser()?.name || 'Khách Hàng' }}</h1>
           <p class="profile-hero__desc">
-            Quản lý thông tin tài khoản, theo dõi đơn hàng, sổ địa chỉ giao hàng và danh sách mùi hương yêu thích của bạn tại AUTHENTIC.
+            Quản lý thông tin tài khoản, theo dõi đơn hàng, sổ địa chỉ giao hàng và danh sách mùi hương yêu thích của
+            bạn tại AUTHENTIC.
           </p>
         </div>
       </div>
@@ -40,70 +41,43 @@
     <div class="profile-grid">
       <!-- Left Sidebar (4 Columns) -->
       <aside class="profile-sidebar">
-        <app-profile-sidebar
-          [currentUser]="currentUser()"
-          [activeTab]="activeTab()"
-          [tierProgressPercent]="tierProgressPercent()"
-          [pointsNeededForNextTier]="pointsNeededForNextTier()"
-          [wishlistCount]="wishlistItems().length"
-          (tabChange)="setTab($event)"
-          (logout)="logout()" />
+        <app-profile-sidebar [currentUser]="currentUser()" [activeTab]="activeTab()"
+          [tierProgressPercent]="tierProgressPercent()" [pointsNeededForNextTier]="pointsNeededForNextTier()"
+          [wishlistCount]="wishlistItems().length" (tabChange)="setTab($event)" (logout)="logout()" />
       </aside>
 
       <!-- Main Dashboard Area (8 Columns) -->
       <section class="profile-main">
         @switch (activeTab()) {
-          @case ('overview') {
-            <app-profile-overview
-              [currentUser]="currentUser()"
-              [activeOrder]="activeOrder()"
-              [userOrders]="userOrders()"
-              [wishlistItems]="wishlistItems()"
-              [devices]="devices()"
-              [twoFactorEnabled]="twoFactorEnabled()"
-              [profileForm]="profileForm"
-              (setTab)="setTab($event)"
-              (saveProfile)="saveProfile()"
-              (requestPasswordChange)="requestPasswordChange()"
-              (toggleTwoFactor)="toggleTwoFactor()"
-              (logoutOtherDevices)="logoutOtherDevices()"
-              (removeFromWishlist)="removeFromWishlist($event)"
-              (addToCartFromWishlist)="addToCartFromWishlist($event)"
-              (copyCode)="copyCode($event.code, $event.label)" />
-          }
-          @case ('orders') {
-            <app-profile-orders
-              [activeOrder]="activeOrder()"
-              [userOrders]="userOrders()"
-              (toastNotify)="showToast($event)" />
-          }
-          @case ('wishlist') {
-            <app-profile-wishlist
-              [items]="wishlistItems()"
-              (removeItem)="removeFromWishlist($event)"
-              (addToCart)="addToCartFromWishlist($event)"
-              (addAllToCart)="addAllWishlistToCart($event)"
-              (addRecommendation)="addWishlistRecommendationToCart()"
-              (shareList)="shareWishlist()" />
-          }
-          @case ('addresses') {
-            <app-profile-addresses
-              [currentUser]="currentUser()"
-              (editAddress)="setTab('overview')"
-              (toastNotify)="showToast($event)" />
-          }
-          @case ('vouchers') {
-            <app-profile-vouchers
-              (toastNotify)="showToast($event)" />
-          }
-          @case ('security') {
-            <app-profile-security
-              [twoFactorEnabled]="twoFactorEnabled()"
-              [devices]="devices()"
-              (requestPasswordChange)="requestPasswordChange()"
-              (toggleTwoFactor)="toggleTwoFactor()"
-              (logoutOtherDevices)="logoutOtherDevices()" />
-          }
+        @case ('overview') {
+        <app-profile-overview [currentUser]="currentUser()" [activeOrder]="activeOrder()" [userOrders]="userOrders()"
+          [wishlistItems]="wishlistItems()" [devices]="devices()" [twoFactorEnabled]="twoFactorEnabled()"
+          [profileForm]="profileForm" (setTab)="setTab($event)" (saveProfile)="saveProfile()"
+          (requestPasswordChange)="requestPasswordChange()" (toggleTwoFactor)="toggleTwoFactor()"
+          (logoutOtherDevices)="logoutOtherDevices()" (removeFromWishlist)="removeFromWishlist($event)"
+          (addToCartFromWishlist)="addToCartFromWishlist($event)" (copyCode)="copyCode($event.code, $event.label)" />
+        }
+        @case ('orders') {
+        <app-profile-orders [activeOrder]="activeOrder()" [userOrders]="userOrders()"
+          (toastNotify)="showToast($event)" />
+        }
+        @case ('wishlist') {
+        <app-profile-wishlist [items]="wishlistItems()" (removeItem)="removeFromWishlist($event)"
+          (addToCart)="addToCartFromWishlist($event)" (addAllToCart)="addAllWishlistToCart($event)"
+          (addRecommendation)="addWishlistRecommendationToCart()" (shareList)="shareWishlist()" />
+        }
+        @case ('addresses') {
+        <app-profile-addresses [currentUser]="currentUser()" (editAddress)="setTab('overview')"
+          (toastNotify)="showToast($event)" />
+        }
+        @case ('vouchers') {
+        <app-profile-vouchers (toastNotify)="showToast($event)" />
+        }
+        @case ('security') {
+        <app-profile-security [twoFactorEnabled]="twoFactorEnabled()" [devices]="devices()"
+          (requestPasswordChange)="requestPasswordChange()" (toggleTwoFactor)="toggleTwoFactor()"
+          (logoutOtherDevices)="logoutOtherDevices()" />
+        }
         }
       </section>
     </div>
@@ -115,9 +89,10 @@
       <div class="profile-guest__left">
         <div>
           <span class="profile-guest__eyebrow">Authentic &middot; Tài Khoản Thành Viên</span>
-          <h1 class="profile-guest__title">Tài Khoản Của Bạn Tại Authentic</h1>
+          <h1 class="profile-guest__title">Tài Khoản Của Bạn</h1>
           <p class="profile-guest__desc">
-            Đăng nhập hoặc tạo tài khoản để xem đơn hàng, lưu sẵn địa chỉ giao nhận, giữ lại những mùi hương bạn thích và dùng mã ưu đãi dễ dàng hơn.
+            Đăng nhập hoặc tạo tài khoản để xem đơn hàng, lưu sẵn địa chỉ giao nhận, giữ lại những mùi hương bạn thích
+            và dùng mã ưu đãi dễ dàng hơn.
           </p>
         </div>
 
@@ -147,7 +122,8 @@
           </div>
 
           <div class="profile-guest__perk">
-            <span class="material-symbols-outlined profile-guest__perk-icon" aria-hidden="true">confirmation_number</span>
+            <span class="material-symbols-outlined profile-guest__perk-icon"
+              aria-hidden="true">confirmation_number</span>
             <div>
               <strong>Kho mã giảm giá</strong>
               <span>Nhận và áp dụng trực tiếp các voucher ưu đãi khi thanh toán.</span>
