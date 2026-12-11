@@ -358,13 +358,19 @@ export class OrdersComponent implements OnInit {
     return count;
   });
 
+  /** 3 tab xử lý đang mở ưu tiên xếp FIFO (đơn cũ nhất lên trước để tránh trễ đơn) */
+  readonly isOldestFirstTab = computed<boolean>(() => {
+    const tab = this.lifecycleTab();
+    return tab === 'pending' || tab === 'preparing' || tab === 'shipping';
+  });
+
   readonly filteredOrders = computed<AdminOrderRecord[]>(() => {
     const q = this.searchQuery().toLowerCase().trim();
     const tab = this.lifecycleTab();
     const pm = this.paymentMethodFilter();
     const ps = this.paymentStatusFilter();
 
-    return this.ordersList().filter((order) => {
+    const filtered = this.ordersList().filter((order) => {
       const matchQ =
         !q ||
         order.code.toLowerCase().includes(q) ||
@@ -377,6 +383,13 @@ export class OrdersComponent implements OnInit {
       const matchPaymentStatus = ps === 'all' || order.paymentStatus === ps;
 
       return matchQ && matchTab && matchMethod && matchPaymentStatus;
+    });
+
+    const oldestFirst = tab === 'pending' || tab === 'preparing' || tab === 'shipping';
+    return [...filtered].sort((a, b) => {
+      const timeA = new Date(a.createdAtIso).getTime();
+      const timeB = new Date(b.createdAtIso).getTime();
+      return oldestFirst ? timeA - timeB : timeB - timeA;
     });
   });
 
