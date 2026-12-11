@@ -211,11 +211,11 @@
  <thead>
  <tr class="font-label">
  <th scope="col" style="width: 19%">Mã Đơn &amp; Thời Gian</th>
- <th scope="col" style="width: 16%">Khách Hàng</th>
- <th scope="col" style="width: 21%">Sản Phẩm</th>
+ <th scope="col" style="width: 17%">Khách Hàng</th>
+ <th scope="col" style="width: 23%">Sản Phẩm</th>
  <th scope="col" style="width: 16%">Tổng Tiền</th>
  <th scope="col" class="text-center" style="width: 13%">Trạng Thái</th>
- <th scope="col" class="text-right" style="width: 15%">Thao Tác</th>
+ <th scope="col" class="text-right" style="width: 12%">Thao Tác</th>
  </tr>
  </thead>
  <tbody>
@@ -307,14 +307,9 @@
  (click)="$event.stopPropagation(); advanceOrderStatus(o)">
  Hoàn tất
  </button>
+ } @else {
+ <span class="admin-orders__action-none" aria-hidden="true">&mdash;</span>
  }
- <button
- type="button"
- class="admin-orders__btn-view font-label"
- title="Xem chi tiết đơn hàng"
- (click)="$event.stopPropagation(); openOrderDrawer(o.id)">
- <span>Xem</span>
- </button>
  </div>
  </td>
  </tr>

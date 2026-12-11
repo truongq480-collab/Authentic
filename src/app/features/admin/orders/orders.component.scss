@@ -1437,6 +1437,13 @@
   gap: 6px;
 }
 
+.admin-orders__action-none {
+  font-size: 13px;
+  color: $text-muted;
+  padding-right: 6px;
+  user-select: none;
+}
+
 .admin-orders__btn-quick {
   height: 30px;
   padding: 0 11px;
