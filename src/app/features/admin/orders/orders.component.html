@@ -270,14 +270,52 @@
  </td>
 
  <td class="text-right">
+ <div class="admin-orders__row-actions">
+ @if (o.statusKey === 'pending') {
+ <button
+ type="button"
+ class="admin-orders__btn-quick font-label"
+ [disabled]="isUpdating()"
+ title="Xác nhận đơn hàng ngay"
+ (click)="$event.stopPropagation(); advanceOrderStatus(o)">
+ Xác nhận
+ </button>
+ } @else if (o.statusKey === 'preparing') {
+ <button
+ type="button"
+ class="admin-orders__btn-quick font-label"
+ [disabled]="isUpdating()"
+ title="Chuyển sang Đang giao hàng"
+ (click)="$event.stopPropagation(); advanceOrderStatus(o)">
+ Giao hàng
+ </button>
+ } @else if (o.statusKey === 'shipping' && o.paymentStatus !== 'PAID') {
+ <button
+ type="button"
+ class="admin-orders__btn-quick admin-orders__btn-quick--pay font-label"
+ [disabled]="isUpdating()"
+ title="Xác nhận đã nhận đủ tiền (PAID)"
+ (click)="$event.stopPropagation(); updatePaymentStatus(o, 'PAID')">
+ Thu tiền
+ </button>
+ } @else if (o.statusKey === 'shipping' && o.paymentStatus === 'PAID') {
+ <button
+ type="button"
+ class="admin-orders__btn-quick font-label"
+ [disabled]="isUpdating()"
+ title="Chốt hoàn tất đơn hàng"
+ (click)="$event.stopPropagation(); advanceOrderStatus(o)">
+ Hoàn tất
+ </button>
+ }
  <button
  type="button"
  class="admin-orders__btn-view font-label"
- title="Xem &amp; xử lý chi tiết đơn hàng"
+ title="Xem chi tiết đơn hàng"
  (click)="$event.stopPropagation(); openOrderDrawer(o.id)">
  <span>Xem</span>
- <span class="material-symbols-outlined text-[15px]" aria-hidden="true">chevron_right</span>
  </button>
+ </div>
  </td>
  </tr>
  } @empty {
@@ -636,11 +674,11 @@
  {{ cur.statusKey === 'pending' ? 'check_circle' : cur.statusKey === 'preparing' ? 'local_shipping' : 'done_all' }}
  </span>
  @if (cur.statusKey === 'pending') {
- <span>Xác Nhận Đơn → Chuẩn Bị Hàng</span>
+ <span>Xác Nhận Đơn</span>
  } @else if (cur.statusKey === 'preparing') {
- <span>Xác Nhận Đóng Gói → Bàn Giao Shipper</span>
+ <span>Bàn Giao Vận Chuyển</span>
  } @else {
- <span>Xác Nhận Đã Giao Thành Công</span>
+ <span>Hoàn Tất Đơn Hàng</span>
  }
  </button>
  }
