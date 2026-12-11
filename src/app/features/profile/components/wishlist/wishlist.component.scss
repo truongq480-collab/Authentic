@@ -350,15 +350,309 @@
 // ==============================================================================
 .profile-wishlist-grid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: $space-lg;
 
   @media (min-width: 680px) {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   @media (min-width: 1180px) {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+// ==============================================================================
+// SYNCED CATALOG PRODUCT CARD (Identical to /products .catalog-card)
+// ==============================================================================
+.catalog-card {
+  position: relative;
+  background-color: $color-surface-lowest;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  box-shadow: $shadow-sm;
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
+
+  &:hover {
+    box-shadow: $shadow-lg;
+    transform: translateY(-2px);
+
+    .catalog-card__image--primary {
+      transform: scale(1.04);
+    }
+
+    .catalog-card__image--secondary {
+      opacity: 1;
+      transform: scale(1.04);
+    }
+
+    .catalog-card__quick-tray {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .catalog-card__title {
+      color: $color-primary;
+    }
+  }
+
+  &__media {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    background-color: $color-surface-low;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  &__image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    transition: transform 0.5s ease, opacity 0.35s ease;
+
+    &--secondary {
+      opacity: 0;
+      z-index: 1;
+    }
+  }
+
+  &__badges {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    align-items: flex-start;
+  }
+
+  &__badge-tag {
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+
+    &--dark {
+      background-color: $color-obsidian;
+      color: $text-light;
+      box-shadow: $shadow-sm;
+    }
+
+    &--translucent {
+      background-color: rgba(140, 94, 40, 0.12);
+      color: $color-primary-dark;
+    }
+  }
+
+  &__wishlist-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 2;
+    width: 32px;
+    height: 32px;
+    border-radius: $radius-full;
+    background-color: rgba(255, 255, 255, 0.9);
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: $text-muted;
+    box-shadow: $shadow-sm;
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s ease, background-color 0.2s ease;
+
+    .material-symbols-outlined {
+      font-size: 18px;
+    }
+
+    &:hover,
+    &--active {
+      color: $color-error;
+    }
+
+    &:hover {
+      transform: scale(1.08);
+    }
+  }
+
+  &__quick-tray {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    padding: 8px 12px;
+    background: linear-gradient(to top, rgba(20, 18, 16, 0.9) 0%, rgba(20, 18, 16, 0.5) 60%, transparent 100%);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    opacity: 0;
+    transform: translateY(100%);
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease-out;
+    z-index: 3;
+
+    &--volumes {
+      padding: 0;
+      background: transparent;
+      display: block;
+    }
+  }
+
+  &__body {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  &__header-info {
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__brand {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: $color-primary;
+  }
+
+  &__title {
+    font-family: $font-serif;
+    font-size: 17px;
+    line-height: 1.3;
+    min-height: 2.6em;
+    font-weight: 600;
+    color: $text-primary;
+    margin: 4px 0 0 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    transition: color 0.2s ease;
+    font-variant-numeric: lining-nums proportional-nums;
+  }
+
+  &__title-link {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  &__notes {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    color: $text-secondary;
+    margin: 4px 0 0 0;
+
+    .material-symbols-outlined {
+      font-size: 14px;
+      color: $color-gold-accent;
+      flex-shrink: 0;
+    }
+
+    span:last-child {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  &__rating {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 6px;
+  }
+
+  &__stars {
+    display: flex;
+    color: $color-gold-champagne;
+
+    .material-symbols-outlined {
+      font-size: 14px;
+      font-variation-settings: 'FILL' 1;
+    }
+  }
+
+  &__rating-val {
+    font-size: 12px;
+    font-weight: 700;
+    color: $text-primary;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__reviews {
+    font-size: 11px;
+    color: $text-muted;
+  }
+
+  &__price-box {
+    background-color: rgba(246, 243, 238, 0.7);
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: $space-xs;
+  }
+
+  &__price-tier {
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+
+    &:hover {
+      opacity: 0.8;
+    }
+
+    &--right {
+      text-align: right;
+    }
+  }
+
+  &__tier-label {
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: $text-muted;
+    white-space: nowrap;
+  }
+
+  &__tier-value {
+    font-family: $font-sans;
+    font-size: 13px;
+    font-weight: 600;
+    color: $text-primary;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+
+    &--primary {
+      color: $color-primary;
+      font-weight: 700;
+    }
+  }
+
+  &__tier-divider {
+    width: 1px;
+    height: 24px;
+    background-color: $color-surface-dim;
   }
 }
 

@@ -1,9 +1,8 @@
 /**
  * @file wishlist.component.ts
  * @description Component hiển thị và quản lý Bộ Sưu Tập Yêu Thích của khách hàng tại Authentic.
- * - Đồng bộ dung tích & giá bán thực tế từ danh mục sản phẩm (ApiService).
+ * - Đồng bộ 100% thiết kế thẻ sản phẩm (.catalog-card + QuickAddTrayComponent) với trang Sản phẩm (/products).
  * - Lọc chính xác theo nốt hương chủ đạo từ dữ liệu thực tế của sản phẩm.
- * - Chọn dung tích trực tiếp trên từng thẻ và thêm vào giỏ hàng.
  */
 
 import {
@@ -17,23 +16,14 @@ import {
   signal,
   computed,
 } from '@angular/core';
+import { DecimalPipe } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
-import {
-  WishlistItem,
-  ScentGroupKey,
-} from '../../models/profile.model';
+import { Router, RouterLink } from '@angular/router';
+import { WishlistItem, ScentGroupKey } from '../../models/profile.model';
 import { ApiService } from '../../../../core/services/api.service';
-import { Product } from '../../../../core/models/product.model';
+import { PerfumeVariant, Product } from '../../../../core/models/product.model';
 import { CurrencyVndPipe } from '../../../../shared/pipes/currency-vnd.pipe';
-
-export interface WishlistVolumeOption {
-  volumeMl: number;
-  label: string;
-  price: number;
-  isFullbox: boolean;
-  inStock: boolean;
-}
+import { QuickAddTrayComponent } from '../../../../shared/components/quick-add-tray/quick-add-tray.component';
 
 export interface WishlistCartAction {
   item: WishlistItem;
@@ -42,10 +32,15 @@ export interface WishlistCartAction {
 
 export interface EnrichedWishlistItem {
   item: WishlistItem;
-  slug: string;
-  concentration: string;
-  volumes: WishlistVolumeOption[];
-  activeVolume: WishlistVolumeOption;
+  product: Product | null;
+  productId: string;
+  secondaryImage: string | null;
+  notesSummary: string;
+  decantLabel: string;
+  decantPrice: number;
+  fullboxLabel: string;
+  fullboxPrice: number;
+  variants: PerfumeVariant[];
   scentGroups: Exclude<ScentGroupKey, 'all'>[];
 }
 
@@ -143,13 +138,14 @@ function normalizeVietnamese(inputText: string): string {
 
 @Component({
   selector: 'app-profile-wishlist',
-  imports: [RouterLink, CurrencyVndPipe],
+  imports: [RouterLink, DecimalPipe, CurrencyVndPipe, QuickAddTrayComponent],
   templateUrl: './wishlist.component.html',
   styleUrl: './wishlist.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WishlistComponent implements OnInit {
   private readonly apiService = inject(ApiService);
+  private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
 
   /** Danh sách sản phẩm trong Wishlist được truyền từ Profile */
@@ -157,9 +153,6 @@ export class WishlistComponent implements OnInit {
 
   /** Bộ lọc nốt hương cảm quan chủ đạo */
   readonly selectedScentGroup = signal<ScentGroupKey>('all');
-
-  /** Dung tích đang chọn trên từng thẻ sản phẩm (key = item.id) */
-  readonly selectedVolumeMap = signal<Record<string, number>>({});
 
   /** Sự kiện gỡ sản phẩm khỏi Wishlist */
   readonly removeItem = output<string>();
@@ -179,26 +172,45 @@ export class WishlistComponent implements OnInit {
     }
   }
 
-  /** Làm giàu dữ liệu Wishlist từ danh mục sản phẩm thật (variants, slug, nhóm hương) */
+  /** Làm giàu dữ liệu Wishlist từ danh mục sản phẩm thật để đồng bộ thẻ .catalog-card với /products */
   readonly enrichedItems = computed<EnrichedWishlistItem[]>(() => {
     const products = this.apiService.products();
-    const volMap = this.selectedVolumeMap();
 
     return this.items().map((item) => {
       const matched = this.findProduct(products, item);
-      const volumes = this.buildVolumeOptions(item, matched);
-      const preferredVol = volMap[item.id];
-      const activeVolume =
-        volumes.find((v) => v.volumeMl === preferredVol) ||
-        volumes.find((v) => v.volumeMl === 10) ||
-        volumes[0];
+      const variants = matched?.variants || [];
+      const decantVariant =
+        variants.find((v) => v.volumeMl === 10) ||
+        variants.find((v) => v.isDecant) ||
+        variants[0];
+      const fullboxVariant =
+        variants.find((v) => !v.isDecant) ||
+        variants.find((v) => v.volumeMl >= 50);
+
+      const secondaryImage =
+        matched?.images?.find((img) => img && img !== matched.thumbnail) || null;
+
+      const topNotes = matched?.scentNotes?.top || matched?.scentNotes?.topNotes || [];
+      const midNotes = matched?.scentNotes?.middle || matched?.scentNotes?.heartNotes || [];
+      const notesFromProduct = [...topNotes.slice(0, 2), ...midNotes.slice(0, 1)]
+        .filter(Boolean)
+        .join(', ');
 
       return {
         item,
-        slug: matched?.slug || item.perfumeId || item.id,
-        concentration: matched?.concentration || item.collectionBadge || 'EDP',
-        volumes,
-        activeVolume,
+        product: matched || null,
+        productId: matched?.id || item.perfumeId || item.id,
+        secondaryImage,
+        notesSummary: notesFromProduct || item.notes || 'Hương thơm đặc trưng Authentic',
+        decantLabel: decantVariant ? `Chiết ${decantVariant.volumeMl}ml` : 'Chiết 10ml',
+        decantPrice: decantVariant?.price ?? item.decantPrice ?? 0,
+        fullboxLabel: fullboxVariant
+          ? `Fullbox ${fullboxVariant.volumeMl}ml`
+          : matched?.originalVolumeMl
+            ? `Fullbox ${matched.originalVolumeMl}ml`
+            : 'Fullbox',
+        fullboxPrice: fullboxVariant?.price ?? matched?.fullboxPrice ?? item.fullboxPrice ?? 0,
+        variants,
         scentGroups: this.detectScentGroups(item, matched),
       };
     });
@@ -212,7 +224,7 @@ export class WishlistComponent implements OnInit {
     return list.filter((entry) => entry.scentGroups.includes(scent));
   });
 
-  /** Đếm số lượng sản phẩm khớp cho từng nhóm hương để hiển thị trực quan */
+  /** Đếm số lượng sản phẩm khớp cho từng nhóm hương */
   readonly scentGroupCounts = computed<Record<Exclude<ScentGroupKey, 'all'>, number>>(() => {
     const list = this.enrichedItems();
     return {
@@ -235,21 +247,33 @@ export class WishlistComponent implements OnInit {
     this.selectedScentGroup.set('all');
   }
 
-  selectCardVolume(itemId: string, volumeMl: number): void {
-    this.selectedVolumeMap.update((prev) => ({
-      ...prev,
-      [itemId]: volumeMl,
-    }));
+  onCardClick(entry: EnrichedWishlistItem): void {
+    this.router.navigate(['/products', entry.productId]);
   }
 
-  onRemove(id: string): void {
+  onRemove(id: string, event?: MouseEvent): void {
+    event?.stopPropagation();
     this.removeItem.emit(id);
   }
 
-  onAddToCart(entry: EnrichedWishlistItem): void {
+  onQuickAddVariant(entry: EnrichedWishlistItem, variant: PerfumeVariant): void {
     this.addToCart.emit({
       item: entry.item,
-      volumeMl: entry.activeVolume.volumeMl,
+      volumeMl: variant.volumeMl,
+    });
+  }
+
+  onAddTierToCart(entry: EnrichedWishlistItem, tier: 'decant' | 'fullbox', event: MouseEvent): void {
+    event.stopPropagation();
+    const variants = entry.variants;
+    const chosen =
+      tier === 'fullbox'
+        ? variants.find((v) => !v.isDecant) || variants.find((v) => v.volumeMl >= 50)
+        : variants.find((v) => v.volumeMl === 10) || variants.find((v) => v.isDecant);
+
+    this.addToCart.emit({
+      item: entry.item,
+      volumeMl: chosen?.volumeMl ?? 10,
     });
   }
 
@@ -259,7 +283,7 @@ export class WishlistComponent implements OnInit {
       this.addAllToCart.emit(
         current.map((entry) => ({
           item: entry.item,
-          volumeMl: entry.activeVolume.volumeMl,
+          volumeMl: 10,
         }))
       );
     }
@@ -275,29 +299,6 @@ export class WishlistComponent implements OnInit {
       products.find((p) => p.id === targetId || p.slug === targetId) ||
       products.find((p) => p.name.trim().toLowerCase() === item.name.trim().toLowerCase())
     );
-  }
-
-  private buildVolumeOptions(item: WishlistItem, product?: Product): WishlistVolumeOption[] {
-    if (product?.variants && product.variants.length > 0) {
-      const sorted = [...product.variants].sort((a, b) => a.volumeMl - b.volumeMl);
-      return sorted.map((v) => ({
-        volumeMl: v.volumeMl,
-        label: `${v.volumeMl}ml`,
-        price: v.price,
-        isFullbox: !v.isDecant || v.volumeMl >= 50,
-        inStock: v.stock === undefined || v.stock > 0,
-      }));
-    }
-
-    return [
-      {
-        volumeMl: 10,
-        label: '10ml',
-        price: item.decantPrice || 0,
-        isFullbox: false,
-        inStock: true,
-      },
-    ];
   }
 
   private detectScentGroups(item: WishlistItem, product?: Product): Exclude<ScentGroupKey, 'all'>[] {
