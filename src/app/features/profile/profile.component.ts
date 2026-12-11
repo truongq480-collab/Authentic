@@ -451,37 +451,54 @@ export class ProfileComponent implements OnInit {
   }
 
   /**
-   * Thêm sản phẩm từ Wishlist vào giỏ hàng
+   * Thêm sản phẩm từ Wishlist vào giỏ hàng (hỗ trợ chọn đúng dung tích trên thẻ)
    */
-  addToCartFromWishlist(item: WishlistItem): void {
+  addToCartFromWishlist(payload: WishlistItem | { item: WishlistItem; volumeMl?: number }): void {
+    const item = 'item' in payload ? payload.item : payload;
+    const requestedVol = 'item' in payload ? payload.volumeMl : undefined;
     const products = this.apiService.products();
-    const product = products.find((p) => p.id === item.perfumeId) || products[0];
+    const product =
+      products.find((p) => p.id === (item.perfumeId || item.id)) ||
+      products.find((p) => p.name.trim().toLowerCase() === item.name.trim().toLowerCase());
     if (!product) return;
+
     const variant =
-      product.variants.find((v) => v.volumeMl === 10) || product.variants[0];
+      (requestedVol ? product.variants.find((v) => v.volumeMl === requestedVol) : undefined) ||
+      product.variants.find((v) => v.volumeMl === 10) ||
+      product.variants[0];
     if (!variant) return;
+
     this.cartService.addItem(product, variant, 1);
-    this.showToast(`Đã thêm flacon chiết 10ml "${item.name}" vào giỏ hàng!`);
+    this.showToast(`Đã thêm "${item.name}" (${variant.volumeMl}ml) vào giỏ hàng!`);
   }
 
   /**
-   * Thêm toàn bộ sản phẩm trong Wishlist vào giỏ hàng
+   * Thêm toàn bộ sản phẩm trong Wishlist vào giỏ hàng theo dung tích đang chọn
    */
-  addAllWishlistToCart(itemsToCart: WishlistItem[]): void {
+  addAllWishlistToCart(itemsToCart: Array<WishlistItem | { item: WishlistItem; volumeMl?: number }>): void {
     if (!itemsToCart || itemsToCart.length === 0) return;
     const products = this.apiService.products();
     if (products.length === 0) return;
+
     let count = 0;
-    for (const item of itemsToCart) {
-      const product = products.find((p) => p.id === item.perfumeId) || products[0];
+    for (const entry of itemsToCart) {
+      const item = 'item' in entry ? entry.item : entry;
+      const requestedVol = 'item' in entry ? entry.volumeMl : undefined;
+      const product =
+        products.find((p) => p.id === (item.perfumeId || item.id)) ||
+        products.find((p) => p.name.trim().toLowerCase() === item.name.trim().toLowerCase());
       if (!product) continue;
+
       const variant =
-        product.variants.find((v) => v.volumeMl === 10) || product.variants[0];
+        (requestedVol ? product.variants.find((v) => v.volumeMl === requestedVol) : undefined) ||
+        product.variants.find((v) => v.volumeMl === 10) ||
+        product.variants[0];
       if (!variant) continue;
+
       this.cartService.addItem(product, variant, 1);
       count++;
     }
-    this.showToast(`Đã thêm toàn bộ ${count} kiệt tác mùi hương vào giỏ hàng!`);
+    this.showToast(`Đã thêm ${count} sản phẩm vào giỏ hàng!`);
   }
 
   /**

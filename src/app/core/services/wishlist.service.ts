@@ -36,9 +36,10 @@ export class WishlistService {
 
   /** ID của tài khoản đang kích hoạt Wishlist ('guest' nếu chưa đăng nhập) */
   private readonly currentUserId = signal<string>('guest');
+  private lastSyncedUserId: string | null = null;
 
   /**
-   * Danh sách các tuyệt tác hương thơm trong Wishlist (Reactive Signal cho tài khoản hiện tại)
+   * Danh sách sản phẩm trong Wishlist (Reactive Signal cho tài khoản hiện tại)
    */
   readonly items = signal<WishlistItem[]>([]);
 
@@ -56,9 +57,14 @@ export class WishlistService {
     // Tự động phân tách và chuyển đổi Wishlist theo từng tài khoản đăng nhập (Multi-tenant User Scoping)
     effect(() => {
       const user = this.authService.currentUser();
-      const prevId = this.currentUserId();
       const nextId = user ? user.id : 'guest';
+      const prevId = this.lastSyncedUserId ?? 'guest';
 
+      if (this.lastSyncedUserId === nextId) {
+        return;
+      }
+
+      this.lastSyncedUserId = nextId;
       this.currentUserId.set(nextId);
       this.syncWishlistOnUserChange(prevId, nextId);
     });

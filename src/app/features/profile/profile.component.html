@@ -64,7 +64,7 @@
         @case ('wishlist') {
         <app-profile-wishlist [items]="wishlistItems()" (removeItem)="removeFromWishlist($event)"
           (addToCart)="addToCartFromWishlist($event)" (addAllToCart)="addAllWishlistToCart($event)"
-          (addRecommendation)="addWishlistRecommendationToCart()" (shareList)="shareWishlist()" />
+          (shareList)="shareWishlist()" />
         }
         @case ('addresses') {
         <app-profile-addresses [currentUser]="currentUser()" (editAddress)="setTab('overview')"
