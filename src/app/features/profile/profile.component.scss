@@ -3254,13 +3254,14 @@ border: none;
 // PHƯƠNG ÁN A: GUEST / UNREGISTERED PROFILE (EDITORIAL INVITATION SPLIT 55:45)
 // ==============================================================================
 .profile-guest {
-  margin-top: 28px;
+  margin: 40px 0 48px;
   display: grid;
   grid-template-columns: 1.25fr 1fr;
   gap: 28px;
   align-items: stretch;
 
   @media (max-width: 900px) {
+    margin: 24px 0 36px;
     grid-template-columns: 1fr;
   }
 
@@ -3293,9 +3294,10 @@ border: none;
   &__title {
     margin: 0 0 12px;
     font-family: $font-serif;
-    font-size: 36px;
+    font-size: clamp(26px, 2.8vw, 36px);
     font-weight: 600;
     line-height: 1.15;
+    text-wrap: balance;
     color: $color-obsidian;
   }
 
@@ -3319,8 +3321,9 @@ border: none;
   &__perk {
     padding: 16px;
     background-color: $color-surface;
-    border: 1px solid $color-surface-dim;
-    border-radius: 3px;
+    border: none;
+    border-left: 2px solid rgba(143, 107, 50, 0.4);
+    border-radius: 2px;
     display: flex;
     align-items: flex-start;
     gap: 12px;
@@ -3359,6 +3362,10 @@ border: none;
     justify-content: center;
     box-shadow: $shadow-sm;
 
+    @media (max-width: 900px) {
+      order: -1;
+    }
+
     @media (max-width: 640px) {
       padding: 28px 20px;
     }
@@ -3367,8 +3374,9 @@ border: none;
   &__card-title {
     margin: 0 0 8px;
     font-family: $font-serif;
-    font-size: 28px;
+    font-size: clamp(24px, 2.2vw, 28px);
     font-weight: 600;
+    text-wrap: balance;
     color: $color-obsidian;
   }
 
@@ -3409,6 +3417,11 @@ border: none;
     &:active {
       transform: scale(0.985);
     }
+
+    &:focus-visible {
+      outline: 2px solid $color-primary;
+      outline-offset: 2px;
+    }
   }
 
   &__btn-primary {
@@ -3443,13 +3456,33 @@ border: none;
     color: $text-secondary;
     text-decoration: underline;
     text-underline-offset: 4px;
+    border-radius: 2px;
 
     .material-symbols-outlined {
       font-size: 16px;
+      transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     &:hover {
       color: $color-primary;
+
+      .material-symbols-outlined {
+        transform: translateX(3px);
+      }
     }
+
+    &:focus-visible {
+      outline: 2px solid $color-primary;
+      outline-offset: 4px;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profile-guest__btn-primary,
+  .profile-guest__btn-outline,
+  .profile-guest__explore-link .material-symbols-outlined {
+    transition: none;
+    transform: none;
   }
 }
