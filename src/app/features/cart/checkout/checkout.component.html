@@ -681,192 +681,47 @@
     <!-- ===================================================================== -->
     <!-- SUCCESS STATE: ORDER CONFIRMATION, WAYBILL & TIMELINE HUB             -->
     <!-- ===================================================================== -->
-    <section class="checkout-success">
-      <!-- 1. Header & Huy hiệu hoàn tất -->
-      <div class="checkout-success__header-box">
-        <div class="checkout-success__icon-box">
-          <span class="material-symbols-outlined" aria-hidden="true">verified</span>
+    <section class="checkout-letter" aria-label="Xác nhận đặt hàng thành công">
+      <!-- 1. Phần đầu thư xác nhận căn giữa -->
+      <header class="checkout-letter__top">
+        <div class="checkout-letter__seal" aria-hidden="true">
+          <span class="material-symbols-outlined">check</span>
         </div>
-        <span class="checkout-success__eyebrow">ĐÃ TIẾP NHẬN & ĐIỀU PHỐI VÀO PHÒNG LAB SAN CHIẾT</span>
-        <h2 class="checkout-success__title">Cảm Ơn Quý Khách Đã Lựa Chọn AUTHENTIC</h2>
-        <p class="checkout-success__desc">
-          Đơn hàng của quý khách đã được bảo hiểm 100% mùi hương & chuyển sang quy trình san chiết vô trùng tiêu chuẩn.
-        </p>
-      </div>
-
-      <!-- 2. Thẻ Vận Đơn Bưu Chính (Digital Waybill Card) -->
-      <div class="checkout-waybill-card">
-        <header class="checkout-waybill-card__header">
-          <div class="checkout-waybill-card__header-left">
-            <!-- Nút Sổ Xuống / Thu Gọn Vận Đơn Chi Tiết (Accordion Toggle) -->
-            <button type="button" class="checkout-waybill-card__btn-toggle" (click)="toggleWaybill()"
-              [attr.aria-expanded]="isWaybillExpanded()"
-              [title]="isWaybillExpanded() ? 'Thu gọn chi tiết vận đơn' : 'Bấm để xem chi tiết giao nhận'">
-              <span class="material-symbols-outlined checkout-waybill-card__toggle-chevron"
-                [class.checkout-waybill-card__toggle-chevron--open]="isWaybillExpanded()" aria-hidden="true">
-                expand_more
-              </span>
-              <span class="checkout-waybill-card__toggle-text">
-                {{ isWaybillExpanded() ? 'Thu Gọn' : 'Chi Tiết' }}
-              </span>
+        <span class="checkout-letter__eyebrow">Đơn Hàng Đã Được Ghi Nhận</span>
+        <h2 class="checkout-letter__title">
+          Cảm Ơn Quý Khách, {{ placedOrder()?.customer?.name || fullName() || 'Thượng Khách' }}
+        </h2>
+        <div class="checkout-letter__meta-row">
+          <span class="checkout-letter__code-wrap">
+            <span>Mã đơn</span>
+            <strong class="checkout-letter__code">#{{ orderCode() }}</strong>
+            <button
+              type="button"
+              class="checkout-letter__copy-btn"
+              (click)="copyOrderCode()"
+              title="Sao chép mã đơn hàng"
+              aria-label="Sao chép mã đơn hàng">
+              <span class="material-symbols-outlined" aria-hidden="true">content_copy</span>
             </button>
-
-            <!-- Đường phân cách giữa nút toggle và mã đơn hàng -->
-            <div class="checkout-waybill-card__code-divider" aria-hidden="true"></div>
-
-            <!-- 1. Mã Đơn Hàng (Order ID) -->
-            <div class="checkout-waybill-card__code-block">
-              <span class="material-symbols-outlined checkout-waybill-card__icon checkout-waybill-card__icon--order"
-                aria-hidden="true">receipt_long</span>
-              <div class="checkout-waybill-card__code-meta">
-                <span class="checkout-waybill-card__label">Mã Đơn Hàng (Order ID)</span>
-                <div class="checkout-waybill-card__code-row">
-                  <strong class="checkout-waybill-card__code">{{ orderCode() }}</strong>
-                  <button type="button" class="checkout-waybill-card__btn-mini-copy" (click)="copyOrderCode()"
-                    title="Sao chép mã đơn hàng" aria-label="Sao chép mã đơn hàng">
-                    <span class="material-symbols-outlined" aria-hidden="true">content_copy</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <!-- Đường phân cách giữa 2 mã -->
-            <div class="checkout-waybill-card__code-divider" aria-hidden="true"></div>
-
-            <!-- 2. Mã Vận Đơn Bưu Chính (Tracking No.) -->
-            <div class="checkout-waybill-card__code-block">
-              <span class="material-symbols-outlined checkout-waybill-card__icon"
-                aria-hidden="true">local_shipping</span>
-              <div class="checkout-waybill-card__code-meta">
-                <span class="checkout-waybill-card__label">Mã Vận Đơn (Tracking No.)</span>
-                <div class="checkout-waybill-card__code-row">
-                  <strong class="checkout-waybill-card__code">{{ placedOrder()?.trackingNumber || orderCode()
-                    }}</strong>
-                  <button type="button" class="checkout-waybill-card__btn-mini-copy" (click)="copyWaybillCode()"
-                    title="Sao chép mã vận đơn bưu chính" aria-label="Sao chép mã vận đơn bưu chính">
-                    <span class="material-symbols-outlined" aria-hidden="true">content_copy</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="checkout-waybill-card__header-right">
-            <div class="checkout-waybill-card__badge">
-              <span class="checkout-waybill-card__badge-dot"></span>
-              <span>{{ shippingMethod() === 'express_2h' ? 'Bảo Ôn Hỏa Tốc 2H' : 'Giao Nhanh Sáp Đỏ' }}</span>
-            </div>
-          </div>
-        </header>
-
-        @if (isWaybillExpanded()) {
-        <div class="checkout-waybill-card__grid">
-          <!-- Ô 1: Đơn Vị Vận Chuyển -->
-          <div class="checkout-waybill-card__cell">
-            <span class="checkout-waybill-card__cell-title">
-              <span class="material-symbols-outlined" aria-hidden="true">hub</span>
-              <span>Đơn Vị Vận Chuyển</span>
+          </span>
+          <span class="checkout-letter__dot" aria-hidden="true">&bull;</span>
+          @if (isPaymentPaid()) {
+            <span class="checkout-letter__pill checkout-letter__pill--paid">
+              <span class="material-symbols-outlined" aria-hidden="true">verified</span>
+              <span>Đã thanh toán &middot; VietQR</span>
             </span>
-            <p class="checkout-waybill-card__cell-val">
-              {{ shippingMethod() === 'express_2h' ? 'Hỏa Tốc Bảo Ôn 2H' : 'Giao Hàng Nhanh Toàn Quốc' }}
-            </p>
-            <span class="checkout-waybill-card__val-sub-badge">
-              <span class="material-symbols-outlined" aria-hidden="true">{{ shippingMethod() === 'express_2h' ?
-                'ac_unit' : 'verified'
-                }}</span>
-              <span>{{ shippingMethod() === 'express_2h' ? 'Thùng Lạnh 20°C' : 'Tuyến Nhanh 24H' }}</span>
+          } @else {
+            <span class="checkout-letter__pill checkout-letter__pill--cod">
+              <span class="material-symbols-outlined" aria-hidden="true">payments</span>
+              <span>{{ selectedPaymentCode() === 'COD' ? 'COD · Thanh toán khi nhận hàng' : 'Chờ xác nhận thanh toán' }}</span>
             </span>
-          </div>
-
-          <!-- Ô 2: Thời Gian Dự Kiến Giao -->
-          <div class="checkout-waybill-card__cell">
-            <span class="checkout-waybill-card__cell-title">
-              <span class="material-symbols-outlined" aria-hidden="true">schedule</span>
-              <span>Thời Gian Dự Kiến</span>
-            </span>
-            <p class="checkout-waybill-card__cell-val checkout-waybill-card__cell-val--eta">
-              {{ shippingMethod() === 'express_2h' ? 'Hôm nay trước 16:30' : '1 - 2 ngày làm việc' }}
-            </p>
-            <span class="checkout-waybill-card__val-sub-badge checkout-waybill-card__val-sub-badge--eta">
-              <span class="material-symbols-outlined" aria-hidden="true">bolt</span>
-              <span>{{ shippingMethod() === 'express_2h' ? 'Hỏa Tốc 120 Phút' : 'Tiêu Chuẩn' }}</span>
-            </span>
-          </div>
-
-          <!-- Ô 3: Địa Chỉ Người Nhận -->
-          <div class="checkout-waybill-card__cell">
-            <span class="checkout-waybill-card__cell-title">
-              <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
-              <span>Địa Chỉ Người Nhận</span>
-            </span>
-            <p class="checkout-waybill-card__cell-val">
-              <strong>{{ placedOrder()?.customer?.name || fullName() }}</strong> ({{ placedOrder()?.customer?.phone ||
-              phone() }})<br />
-              <span class="checkout-waybill-card__address">{{ placedOrder()?.customer?.shippingAddress ||
-                detailedAddress() }}</span>
-            </p>
-          </div>
+          }
         </div>
+      </header>
 
-        <!-- Ghi chú giao hàng nếu có -->
-        @if (deliveryNotes() || placedOrder()?.customer?.customerNote) {
-        <div class="checkout-waybill-card__notes-bar">
-          <div class="checkout-waybill-card__note-col">
-            <span class="checkout-waybill-card__note-label">
-              <span class="material-symbols-outlined" aria-hidden="true">directions_bike</span>
-              <span>Ghi Chú Giao Hàng:</span>
-            </span>
-            <p class="checkout-waybill-card__note-val">
-              {{ placedOrder()?.customer?.customerNote || deliveryNotes() }}
-            </p>
-          </div>
-        </div>
-        }
-
-        <!-- Thanh Trạng Thái & Phương Thức Thanh Toán (ERD Bảng 3.1 & 3.3) -->
-        <div class="checkout-waybill-card__payment-bar"
-          [class.checkout-waybill-card__payment-bar--paid]="isPaymentPaid()"
-          [class.checkout-waybill-card__payment-bar--cod]="selectedPaymentCode() === 'COD'">
-          <div class="checkout-waybill-card__payment-left">
-            <span class="material-symbols-outlined checkout-waybill-card__payment-icon" aria-hidden="true">
-              {{ isPaymentPaid() ? 'verified_user' : 'payments' }}
-            </span>
-            <div class="checkout-waybill-card__payment-meta">
-              <strong class="checkout-waybill-card__payment-title">
-                {{ selectedPaymentMethod()?.name || (selectedPaymentCode() === 'COD' ? 'Thanh Toán Tiền Mặt Khi Nhận
-                Hàng (COD)' : 'Chuyển Khoản Trực Tuyến') }}
-              </strong>
-              <p class="checkout-waybill-card__payment-sub">
-                {{
-                isPaymentPaid()
-                ? 'Hệ thống đã xác thực giao dịch chuyển khoản trực tuyến. Đơn hàng không phát sinh bất kỳ khoản phí nào
-                khi nhận.'
-                : 'Quý khách vui lòng chuẩn bị đúng số tiền mặt khi nhận hàng. Quý khách được quyền mở hộp đồng kiểm
-                ngoại quan trước khi trả tiền.'
-                }}
-              </p>
-            </div>
-          </div>
-          <div class="checkout-waybill-card__payment-right">
-            @if (isPaymentPaid()) {
-            <span class="checkout-waybill-card__payment-tag checkout-waybill-card__payment-tag--paid">
-              <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
-              <span>ĐÃ THANH TOÁN 100%</span>
-            </span>
-            } @else {
-            <div class="checkout-waybill-card__cod-box">
-              <span class="checkout-waybill-card__cod-label">Tiền mặt cần thu khi giao:</span>
-              <strong class="checkout-waybill-card__cod-amount">{{ paidAmount() | currencyVnd }}</strong>
-            </div>
-            }
-          </div>
-        </div>
-        }
-      </div>
-
-      <!-- 3. Thanh Tiến Trình Giao Hàng 5 Bước Tinh Gọn -->
-      <div class="checkout-timeline-block">
+      <!-- 2. Thanh tiến trình 5 bước tinh gọn -->
+      <div class="checkout-letter__stepper-wrap">
         <div class="checkout-stepper">
-          <!-- Bước 1: Chờ xác nhận -->
           <div class="checkout-step checkout-step--active">
             <div class="checkout-step__marker">
               <span class="material-symbols-outlined" aria-hidden="true">receipt_long</span>
@@ -881,70 +736,126 @@
 
           <div class="checkout-step-connector"></div>
 
-          <!-- Bước 2: Đã xác nhận -->
           <div class="checkout-step">
             <div class="checkout-step__marker">
               <span class="material-symbols-outlined" aria-hidden="true">inventory_2</span>
             </div>
             <div class="checkout-step__content">
-              <div class="checkout-step__badge">
-                <span>Đã xác nhận</span>
-              </div>
+              <div class="checkout-step__badge"><span>Đã xác nhận</span></div>
             </div>
           </div>
 
           <div class="checkout-step-connector"></div>
 
-          <!-- Bước 3: Đang giao hàng -->
           <div class="checkout-step">
             <div class="checkout-step__marker">
               <span class="material-symbols-outlined" aria-hidden="true">local_shipping</span>
             </div>
             <div class="checkout-step__content">
-              <div class="checkout-step__badge">
-                <span>Đang giao hàng</span>
-              </div>
+              <div class="checkout-step__badge"><span>Đang giao hàng</span></div>
             </div>
           </div>
 
           <div class="checkout-step-connector"></div>
 
-          <!-- Bước 4: Đã giao hàng -->
           <div class="checkout-step">
             <div class="checkout-step__marker">
               <span class="material-symbols-outlined" aria-hidden="true">home_pin</span>
             </div>
             <div class="checkout-step__content">
-              <div class="checkout-step__badge">
-                <span>Đã giao hàng</span>
-              </div>
+              <div class="checkout-step__badge"><span>Đã giao hàng</span></div>
             </div>
           </div>
 
           <div class="checkout-step-connector"></div>
 
-          <!-- Bước 5: Hoàn tất -->
           <div class="checkout-step">
             <div class="checkout-step__marker">
               <span class="material-symbols-outlined" aria-hidden="true">verified</span>
             </div>
             <div class="checkout-step__content">
-              <div class="checkout-step__badge">
-                <span>Hoàn tất</span>
-              </div>
+              <div class="checkout-step__badge"><span>Hoàn tất</span></div>
             </div>
           </div>
         </div>
       </div>
 
+      <!-- 3. Thông tin giao nhận & Tổng thanh toán (2 cột gọn) -->
+      <div class="checkout-letter__info-grid">
+        <div class="checkout-letter__info-col">
+          <span class="checkout-letter__label">Địa chỉ nhận hàng</span>
+          <p class="checkout-letter__val">
+            <strong>{{ placedOrder()?.customer?.name || fullName() }}</strong>
+            @if (placedOrder()?.customer?.phone || phone()) {
+              <span> &middot; {{ placedOrder()?.customer?.phone || phone() }}</span>
+            }
+            <br />
+            <span>{{ placedOrder()?.customer?.shippingAddress || formattedShippingAddress() }}</span>
+          </p>
+          @if (placedOrder()?.customer?.customerNote || deliveryNotes()) {
+            <p class="checkout-letter__note">
+              Ghi chú: {{ placedOrder()?.customer?.customerNote || deliveryNotes() }}
+            </p>
+          }
+        </div>
 
-      <!-- 6. Bộ Công Cụ Tiện Ích Hành Trình & Hỗ Trợ -->
-      <div class="checkout-success__actions">
-        <a routerLink="/profile" [queryParams]="{ tab: 'orders' }" class="checkout-success__btn-concierge">
+        <div class="checkout-letter__info-col checkout-letter__info-col--right">
+          <span class="checkout-letter__label">Tổng thanh toán</span>
+          <strong class="checkout-letter__grand">{{ paidAmount() | currencyVnd }}</strong>
+          <p class="checkout-letter__val">
+            {{ shippingMethod() === 'express_2h' ? 'Giao Hỏa Tốc 2H' : 'Giao Nhanh Tiêu Chuẩn 24h - 48h' }}
+            &middot;
+            {{ (placedOrder()?.shippingFee || 0) === 0 ? 'Miễn phí' : ((placedOrder()?.shippingFee || 0) | currencyVnd) }}
+          </p>
+        </div>
+      </div>
+
+      <!-- 4. Danh sách sản phẩm đã đặt -->
+      @if (placedOrder()?.items?.length) {
+      <div class="checkout-letter__items-section">
+        <span class="checkout-letter__label">Sản phẩm đã đặt ({{ placedOrder()!.items.length }})</span>
+        <div class="checkout-letter__items-list">
+          @for (item of placedOrder()!.items; track item.itemId || $index) {
+          <div class="checkout-letter__item">
+            <div class="checkout-letter__item-thumb">
+              @if (item.image) {
+                <img [src]="item.image" [alt]="item.productName" />
+              } @else {
+                <span class="material-symbols-outlined" aria-hidden="true">
+                  {{ item.isDecant ? 'science' : 'local_mall' }}
+                </span>
+              }
+            </div>
+            <div class="checkout-letter__item-info">
+              <span class="checkout-letter__item-brand">{{ item.brand }}</span>
+              <strong class="checkout-letter__item-name">{{ item.productName }}</strong>
+              <span class="checkout-letter__item-meta">
+                {{ item.volumeMl }}ml &times; {{ item.quantity }}
+              </span>
+            </div>
+            <strong class="checkout-letter__item-price">
+              {{ (item.totalPrice || (item.unitPrice || 0) * item.quantity) | currencyVnd }}
+            </strong>
+          </div>
+          }
+        </div>
+
+        @if ((placedOrder()?.discountAmount || 0) > 0) {
+        <div class="checkout-letter__discount-row">
+          <span>Giảm giá ưu đãi</span>
+          <strong>-{{ placedOrder()!.discountAmount | currencyVnd }}</strong>
+        </div>
+        }
+      </div>
+      }
+
+      <!-- 5. Nút điều hướng căn giữa -->
+      <div class="checkout-letter__actions">
+        <a routerLink="/profile" [queryParams]="{ tab: 'orders' }" class="checkout-letter__btn-outline">
           <span class="material-symbols-outlined" aria-hidden="true">receipt_long</span>
           <span>Xem Đơn Hàng Của Tôi</span>
         </a>
-        <a routerLink="/products" class="checkout-success__btn-primary">
+        <a routerLink="/products" class="checkout-letter__btn-primary">
           <span>Tiếp Tục Khám Phá Mùi Hương</span>
           <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
         </a>
