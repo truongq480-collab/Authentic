@@ -940,6 +940,10 @@
 
       <!-- 6. Bộ Công Cụ Tiện Ích Hành Trình & Hỗ Trợ -->
       <div class="checkout-success__actions">
+        <a routerLink="/profile" [queryParams]="{ tab: 'orders' }" class="checkout-success__btn-concierge">
+          <span class="material-symbols-outlined" aria-hidden="true">receipt_long</span>
+          <span>Xem Đơn Hàng Của Tôi</span>
+        </a>
         <a routerLink="/products" class="checkout-success__btn-primary">
           <span>Tiếp Tục Khám Phá Mùi Hương</span>
           <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
