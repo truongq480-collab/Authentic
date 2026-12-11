@@ -308,7 +308,13 @@
  Hoàn tất
  </button>
  } @else {
- <span class="admin-orders__action-none" aria-hidden="true">&mdash;</span>
+ <button
+ type="button"
+ class="admin-orders__btn-view font-label"
+ title="Xem chi tiết đơn hàng"
+ (click)="$event.stopPropagation(); openOrderDrawer(o.id)">
+ <span>Xem</span>
+ </button>
  }
  </div>
  </td>
