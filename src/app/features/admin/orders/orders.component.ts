@@ -337,6 +337,27 @@ export class OrdersComponent implements OnInit {
   );
 
   // --- DANH SÁCH LỌC & PHÂN TRANG ---
+  readonly paymentMethodFilterOptions = computed<Array<{ id: string; code: string; name: string }>>(() => {
+    const base = this.paymentMethodsList().map((pm) => ({
+      id: pm.id,
+      code: pm.code.toUpperCase(),
+      name: pm.name,
+    }));
+    if (!base.some((pm) => pm.code === 'CASH')) {
+      base.push({ id: 'pm-cash-pos', code: 'CASH', name: 'Tiền mặt tại quầy (POS)' });
+    }
+    return base;
+  });
+
+  readonly activeFilterCount = computed<number>(() => {
+    let count = 0;
+    if (this.searchQuery().trim()) count++;
+    if (this.paymentMethodFilter() !== 'all') count++;
+    if (this.paymentStatusFilter() !== 'all') count++;
+    if (this.lifecycleTab() !== 'all') count++;
+    return count;
+  });
+
   readonly filteredOrders = computed<AdminOrderRecord[]>(() => {
     const q = this.searchQuery().toLowerCase().trim();
     const tab = this.lifecycleTab();
@@ -349,10 +370,10 @@ export class OrdersComponent implements OnInit {
         order.code.toLowerCase().includes(q) ||
         order.customerName.toLowerCase().includes(q) ||
         order.customerPhone.toLowerCase().includes(q) ||
-        order.trackingNumber.toLowerCase().includes(q);
+        order.itemsSummary.toLowerCase().includes(q);
 
       const matchTab = tab === 'all' || order.statusKey === tab;
-      const matchMethod = pm === 'all' || order.paymentMethodCode === pm;
+      const matchMethod = pm === 'all' || order.paymentMethodCode === pm.toUpperCase();
       const matchPaymentStatus = ps === 'all' || order.paymentStatus === ps;
 
       return matchQ && matchTab && matchMethod && matchPaymentStatus;
@@ -427,6 +448,11 @@ export class OrdersComponent implements OnInit {
 
   setLifecycleTab(tab: 'all' | AdminOrderStatusKey): void {
     this.lifecycleTab.set(tab);
+    this.currentPage.set(1);
+  }
+
+  clearSearch(): void {
+    this.searchQuery.set('');
     this.currentPage.set(1);
   }
 
@@ -577,7 +603,7 @@ export class OrdersComponent implements OnInit {
   confirmCancelOrder(order: AdminOrderRecord): void {
     const reason = this.cancelReasonInput().trim();
     if (!reason) {
-      this.showToast('Vui lòng nhập lý do hủy đơn (ERD orders.cancel_reason).');
+      this.showToast('Vui lòng nhập lý do hủy đơn trước khi xác nhận.');
       return;
     }
     this.updateOrderWorkflow(

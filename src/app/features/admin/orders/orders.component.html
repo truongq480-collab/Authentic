@@ -4,7 +4,7 @@
  <div class="admin-orders__header-left">
  <h1 class="admin-orders__title font-headline">Quản Lý Đơn Hàng &amp; Giao Nhận</h1>
  <p class="admin-orders__subtitle font-body">
- Theo dõi vòng đời đơn hàng , đối soát thanh toán và xử lý giao nhận chuẩn ERD.
+ Theo dõi tiến độ xử lý đơn, đối soát thanh toán và điều phối giao hàng.
  </p>
  </div>
 
@@ -38,7 +38,7 @@
  </span>
  <span class="admin-orders__tile-unit">đơn cần xử lý</span>
  </div>
- <p class="admin-orders__tile-sub">{{ pendingCount() }} chờ xác nhận · {{ preparingCount() }} đang chuẩn bị</p>
+ <p class="admin-orders__tile-sub">{{ pendingCount() }} chờ xác nhận · {{ preparingCount() }} đã xác nhận</p>
  </div>
  <div class="admin-orders__tile-icon-box admin-orders__tile-icon-box--primary">
  <span class="material-symbols-outlined text-[22px]" aria-hidden="true">pending_actions</span>
@@ -61,7 +61,7 @@
 
  <article class="admin-orders__metric-tile">
  <div class="admin-orders__tile-info">
- <span class="admin-orders__tile-label font-label">Đã Hoàn Thành</span>
+ <span class="admin-orders__tile-label font-label">Hoàn Tất</span>
  <div class="admin-orders__tile-value-group">
  <span class="admin-orders__tile-value font-headline font-mono">{{ completedCount() }}</span>
  <span class="admin-orders__tile-unit">/ {{ totalOrdersCount() }} đơn</span>
@@ -81,8 +81,9 @@
  {{ paidRevenue() | currencyVnd }}
  </span>
  </div>
- <p class="admin-orders__tile-sub">
- Đã thu {{ paidOrdersCount() }} đơn · Chờ thu: {{ unpaidPendingRevenue() | currencyVnd }}
+ <p class="admin-orders__tile-sub admin-orders__tile-sub--stacked">
+ <span>Đã thu {{ paidOrdersCount() }} đơn</span>
+ <span>Chờ thu: <strong>{{ unpaidPendingRevenue() | currencyVnd }}</strong></span>
  </p>
  </div>
  <div class="admin-orders__tile-icon-box admin-orders__tile-icon-box--tertiary">
@@ -91,7 +92,8 @@
  </article>
  </section>
 
- <!-- 3. Lifecycle Status Tabs -->
+ <!-- 3. Unified Orders Workspace Card (Lifecycle Tabs + Search/Filter Toolbar + Orders Table) -->
+ <section class="admin-orders__table-panel" aria-label="Danh sách đơn hàng">
  <nav class="admin-orders__lifecycle-bar font-label" aria-label="Lọc theo trạng thái đơn hàng">
  <div class="admin-orders__lifecycle-tabs">
  <button
@@ -135,7 +137,7 @@
  class="admin-orders__tab-pill"
  [class.admin-orders__tab-pill--active]="lifecycleTab() === 'completed'"
  (click)="setLifecycleTab('completed')">
- <span>Đã hoàn thành</span>
+ <span>Hoàn tất</span>
  <span class="admin-orders__tab-count font-mono">{{ completedCount() }}</span>
  </button>
 
@@ -148,19 +150,32 @@
  <span class="admin-orders__tab-count admin-orders__tab-count--error font-mono">{{ cancelledCount() }}</span>
  </button>
  </div>
+
+ <span class="admin-orders__table-counter font-label">
+ Hiển thị {{ filteredOrders().length }} / {{ totalOrdersCount() }} đơn · Bấm vào đơn để mở chi tiết
+ </span>
  </nav>
 
- <!-- 4. Search & Filter Bar -->
- <section class="admin-orders__filter-card" aria-label="Bộ lọc tìm kiếm đơn hàng">
+ <div class="admin-orders__filter-card" role="search" aria-label="Bộ lọc tìm kiếm đơn hàng">
  <div class="admin-orders__filter-grid">
  <div class="admin-orders__search-field">
  <span class="material-symbols-outlined admin-orders__search-icon" aria-hidden="true">search</span>
  <input
  type="text"
  class="admin-orders__search-input"
- placeholder="Tìm theo mã đơn, tên khách hàng, SĐT hoặc mã vận đơn..."
+ placeholder="Tìm theo mã đơn, tên khách, SĐT hoặc tên sản phẩm..."
  [ngModel]="searchQuery()"
  (ngModelChange)="searchQuery.set($event); onFilterChange()" />
+ @if (searchQuery().trim()) {
+ <button
+ type="button"
+ class="admin-orders__search-clear"
+ aria-label="Xóa từ khóa tìm kiếm"
+ title="Xóa từ khóa"
+ (click)="clearSearch()">
+ <span class="material-symbols-outlined" aria-hidden="true">close</span>
+ </button>
+ }
  </div>
 
  <select
@@ -169,7 +184,7 @@
  [ngModel]="paymentMethodFilter()"
  (ngModelChange)="paymentMethodFilter.set($event); onFilterChange()">
  <option value="all">Tất cả phương thức TT</option>
- @for (pm of paymentMethodsList(); track pm.id) {
+ @for (pm of paymentMethodFilterOptions(); track pm.id) {
  <option [value]="pm.code">{{ pm.name }}</option>
  }
  </select>
@@ -188,32 +203,24 @@
  <button
  type="button"
  class="admin-orders__btn-reset font-label"
+ [disabled]="activeFilterCount() === 0"
  (click)="resetFilters()">
- Đặt Lại
+ <span>Đặt Lại</span>
+ @if (activeFilterCount() > 0) {
+ <span class="admin-orders__reset-badge font-mono">{{ activeFilterCount() }}</span>
+ }
  </button>
  </div>
- </section>
-
- <!-- 5. Full-Width 100% Orders Table (Zero truncated codes/names; opens Slide-over Detail Drawer) -->
- <section class="admin-orders__table-panel" aria-label="Danh sách đơn hàng">
- <header class="admin-orders__table-panel-head">
- <div class="admin-orders__table-title-group">
- <span class="material-symbols-outlined text-primary text-[19px]" aria-hidden="true">receipt_long</span>
- <h2 class="admin-orders__table-title font-headline">Danh Sách Đơn Hàng</h2>
  </div>
- <span class="admin-orders__table-counter font-label">
- Hiển thị {{ filteredOrders().length }} / {{ totalOrdersCount() }} đơn · Bấm vào đơn để mở chi tiết
- </span>
- </header>
 
  <div class="admin-orders__table-wrap">
  <table class="admin-orders__table">
  <thead>
  <tr class="font-label">
- <th scope="col" style="width: 19%">Mã Đơn &amp; Thời Gian</th>
+ <th scope="col" style="width: 21%">Mã Đơn &amp; Thời Gian</th>
  <th scope="col" style="width: 17%">Khách Hàng</th>
- <th scope="col" style="width: 23%">Sản Phẩm</th>
- <th scope="col" style="width: 16%">Tổng Tiền</th>
+ <th scope="col" style="width: 22%">Sản Phẩm</th>
+ <th scope="col" style="width: 15%">Tổng Tiền</th>
  <th scope="col" class="text-center" style="width: 13%">Trạng Thái</th>
  <th scope="col" class="text-right" style="width: 12%">Thao Tác</th>
  </tr>
@@ -225,11 +232,11 @@
  [class.admin-orders__tr--selected]="isDetailDrawerOpen() && o.id === selectedOrder()?.id"
  (click)="openOrderDrawer(o.id)">
  <td>
- <div class="admin-orders__code-line">
- <span class="admin-orders__order-code font-mono">{{ o.code }}</span>
+ <span class="admin-orders__order-code font-mono" [title]="o.code">{{ o.code }}</span>
+ <div class="admin-orders__order-meta-line">
+ <span class="admin-orders__time-label">{{ o.timeString }}</span>
  <span class="admin-orders__channel-tag font-label">{{ o.channel }}</span>
  </div>
- <span class="admin-orders__time-label">{{ o.timeString }}</span>
  </td>
 
  <td>
@@ -240,7 +247,10 @@
  <td>
  <p class="admin-orders__item-summary" [title]="o.itemsSummary">{{ o.itemsSummary }}</p>
  @if (o.isUrgent) {
- <span class="admin-orders__urgent-tag font-label">Hỏa tốc</span>
+ <span class="admin-orders__urgent-tag font-label">
+ <span class="material-symbols-outlined admin-orders__urgent-icon" aria-hidden="true">bolt</span>
+ <span>Hỏa tốc</span>
+ </span>
  }
  </td>
 
@@ -563,7 +573,7 @@
  <!-- 5. Financial Reconciliation (ERD 3.3 orders + 3.2 vouchers) -->
  <div class="admin-orders__finance-box">
  <div class="admin-orders__finance-row">
- <span>Tạm tính (subtotal)</span>
+ <span>Tạm tính</span>
  <span class="font-mono">{{ cur.subtotal | currencyVnd }}</span>
  </div>
  <div class="admin-orders__finance-row">
