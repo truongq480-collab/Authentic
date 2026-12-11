@@ -236,7 +236,12 @@ export class ProductListComponent implements OnInit {
           const c = params['concentration'];
           this.selectedConcentrations.set(Array.isArray(c) ? c : c.split(','));
         }
-        if (params['size']) this.selectedSize.set(params['size']);
+        if (params['size']) {
+          const cleanSize = String(params['size']).replace(/ml$/i, '').trim();
+          if (cleanSize && !Number.isNaN(Number(cleanSize))) {
+            this.selectedSize.set(cleanSize);
+          }
+        }
         if (params['type']) {
           const t = params['type'];
           this.selectedProductTypes.set(Array.isArray(t) ? t : t.split(','));
