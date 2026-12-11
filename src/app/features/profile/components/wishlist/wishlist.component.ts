@@ -303,7 +303,7 @@ export class WishlistComponent implements OnInit {
   private detectScentGroups(item: WishlistItem, product?: Product): Exclude<ScentGroupKey, 'all'>[] {
     const matchedGroups = new Set<Exclude<ScentGroupKey, 'all'>>();
 
-    if (item.scentGroup && item.scentGroup !== 'all') {
+    if (item.scentGroup) {
       matchedGroups.add(item.scentGroup);
     }
 
@@ -311,10 +311,13 @@ export class WishlistComponent implements OnInit {
       item.notes || '',
       item.name || '',
       item.subtitle || '',
-      product?.scentFamily || '',
-      ...(product?.olfactoryNotes?.topNotes || []),
-      ...(product?.olfactoryNotes?.heartNotes || []),
-      ...(product?.olfactoryNotes?.baseNotes || []),
+      ...(product?.scentFamily || []),
+      ...(product?.scentNotes?.top || []),
+      ...(product?.scentNotes?.middle || []),
+      ...(product?.scentNotes?.base || []),
+      ...(product?.scentNotes?.topNotes || []),
+      ...(product?.scentNotes?.heartNotes || []),
+      ...(product?.scentNotes?.baseNotes || []),
     ];
 
     const haystack = normalizeVietnamese(noteParts.join(' '));
