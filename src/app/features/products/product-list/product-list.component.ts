@@ -18,7 +18,7 @@ import { QuickAddTrayComponent } from '../../../shared/components/quick-add-tray
 export interface FilterChip {
   id: string;
   label: string;
-  type: 'brand' | 'category' | 'gender' | 'concentration' | 'scentFamily' | 'price' | 'size' | 'productType' | 'search';
+  type: 'brand' | 'category' | 'gender' | 'concentration' | 'scentFamily' | 'price' | 'productType' | 'search';
 }
 
 @Component({
@@ -52,7 +52,6 @@ export class ProductListComponent implements OnInit {
   readonly selectedGender = signal<string>('all');
   readonly selectedScentFamilies = signal<string[]>([]);
   readonly selectedPriceRange = signal<string>('all');
-  readonly selectedSize = signal<string>('all');
   readonly searchQuery = signal<string>('');
   readonly brandSearchQuery = signal<string>('');
   readonly scentFamilySearchQuery = signal<string>('');
@@ -236,12 +235,6 @@ export class ProductListComponent implements OnInit {
           const c = params['concentration'];
           this.selectedConcentrations.set(Array.isArray(c) ? c : c.split(','));
         }
-        if (params['size']) {
-          const cleanSize = String(params['size']).replace(/ml$/i, '').trim();
-          if (cleanSize && !Number.isNaN(Number(cleanSize))) {
-            this.selectedSize.set(cleanSize);
-          }
-        }
         if (params['type']) {
           const t = params['type'];
           this.selectedProductTypes.set(Array.isArray(t) ? t : t.split(','));
@@ -291,9 +284,6 @@ export class ProductListComponent implements OnInit {
     };
     for (const t of this.selectedProductTypes()) {
       chips.push({ id: `productType-${t}`, label: `Định dạng: ${typeLabels[t] || t}`, type: 'productType' });
-    }
-    if (this.selectedSize() !== 'all') {
-      chips.push({ id: 'size', label: `Dung tích: ${this.selectedSize()}ml`, type: 'size' });
     }
     if (this.selectedPriceRange() !== 'all') {
       let label = '';
@@ -382,12 +372,6 @@ export class ProductListComponent implements OnInit {
       } else if (hasDecant && hasFullbox) {
         list = list.filter((p) => p.variants.some((v) => v.isDecant) || p.variants.some((v) => !v.isDecant));
       }
-    }
-
-    // Lọc theo dung tích cụ thể (chỉ tính các biến thể đang mở bán volume.is_active !== false)
-    if (this.selectedSize() !== 'all') {
-      const vol = Number(this.selectedSize());
-      list = list.filter((p) => p.variants.some((v) => v.isActive !== false && v.volumeMl === vol));
     }
 
     // Lọc theo khoảng giá
@@ -706,7 +690,6 @@ export class ProductListComponent implements OnInit {
       const t = chip.id.replace('productType-', '');
       this.selectedProductTypes.update((arr) => arr.filter((x) => x !== t));
     }
-    if (chip.type === 'size') this.selectedSize.set('all');
     if (chip.type === 'price') this.resetPriceSlider();
     if (chip.type === 'concentration') {
       const c = chip.id.replace('concentration-', '');
@@ -723,7 +706,6 @@ export class ProductListComponent implements OnInit {
     this.selectedScentFamilies.set([]);
     this.resetPriceSlider();
     this.selectedProductTypes.set([]);
-    this.selectedSize.set('all');
     this.searchQuery.set('');
     this.brandSearchQuery.set('');
     this.scentFamilySearchQuery.set('');
@@ -803,11 +785,6 @@ export class ProductListComponent implements OnInit {
 
   setConcentration(conc: string): void {
     this.toggleConcentration(conc);
-  }
-
-  setSize(size: string): void {
-    this.selectedSize.set(this.selectedSize() === size ? 'all' : size);
-    this.currentPage.set(1);
   }
 
   setPriceRange(range: string): void {
