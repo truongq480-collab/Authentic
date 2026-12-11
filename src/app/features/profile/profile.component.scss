@@ -3248,3 +3248,208 @@ border: none;
     }
   }
 }
+
+
+// ==============================================================================
+// PHƯƠNG ÁN A: GUEST / UNREGISTERED PROFILE (EDITORIAL INVITATION SPLIT 55:45)
+// ==============================================================================
+.profile-guest {
+  margin-top: 28px;
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 28px;
+  align-items: stretch;
+
+  @media (max-width: 900px) {
+    grid-template-columns: 1fr;
+  }
+
+  &__left {
+    background-color: #ffffff;
+    border: 1px solid $color-surface-dim;
+    border-radius: 4px;
+    padding: 40px 42px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 28px;
+    box-shadow: $shadow-sm;
+
+    @media (max-width: 640px) {
+      padding: 26px 20px;
+    }
+  }
+
+  &__eyebrow {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: $color-primary;
+    margin-bottom: 10px;
+  }
+
+  &__title {
+    margin: 0 0 12px;
+    font-family: $font-serif;
+    font-size: 36px;
+    font-weight: 600;
+    line-height: 1.15;
+    color: $color-obsidian;
+  }
+
+  &__desc {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.6;
+    color: $text-secondary;
+  }
+
+  &__perks {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+
+    @media (max-width: 640px) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &__perk {
+    padding: 16px;
+    background-color: $color-surface;
+    border: 1px solid $color-surface-dim;
+    border-radius: 3px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+
+    strong {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: $text-primary;
+      margin-bottom: 4px;
+    }
+
+    span {
+      display: block;
+      font-size: 12px;
+      line-height: 1.45;
+      color: $text-secondary;
+    }
+  }
+
+  &__perk-icon {
+    font-size: 20px;
+    color: $color-primary;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  &__right {
+    background-color: #ffffff;
+    border: 1px solid $color-surface-dim;
+    border-top: 4px solid $color-primary;
+    border-radius: 4px;
+    padding: 40px 36px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    box-shadow: $shadow-sm;
+
+    @media (max-width: 640px) {
+      padding: 28px 20px;
+    }
+  }
+
+  &__card-title {
+    margin: 0 0 8px;
+    font-family: $font-serif;
+    font-size: 28px;
+    font-weight: 600;
+    color: $color-obsidian;
+  }
+
+  &__card-desc {
+    margin: 0 0 24px;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: $text-secondary;
+  }
+
+  &__actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  &__btn-primary,
+  &__btn-outline {
+    width: 100%;
+    height: 46px;
+    padding: 0 20px;
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border-radius: 3px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+
+    .material-symbols-outlined {
+      font-size: 18px;
+    }
+
+    &:active {
+      transform: scale(0.985);
+    }
+  }
+
+  &__btn-primary {
+    background-color: $color-primary;
+    border: 1px solid $color-primary;
+    color: #ffffff;
+
+    &:hover {
+      background-color: $color-primary-dark;
+      border-color: $color-primary-dark;
+    }
+  }
+
+  &__btn-outline {
+    background-color: #ffffff;
+    border: 1px solid $color-obsidian;
+    color: $color-obsidian;
+
+    &:hover {
+      background-color: $color-surface-low;
+    }
+  }
+
+  &__explore-link {
+    margin-top: 20px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    color: $text-secondary;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+
+    .material-symbols-outlined {
+      font-size: 16px;
+    }
+
+    &:hover {
+      color: $color-primary;
+    }
+  }
+}

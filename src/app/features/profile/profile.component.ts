@@ -309,6 +309,15 @@ export class ProfileComponent implements OnInit {
     }
   }
 
+  /** Mở modal đăng nhập / đăng ký cho khách chưa đăng nhập */
+  openLoginModal(): void {
+    this.authService.openLogin();
+  }
+
+  openRegisterModal(): void {
+    this.authService.openRegister();
+  }
+
   /**
    * Chuyển tab trên dashboard
    */

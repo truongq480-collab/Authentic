@@ -23,6 +23,7 @@
   </nav>
 
   <div class="profile-page__container">
+    @if (currentUser()) {
     <!-- Top Editorial Welcome Banner -->
     <header class="profile-hero">
       <div class="profile-hero__content">
@@ -106,6 +107,81 @@
         }
       </section>
     </div>
+    } @else {
+    <!-- ===================================================================== -->
+    <!-- PHƯƠNG ÁN A: EDITORIAL INVITATION SPLIT (KHÁCH CHƯA ĐĂNG NHẬP)        -->
+    <!-- ===================================================================== -->
+    <section class="profile-guest" aria-label="Đăng nhập hoặc tạo tài khoản Authentic">
+      <div class="profile-guest__left">
+        <div>
+          <span class="profile-guest__eyebrow">Authentic Haute Parfumerie &middot; Thành Viên</span>
+          <h1 class="profile-guest__title">Không Gian Riêng Của Người Yêu Hương</h1>
+          <p class="profile-guest__desc">
+            Đăng nhập hoặc tạo tài khoản để quản lý trọn vẹn hành trình thưởng hương, theo dõi đơn hàng theo thời gian thực và nhận ưu đãi dành riêng cho bạn.
+          </p>
+        </div>
+
+        <div class="profile-guest__perks">
+          <div class="profile-guest__perk">
+            <span class="material-symbols-outlined profile-guest__perk-icon" aria-hidden="true">local_shipping</span>
+            <div>
+              <strong>Theo dõi đơn hàng 5 bước</strong>
+              <span>Cập nhật trực tiếp từ lúc xác nhận đến khi giao tận tay.</span>
+            </div>
+          </div>
+
+          <div class="profile-guest__perk">
+            <span class="material-symbols-outlined profile-guest__perk-icon" aria-hidden="true">pin_drop</span>
+            <div>
+              <strong>Sổ địa chỉ 2 cấp</strong>
+              <span>Lưu sẵn địa chỉ nhận hàng để thanh toán nhanh trong 1 chạm.</span>
+            </div>
+          </div>
+
+          <div class="profile-guest__perk">
+            <span class="material-symbols-outlined profile-guest__perk-icon" aria-hidden="true">favorite</span>
+            <div>
+              <strong>Bộ sưu tập yêu thích</strong>
+              <span>Lưu lại các mùi hương Niche đang cân nhắc theo từng dung tích.</span>
+            </div>
+          </div>
+
+          <div class="profile-guest__perk">
+            <span class="material-symbols-outlined profile-guest__perk-icon" aria-hidden="true">confirmation_number</span>
+            <div>
+              <strong>Kho mã giảm giá</strong>
+              <span>Nhận và áp dụng trực tiếp các voucher ưu đãi khi thanh toán.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="profile-guest__right">
+        <span class="profile-guest__eyebrow">Bắt đầu ngay</span>
+        <h2 class="profile-guest__card-title">Chào Mừng Quý Khách</h2>
+        <p class="profile-guest__card-desc">
+          Bạn chưa đăng nhập tài khoản. Chọn đăng nhập nếu đã có tài khoản hoặc đăng ký mới chỉ mất 30 giây.
+        </p>
+
+        <div class="profile-guest__actions">
+          <button type="button" class="profile-guest__btn-primary" (click)="openLoginModal()">
+            <span class="material-symbols-outlined" aria-hidden="true">login</span>
+            <span>Đăng Nhập Tài Khoản</span>
+          </button>
+
+          <button type="button" class="profile-guest__btn-outline" (click)="openRegisterModal()">
+            <span class="material-symbols-outlined" aria-hidden="true">person_add</span>
+            <span>Đăng Ký Tài Khoản Mới</span>
+          </button>
+        </div>
+
+        <a routerLink="/products" class="profile-guest__explore-link">
+          <span>Tiếp tục khám phá bộ sưu tập hương thơm</span>
+          <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+        </a>
+      </div>
+    </section>
+    }
   </div>
 
   <!-- Modal Đổi Mật Khẩu Thật (Kết nối PUT /api/v1/auth/password) -->
