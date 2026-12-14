@@ -52,7 +52,23 @@ export interface RegisterDto {
   email: string;
   birthday?: string;
   password: string;
+  otpVerificationToken?: string;
   agreedToTerms?: boolean;
+}
+
+export interface SendRegisterOtpResponse {
+  success: boolean;
+  message: string;
+  phone?: string;
+  maskedPhone?: string;
+  cooldownSeconds?: number;
+  devOtpPreview?: string;
+}
+
+export interface VerifyRegisterOtpResponse {
+  success: boolean;
+  message: string;
+  otpVerificationToken?: string;
 }
 
 /** Dữ liệu đăng nhập */
@@ -288,6 +304,76 @@ export class AuthService {
   }
 
   /**
+   * Gửi mã OTP 6 chữ số về đúng số điện thoại đăng ký (/api/v1/auth/register/send-otp)
+   */
+  sendRegisterOtp(phone: string, email?: string): Observable<SendRegisterOtpResponse> {
+    const cleanPhone = phone.trim();
+    if (!cleanPhone || cleanPhone.length < 9) {
+      return of({ success: false, message: 'Vui lòng nhập số điện thoại hợp lệ!' });
+    }
+
+    return this.http
+      .post<{
+        success: boolean;
+        data?: {
+          phone: string;
+          maskedPhone: string;
+          cooldownSeconds: number;
+          devOtpPreview?: string;
+        };
+        error?: string;
+      }>(`${environment.apiUrl}/auth/register/send-otp`, {
+        phone: cleanPhone,
+        email: email?.trim() || undefined,
+      })
+      .pipe(
+        map((res) => ({
+          success: Boolean(res?.success),
+          message: res?.success ? 'Đã gửi mã OTP đến số điện thoại của bạn.' : (res?.error || 'Không thể gửi mã OTP.'),
+          phone: res?.data?.phone,
+          maskedPhone: res?.data?.maskedPhone,
+          cooldownSeconds: res?.data?.cooldownSeconds ?? 60,
+          devOtpPreview: res?.data?.devOtpPreview,
+        })),
+        catchError((err: HttpErrorResponse) => {
+          const errMsg = err.error?.error || err.error?.message || 'Không thể gửi mã OTP. Vui lòng thử lại!';
+          return of({ success: false, message: errMsg });
+        })
+      );
+  }
+
+  /**
+   * Xác thực mã OTP 6 chữ số (/api/v1/auth/register/verify-otp)
+   */
+  verifyRegisterOtp(phone: string, otpCode: string): Observable<VerifyRegisterOtpResponse> {
+    const cleanOtp = otpCode.trim();
+    if (!/^\d{6}$/.test(cleanOtp)) {
+      return of({ success: false, message: 'Vui lòng nhập đủ 6 chữ số OTP!' });
+    }
+
+    return this.http
+      .post<{
+        success: boolean;
+        data?: { phone: string; otpVerificationToken: string };
+        error?: string;
+      }>(`${environment.apiUrl}/auth/register/verify-otp`, {
+        phone: phone.trim(),
+        otpCode: cleanOtp,
+      })
+      .pipe(
+        map((res) => ({
+          success: Boolean(res?.success && res?.data?.otpVerificationToken),
+          message: res?.success ? 'Xác thực số điện thoại thành công.' : (res?.error || 'Mã OTP không chính xác.'),
+          otpVerificationToken: res?.data?.otpVerificationToken,
+        })),
+        catchError((err: HttpErrorResponse) => {
+          const errMsg = err.error?.error || err.error?.message || 'Mã OTP không chính xác hoặc đã hết hạn!';
+          return of({ success: false, message: errMsg });
+        })
+      );
+  }
+
+  /**
    * Đăng ký tài khoản hội viên mới qua REST API MongoDB (/api/v1/auth/register)
    */
   register(dto: RegisterDto): Observable<{ success: boolean; message: string; user?: UserProfile }> {
@@ -295,13 +381,16 @@ export class AuthService {
       return of({ success: false, message: 'Vui lòng nhập họ và tên quý khách!' });
     }
     if (!dto.phone.trim() || dto.phone.trim().length < 9) {
-      return of({ success: false, message: 'Vui lòng nhập số điện thoại hợp lệ để tích điểm hội viên!' });
+      return of({ success: false, message: 'Vui lòng nhập số điện thoại hợp lệ!' });
     }
     if (!dto.email.trim() || !dto.email.includes('@')) {
       return of({ success: false, message: 'Vui lòng nhập địa chỉ email hợp lệ!' });
     }
     if (!dto.password || dto.password.length < 6) {
       return of({ success: false, message: 'Mật khẩu bảo mật phải có tối thiểu 6 ký tự!' });
+    }
+    if (!dto.otpVerificationToken) {
+      return of({ success: false, message: 'Vui lòng xác thực mã OTP số điện thoại trước khi tạo tài khoản!' });
     }
 
     return this.http

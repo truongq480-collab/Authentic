@@ -792,6 +792,27 @@
     }
   }
 
+  &__input--otp {
+    letter-spacing: 0.42em;
+    font-size: 18px;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  &__otp-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 12px;
+  }
+
+  &__alert--info {
+    background-color: rgba(140, 94, 40, 0.09);
+    color: #5a3a14;
+    border-left: 3px solid #8c5e28;
+  }
+
   &__security-note {
     display: flex;
     align-items: center;

@@ -158,9 +158,10 @@
       </div>
       }
 
-      <!-- NỘI DUNG TAB 2: ĐĂNG KÝ TÀI KHOẢN MỚI -->
+      <!-- NỘI DUNG TAB 2: ĐĂNG KÝ TÀI KHOẢN MỚI (2 BƯỚC VỚI OTP SĐT) -->
       @if (authService.activeTab() === 'register') {
       <div class="auth-modal__view auth-modal__view--register">
+        @if (regStep() === 'form') {
         <div class="auth-modal__view-intro">
           <h3 class="auth-modal__view-title">Tạo Tài Khoản Mới</h3>
           <p class="auth-modal__view-desc">Lưu sổ địa chỉ, theo dõi đơn hàng và đồng bộ giỏ hàng của bạn</p>
@@ -309,12 +310,68 @@
           </div>
           }
 
-          <!-- Nút CTA Tạo tài khoản -->
-          <button type="submit" class="auth-modal__submit-btn auth-modal__submit-btn--gold">
-            <span>Tạo Tài Khoản</span>
-            <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+          <!-- Nút CTA gửi OTP -->
+          <button type="submit" class="auth-modal__submit-btn auth-modal__submit-btn--gold" [disabled]="isSubmitting()">
+            <span>{{ isSubmitting() ? 'Đang gửi mã OTP...' : 'Tiếp tục · Gửi mã OTP' }}</span>
+            <span class="material-symbols-outlined" aria-hidden="true">sms</span>
           </button>
         </form>
+        } @else {
+        <!-- BƯỚC 2: XÁC THỰC MÃ OTP 6 CHỮ SỐ -->
+        <div class="auth-modal__view-intro">
+          <h3 class="auth-modal__view-title">Xác Thực Số Điện Thoại</h3>
+          <p class="auth-modal__view-desc">
+            Mã OTP gồm 6 chữ số đã được gửi tới số <strong class="font-mono">{{ otpMaskedPhone() }}</strong>
+          </p>
+        </div>
+
+        @if (devOtpHint()) {
+        <div class="auth-modal__alert auth-modal__alert--info">
+          <span class="material-symbols-outlined" aria-hidden="true">developer_mode</span>
+          <span>Chế độ Dev Mock (chưa cấu hình cổng SMS): mã OTP thử nghiệm là <strong class="font-mono">{{ devOtpHint() }}</strong></span>
+        </div>
+        }
+
+        <form (ngSubmit)="onVerifyOtpAndRegister()" class="auth-modal__form">
+          <div class="auth-modal__field">
+            <label for="regOtpInput" class="auth-modal__label">Nhập mã xác thực 6 chữ số *</label>
+            <div class="auth-modal__input-wrapper">
+              <span class="material-symbols-outlined auth-modal__input-icon" aria-hidden="true">pin</span>
+              <input id="regOtpInput" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code"
+                class="auth-modal__input auth-modal__input--otp font-mono"
+                [ngModel]="otpCode()" (ngModelChange)="otpCode.set($event)" name="regOtpCode"
+                placeholder="••••••" required />
+            </div>
+          </div>
+
+          <div class="auth-modal__otp-actions">
+            <button type="button" class="auth-modal__link-btn" (click)="onBackToRegisterForm()">
+              Đổi số điện thoại
+            </button>
+
+            <button type="button" class="auth-modal__link-btn" [disabled]="otpCooldownSeconds() > 0 || isSubmitting()"
+              (click)="onResendOtp()">
+              @if (otpCooldownSeconds() > 0) {
+              Gửi lại sau {{ otpCooldownSeconds() }}s
+              } @else {
+              Gửi lại mã OTP
+              }
+            </button>
+          </div>
+
+          @if (regError()) {
+          <div class="auth-modal__alert auth-modal__alert--error">
+            <span class="material-symbols-outlined" aria-hidden="true">error</span>
+            <span>{{ regError() }}</span>
+          </div>
+          }
+
+          <button type="submit" class="auth-modal__submit-btn auth-modal__submit-btn--gold" [disabled]="isSubmitting()">
+            <span>{{ isSubmitting() ? 'Đang xác thực...' : 'Xác nhận & Tạo Tài Khoản' }}</span>
+            <span class="material-symbols-outlined" aria-hidden="true">verified_user</span>
+          </button>
+        </form>
+        }
       </div>
       }
 

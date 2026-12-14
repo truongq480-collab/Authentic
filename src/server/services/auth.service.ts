@@ -3,14 +3,26 @@
  * @description Service xử lý logic xác thực JWT, đăng nhập, đăng ký và hồ sơ người dùng MongoDB.
  */
 
+import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { UserModel, IUser } from '../models/user.model';
+import { OtpVerificationModel } from '../models/otp-verification.model';
 import { AppError } from '../middlewares/error.middleware';
 import { AuthJwtPayload, UserRole } from '../middlewares/auth.middleware';
 import { getJwtSecret } from '../config/jwt';
+import { smsService } from './sms.service';
+import { isValidVietnamPhone, maskVietnamPhone, normalizeVietnamPhone } from '../utils/phone.util';
 
 const JWT_EXPIRES_IN = '7d';
+const OTP_TTL_SECONDS = 180; // 3 phút
+const OTP_RESEND_COOLDOWN_SECONDS = 60;
+const OTP_TOKEN_EXPIRES_IN = '10m';
+
+interface RegisterOtpTokenPayload {
+  phone: string;
+  purpose: 'REGISTER_OTP';
+}
 
 export interface UserResponseDto {
   id: string;
@@ -127,18 +139,165 @@ export class AuthService {
   }
 
   /**
-   * Đăng ký tài khoản hội viên mới
+   * Bước 1 Đăng ký: Kiểm tra trùng lặp và gửi mã OTP 6 chữ số về đúng số điện thoại người dùng.
+   */
+  async sendRegisterOtp(
+    rawPhone: string,
+    rawEmail?: string
+  ): Promise<{
+    phone: string;
+    maskedPhone: string;
+    expiresInSeconds: number;
+    cooldownSeconds: number;
+    provider: string;
+    devOtpPreview?: string;
+  }> {
+    const phone = normalizeVietnamPhone(rawPhone);
+    if (!isValidVietnamPhone(phone)) {
+      throw new AppError(400, 'Số điện thoại Việt Nam không hợp lệ (ví dụ: 0918345678).');
+    }
+
+    const existingPhone = await UserModel.findOne({ phone });
+    if (existingPhone) {
+      throw new AppError(409, 'Số điện thoại này đã được sử dụng cho một tài khoản khác.');
+    }
+
+    if (rawEmail && rawEmail.trim()) {
+      const emailClean = rawEmail.trim().toLowerCase();
+      const existingEmail = await UserModel.findOne({ email: emailClean });
+      if (existingEmail) {
+        throw new AppError(409, 'Email này đã được đăng ký tài khoản tại Authentic.');
+      }
+    }
+
+    const now = new Date();
+    const existingOtp = await OtpVerificationModel.findOne({ phone, purpose: 'REGISTER' });
+    if (existingOtp && existingOtp.resendAvailableAt > now) {
+      const waitSeconds = Math.ceil((existingOtp.resendAvailableAt.getTime() - now.getTime()) / 1000);
+      throw new AppError(429, `Vui lòng đợi ${waitSeconds} giây trước khi yêu cầu gửi lại mã OTP.`);
+    }
+
+    const otpCode = crypto.randomInt(100000, 1000000).toString();
+    const otpHash = await bcrypt.hash(otpCode, 8);
+    const expiresAt = new Date(now.getTime() + OTP_TTL_SECONDS * 1000);
+    const resendAvailableAt = new Date(now.getTime() + OTP_RESEND_COOLDOWN_SECONDS * 1000);
+
+    await OtpVerificationModel.findOneAndUpdate(
+      { phone, purpose: 'REGISTER' },
+      {
+        $set: {
+          otpHash,
+          attempts: 0,
+          maxAttempts: 5,
+          resendAvailableAt,
+          expiresAt,
+          verifiedAt: null,
+        },
+      },
+      { upsert: true, new: true }
+    );
+
+    const smsResult = await smsService.sendOtp(phone, otpCode, OTP_TTL_SECONDS);
+
+    return {
+      phone,
+      maskedPhone: maskVietnamPhone(phone),
+      expiresInSeconds: OTP_TTL_SECONDS,
+      cooldownSeconds: OTP_RESEND_COOLDOWN_SECONDS,
+      provider: smsResult.provider,
+      ...(smsResult.devOtpPreview ? { devOtpPreview: smsResult.devOtpPreview } : {}),
+    };
+  }
+
+  /**
+   * Bước 2 Đăng ký: Xác thực mã OTP 6 chữ số và cấp token xác nhận cho đúng SĐT.
+   */
+  async verifyRegisterOtp(
+    rawPhone: string,
+    otpCode: string
+  ): Promise<{ phone: string; otpVerificationToken: string }> {
+    const phone = normalizeVietnamPhone(rawPhone);
+    if (!isValidVietnamPhone(phone)) {
+      throw new AppError(400, 'Số điện thoại không hợp lệ.');
+    }
+
+    const record = await OtpVerificationModel.findOne({ phone, purpose: 'REGISTER' });
+    if (!record) {
+      throw new AppError(400, 'Mã OTP không tồn tại hoặc đã hết hạn. Vui lòng gửi lại mã mới.');
+    }
+
+    if (record.expiresAt <= new Date()) {
+      await OtpVerificationModel.deleteOne({ _id: record._id });
+      throw new AppError(400, 'Mã OTP đã hết hạn. Vui lòng yêu cầu gửi lại mã mới.');
+    }
+
+    if (record.attempts >= record.maxAttempts) {
+      throw new AppError(429, 'Bạn đã nhập sai mã OTP quá 5 lần. Vui lòng yêu cầu gửi lại mã mới.');
+    }
+
+    const isMatch = await bcrypt.compare(otpCode.trim(), record.otpHash).catch(() => false);
+    if (!isMatch) {
+      const nextAttempts = record.attempts + 1;
+      await OtpVerificationModel.updateOne(
+        { _id: record._id },
+        { $set: { attempts: nextAttempts } }
+      );
+      const remaining = Math.max(0, record.maxAttempts - nextAttempts);
+      throw new AppError(
+        400,
+        remaining > 0
+          ? `Mã OTP không chính xác (còn ${remaining} lần thử).`
+          : 'Bạn đã nhập sai mã OTP quá 5 lần. Vui lòng gửi lại mã mới.'
+      );
+    }
+
+    await OtpVerificationModel.deleteOne({ _id: record._id });
+
+    const payload: RegisterOtpTokenPayload = {
+      phone,
+      purpose: 'REGISTER_OTP',
+    };
+    const otpVerificationToken = jwt.sign(payload, getJwtSecret(), {
+      expiresIn: OTP_TOKEN_EXPIRES_IN,
+    });
+
+    return { phone, otpVerificationToken };
+  }
+
+  /**
+   * Đăng ký tài khoản hội viên mới (bắt buộc đã xác thực OTP đúng số điện thoại)
    */
   async register(data: {
     name: string;
     email: string;
     phone: string;
     password: string;
+    otpVerificationToken: string;
     birthday?: string;
     gender?: string;
   }): Promise<{ token: string; user: UserResponseDto }> {
     const emailClean = data.email.trim().toLowerCase();
-    const phoneClean = data.phone.trim();
+    const phoneClean = normalizeVietnamPhone(data.phone);
+
+    if (!isValidVietnamPhone(phoneClean)) {
+      throw new AppError(400, 'Số điện thoại Việt Nam không hợp lệ.');
+    }
+
+    // Xác minh otpVerificationToken khớp đúng số điện thoại đang đăng ký
+    if (!data.otpVerificationToken) {
+      throw new AppError(400, 'Vui lòng xác thực mã OTP số điện thoại trước khi tạo tài khoản.');
+    }
+
+    let decodedOtp: RegisterOtpTokenPayload;
+    try {
+      decodedOtp = jwt.verify(data.otpVerificationToken, getJwtSecret()) as RegisterOtpTokenPayload;
+    } catch {
+      throw new AppError(400, 'Phiên xác thực OTP đã hết hạn hoặc không hợp lệ. Vui lòng xác thực lại SĐT.');
+    }
+
+    if (decodedOtp.purpose !== 'REGISTER_OTP' || decodedOtp.phone !== phoneClean) {
+      throw new AppError(400, 'Số điện thoại đăng ký không khớp với số đã xác thực OTP.');
+    }
 
     // Kiểm tra trùng lặp Email
     const existingEmail = await UserModel.findOne({ email: emailClean });
@@ -146,12 +305,10 @@ export class AuthService {
       throw new AppError(409, 'Email này đã được đăng ký tài khoản tại Authentic.');
     }
 
-    // Kiểm tra trùng lặp Số điện thoại nếu có
-    if (phoneClean) {
-      const existingPhone = await UserModel.findOne({ phone: phoneClean });
-      if (existingPhone) {
-        throw new AppError(409, 'Số điện thoại này đã được sử dụng cho một tài khoản khác.');
-      }
+    // Kiểm tra trùng lặp Số điện thoại
+    const existingPhone = await UserModel.findOne({ phone: phoneClean });
+    if (existingPhone) {
+      throw new AppError(409, 'Số điện thoại này đã được sử dụng cho một tài khoản khác.');
     }
 
     // Hash mật khẩu
