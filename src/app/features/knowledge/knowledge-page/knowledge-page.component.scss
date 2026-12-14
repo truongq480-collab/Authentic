@@ -309,24 +309,32 @@ $stitch-surface-container-highest: #e5e2dd;
   position: sticky;
   top: 5rem; // dưới header
   z-index: 30;
-  background-color: rgba(252, 249, 244, 0.95);
-box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-  padding: 0.5rem 0;
+  background-color: rgba(252, 249, 244, 0.96);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  padding: 0.625rem 0;
 
   &__list {
     display: flex;
     align-items: center;
     gap: 0.5rem;
     overflow-x: auto;
+    flex-wrap: nowrap;
     scroll-behavior: smooth;
+
+    @media (min-width: 1024px) {
+      justify-content: center;
+      flex-wrap: wrap;
+      overflow-x: visible;
+    }
   }
 
   &__pill {
-    padding: 0.5rem 1rem;
+    flex-shrink: 0;
+    padding: 0.45rem 0.95rem;
     border-radius: 9999px;
     font-size: 11px;
     line-height: 16px;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.05em;
     font-weight: 600;
     text-transform: uppercase;
     white-space: nowrap;

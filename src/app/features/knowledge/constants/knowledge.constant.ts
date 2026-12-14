@@ -33,12 +33,12 @@ export const DEFAULT_SPOTLIGHT_ARTICLE: SpotlightArticle = {
 };
 
 export const KNOWLEDGE_CATEGORIES: CategoryOption[] = [
-  { id: 'all', label: 'Tất cả bài viết' },
-  { id: 'guide-sillage', label: 'Cẩm nang dùng & lưu hương' },
-  { id: 'decant-preservation', label: 'Bảo quản nước hoa chiết' },
-  { id: 'review-battle', label: 'Review & Phân tích mùi hương' },
-  { id: 'trends-2025', label: 'Xu hướng hương thơm 2026' },
-  { id: 'auth-fake', label: 'Phân biệt thật giả (Auth vs Fake)' },
+  { id: 'all', label: 'Tất cả' },
+  { id: 'guide-sillage', label: 'Cách dùng & lưu hương' },
+  { id: 'decant-preservation', label: 'Bảo quản nước hoa' },
+  { id: 'review-battle', label: 'Đánh giá mùi hương' },
+  { id: 'trends-2025', label: 'Xu hướng 2026' },
+  { id: 'auth-fake', label: 'Phân biệt thật giả' },
 ];
 
 export const QUICK_METRICS: QuickMetric[] = [
