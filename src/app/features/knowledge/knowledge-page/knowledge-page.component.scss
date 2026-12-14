@@ -306,13 +306,10 @@ $stitch-surface-container-highest: #e5e2dd;
 // SECTION 2: INTERACTIVE CATEGORY FILTER TABS (STICKY)
 // ==============================================================================
 .knowledge-tabs {
-  position: sticky;
-  top: 0;
-  z-index: 30;
+  position: relative;
   background-color: $stitch-bg;
   border-bottom: 1px solid rgba(28, 25, 23, 0.08);
-  box-shadow: 0 2px 8px rgba(20, 18, 16, 0.04);
-  padding: 0.625rem 0;
+  padding: 0.75rem 0;
 
   &__list {
     display: flex;
