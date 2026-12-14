@@ -307,10 +307,11 @@ $stitch-surface-container-highest: #e5e2dd;
 // ==============================================================================
 .knowledge-tabs {
   position: sticky;
-  top: 5rem; // dưới header
+  top: 0;
   z-index: 30;
-  background-color: rgba(252, 249, 244, 0.96);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  background-color: $stitch-bg;
+  border-bottom: 1px solid rgba(28, 25, 23, 0.08);
+  box-shadow: 0 2px 8px rgba(20, 18, 16, 0.04);
   padding: 0.625rem 0;
 
   &__list {
