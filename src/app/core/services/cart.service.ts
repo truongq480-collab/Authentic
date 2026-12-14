@@ -4,13 +4,14 @@
  * dựa trên Angular Signals và đồng bộ tự động với LocalStorage.
  */
 
-import { Injectable, inject, signal, computed } from '@angular/core';
+import { Injectable, Injector, inject, signal, computed } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { take, catchError, of } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { StorageService, STORAGE_KEYS } from './storage.service';
 import { ApiService } from './api.service';
 import { StoreConfigService } from './store-config.service';
+import { AuthService } from './auth.service';
 import { CartItem, ServerCartItemDto } from '../models/cart.model';
 import { Product, PerfumeVariant } from '../models/product.model';
 import { GiftBoxType, CalligraphyStyle } from '../models/order.model';
@@ -65,6 +66,7 @@ export class CartService {
   private readonly storage = inject(StorageService);
   private readonly apiService = inject(ApiService, { optional: true });
   private readonly storeConfig = inject(StoreConfigService);
+  private readonly injector = inject(Injector);
 
   constructor() {
     this.syncVouchersFromApi();
@@ -513,9 +515,22 @@ export class CartService {
     }, 3400);
   }
 
+  /** Bắt buộc đăng nhập trước khi thực hiện mọi thao tác giỏ hàng (ERD Bảng 1.4: cart.user_id NOT NULL) */
+  private requireAuthForCart(actionLabel: string): boolean {
+    if (this.currentUserId() !== 'guest') {
+      return true;
+    }
+    const authService = this.injector.get(AuthService);
+    if (authService.isLoggedIn()) {
+      return true;
+    }
+    authService.showToast(`Vui lòng đăng nhập tài khoản để ${actionLabel}.`, 'info');
+    authService.openLogin();
+    return false;
+  }
+
   /**
-   * Thêm sản phẩm cùng biến thể dung tích vào giỏ hàng
-   * (Mặc định không tự bật ngăn kéo giỏ hàng; phát tín hiệu hiệu ứng trực quan ngay lập tức)
+   * Thêm sản phẩm cùng biến thể dung tích vào giỏ hàng (bắt buộc đăng nhập)
    */
   addItem(
     product: Product,
@@ -524,6 +539,7 @@ export class CartService {
     customNote?: string,
     openMiniCart: boolean = false
   ): void {
+    if (!this.requireAuthForCart('thêm sản phẩm vào giỏ hàng')) return;
     if (quantity <= 0) return;
 
     const cartItemId = `${product.id}_${variant.id}`;
@@ -593,6 +609,7 @@ export class CartService {
    * Cập nhật số lượng của một món trong giỏ
    */
   updateQuantity(cartItemId: string, newQuantity: number): void {
+    if (!this.requireAuthForCart('cập nhật giỏ hàng')) return;
     if (newQuantity <= 0) {
       this.removeItem(cartItemId);
       return;
@@ -632,6 +649,7 @@ export class CartService {
    * - Nếu chưa có: cập nhật tại chỗ giữ nguyên thứ tự hiển thị và đồng bộ lên MongoDB (nếu đã đăng nhập).
    */
   changeItemVariant(cartItemId: string, newVariant: PerfumeVariant): void {
+    if (!this.requireAuthForCart('thay đổi dung tích trong giỏ hàng')) return;
     const currentList = this.items();
     const sourceIndex = currentList.findIndex((i) => i.cartItemId === cartItemId);
     if (sourceIndex < 0) return;
@@ -1001,6 +1019,9 @@ export class CartService {
    * Tải danh sách sản phẩm theo tài khoản
    */
   private loadItemsForUser(userId: string): CartItem[] {
+    if (userId === 'guest') {
+      return [];
+    }
     const key = this.getCartStorageKey(userId);
     const existing = this.storage.getItem<CartItem[] | null>(key, null);
     if (existing !== null) {

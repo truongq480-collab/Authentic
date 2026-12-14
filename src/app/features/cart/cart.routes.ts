@@ -7,6 +7,7 @@ export const CART_ROUTES: Routes = [
   {
     path: '',
     title: 'Giỏ Hàng Của Bạn | AUTHENTIC',
+    canActivate: [authGuard],
     component: CartPageComponent,
   },
   {

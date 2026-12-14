@@ -73,72 +73,26 @@ export class WishlistService {
   /**
    * Đồng bộ và tải wishlist tương ứng với tài khoản người dùng
    */
-  private syncWishlistOnUserChange(previousUserId: string, newUserId: string): void {
-    const newKey = this.getStorageKey(newUserId);
-
-    // Trường hợp: Khách vãng lai vừa đăng nhập vào tài khoản cá nhân
-    // Tự động gộp (merge) danh sách khách đã tim trước đó vào tài khoản vừa đăng nhập
-    if (previousUserId === 'guest' && newUserId !== 'guest') {
-      const guestKey = this.getStorageKey('guest');
-      const guestItems = this.storage.getItem<WishlistItem[]>(guestKey, []);
-      const userExistingItems = this.loadStoredWishlist(newUserId);
-
-      if (guestItems.length > 0) {
-        const merged = [...userExistingItems];
-        for (const item of guestItems) {
-          const exists = merged.some(
-            (m) => (m.perfumeId && m.perfumeId === item.perfumeId) || m.id === item.id
-          );
-          if (!exists) {
-            merged.push(item);
-          }
-        }
-        // Xóa danh sách tạm của guest sau khi gộp thành công
-        this.storage.removeItem(guestKey);
-        this.items.set(merged);
-        this.storage.setItem(newKey, merged);
-
-        // Đồng bộ dữ liệu lên máy chủ MongoDB (Bảng 1.3 ERD: favorites)
-        const syncPayload = guestItems.map((item) => ({
-          productId: item.perfumeId || item.id,
-          perfumeId: item.perfumeId || item.id,
-          name: item.name,
-          brand: item.brand,
-          notes: item.notes || '',
-          tag: item.tag || '',
-          decantPrice: item.decantPrice || 0,
-          image: item.image || '',
-        }));
-
-        this.http
-          .post<{ success: boolean; data: ServerFavoriteDto[] }>(`${environment.apiUrl}/favorites/sync`, {
-            items: syncPayload,
-          })
-          .pipe(take(1), catchError(() => of(null)))
-          .subscribe((res) => {
-            if (res && res.success && Array.isArray(res.data)) {
-              this.reconcileWithServerFavorites(res.data);
-            }
-          });
-        return;
-      }
+  private syncWishlistOnUserChange(_previousUserId: string, newUserId: string): void {
+    // Khách vãng lai (chưa đăng nhập) không có danh sách yêu thích (ERD Bảng 1.3: favorites.user_id NOT NULL)
+    if (newUserId === 'guest') {
+      this.items.set([]);
+      return;
     }
 
     // Tải danh sách riêng của tài khoản từ LocalStorage trước để UI hiển thị tức thì
     const loaded = this.loadStoredWishlist(newUserId);
     this.items.set(loaded);
 
-    // Nếu đã đăng nhập, tải thêm bản snapshot mới nhất từ máy chủ MongoDB
-    if (newUserId !== 'guest') {
-      this.http
-        .get<{ success: boolean; data: ServerFavoriteDto[] }>(`${environment.apiUrl}/favorites`)
-        .pipe(take(1), catchError(() => of(null)))
-        .subscribe((res) => {
-          if (res && res.success && Array.isArray(res.data)) {
-            this.reconcileWithServerFavorites(res.data);
-          }
-        });
-    }
+    // Tải bản snapshot mới nhất từ máy chủ MongoDB
+    this.http
+      .get<{ success: boolean; data: ServerFavoriteDto[] }>(`${environment.apiUrl}/favorites`)
+      .pipe(take(1), catchError(() => of(null)))
+      .subscribe((res) => {
+        if (res && res.success && Array.isArray(res.data)) {
+          this.reconcileWithServerFavorites(res.data);
+        }
+      });
   }
 
   /**
@@ -201,10 +155,22 @@ export class WishlistService {
     return this.items().some((item) => item.perfumeId === perfumeId || item.id === perfumeId);
   }
 
+  private requireAuthForWishlist(): boolean {
+    if (this.authService.isLoggedIn()) {
+      return true;
+    }
+    this.authService.showToast('Vui lòng đăng nhập tài khoản để lưu mùi hương yêu thích.', 'info');
+    this.authService.openLogin();
+    return false;
+  }
+
   /**
-   * Thêm sản phẩm vào danh sách yêu thích của tài khoản hiện tại
+   * Thêm sản phẩm vào danh sách yêu thích của tài khoản hiện tại (bắt buộc đăng nhập)
    */
   addToWishlist(item: WishlistItem): void {
+    if (!this.requireAuthForWishlist()) {
+      return;
+    }
     if (this.isWishlisted(item.perfumeId || item.id)) {
       return;
     }
@@ -258,6 +224,9 @@ export class WishlistService {
    * @returns true nếu vừa thêm vào, false nếu vừa gỡ bỏ
    */
   toggleWishlist(item: WishlistItem): boolean {
+    if (!this.requireAuthForWishlist()) {
+      return false;
+    }
     const exists = this.isWishlisted(item.perfumeId || item.id);
     if (exists) {
       this.removeFromWishlist(item.perfumeId || item.id);
