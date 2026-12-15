@@ -82,10 +82,13 @@ export class GiftsPageComponent {
   });
 
   getActiveVariant(product: Product): PerfumeVariant {
-    const variants = (product.variants || []).filter((v) => v.isAvailable !== false);
-    const list = variants.length > 0 ? variants : product.variants || [];
+    const all = product.variants || [];
+    const inStock = all.filter((v) => v.isActive !== false && v.isAvailable !== false && (v.stock ?? 0) > 0);
+    const available = all.filter((v) => v.isActive !== false && v.isAvailable !== false);
+    const list = inStock.length > 0 ? inStock : available.length > 0 ? available : all;
     const chosenId = this.selectedVariantMap()[product.id];
-    return list.find((v) => v.id === chosenId) || list[0];
+    const chosen = all.find((v) => v.id === chosenId);
+    return chosen || list[0];
   }
 
   selectVariant(productId: string, variantId: string): void {
@@ -127,7 +130,7 @@ export class GiftsPageComponent {
 
   addGiftSetToCart(product: Product): void {
     const variant = this.getActiveVariant(product);
-    if (!variant) return;
+    if (!variant || (variant.stock ?? 0) <= 0 || variant.isActive === false) return;
 
     this.cartService.addItem(product, variant, 1);
   }

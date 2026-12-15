@@ -907,10 +907,13 @@ export class ProductListComponent implements OnInit {
 
   onAddToCart(product: Product, type: 'decant' | 'fullbox', event: MouseEvent): void {
     event.stopPropagation();
+    const activeVariants = (product.variants || []).filter(
+      (v) => v.isActive !== false && (v.stock ?? 0) > 0
+    );
     const targetVariant =
       type === 'decant'
-        ? product.variants.find((v) => v.volumeMl === 10) || product.variants.find((v) => v.isDecant) || product.variants[0]
-        : product.variants.find((v) => !v.isDecant) || product.variants[product.variants.length - 1];
+        ? activeVariants.find((v) => v.volumeMl === 10) || activeVariants.find((v) => v.isDecant) || activeVariants[0]
+        : activeVariants.find((v) => !v.isDecant) || activeVariants[activeVariants.length - 1];
 
     if (targetVariant) {
       this.cartService.addItem(product, targetVariant, 1);

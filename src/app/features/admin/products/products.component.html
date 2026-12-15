@@ -209,6 +209,13 @@
  </button>
  <button
  type="button"
+ class="admin-products__pill-btn admin-products__pill-btn--error"
+ [class.admin-products__pill-btn--active]="stockStatusFilter() === 'out'"
+ (click)="stockStatusFilter.set('out'); onFilterChange()">
+ Hết hàng ({{ activeTabOutOfStockCount() }})
+ </button>
+ <button
+ type="button"
  class="admin-products__pill-btn"
  [class.admin-products__pill-btn--active]="stockStatusFilter() === 'hidden'"
  (click)="stockStatusFilter.set('hidden'); onFilterChange()">
@@ -374,6 +381,10 @@
  @if (!p.isActive) {
  <span class="admin-products__status-pill admin-products__status-pill--hidden">
  Tạm ẩn
+ </span>
+ } @else if (p.stockStatus === 'out') {
+ <span class="admin-products__status-pill admin-products__status-pill--error">
+ Hết hàng
  </span>
  } @else if (p.stockStatus === 'low') {
  <span class="admin-products__status-pill admin-products__status-pill--warning">
@@ -543,14 +554,24 @@
  }
  </h3>
  </div>
+ <div class="admin-products__drawer-toggles">
+ <label class="admin-products__hot-toggle">
+ <input
+ type="checkbox"
+ class="admin-products__checkbox"
+ [checked]="drawerIsActive()"
+ (change)="drawerIsActive.set(!drawerIsActive())" />
+ <span>Đang hiển thị</span>
+ </label>
  <label class="admin-products__hot-toggle">
  <input
  type="checkbox"
  class="admin-products__checkbox"
  [checked]="drawerIsHot()"
  (change)="drawerIsHot.set(!drawerIsHot())" />
- <span>Đánh dấu Nổi bật (is_hot)</span>
+ <span>Đánh dấu Nổi bật</span>
  </label>
+ </div>
  </div>
 
  <div class="admin-products__form-grid-2">

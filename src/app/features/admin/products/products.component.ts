@@ -51,7 +51,7 @@ export interface AdminProductItem {
   images: string[];
   isHot: boolean;
   isActive: boolean;
-  stockStatus: 'active' | 'low' | 'hidden';
+  stockStatus: 'active' | 'low' | 'out' | 'hidden';
   totalStock: number;
   lowStockVariantsCount: number;
   variants: AdminProductVariant[];
@@ -90,7 +90,7 @@ export class ProductsComponent implements OnInit {
   readonly searchQuery = signal<string>('');
   readonly brandFilter = signal<string>('');
   readonly concentrationFilter = signal<string>('');
-  readonly stockStatusFilter = signal<'all' | 'active' | 'low' | 'hidden'>('all');
+  readonly stockStatusFilter = signal<'all' | 'active' | 'low' | 'out' | 'hidden'>('all');
 
   /** Trạng thái sắp xếp trực tiếp trên 3 cột tiêu đề cốt lõi (Tên, Tồn kho, Giá bán) */
   readonly sortColumn = signal<'name' | 'stock' | 'price' | null>(null);
@@ -187,7 +187,7 @@ export class ProductsComponent implements OnInit {
         volumeMl: v.volumeMl,
         price: v.price,
         stock,
-        isActive: v.isAvailable !== false && stock > 0,
+        isActive: v.isActive !== false && v.isAvailable !== false,
       };
     });
 
@@ -195,11 +195,13 @@ export class ProductsComponent implements OnInit {
     const lowStockVariantsCount = variants.filter((v) => v.stock <= LOW_STOCK_THRESHOLD).length;
 
     const isActive = p.isActive !== false;
-    const stockStatus: 'active' | 'low' | 'hidden' = !isActive
+    const stockStatus: 'active' | 'low' | 'out' | 'hidden' = !isActive
       ? 'hidden'
-      : lowStockVariantsCount > 0 || totalStock === 0
-        ? 'low'
-        : 'active';
+      : totalStock <= 0
+        ? 'out'
+        : lowStockVariantsCount > 0
+          ? 'low'
+          : 'active';
 
     const images =
       p.productImages && p.productImages.length > 0
@@ -266,6 +268,10 @@ export class ProductsComponent implements OnInit {
     this.activeTabItems().filter((p) => p.stockStatus === 'low').length
   );
 
+  readonly activeTabOutOfStockCount = computed(() =>
+    this.activeTabItems().filter((p) => p.stockStatus === 'out').length
+  );
+
   readonly activeTabVariantsCount = computed(() =>
     this.activeTabItems().reduce((sum, p) => sum + p.variants.length, 0)
   );
@@ -290,29 +296,35 @@ export class ProductsComponent implements OnInit {
     this.currentPage.set(1);
   }
 
-  // --- 4 CHỈ SỐ KPI THỰC TẾ TỪ ERD (Bảng 2.3 product & 2.5 volume) ---
-  readonly totalProductsCount = computed(() => this.products().length);
-  readonly activeProductsCount = computed(() => this.products().filter((p) => p.isActive).length);
-  readonly uniqueBrandsCount = computed(() => this.availableBrands().length);
+  // --- 4 CHỈ SỐ KPI THỰC TẾ THEO TAB ĐANG CHỌN (ERD Bảng 2.3 product & 2.5 volume) ---
+  readonly totalProductsCount = computed(() => this.activeTabItems().length);
+  readonly activeProductsCount = computed(() => this.activeTabItems().filter((p) => p.isActive).length);
+  readonly uniqueBrandsCount = computed(() => {
+    const set = new Set<string>();
+    for (const p of this.activeTabItems()) {
+      if (p.brand) set.add(p.brand);
+    }
+    return set.size;
+  });
 
   readonly totalVariantsCount = computed(() =>
-    this.products().reduce((sum, p) => sum + p.variants.length, 0)
+    this.activeTabItems().reduce((sum, p) => sum + p.variants.length, 0)
   );
 
   readonly totalVariantStock = computed(() =>
-    this.products().reduce((sum, p) => sum + p.totalStock, 0)
+    this.activeTabItems().reduce((sum, p) => sum + p.totalStock, 0)
   );
 
   readonly lowStockVariantsCount = computed(() =>
-    this.products().reduce((sum, p) => sum + p.lowStockVariantsCount, 0)
+    this.activeTabItems().reduce((sum, p) => sum + p.lowStockVariantsCount, 0)
   );
 
   readonly lowStockProductsCount = computed(() =>
-    this.products().filter((p) => p.stockStatus === 'low').length
+    this.activeTabItems().filter((p) => p.stockStatus === 'low' || p.stockStatus === 'out').length
   );
 
   readonly hotProductsCount = computed(() =>
-    this.products().filter((p) => p.isHot && p.isActive).length
+    this.activeTabItems().filter((p) => p.isHot && p.isActive).length
   );
 
   /** Danh sách sản phẩm sau khi lọc & sắp xếp theo Tab hiện tại */
@@ -338,8 +350,9 @@ export class ProductsComponent implements OnInit {
       const matchConc = !conc || p.concentrationKey === conc;
       const matchStatus =
         status === 'all' ||
-        (status === 'active' && p.isActive) ||
+        (status === 'active' && p.isActive && p.stockStatus !== 'out') ||
         (status === 'low' && p.stockStatus === 'low') ||
+        (status === 'out' && p.stockStatus === 'out') ||
         (status === 'hidden' && !p.isActive);
 
       return matchQuery && matchBrand && matchConc && matchStatus;
@@ -430,6 +443,7 @@ export class ProductsComponent implements OnInit {
   readonly drawerConcentration = signal<'EDC' | 'EDT' | 'EDP' | 'Parfum' | 'Extrait'>('EDP');
   readonly drawerGender = signal<'MALE' | 'FEMALE' | 'UNISEX'>('UNISEX');
   readonly drawerIsHot = signal<boolean>(false);
+  readonly drawerIsActive = signal<boolean>(true);
   readonly drawerDescription = signal<string>('');
   readonly drawerVariants = signal<AdminProductVariant[]>([]);
   readonly drawerTopNotes = signal<string[]>([]);
@@ -532,6 +546,7 @@ export class ProductsComponent implements OnInit {
       this.drawerSlug.set('');
       this.drawerBrandId.set('');
       this.drawerIsHot.set(false);
+      this.drawerIsActive.set(true);
       this.drawerDescription.set('');
       this.drawerImages.set([]);
       this.drawerFragranceLinks.set([]);
@@ -588,6 +603,7 @@ export class ProductsComponent implements OnInit {
       this.drawerConcentration.set(item.concentration);
       this.drawerGender.set(item.gender);
       this.drawerIsHot.set(item.isHot);
+      this.drawerIsActive.set(item.isActive);
       this.drawerDescription.set(item.description);
       this.drawerVariants.set(JSON.parse(JSON.stringify(item.variants)));
       this.drawerTopNotes.set([...item.topNotes]);
@@ -749,7 +765,7 @@ export class ProductsComponent implements OnInit {
 
     for (const v of this.drawerVariants()) {
       const rawVol = Number(v.volumeMl) || 10;
-      const volumeMl = type === 'perfumes' ? Math.max(1, rawVol) : Math.min(Math.max(1, rawVol), 49);
+      const volumeMl = Math.max(1, rawVol);
       const labelText = (v.name || '').trim() || `${volumeMl}ml`;
       const skuClean = (v.sku || '').trim().toUpperCase();
       const price = Number(v.price) || 0;
@@ -824,6 +840,7 @@ export class ProductsComponent implements OnInit {
       description: finalDescription,
       isHot: this.drawerIsHot(),
       isFeatured: this.drawerIsHot(),
+      isActive: this.drawerIsActive(),
       images: this.drawerImages(),
       productImages,
       thumbnail: this.drawerImages()[0] || 'assets/images/default-perfume.jpg',
@@ -844,7 +861,7 @@ export class ProductsComponent implements OnInit {
         isDecant: type === 'perfumes' ? v.volumeMl < 50 : true,
         price: v.price,
         stock: v.stock,
-        isAvailable: v.isActive,
+        isAvailable: v.stock > 0 && v.isActive,
         isActive: v.isActive,
       })),
     };
