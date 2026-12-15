@@ -321,8 +321,8 @@ export class DashboardComponent implements OnInit {
       fullboxRevenue: b.fullbox,
       totalRevenue: b.decant + b.fullbox,
       ordersCount: b.count,
-      decantHeightPercent: b.decant > 0 ? Math.max(12, Math.round((b.decant / maxVal) * 85)) : 2,
-      fullboxHeightPercent: b.fullbox > 0 ? Math.max(12, Math.round((b.fullbox / maxVal) * 85)) : 2,
+      decantHeightPercent: b.decant > 0 ? Math.max(12, Math.round((b.decant / maxVal) * 85)) : 0,
+      fullboxHeightPercent: b.fullbox > 0 ? Math.max(12, Math.round((b.fullbox / maxVal) * 85)) : 0,
       isCurrent: b.count > 0,
     }));
   });
@@ -373,7 +373,7 @@ export class DashboardComponent implements OnInit {
       decantHeightPercent:
         val.decantRevenue > 0
           ? Math.max(12, Math.round((val.decantRevenue / maxMonthRev) * 80))
-          : 2,
+          : 0,
       fullboxHeightPercent:
         val.fullboxRevenue > 0
           ? Math.max(10, Math.round((val.fullboxRevenue / maxMonthRev) * 80))
@@ -440,11 +440,13 @@ export class DashboardComponent implements OnInit {
         const urgency: VolumeStockAlert['urgency'] =
           stock <= 5 ? 'critical' : stock <= 15 ? 'warning' : 'normal';
         const urgencyLabel =
-          urgency === 'critical'
-            ? 'Sắp hết hàng'
-            : urgency === 'warning'
-              ? 'Tồn kho thấp'
-              : 'Đủ tồn kho';
+          stock <= 0
+            ? 'Hết hàng'
+            : urgency === 'critical'
+              ? 'Sắp hết hàng'
+              : urgency === 'warning'
+                ? 'Tồn kho thấp'
+                : 'Đủ tồn kho';
 
         alerts.push({
           id: `${p.id}_${v.id}`,
@@ -461,8 +463,12 @@ export class DashboardComponent implements OnInit {
       }
     }
 
-    return alerts.sort((a, b) => a.stock - b.stock).slice(0, 5);
+    return alerts.sort((a, b) => a.stock - b.stock).slice(0, 8);
   });
+
+  formatVnNumber(value: number): string {
+    return (Number(value) || 0).toLocaleString('vi-VN');
+  }
 
   /**
    * Cụm Vận Hành Cột Phải: Danh sách Đơn hàng mới nhất từ bảng `orders` & `order_details` (ERD Bảng 3.3 & 3.4)

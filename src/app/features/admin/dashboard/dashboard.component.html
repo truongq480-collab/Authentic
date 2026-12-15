@@ -77,7 +77,7 @@
  <span class="admin-dashboard__kpi-count-badge font-label">{{ totalValidOrdersCount() }} đơn hợp lệ</span>
  </div>
  <p class="admin-dashboard__kpi-value font-headline font-mono">
- {{ totalRevenueKpi() | number }}<span class="admin-dashboard__currency-symbol">₫</span>
+ {{ totalRevenueKpi() | currencyVnd }}
  </p>
  <p class="admin-dashboard__kpi-sub font-body">
  Giá trị đơn trung bình (AOV): {{ averageOrderValue() | currencyVnd }}
@@ -146,7 +146,7 @@
  <p class="admin-dashboard__kpi-value font-headline font-mono">{{ customerStats().totalUsers }}</p>
  <span class="admin-dashboard__ml-unit">tài khoản</span>
  </div>
- <p class="admin-dashboard__kpi-sub">Đang hoạt động đang hoạt động</p>
+ <p class="admin-dashboard__kpi-sub">Tất cả tài khoản đang hoạt động</p>
  </div>
 
  <div class="admin-dashboard__vip-stat-box">
@@ -169,7 +169,7 @@
  <span class="admin-dashboard__kpi-count-badge font-label">{{ inventoryStats().totalVariantsCount }} biến thể</span>
  </div>
  <div class="admin-dashboard__kpi-metric-row">
- <p class="admin-dashboard__kpi-value font-headline font-mono">{{ inventoryStats().totalVariantStock | number }}</p>
+ <p class="admin-dashboard__kpi-value font-headline font-mono">{{ formatVnNumber(inventoryStats().totalVariantStock) }}</p>
  <span class="admin-dashboard__ml-unit">đơn vị</span>
  </div>
  <p class="admin-dashboard__kpi-sub">Thuộc {{ inventoryStats().activeProductsCount }} dòng nước hoa đang bán</p>
