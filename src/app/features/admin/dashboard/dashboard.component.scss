@@ -76,15 +76,15 @@
 
   &__main-title {
     font-family: $font-serif;
-    font-size: 1.35rem;
-    font-weight: 600;
+    font-size: 1.5rem;
+    font-weight: 700;
     color: $color-obsidian;
     margin: 0;
     line-height: 1.25;
     text-wrap: balance;
 
     @media (min-width: 1360px) {
-      font-size: 1.55rem;
+      font-size: 1.625rem;
     }
   }
 
@@ -291,8 +291,9 @@
   }
 
   &__kpi-value {
-    font-size: 28px;
-    font-weight: 500;
+    font-family: $font-sans;
+    font-size: 26px;
+    font-weight: 700;
     color: $color-obsidian;
     margin: 8px 0 0 0;
     line-height: 1.2;

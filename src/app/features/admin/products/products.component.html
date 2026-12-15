@@ -4,7 +4,7 @@
  <div class="admin-products__header-left">
  <h1 class="admin-products__page-title font-headline">Quản Lý Sản Phẩm &amp; Biến Thể Dung Tích</h1>
  <p class="admin-products__page-desc font-body">
- Quản trị danh mục nước hoa , bảng giá niêm yết &amp; khuyến mãi và tồn kho biến thể .
+ Quản trị danh mục nước hoa, bảng giá niêm yết &amp; khuyến mãi và tồn kho biến thể.
  </p>
  </div>
 
@@ -40,10 +40,10 @@
  <div class="admin-products__stat-info">
  <span class="admin-products__stat-label">Sản Phẩm Đang Bán</span>
  <div class="admin-products__stat-value-group">
- <span class="admin-products__stat-number font-headline font-mono">{{ activeProductsCount() }}</span>
+ <span class="admin-products__stat-number">{{ activeProductsCount() }}</span>
  <span class="admin-products__stat-unit">/ {{ totalProductsCount() }} dòng</span>
  </div>
- <p class="admin-products__stat-desc">Thuộc {{ uniqueBrandsCount() }} thương hiệu </p>
+ <p class="admin-products__stat-desc">Thuộc {{ uniqueBrandsCount() }} thương hiệu</p>
  </div>
  <div class="admin-products__stat-icon-wrap admin-products__stat-icon-wrap--primary">
  <span class="material-symbols-outlined text-[24px]" aria-hidden="true">inventory_2</span>
@@ -55,7 +55,7 @@
  <div class="admin-products__stat-info">
  <span class="admin-products__stat-label">Tổng Tồn Kho Biến Thể</span>
  <div class="admin-products__stat-value-group">
- <span class="admin-products__stat-number font-headline font-mono">{{ totalVariantStock() | number }}</span>
+ <span class="admin-products__stat-number">{{ totalVariantStock().toLocaleString('vi-VN') }}</span>
  <span class="admin-products__stat-unit">đơn vị</span>
  </div>
  <p class="admin-products__stat-desc">Tổng hợp từ {{ totalVariantsCount() }} biến thể dung tích</p>
@@ -70,7 +70,7 @@
  <div class="admin-products__stat-info">
  <span class="admin-products__stat-label">Biến Thể Tồn Thấp</span>
  <div class="admin-products__stat-value-group">
- <span class="admin-products__stat-number admin-products__stat-number--error font-headline font-mono">
+ <span class="admin-products__stat-number admin-products__stat-number--error">
  {{ lowStockVariantsCount() }}
  </span>
  <span class="admin-products__stat-unit admin-products__stat-unit--error">biến thể ≤ 15 đv</span>
@@ -87,7 +87,7 @@
  <div class="admin-products__stat-info">
  <span class="admin-products__stat-label">Sản Phẩm Nổi Bật</span>
  <div class="admin-products__stat-value-group">
- <span class="admin-products__stat-number admin-products__stat-number--tertiary font-headline font-mono">
+ <span class="admin-products__stat-number admin-products__stat-number--tertiary">
  {{ hotProductsCount() }}
  </span>
  <span class="admin-products__stat-unit">dòng nổi bật</span>

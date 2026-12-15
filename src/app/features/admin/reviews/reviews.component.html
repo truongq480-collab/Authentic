@@ -4,7 +4,7 @@
  <div class="admin-reviews__header-left">
  <h1 class="admin-reviews__title font-headline">Đánh Giá Khách Hàng</h1>
  <p class="admin-reviews__subtitle font-body">
- Kiểm duyệt cảm nhận sản phẩm và ảnh phản hồi thực tế từ đơn hàng đã hoàn tất (ERD Bảng 3.5 &amp; 3.6).
+ Kiểm duyệt cảm nhận sản phẩm và ảnh phản hồi thực tế từ đơn hàng đã hoàn tất.
  </p>
  </div>
 
@@ -19,41 +19,61 @@
  <!-- 2. 4 Real-Data KPI Cards (Zero hardcoded satisfaction %) -->
  <section class="admin-reviews__kpis" aria-label="Thống kê đánh giá">
  <article class="admin-reviews__kpi-card">
- <div class="admin-reviews__kpi-header">
+ <div class="admin-reviews__kpi-info">
  <span class="admin-reviews__kpi-label">Tổng Đánh Giá</span>
- <span class="material-symbols-outlined text-primary" aria-hidden="true">chat</span>
+ <div class="admin-reviews__kpi-val-group">
+ <strong class="admin-reviews__kpi-val">{{ totalReviewsCount() }}</strong>
+ <span class="admin-reviews__kpi-unit">bài</span>
  </div>
- <strong class="admin-reviews__kpi-val font-mono">{{ totalReviewsCount() }}</strong>
  <span class="admin-reviews__kpi-sub">Từ đơn hàng đã xác thực</span>
+ </div>
+ <div class="admin-reviews__kpi-icon-box admin-reviews__kpi-icon-box--primary">
+ <span class="material-symbols-outlined" aria-hidden="true">chat</span>
+ </div>
  </article>
 
  <article class="admin-reviews__kpi-card">
- <div class="admin-reviews__kpi-header">
+ <div class="admin-reviews__kpi-info">
  <span class="admin-reviews__kpi-label">Điểm Trung Bình</span>
- <span class="material-symbols-outlined text-amber-500" aria-hidden="true">star</span>
+ <div class="admin-reviews__kpi-val-group">
+ <strong class="admin-reviews__kpi-val">{{ averageRating() }}</strong>
+ <span class="admin-reviews__kpi-unit">/ 5.0</span>
  </div>
- <strong class="admin-reviews__kpi-val font-mono">{{ averageRating() }} / 5.0</strong>
  <span class="admin-reviews__kpi-sub text-emerald-700 font-medium">
- {{ satisfactionRate() }}% đánh giá tích cực (4–5 sao)
+ {{ satisfactionRate() }}% tích cực (4–5 sao)
  </span>
+ </div>
+ <div class="admin-reviews__kpi-icon-box admin-reviews__kpi-icon-box--tertiary">
+ <span class="material-symbols-outlined" aria-hidden="true">star</span>
+ </div>
  </article>
 
  <article class="admin-reviews__kpi-card">
- <div class="admin-reviews__kpi-header">
+ <div class="admin-reviews__kpi-info">
  <span class="admin-reviews__kpi-label">Đang Hiển Thị</span>
- <span class="material-symbols-outlined text-emerald-600" aria-hidden="true">verified</span>
+ <div class="admin-reviews__kpi-val-group">
+ <strong class="admin-reviews__kpi-val">{{ visibleCount() }}</strong>
+ <span class="admin-reviews__kpi-unit">bài</span>
  </div>
- <strong class="admin-reviews__kpi-val font-mono">{{ visibleCount() }} bài</strong>
- <span class="admin-reviews__kpi-sub">Công khai tại trang chi tiết sản phẩm</span>
+ <span class="admin-reviews__kpi-sub">Công khai tại trang sản phẩm</span>
+ </div>
+ <div class="admin-reviews__kpi-icon-box admin-reviews__kpi-icon-box--success">
+ <span class="material-symbols-outlined" aria-hidden="true">verified</span>
+ </div>
  </article>
 
  <article class="admin-reviews__kpi-card">
- <div class="admin-reviews__kpi-header">
+ <div class="admin-reviews__kpi-info">
  <span class="admin-reviews__kpi-label">Đã Ẩn</span>
- <span class="material-symbols-outlined text-stone-500" aria-hidden="true">visibility_off</span>
+ <div class="admin-reviews__kpi-val-group">
+ <strong class="admin-reviews__kpi-val">{{ hiddenCount() }}</strong>
+ <span class="admin-reviews__kpi-unit">bài</span>
  </div>
- <strong class="admin-reviews__kpi-val font-mono">{{ hiddenCount() }} bài</strong>
- <span class="admin-reviews__kpi-sub">Ẩn cả nội dung và ảnh phản hồi kèm theo</span>
+ <span class="admin-reviews__kpi-sub">Ẩn nội dung và ảnh kèm theo</span>
+ </div>
+ <div class="admin-reviews__kpi-icon-box admin-reviews__kpi-icon-box--muted">
+ <span class="material-symbols-outlined" aria-hidden="true">visibility_off</span>
+ </div>
  </article>
  </section>
 
@@ -231,12 +251,14 @@
  </article>
  }
 
+ <div class="admin-reviews__pagination-wrap">
  <app-pagination
  [currentPage]="currentPage()"
  [totalItems]="filteredReviews().length"
  [pageSize]="pageSize()"
  (pageChange)="currentPage.set($event)">
  </app-pagination>
+ </div>
  }
  </section>
 

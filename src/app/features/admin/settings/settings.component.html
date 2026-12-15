@@ -63,51 +63,54 @@
  <!-- 2. 4 Real KPI Cards Computed from MongoDB -->
  <section class="admin-settings__kpis" aria-label="Thống kê phương thức thanh toán">
  <article class="admin-settings__kpi-card">
- <div class="admin-settings__kpi-top">
+ <div class="admin-settings__kpi-info">
  <span class="admin-settings__kpi-label">TỔNG PHƯƠNG THỨC</span>
- <span class="material-symbols-outlined admin-settings__kpi-icon" aria-hidden="true">
- payments
- </span>
+ <div class="admin-settings__kpi-val-group">
+ <span class="admin-settings__kpi-value">{{ totalMethodsCount() }}</span>
+ <span class="admin-settings__kpi-unit">cổng</span>
  </div>
- <div class="admin-settings__kpi-value">{{ totalMethodsCount() }}</div>
  <div class="admin-settings__kpi-meta">Danh mục cổng thanh toán hệ thống</div>
+ </div>
+ <div class="admin-settings__kpi-icon-box admin-settings__kpi-icon-box--primary">
+ <span class="material-symbols-outlined" aria-hidden="true">payments</span>
+ </div>
  </article>
 
  <article class="admin-settings__kpi-card">
- <div class="admin-settings__kpi-top">
+ <div class="admin-settings__kpi-info">
  <span class="admin-settings__kpi-label">ĐANG KÍCH HOẠT</span>
- <span
- class="material-symbols-outlined admin-settings__kpi-icon admin-settings__kpi-icon--success"
- aria-hidden="true">
- verified
- </span>
+ <div class="admin-settings__kpi-val-group">
+ <span class="admin-settings__kpi-value">{{ activeMethodsCount() }}</span>
+ <span class="admin-settings__kpi-unit">cổng</span>
  </div>
- <div class="admin-settings__kpi-value">{{ activeMethodsCount() }} cổng</div>
- <div class="admin-settings__kpi-meta">Hiển thị tại màn hình Checkout &amp; POS</div>
+ <div class="admin-settings__kpi-meta">Hiển thị tại Checkout &amp; POS</div>
+ </div>
+ <div class="admin-settings__kpi-icon-box admin-settings__kpi-icon-box--success">
+ <span class="material-symbols-outlined" aria-hidden="true">verified</span>
+ </div>
  </article>
 
  <article class="admin-settings__kpi-card">
- <div class="admin-settings__kpi-top">
+ <div class="admin-settings__kpi-info">
  <span class="admin-settings__kpi-label">ĐANG TẠM TẮT</span>
- <span
- class="material-symbols-outlined admin-settings__kpi-icon admin-settings__kpi-icon--muted"
- aria-hidden="true">
- visibility_off
- </span>
+ <div class="admin-settings__kpi-val-group">
+ <span class="admin-settings__kpi-value">{{ inactiveMethodsCount() }}</span>
+ <span class="admin-settings__kpi-unit">cổng</span>
  </div>
- <div class="admin-settings__kpi-value">{{ inactiveMethodsCount() }} cổng</div>
  <div class="admin-settings__kpi-meta">Tạm ẩn khỏi lựa chọn khách hàng</div>
+ </div>
+ <div class="admin-settings__kpi-icon-box admin-settings__kpi-icon-box--muted">
+ <span class="material-symbols-outlined" aria-hidden="true">visibility_off</span>
+ </div>
  </article>
 
  <article class="admin-settings__kpi-card">
- <div class="admin-settings__kpi-top">
+ <div class="admin-settings__kpi-info">
  <span class="admin-settings__kpi-label">PHƯƠNG THỨC PHỔ BIẾN</span>
- <span class="material-symbols-outlined admin-settings__kpi-icon" aria-hidden="true">
- trending_up
- </span>
- </div>
- <div class="admin-settings__kpi-value admin-settings__kpi-value--code">
+ <div class="admin-settings__kpi-val-group">
+ <span class="admin-settings__kpi-value admin-settings__kpi-value--code font-mono">
  {{ topPaymentMethodStat().code }}
+ </span>
  </div>
  <div class="admin-settings__kpi-meta">
  @if (topPaymentMethodStat().orderCount > 0) {
@@ -115,6 +118,10 @@
  } @else {
  Chưa phát sinh đơn thanh toán
  }
+ </div>
+ </div>
+ <div class="admin-settings__kpi-icon-box admin-settings__kpi-icon-box--tertiary">
+ <span class="material-symbols-outlined" aria-hidden="true">trending_up</span>
  </div>
  </article>
  </section>
@@ -266,7 +273,7 @@
  {{ getUsageForMethod(method).orderCount }} đơn
  </span>
  <span class="admin-settings__usage-rev">
- {{ getUsageForMethod(method).totalRevenue | number: '1.0-0' }}đ
+ {{ getUsageForMethod(method).totalRevenue | currencyVnd }}
  </span>
  </div>
  </td>

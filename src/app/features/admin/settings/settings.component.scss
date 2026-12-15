@@ -77,9 +77,10 @@
     margin: 0;
     font-family: $font-serif;
     font-size: 26px;
-    font-weight: 600;
+    font-weight: 700;
     color: $color-obsidian;
     letter-spacing: -0.01em;
+    line-height: 1.25;
   }
 
   &__subtitle {
@@ -130,21 +131,21 @@
     }
 
     &--primary {
-      background-color: $color-obsidian;
+      background-color: $color-primary;
       color: $color-surface-lowest;
 
       &:hover:not(:disabled) {
-        background-color: $color-primary;
+        background-color: $color-primary-hover;
       }
     }
 
     &--outline {
-      background-color: $color-surface-lowest;
+      background-color: $color-surface-container;
       color: $color-obsidian;
-      border-color: rgba(28, 25, 23, 0.16);
+      border-color: rgba($color-obsidian, 0.08);
 
       &:hover:not(:disabled) {
-        border-color: $color-obsidian;
+        background-color: $color-surface-high;
       }
     }
 
@@ -173,53 +174,91 @@
 
   &__kpi-card {
     display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding: 18px 20px;
-    background-color: $color-surface-lowest;
-    border: 1px solid rgba(28, 25, 23, 0.08);
-  }
-
-  &__kpi-top {
-    display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 12px;
+    padding: 18px 20px;
+    min-height: 118px;
+    background-color: $color-surface-lowest;
+    border: 1px solid rgba($color-obsidian, 0.05);
+    box-shadow: $shadow-sm;
+  }
+
+  &__kpi-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
   }
 
   &__kpi-label {
     font-family: $font-sans;
     font-size: 11px;
-    font-weight: 600;
+    font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: $text-secondary;
+    color: $color-secondary;
   }
 
-  &__kpi-icon {
-    font-size: 20px;
+  &__kpi-val-group {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+
+  &__kpi-value {
+    font-family: $font-sans;
+    font-size: 26px;
+    font-weight: 700;
+    color: $color-obsidian;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+
+    &--code {
+      font-family: $font-mono;
+      font-size: 22px;
+      letter-spacing: 0.02em;
+      color: $color-primary;
+    }
+  }
+
+  &__kpi-unit {
+    font-family: $font-sans;
+    font-size: 12.5px;
+    font-weight: 500;
     color: $color-primary;
+  }
+
+  &__kpi-icon-box {
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background-color: $color-surface-container;
+    color: $color-obsidian;
+
+    .material-symbols-outlined {
+      font-size: 22px;
+    }
+
+    &--primary {
+      color: $color-primary;
+    }
 
     &--success {
+      background-color: rgba(21, 128, 61, 0.1);
       color: #15803d;
     }
 
     &--muted {
       color: $text-muted;
     }
-  }
 
-  &__kpi-value {
-    font-family: $font-serif;
-    font-size: 26px;
-    font-weight: 700;
-    color: $color-obsidian;
-    line-height: 1.15;
-
-    &--code {
-      font-family: $font-sans;
-      font-size: 22px;
-      letter-spacing: 0.04em;
-      color: $color-primary;
+    &--tertiary {
+      background-color: rgba(204, 167, 48, 0.18);
+      color: #574500;
     }
   }
 
@@ -463,10 +502,10 @@
     padding: 2px 7px;
     background-color: $color-obsidian;
     color: $color-surface-lowest;
-    font-family: monospace;
+    font-family: $font-mono;
     font-size: 11px;
     font-weight: 700;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.04em;
   }
 
   &__desc-text {

@@ -4,7 +4,7 @@
         <div class="admin-categories__header-left">
             <h1 class="admin-categories__title font-headline">Quản Lý Thương Hiệu, Danh Mục &amp; Nốt Hương</h1>
             <p class="admin-categories__subtitle">
-                Chuẩn hóa dữ liệu gốc ERD: Thương hiệu, Danh mục, Nhóm hương và Nốt hương 3 tầng.
+                Quản lý và chuẩn hóa Thương hiệu, Danh mục, Nhóm hương và Nốt hương 3 tầng.
             </p>
         </div>
 
@@ -39,7 +39,7 @@
             <div class="admin-categories__metric-info">
                 <span class="admin-categories__metric-label font-label">Thương Hiệu </span>
                 <div class="admin-categories__metric-value-wrap">
-                    <span class="admin-categories__metric-value font-headline font-mono">{{ activeBrandsCount()
+                    <span class="admin-categories__metric-value">{{ activeBrandsCount()
                         }}</span>
                     <span class="admin-categories__metric-unit">/ {{ brands().length }} hãng</span>
                 </div>
@@ -54,7 +54,7 @@
             <div class="admin-categories__metric-info">
                 <span class="admin-categories__metric-label font-label">Danh Mục </span>
                 <div class="admin-categories__metric-value-wrap">
-                    <span class="admin-categories__metric-value font-headline font-mono">{{ activeCategoriesCount()
+                    <span class="admin-categories__metric-value">{{ activeCategoriesCount()
                         }}</span>
                     <span class="admin-categories__metric-unit">/ {{ categories().length }} danh mục</span>
                 </div>
@@ -69,7 +69,7 @@
             <div class="admin-categories__metric-info">
                 <span class="admin-categories__metric-label font-label">Thư Viện Nốt Hương</span>
                 <div class="admin-categories__metric-value-wrap">
-                    <span class="admin-categories__metric-value font-headline font-mono">{{ notes().length }}</span>
+                    <span class="admin-categories__metric-value">{{ notes().length }}</span>
                     <span class="admin-categories__metric-unit">nốt hương</span>
                 </div>
                 <p class="admin-categories__metric-sub">
@@ -85,7 +85,7 @@
             <div class="admin-categories__metric-info">
                 <span class="admin-categories__metric-label font-label">Sản Phẩm Liên Kết</span>
                 <div class="admin-categories__metric-value-wrap">
-                    <span class="admin-categories__metric-value font-headline font-mono">{{ totalProductsCount()
+                    <span class="admin-categories__metric-value">{{ totalProductsCount()
                         }}</span>
                     <span class="admin-categories__metric-unit">dòng nước hoa</span>
                 </div>
@@ -103,7 +103,7 @@
             <button type="button" class="admin-categories__tab-btn font-label"
                 [class.admin-categories__tab-btn--active]="activeTab() === 'brands'" (click)="switchTab('brands')">
                 <span class="material-symbols-outlined text-[18px]" aria-hidden="true">verified</span>
-                <span>Thương Hiệu (Brands)</span>
+                <span>Thương Hiệu</span>
                 <span class="admin-categories__tab-badge">{{ brands().length }}</span>
             </button>
 
@@ -280,34 +280,33 @@
             </div>
         </div>
 
- <div class="admin-categories__table-wrap">
- <table class="admin-categories__table">
- <thead>
- <tr>
- <th scope="col" class="font-label" style="width: 30%">Tên Danh Mục</th>
- <th scope="col" class="font-label" style="width: 16%">Slug URL</th>
- <th scope="col" class="font-label" style="width: 24%">Mô Tả</th>
- <th scope="col" class="font-label text-center" style="width: 10%">Sản Phẩm</th>
- <th scope="col" class="font-label text-center" style="width: 11%">Trạng Thái</th>
- <th scope="col" class="font-label text-right" style="width: 9%">Thao Tác</th>
- </tr>
- </thead>
- <tbody>
- @for (cat of filteredCategories(); track cat.id) {
- <tr class="admin-categories__tr" [class.admin-categories__tr--hidden]="cat.isActive === false">
- <td>
- <strong class="admin-categories__brand-name font-headline">{{ cat.name }}</strong>
- <span class="admin-categories__brand-code font-mono">{{ cat.id }}</span>
- </td>
- <td>
- <code class="admin-categories__slug-chip font-mono">?category={{ cat.slug }}</code>
- </td>
- <td>
- <span class="admin-categories__cat-desc">{{ cat.description || 'Danh mục nước hoa theo giới tính' }}</span>
- </td>
- <td
- class="text-center"
- title="Số sản phẩm đang gắn vào danh mục này">
+        <div class="admin-categories__table-wrap">
+            <table class="admin-categories__table">
+                <thead>
+                    <tr>
+                        <th scope="col" class="font-label" style="width: 30%">Tên Danh Mục</th>
+                        <th scope="col" class="font-label" style="width: 16%">Slug URL</th>
+                        <th scope="col" class="font-label" style="width: 24%">Mô Tả</th>
+                        <th scope="col" class="font-label text-center" style="width: 10%">Sản Phẩm</th>
+                        <th scope="col" class="font-label text-center" style="width: 11%">Trạng Thái</th>
+                        <th scope="col" class="font-label text-right" style="width: 9%">Thao Tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (cat of filteredCategories(); track cat.id) {
+                    <tr class="admin-categories__tr" [class.admin-categories__tr--hidden]="cat.isActive === false">
+                        <td>
+                            <strong class="admin-categories__brand-name font-headline">{{ cat.name }}</strong>
+                            <span class="admin-categories__brand-code font-mono">{{ cat.id }}</span>
+                        </td>
+                        <td>
+                            <code class="admin-categories__slug-chip font-mono">?category={{ cat.slug }}</code>
+                        </td>
+                        <td>
+                            <span class="admin-categories__cat-desc">{{ cat.description || 'Danh mục nước hoa theo giới
+                                tính' }}</span>
+                        </td>
+                        <td class="text-center" title="Số sản phẩm đang gắn vào danh mục này">
                             <strong class="font-mono"
                                 [class.admin-categories__zero-val]="getCategoryProductCount(cat.id) === 0">
                                 {{ getCategoryProductCount(cat.id) }}

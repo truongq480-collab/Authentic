@@ -21,6 +21,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ApiService } from '../../../core/services/api.service';
 import { StoreConfigService } from '../../../core/services/store-config.service';
 import { PaymentMethod } from '../../../core/models/payment-method.model';
+import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
 import {
   SettingsTab,
   PaymentStatusFilter,
@@ -32,7 +33,7 @@ import {
 
 @Component({
   selector: 'app-admin-settings',
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, CurrencyVndPipe],
   templateUrl: './settings.component.html',
   styleUrl: './settings.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

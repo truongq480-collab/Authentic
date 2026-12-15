@@ -4,7 +4,7 @@
  <div class="admin-blog__header-left">
  <h1 class="admin-blog__title font-headline">Tin Tức &amp; Bài Viết</h1>
  <p class="admin-blog__subtitle font-body">
- Biên tập cẩm nang mùi hương, quản lý đường dẫn chuẩn SEO và kiểm soát trạng thái hiển thị trên chuyên trang kiến thức.
+ Biên tập cẩm nang mùi hương, đường dẫn SEO và trạng thái hiển thị bài viết.
  </p>
  </div>
 
@@ -32,7 +32,7 @@
  <div class="admin-blog__kpi-info">
  <span class="admin-blog__kpi-label font-label">Tổng Bài Viết</span>
  <div class="admin-blog__kpi-val-group">
- <span class="admin-blog__kpi-value font-headline font-mono">{{ totalArticlesCount() }}</span>
+ <span class="admin-blog__kpi-value">{{ totalArticlesCount() }}</span>
  <span class="admin-blog__kpi-unit">bài viết</span>
  </div>
  <p class="admin-blog__kpi-sub">Lưu trữ theo chuẩn mục Tin tức</p>
@@ -46,7 +46,7 @@
  <div class="admin-blog__kpi-info">
  <span class="admin-blog__kpi-label font-label">Đang Công Khai</span>
  <div class="admin-blog__kpi-val-group">
- <span class="admin-blog__kpi-value font-headline font-mono">{{ publishedCount() }}</span>
+ <span class="admin-blog__kpi-value">{{ publishedCount() }}</span>
  <span class="admin-blog__kpi-unit">/ {{ totalArticlesCount() }} bài</span>
  </div>
  <p class="admin-blog__kpi-sub">Hiển thị trực tiếp tại mục Kiến thức</p>
@@ -60,7 +60,7 @@
  <div class="admin-blog__kpi-info">
  <span class="admin-blog__kpi-label font-label">Bản Nháp / Đang Ẩn</span>
  <div class="admin-blog__kpi-val-group">
- <span class="admin-blog__kpi-value font-headline font-mono">{{ draftCount() }}</span>
+ <span class="admin-blog__kpi-value">{{ draftCount() }}</span>
  <span class="admin-blog__kpi-unit">bài viết</span>
  </div>
  <p class="admin-blog__kpi-sub">Chưa hiển thị với khách truy cập</p>
@@ -74,12 +74,12 @@
  <div class="admin-blog__kpi-info">
  <span class="admin-blog__kpi-label font-label">Có Ảnh Đại Diện</span>
  <div class="admin-blog__kpi-val-group">
- <span class="admin-blog__kpi-value font-headline font-mono text-primary">
+ <span class="admin-blog__kpi-value text-primary">
  {{ withThumbnailCount() }}
  </span>
  <span class="admin-blog__kpi-unit">/ {{ totalArticlesCount() }} bài</span>
  </div>
- <p class="admin-blog__kpi-sub">Đạt chuẩn hiển thị ảnh bìa trang độc giả</p>
+ <p class="admin-blog__kpi-sub">Đạt chuẩn ảnh bìa trên trang kiến thức</p>
  </div>
  <div class="admin-blog__kpi-icon-box admin-blog__kpi-icon-box--tertiary">
  <span class="material-symbols-outlined text-[22px]" aria-hidden="true">image</span>

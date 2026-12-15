@@ -27,7 +27,7 @@
             <div class="admin-orders__tile-info">
                 <span class="admin-orders__tile-label font-label">Đơn Chờ Xử Lý</span>
                 <div class="admin-orders__tile-value-group">
-                    <span class="admin-orders__tile-value font-headline font-mono text-primary">
+                    <span class="admin-orders__tile-value text-primary">
                         {{ pendingCount() + preparingCount() }}
                     </span>
                     <span class="admin-orders__tile-unit">đơn cần xử lý</span>
@@ -44,7 +44,7 @@
             <div class="admin-orders__tile-info">
                 <span class="admin-orders__tile-label font-label">Đang Giao Hàng</span>
                 <div class="admin-orders__tile-value-group">
-                    <span class="admin-orders__tile-value font-headline font-mono">{{ shippingCount() }}</span>
+                    <span class="admin-orders__tile-value">{{ shippingCount() }}</span>
                     <span class="admin-orders__tile-unit">đơn vận chuyển</span>
                 </div>
                 <p class="admin-orders__tile-sub">Đang bàn giao tới địa chỉ khách</p>
@@ -58,7 +58,7 @@
             <div class="admin-orders__tile-info">
                 <span class="admin-orders__tile-label font-label">Hoàn Tất</span>
                 <div class="admin-orders__tile-value-group">
-                    <span class="admin-orders__tile-value font-headline font-mono">{{ completedCount() }}</span>
+                    <span class="admin-orders__tile-value">{{ completedCount() }}</span>
                     <span class="admin-orders__tile-unit">/ {{ totalOrdersCount() }} đơn</span>
                 </div>
                 <p class="admin-orders__tile-sub">Tỷ lệ hoàn tất {{ completionRate() }}% · {{ cancelledCount() }} đã hủy
@@ -73,7 +73,7 @@
             <div class="admin-orders__tile-info">
                 <span class="admin-orders__tile-label font-label">Doanh Thu Thực Thu</span>
                 <div class="admin-orders__tile-value-group">
-                    <span class="admin-orders__tile-value font-headline font-mono text-primary">
+                    <span class="admin-orders__tile-value text-primary">
                         {{ paidRevenue() | currencyVnd }}
                     </span>
                 </div>

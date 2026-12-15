@@ -121,14 +121,15 @@
   }
 
   &__kpi-card {
-    background-color: #ffffff;
-    border: 1px solid rgba(28, 25, 23, 0.08);
-    border-radius: $radius-xs;
-    padding: 16px 20px;
+    background-color: $color-surface-lowest;
+    border: 1px solid rgba($color-obsidian, 0.05);
+    padding: 18px 20px;
+    min-height: 118px;
     display: flex;
-    flex-direction: column;
-    gap: 6px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: $shadow-sm;
 
     &--alert {
       border-color: rgba(217, 119, 6, 0.3);
@@ -136,29 +137,84 @@
     }
   }
 
-  &__kpi-header {
+  &__kpi-info {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
   }
 
   &__kpi-label {
-    font-size: 12px;
-    font-weight: 600;
-    color: $text-secondary;
+    font-size: 11px;
+    font-weight: 700;
+    color: $color-secondary;
     text-transform: uppercase;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.08em;
+  }
+
+  &__kpi-val-group {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
   }
 
   &__kpi-val {
+    font-family: $font-sans;
     font-size: 1.625rem;
     font-weight: 700;
+    line-height: 1.2;
     color: $color-obsidian;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__kpi-unit {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: $color-primary;
+  }
+
+  &__kpi-icon-box {
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background-color: $color-surface-container;
+    color: $color-obsidian;
+
+    .material-symbols-outlined {
+      font-size: 22px;
+    }
+
+    &--primary {
+      color: $color-primary;
+    }
+
+    &--success {
+      background-color: rgba(21, 128, 61, 0.1);
+      color: #15803d;
+    }
+
+    &--muted {
+      color: $text-muted;
+    }
+
+    &--tertiary {
+      background-color: rgba(204, 167, 48, 0.18);
+      color: #574500;
+    }
   }
 
   &__kpi-sub {
     font-size: 11.5px;
     color: $text-muted;
+  }
+
+  &__pagination-wrap {
+    padding: 12px 20px;
+    background-color: $color-surface-low;
+    border: 1px solid rgba($color-obsidian, 0.06);
   }
 
   // Filters

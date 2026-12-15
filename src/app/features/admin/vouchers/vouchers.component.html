@@ -41,7 +41,7 @@
  <div class="admin-vouchers__kpi-info">
  <span class="admin-vouchers__kpi-label font-label">Tổng Mã Giảm Giá</span>
  <div class="admin-vouchers__kpi-val-group">
- <span class="admin-vouchers__kpi-value font-headline font-mono">{{ totalVouchersCount() }}</span>
+ <span class="admin-vouchers__kpi-value">{{ totalVouchersCount() }}</span>
  <span class="admin-vouchers__kpi-unit">mã</span>
  </div>
  <p class="admin-vouchers__kpi-sub">{{ activeVouchersCount() }} mã đang hoạt động</p>
@@ -55,13 +55,13 @@
  <div class="admin-vouchers__kpi-info">
  <span class="admin-vouchers__kpi-label font-label">Cần Lưu Ý</span>
  <div class="admin-vouchers__kpi-val-group">
- <span class="admin-vouchers__kpi-value font-headline font-mono" [class.text-error]="attentionCount() > 0">
+ <span class="admin-vouchers__kpi-value" [class.text-error]="attentionCount() > 0">
  {{ attentionCount() }}
  </span>
  <span class="admin-vouchers__kpi-unit">mã</span>
  </div>
  <p class="admin-vouchers__kpi-sub">
- {{ expiringSoonCount() }} sắp hết hạn (7 ngày) hoặc hết lượt
+ {{ expiringSoonCount() }} mã sắp hết hạn hoặc hết lượt
  </p>
  </div>
  <div class="admin-vouchers__kpi-icon-box admin-vouchers__kpi-icon-box--error">
@@ -73,7 +73,7 @@
  <div class="admin-vouchers__kpi-info">
  <span class="admin-vouchers__kpi-label font-label">Lượt Đã Sử Dụng</span>
  <div class="admin-vouchers__kpi-val-group">
- <span class="admin-vouchers__kpi-value font-headline font-mono">{{ totalUsedCount() }}</span>
+ <span class="admin-vouchers__kpi-value">{{ totalUsedCount() }}</span>
  <span class="admin-vouchers__kpi-unit">/ {{ totalLimitQuota() }} lượt</span>
  </div>
  <p class="admin-vouchers__kpi-sub">Tỷ lệ sử dụng toàn hệ thống {{ overallUsageRate() }}%</p>
@@ -87,7 +87,7 @@
  <div class="admin-vouchers__kpi-info">
  <span class="admin-vouchers__kpi-label font-label">Doanh Thu Có Mã</span>
  <div class="admin-vouchers__kpi-val-group">
- <span class="admin-vouchers__kpi-value font-headline font-mono text-primary">
+ <span class="admin-vouchers__kpi-value text-primary">
  {{ realVoucherRevenue() | currencyVnd }}
  </span>
  </div>

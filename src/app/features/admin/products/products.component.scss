@@ -150,16 +150,13 @@
   }
 
   &__page-title {
+    font-family: $font-serif;
     font-size: 1.625rem;
     font-weight: 700;
     letter-spacing: -0.01em;
     color: $color-obsidian;
     margin: 0;
     line-height: 1.25;
-
-    @media (min-width: $breakpoint-tablet) {
-      font-size: 24px;
-    }
   }
 
   &__page-desc {

@@ -76,7 +76,7 @@
  <span class="admin-dashboard__kpi-label font-label">Tổng Doanh Thu</span>
  <span class="admin-dashboard__kpi-count-badge font-label">{{ totalValidOrdersCount() }} đơn hợp lệ</span>
  </div>
- <p class="admin-dashboard__kpi-value font-headline font-mono">
+ <p class="admin-dashboard__kpi-value">
  {{ totalRevenueKpi() | currencyVnd }}
  </p>
  <p class="admin-dashboard__kpi-sub font-body">
@@ -104,7 +104,7 @@
  <span class="admin-dashboard__kpi-count-badge font-label">{{ pipelineStats().total }} tổng đơn</span>
  </div>
  <div class="admin-dashboard__kpi-metric-row">
- <p class="admin-dashboard__kpi-value font-headline font-mono">{{ pipelineStats().pendingCount }}</p>
+ <p class="admin-dashboard__kpi-value">{{ pipelineStats().pendingCount }}</p>
  <span class="admin-dashboard__ml-unit">đơn chờ xử lý</span>
  </div>
  <p class="admin-dashboard__kpi-sub font-body">
@@ -143,7 +143,7 @@
  <span class="admin-dashboard__kpi-count-badge font-label">Tài khoản</span>
  </div>
  <div class="admin-dashboard__kpi-metric-row">
- <p class="admin-dashboard__kpi-value font-headline font-mono">{{ customerStats().totalUsers }}</p>
+ <p class="admin-dashboard__kpi-value">{{ customerStats().totalUsers }}</p>
  <span class="admin-dashboard__ml-unit">tài khoản</span>
  </div>
  <p class="admin-dashboard__kpi-sub">Tất cả tài khoản đang hoạt động</p>
@@ -169,7 +169,7 @@
  <span class="admin-dashboard__kpi-count-badge font-label">{{ inventoryStats().totalVariantsCount }} biến thể</span>
  </div>
  <div class="admin-dashboard__kpi-metric-row">
- <p class="admin-dashboard__kpi-value font-headline font-mono">{{ formatVnNumber(inventoryStats().totalVariantStock) }}</p>
+ <p class="admin-dashboard__kpi-value">{{ formatVnNumber(inventoryStats().totalVariantStock) }}</p>
  <span class="admin-dashboard__ml-unit">đơn vị</span>
  </div>
  <p class="admin-dashboard__kpi-sub">Thuộc {{ inventoryStats().activeProductsCount }} dòng nước hoa đang bán</p>

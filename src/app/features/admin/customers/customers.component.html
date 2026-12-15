@@ -71,7 +71,7 @@
  <div class="admin-customers__kpi-info">
  <span class="admin-customers__kpi-label font-label">Tổng Khách Hàng</span>
  <div class="admin-customers__kpi-val-group">
- <span class="admin-customers__kpi-value font-headline font-mono">{{ totalCustomersCount() }}</span>
+ <span class="admin-customers__kpi-value">{{ totalCustomersCount() }}</span>
  <span class="admin-customers__kpi-unit">hồ sơ</span>
  </div>
  <p class="admin-customers__kpi-sub">{{ activeCustomersCount() }} tài khoản đang hoạt động</p>
@@ -85,7 +85,7 @@
  <div class="admin-customers__kpi-info">
  <span class="admin-customers__kpi-label font-label">Khách Đã Mua Hàng</span>
  <div class="admin-customers__kpi-val-group">
- <span class="admin-customers__kpi-value font-headline font-mono">{{ buyingCustomersCount() }}</span>
+ <span class="admin-customers__kpi-value">{{ buyingCustomersCount() }}</span>
  <span class="admin-customers__kpi-unit">/ {{ totalCustomersCount() }} khách</span>
  </div>
  <p class="admin-customers__kpi-sub">Tỷ lệ phát sinh đơn {{ conversionRate() }}%</p>
@@ -99,7 +99,7 @@
  <div class="admin-customers__kpi-info">
  <span class="admin-customers__kpi-label font-label">Tài Khoản Tạm Khóa</span>
  <div class="admin-customers__kpi-val-group">
- <span class="admin-customers__kpi-value font-headline font-mono" [class.text-error]="lockedCustomersCount() > 0">
+ <span class="admin-customers__kpi-value" [class.text-error]="lockedCustomersCount() > 0">
  {{ lockedCustomersCount() }}
  </span>
  <span class="admin-customers__kpi-unit">tài khoản</span>
@@ -115,7 +115,7 @@
  <div class="admin-customers__kpi-info">
  <span class="admin-customers__kpi-label font-label">Tổng Chi Tiêu (LTV)</span>
  <div class="admin-customers__kpi-val-group">
- <span class="admin-customers__kpi-value font-headline font-mono text-primary">
+ <span class="admin-customers__kpi-value text-primary">
  {{ totalCustomersLtv() | currencyVnd }}
  </span>
  </div>
