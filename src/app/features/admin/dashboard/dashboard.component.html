@@ -146,7 +146,9 @@
  <p class="admin-dashboard__kpi-value">{{ customerStats().totalUsers }}</p>
  <span class="admin-dashboard__ml-unit">tài khoản</span>
  </div>
- <p class="admin-dashboard__kpi-sub">Tất cả tài khoản đang hoạt động</p>
+ <p class="admin-dashboard__kpi-sub">
+ {{ customerStats().adminCount }} Quản trị · {{ customerStats().staffCount }} Nhân viên POS
+ </p>
  </div>
 
  <div class="admin-dashboard__vip-stat-box">
@@ -155,8 +157,8 @@
  <strong>{{ customerStats().customerCount }}</strong>
  </div>
  <div class="admin-dashboard__vip-type admin-dashboard__vip-type--right">
- <span>Quản trị (ADMIN)</span>
- <strong>{{ customerStats().adminCount }}</strong>
+ <span>Quản trị &amp; POS</span>
+ <strong>{{ customerStats().adminCount + customerStats().staffCount }}</strong>
  </div>
  </div>
  </article>

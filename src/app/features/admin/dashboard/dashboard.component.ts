@@ -104,23 +104,43 @@ export class DashboardComponent implements OnInit {
       });
   }
 
+  /** Lọc mảng đơn hàng theo kỳ thời gian đang chọn */
+  private filterOrdersByTimeRange(orders: Order[], range: TimeRangeFilter): Order[] {
+    if (range === 'custom' || orders.length === 0) {
+      return orders;
+    }
+
+    const nowDate = new Date();
+    const nowMs = nowDate.getTime();
+
+    if (range === 'month') {
+      const targetYear = nowDate.getFullYear();
+      const targetMonth = nowDate.getMonth();
+      return orders.filter((o) => {
+        if (!o.createdAt) return false;
+        const d = new Date(o.createdAt);
+        return (
+          Number.isFinite(d.getTime()) &&
+          d.getFullYear() === targetYear &&
+          d.getMonth() === targetMonth
+        );
+      });
+    }
+
+    const cutoffMs = range === 'today' ? 24 * 3600 * 1000 : 7 * 24 * 3600 * 1000;
+    return orders.filter((o) => {
+      if (!o.createdAt) return true;
+      const createdMs = new Date(o.createdAt).getTime();
+      return Number.isFinite(createdMs) && nowMs - createdMs <= cutoffMs;
+    });
+  }
+
   /**
    * Đơn hàng hợp lệ (không bị hủy - `orders.status != 'CANCELLED'`), lọc theo kỳ thời gian
    */
   readonly validOrders = computed<Order[]>(() => {
     const orders = (this.apiService.orders() || []).filter((o) => o.status !== 'CANCELLED');
-    const range = this.activeTimeRange();
-    if (range === 'month' || range === 'custom' || orders.length === 0) {
-      return orders;
-    }
-
-    const now = Date.now();
-    const cutoffMs = range === 'today' ? 24 * 3600 * 1000 : 7 * 24 * 3600 * 1000;
-    return orders.filter((o) => {
-      if (!o.createdAt) return true;
-      const createdMs = new Date(o.createdAt).getTime();
-      return Number.isFinite(createdMs) && now - createdMs <= cutoffMs;
-    });
+    return this.filterOrdersByTimeRange(orders, this.activeTimeRange());
   });
 
   /** KPI 1 (ERD Bảng 3.3 `orders`): Tổng thanh toán (`total_amount`), Tạm tính (`subtotal`), Giảm giá (`discount_amount`) */
@@ -148,7 +168,10 @@ export class DashboardComponent implements OnInit {
    * Thống kê trạng thái đơn hàng chuẩn: Chờ xử lý, Đang giao, Hoàn tất, Đã thanh toán
    */
   readonly pipelineStats = computed(() => {
-    const orders = this.apiService.orders() || [];
+    const orders = this.filterOrdersByTimeRange(
+      this.apiService.orders() || [],
+      this.activeTimeRange()
+    );
     const pendingCount = orders.filter(
       (o) =>
         o.status === 'PENDING_DECANT' ||
@@ -186,10 +209,15 @@ export class DashboardComponent implements OnInit {
     const users = this.allUsers();
     const totalUsers = users.length;
     const adminCount = users.filter((u) => u.role?.toLowerCase() === 'admin').length;
-    const customerCount = Math.max(0, totalUsers - adminCount);
+    const staffCount = users.filter((u) => {
+      const r = u.role?.toLowerCase();
+      return r === 'cashier' || r === 'staff';
+    }).length;
+    const customerCount = Math.max(0, totalUsers - adminCount - staffCount);
     return {
       totalUsers,
       customerCount,
+      staffCount,
       adminCount,
     };
   });
@@ -633,8 +661,8 @@ export class DashboardComponent implements OnInit {
     if (tab === 'toprated') {
       return items
         .sort((a, b) => {
-          if (b.reviewCount !== a.reviewCount) return b.reviewCount - a.reviewCount;
           if (b.rating !== a.rating) return b.rating - a.rating;
+          if (b.reviewCount !== a.reviewCount) return b.reviewCount - a.reviewCount;
           return b.revenue - a.revenue;
         })
         .slice(0, 6);

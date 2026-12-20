@@ -170,7 +170,7 @@ export class AdminLayoutComponent implements OnInit {
           category: 'Đơn hàng',
           title: `Đơn ${code}`,
           subtitle: `${customerName || 'Khách lẻ'}${phone ? ' • ' + phone : ''} • ${(order.finalTotal ?? 0).toLocaleString('vi-VN')}đ`,
-          route: '/admin/orders',
+          route: `/admin/orders?q=${encodeURIComponent(code)}`,
         });
       }
     }
@@ -193,7 +193,7 @@ export class AdminLayoutComponent implements OnInit {
           category: 'Sản phẩm',
           title: product.name,
           subtitle: `${product.brand} • ${(product.variants || []).length} biến thể dung tích`,
-          route: '/admin/products',
+          route: `/admin/products?q=${encodeURIComponent(product.name)}`,
         });
         productCount += 1;
       }

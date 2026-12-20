@@ -12,6 +12,7 @@
 
 import { Component, ChangeDetectionStrategy, inject, signal, computed, OnInit, DestroyRef } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Product, ProductFragranceLink } from '../../../core/models/product.model';
@@ -73,6 +74,7 @@ export type AdminProductTab = 'perfumes' | 'coffret' | 'accessories';
 })
 export class ProductsComponent implements OnInit {
   private readonly apiService = inject(ApiService);
+  private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
 
   /** Danh sách sản phẩm nạp từ MongoDB REST API (/api/v1/perfumes?includeInactive=true) */
@@ -105,6 +107,16 @@ export class ProductsComponent implements OnInit {
   readonly pageSize = signal<number>(5);
 
   ngOnInit(): void {
+    this.route.queryParamMap
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((params) => {
+        const q = (params.get('q') || '').trim();
+        if (q) {
+          this.searchQuery.set(q);
+          this.currentPage.set(1);
+        }
+      });
+
     const current = this.apiService.products();
     if (current && current.length > 0) {
       this.products.set(current.map((p) => this.mapProductToAdminItem(p)));
@@ -274,6 +286,10 @@ export class ProductsComponent implements OnInit {
 
   readonly activeTabVariantsCount = computed(() =>
     this.activeTabItems().reduce((sum, p) => sum + p.variants.length, 0)
+  );
+
+  readonly filteredVariantsCount = computed(() =>
+    this.filteredProducts().reduce((sum, p) => sum + p.variants.length, 0)
   );
 
   /** Danh sách thương hiệu thực tế từ nhóm nước hoa để lọc (ERD Bảng 2.1 brands) */

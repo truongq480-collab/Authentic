@@ -1,1111 +1,990 @@
 <div class="admin-products">
- <!-- 1. Top Header Toolbar (Editorial Style, aligned with Dashboard) -->
- <header class="admin-products__header-bar">
- <div class="admin-products__header-left">
- <h1 class="admin-products__page-title font-headline">Quản Lý Sản Phẩm &amp; Biến Thể Dung Tích</h1>
- <p class="admin-products__page-desc font-body">
- Quản trị danh mục nước hoa, bảng giá niêm yết &amp; khuyến mãi và tồn kho biến thể.
- </p>
- </div>
+    <!-- 1. Top Header Toolbar (Editorial Style, aligned with Dashboard) -->
+    <header class="admin-products__header-bar">
+        <div class="admin-products__header-left">
+            <h1 class="admin-products__page-title font-headline">Quản Lý Sản Phẩm &amp; Biến Thể Dung Tích</h1>
+            <p class="admin-products__page-desc font-body">
+                Quản trị danh mục nước hoa, bảng giá niêm yết &amp; khuyến mãi và tồn kho biến thể.
+            </p>
+        </div>
 
- <div class="admin-products__header-actions">
- <button
- type="button"
- class="admin-products__btn-secondary"
- (click)="exportProductsCsv()">
- <span class="material-symbols-outlined text-[16px]" aria-hidden="true">file_download</span>
- <span>Xuất CSV</span>
- </button>
+        <div class="admin-products__header-actions">
+            <button type="button" class="admin-products__btn-secondary" (click)="exportProductsCsv()">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">file_download</span>
+                <span>Xuất CSV</span>
+            </button>
 
- <button
- type="button"
- class="admin-products__btn-primary font-label"
- (click)="openProductDrawer('new')">
- <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
- @if (activeTab() === 'coffret') {
- <span>Tạo Bộ Quà Tặng</span>
- } @else if (activeTab() === 'accessories') {
- <span>Thêm Phụ Kiện</span>
- } @else {
- <span>Thêm Nước Hoa</span>
- }
- </button>
- </div>
- </header>
+            <button type="button" class="admin-products__btn-primary font-label" (click)="openProductDrawer('new')">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+                @if (activeTab() === 'coffret') {
+                <span>Tạo Bộ Quà Tặng</span>
+                } @else if (activeTab() === 'accessories') {
+                <span>Thêm Phụ Kiện</span>
+                } @else {
+                <span>Thêm Nước Hoa</span>
+                }
+            </button>
+        </div>
+    </header>
 
- <!-- 2. 4 KPI Cards (100% Real Data from ERD product & volume) -->
- <section class="admin-products__stats-grid" aria-label="Thống kê danh mục sản phẩm">
- <!-- KPI 1: Tổng sản phẩm (Bảng 2.3 product) -->
- <article class="admin-products__stat-card">
- <div class="admin-products__stat-info">
- <span class="admin-products__stat-label">Sản Phẩm Đang Bán</span>
- <div class="admin-products__stat-value-group">
- <span class="admin-products__stat-number">{{ activeProductsCount() }}</span>
- <span class="admin-products__stat-unit">/ {{ totalProductsCount() }} dòng</span>
- </div>
- <p class="admin-products__stat-desc">Thuộc {{ uniqueBrandsCount() }} thương hiệu</p>
- </div>
- <div class="admin-products__stat-icon-wrap admin-products__stat-icon-wrap--primary">
- <span class="material-symbols-outlined text-[24px]" aria-hidden="true">inventory_2</span>
- </div>
- </article>
+    <!-- 2. 4 KPI Cards (100% Real Data from ERD product & volume) -->
+    <section class="admin-products__stats-grid" aria-label="Thống kê danh mục sản phẩm">
+        <!-- KPI 1: Tổng sản phẩm (Bảng 2.3 product) -->
+        <article class="admin-products__stat-card">
+            <div class="admin-products__stat-info">
+                <span class="admin-products__stat-label">Sản Phẩm Đang Bán</span>
+                <div class="admin-products__stat-value-group">
+                    <span class="admin-products__stat-number">{{ activeProductsCount() }}</span>
+                    <span class="admin-products__stat-unit">/ {{ totalProductsCount() }} dòng</span>
+                </div>
+                <p class="admin-products__stat-desc">Thuộc {{ uniqueBrandsCount() }} thương hiệu</p>
+            </div>
+            <div class="admin-products__stat-icon-wrap admin-products__stat-icon-wrap--primary">
+                <span class="material-symbols-outlined text-[24px]" aria-hidden="true">inventory_2</span>
+            </div>
+        </article>
 
- <!-- KPI 2: Tổng tồn kho biến thể (Bảng 2.5 volume.stock) -->
- <article class="admin-products__stat-card">
- <div class="admin-products__stat-info">
- <span class="admin-products__stat-label">Tổng Tồn Kho Biến Thể</span>
- <div class="admin-products__stat-value-group">
- <span class="admin-products__stat-number">{{ totalVariantStock().toLocaleString('vi-VN') }}</span>
- <span class="admin-products__stat-unit">đơn vị</span>
- </div>
- <p class="admin-products__stat-desc">Tổng hợp từ {{ totalVariantsCount() }} biến thể dung tích</p>
- </div>
- <div class="admin-products__stat-icon-wrap admin-products__stat-icon-wrap--secondary">
- <span class="material-symbols-outlined text-[24px]" aria-hidden="true">warehouse</span>
- </div>
- </article>
+        <!-- KPI 2: Tổng tồn kho biến thể (Bảng 2.5 volume.stock) -->
+        <article class="admin-products__stat-card">
+            <div class="admin-products__stat-info">
+                <span class="admin-products__stat-label">Tổng Tồn Kho Biến Thể</span>
+                <div class="admin-products__stat-value-group">
+                    <span class="admin-products__stat-number">{{ totalVariantStock().toLocaleString('vi-VN') }}</span>
+                    <span class="admin-products__stat-unit">đơn vị</span>
+                </div>
+                <p class="admin-products__stat-desc">Tổng hợp từ {{ totalVariantsCount() }} biến thể dung tích</p>
+            </div>
+            <div class="admin-products__stat-icon-wrap admin-products__stat-icon-wrap--secondary">
+                <span class="material-symbols-outlined text-[24px]" aria-hidden="true">warehouse</span>
+            </div>
+        </article>
 
- <!-- KPI 3: Cảnh báo tồn kho thấp (volume.stock <= 15) -->
- <article class="admin-products__stat-card">
- <div class="admin-products__stat-info">
- <span class="admin-products__stat-label">Biến Thể Tồn Thấp</span>
- <div class="admin-products__stat-value-group">
- <span class="admin-products__stat-number admin-products__stat-number--error">
- {{ lowStockVariantsCount() }}
- </span>
- <span class="admin-products__stat-unit admin-products__stat-unit--error">biến thể ≤ 15 đv</span>
- </div>
- <p class="admin-products__stat-desc">Thuộc {{ lowStockProductsCount() }} sản phẩm cần theo dõi</p>
- </div>
- <div class="admin-products__stat-icon-wrap admin-products__stat-icon-wrap--error">
- <span class="material-symbols-outlined text-[24px]" aria-hidden="true">warning</span>
- </div>
- </article>
+        <!-- KPI 3: Cảnh báo tồn kho thấp (volume.stock <= 15) -->
+        <article class="admin-products__stat-card">
+            <div class="admin-products__stat-info">
+                <span class="admin-products__stat-label">Biến Thể Tồn Thấp</span>
+                <div class="admin-products__stat-value-group">
+                    <span class="admin-products__stat-number admin-products__stat-number--error">
+                        {{ lowStockVariantsCount() }}
+                    </span>
+                    <span class="admin-products__stat-unit admin-products__stat-unit--error">biến thể ≤ 15 đv</span>
+                </div>
+                <p class="admin-products__stat-desc">Thuộc {{ lowStockProductsCount() }} sản phẩm cần theo dõi</p>
+            </div>
+            <div class="admin-products__stat-icon-wrap admin-products__stat-icon-wrap--error">
+                <span class="material-symbols-outlined text-[24px]" aria-hidden="true">warning</span>
+            </div>
+        </article>
 
- <!-- KPI 4: Sản phẩm nổi bật (product.is_hot) -->
- <article class="admin-products__stat-card">
- <div class="admin-products__stat-info">
- <span class="admin-products__stat-label">Sản Phẩm Nổi Bật</span>
- <div class="admin-products__stat-value-group">
- <span class="admin-products__stat-number admin-products__stat-number--tertiary">
- {{ hotProductsCount() }}
- </span>
- <span class="admin-products__stat-unit">dòng nổi bật</span>
- </div>
- <p class="admin-products__stat-desc">Hiển thị ưu tiên trên Trang chủ</p>
- </div>
- <div class="admin-products__stat-icon-wrap admin-products__stat-icon-wrap--tertiary">
- <span class="material-symbols-outlined text-[24px]" aria-hidden="true">star</span>
- </div>
- </article>
- </section>
+        <!-- KPI 4: Sản phẩm nổi bật (product.is_hot) -->
+        <article class="admin-products__stat-card">
+            <div class="admin-products__stat-info">
+                <span class="admin-products__stat-label">Sản Phẩm Nổi Bật</span>
+                <div class="admin-products__stat-value-group">
+                    <span class="admin-products__stat-number admin-products__stat-number--tertiary">
+                        {{ hotProductsCount() }}
+                    </span>
+                    <span class="admin-products__stat-unit">dòng nổi bật</span>
+                </div>
+                <p class="admin-products__stat-desc">Hiển thị ưu tiên trên Trang chủ</p>
+            </div>
+            <div class="admin-products__stat-icon-wrap admin-products__stat-icon-wrap--tertiary">
+                <span class="material-symbols-outlined text-[24px]" aria-hidden="true">star</span>
+            </div>
+        </article>
+    </section>
 
- <!-- 2.5. 3 Horizontal Product Group Tabs (Hybrid Layout: Tabs + Full-Width Table) -->
- <nav class="admin-products__tabs-bar" aria-label="Phân nhóm sản phẩm kinh doanh">
- <button
- type="button"
- class="admin-products__tab-btn font-label"
- [class.admin-products__tab-btn--active]="activeTab() === 'perfumes'"
- (click)="setActiveTab('perfumes')">
- <span class="material-symbols-outlined text-[18px]" aria-hidden="true">liquor</span>
- <span>Nước Hoa</span>
- <span class="admin-products__tab-badge font-mono">{{ perfumeItems().length }}</span>
- </button>
+    <!-- 2.5. 3 Horizontal Product Group Tabs (Hybrid Layout: Tabs + Full-Width Table) -->
+    <nav class="admin-products__tabs-bar" aria-label="Phân nhóm sản phẩm kinh doanh">
+        <button type="button" class="admin-products__tab-btn font-label"
+            [class.admin-products__tab-btn--active]="activeTab() === 'perfumes'" (click)="setActiveTab('perfumes')">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">liquor</span>
+            <span>Nước Hoa</span>
+            <span class="admin-products__tab-badge font-mono">{{ perfumeItems().length }}</span>
+        </button>
 
- <button
- type="button"
- class="admin-products__tab-btn font-label"
- [class.admin-products__tab-btn--active]="activeTab() === 'coffret'"
- (click)="setActiveTab('coffret')">
- <span class="material-symbols-outlined text-[18px]" aria-hidden="true">redeem</span>
- <span>Bộ Quà Tặng Discovery</span>
- <span class="admin-products__tab-badge font-mono">{{ coffretItems().length }}</span>
- </button>
+        <button type="button" class="admin-products__tab-btn font-label"
+            [class.admin-products__tab-btn--active]="activeTab() === 'coffret'" (click)="setActiveTab('coffret')">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">redeem</span>
+            <span>Bộ Quà Tặng Discovery</span>
+            <span class="admin-products__tab-badge font-mono">{{ coffretItems().length }}</span>
+        </button>
 
- <button
- type="button"
- class="admin-products__tab-btn font-label"
- [class.admin-products__tab-btn--active]="activeTab() === 'accessories'"
- (click)="setActiveTab('accessories')">
- <span class="material-symbols-outlined text-[18px]" aria-hidden="true">handyman</span>
- <span>Phụ Kiện San Chiết</span>
- <span class="admin-products__tab-badge font-mono">{{ accessoryItems().length }}</span>
- </button>
- </nav>
+        <button type="button" class="admin-products__tab-btn font-label"
+            [class.admin-products__tab-btn--active]="activeTab() === 'accessories'"
+            (click)="setActiveTab('accessories')">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">handyman</span>
+            <span>Phụ Kiện San Chiết</span>
+            <span class="admin-products__tab-badge font-mono">{{ accessoryItems().length }}</span>
+        </button>
+    </nav>
 
- <!-- 3. Filter Bar (Context-aware per active tab) -->
- <section class="admin-products__filter-bar" aria-label="Bộ lọc sản phẩm">
- <div class="admin-products__filter-grid" [class.admin-products__filter-grid--compact]="activeTab() !== 'perfumes'">
- <!-- Search Input -->
- <div class="admin-products__search-field">
- <span class="material-symbols-outlined admin-products__search-field-icon" aria-hidden="true">search</span>
- <input
- type="text"
- class="admin-products__input-search"
- [placeholder]="
+    <!-- 3. Filter Bar (Context-aware per active tab) -->
+    <section class="admin-products__filter-bar" aria-label="Bộ lọc sản phẩm">
+        <div class="admin-products__filter-grid"
+            [class.admin-products__filter-grid--compact]="activeTab() !== 'perfumes'">
+            <!-- Search Input -->
+            <div class="admin-products__search-field">
+                <span class="material-symbols-outlined admin-products__search-field-icon"
+                    aria-hidden="true">search</span>
+                <input type="text" class="admin-products__input-search" [placeholder]="
  activeTab() === 'coffret'
  ? 'Tìm tên bộ quà tặng, mùi hương bên trong, mã SKU...'
  : activeTab() === 'accessories'
  ? 'Tìm tên phụ kiện, chất liệu, màu sắc, mã SKU...'
  : 'Tìm theo tên nước hoa, thương hiệu, mã SKU...'
- "
- [ngModel]="searchQuery()"
- (ngModelChange)="searchQuery.set($event); onFilterChange()" />
- </div>
+ " [ngModel]="searchQuery()" (ngModelChange)="searchQuery.set($event); onFilterChange()" />
+            </div>
 
- @if (activeTab() === 'perfumes') {
- <!-- Brand Filter (ERD Bảng 2.1 brands) -->
- <div class="admin-products__filter-select-wrap">
- <select
- class="admin-products__filter-select"
- aria-label="Lọc theo thương hiệu"
- [ngModel]="brandFilter()"
- (ngModelChange)="brandFilter.set($event); onFilterChange()">
- <option value="">Tất cả thương hiệu ({{ uniqueBrandsCount() }})</option>
- @for (b of availableBrands(); track b) {
- <option [value]="b">{{ b }}</option>
- }
- </select>
- </div>
+            @if (activeTab() === 'perfumes') {
+            <!-- Brand Filter (ERD Bảng 2.1 brands) -->
+            <div class="admin-products__filter-select-wrap">
+                <select class="admin-products__filter-select" aria-label="Lọc theo thương hiệu"
+                    [ngModel]="brandFilter()" (ngModelChange)="brandFilter.set($event); onFilterChange()">
+                    <option value="">Tất cả thương hiệu ({{ uniqueBrandsCount() }})</option>
+                    @for (b of availableBrands(); track b) {
+                    <option [value]="b">{{ b }}</option>
+                    }
+                </select>
+            </div>
 
- <!-- Concentration Filter (ERD Bảng 2.3 product.concentration) -->
- <div class="admin-products__filter-select-wrap">
- <select
- class="admin-products__filter-select"
- aria-label="Lọc theo nồng độ"
- [ngModel]="concentrationFilter()"
- (ngModelChange)="concentrationFilter.set($event); onFilterChange()">
- <option value="">Tất cả nồng độ</option>
- <option value="extrait">Extrait de Parfum</option>
- <option value="edp">Eau de Parfum (EDP)</option>
- <option value="edt">Eau de Toilette (EDT)</option>
- <option value="cologne">Eau de Cologne</option>
- </select>
- </div>
- }
+            <!-- Concentration Filter (ERD Bảng 2.3 product.concentration) -->
+            <div class="admin-products__filter-select-wrap">
+                <select class="admin-products__filter-select" aria-label="Lọc theo nồng độ"
+                    [ngModel]="concentrationFilter()"
+                    (ngModelChange)="concentrationFilter.set($event); onFilterChange()">
+                    <option value="">Tất cả nồng độ</option>
+                    <option value="extrait">Extrait de Parfum</option>
+                    <option value="edp">Eau de Parfum (EDP)</option>
+                    <option value="edt">Eau de Toilette (EDT)</option>
+                    <option value="cologne">Eau de Cologne</option>
+                </select>
+            </div>
+            }
 
- <!-- Status Quick Filter Pills -->
- <div class="admin-products__status-pills">
- <button
- type="button"
- class="admin-products__pill-btn"
- [class.admin-products__pill-btn--active]="stockStatusFilter() === 'all'"
- (click)="stockStatusFilter.set('all'); onFilterChange()">
- Tất cả ({{ activeTabItems().length }})
- </button>
- <button
- type="button"
- class="admin-products__pill-btn"
- [class.admin-products__pill-btn--active]="stockStatusFilter() === 'active'"
- (click)="stockStatusFilter.set('active'); onFilterChange()">
- Đang bán
- </button>
- <button
- type="button"
- class="admin-products__pill-btn admin-products__pill-btn--warning"
- [class.admin-products__pill-btn--active]="stockStatusFilter() === 'low'"
- (click)="stockStatusFilter.set('low'); onFilterChange()">
- Tồn thấp ({{ activeTabLowStockCount() }})
- </button>
- <button
- type="button"
- class="admin-products__pill-btn admin-products__pill-btn--error"
- [class.admin-products__pill-btn--active]="stockStatusFilter() === 'out'"
- (click)="stockStatusFilter.set('out'); onFilterChange()">
- Hết hàng ({{ activeTabOutOfStockCount() }})
- </button>
- <button
- type="button"
- class="admin-products__pill-btn"
- [class.admin-products__pill-btn--active]="stockStatusFilter() === 'hidden'"
- (click)="stockStatusFilter.set('hidden'); onFilterChange()">
- Tạm ẩn
- </button>
- </div>
- </div>
- </section>
+            <!-- Status Quick Filter Pills -->
+            <div class="admin-products__status-pills">
+                <button type="button" class="admin-products__pill-btn"
+                    [class.admin-products__pill-btn--active]="stockStatusFilter() === 'all'"
+                    (click)="stockStatusFilter.set('all'); onFilterChange()">
+                    Tất cả ({{ activeTabItems().length }})
+                </button>
+                <button type="button" class="admin-products__pill-btn"
+                    [class.admin-products__pill-btn--active]="stockStatusFilter() === 'active'"
+                    (click)="stockStatusFilter.set('active'); onFilterChange()">
+                    Đang bán
+                </button>
+                <button type="button" class="admin-products__pill-btn admin-products__pill-btn--warning"
+                    [class.admin-products__pill-btn--active]="stockStatusFilter() === 'low'"
+                    (click)="stockStatusFilter.set('low'); onFilterChange()">
+                    Tồn thấp ({{ activeTabLowStockCount() }})
+                </button>
+                <button type="button" class="admin-products__pill-btn admin-products__pill-btn--error"
+                    [class.admin-products__pill-btn--active]="stockStatusFilter() === 'out'"
+                    (click)="stockStatusFilter.set('out'); onFilterChange()">
+                    Hết hàng ({{ activeTabOutOfStockCount() }})
+                </button>
+                <button type="button" class="admin-products__pill-btn"
+                    [class.admin-products__pill-btn--active]="stockStatusFilter() === 'hidden'"
+                    (click)="stockStatusFilter.set('hidden'); onFilterChange()">
+                    Tạm ẩn
+                </button>
+            </div>
+        </div>
+    </section>
 
- <!-- 4. ERD-Compliant Products & Volume Variants Table (Fits 100% width with 0 horizontal overflow) -->
- <section class="admin-products__table-card" aria-label="Bảng danh mục sản phẩm và biến thể dung tích">
- <div class="admin-products__table-container">
- <table class="admin-products__table">
- <thead>
- <tr class="admin-products__thead-tr">
- <th scope="col" class="admin-products__th admin-products__th--product" [attr.aria-sort]="getAriaSort('name')">
- <button
- type="button"
- class="admin-products__sort-btn"
- [class.admin-products__sort-btn--active]="sortColumn() === 'name'"
- (click)="toggleSort('name')">
- <span>
- @if (activeTab() === 'coffret') {
- Bộ Quà Tặng &amp; Mùi Hương
- } @else if (activeTab() === 'accessories') {
- Phụ Kiện &amp; Chất Liệu
- } @else {
- Sản Phẩm &amp; Thương Hiệu
- }
- </span>
- <span class="material-symbols-outlined admin-products__sort-icon" aria-hidden="true">
- {{ sortColumn() === 'name' ? (sortDirection() === 'asc' ? 'arrow_upward' : 'arrow_downward') : 'unfold_more' }}
- </span>
- </button>
- </th>
- <th scope="col" class="admin-products__th admin-products__th--spec">
- @if (activeTab() === 'coffret') {
- Danh Mục Bộ Quà
- } @else if (activeTab() === 'accessories') {
- Phân Loại Phụ Kiện
- } @else {
- Nồng Độ &amp; Giới Tính
- }
- </th>
- <th scope="col" class="admin-products__th admin-products__th--stock" [attr.aria-sort]="getAriaSort('stock')">
- <button
- type="button"
- class="admin-products__sort-btn"
- [class.admin-products__sort-btn--active]="sortColumn() === 'stock'"
- (click)="toggleSort('stock')">
- <span>Tồn Kho </span>
- <span class="material-symbols-outlined admin-products__sort-icon" aria-hidden="true">
- {{ sortColumn() === 'stock' ? (sortDirection() === 'asc' ? 'arrow_upward' : 'arrow_downward') : 'unfold_more' }}
- </span>
- </button>
- </th>
- <th scope="col" class="admin-products__th admin-products__th--variants" [attr.aria-sort]="getAriaSort('price')">
- <button
- type="button"
- class="admin-products__sort-btn"
- [class.admin-products__sort-btn--active]="sortColumn() === 'price'"
- (click)="toggleSort('price')">
- <span>
- @if (activeTab() === 'coffret') {
- Quy Cách Hộp &amp; Giá Combo
- } @else if (activeTab() === 'accessories') {
- Phân Loại &amp; Giá Bán
- } @else {
- Biến Thể &amp; Giá Bán
- }
- </span>
- <span class="material-symbols-outlined admin-products__sort-icon" aria-hidden="true">
- {{ sortColumn() === 'price' ? (sortDirection() === 'asc' ? 'arrow_upward' : 'arrow_downward') : 'unfold_more' }}
- </span>
- </button>
- </th>
- <th scope="col" class="admin-products__th admin-products__th--center">Trạng Thái</th>
- <th scope="col" class="admin-products__th admin-products__th--right">Thao Tác</th>
- </tr>
- </thead>
- <tbody>
- @for (p of pagedProducts(); track p.id) {
- <tr
- class="admin-products__tr"
- [class.admin-products__tr--hidden]="!p.isActive">
- <!-- Cột 1: Sản phẩm & Thương hiệu -->
- <td class="admin-products__td">
- <div class="admin-products__item-row">
- <div class="admin-products__thumb-wrap" [class.admin-products__thumb-wrap--grayscale]="!p.isActive">
- <img [src]="p.image" [alt]="p.name" class="admin-products__thumb-img" />
- </div>
- <div class="admin-products__item-meta">
- <div class="admin-products__title-line">
- <button
- type="button"
- class="admin-products__item-title font-headline"
- (click)="openProductDrawer('edit', p)">
- {{ p.name }}
- </button>
- @if (p.isHot) {
- <span class="admin-products__hot-tag">Nổi bật</span>
- }
- </div>
- <p class="admin-products__item-brand">{{ p.brand }}</p>
- <p class="admin-products__item-sku font-mono">{{ p.sku }}</p>
- </div>
- </div>
- </td>
+    <!-- 4. ERD-Compliant Products & Volume Variants Table (Fits 100% width with 0 horizontal overflow) -->
+    <section class="admin-products__table-card" aria-label="Bảng danh mục sản phẩm và biến thể dung tích">
+        <div class="admin-products__table-container">
+            <table class="admin-products__table">
+                <thead>
+                    <tr class="admin-products__thead-tr">
+                        <th scope="col" class="admin-products__th admin-products__th--product"
+                            [attr.aria-sort]="getAriaSort('name')">
+                            <button type="button" class="admin-products__sort-btn"
+                                [class.admin-products__sort-btn--active]="sortColumn() === 'name'"
+                                (click)="toggleSort('name')">
+                                <span>
+                                    @if (activeTab() === 'coffret') {
+                                    Bộ Quà Tặng &amp; Mùi Hương
+                                    } @else if (activeTab() === 'accessories') {
+                                    Phụ Kiện &amp; Chất Liệu
+                                    } @else {
+                                    Sản Phẩm &amp; Thương Hiệu
+                                    }
+                                </span>
+                                <span class="material-symbols-outlined admin-products__sort-icon" aria-hidden="true">
+                                    {{ sortColumn() === 'name' ? (sortDirection() === 'asc' ? 'arrow_upward' :
+                                    'arrow_downward') : 'unfold_more' }}
+                                </span>
+                            </button>
+                        </th>
+                        <th scope="col" class="admin-products__th admin-products__th--spec">
+                            @if (activeTab() === 'coffret') {
+                            Danh Mục Bộ Quà
+                            } @else if (activeTab() === 'accessories') {
+                            Phân Loại Phụ Kiện
+                            } @else {
+                            Nồng Độ &amp; Giới Tính
+                            }
+                        </th>
+                        <th scope="col" class="admin-products__th admin-products__th--stock"
+                            [attr.aria-sort]="getAriaSort('stock')">
+                            <button type="button" class="admin-products__sort-btn"
+                                [class.admin-products__sort-btn--active]="sortColumn() === 'stock'"
+                                (click)="toggleSort('stock')">
+                                <span>Tồn Kho </span>
+                                <span class="material-symbols-outlined admin-products__sort-icon" aria-hidden="true">
+                                    {{ sortColumn() === 'stock' ? (sortDirection() === 'asc' ? 'arrow_upward' :
+                                    'arrow_downward') : 'unfold_more' }}
+                                </span>
+                            </button>
+                        </th>
+                        <th scope="col" class="admin-products__th admin-products__th--variants"
+                            [attr.aria-sort]="getAriaSort('price')">
+                            <button type="button" class="admin-products__sort-btn"
+                                [class.admin-products__sort-btn--active]="sortColumn() === 'price'"
+                                (click)="toggleSort('price')">
+                                <span>
+                                    @if (activeTab() === 'coffret') {
+                                    Quy Cách Hộp &amp; Giá Combo
+                                    } @else if (activeTab() === 'accessories') {
+                                    Phân Loại &amp; Giá Bán
+                                    } @else {
+                                    Biến Thể &amp; Giá Bán
+                                    }
+                                </span>
+                                <span class="material-symbols-outlined admin-products__sort-icon" aria-hidden="true">
+                                    {{ sortColumn() === 'price' ? (sortDirection() === 'asc' ? 'arrow_upward' :
+                                    'arrow_downward') : 'unfold_more' }}
+                                </span>
+                            </button>
+                        </th>
+                        <th scope="col" class="admin-products__th admin-products__th--center">Trạng Thái</th>
+                        <th scope="col" class="admin-products__th admin-products__th--right">Thao Tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (p of pagedProducts(); track p.id) {
+                    <tr class="admin-products__tr" [class.admin-products__tr--hidden]="!p.isActive">
+                        <!-- Cột 1: Sản phẩm & Thương hiệu -->
+                        <td class="admin-products__td">
+                            <div class="admin-products__item-row">
+                                <div class="admin-products__thumb-wrap"
+                                    [class.admin-products__thumb-wrap--grayscale]="!p.isActive">
+                                    <img [src]="p.image" [alt]="p.name" class="admin-products__thumb-img" />
+                                </div>
+                                <div class="admin-products__item-meta">
+                                    <div class="admin-products__title-line">
+                                        <button type="button" class="admin-products__item-title font-headline"
+                                            (click)="openProductDrawer('edit', p)">
+                                            {{ p.name }}
+                                        </button>
+                                        @if (p.isHot) {
+                                        <span class="admin-products__hot-tag">Nổi bật</span>
+                                        }
+                                    </div>
+                                    <p class="admin-products__item-brand">{{ p.brand }}</p>
+                                    <p class="admin-products__item-sku font-mono">{{ p.sku }}</p>
+                                </div>
+                            </div>
+                        </td>
 
- <!-- Cột 2: Nồng độ & Giới tính / Danh mục Bộ quà / Phụ kiện -->
- <td class="admin-products__td">
- @if (activeTab() === 'coffret') {
- <span class="admin-products__category-chip font-mono">CAT-COFFRET</span>
- <span class="admin-products__gender-meta">Bộ Quà Tặng Discovery</span>
- } @else if (activeTab() === 'accessories') {
- <span class="admin-products__category-chip font-mono">CAT-ACCESSORY</span>
- <span class="admin-products__gender-meta">Phụ Kiện San Chiết</span>
- } @else {
- <span
- class="admin-products__concentration-badge"
- [class.admin-products__concentration-badge--extrait]="p.concentrationKey === 'extrait'">
- {{ p.concentration }}
- </span>
- <span class="admin-products__gender-meta">{{ p.genderLabel }}</span>
- }
- </td>
+                        <!-- Cột 2: Nồng độ & Giới tính / Danh mục Bộ quà / Phụ kiện -->
+                        <td class="admin-products__td">
+                            @if (activeTab() === 'coffret') {
+                            <span class="admin-products__category-chip font-mono">CAT-COFFRET</span>
+                            <span class="admin-products__gender-meta">Bộ Quà Tặng Discovery</span>
+                            } @else if (activeTab() === 'accessories') {
+                            <span class="admin-products__category-chip font-mono">CAT-ACCESSORY</span>
+                            <span class="admin-products__gender-meta">Phụ Kiện San Chiết</span>
+                            } @else {
+                            <span class="admin-products__concentration-badge"
+                                [class.admin-products__concentration-badge--extrait]="p.concentrationKey === 'extrait'">
+                                {{ p.concentration }}
+                            </span>
+                            <span class="admin-products__gender-meta">{{ p.genderLabel }}</span>
+                            }
+                        </td>
 
- <!-- Cột 3: Tồn kho biến thể (ERD Bảng 2.5 volume.stock) -->
- <td class="admin-products__td">
- <div class="admin-products__stock-summary">
- <strong class="admin-products__stock-total font-mono">{{ p.totalStock | number }} đv</strong>
- <span class="admin-products__stock-sub">
- {{ p.variants.length }} {{ activeTab() === 'perfumes' ? 'biến thể dung tích' : 'quy cách bán' }}
- </span>
- @if (p.lowStockVariantsCount > 0) {
- <span class="admin-products__stock-warn">
- {{ p.lowStockVariantsCount }} biến thể tồn ≤ 15
- </span>
- }
- </div>
- </td>
+                        <!-- Cột 3: Tồn kho biến thể (ERD Bảng 2.5 volume.stock) -->
+                        <td class="admin-products__td">
+                            <div class="admin-products__stock-summary">
+                                <strong class="admin-products__stock-total font-mono">{{ p.totalStock | number }}
+                                    đv</strong>
+                                <span class="admin-products__stock-sub">
+                                    {{ p.variants.length }} {{ activeTab() === 'perfumes' ? 'biến thể dung tích' : 'quy
+                                    cách bán' }}
+                                </span>
+                                @if (p.lowStockVariantsCount > 0) {
+                                <span class="admin-products__stock-warn">
+                                    {{ p.lowStockVariantsCount }} biến thể tồn ≤ 15
+                                </span>
+                                }
+                            </div>
+                        </td>
 
- <!-- Cột 4: Biến thể & Giá bán (price / sale_price) -->
- <td class="admin-products__td">
- <div class="admin-products__variants-chip-list">
- @for (v of p.variants; track v.sku) {
- <span
- class="admin-products__variant-chip"
- [class.admin-products__variant-chip--disabled]="!v.isActive">
- <span class="admin-products__variant-name">
- {{ activeTab() === 'perfumes' ? v.volumeMl + 'ml:' : v.name + ':' }}
- </span>
- <strong class="admin-products__variant-price">
- {{ v.price | currencyVnd }}
- </strong>
- </span>
- }
- </div>
- </td>
+                        <!-- Cột 4: Biến thể & Giá bán (price / sale_price) -->
+                        <td class="admin-products__td">
+                            <div class="admin-products__variants-chip-list">
+                                @for (v of p.variants; track v.sku) {
+                                <span class="admin-products__variant-chip"
+                                    [class.admin-products__variant-chip--disabled]="!v.isActive">
+                                    <span class="admin-products__variant-name">
+                                        {{ activeTab() === 'perfumes' ? v.volumeMl + 'ml:' : v.name + ':' }}
+                                    </span>
+                                    <strong class="admin-products__variant-price">
+                                        {{ v.price | currencyVnd }}
+                                    </strong>
+                                </span>
+                                }
+                            </div>
+                        </td>
 
- <!-- Cột 5: Trạng thái (ERD product.is_active & volume.stock) -->
- <td class="admin-products__td admin-products__td--center">
- @if (!p.isActive) {
- <span class="admin-products__status-pill admin-products__status-pill--hidden">
- Tạm ẩn
- </span>
- } @else if (p.stockStatus === 'out') {
- <span class="admin-products__status-pill admin-products__status-pill--error">
- Hết hàng
- </span>
- } @else if (p.stockStatus === 'low') {
- <span class="admin-products__status-pill admin-products__status-pill--warning">
- Tồn thấp
- </span>
- } @else {
- <span class="admin-products__status-pill admin-products__status-pill--active">
- Đang bán
- </span>
- }
- </td>
+                        <!-- Cột 5: Trạng thái (ERD product.is_active & volume.stock) -->
+                        <td class="admin-products__td admin-products__td--center">
+                            @if (!p.isActive) {
+                            <span class="admin-products__status-pill admin-products__status-pill--hidden">
+                                Tạm ẩn
+                            </span>
+                            } @else if (p.stockStatus === 'out') {
+                            <span class="admin-products__status-pill admin-products__status-pill--error">
+                                Hết hàng
+                            </span>
+                            } @else if (p.stockStatus === 'low') {
+                            <span class="admin-products__status-pill admin-products__status-pill--warning">
+                                Tồn thấp
+                            </span>
+                            } @else {
+                            <span class="admin-products__status-pill admin-products__status-pill--active">
+                                Đang bán
+                            </span>
+                            }
+                        </td>
 
- <!-- Cột 6: Thao tác -->
- <td class="admin-products__td admin-products__td--right">
- <div class="admin-products__row-btn-group">
- <button
- type="button"
- class="admin-products__icon-btn"
- title="Chỉnh sửa sản phẩm &amp; giá biến thể"
- (click)="openProductDrawer('edit', p)">
- <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span>
- </button>
+                        <!-- Cột 6: Thao tác -->
+                        <td class="admin-products__td admin-products__td--right">
+                            <div class="admin-products__row-btn-group">
+                                <button type="button" class="admin-products__icon-btn"
+                                    title="Chỉnh sửa sản phẩm &amp; giá biến thể"
+                                    (click)="openProductDrawer('edit', p)">
+                                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span>
+                                </button>
 
- <button
- type="button"
- class="admin-products__icon-btn"
- [title]="p.isActive ? 'Tạm ẩn sản phẩm' : 'Bật hiển thị sản phẩm'"
- (click)="toggleProductVisibility(p)">
- <span class="material-symbols-outlined text-[18px]" aria-hidden="true">
- {{ p.isActive ? 'visibility' : 'visibility_off' }}
- </span>
- </button>
- </div>
- </td>
- </tr>
- } @empty {
- <tr>
- <td colspan="6" class="admin-products__empty-cell">
- <div class="admin-products__empty-state">
- @if (activeTabItems().length === 0) {
- <span class="material-symbols-outlined text-[36px] text-muted" aria-hidden="true">
- {{ activeTab() === 'coffret' ? 'redeem' : activeTab() === 'accessories' ? 'handyman' : 'inventory_2' }}
- </span>
- <h3 class="admin-products__empty-title font-headline">
- @if (activeTab() === 'coffret') {
- Chưa có Bộ Quà Tặng Discovery nào
- } @else if (activeTab() === 'accessories') {
- Chưa có Phụ Kiện San Chiết nào
- } @else {
- Chưa có sản phẩm nào
- }
- </h3>
- <p class="admin-products__empty-desc">
- @if (activeTab() === 'coffret') {
- Tạo bộ quà tặng đầu tiên để khách hàng dễ dàng trải nghiệm nhiều mùi hương và tự động đồng bộ vào danh mục CAT-COFFRET.
- } @else if (activeTab() === 'accessories') {
- Thêm ống chiết, bao da hoặc dụng cụ san chiết để bán kèm và tự động đồng bộ vào danh mục CAT-ACCESSORY.
- } @else {
- Thêm sản phẩm đầu tiên vào kho hàng của Authentic.
- }
- </p>
- <button
- type="button"
- class="admin-products__btn-primary font-label"
- (click)="openProductDrawer('new')">
- <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
- <span>
- {{ activeTab() === 'coffret' ? 'Tạo Bộ Quà Tặng Đầu Tiên' : activeTab() === 'accessories' ? 'Thêm Phụ Kiện Đầu Tiên' : 'Thêm Nước Hoa' }}
- </span>
- </button>
- } @else {
- <span class="material-symbols-outlined text-[36px] text-muted" aria-hidden="true">search_off</span>
- <h3 class="admin-products__empty-title font-headline">Không tìm thấy sản phẩm phù hợp</h3>
- <p class="admin-products__empty-desc">
- Không có sản phẩm nào khớp với từ khóa hoặc bộ lọc hiện tại.
- </p>
- <button
- type="button"
- class="admin-products__btn-secondary font-label"
- (click)="resetFilters()">
- Đặt lại bộ lọc
- </button>
- }
- </div>
- </td>
- </tr>
- }
- </tbody>
- </table>
- </div>
+                                <button type="button" class="admin-products__icon-btn"
+                                    [title]="p.isActive ? 'Tạm ẩn sản phẩm' : 'Bật hiển thị sản phẩm'"
+                                    (click)="toggleProductVisibility(p)">
+                                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">
+                                        {{ p.isActive ? 'visibility' : 'visibility_off' }}
+                                    </span>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    } @empty {
+                    <tr>
+                        <td colspan="6" class="admin-products__empty-cell">
+                            <div class="admin-products__empty-state">
+                                @if (activeTabItems().length === 0) {
+                                <span class="material-symbols-outlined text-[36px] text-muted" aria-hidden="true">
+                                    {{ activeTab() === 'coffret' ? 'redeem' : activeTab() === 'accessories' ? 'handyman'
+                                    : 'inventory_2' }}
+                                </span>
+                                <h3 class="admin-products__empty-title font-headline">
+                                    @if (activeTab() === 'coffret') {
+                                    Chưa có Bộ Quà Tặng Discovery nào
+                                    } @else if (activeTab() === 'accessories') {
+                                    Chưa có Phụ Kiện San Chiết nào
+                                    } @else {
+                                    Chưa có sản phẩm nào
+                                    }
+                                </h3>
+                                <p class="admin-products__empty-desc">
+                                    @if (activeTab() === 'coffret') {
+                                    Tạo bộ quà tặng đầu tiên để khách hàng dễ dàng trải nghiệm nhiều mùi hương và tự
+                                    động đồng bộ vào danh mục CAT-COFFRET.
+                                    } @else if (activeTab() === 'accessories') {
+                                    Thêm ống chiết, bao da hoặc dụng cụ san chiết để bán kèm và tự động đồng bộ vào danh
+                                    mục CAT-ACCESSORY.
+                                    } @else {
+                                    Thêm sản phẩm đầu tiên vào kho hàng của Authentic.
+                                    }
+                                </p>
+                                <button type="button" class="admin-products__btn-primary font-label"
+                                    (click)="openProductDrawer('new')">
+                                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+                                    <span>
+                                        {{ activeTab() === 'coffret' ? 'Tạo Bộ Quà Tặng Đầu Tiên' : activeTab() ===
+                                        'accessories' ? 'Thêm Phụ Kiện Đầu Tiên' : 'Thêm Nước Hoa' }}
+                                    </span>
+                                </button>
+                                } @else {
+                                <span class="material-symbols-outlined text-[36px] text-muted"
+                                    aria-hidden="true">search_off</span>
+                                <h3 class="admin-products__empty-title font-headline">Không tìm thấy sản phẩm phù hợp
+                                </h3>
+                                <p class="admin-products__empty-desc">
+                                    Không có sản phẩm nào khớp với từ khóa hoặc bộ lọc hiện tại.
+                                </p>
+                                <button type="button" class="admin-products__btn-secondary font-label"
+                                    (click)="resetFilters()">
+                                    Đặt lại bộ lọc
+                                </button>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
 
- <!-- Table Footer & Accurate Pagination Summary -->
- <footer class="admin-products__table-footer">
- <div class="admin-products__footer-note">
- <span>
- Hiển thị <strong>{{ pageStartIndex() }} – {{ pageEndIndex() }}</strong> trên tổng số
- <strong>{{ filteredProducts().length }}</strong> sản phẩm ({{ activeTabVariantsCount() }}
- {{ activeTab() === 'perfumes' ? 'biến thể' : 'quy cách' }})
- </span>
- </div>
+        <!-- Table Footer & Accurate Pagination Summary -->
+        <footer class="admin-products__table-footer">
+            <div class="admin-products__footer-note">
+                <span>
+                    Hiển thị <strong>{{ pageStartIndex() }} – {{ pageEndIndex() }}</strong> trên tổng số
+                    <strong>{{ filteredProducts().length }}</strong> sản phẩm ({{ filteredVariantsCount() }}
+                    {{ activeTab() === 'perfumes' ? 'biến thể' : 'quy cách' }})
+                </span>
+            </div>
 
- <div class="admin-products__pagination">
- <app-pagination
- [currentPage]="currentPage()"
- [totalItems]="filteredProducts().length"
- [pageSize]="pageSize()"
- [showSummary]="false"
- (pageChange)="currentPage.set($event)"
- ></app-pagination>
- </div>
- </footer>
- </section>
+            <div class="admin-products__pagination">
+                <app-pagination [currentPage]="currentPage()" [totalItems]="filteredProducts().length"
+                    [pageSize]="pageSize()" [showSummary]="false"
+                    (pageChange)="currentPage.set($event)"></app-pagination>
+            </div>
+        </footer>
+    </section>
 
- <!-- 5. SLIDE-OVER DRAWER: Cấu Hình Sản Phẩm & Biến Thể Dung Tích (Chuẩn ERD) -->
- @if (isDrawerOpen()) {
- <div
- class="admin-products__drawer-portal"
- role="dialog"
- aria-modal="true"
- aria-labelledby="drawer-title">
- <div class="admin-products__drawer-backdrop" (click)="closeProductDrawer()"></div>
+    <!-- 5. SLIDE-OVER DRAWER: Cấu Hình Sản Phẩm & Biến Thể Dung Tích (Chuẩn ERD) -->
+    @if (isDrawerOpen()) {
+    <div class="admin-products__drawer-portal" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+        <div class="admin-products__drawer-backdrop" (click)="closeProductDrawer()"></div>
 
- <div class="admin-products__drawer-container">
- <header class="admin-products__drawer-header">
- <div>
- <span class="admin-products__drawer-eyebrow">
- @if (drawerType() === 'coffret') {
- ERD: product (CAT-COFFRET) • volume
- } @else if (drawerType() === 'accessories') {
- ERD: product (CAT-ACCESSORY) • volume
- } @else {
- ERD: product • volume • product_fragrance
- }
- </span>
- <h2 class="admin-products__drawer-title font-headline" id="drawer-title">
- @if (drawerType() === 'coffret') {
- {{ drawerMode() === 'new' ? 'Tạo Bộ Quà Tặng Discovery Mới' : 'Chỉnh Sửa Bộ Quà Tặng Discovery' }}
- } @else if (drawerType() === 'accessories') {
- {{ drawerMode() === 'new' ? 'Thêm Phụ Kiện San Chiết Mới' : 'Chỉnh Sửa Phụ Kiện San Chiết' }}
- } @else {
- {{ drawerMode() === 'new' ? 'Thêm Sản Phẩm Nước Hoa Mới' : 'Chỉnh Sửa Sản Phẩm & Biến Thể Dung Tích' }}
- }
- </h2>
- </div>
- <button
- type="button"
- class="admin-products__drawer-close-btn"
- aria-label="Đóng bảng cấu hình"
- (click)="closeProductDrawer()">
- <span class="material-symbols-outlined text-[24px]" aria-hidden="true">close</span>
- </button>
- </header>
+        <div class="admin-products__drawer-container">
+            <header class="admin-products__drawer-header">
+                <div>
+                    <span class="admin-products__drawer-eyebrow">
+                        @if (drawerType() === 'coffret') {
+                        ERD: product (CAT-COFFRET) • volume
+                        } @else if (drawerType() === 'accessories') {
+                        ERD: product (CAT-ACCESSORY) • volume
+                        } @else {
+                        ERD: product • volume • product_fragrance
+                        }
+                    </span>
+                    <h2 class="admin-products__drawer-title font-headline" id="drawer-title">
+                        @if (drawerType() === 'coffret') {
+                        {{ drawerMode() === 'new' ? 'Tạo Bộ Quà Tặng Discovery Mới' : 'Chỉnh Sửa Bộ Quà Tặng Discovery'
+                        }}
+                        } @else if (drawerType() === 'accessories') {
+                        {{ drawerMode() === 'new' ? 'Thêm Phụ Kiện San Chiết Mới' : 'Chỉnh Sửa Phụ Kiện San Chiết' }}
+                        } @else {
+                        {{ drawerMode() === 'new' ? 'Thêm Sản Phẩm Nước Hoa Mới' : 'Chỉnh Sửa Sản Phẩm & Biến Thể Dung
+                        Tích' }}
+                        }
+                    </h2>
+                </div>
+                <button type="button" class="admin-products__drawer-close-btn" aria-label="Đóng bảng cấu hình"
+                    (click)="closeProductDrawer()">
+                    <span class="material-symbols-outlined text-[24px]" aria-hidden="true">close</span>
+                </button>
+            </header>
 
- <div class="admin-products__drawer-body">
- <!-- Phân Khu 1: Thông Tin Chung (Bảng 2.3 product) -->
- <section class="admin-products__drawer-section">
- <div class="admin-products__section-title-wrap admin-products__section-title-wrap--between">
- <div class="admin-products__section-title-wrap">
- <span class="admin-products__section-indicator"></span>
- <h3 class="admin-products__section-title font-headline">
- @if (drawerType() === 'coffret') {
- 1. Thông Tin Bộ Quà Tặng (CAT-COFFRET)
- } @else if (drawerType() === 'accessories') {
- 1. Thông Tin Phụ Kiện (CAT-ACCESSORY)
- } @else {
- 1. Thông Tin Sản Phẩm 
- }
- </h3>
- </div>
- <div class="admin-products__drawer-toggles">
- <label class="admin-products__hot-toggle">
- <input
- type="checkbox"
- class="admin-products__checkbox"
- [checked]="drawerIsActive()"
- (change)="drawerIsActive.set(!drawerIsActive())" />
- <span>Đang hiển thị</span>
- </label>
- <label class="admin-products__hot-toggle">
- <input
- type="checkbox"
- class="admin-products__checkbox"
- [checked]="drawerIsHot()"
- (change)="drawerIsHot.set(!drawerIsHot())" />
- <span>Đánh dấu Nổi bật</span>
- </label>
- </div>
- </div>
+            <div class="admin-products__drawer-body">
+                <!-- Phân Khu 1: Thông Tin Chung (Bảng 2.3 product) -->
+                <section class="admin-products__drawer-section">
+                    <div class="admin-products__section-title-wrap admin-products__section-title-wrap--between">
+                        <div class="admin-products__section-title-wrap">
+                            <span class="admin-products__section-indicator"></span>
+                            <h3 class="admin-products__section-title font-headline">
+                                @if (drawerType() === 'coffret') {
+                                1. Thông Tin Bộ Quà Tặng (CAT-COFFRET)
+                                } @else if (drawerType() === 'accessories') {
+                                1. Thông Tin Phụ Kiện (CAT-ACCESSORY)
+                                } @else {
+                                1. Thông Tin Sản Phẩm
+                                }
+                            </h3>
+                        </div>
+                        <div class="admin-products__drawer-toggles">
+                            <label class="admin-products__hot-toggle">
+                                <input type="checkbox" class="admin-products__checkbox" [checked]="drawerIsActive()"
+                                    (change)="drawerIsActive.set(!drawerIsActive())" />
+                                <span>Đang hiển thị</span>
+                            </label>
+                            <label class="admin-products__hot-toggle">
+                                <input type="checkbox" class="admin-products__checkbox" [checked]="drawerIsHot()"
+                                    (change)="drawerIsHot.set(!drawerIsHot())" />
+                                <span>Đánh dấu Nổi bật</span>
+                            </label>
+                        </div>
+                    </div>
 
- <div class="admin-products__form-grid-2">
- <div>
- <label class="admin-products__form-label">
- @if (drawerType() === 'coffret') {
- Tên Bộ Quà Tặng *
- } @else if (drawerType() === 'accessories') {
- Tên Phụ Kiện *
- } @else {
- Tên Nước Hoa *
- }
- </label>
- <input
- type="text"
- class="admin-products__form-input"
- [ngModel]="drawerName()"
- (ngModelChange)="drawerName.set($event)"
- [placeholder]="
+                    <div class="admin-products__form-grid-2">
+                        <div>
+                            <label class="admin-products__form-label">
+                                @if (drawerType() === 'coffret') {
+                                Tên Bộ Quà Tặng *
+                                } @else if (drawerType() === 'accessories') {
+                                Tên Phụ Kiện *
+                                } @else {
+                                Tên Nước Hoa *
+                                }
+                            </label>
+                            <input type="text" class="admin-products__form-input" [ngModel]="drawerName()"
+                                (ngModelChange)="drawerName.set($event)" [placeholder]="
  drawerType() === 'coffret'
  ? 'Ví dụ: Discovery Set — Hành Trình Gỗ & Trầm'
  : drawerType() === 'accessories'
  ? 'Ví dụ: Bao Da Thủ Công Đựng Ống Chiết 10ml'
  : 'Ví dụ: Baccarat Rouge 540 Extrait'
  " />
- </div>
- <div>
- <label class="admin-products__form-label">Thương Hiệu (brand_id) *</label>
- @if (brandsList().length > 0 && drawerType() === 'perfumes') {
- <select
- class="admin-products__form-select"
- [ngModel]="drawerBrandId()"
- (ngModelChange)="onDrawerBrandIdChange($event)">
- <option value="">-- Chọn thương hiệu từ bảng brands --</option>
- @for (b of brandsList(); track b.id) {
- <option [value]="b.id">{{ b.name }}</option>
- }
- </select>
- } @else {
- <input
- type="text"
- list="admin-brand-suggestions"
- class="admin-products__form-input"
- [ngModel]="drawerBrand()"
- (ngModelChange)="drawerBrand.set($event)"
- [placeholder]="drawerType() === 'perfumes' ? 'Ví dụ: Maison Francis Kurkdjian' : 'Ví dụ: Authentic Atelier'" />
- <datalist id="admin-brand-suggestions">
- <option value="Authentic Atelier"></option>
- @for (b of availableBrands(); track b) {
- <option [value]="b"></option>
- }
- </datalist>
- }
- </div>
+                        </div>
+                        <div>
+                            <label class="admin-products__form-label">Thương Hiệu (brand_id) *</label>
+                            @if (brandsList().length > 0 && drawerType() === 'perfumes') {
+                            <select class="admin-products__form-select" [ngModel]="drawerBrandId()"
+                                (ngModelChange)="onDrawerBrandIdChange($event)">
+                                <option value="">-- Chọn thương hiệu từ bảng brands --</option>
+                                @for (b of brandsList(); track b.id) {
+                                <option [value]="b.id">{{ b.name }}</option>
+                                }
+                            </select>
+                            } @else {
+                            <input type="text" list="admin-brand-suggestions" class="admin-products__form-input"
+                                [ngModel]="drawerBrand()" (ngModelChange)="drawerBrand.set($event)"
+                                [placeholder]="drawerType() === 'perfumes' ? 'Ví dụ: Maison Francis Kurkdjian' : 'Ví dụ: Authentic Atelier'" />
+                            <datalist id="admin-brand-suggestions">
+                                <option value="Authentic Atelier"></option>
+                                @for (b of availableBrands(); track b) {
+                                <option [value]="b"></option>
+                                }
+                            </datalist>
+                            }
+                        </div>
 
- <div class="admin-products__form-col-full">
- <label class="admin-products__form-label">Đường dẫn URL (slug)</label>
- <div class="admin-products__image-add-row">
- <input
- type="text"
- class="admin-products__form-input font-mono"
- [ngModel]="drawerSlug()"
- (ngModelChange)="drawerSlug.set($event)"
- placeholder="tu-dong-tao-tu-ten-san-pham" />
- <button
- type="button"
- class="admin-products__btn-secondary"
- (click)="generateDrawerSlug()">
- Tạo Slug
- </button>
- </div>
- </div>
+                        <div class="admin-products__form-col-full">
+                            <label class="admin-products__form-label">Đường dẫn URL (slug)</label>
+                            <div class="admin-products__image-add-row">
+                                <input type="text" class="admin-products__form-input font-mono" [ngModel]="drawerSlug()"
+                                    (ngModelChange)="drawerSlug.set($event)"
+                                    placeholder="tu-dong-tao-tu-ten-san-pham" />
+                                <button type="button" class="admin-products__btn-secondary"
+                                    (click)="generateDrawerSlug()">
+                                    Tạo Slug
+                                </button>
+                            </div>
+                        </div>
 
- @if (drawerType() === 'perfumes') {
- <div>
- <label class="admin-products__form-label">Danh Mục </label>
- <select
- class="admin-products__form-select"
- [ngModel]="drawerCategoryId()"
- (ngModelChange)="drawerCategoryId.set($event)">
- <option value="">-- Chọn danh mục --</option>
- @for (cat of categories(); track cat.id) {
- @if (cat.id !== 'CAT-COFFRET' && cat.id !== 'CAT-ACCESSORY') {
- <option [value]="cat.id">{{ cat.name }}</option>
- }
- }
- </select>
- </div>
- <div>
- <label class="admin-products__form-label">Nồng Độ (concentration) *</label>
- <select
- class="admin-products__form-select"
- [ngModel]="drawerConcentration()"
- (ngModelChange)="drawerConcentration.set($event)">
- <option value="Extrait">Extrait de Parfum</option>
- <option value="Parfum">Parfum</option>
- <option value="EDP">Eau de Parfum (EDP)</option>
- <option value="EDT">Eau de Toilette (EDT)</option>
- <option value="EDC">Eau de Cologne (EDC)</option>
- </select>
- </div>
- <div class="admin-products__form-col-full">
- <label class="admin-products__form-label">Giới Tính (gender)</label>
- <div class="admin-products__gender-grid">
- <button
- type="button"
- class="admin-products__gender-btn"
- [class.admin-products__gender-btn--active]="drawerGender() === 'MALE'"
- (click)="drawerGender.set('MALE')">
- Nam
- </button>
- <button
- type="button"
- class="admin-products__gender-btn"
- [class.admin-products__gender-btn--active]="drawerGender() === 'FEMALE'"
- (click)="drawerGender.set('FEMALE')">
- Nữ
- </button>
- <button
- type="button"
- class="admin-products__gender-btn"
- [class.admin-products__gender-btn--active]="drawerGender() === 'UNISEX'"
- (click)="drawerGender.set('UNISEX')">
- Unisex
- </button>
- </div>
- </div>
- }
- </div>
+                        @if (drawerType() === 'perfumes') {
+                        <div>
+                            <label class="admin-products__form-label">Danh Mục </label>
+                            <select class="admin-products__form-select" [ngModel]="drawerCategoryId()"
+                                (ngModelChange)="drawerCategoryId.set($event)">
+                                <option value="">-- Chọn danh mục --</option>
+                                @for (cat of categories(); track cat.id) {
+                                @if (cat.id !== 'CAT-COFFRET' && cat.id !== 'CAT-ACCESSORY') {
+                                <option [value]="cat.id">{{ cat.name }}</option>
+                                }
+                                }
+                            </select>
+                        </div>
+                        <div>
+                            <label class="admin-products__form-label">Nồng Độ (concentration) *</label>
+                            <select class="admin-products__form-select" [ngModel]="drawerConcentration()"
+                                (ngModelChange)="drawerConcentration.set($event)">
+                                <option value="Extrait">Extrait de Parfum</option>
+                                <option value="Parfum">Parfum</option>
+                                <option value="EDP">Eau de Parfum (EDP)</option>
+                                <option value="EDT">Eau de Toilette (EDT)</option>
+                                <option value="EDC">Eau de Cologne (EDC)</option>
+                            </select>
+                        </div>
+                        <div class="admin-products__form-col-full">
+                            <label class="admin-products__form-label">Giới Tính (gender)</label>
+                            <div class="admin-products__gender-grid">
+                                <button type="button" class="admin-products__gender-btn"
+                                    [class.admin-products__gender-btn--active]="drawerGender() === 'MALE'"
+                                    (click)="drawerGender.set('MALE')">
+                                    Nam
+                                </button>
+                                <button type="button" class="admin-products__gender-btn"
+                                    [class.admin-products__gender-btn--active]="drawerGender() === 'FEMALE'"
+                                    (click)="drawerGender.set('FEMALE')">
+                                    Nữ
+                                </button>
+                                <button type="button" class="admin-products__gender-btn"
+                                    [class.admin-products__gender-btn--active]="drawerGender() === 'UNISEX'"
+                                    (click)="drawerGender.set('UNISEX')">
+                                    Unisex
+                                </button>
+                            </div>
+                        </div>
+                        }
+                    </div>
 
- @if (drawerType() === 'coffret') {
- <div>
- <label class="admin-products__form-label">
- Chọn Các Mùi Hương Trong Bộ Quà ({{ drawerSelectedPerfumeNames().length }} mùi đã chọn)
- </label>
- <div class="admin-products__coffret-picker">
- @for (perfume of perfumeItems(); track perfume.id) {
- <button
- type="button"
- class="admin-products__coffret-chip"
- [class.admin-products__coffret-chip--selected]="drawerSelectedPerfumeNames().includes(perfume.name)"
- (click)="toggleCoffretPerfume(perfume.name)">
- <span class="material-symbols-outlined text-[15px]" aria-hidden="true">
- {{ drawerSelectedPerfumeNames().includes(perfume.name) ? 'check_circle' : 'add_circle_outline' }}
- </span>
- <span>{{ perfume.name }}</span>
- </button>
- }
- </div>
- </div>
- }
+                    @if (drawerType() === 'coffret') {
+                    <div>
+                        <label class="admin-products__form-label">
+                            Chọn Các Mùi Hương Trong Bộ Quà ({{ drawerSelectedPerfumeNames().length }} mùi đã chọn)
+                        </label>
+                        <div class="admin-products__coffret-picker">
+                            @for (perfume of perfumeItems(); track perfume.id) {
+                            <button type="button" class="admin-products__coffret-chip"
+                                [class.admin-products__coffret-chip--selected]="drawerSelectedPerfumeNames().includes(perfume.name)"
+                                (click)="toggleCoffretPerfume(perfume.name)">
+                                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">
+                                    {{ drawerSelectedPerfumeNames().includes(perfume.name) ? 'check_circle' :
+                                    'add_circle_outline' }}
+                                </span>
+                                <span>{{ perfume.name }}</span>
+                            </button>
+                            }
+                        </div>
+                    </div>
+                    }
 
- <div>
- <label class="admin-products__form-label">
- {{ drawerType() === 'accessories' ? 'Chất Liệu & Mô Tả Chi Tiết' : 'Mô Tả Chi Tiết (description)' }}
- </label>
- <textarea
- class="admin-products__form-textarea"
- rows="3"
- [ngModel]="drawerDescription()"
- (ngModelChange)="drawerDescription.set($event)"
- [placeholder]="
+                    <div>
+                        <label class="admin-products__form-label">
+                            {{ drawerType() === 'accessories' ? 'Chất Liệu & Mô Tả Chi Tiết' : 'Mô Tả Chi Tiết
+                            (description)' }}
+                        </label>
+                        <textarea class="admin-products__form-textarea" rows="3" [ngModel]="drawerDescription()"
+                            (ngModelChange)="drawerDescription.set($event)" [placeholder]="
  drawerType() === 'coffret'
  ? 'Mô tả hộp nhung, thiệp sáp niêm phong và trải nghiệm mùi hương...'
  : drawerType() === 'accessories'
  ? 'Mô tả chất liệu (da bò, nhôm nguyên khối), vòi phun sương và kích cỡ tương thích...'
  : 'Mô tả phong thái, độ lưu hương và cảm hứng sáng tạo...'
  "></textarea>
- </div>
- </section>
+                    </div>
+                </section>
 
- <!-- Phân Khu 2: Bảng Biến Thể / Quy Cách (Bảng 2.5 volume) -->
- <section class="admin-products__drawer-section">
- <div class="admin-products__section-title-wrap admin-products__section-title-wrap--between">
- <div class="admin-products__section-title-wrap">
- <span class="admin-products__section-indicator"></span>
- <h3 class="admin-products__section-title font-headline">
- @if (drawerType() === 'coffret') {
- 2. Quy Cách Hộp Quà, Giá Combo &amp; Tồn Kho
- } @else if (drawerType() === 'accessories') {
- 2. Phân Loại / Màu Sắc, Giá Bán &amp; Tồn Kho
- } @else {
- 2. Biến Thể Dung Tích, Giá &amp; Tồn Kho 
- }
- </h3>
- </div>
- <button
- type="button"
- class="admin-products__btn-text"
- (click)="addNewVariantRow()">
- <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add_circle</span>
- <span>{{ drawerType() === 'perfumes' ? 'Thêm biến thể' : 'Thêm quy cách' }}</span>
- </button>
- </div>
+                <!-- Phân Khu 2: Bảng Biến Thể / Quy Cách (Bảng 2.5 volume) -->
+                <section class="admin-products__drawer-section">
+                    <div class="admin-products__section-title-wrap admin-products__section-title-wrap--between">
+                        <div class="admin-products__section-title-wrap">
+                            <span class="admin-products__section-indicator"></span>
+                            <h3 class="admin-products__section-title font-headline">
+                                @if (drawerType() === 'coffret') {
+                                2. Quy Cách Hộp Quà, Giá Combo &amp; Tồn Kho
+                                } @else if (drawerType() === 'accessories') {
+                                2. Phân Loại / Màu Sắc, Giá Bán &amp; Tồn Kho
+                                } @else {
+                                2. Biến Thể Dung Tích, Giá &amp; Tồn Kho
+                                }
+                            </h3>
+                        </div>
+                        <button type="button" class="admin-products__btn-text" (click)="addNewVariantRow()">
+                            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add_circle</span>
+                            <span>{{ drawerType() === 'perfumes' ? 'Thêm biến thể' : 'Thêm quy cách' }}</span>
+                        </button>
+                    </div>
 
- <div class="admin-products__drawer-table-wrap">
- <table class="admin-products__drawer-table">
- <thead>
- <tr>
- <th scope="col">
- {{ drawerType() === 'perfumes' ? 'Dung tích (ml)' : drawerType() === 'coffret' ? 'Quy cách hộp' : 'Tên phân loại / Màu' }}
- </th>
- <th scope="col">Mã SKU</th>
- <th scope="col">Giá bán (₫)</th>
- <th scope="col">Tồn kho</th>
- <th scope="col" class="text-center">Bán</th>
- <th scope="col" class="text-center">Xóa</th>
- </tr>
- </thead>
- <tbody>
- @for (v of drawerVariants(); track $index; let idx = $index) {
- <tr>
- <td>
- @if (drawerType() === 'perfumes') {
- <div class="admin-products__vol-input-wrap">
- <input
- type="number"
- min="1"
- class="admin-products__variant-num-input font-mono font-semibold"
- [ngModel]="v.volumeMl"
- (ngModelChange)="v.volumeMl = $event" />
- <span>ml</span>
- </div>
- } @else {
- <input
- type="text"
- class="admin-products__variant-label-input"
- [ngModel]="v.name"
- (ngModelChange)="v.name = $event"
- [placeholder]="drawerType() === 'coffret' ? 'VD: Hộp 3×5ml' : 'VD: 10ml Nâu Cognac'" />
- }
- </td>
- <td>
- <input
- type="text"
- class="admin-products__variant-sku-input font-mono"
- [ngModel]="v.sku"
- (ngModelChange)="v.sku = $event" />
- </td>
- <td>
- <input
- type="number"
- min="0"
- class="admin-products__variant-price-input font-mono font-bold"
- [ngModel]="v.price"
- (ngModelChange)="v.price = $event" />
- </td>
- <td>
- <input
- type="number"
- min="0"
- class="admin-products__variant-num-input font-mono font-semibold"
- [ngModel]="v.stock"
- (ngModelChange)="v.stock = $event" />
- </td>
- <td class="text-center">
- <input
- type="checkbox"
- [checked]="v.isActive"
- (change)="v.isActive = !v.isActive"
- class="admin-products__checkbox" />
- </td>
- <td class="text-center">
- <button
- type="button"
- class="admin-products__icon-btn admin-products__icon-btn--error"
- title="Xóa biến thể này"
- [disabled]="drawerVariants().length <= 1"
- (click)="removeVariantRow(idx)">
- <span class="material-symbols-outlined text-[16px]" aria-hidden="true">delete_outline</span>
- </button>
- </td>
- </tr>
- }
- </tbody>
- </table>
- </div>
- </section>
+                    <div class="admin-products__drawer-table-wrap">
+                        <table class="admin-products__drawer-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">
+                                        {{ drawerType() === 'perfumes' ? 'Dung tích (ml)' : drawerType() === 'coffret' ?
+                                        'Quy cách hộp' : 'Tên phân loại / Màu' }}
+                                    </th>
+                                    <th scope="col">Mã SKU</th>
+                                    <th scope="col">Giá bán (₫)</th>
+                                    <th scope="col">Tồn kho</th>
+                                    <th scope="col" class="text-center">Bán</th>
+                                    <th scope="col" class="text-center">Xóa</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @for (v of drawerVariants(); track $index; let idx = $index) {
+                                <tr>
+                                    <td>
+                                        @if (drawerType() === 'perfumes') {
+                                        <div class="admin-products__vol-input-wrap">
+                                            <input type="number" min="1"
+                                                class="admin-products__variant-num-input font-mono font-semibold"
+                                                [ngModel]="v.volumeMl" (ngModelChange)="v.volumeMl = $event" />
+                                            <span>ml</span>
+                                        </div>
+                                        } @else {
+                                        <input type="text" class="admin-products__variant-label-input"
+                                            [ngModel]="v.name" (ngModelChange)="v.name = $event"
+                                            [placeholder]="drawerType() === 'coffret' ? 'VD: Hộp 3×5ml' : 'VD: 10ml Nâu Cognac'" />
+                                        }
+                                    </td>
+                                    <td>
+                                        <input type="text" class="admin-products__variant-sku-input font-mono"
+                                            [ngModel]="v.sku" (ngModelChange)="v.sku = $event" />
+                                    </td>
+                                    <td>
+                                        <input type="number" min="0"
+                                            class="admin-products__variant-price-input font-mono font-bold"
+                                            [ngModel]="v.price" (ngModelChange)="v.price = $event" />
+                                    </td>
+                                    <td>
+                                        <input type="number" min="0"
+                                            class="admin-products__variant-num-input font-mono font-semibold"
+                                            [ngModel]="v.stock" (ngModelChange)="v.stock = $event" />
+                                    </td>
+                                    <td class="text-center">
+                                        <input type="checkbox" [checked]="v.isActive"
+                                            (change)="v.isActive = !v.isActive" class="admin-products__checkbox" />
+                                    </td>
+                                    <td class="text-center">
+                                        <button type="button"
+                                            class="admin-products__icon-btn admin-products__icon-btn--error"
+                                            title="Xóa biến thể này" [disabled]="drawerVariants().length <= 1"
+                                            (click)="removeVariantRow(idx)">
+                                            <span class="material-symbols-outlined text-[16px]"
+                                                aria-hidden="true">delete_outline</span>
+                                        </button>
+                                    </td>
+                                </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
 
- <!-- Phân Khu 3: Kim Tự Tháp Tầng Hương (Chỉ hiển thị cho Nước Hoa - Bảng 2.7 product_fragrance) -->
- @if (drawerType() === 'perfumes') {
- <section class="admin-products__drawer-section">
- <div class="admin-products__section-title-wrap">
- <span class="admin-products__section-indicator"></span>
- <h3 class="admin-products__section-title font-headline">3. Tầng Hương Sản Phẩm (product_fragrance)</h3>
- </div>
+                <!-- Phân Khu 3: Kim Tự Tháp Tầng Hương (Chỉ hiển thị cho Nước Hoa - Bảng 2.7 product_fragrance) -->
+                @if (drawerType() === 'perfumes') {
+                <section class="admin-products__drawer-section">
+                    <div class="admin-products__section-title-wrap">
+                        <span class="admin-products__section-indicator"></span>
+                        <h3 class="admin-products__section-title font-headline">3. Tầng Hương Sản Phẩm
+                            (product_fragrance)</h3>
+                    </div>
 
- <div class="admin-products__pyramid-wrap">
- <div class="admin-products__tier-box">
- <div class="admin-products__tier-header">
- <span class="material-symbols-outlined text-primary text-[18px]" aria-hidden="true">wb_twilight</span>
- <span class="admin-products__tier-label font-label">Hương Đầu (TOP)</span>
- </div>
- @if (fragrancesList().length > 0) {
- <div class="admin-products__tags-container" style="margin-bottom: 6px;">
- @for (link of getFragranceLinksByLayer('TOP'); track link.fragranceId) {
- <span class="admin-products__note-tag">
- <span>{{ getFragranceNameById(link.fragranceId) }}</span>
- <button type="button" class="admin-products__tag-remove-btn" (click)="removeFragranceLink('TOP', link.fragranceId)">
- <span class="material-symbols-outlined text-[14px]" aria-hidden="true">close</span>
- </button>
- </span>
- }
- <select
- class="admin-products__form-select"
- style="max-width: 220px; padding: 4px 8px; font-size: 12px;"
- aria-label="Gắn nhóm hương tầng đầu"
- (change)="addFragranceLink('TOP', $any($event.target).value); $any($event.target).value = ''">
- <option value="">+ Gắn từ bảng fragrance...</option>
- @for (f of fragrancesList(); track f.id) {
- <option [value]="f.id">{{ f.name }}</option>
- }
- </select>
- </div>
- }
- <div class="admin-products__tags-container">
- @for (note of drawerTopNotes(); track note; let idx = $index) {
- <span class="admin-products__note-tag">
- <span>{{ note }}</span>
- <button type="button" class="admin-products__tag-remove-btn" (click)="removeNote('top', idx)">
- <span class="material-symbols-outlined text-[14px]" aria-hidden="true">close</span>
- </button>
- </span>
- }
- <input
- #topInput
- type="text"
- class="admin-products__add-tag-input"
- placeholder="+ Thêm nốt hương (Enter)..."
- (keydown)="addNote('top', $event, topInput)" />
- </div>
- </div>
+                    <div class="admin-products__pyramid-wrap">
+                        <div class="admin-products__tier-box">
+                            <div class="admin-products__tier-header">
+                                <span class="material-symbols-outlined text-primary text-[18px]"
+                                    aria-hidden="true">wb_twilight</span>
+                                <span class="admin-products__tier-label font-label">Hương Đầu (TOP)</span>
+                            </div>
+                            @if (fragrancesList().length > 0) {
+                            <div class="admin-products__tags-container" style="margin-bottom: 6px;">
+                                @for (link of getFragranceLinksByLayer('TOP'); track link.fragranceId) {
+                                <span class="admin-products__note-tag">
+                                    <span>{{ getFragranceNameById(link.fragranceId) }}</span>
+                                    <button type="button" class="admin-products__tag-remove-btn"
+                                        (click)="removeFragranceLink('TOP', link.fragranceId)">
+                                        <span class="material-symbols-outlined text-[14px]"
+                                            aria-hidden="true">close</span>
+                                    </button>
+                                </span>
+                                }
+                                <select class="admin-products__form-select"
+                                    style="max-width: 220px; padding: 4px 8px; font-size: 12px;"
+                                    aria-label="Gắn nhóm hương tầng đầu"
+                                    (change)="addFragranceLink('TOP', $any($event.target).value); $any($event.target).value = ''">
+                                    <option value="">+ Gắn từ bảng fragrance...</option>
+                                    @for (f of fragrancesList(); track f.id) {
+                                    <option [value]="f.id">{{ f.name }}</option>
+                                    }
+                                </select>
+                            </div>
+                            }
+                            <div class="admin-products__tags-container">
+                                @for (note of drawerTopNotes(); track note; let idx = $index) {
+                                <span class="admin-products__note-tag">
+                                    <span>{{ note }}</span>
+                                    <button type="button" class="admin-products__tag-remove-btn"
+                                        (click)="removeNote('top', idx)">
+                                        <span class="material-symbols-outlined text-[14px]"
+                                            aria-hidden="true">close</span>
+                                    </button>
+                                </span>
+                                }
+                                <input #topInput type="text" class="admin-products__add-tag-input"
+                                    placeholder="+ Thêm nốt hương (Enter)..."
+                                    (keydown)="addNote('top', $event, topInput)" />
+                            </div>
+                        </div>
 
- <div class="admin-products__tier-box">
- <div class="admin-products__tier-header">
- <span class="material-symbols-outlined text-primary text-[18px]" aria-hidden="true">spa</span>
- <span class="admin-products__tier-label font-label">Hương Giữa (HEART)</span>
- </div>
- @if (fragrancesList().length > 0) {
- <div class="admin-products__tags-container" style="margin-bottom: 6px;">
- @for (link of getFragranceLinksByLayer('HEART'); track link.fragranceId) {
- <span class="admin-products__note-tag">
- <span>{{ getFragranceNameById(link.fragranceId) }}</span>
- <button type="button" class="admin-products__tag-remove-btn" (click)="removeFragranceLink('HEART', link.fragranceId)">
- <span class="material-symbols-outlined text-[14px]" aria-hidden="true">close</span>
- </button>
- </span>
- }
- <select
- class="admin-products__form-select"
- style="max-width: 220px; padding: 4px 8px; font-size: 12px;"
- aria-label="Gắn nhóm hương tầng giữa"
- (change)="addFragranceLink('HEART', $any($event.target).value); $any($event.target).value = ''">
- <option value="">+ Gắn từ bảng fragrance...</option>
- @for (f of fragrancesList(); track f.id) {
- <option [value]="f.id">{{ f.name }}</option>
- }
- </select>
- </div>
- }
- <div class="admin-products__tags-container">
- @for (note of drawerHeartNotes(); track note; let idx = $index) {
- <span class="admin-products__note-tag">
- <span>{{ note }}</span>
- <button type="button" class="admin-products__tag-remove-btn" (click)="removeNote('heart', idx)">
- <span class="material-symbols-outlined text-[14px]" aria-hidden="true">close</span>
- </button>
- </span>
- }
- <input
- #heartInput
- type="text"
- class="admin-products__add-tag-input"
- placeholder="+ Thêm nốt hương (Enter)..."
- (keydown)="addNote('heart', $event, heartInput)" />
- </div>
- </div>
+                        <div class="admin-products__tier-box">
+                            <div class="admin-products__tier-header">
+                                <span class="material-symbols-outlined text-primary text-[18px]"
+                                    aria-hidden="true">spa</span>
+                                <span class="admin-products__tier-label font-label">Hương Giữa (HEART)</span>
+                            </div>
+                            @if (fragrancesList().length > 0) {
+                            <div class="admin-products__tags-container" style="margin-bottom: 6px;">
+                                @for (link of getFragranceLinksByLayer('HEART'); track link.fragranceId) {
+                                <span class="admin-products__note-tag">
+                                    <span>{{ getFragranceNameById(link.fragranceId) }}</span>
+                                    <button type="button" class="admin-products__tag-remove-btn"
+                                        (click)="removeFragranceLink('HEART', link.fragranceId)">
+                                        <span class="material-symbols-outlined text-[14px]"
+                                            aria-hidden="true">close</span>
+                                    </button>
+                                </span>
+                                }
+                                <select class="admin-products__form-select"
+                                    style="max-width: 220px; padding: 4px 8px; font-size: 12px;"
+                                    aria-label="Gắn nhóm hương tầng giữa"
+                                    (change)="addFragranceLink('HEART', $any($event.target).value); $any($event.target).value = ''">
+                                    <option value="">+ Gắn từ bảng fragrance...</option>
+                                    @for (f of fragrancesList(); track f.id) {
+                                    <option [value]="f.id">{{ f.name }}</option>
+                                    }
+                                </select>
+                            </div>
+                            }
+                            <div class="admin-products__tags-container">
+                                @for (note of drawerHeartNotes(); track note; let idx = $index) {
+                                <span class="admin-products__note-tag">
+                                    <span>{{ note }}</span>
+                                    <button type="button" class="admin-products__tag-remove-btn"
+                                        (click)="removeNote('heart', idx)">
+                                        <span class="material-symbols-outlined text-[14px]"
+                                            aria-hidden="true">close</span>
+                                    </button>
+                                </span>
+                                }
+                                <input #heartInput type="text" class="admin-products__add-tag-input"
+                                    placeholder="+ Thêm nốt hương (Enter)..."
+                                    (keydown)="addNote('heart', $event, heartInput)" />
+                            </div>
+                        </div>
 
- <div class="admin-products__tier-box">
- <div class="admin-products__tier-header">
- <span class="material-symbols-outlined text-primary text-[18px]" aria-hidden="true">forest</span>
- <span class="admin-products__tier-label font-label">Hương Cuối (BASE)</span>
- </div>
- @if (fragrancesList().length > 0) {
- <div class="admin-products__tags-container" style="margin-bottom: 6px;">
- @for (link of getFragranceLinksByLayer('BASE'); track link.fragranceId) {
- <span class="admin-products__note-tag">
- <span>{{ getFragranceNameById(link.fragranceId) }}</span>
- <button type="button" class="admin-products__tag-remove-btn" (click)="removeFragranceLink('BASE', link.fragranceId)">
- <span class="material-symbols-outlined text-[14px]" aria-hidden="true">close</span>
- </button>
- </span>
- }
- <select
- class="admin-products__form-select"
- style="max-width: 220px; padding: 4px 8px; font-size: 12px;"
- aria-label="Gắn nhóm hương tầng cuối"
- (change)="addFragranceLink('BASE', $any($event.target).value); $any($event.target).value = ''">
- <option value="">+ Gắn từ bảng fragrance...</option>
- @for (f of fragrancesList(); track f.id) {
- <option [value]="f.id">{{ f.name }}</option>
- }
- </select>
- </div>
- }
- <div class="admin-products__tags-container">
- @for (note of drawerBaseNotes(); track note; let idx = $index) {
- <span class="admin-products__note-tag">
- <span>{{ note }}</span>
- <button type="button" class="admin-products__tag-remove-btn" (click)="removeNote('base', idx)">
- <span class="material-symbols-outlined text-[14px]" aria-hidden="true">close</span>
- </button>
- </span>
- }
- <input
- #baseInput
- type="text"
- class="admin-products__add-tag-input"
- placeholder="+ Thêm nốt hương (Enter)..."
- (keydown)="addNote('base', $event, baseInput)" />
- </div>
- </div>
- </div>
- </section>
- }
+                        <div class="admin-products__tier-box">
+                            <div class="admin-products__tier-header">
+                                <span class="material-symbols-outlined text-primary text-[18px]"
+                                    aria-hidden="true">forest</span>
+                                <span class="admin-products__tier-label font-label">Hương Cuối (BASE)</span>
+                            </div>
+                            @if (fragrancesList().length > 0) {
+                            <div class="admin-products__tags-container" style="margin-bottom: 6px;">
+                                @for (link of getFragranceLinksByLayer('BASE'); track link.fragranceId) {
+                                <span class="admin-products__note-tag">
+                                    <span>{{ getFragranceNameById(link.fragranceId) }}</span>
+                                    <button type="button" class="admin-products__tag-remove-btn"
+                                        (click)="removeFragranceLink('BASE', link.fragranceId)">
+                                        <span class="material-symbols-outlined text-[14px]"
+                                            aria-hidden="true">close</span>
+                                    </button>
+                                </span>
+                                }
+                                <select class="admin-products__form-select"
+                                    style="max-width: 220px; padding: 4px 8px; font-size: 12px;"
+                                    aria-label="Gắn nhóm hương tầng cuối"
+                                    (change)="addFragranceLink('BASE', $any($event.target).value); $any($event.target).value = ''">
+                                    <option value="">+ Gắn từ bảng fragrance...</option>
+                                    @for (f of fragrancesList(); track f.id) {
+                                    <option [value]="f.id">{{ f.name }}</option>
+                                    }
+                                </select>
+                            </div>
+                            }
+                            <div class="admin-products__tags-container">
+                                @for (note of drawerBaseNotes(); track note; let idx = $index) {
+                                <span class="admin-products__note-tag">
+                                    <span>{{ note }}</span>
+                                    <button type="button" class="admin-products__tag-remove-btn"
+                                        (click)="removeNote('base', idx)">
+                                        <span class="material-symbols-outlined text-[14px]"
+                                            aria-hidden="true">close</span>
+                                    </button>
+                                </span>
+                                }
+                                <input #baseInput type="text" class="admin-products__add-tag-input"
+                                    placeholder="+ Thêm nốt hương (Enter)..."
+                                    (keydown)="addNote('base', $event, baseInput)" />
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                }
 
- <!-- Phân Khu 4: Hình Ảnh Sản Phẩm (Bảng 2.4 product_image) -->
- <section class="admin-products__drawer-section">
- <div class="admin-products__section-title-wrap">
- <span class="admin-products__section-indicator"></span>
- <h3 class="admin-products__section-title font-headline">
- {{ drawerType() === 'perfumes' ? '4.' : '3.' }} Hình Ảnh Sản Phẩm (product_image)
- </h3>
- </div>
+                <!-- Phân Khu 4: Hình Ảnh Sản Phẩm (Bảng 2.4 product_image) -->
+                <section class="admin-products__drawer-section">
+                    <div class="admin-products__section-title-wrap">
+                        <span class="admin-products__section-indicator"></span>
+                        <h3 class="admin-products__section-title font-headline">
+                            {{ drawerType() === 'perfumes' ? '4.' : '3.' }} Hình Ảnh Sản Phẩm (product_image)
+                        </h3>
+                    </div>
 
- <div class="admin-products__image-add-row">
- <input
- type="url"
- class="admin-products__form-input"
- placeholder="Nhập đường dẫn ảnh (https://... hoặc assets/...)"
- [ngModel]="newImageUrl()"
- (ngModelChange)="newImageUrl.set($event)"
- (keydown.enter)="$event.preventDefault(); addDrawerImage()" />
- <button
- type="button"
- class="admin-products__btn-secondary"
- (click)="addDrawerImage()">
- <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add_photo_alternate</span>
- <span>Thêm ảnh</span>
- </button>
- </div>
+                    <div class="admin-products__image-add-row">
+                        <input type="text" class="admin-products__form-input"
+                            placeholder="Nhập đường dẫn ảnh (https://... hoặc assets/...)" [ngModel]="newImageUrl()"
+                            (ngModelChange)="newImageUrl.set($event)"
+                            (keydown.enter)="$event.preventDefault(); addDrawerImage()" />
+                        <button type="button" class="admin-products__btn-secondary" (click)="addDrawerImage()">
+                            <span class="material-symbols-outlined text-[16px]"
+                                aria-hidden="true">add_photo_alternate</span>
+                            <span>Thêm ảnh</span>
+                        </button>
+                    </div>
 
- <div class="admin-products__gallery-grid">
- @for (imgUrl of drawerImages(); track $index; let imgIdx = $index) {
- <div class="admin-products__gallery-item">
- <img [src]="imgUrl" [alt]="drawerName() + ' - ảnh ' + (imgIdx + 1)" class="admin-products__gallery-img" />
- @if (imgIdx === 0) {
- <span class="admin-products__gallery-badge font-label">Ảnh chính (#1)</span>
- } @else {
- <button
- type="button"
- class="admin-products__gallery-set-primary"
- title="Đặt làm ảnh đại diện chính"
- (click)="setPrimaryDrawerImage(imgIdx)">
- Đặt chính
- </button>
- }
- <div style="position: absolute; bottom: 6px; left: 6px; display: flex; gap: 4px;">
- @if (imgIdx > 0) {
- <button
- type="button"
- class="admin-products__gallery-set-primary"
- style="position: static;"
- title="Di chuyển lên trước (sort_order)"
- (click)="moveDrawerImage(imgIdx, -1)">
- ←
- </button>
- }
- @if (imgIdx < drawerImages().length - 1) {
- <button
- type="button"
- class="admin-products__gallery-set-primary"
- style="position: static;"
- title="Di chuyển ra sau (sort_order)"
- (click)="moveDrawerImage(imgIdx, 1)">
- →
- </button>
- }
- </div>
- <button
- type="button"
- class="admin-products__gallery-remove-btn"
- title="Gỡ ảnh này"
- (click)="removeDrawerImage(imgIdx)">
- <span class="material-symbols-outlined text-[14px]" aria-hidden="true">close</span>
- </button>
- </div>
- } @empty {
- <div class="admin-products__upload-tile">
- <span class="material-symbols-outlined text-[24px]" aria-hidden="true">image</span>
- <span class="admin-products__upload-label">Chưa có ảnh</span>
- <span class="admin-products__upload-sub">Dán URL ở ô phía trên</span>
- </div>
- }
- </div>
- </section>
- </div>
+                    <div class="admin-products__gallery-grid">
+                        @for (imgUrl of drawerImages(); track $index; let imgIdx = $index) {
+                        <div class="admin-products__gallery-item">
+                            <img [src]="imgUrl" [alt]="drawerName() + ' - ảnh ' + (imgIdx + 1)"
+                                class="admin-products__gallery-img" />
+                            @if (imgIdx === 0) {
+                            <span class="admin-products__gallery-badge font-label">Ảnh chính (#1)</span>
+                            } @else {
+                            <button type="button" class="admin-products__gallery-set-primary"
+                                title="Đặt làm ảnh đại diện chính" (click)="setPrimaryDrawerImage(imgIdx)">
+                                Đặt chính
+                            </button>
+                            }
+                            <div style="position: absolute; bottom: 6px; left: 6px; display: flex; gap: 4px;">
+                                @if (imgIdx > 0) {
+                                <button type="button" class="admin-products__gallery-set-primary"
+                                    style="position: static;" title="Di chuyển lên trước (sort_order)"
+                                    (click)="moveDrawerImage(imgIdx, -1)">
+                                    ←
+                                </button>
+                                }
+                                @if (imgIdx < drawerImages().length - 1) { <button type="button"
+                                    class="admin-products__gallery-set-primary" style="position: static;"
+                                    title="Di chuyển ra sau (sort_order)" (click)="moveDrawerImage(imgIdx, 1)">
+                                    →
+                                    </button>
+                                    }
+                            </div>
+                            <button type="button" class="admin-products__gallery-remove-btn" title="Gỡ ảnh này"
+                                (click)="removeDrawerImage(imgIdx)">
+                                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">close</span>
+                            </button>
+                        </div>
+                        } @empty {
+                        <div class="admin-products__upload-tile">
+                            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">image</span>
+                            <span class="admin-products__upload-label">Chưa có ảnh</span>
+                            <span class="admin-products__upload-sub">Dán URL ở ô phía trên</span>
+                        </div>
+                        }
+                    </div>
+                </section>
+            </div>
 
- <footer class="admin-products__drawer-footer">
- <button
- type="button"
- class="admin-products__drawer-btn-cancel font-label"
- [disabled]="isSaving()"
- (click)="closeProductDrawer()">
- Hủy Thay Đổi
- </button>
+            <footer class="admin-products__drawer-footer">
+                <button type="button" class="admin-products__drawer-btn-cancel font-label" [disabled]="isSaving()"
+                    (click)="closeProductDrawer()">
+                    Hủy Thay Đổi
+                </button>
 
- <button
- type="button"
- class="admin-products__drawer-btn-save font-label"
- [disabled]="isSaving()"
- (click)="saveProductConfiguration()">
- {{ isSaving() ? 'Đang lưu vào MongoDB...' : 'Lưu Cấu Hình Sản Phẩm' }}
- </button>
- </footer>
- </div>
- </div>
- }
+                <button type="button" class="admin-products__drawer-btn-save font-label" [disabled]="isSaving()"
+                    (click)="saveProductConfiguration()">
+                    {{ isSaving() ? 'Đang lưu vào MongoDB...' : 'Lưu Cấu Hình Sản Phẩm' }}
+                </button>
+            </footer>
+        </div>
+    </div>
+    }
 
- <!-- Toast Feedback -->
- @if (toastMessage()) {
- <div class="admin-products__toast-portal" role="status" aria-live="polite">
- <span class="material-symbols-outlined text-[20px] text-tertiary" aria-hidden="true">check_circle</span>
- <span class="admin-products__toast-msg">{{ toastMessage() }}</span>
- </div>
- }
+    <!-- Toast Feedback -->
+    @if (toastMessage()) {
+    <div class="admin-products__toast-portal" role="status" aria-live="polite">
+        <span class="material-symbols-outlined text-[20px] text-tertiary" aria-hidden="true">check_circle</span>
+        <span class="admin-products__toast-msg">{{ toastMessage() }}</span>
+    </div>
+    }
 </div>

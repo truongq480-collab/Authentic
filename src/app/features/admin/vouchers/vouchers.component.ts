@@ -160,7 +160,13 @@ export class VouchersComponent implements OnInit {
       const rawExpiry = v.expiryDate || v.endDate;
       const endMs = rawExpiry ? new Date(rawExpiry).getTime() : Number.MAX_SAFE_INTEGER;
       const limit = v.usageLimit != null && v.usageLimit > 0 ? v.usageLimit : null;
-      const used = Math.max(0, v.usedCount || 0);
+      const appliedOrders = orders.filter(
+        (o) =>
+          o.voucherId === v.id ||
+          (o.voucherCode && o.voucherCode.trim().toUpperCase() === v.code.trim().toUpperCase())
+      );
+
+      const used = Math.max(v.usedCount || 0, appliedOrders.length);
       const canonicalType: VoucherDiscountType = isPercentVoucher(v.discountType) ? 'PERCENT' : 'FIXED';
 
       let status: VoucherComputedStatus = 'active';
@@ -182,12 +188,6 @@ export class VouchersComponent implements OnInit {
 
       const daysLeft =
         rawExpiry && endMs >= now ? Math.ceil((endMs - now) / (1000 * 60 * 60 * 24)) : null;
-
-      const appliedOrders = orders.filter(
-        (o) =>
-          o.voucherId === v.id ||
-          (o.voucherCode && o.voucherCode.trim().toUpperCase() === v.code.trim().toUpperCase())
-      );
 
       const appliedRevenue = appliedOrders.reduce((sum, o) => sum + (o.finalTotal ?? 0), 0);
       const appliedDiscountTotal = appliedOrders.reduce(
@@ -253,7 +253,9 @@ export class VouchersComponent implements OnInit {
   });
   readonly realVoucherOrders = computed(() =>
     this.rawOrders().filter(
-      (o) => o.status !== 'CANCELLED' && Boolean(o.voucherId || o.voucherCode)
+      (o) =>
+        o.status !== 'CANCELLED' &&
+        Boolean(o.voucherId || o.voucherCode || (o.discountAmount ?? 0) > 0)
     )
   );
   readonly realVoucherRevenue = computed(() =>

@@ -9,6 +9,7 @@
  */
 
 import { Component, ChangeDetectionStrategy, inject, signal, computed, OnInit, DestroyRef } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -85,6 +86,7 @@ export interface AdminOrderRecord {
 })
 export class OrdersComponent implements OnInit {
   private readonly apiService = inject(ApiService);
+  private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly rawOrders = signal<Order[]>([]);
@@ -110,6 +112,16 @@ export class OrdersComponent implements OnInit {
   readonly toastMessage = signal<string | null>(null);
 
   ngOnInit(): void {
+    this.route.queryParamMap
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((params) => {
+        const q = (params.get('q') || '').trim();
+        if (q) {
+          this.searchQuery.set(q);
+          this.currentPage.set(1);
+        }
+      });
+
     const cachedProducts = this.apiService.products();
     if (cachedProducts?.length) {
       this.productsCatalog.set(cachedProducts);
