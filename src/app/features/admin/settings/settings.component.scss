@@ -884,7 +884,8 @@
     }
 
     &--mono {
-      font-family: monospace;
+      font-family: $font-mono;
+      font-variant-numeric: tabular-nums;
       letter-spacing: 0.04em;
     }
 
@@ -962,14 +963,15 @@
   }
 
   &__vietqr-acc {
-    font-family: monospace;
+    font-family: $font-mono;
+    font-variant-numeric: tabular-nums;
     font-size: 13px;
     font-weight: 700;
     color: $color-primary;
   }
 
   &__vietqr-holder {
-    font-family: monospace;
+    font-family: $font-mono;
     font-size: 12px;
     font-weight: 600;
     color: $text-primary;

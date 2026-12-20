@@ -130,7 +130,8 @@
     padding: 2px 8px;
     border-radius: 6px;
     border: 1px solid rgba(197, 160, 89, 0.3);
-    font-family: monospace;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
     font-size: 13px;
   }
 
