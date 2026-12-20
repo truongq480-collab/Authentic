@@ -68,8 +68,8 @@ export class CategoriesAndNotesComponent implements OnInit {
   private readonly apiService = inject(ApiService);
   private readonly destroyRef = inject(DestroyRef);
 
-  /** Tab điều hướng 4 thực thể chuẩn ERD: brands | categories | groups | notes */
-  readonly activeTab = signal<'brands' | 'categories' | 'groups' | 'notes'>('brands');
+  /** Tab điều hướng 3 thực thể chuẩn ERD: brands | categories | groups */
+  readonly activeTab = signal<'brands' | 'categories' | 'groups'>('brands');
 
   /** Modal thêm/sửa thương hiệu, danh mục, nhóm hương hoặc nốt hương */
   readonly activeModal = signal<'brand' | 'category' | 'group' | 'note' | null>(null);
@@ -86,6 +86,10 @@ export class CategoriesAndNotesComponent implements OnInit {
   // --- TAB 3: NHÓM HƯƠNG (FRAGRANCE_GROUP - BẢNG 2.7 ERD) ---
   readonly groupSearchQuery = signal<string>('');
   readonly groupStatusFilter = signal<'all' | 'active' | 'hidden'>('all');
+
+  readonly activeGroupsCount = computed<number>(
+    () => this.fragranceGroups().filter((g) => g.isActive !== false).length
+  );
 
   readonly filteredGroups = computed<FragranceGroup[]>(() => {
     const q = this.groupSearchQuery().toLowerCase().trim();
@@ -455,7 +459,7 @@ export class CategoriesAndNotesComponent implements OnInit {
     return this.groupNoteCounts()[groupId] || 0;
   }
 
-  switchTab(tab: 'brands' | 'categories' | 'groups' | 'notes'): void {
+  switchTab(tab: 'brands' | 'categories' | 'groups'): void {
     this.activeTab.set(tab);
     this.selectedNotePreview.set(null);
   }

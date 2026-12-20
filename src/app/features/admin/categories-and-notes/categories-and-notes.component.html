@@ -2,9 +2,9 @@
     <!-- 1. Editorial Header Toolbar (1-line subtitle + context-aware CTA button per active tab) -->
     <header class="admin-categories__header">
         <div class="admin-categories__header-left">
-            <h1 class="admin-categories__title font-headline">Quản Lý Thương Hiệu, Danh Mục &amp; Nốt Hương</h1>
+            <h1 class="admin-categories__title font-headline">Quản Lý Thương Hiệu, Danh Mục &amp; Nhóm Hương</h1>
             <p class="admin-categories__subtitle">
-                Quản lý và chuẩn hóa Thương hiệu, Danh mục, Nhóm hương và Nốt hương 3 tầng.
+                Quản lý và chuẩn hóa Thương hiệu, Danh mục sản phẩm và Nhóm hương.
             </p>
         </div>
 
@@ -19,15 +19,10 @@
                 <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
                 <span>Thêm Danh Mục</span>
             </button>
-            } @else if (activeTab() === 'groups') {
+            } @else {
             <button type="button" class="admin-categories__btn-primary font-label" (click)="openGroupModal()">
                 <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
                 <span>Thêm Nhóm Hương</span>
-            </button>
-            } @else {
-            <button type="button" class="admin-categories__btn-primary font-label" (click)="openNoteModal()">
-                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
-                <span>Thêm Nốt Hương</span>
             </button>
             }
         </div>
@@ -67,17 +62,17 @@
 
         <article class="admin-categories__metric-card">
             <div class="admin-categories__metric-info">
-                <span class="admin-categories__metric-label font-label">Thư Viện Nốt Hương</span>
+                <span class="admin-categories__metric-label font-label">Nhóm Hương</span>
                 <div class="admin-categories__metric-value-wrap">
-                    <span class="admin-categories__metric-value">{{ notes().length }}</span>
-                    <span class="admin-categories__metric-unit">nốt hương</span>
+                    <span class="admin-categories__metric-value">{{ activeGroupsCount() }}</span>
+                    <span class="admin-categories__metric-unit">/ {{ fragranceGroups().length }} nhóm</span>
                 </div>
                 <p class="admin-categories__metric-sub">
-                    {{ totalTopNotesCount() }} Đầu • {{ totalHeartNotesCount() }} Giữa • {{ totalBaseNotesCount() }} Đáy
+                    Dùng làm bộ lọc nhóm hương trên cửa hàng
                 </p>
             </div>
             <div class="admin-categories__metric-icon">
-                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">spa</span>
+                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">filter_vintage</span>
             </div>
         </article>
 
@@ -120,13 +115,6 @@
                 <span class="material-symbols-outlined text-[18px]" aria-hidden="true">filter_vintage</span>
                 <span>Nhóm Hương</span>
                 <span class="admin-categories__tab-badge">{{ fragranceGroups().length }}</span>
-            </button>
-
-            <button type="button" class="admin-categories__tab-btn font-label"
-                [class.admin-categories__tab-btn--active]="activeTab() === 'notes'" (click)="switchTab('notes')">
-                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">spa</span>
-                <span>Thư Viện Nốt Hương</span>
-                <span class="admin-categories__tab-badge">{{ notes().length }}</span>
             </button>
         </div>
     </nav>
@@ -356,229 +344,6 @@
     </section>
     }
 
-    <!-- ==================== TAB 3: THƯ VIỆN NỐT HƯƠNG (FRAGRANCE - BẢNG 2.6 & 2.7 ERD) ==================== -->
-    @if (activeTab() === 'notes') {
-    <section class="admin-categories__tab-pane" aria-label="Thư viện nốt hương">
-        <div class="admin-categories__notes-filter-card">
-            <div class="admin-categories__notes-filter-row">
-                <div class="admin-categories__search-wrap admin-categories__search-wrap--wide">
-                    <span class="material-symbols-outlined admin-categories__search-icon"
-                        aria-hidden="true">search</span>
-                    <input type="text" class="admin-categories__search-input"
-                        placeholder="Tìm theo tên nốt hương (Bergamot, Saffron, Đàn hương...)"
-                        [ngModel]="noteSearchQuery()" (ngModelChange)="noteSearchQuery.set($event)" />
-                </div>
-
-                <div class="admin-categories__stage-btn-group font-label">
-                    <span class="admin-categories__stage-label">Tầng Hương:</span>
-                    <button type="button" class="admin-categories__stage-btn"
-                        [class.admin-categories__stage-btn--active]="noteStageFilter() === 'all'"
-                        (click)="noteStageFilter.set('all')">
-                        Tất Cả ({{ notes().length }})
-                    </button>
-                    <button type="button" class="admin-categories__stage-btn"
-                        [class.admin-categories__stage-btn--active]="noteStageFilter() === 'top'"
-                        (click)="noteStageFilter.set('top')">
-                        Hương Đầu ({{ filteredTopNotes().length }})
-                    </button>
-                    <button type="button" class="admin-categories__stage-btn"
-                        [class.admin-categories__stage-btn--active]="noteStageFilter() === 'heart'"
-                        (click)="noteStageFilter.set('heart')">
-                        Hương Giữa ({{ filteredHeartNotes().length }})
-                    </button>
-                    <button type="button" class="admin-categories__stage-btn"
-                        [class.admin-categories__stage-btn--active]="noteStageFilter() === 'base'"
-                        (click)="noteStageFilter.set('base')">
-                        Hương Đáy ({{ filteredBaseNotes().length }})
-                    </button>
-                </div>
-            </div>
-
-            @if (selectedNotePreview(); as preview) {
-            <div class="admin-categories__note-preview-bar">
-                <span>
-                    Nốt hương <strong>{{ preview.name }}</strong>:
-                    @if (preview.productCount > 0) {
-                    xuất hiện trong <strong>{{ preview.productCount }} sản phẩm</strong> ({{
-                    preview.productNames.join(', ') }})
-                    } @else {
-                    chưa gắn với sản phẩm nào
-                    }
-                </span>
-                <button type="button" class="admin-categories__action-btn" (click)="selectedNotePreview.set(null)">
-                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span>
-                </button>
-            </div>
-            }
-        </div>
-
-        <div class="admin-categories__pyramid-grid">
-            <!-- Column 1: TOP -->
-            @if (noteStageFilter() === 'all' || noteStageFilter() === 'top') {
-            <div class="admin-categories__pyramid-col">
-                <header class="admin-categories__pyramid-head admin-categories__pyramid-head--top">
-                    <div class="admin-categories__pyramid-head-left">
-                        <span class="material-symbols-outlined text-tertiary text-[20px]" aria-hidden="true">air</span>
-                        <div>
-                            <h4 class="admin-categories__pyramid-tier-title font-headline">Hương Đầu (TOP)</h4>
-                            <p class="admin-categories__pyramid-tier-sub font-label">Bay hơi 5 – 15 phút đầu</p>
-                        </div>
-                    </div>
-                    <span class="admin-categories__pyramid-count font-label text-tertiary">
-                        {{ filteredTopNotes().length }} nốt
-                    </span>
-                </header>
-
-                <div class="admin-categories__notes-stack">
-                    @for (note of filteredTopNotes(); track note.id) {
-                    <div class="admin-categories__note-item"
-                        [class.admin-categories__note-item--selected]="selectedNotePreview()?.id === note.id"
-                        [class.admin-categories__note-item--hidden]="!note.isActive" (click)="selectNotePreview(note)">
-                        <div class="admin-categories__note-item-left">
-                            <div class="admin-categories__note-avatar admin-categories__note-avatar--top font-label">
-                                {{ note.symbol }}
-                            </div>
-                            <div class="admin-categories__note-text-wrap">
-                                <span class="admin-categories__note-item-name">{{ note.name }}</span>
-                                <span class="admin-categories__note-item-desc">
-                                    {{ note.productNames[0] || 'Chưa gắn sản phẩm' }}
-                                </span>
-                            </div>
-                        </div>
-                        <div class="admin-categories__note-actions">
-                            <span class="admin-categories__note-usage font-mono">{{ note.productCount }} SP</span>
-                            <button type="button" class="admin-categories__note-mini-btn" title="Chỉnh sửa nốt hương"
-                                (click)="$event.stopPropagation(); openNoteModal(note)">
-                                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">edit</span>
-                            </button>
-                            <button type="button" class="admin-categories__note-mini-btn"
-                                [title]="note.isActive ? 'Tạm ẩn nốt hương' : 'Bật sử dụng nốt hương'"
-                                (click)="toggleNoteVisibility(note, $event)">
-                                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">
-                                    {{ note.isActive ? 'visibility' : 'visibility_off' }}
-                                </span>
-                            </button>
-                        </div>
-                    </div>
-                    } @empty {
-                    <div class="p-4 text-center text-xs text-outline font-label">Không tìm thấy nốt hương đầu.</div>
-                    }
-                </div>
-            </div>
-            }
-
-            <!-- Column 2: HEART -->
-            @if (noteStageFilter() === 'all' || noteStageFilter() === 'heart') {
-            <div class="admin-categories__pyramid-col">
-                <header class="admin-categories__pyramid-head admin-categories__pyramid-head--heart">
-                    <div class="admin-categories__pyramid-head-left">
-                        <span class="material-symbols-outlined text-error text-[20px]" aria-hidden="true">spa</span>
-                        <div>
-                            <h4 class="admin-categories__pyramid-tier-title font-headline">Hương Giữa (HEART)</h4>
-                            <p class="admin-categories__pyramid-tier-sub font-label">Trái tim hương 2 – 4 tiếng</p>
-                        </div>
-                    </div>
-                    <span class="admin-categories__pyramid-count font-label text-error">
-                        {{ filteredHeartNotes().length }} nốt
-                    </span>
-                </header>
-
-                <div class="admin-categories__notes-stack">
-                    @for (note of filteredHeartNotes(); track note.id) {
-                    <div class="admin-categories__note-item"
-                        [class.admin-categories__note-item--selected]="selectedNotePreview()?.id === note.id"
-                        [class.admin-categories__note-item--hidden]="!note.isActive" (click)="selectNotePreview(note)">
-                        <div class="admin-categories__note-item-left">
-                            <div class="admin-categories__note-avatar admin-categories__note-avatar--heart font-label">
-                                {{ note.symbol }}
-                            </div>
-                            <div class="admin-categories__note-text-wrap">
-                                <span class="admin-categories__note-item-name">{{ note.name }}</span>
-                                <span class="admin-categories__note-item-desc">
-                                    {{ note.productNames[0] || 'Chưa gắn sản phẩm' }}
-                                </span>
-                            </div>
-                        </div>
-                        <div class="admin-categories__note-actions">
-                            <span class="admin-categories__note-usage font-mono">{{ note.productCount }} SP</span>
-                            <button type="button" class="admin-categories__note-mini-btn" title="Chỉnh sửa nốt hương"
-                                (click)="$event.stopPropagation(); openNoteModal(note)">
-                                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">edit</span>
-                            </button>
-                            <button type="button" class="admin-categories__note-mini-btn"
-                                [title]="note.isActive ? 'Tạm ẩn nốt hương' : 'Bật sử dụng nốt hương'"
-                                (click)="toggleNoteVisibility(note, $event)">
-                                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">
-                                    {{ note.isActive ? 'visibility' : 'visibility_off' }}
-                                </span>
-                            </button>
-                        </div>
-                    </div>
-                    } @empty {
-                    <div class="p-4 text-center text-xs text-outline font-label">Không tìm thấy nốt hương giữa.</div>
-                    }
-                </div>
-            </div>
-            }
-
-            <!-- Column 3: BASE -->
-            @if (noteStageFilter() === 'all' || noteStageFilter() === 'base') {
-            <div class="admin-categories__pyramid-col">
-                <header class="admin-categories__pyramid-head admin-categories__pyramid-head--base">
-                    <div class="admin-categories__pyramid-head-left">
-                        <span class="material-symbols-outlined text-primary text-[20px]"
-                            aria-hidden="true">layers</span>
-                        <div>
-                            <h4 class="admin-categories__pyramid-tier-title font-headline">Hương Đáy (BASE)</h4>
-                            <p class="admin-categories__pyramid-tier-sub font-label">Lưu hương 6 – 24 tiếng</p>
-                        </div>
-                    </div>
-                    <span class="admin-categories__pyramid-count font-label text-primary">
-                        {{ filteredBaseNotes().length }} nốt
-                    </span>
-                </header>
-
-                <div class="admin-categories__notes-stack">
-                    @for (note of filteredBaseNotes(); track note.id) {
-                    <div class="admin-categories__note-item"
-                        [class.admin-categories__note-item--selected]="selectedNotePreview()?.id === note.id"
-                        [class.admin-categories__note-item--hidden]="!note.isActive" (click)="selectNotePreview(note)">
-                        <div class="admin-categories__note-item-left">
-                            <div class="admin-categories__note-avatar admin-categories__note-avatar--base font-label">
-                                {{ note.symbol }}
-                            </div>
-                            <div class="admin-categories__note-text-wrap">
-                                <span class="admin-categories__note-item-name">{{ note.name }}</span>
-                                <span class="admin-categories__note-item-desc">
-                                    {{ note.productNames[0] || 'Chưa gắn sản phẩm' }}
-                                </span>
-                            </div>
-                        </div>
-                        <div class="admin-categories__note-actions">
-                            <span class="admin-categories__note-usage font-mono">{{ note.productCount }} SP</span>
-                            <button type="button" class="admin-categories__note-mini-btn" title="Chỉnh sửa nốt hương"
-                                (click)="$event.stopPropagation(); openNoteModal(note)">
-                                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">edit</span>
-                            </button>
-                            <button type="button" class="admin-categories__note-mini-btn"
-                                [title]="note.isActive ? 'Tạm ẩn nốt hương' : 'Bật sử dụng nốt hương'"
-                                (click)="toggleNoteVisibility(note, $event)">
-                                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">
-                                    {{ note.isActive ? 'visibility' : 'visibility_off' }}
-                                </span>
-                            </button>
-                        </div>
-                    </div>
-                    } @empty {
-                    <div class="p-4 text-center text-xs text-outline font-label">Không tìm thấy nốt hương đáy.</div>
-                    }
-                </div>
-            </div>
-            }
-        </div>
-    </section>
-    }
-
     <!-- ==================== TAB 3: NHÓM HƯƠNG (FRAGRANCE_GROUP - BẢNG 2.7 ERD) ==================== -->
     @if (activeTab() === 'groups') {
     <section class="admin-categories__tab-pane" aria-label="Danh sách nhóm hương">
@@ -603,11 +368,10 @@
             <table class="admin-categories__table">
                 <thead>
                     <tr>
-                        <th scope="col" class="font-label" style="width: 30%">Nhóm Hương</th>
-                        <th scope="col" class="font-label" style="width: 24%">Slug Bộ Lọc URL</th>
-                        <th scope="col" class="font-label" style="width: 18%">Nốt Hương Liên Kết</th>
-                        <th scope="col" class="font-label text-center" style="width: 14%">Trạng Thái</th>
-                        <th scope="col" class="font-label text-right" style="width: 14%">Thao Tác</th>
+                        <th scope="col" class="font-label" style="width: 38%">Nhóm Hương</th>
+                        <th scope="col" class="font-label" style="width: 30%">Slug Bộ Lọc URL</th>
+                        <th scope="col" class="font-label text-center" style="width: 16%">Trạng Thái</th>
+                        <th scope="col" class="font-label text-right" style="width: 16%">Thao Tác</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -621,10 +385,6 @@
                         </td>
                         <td>
                             <span class="admin-categories__country-tag font-mono">?group={{ g.slug }}</span>
-                        </td>
-                        <td>
-                            <strong class="font-mono">{{ getGroupNoteCount(g.id) }}</strong>
-                            <span class="admin-categories__cell-muted"> nốt hương</span>
                         </td>
                         <td class="text-center">
                             <span class="admin-categories__status-badge font-label"
@@ -651,7 +411,7 @@
                     </tr>
                     } @empty {
                     <tr>
-                        <td colspan="5" class="text-center py-8 text-secondary">Chưa có nhóm hương nào phù hợp.</td>
+                        <td colspan="4" class="text-center py-8 text-secondary">Chưa có nhóm hương nào phù hợp.</td>
                     </tr>
                     }
                 </tbody>
