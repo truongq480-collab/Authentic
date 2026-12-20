@@ -250,6 +250,7 @@
     align-items: center;
     justify-content: space-between;
     gap: $space-xs;
+    min-height: 22px;
   }
 
   &__kpi-label {
@@ -760,11 +761,11 @@
 
   &__donut-card {
     .admin-dashboard__table {
-      font-size: 12px;
+      font-size: 11.5px;
 
       th,
       td {
-        padding: 9px 6px;
+        padding: 9px 4px;
         white-space: nowrap;
 
         &:first-child {
@@ -772,7 +773,7 @@
         }
 
         &:last-child {
-          padding-right: 0;
+          padding-right: 2px;
         }
       }
     }
@@ -798,10 +799,11 @@
   }
 
   &__card-title {
-    font-size: 18px;
-    font-weight: 600;
+    font-size: 22px;
+    font-weight: 700;
     color: $color-obsidian;
     margin: 0;
+    line-height: 1.25;
   }
 
   &__card-subtitle {
@@ -1077,8 +1079,9 @@
     display: grid;
     grid-template-columns: 1fr;
     gap: $space-lg;
+    align-items: start;
 
-    @media (min-width: $breakpoint-desktop) {
+    @media (min-width: 1360px) {
       grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
     }
   }

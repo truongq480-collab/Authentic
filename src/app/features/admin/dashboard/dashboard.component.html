@@ -79,6 +79,12 @@
                     <span>Tạm tính</span>
                     <strong>{{ totalSubtotalKpi() | currencyVnd }}</strong>
                 </div>
+                @if (totalShippingKpi() > 0) {
+                <div class="admin-dashboard__vip-type">
+                    <span>Phí giao</span>
+                    <strong>+{{ totalShippingKpi() | currencyVnd }}</strong>
+                </div>
+                }
                 <div class="admin-dashboard__vip-type admin-dashboard__vip-type--right">
                     <span>Giảm Voucher</span>
                     <strong>{{ totalDiscountKpi() > 0 ? '-' + (totalDiscountKpi() | currencyVnd) : (0 | currencyVnd) }}</strong>
@@ -119,6 +125,9 @@
                     <span>{{ pipelineStats().pendingCount }} chờ xử lý</span>
                     <span>{{ pipelineStats().shippingCount }} đang giao</span>
                     <span>{{ pipelineStats().completedCount }} hoàn tất</span>
+                    @if (pipelineStats().cancelledCount > 0) {
+                    <span>{{ pipelineStats().cancelledCount }} đã hủy</span>
+                    }
                 </div>
             </div>
         </article>
@@ -162,8 +171,7 @@
                     <p class="admin-dashboard__kpi-value">{{ formatVnNumber(inventoryStats().totalVariantStock) }}</p>
                     <span class="admin-dashboard__ml-unit">đơn vị</span>
                 </div>
-                <p class="admin-dashboard__kpi-sub">Thuộc {{ inventoryStats().activeProductsCount }} dòng nước hoa đang
-                    bán</p>
+                <p class="admin-dashboard__kpi-sub">Thuộc {{ inventoryStats().activeProductsCount }} sản phẩm đang bán</p>
             </div>
 
             <div class="admin-dashboard__vip-stat-box">
@@ -245,37 +253,13 @@
             <div class="admin-dashboard__quick-feed-top">
                 <div class="admin-dashboard__quick-header">
                     <div>
-                        <h2 class="admin-dashboard__card-title font-headline">Đơn Hàng Mới Nhất</h2>
-                        <p class="admin-dashboard__card-subtitle">Các đơn hàng mới cần xác nhận và bàn giao</p>
+                        <h2 class="admin-dashboard__card-title font-headline">Đơn Hàng Cần Xử Lý &amp; Mới Nhất</h2>
+                        <p class="admin-dashboard__card-subtitle">Ưu tiên đơn chờ xác nhận lên đầu để thao tác nhanh</p>
                     </div>
                     <a routerLink="/admin/orders" class="admin-dashboard__table-link">
                         <span>Tất cả đơn ({{ pipelineStats().total }})</span>
                         <span class="material-symbols-outlined text-[14px]" aria-hidden="true">arrow_forward</span>
                     </a>
-                </div>
-
-                <!-- Pipeline Summary Mini-Grid (ERD Bảng 3.3 orders.status & payment_status) -->
-                <div class="admin-dashboard__ops-mini-grid">
-                    <div class="admin-dashboard__ops-mini-cell">
-                        <span class="admin-dashboard__ops-mini-label">Chờ xử lý</span>
-                        <strong class="admin-dashboard__ops-mini-val font-mono text-primary">{{
-                            pipelineStats().pendingCount }} đơn</strong>
-                    </div>
-                    <div class="admin-dashboard__ops-mini-cell">
-                        <span class="admin-dashboard__ops-mini-label">Đang giao</span>
-                        <strong class="admin-dashboard__ops-mini-val font-mono">{{ pipelineStats().shippingCount }}
-                            đơn</strong>
-                    </div>
-                    <div class="admin-dashboard__ops-mini-cell">
-                        <span class="admin-dashboard__ops-mini-label">Hoàn tất</span>
-                        <strong class="admin-dashboard__ops-mini-val font-mono">{{ pipelineStats().completedCount }}
-                            đơn</strong>
-                    </div>
-                    <div class="admin-dashboard__ops-mini-cell">
-                        <span class="admin-dashboard__ops-mini-label">Đã thanh toán</span>
-                        <strong class="admin-dashboard__ops-mini-val font-mono">{{ pipelineStats().paidCount }}/{{
-                            pipelineStats().total }}</strong>
-                    </div>
                 </div>
 
                 <div class="admin-dashboard__tasks-list">
@@ -323,28 +307,6 @@
                     </div>
                     }
                 </div>
-                <!-- Financial Breakdown Strip (ERD Bảng 3.3 orders: subtotal, discount_amount, shipping_fee, total_amount) -->
-                <div class="admin-dashboard__order-fin-card">
-                    <div class="admin-dashboard__order-fin-header">
-                        <span class="admin-dashboard__order-fin-title">Đối Soát Tài Chính Đơn Hàng (Đơn hợp lệ)</span>
-                        <span class="admin-dashboard__order-fin-badge font-mono">{{ totalValidOrdersCount() }} đơn hợp
-                            lệ</span>
-                    </div>
-                    <div class="admin-dashboard__order-fin-rows">
-                        <div class="admin-dashboard__order-fin-row">
-                            <span>Tổng tiền hàng tạm tính</span>
-                            <strong class="font-mono">{{ totalSubtotalKpi() | currencyVnd }}</strong>
-                        </div>
-                        <div class="admin-dashboard__order-fin-row">
-                            <span>Tổng chiết khấu mã giảm giá</span>
-                            <strong class="font-mono text-primary">{{ totalDiscountKpi() > 0 ? '-' + (totalDiscountKpi() | currencyVnd) : (0 | currencyVnd) }}</strong>
-                        </div>
-                        <div class="admin-dashboard__order-fin-row admin-dashboard__order-fin-row--total">
-                            <span>Doanh thu thực thu</span>
-                            <strong class="font-mono text-primary">{{ totalRevenueKpi() | currencyVnd }}</strong>
-                        </div>
-                    </div>
-                </div>
             </div>
 
             <footer class="admin-dashboard__atelier-status-bar">
@@ -370,8 +332,10 @@
                         'Chi Tiết Doanh Thu Theo Ngày Đặt Hàng' }}
                     </h2>
                     <p class="admin-dashboard__card-subtitle admin-dashboard__card-subtitle--chart">
-                        {{ revenueChartMode() === 'weekly' ? 'Tổng hợp từ các đơn hàng hợp lệ theo từng tuần trong tháng' :
-                        revenueChartMode() === 'yearly' ? 'So sánh doanh thu chiết nhỏ (≤ 30ml) và chai lớn (≥ 50ml) qua 12 tháng' :
+                        {{ revenueChartMode() === 'weekly' ? 'Tổng hợp từ các đơn hàng hợp lệ theo từng tuần trong
+                        tháng' :
+                        revenueChartMode() === 'yearly' ? 'So sánh doanh thu chiết nhỏ (≤ 30ml) và chai lớn (≥ 50ml) qua
+                        12 tháng' :
                         'Doanh thu thực tế và giá trị đơn hàng trung bình (AOV) theo ngày phát sinh đơn' }}
                     </p>
                 </div>
@@ -482,7 +446,7 @@
                 }
 
                 <div class="admin-dashboard__metric-strip font-label">
-                    <span>Tổng doanh thu năm: <strong class="text-primary">{{ totalYearRevenue() | currencyVnd
+                    <span>{{ activeTimeRange() === 'custom' ? 'Tổng tiền hàng năm' : 'Tổng tiền hàng kỳ chọn' }}: <strong class="text-primary">{{ totalYearRevenue() | currencyVnd
                             }}</strong> (Chiết nhỏ: {{ totalDecantYearRevenue() | currencyVnd }} • Chai lớn: {{
                         totalFullboxYearRevenue() | currencyVnd }})</span>
                     <button type="button" class="admin-dashboard__table-toggle-btn font-label"
@@ -718,7 +682,8 @@
                         </tr>
                         } @empty {
                         <tr>
-                            <td colspan="8" class="text-center py-8 text-secondary">Chưa có dữ liệu sản phẩm trong kho.
+                            <td colspan="8" class="text-center py-8 text-secondary">
+                                {{ leaderboardTab() === 'bestsellers' ? 'Chưa phát sinh đơn bán hàng trong kỳ đã chọn.' : 'Chưa có dữ liệu sản phẩm trong kho.' }}
                             </td>
                         </tr>
                         }

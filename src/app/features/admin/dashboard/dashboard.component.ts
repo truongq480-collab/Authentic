@@ -156,6 +156,10 @@ export class DashboardComponent implements OnInit {
     return this.validOrders().reduce((sum, o) => sum + (Number(o.discountAmount) || 0), 0);
   });
 
+  readonly totalShippingKpi = computed<number>(() => {
+    return this.validOrders().reduce((sum, o) => sum + (Number(o.shippingFee) || 0), 0);
+  });
+
   readonly totalValidOrdersCount = computed<number>(() => this.validOrders().length);
 
   readonly averageOrderValue = computed<number>(() => {
@@ -289,8 +293,12 @@ export class DashboardComponent implements OnInit {
     const fullboxDash = Number(((fullboxPercent / 100) * circumference).toFixed(2));
 
     const mainCategoryName =
-      fullboxPercent > decantPercent ? 'Chai lớn (≥ 50ml)' : 'Chiết nhỏ (≤ 30ml)';
-    const mainCategoryPercent = Math.max(decantPercent, fullboxPercent);
+      total === 0
+        ? 'Chưa có dữ liệu'
+        : fullboxPercent > decantPercent
+          ? 'Chai lớn (≥ 50ml)'
+          : 'Chiết nhỏ (≤ 30ml)';
+    const mainCategoryPercent = total === 0 ? 0 : Math.max(decantPercent, fullboxPercent);
 
     return {
       total,
@@ -313,7 +321,17 @@ export class DashboardComponent implements OnInit {
    * Đảm bảo luôn hiển thị đủ 4 cột trên trục thời gian, không bao giờ bị 1 cột lẻ loi.
    */
   readonly weeklyRevenue = computed<WeeklyRevenuePoint[]>(() => {
-    const orders = this.validOrders();
+    const allOrders = this.validOrders();
+    const nowDate = new Date();
+    // Khi xem kỳ 'Toàn bộ', chỉ lấy đơn của tháng hiện tại để 4 tuần không bị trộn lẫn nhiều tháng
+    const orders =
+      this.activeTimeRange() === 'custom'
+        ? allOrders.filter((o) => {
+            if (!o.createdAt) return false;
+            const d = new Date(o.createdAt);
+            return d.getFullYear() === nowDate.getFullYear() && d.getMonth() === nowDate.getMonth();
+          })
+        : allOrders;
     const buckets: Array<{ label: string; decant: number; fullbox: number; count: number }> = [
       { label: 'Tuần 1 (01–07)', decant: 0, fullbox: 0, count: 0 },
       { label: 'Tuần 2 (08–14)', decant: 0, fullbox: 0, count: 0 },
@@ -374,7 +392,6 @@ export class DashboardComponent implements OnInit {
       const d = order.createdAt ? new Date(order.createdAt) : new Date();
       const m = d.getMonth() + 1;
       const current = monthMap.get(m)!;
-      current.totalRevenue += Number(order.finalTotal) || 0;
       current.ordersCount += 1;
 
       for (const item of order.items || []) {
@@ -386,6 +403,7 @@ export class DashboardComponent implements OnInit {
           current.fullboxRevenue += lineTotal;
         }
       }
+      current.totalRevenue = current.decantRevenue + current.fullboxRevenue;
     }
 
     const entries = Array.from(monthMap.entries());
@@ -511,7 +529,24 @@ export class DashboardComponent implements OnInit {
     );
     const confirmedIds = this.confirmedOrderIds();
 
-    return orders.slice(0, 4).map((o) => {
+    const getPriority = (o: Order): number => {
+      const raw = confirmedIds.includes(o.id) ? 'CONFIRMED' : (o.status as string);
+      if (raw === 'PENDING' || raw === 'PENDING_DECANT') return 0;
+      if (raw === 'CONFIRMED' || raw === 'DECANTING') return 1;
+      if (raw === 'SHIPPING' || raw === 'DECANTED_COMPLETED') return 2;
+      if (raw === 'COMPLETED') return 3;
+      return 4;
+    };
+
+    const prioritized = [...orders].sort((a, b) => {
+      const pDiff = getPriority(a) - getPriority(b);
+      if (pDiff !== 0) return pDiff;
+      const ta = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+      const tb = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+      return tb - ta;
+    });
+
+    return prioritized.slice(0, 5).map((o) => {
       const isLocallyConfirmed = confirmedIds.includes(o.id);
       const rawStatus = isLocallyConfirmed ? 'CONFIRMED' : (o.status as string);
 
@@ -675,6 +710,7 @@ export class DashboardComponent implements OnInit {
     }
 
     return items
+      .filter((item) => item.revenue > 0 || item.unitsSold > 0)
       .sort((a, b) => {
         if (b.revenue !== a.revenue) return b.revenue - a.revenue;
         if (b.unitsSold !== a.unitsSold) return b.unitsSold - a.unitsSold;
