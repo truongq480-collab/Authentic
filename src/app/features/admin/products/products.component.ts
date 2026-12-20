@@ -61,7 +61,7 @@ export interface AdminProductItem {
   baseNotes: string[];
 }
 
-const LOW_STOCK_THRESHOLD = 15;
+const LOW_STOCK_THRESHOLD = 10;
 
 export type AdminProductTab = 'perfumes' | 'coffret' | 'accessories';
 

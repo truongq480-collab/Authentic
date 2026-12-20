@@ -18,7 +18,7 @@
  <div class="admin-settings__header-info">
  <h1 class="admin-settings__title">Thanh Toán &amp; Cài Đặt Hệ Thống</h1>
  <p class="admin-settings__subtitle">
- Quản trị danh mục cổng thanh toán trực tuyến &amp; tại quầy, thông tin pháp lý showroom và biểu phí vận chuyển bảo ôn.
+ Quản trị danh mục cổng thanh toán trực tuyến &amp; tại quầy, thông tin cửa hàng và biểu phí vận chuyển.
  </p>
  </div>
 
@@ -97,7 +97,7 @@
  <span class="admin-settings__kpi-value">{{ inactiveMethodsCount() }}</span>
  <span class="admin-settings__kpi-unit">cổng</span>
  </div>
- <div class="admin-settings__kpi-meta">Tạm ẩn khỏi lựa chọn khách hàng</div>
+ <div class="admin-settings__kpi-meta">Đang ẩn tại trang thanh toán</div>
  </div>
  <div class="admin-settings__kpi-icon-box admin-settings__kpi-icon-box--muted">
  <span class="material-symbols-outlined" aria-hidden="true">visibility_off</span>
@@ -391,7 +391,7 @@
  <div class="admin-settings__form-row-2">
  <div class="admin-settings__field">
  <label for="store-hotline" class="admin-settings__label">
- Hotline Concierge CSKH <span class="admin-settings__req">*</span>
+ Hotline CSKH <span class="admin-settings__req">*</span>
  </label>
  <input
  id="store-hotline"
@@ -414,7 +414,7 @@
 
  <div class="admin-settings__field">
  <label for="store-email" class="admin-settings__label">
- Email Chuyên Viên Tư Vấn Hương <span class="admin-settings__req">*</span>
+ Email Hỗ Trợ Khách Hàng <span class="admin-settings__req">*</span>
  </label>
  <input
  id="store-email"
@@ -510,7 +510,7 @@
  loading="lazy"
  class="admin-settings__vietqr-img" />
  <div class="admin-settings__vietqr-meta">
- <span class="admin-settings__inline-pill">VietQR Thật • Quét Thử Ngay</span>
+ <span class="admin-settings__inline-pill">Xem Trước VietQR · Quét Thử</span>
  <strong class="admin-settings__vietqr-bank">{{ livePreviewBankLabel() }}</strong>
  <span class="admin-settings__vietqr-acc">
  STK: {{ storeForm.controls.bankAccountNumber.value }}
@@ -534,7 +534,7 @@
  </span>
  <div>
  <h2 id="shipping-config-heading" class="admin-settings__card-title">
- Biểu Phí Vận Chuyển &amp; Bảo Ôn
+ Biểu Phí Vận Chuyển
  </h2>
  <p class="admin-settings__card-subtitle">
  Tham số tự động tính phí giao hàng và miễn phí vận chuyển tại bước thanh toán.
@@ -596,7 +596,7 @@
  <div class="admin-settings__field">
  <div class="admin-settings__label-row">
  <label for="store-express-ship" class="admin-settings__label">
- Phí Hỏa Tốc Bảo Ôn 2H
+ Phí Giao Hỏa Tốc 2H
  </label>
  <span class="admin-settings__value-preview">
  {{ storeForm.controls.expressColdShippingRate.value | currencyVnd }}
@@ -632,7 +632,7 @@
  <div class="admin-settings__toggle-copy">
  <div class="admin-settings__toggle-title-row">
  <span class="admin-settings__toggle-title">
- Đóng Gói 3 Lớp Ống Thủy Tinh Borosilicate Chống Vỡ
+ Đóng Gói 3 Lớp Chống Vỡ Cho Lọ Chiết
  </span>
  <span class="admin-settings__inline-pill">Mặc định</span>
  </div>

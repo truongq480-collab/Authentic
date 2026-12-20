@@ -238,7 +238,7 @@ export class DashboardComponent implements OnInit {
         totalVariantsCount++;
         const stock = typeof v.stock === 'number' ? v.stock : 20;
         totalVariantStock += stock;
-        if (stock <= 15) {
+        if (stock <= 10) {
           lowStockVariantsCount++;
         }
       }
@@ -469,7 +469,7 @@ export class DashboardComponent implements OnInit {
       for (const v of p.variants || []) {
         const stock = typeof v.stock === 'number' ? v.stock : 20;
         const urgency: VolumeStockAlert['urgency'] =
-          stock <= 5 ? 'critical' : stock <= 15 ? 'warning' : 'normal';
+          stock <= 5 ? 'critical' : stock <= 10 ? 'warning' : 'normal';
         const urgencyLabel =
           stock <= 0
             ? 'Hết hàng'

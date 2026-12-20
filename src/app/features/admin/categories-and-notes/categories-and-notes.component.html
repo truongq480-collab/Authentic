@@ -336,7 +336,7 @@
             <footer class="admin-categories__table-footer admin-categories__table-footer--summary font-label">
                 <span>
                     Hiển thị <strong>{{ filteredCategories().length }}</strong> / <strong>{{ categories().length
-                        }}</strong> danh mục (ERD Bảng 2.2: categories)
+                        }}</strong> danh mục
                 </span>
                 <span>Đang kích hoạt: <strong>{{ activeCategoriesCount() }}</strong></span>
             </footer>
@@ -427,7 +427,7 @@
         <div class="admin-categories__modal-card">
             <header class="admin-categories__modal-header">
                 <div>
-                    <span class="admin-categories__modal-eyebrow font-label">ERD Bảng 2.1 • brands</span>
+                    <span class="admin-categories__modal-eyebrow font-label">Quản trị thương hiệu</span>
                     <h3 class="admin-categories__modal-title font-headline" id="modal-brand-title">
                         {{ editingBrandId() ? 'Chỉnh Sửa Thương Hiệu' : 'Thêm Thương Hiệu Mới' }}
                     </h3>
@@ -440,7 +440,7 @@
 
             <div class="admin-categories__modal-body font-label">
                 <div>
-                    <label class="admin-categories__form-label">Tên Thương Hiệu (name) *</label>
+                    <label class="admin-categories__form-label">Tên Thương Hiệu *</label>
                     <input type="text" class="admin-categories__form-input"
                         placeholder="Ví dụ: Maison Francis Kurkdjian, Xerjoff..." [ngModel]="formBrandName()"
                         (ngModelChange)="formBrandName.set($event)" />
@@ -448,12 +448,12 @@
 
                 <div class="admin-categories__form-grid-2">
                     <div>
-                        <label class="admin-categories__form-label">Quốc Gia Xuất Xứ (country)</label>
+                        <label class="admin-categories__form-label">Quốc Gia Xuất Xứ</label>
                         <input type="text" class="admin-categories__form-input" placeholder="Pháp, Ý, Anh Quốc..."
                             [ngModel]="formBrandCountry()" (ngModelChange)="formBrandCountry.set($event)" />
                     </div>
                     <div>
-                        <label class="admin-categories__form-label">Đường Dẫn Logo (logo)</label>
+                        <label class="admin-categories__form-label">Đường Dẫn Logo</label>
                         <input type="text" class="admin-categories__form-input" placeholder="https://... hoặc /images/..."
                             [ngModel]="formBrandLogo()" (ngModelChange)="formBrandLogo.set($event)" />
                     </div>
@@ -488,7 +488,7 @@
         <div class="admin-categories__modal-card admin-categories__modal-card--medium">
             <header class="admin-categories__modal-header">
                 <div>
-                    <span class="admin-categories__modal-eyebrow font-label">ERD Bảng 2.2 • categories</span>
+                    <span class="admin-categories__modal-eyebrow font-label">Quản trị danh mục</span>
                     <h3 class="admin-categories__modal-title font-headline" id="modal-cat-title">
                         {{ editingCategoryId() ? 'Chỉnh Sửa Danh Mục' : 'Thêm Danh Mục Mới' }}
                     </h3>
@@ -501,7 +501,7 @@
 
             <div class="admin-categories__modal-body font-label">
                 <div>
-                    <label class="admin-categories__form-label">Tên Danh Mục (name) *</label>
+                    <label class="admin-categories__form-label">Tên Danh Mục *</label>
                     <input type="text" class="admin-categories__form-input"
                         placeholder="Ví dụ: Nước Hoa Chiết Cao Cấp, Nước Hoa Niche..." [ngModel]="formCategoryName()"
                         (ngModelChange)="formCategoryName.set($event)" />
@@ -543,7 +543,7 @@
         <div class="admin-categories__modal-card admin-categories__modal-card--medium">
             <header class="admin-categories__modal-header">
                 <div>
-                    <span class="admin-categories__modal-eyebrow font-label">ERD Bảng 2.7 • fragrance_group</span>
+                    <span class="admin-categories__modal-eyebrow font-label">Quản trị nhóm hương</span>
                     <h3 class="admin-categories__modal-title font-headline" id="modal-group-title">
                         {{ editingGroupId() ? 'Chỉnh Sửa Nhóm Hương' : 'Thêm Nhóm Hương Mới' }}
                     </h3>
@@ -590,7 +590,7 @@
         <div class="admin-categories__modal-card admin-categories__modal-card--medium">
             <header class="admin-categories__modal-header">
                 <div>
-                    <span class="admin-categories__modal-eyebrow font-label">ERD Bảng 2.6 • fragrance</span>
+                    <span class="admin-categories__modal-eyebrow font-label">Quản trị nốt hương</span>
                     <h3 class="admin-categories__modal-title font-headline" id="modal-note-title">
                         {{ editingNoteId() ? 'Chỉnh Sửa Nốt Hương' : 'Thêm Nốt Hương Mới' }}
                     </h3>

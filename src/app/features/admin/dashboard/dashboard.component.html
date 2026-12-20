@@ -12,8 +12,7 @@
         <div class="admin-dashboard__toolbar-title-group">
             <h1 class="admin-dashboard__main-title font-headline">Tổng Quan Hoạt Động Kinh Doanh &amp; Vận Hành</h1>
             <p class="admin-dashboard__main-sub font-body">
-                Thống kê doanh thu đơn hàng, tồn kho biến thể dung tích, đánh giá sản phẩm và tài khoản hệ thống từ cơ
-                sở dữ liệu.
+                Theo dõi doanh thu đơn hàng, tồn kho biến thể dung tích, đánh giá sản phẩm và tài khoản cửa hàng.
             </p>
         </div>
 
@@ -129,7 +128,6 @@
             <div>
                 <div class="admin-dashboard__kpi-top">
                     <span class="admin-dashboard__kpi-label">Tài Khoản Hệ Thống</span>
-                    <span class="admin-dashboard__kpi-count-badge font-label">Tài khoản</span>
                 </div>
                 <div class="admin-dashboard__kpi-metric-row">
                     <p class="admin-dashboard__kpi-value">{{ customerStats().totalUsers }}</p>
@@ -248,7 +246,7 @@
                 <div class="admin-dashboard__quick-header">
                     <div>
                         <h2 class="admin-dashboard__card-title font-headline">Đơn Hàng Mới Nhất</h2>
-                        <p class="admin-dashboard__card-subtitle">Xử lý nhanh đơn hàng từ hệ thống đơn hàng</p>
+                        <p class="admin-dashboard__card-subtitle">Các đơn hàng mới cần xác nhận và bàn giao</p>
                     </div>
                     <a routerLink="/admin/orders" class="admin-dashboard__table-link">
                         <span>Tất cả đơn ({{ pipelineStats().total }})</span>

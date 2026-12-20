@@ -266,7 +266,7 @@
  <div class="admin-customers__empty-state">
  <span class="material-symbols-outlined text-[36px] text-muted" aria-hidden="true">person_off</span>
  <h3 class="font-headline">Không có khách hàng phù hợp</h3>
- <p>Dữ liệu khách hàng sẽ hiển thị từ bảng user và các đơn hàng phát sinh trong MongoDB.</p>
+ <p>Chưa có hồ sơ khách hàng nào phù hợp với bộ lọc hiện tại.</p>
  </div>
  </td>
  </tr>
@@ -301,7 +301,7 @@
  <div class="admin-customers__drawer-avatar font-mono">{{ cust.initials }}</div>
  <div>
  <span class="admin-customers__drawer-eyebrow font-label">
- HỒ SƠ CHI TIẾT KHÁCH HÀNG · ERD USER
+ HỒ SƠ KHÁCH HÀNG
  </span>
  <h2 class="admin-customers__drawer-title font-headline" id="customer-drawer-title">
  {{ cust.name }}
@@ -380,7 +380,7 @@
  <!-- 3. Real Scent Family Preferences (Computed from actual orders × perfumes) -->
  <div class="admin-customers__section-box">
  <div class="admin-customers__section-head">
- <span class="admin-customers__section-label font-label">Nhóm Hương Đã Mua (Dữ Liệu Thật)</span>
+ <span class="admin-customers__section-label font-label">Nhóm Hương Khách Ưa Thích</span>
  </div>
 
  @if (cust.scentPreferences.length > 0) {
@@ -491,7 +491,7 @@
  <span class="admin-customers__kpi-value">{{ totalStaffCount() }}</span>
  <span class="admin-customers__kpi-unit">tài khoản</span>
  </div>
- <p class="admin-customers__kpi-sub">Phân quyền CASHIER truy cập /pos</p>
+ <p class="admin-customers__kpi-sub">Tài khoản thu ngân tại quầy POS</p>
  </div>
  <div class="admin-customers__kpi-icon-box admin-customers__kpi-icon-box--primary">
  <span class="material-symbols-outlined text-[22px]" aria-hidden="true">badge</span>

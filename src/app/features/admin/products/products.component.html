@@ -65,7 +65,7 @@
                     <span class="admin-products__stat-number admin-products__stat-number--error">
                         {{ lowStockVariantsCount() }}
                     </span>
-                    <span class="admin-products__stat-unit admin-products__stat-unit--error">biến thể ≤ 15 đv</span>
+                    <span class="admin-products__stat-unit admin-products__stat-unit--error">biến thể ≤ 10 đv</span>
                 </div>
                 <p class="admin-products__stat-desc">Thuộc {{ lowStockProductsCount() }} sản phẩm cần theo dõi</p>
             </div>
@@ -457,11 +457,9 @@
                 <div>
                     <span class="admin-products__drawer-eyebrow">
                         @if (drawerType() === 'coffret') {
-                        ERD: product (CAT-COFFRET) • volume
-                        } @else if (drawerType() === 'accessories') {
-                        ERD: product (CAT-ACCESSORY) • volume
+                        Bộ quà tặng Discovery
                         } @else {
-                        ERD: product • volume • product_fragrance
+                        Hồ sơ sản phẩm &amp; biến thể
                         }
                     </span>
                     <h2 class="admin-products__drawer-title font-headline" id="drawer-title">
@@ -490,9 +488,7 @@
                             <span class="admin-products__section-indicator"></span>
                             <h3 class="admin-products__section-title font-headline">
                                 @if (drawerType() === 'coffret') {
-                                1. Thông Tin Bộ Quà Tặng (CAT-COFFRET)
-                                } @else if (drawerType() === 'accessories') {
-                                1. Thông Tin Phụ Kiện (CAT-ACCESSORY)
+                                1. Thông Tin Bộ Quà Tặng
                                 } @else {
                                 1. Thông Tin Sản Phẩm
                                 }
@@ -533,11 +529,11 @@
  " />
                         </div>
                         <div>
-                            <label class="admin-products__form-label">Thương Hiệu (brand_id) *</label>
+                            <label class="admin-products__form-label">Thương Hiệu *</label>
                             @if (brandsList().length > 0 && drawerType() === 'perfumes') {
                             <select class="admin-products__form-select" [ngModel]="drawerBrandId()"
                                 (ngModelChange)="onDrawerBrandIdChange($event)">
-                                <option value="">-- Chọn thương hiệu từ bảng brands --</option>
+                                <option value="">-- Chọn thương hiệu --</option>
                                 @for (b of brandsList(); track b.id) {
                                 <option [value]="b.id">{{ b.name }}</option>
                                 }
@@ -556,7 +552,7 @@
                         </div>
 
                         <div class="admin-products__form-col-full">
-                            <label class="admin-products__form-label">Đường dẫn URL (slug)</label>
+                            <label class="admin-products__form-label">Đường Dẫn URL</label>
                             <div class="admin-products__image-add-row">
                                 <input type="text" class="admin-products__form-input font-mono" [ngModel]="drawerSlug()"
                                     (ngModelChange)="drawerSlug.set($event)"
@@ -582,7 +578,7 @@
                             </select>
                         </div>
                         <div>
-                            <label class="admin-products__form-label">Nồng Độ (concentration) *</label>
+                            <label class="admin-products__form-label">Nồng Độ *</label>
                             <select class="admin-products__form-select" [ngModel]="drawerConcentration()"
                                 (ngModelChange)="drawerConcentration.set($event)">
                                 <option value="Extrait">Extrait de Parfum</option>
@@ -593,7 +589,7 @@
                             </select>
                         </div>
                         <div class="admin-products__form-col-full">
-                            <label class="admin-products__form-label">Giới Tính (gender)</label>
+                            <label class="admin-products__form-label">Giới Tính</label>
                             <div class="admin-products__gender-grid">
                                 <button type="button" class="admin-products__gender-btn"
                                     [class.admin-products__gender-btn--active]="drawerGender() === 'MALE'"
@@ -638,8 +634,7 @@
 
                     <div>
                         <label class="admin-products__form-label">
-                            {{ drawerType() === 'accessories' ? 'Chất Liệu & Mô Tả Chi Tiết' : 'Mô Tả Chi Tiết
-                            (description)' }}
+                            Mô Tả Chi Tiết
                         </label>
                         <textarea class="admin-products__form-textarea" rows="3" [ngModel]="drawerDescription()"
                             (ngModelChange)="drawerDescription.set($event)" [placeholder]="
@@ -744,8 +739,7 @@
                 <section class="admin-products__drawer-section">
                     <div class="admin-products__section-title-wrap">
                         <span class="admin-products__section-indicator"></span>
-                        <h3 class="admin-products__section-title font-headline">3. Tầng Hương Sản Phẩm
-                            (product_fragrance)</h3>
+                        <h3 class="admin-products__section-title font-headline">3. Tầng Hương Sản Phẩm</h3>
                     </div>
 
                     <div class="admin-products__pyramid-wrap">
@@ -771,7 +765,7 @@
                                     style="max-width: 220px; padding: 4px 8px; font-size: 12px;"
                                     aria-label="Gắn nhóm hương tầng đầu"
                                     (change)="addFragranceLink('TOP', $any($event.target).value); $any($event.target).value = ''">
-                                    <option value="">+ Gắn từ bảng fragrance...</option>
+                                    <option value="">+ Chọn nốt hương có sẵn...</option>
                                     @for (f of fragrancesList(); track f.id) {
                                     <option [value]="f.id">{{ f.name }}</option>
                                     }
@@ -790,7 +784,7 @@
                                 </span>
                                 }
                                 <input #topInput type="text" class="admin-products__add-tag-input"
-                                    placeholder="+ Thêm nốt hương (Enter)..."
+                                    placeholder="+ Thêm nốt (Enter)"
                                     (keydown)="addNote('top', $event, topInput)" />
                             </div>
                         </div>
@@ -817,7 +811,7 @@
                                     style="max-width: 220px; padding: 4px 8px; font-size: 12px;"
                                     aria-label="Gắn nhóm hương tầng giữa"
                                     (change)="addFragranceLink('HEART', $any($event.target).value); $any($event.target).value = ''">
-                                    <option value="">+ Gắn từ bảng fragrance...</option>
+                                    <option value="">+ Chọn nốt hương có sẵn...</option>
                                     @for (f of fragrancesList(); track f.id) {
                                     <option [value]="f.id">{{ f.name }}</option>
                                     }
@@ -836,7 +830,7 @@
                                 </span>
                                 }
                                 <input #heartInput type="text" class="admin-products__add-tag-input"
-                                    placeholder="+ Thêm nốt hương (Enter)..."
+                                    placeholder="+ Thêm nốt (Enter)"
                                     (keydown)="addNote('heart', $event, heartInput)" />
                             </div>
                         </div>
@@ -863,7 +857,7 @@
                                     style="max-width: 220px; padding: 4px 8px; font-size: 12px;"
                                     aria-label="Gắn nhóm hương tầng cuối"
                                     (change)="addFragranceLink('BASE', $any($event.target).value); $any($event.target).value = ''">
-                                    <option value="">+ Gắn từ bảng fragrance...</option>
+                                    <option value="">+ Chọn nốt hương có sẵn...</option>
                                     @for (f of fragrancesList(); track f.id) {
                                     <option [value]="f.id">{{ f.name }}</option>
                                     }
@@ -882,7 +876,7 @@
                                 </span>
                                 }
                                 <input #baseInput type="text" class="admin-products__add-tag-input"
-                                    placeholder="+ Thêm nốt hương (Enter)..."
+                                    placeholder="+ Thêm nốt (Enter)"
                                     (keydown)="addNote('base', $event, baseInput)" />
                             </div>
                         </div>
@@ -895,7 +889,7 @@
                     <div class="admin-products__section-title-wrap">
                         <span class="admin-products__section-indicator"></span>
                         <h3 class="admin-products__section-title font-headline">
-                            {{ drawerType() === 'perfumes' ? '4.' : '3.' }} Hình Ảnh Sản Phẩm (product_image)
+                            {{ drawerType() === 'perfumes' ? '4.' : '3.' }} Hình Ảnh Sản Phẩm
                         </h3>
                     </div>
 

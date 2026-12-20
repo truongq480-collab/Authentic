@@ -424,7 +424,7 @@
 
  <!-- Discount Value + Conditional Max Discount -->
  <div class="admin-vouchers__field-row">
- <div class="admin-vouchers__field">
+ <div class="admin-vouchers__field" [class.admin-vouchers__field--full]="formPreview().discountType === 'FIXED'">
  <label for="vDiscountVal">
  {{ formPreview().discountType === 'PERCENT' ? 'Mức giảm (%) *' : 'Số tiền giảm (VNĐ) *' }}
  </label>

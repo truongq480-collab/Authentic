@@ -22,19 +22,19 @@ export const ADMIN_ROUTES: Routes = [
   // 2. Sản phẩm & Kho
   {
     path: 'products',
-    title: 'Quản Lý Kho Flacon & Danh Mục Nước Hoa • Admin | AUTHENTIC',
+    title: 'Quản Lý Sản Phẩm & Biến Thể • Admin | AUTHENTIC',
     loadComponent: () =>
       import('./products/products.component').then((m) => m.ProductsComponent),
   },
   {
     path: 'categories-and-notes',
-    title: 'Kim Tự Tháp 3 Tầng Hương & Nốt Hương Niche • Admin | AUTHENTIC',
+    title: 'Thương Hiệu, Danh Mục & Nhóm Hương • Admin | AUTHENTIC',
     loadComponent: () =>
       import('./categories-and-notes/categories-and-notes.component').then(
         (m) => m.CategoriesAndNotesComponent
       ),
   },
-  // 3. Đơn hàng & Giao dịch (ERD: orders, order_details)
+  // 3. Đơn hàng & Giao dịch
   {
     path: 'orders',
     title: 'Quản Lý Đơn Hàng • Admin | AUTHENTIC',
@@ -44,32 +44,32 @@ export const ADMIN_ROUTES: Routes = [
   // 4. Khách hàng & Marketing
   {
     path: 'customers',
-    title: 'Quản Lý Thượng Khách & Hạng VIP Privé • Admin | AUTHENTIC',
+    title: 'Khách Hàng & Nhân Viên POS • Admin | AUTHENTIC',
     loadComponent: () =>
       import('./customers/customers.component').then((m) => m.CustomersComponent),
   },
   {
     path: 'vouchers',
-    title: 'Hệ Thống Voucher & Mã Giảm Giá Độc Quyền • Admin | AUTHENTIC',
+    title: 'Quản Lý Mã Giảm Giá • Admin | AUTHENTIC',
     loadComponent: () =>
       import('./vouchers/vouchers.component').then((m) => m.VouchersComponent),
   },
   {
     path: 'blog-cms',
-    title: 'Biên Tập Tạp Chí Khứu Giác • Admin | AUTHENTIC',
+    title: 'Tin Tức & Bài Viết • Admin | AUTHENTIC',
     loadComponent: () =>
       import('./blog-cms/blog-cms.component').then((m) => m.BlogCmsComponent),
   },
   {
     path: 'reviews',
-    title: 'Kiểm Duyệt & Phản Hồi Đánh Giá Khách Hàng • Admin | AUTHENTIC',
+    title: 'Đánh Giá Khách Hàng • Admin | AUTHENTIC',
     loadComponent: () =>
       import('./reviews/reviews.component').then((m) => m.ReviewsComponent),
   },
   // 5. Hệ thống
   {
     path: 'settings',
-    title: 'Cấu Hình Hệ Thống & Phân Quyền Vận Hành • Admin | AUTHENTIC',
+    title: 'Thanh Toán & Cài Đặt Cửa Hàng • Admin | AUTHENTIC',
     loadComponent: () =>
       import('./settings/settings.component').then((m) => m.SettingsComponent),
   },
