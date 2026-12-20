@@ -1,4 +1,4 @@
-# Mô tả cấu trúc cơ sở dữ liệu ERD (18 bảng)
+# Mô tả cấu trúc cơ sở dữ liệu ERD (19 bảng)
 
 Tài liệu mô tả từng bảng và từng trường dữ liệu theo sơ đồ ERD đã chỉnh sửa. Kiểu dữ liệu theo MySQL/MariaDB. Tên bảng giữ nguyên như trên sơ đồ (bảng `volume` có thể đổi thành `product_variant` nếu muốn rõ nghĩa hơn).
 
@@ -46,7 +46,7 @@ Danh sách sản phẩm yêu thích. Là bảng nối nhiều-nhiều giữa use
 | product_id | BIGINT | FK → product.id, NN | Sản phẩm được yêu thích |
 | created_at | DATETIME | NN | Thời điểm thêm |
 
-Ràng buộc: UQ(user_id, product_id) để một người không thêm trùng một sản phẩm.
+Ràng buộc: `UQ(user_id, product_id)` để một người không thêm trùng một sản phẩm.
 
 ### 1.4. cart
 
@@ -60,7 +60,7 @@ Giỏ hàng lưu trên máy chủ theo từng người dùng.
 | quantity | INT | NN, CHECK ≥ 1 | Số lượng |
 | created_at | DATETIME | NN | Thời điểm thêm |
 
-Ràng buộc: UQ(user_id, volume_id). Thêm cùng biến thể lần nữa thì tăng quantity, không tạo dòng mới.
+Ràng buộc: `UQ(user_id, volume_id)`. Thêm cùng biến thể lần nữa thì tăng `quantity`, không tạo dòng mới.
 
 ## 2. Nhóm sản phẩm
 
@@ -132,7 +132,7 @@ Biến thể theo dung tích của sản phẩm. Mỗi biến thể có giá và
 | sku | VARCHAR(50) | NN, UQ | Mã hàng / mã vạch |
 | is_active | BOOLEAN | NN, mặc định 1 | Còn bán biến thể này hay không |
 
-Ràng buộc: UQ(product_id, volume_ml).
+Ràng buộc: `UQ(product_id, volume_ml)`.
 
 ### 2.6. fragrance
 
@@ -167,7 +167,7 @@ Bảng nối nhiều-nhiều giữa `product` và `fragrance` (nhóm hương), c
 | fragrance_id | BIGINT | FK → fragrance.id, NN | Nhóm hương |
 | scent_layer | ENUM('TOP','HEART','BASE') | NN | Tầng hương: đầu, giữa, cuối |
 
-Ràng buộc: UQ(product_id, fragrance_id, scent_layer).
+Ràng buộc: `UQ(product_id, fragrance_id, scent_layer)`.
 
 ## 3. Nhóm đơn hàng và thanh toán
 
@@ -290,6 +290,38 @@ Bài viết, tin tức.
 | created_at | DATETIME | NN | Ngày đăng |
 | updated_at | DATETIME | NN | Ngày cập nhật |
 
+### 4.2. banner
+
+Banner quảng cáo hiển thị trên website (slider trang chủ, khu vực giữa trang, thanh bên). Bảng đứng độc lập, không có khóa ngoại.
+
+| Cột | Kiểu | Ràng buộc | Mô tả |
+| --- | --- | --- | --- |
+| id | BIGINT | PK | Mã banner |
+| title | VARCHAR(150) | NN | Tên banner, dùng để quản lý hoặc làm chữ thay thế cho ảnh |
+| image | VARCHAR(255) | NN | Đường dẫn ảnh |
+| link_url | VARCHAR(255) |  | Trang đích khi khách bấm, ví dụ `/danh-muc/woody` |
+| position | ENUM('HOME_SLIDER','HOME_MIDDLE','SIDEBAR') | NN | Vị trí hiển thị trên website |
+| sort_order | INT | NN, mặc định 0 | Thứ tự trong cùng một vị trí |
+| start_date | DATETIME |  | Bắt đầu hiển thị (để trống nếu hiển thị ngay) |
+| end_date | DATETIME |  | Ngừng hiển thị (để trống nếu không hết hạn) |
+| is_active | BOOLEAN | NN, mặc định 1 | Bật hoặc tắt thủ công |
+| created_at | DATETIME | NN | Ngày tạo |
+| updated_at | DATETIME | NN | Ngày cập nhật |
+
+Truy vấn lấy banner đang hiển thị:
+
+```sql
+SELECT *
+FROM banner
+WHERE is_active = 1
+  AND position = 'HOME_SLIDER'
+  AND (start_date IS NULL OR start_date <= NOW())
+  AND (end_date IS NULL OR end_date >= NOW())
+ORDER BY sort_order;
+```
+
+Đặt index cho `(position, is_active, sort_order)`. Khi xóa chỉ nên đặt `is_active = 0` để còn lịch sử chiến dịch.
+
 ## 5. Tổng hợp quan hệ giữa các bảng
 
 | Bảng cha (1) | Bảng con (n) | Ý nghĩa |
@@ -312,4 +344,4 @@ Bài viết, tin tức.
 - Tiền tệ dùng DECIMAL(12,2), không dùng FLOAT.
 - Với các cột có quan hệ, đặt index cho mọi khóa ngoại để JOIN nhanh.
 - Khi thêm `ON DELETE`, nên chọn RESTRICT cho các bảng lịch sử như orders và order_details, và CASCADE cho bảng phụ như product_image, review_image, cart, favorites.
-- Nên xóa mềm (đặt `is_active = 0`) thay vì xóa cứng với product, brands, vouchers để không phá vỡ dữ liệu đơn hàng cũ.
+- Nên xóa mềm (đặt `is_active = 0`) thay vì xóa cứng với product, brands, vouchers, banner để không phá vỡ dữ liệu đơn hàng cũ và giữ lịch sử chiến dịch.
