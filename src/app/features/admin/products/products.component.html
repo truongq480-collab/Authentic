@@ -901,14 +901,21 @@
 
                     <div class="admin-products__image-add-row">
                         <input type="text" class="admin-products__form-input"
-                            placeholder="Nhập đường dẫn ảnh (https://... hoặc assets/...)" [ngModel]="newImageUrl()"
+                            placeholder="Dán đường dẫn ảnh (https://..., /images/...) hoặc tải từ máy" [ngModel]="newImageUrl()"
                             (ngModelChange)="newImageUrl.set($event)"
                             (keydown.enter)="$event.preventDefault(); addDrawerImage()" />
                         <button type="button" class="admin-products__btn-secondary" (click)="addDrawerImage()">
                             <span class="material-symbols-outlined text-[16px]"
                                 aria-hidden="true">add_photo_alternate</span>
-                            <span>Thêm ảnh</span>
+                            <span>Thêm link</span>
                         </button>
+                        <label class="admin-products__btn-secondary admin-products__upload-btn"
+                            title="Tải ảnh JPG/PNG/WebP tối đa 2MB từ máy tính">
+                            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">upload</span>
+                            <span>Tải ảnh</span>
+                            <input type="file" accept="image/jpeg,image/png,image/webp" multiple hidden
+                                (change)="onDrawerImageFilesSelected($event)" />
+                        </label>
                     </div>
 
                     <div class="admin-products__gallery-grid">
@@ -948,7 +955,7 @@
                         <div class="admin-products__upload-tile">
                             <span class="material-symbols-outlined text-[24px]" aria-hidden="true">image</span>
                             <span class="admin-products__upload-label">Chưa có ảnh</span>
-                            <span class="admin-products__upload-sub">Dán URL ở ô phía trên</span>
+                            <span class="admin-products__upload-sub">Dán URL hoặc tải ảnh từ máy</span>
                         </div>
                         }
                     </div>

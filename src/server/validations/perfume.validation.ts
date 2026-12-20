@@ -45,7 +45,7 @@ export const GetPerfumeByIdSchema = z.object({
 
 const ProductImageInputSchema = z.object({
   id: z.string().optional(),
-  link: z.string().min(1, 'Đường dẫn ảnh không được để trống').max(255),
+  link: z.string().min(1, 'Đường dẫn ảnh không được để trống').max(3_000_000),
   isPrimary: z.boolean().optional().default(false),
   sortOrder: z.coerce.number().int().min(0).optional().default(0),
 });

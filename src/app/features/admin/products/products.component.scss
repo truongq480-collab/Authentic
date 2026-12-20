@@ -1523,6 +1523,17 @@
     align-items: center;
     gap: 8px;
     margin-bottom: 12px;
+    flex-wrap: wrap;
+
+    .admin-products__form-input {
+      flex: 1;
+      min-width: 220px;
+    }
+  }
+
+  &__upload-btn {
+    cursor: pointer;
+    flex-shrink: 0;
   }
 
   &__gallery-grid {

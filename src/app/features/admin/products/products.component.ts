@@ -729,12 +729,48 @@ export class ProductsComponent implements OnInit {
   addDrawerImage(): void {
     const url = this.newImageUrl().trim();
     if (!url) return;
-    if (!/^https?:\/\/|^assets\//i.test(url)) {
-      this.showToast('Vui lòng nhập đường dẫn ảnh hợp lệ (bắt đầu bằng https:// hoặc assets/).');
+    if (!/^(https?:\/\/|\/|assets\/|data:image\/)/i.test(url)) {
+      this.showToast('Vui lòng nhập đường dẫn ảnh hợp lệ (https://..., /images/... hoặc assets/...).');
       return;
     }
     this.drawerImages.update((imgs) => [...imgs, url]);
     this.newImageUrl.set('');
+  }
+
+  /** Tải trực tiếp ảnh sản phẩm từ máy tính (JPG/PNG/WebP, tối đa 2MB mỗi ảnh) */
+  onDrawerImageFilesSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const files = Array.from(input.files || []);
+    if (files.length === 0) return;
+
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+    const maxSizeBytes = 2 * 1024 * 1024;
+    let addedCount = 0;
+
+    for (const file of files) {
+      if (!allowedTypes.includes(file.type)) {
+        this.showToast(`File "${file.name}" không hỗ trợ. Chỉ nhận ảnh JPG, PNG hoặc WebP.`);
+        continue;
+      }
+      if (file.size > maxSizeBytes) {
+        this.showToast(`Ảnh "${file.name}" vượt quá giới hạn 2MB.`);
+        continue;
+      }
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result === 'string') {
+          this.drawerImages.update((imgs) => [...imgs, reader.result as string]);
+          addedCount++;
+          if (addedCount === 1) {
+            this.showToast('Đã thêm ảnh từ máy tính vào thư viện sản phẩm.');
+          }
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    input.value = '';
   }
 
   setPrimaryDrawerImage(index: number): void {
