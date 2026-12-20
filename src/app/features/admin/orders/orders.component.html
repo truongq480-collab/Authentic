@@ -159,7 +159,7 @@
                 <select class="admin-orders__filter-select" aria-label="Lọc phương thức thanh toán"
                     [ngModel]="paymentMethodFilter()"
                     (ngModelChange)="paymentMethodFilter.set($event); onFilterChange()">
-                    <option value="all">Tất cả phương thức thanh toán</option>
+                    <option value="all">Tất cả phương thức TT</option>
                     @for (pm of paymentMethodFilterOptions(); track pm.id) {
                     <option [value]="pm.code">{{ pm.name }}</option>
                     }
@@ -513,7 +513,7 @@
                             }
                         </span>
                         <span class="font-mono" [class.text-primary]="cur.discountAmount > 0">
-                            -{{ cur.discountAmount | currencyVnd }}
+                            {{ cur.discountAmount > 0 ? '-' + (cur.discountAmount | currencyVnd) : (0 | currencyVnd) }}
                         </span>
                     </div>
                     <div class="admin-orders__finance-row">

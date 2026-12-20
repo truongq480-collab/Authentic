@@ -89,6 +89,13 @@ export class BlogCmsComponent implements OnInit {
   readonly currentPage = signal<number>(1);
   readonly pageSize = signal<number>(6);
 
+  readonly hasActiveFilters = computed<boolean>(
+    () =>
+      this.searchQuery().trim().length > 0 ||
+      this.categoryFilter() !== 'all' ||
+      this.statusFilter() !== 'all',
+  );
+
   // Slide-over Drawer (Tạo mới / Chỉnh sửa)
   readonly isDrawerOpen = signal<boolean>(false);
   readonly drawerTab = signal<'write' | 'preview'>('write');

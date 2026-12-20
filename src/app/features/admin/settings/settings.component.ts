@@ -71,6 +71,10 @@ export class SettingsComponent implements OnInit {
   readonly searchQuery = signal<string>('');
   readonly statusFilter = signal<PaymentStatusFilter>('ALL');
 
+  readonly hasActiveFilters = computed<boolean>(
+    () => this.searchQuery().trim().length > 0 || this.statusFilter() !== 'ALL',
+  );
+
   // Trạng thái Centered Modal Thêm / Sửa Phương Thức Thanh Toán
   readonly isModalOpen = signal<boolean>(false);
   readonly editingMethod = signal<PaymentMethod | null>(null);

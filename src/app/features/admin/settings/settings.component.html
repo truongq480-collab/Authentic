@@ -69,7 +69,7 @@
  <span class="admin-settings__kpi-value">{{ totalMethodsCount() }}</span>
  <span class="admin-settings__kpi-unit">cổng</span>
  </div>
- <div class="admin-settings__kpi-meta">Danh mục cổng thanh toán hệ thống</div>
+ <div class="admin-settings__kpi-meta">Danh mục cổng thanh toán</div>
  </div>
  <div class="admin-settings__kpi-icon-box admin-settings__kpi-icon-box--primary">
  <span class="material-symbols-outlined" aria-hidden="true">payments</span>
@@ -194,6 +194,7 @@
  <button
  type="button"
  class="admin-settings__btn admin-settings__btn--ghost"
+ [disabled]="!hasActiveFilters()"
  (click)="resetFilters()">
  Đặt Lại
  </button>
@@ -549,8 +550,8 @@
  <label for="store-freeship" class="admin-settings__highlight-label">
  NGƯỠNG MIỄN PHÍ VẬN CHUYỂN (FREESHIP)
  </label>
- <span class="admin-settings__inline-pill">
- {{ storeForm.controls.freeshipThreshold.value | number: '1.0-0' }}đ • Toàn Quốc
+ <span class="admin-settings__inline-pill admin-settings__inline-pill--currency">
+ {{ storeForm.controls.freeshipThreshold.value | currencyVnd }} · Toàn Quốc
  </span>
  </div>
 
@@ -577,7 +578,7 @@
  Phí Giao Tiêu Chuẩn
  </label>
  <span class="admin-settings__value-preview">
- {{ storeForm.controls.standardShippingRate.value | number: '1.0-0' }}đ
+ {{ storeForm.controls.standardShippingRate.value | currencyVnd }}
  </span>
  </div>
  <div class="admin-settings__unit-input-wrap">
@@ -598,7 +599,7 @@
  Phí Hỏa Tốc Bảo Ôn 2H
  </label>
  <span class="admin-settings__value-preview">
- {{ storeForm.controls.expressColdShippingRate.value | number: '1.0-0' }}đ
+ {{ storeForm.controls.expressColdShippingRate.value | currencyVnd }}
  </span>
  </div>
  <div class="admin-settings__unit-input-wrap">

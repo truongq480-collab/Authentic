@@ -153,6 +153,7 @@
  <button
  type="button"
  class="admin-customers__btn-reset font-label"
+ [disabled]="!hasActiveCustomerFilters()"
  (click)="resetFilters()">
  Đặt Lại
  </button>
@@ -487,7 +488,7 @@
  <div class="admin-customers__kpi-info">
  <span class="admin-customers__kpi-label font-label">Tổng Nhân Viên POS</span>
  <div class="admin-customers__kpi-val-group">
- <span class="admin-customers__kpi-value font-headline font-mono">{{ totalStaffCount() }}</span>
+ <span class="admin-customers__kpi-value">{{ totalStaffCount() }}</span>
  <span class="admin-customers__kpi-unit">tài khoản</span>
  </div>
  <p class="admin-customers__kpi-sub">Phân quyền CASHIER truy cập /pos</p>
@@ -501,7 +502,7 @@
  <div class="admin-customers__kpi-info">
  <span class="admin-customers__kpi-label font-label">Đang Hoạt Động</span>
  <div class="admin-customers__kpi-val-group">
- <span class="admin-customers__kpi-value font-headline font-mono">{{ activeStaffCount() }}</span>
+ <span class="admin-customers__kpi-value">{{ activeStaffCount() }}</span>
  <span class="admin-customers__kpi-unit">/ {{ totalStaffCount() }} nhân viên</span>
  </div>
  <p class="admin-customers__kpi-sub">Được phép đăng nhập Quầy POS</p>
@@ -515,7 +516,7 @@
  <div class="admin-customers__kpi-info">
  <span class="admin-customers__kpi-label font-label">Đang Tạm Khóa</span>
  <div class="admin-customers__kpi-val-group">
- <span class="admin-customers__kpi-value font-headline font-mono" [class.text-error]="lockedStaffCount() > 0">
+ <span class="admin-customers__kpi-value" [class.text-error]="lockedStaffCount() > 0">
  {{ lockedStaffCount() }}
  </span>
  <span class="admin-customers__kpi-unit">tài khoản</span>
@@ -531,7 +532,7 @@
  <div class="admin-customers__kpi-info">
  <span class="admin-customers__kpi-label font-label">Doanh Thu Quầy POS</span>
  <div class="admin-customers__kpi-val-group">
- <span class="admin-customers__kpi-value font-headline font-mono text-primary">
+ <span class="admin-customers__kpi-value text-primary">
  {{ totalStaffPosRevenue() | currencyVnd }}
  </span>
  </div>
@@ -569,7 +570,8 @@
  <button
  type="button"
  class="admin-customers__btn-reset font-label"
- (click)="staffSearchQuery.set(''); staffStatusFilter.set('all')">
+ [disabled]="!hasActiveStaffFilters()"
+ (click)="staffSearchQuery.set(''); staffStatusFilter.set('all'); staffCurrentPage.set(1)">
  Đặt Lại
  </button>
  </div>
@@ -642,23 +644,35 @@
  </span>
  </td>
  <td class="text-right">
+ <div class="admin-customers__actions-group">
  <button
  type="button"
- class="admin-customers__staff-lock-btn"
- [class.admin-customers__staff-lock-btn--unlock]="!staff.isActive"
+ class="admin-customers__icon-btn"
+ [class.admin-customers__icon-btn--danger]="staff.isActive"
  [disabled]="isUpdating()"
+ [title]="staff.isActive ? 'Tạm khóa tài khoản POS' : 'Mở khóa tài khoản POS'"
+ [attr.aria-label]="staff.isActive ? 'Tạm khóa tài khoản POS' : 'Mở khóa tài khoản POS'"
  (click)="toggleStaffStatus(staff)">
- <span class="material-symbols-outlined text-[15px]" aria-hidden="true">
+ <span class="material-symbols-outlined text-[17px]" aria-hidden="true">
  {{ staff.isActive ? 'lock' : 'lock_open' }}
  </span>
- <span>{{ staff.isActive ? 'Khóa POS' : 'Mở Khóa' }}</span>
  </button>
+ </div>
  </td>
  </tr>
  }
  }
  </tbody>
  </table>
+ </div>
+
+ <div class="admin-customers__pagination-wrap">
+ <app-pagination
+ [currentPage]="staffCurrentPage()"
+ [totalItems]="filteredStaff().length"
+ [pageSize]="pageSize()"
+ (pageChange)="staffCurrentPage.set($event)">
+ </app-pagination>
  </div>
  </section>
  }

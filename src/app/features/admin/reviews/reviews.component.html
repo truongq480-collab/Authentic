@@ -113,7 +113,7 @@
  <option value="hidden">Đã ẩn khỏi website</option>
  </select>
 
- <button type="button" class="admin-reviews__btn-reset font-label" (click)="resetFilters()">
+ <button type="button" class="admin-reviews__btn-reset font-label" [disabled]="!hasActiveFilters()" (click)="resetFilters()">
  Đặt Lại
  </button>
  </div>

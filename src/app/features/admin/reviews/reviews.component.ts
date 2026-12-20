@@ -64,6 +64,13 @@ export class ReviewsComponent implements OnInit {
   readonly pageSize = signal<number>(6);
   readonly actionToast = signal<string | null>(null);
 
+  readonly hasActiveFilters = computed<boolean>(
+    () =>
+      this.searchQuery().trim().length > 0 ||
+      this.ratingFilter() !== 'all' ||
+      this.statusFilter() !== 'all',
+  );
+
   // Modals (Centered)
   readonly pendingDeleteReview = signal<CustomerReviewItem | null>(null);
   readonly lightboxImageUrl = signal<string | null>(null);

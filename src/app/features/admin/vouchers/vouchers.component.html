@@ -140,6 +140,7 @@
  <button
  type="button"
  class="admin-vouchers__btn-reset font-label"
+ [disabled]="!hasActiveFilters()"
  (click)="resetFilters()">
  Đặt Lại
  </button>
@@ -340,7 +341,8 @@
  </button>
  </header>
 
- <form class="admin-vouchers__drawer-body" [formGroup]="voucherForm" (ngSubmit)="submitVoucherForm()">
+ <form class="admin-vouchers__drawer-form" [formGroup]="voucherForm" (ngSubmit)="submitVoucherForm()">
+ <div class="admin-vouchers__drawer-body">
  <!-- Live Voucher Ticket Preview -->
  <div class="admin-vouchers__preview-ticket">
  <div class="admin-vouchers__preview-left">
@@ -520,6 +522,7 @@
  </div>
  }
 
+ </div>
  <footer class="admin-vouchers__drawer-footer">
  <button type="button" class="admin-vouchers__btn-secondary" (click)="closeDrawer()">
  Hủy Bỏ

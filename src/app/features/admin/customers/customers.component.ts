@@ -106,9 +106,18 @@ export class CustomersComponent implements OnInit {
   readonly currentPage = signal<number>(1);
   readonly pageSize = signal<number>(6);
 
-  // Bộ lọc & modal tạo nhân viên POS (Reactive Forms)
+  readonly hasActiveCustomerFilters = computed<boolean>(
+    () => this.searchQuery().trim().length > 0 || this.statusFilter() !== 'all',
+  );
+
+  // Bộ lọc & phân trang + modal tạo nhân viên POS (Reactive Forms)
   readonly staffSearchQuery = signal<string>('');
   readonly staffStatusFilter = signal<'all' | 'active' | 'locked'>('all');
+  readonly staffCurrentPage = signal<number>(1);
+
+  readonly hasActiveStaffFilters = computed<boolean>(
+    () => this.staffSearchQuery().trim().length > 0 || this.staffStatusFilter() !== 'all',
+  );
   readonly isCreateStaffModalOpen = signal<boolean>(false);
   readonly isCreatingStaff = signal<boolean>(false);
   readonly staffFormError = signal<string | null>(null);

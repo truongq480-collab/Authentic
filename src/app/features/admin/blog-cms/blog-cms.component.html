@@ -110,7 +110,7 @@
  <option value="draft">Bản nháp / Đang ẩn</option>
  </select>
 
- <button type="button" class="admin-blog__btn-reset font-label" (click)="resetFilters()">
+ <button type="button" class="admin-blog__btn-reset font-label" [disabled]="!hasActiveFilters()" (click)="resetFilters()">
  Đặt Lại
  </button>
  </div>
@@ -281,7 +281,8 @@
  </div>
  </header>
 
- <form class="admin-blog__drawer-body" [formGroup]="articleForm" (ngSubmit)="submitArticleForm()">
+ <form class="admin-blog__drawer-form" [formGroup]="articleForm" (ngSubmit)="submitArticleForm()">
+ <div class="admin-blog__drawer-body">
  @if (drawerTab() === 'preview') {
  <!-- Live Reader Preview Mode (Zero innerHTML — 100% XSS-safe) -->
  <article class="admin-blog__reader-preview">
@@ -444,6 +445,7 @@
  </label>
  }
 
+ </div>
  <footer class="admin-blog__drawer-footer">
  <button type="button" class="admin-blog__btn-secondary" (click)="closeDrawer()">
  Hủy Bỏ

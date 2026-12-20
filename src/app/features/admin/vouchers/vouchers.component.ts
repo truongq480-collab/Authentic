@@ -83,6 +83,13 @@ export class VouchersComponent implements OnInit {
   readonly currentPage = signal<number>(1);
   readonly pageSize = signal<number>(6);
 
+  readonly hasActiveFilters = computed<boolean>(
+    () =>
+      this.searchQuery().trim().length > 0 ||
+      this.statusFilter() !== 'all' ||
+      this.typeFilter() !== 'all',
+  );
+
   // Slide-over Drawer (Tạo mới / Chỉnh sửa)
   readonly isDrawerOpen = signal<boolean>(false);
   readonly editingVoucherId = signal<string | null>(null);

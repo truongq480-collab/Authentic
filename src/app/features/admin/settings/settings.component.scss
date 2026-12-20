@@ -95,6 +95,14 @@
     align-items: center;
     gap: 10px;
     flex-shrink: 0;
+
+    .admin-settings__btn--outline {
+      min-width: 196px;
+    }
+
+    .admin-settings__btn--primary {
+      min-width: 190px;
+    }
   }
 
   // Buttons
@@ -103,7 +111,8 @@
     align-items: center;
     justify-content: center;
     gap: 8px;
-    padding: 10px 16px;
+    height: 42px;
+    padding: 0 16px;
     font-family: $font-sans;
     font-size: 11px;
     font-weight: 600;
@@ -115,6 +124,11 @@
     transition:
       transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
       opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+
+    &:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
 
     .material-symbols-outlined {
       font-size: 17px;
@@ -705,6 +719,10 @@
     gap: 12px;
     padding-bottom: 14px;
     border-bottom: 1px solid rgba(28, 25, 23, 0.08);
+
+    @media (min-width: 1101px) {
+      min-height: 102px;
+    }
   }
 
   &__card-title-group {
@@ -781,6 +799,11 @@
     font-weight: 700;
     color: $color-primary;
     white-space: nowrap;
+    text-transform: none;
+  }
+
+  &__inline-pill--currency {
+    text-transform: none !important;
   }
 
   &__readonly-hint {

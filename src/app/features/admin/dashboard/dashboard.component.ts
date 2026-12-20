@@ -417,23 +417,26 @@ export class DashboardComponent implements OnInit {
     const orders = this.validOrders();
     if (!orders || orders.length === 0) return [];
 
-    const dayMap = new Map<string, { revenue: number; orders: number }>();
+    const dayMap = new Map<string, { revenue: number; orders: number; timestamp: number }>();
     for (const order of orders) {
       const d = order.createdAt ? new Date(order.createdAt) : new Date();
       const dayKey =
         String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0');
-      const current = dayMap.get(dayKey) || { revenue: 0, orders: 0 };
+      const dayStart = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+      const current = dayMap.get(dayKey) || { revenue: 0, orders: 0, timestamp: dayStart };
       current.revenue += Number(order.finalTotal) || 0;
       current.orders += 1;
       dayMap.set(dayKey, current);
     }
 
-    return Array.from(dayMap.entries()).map(([day, val]) => ({
-      day,
-      revenue: val.revenue,
-      orders: val.orders,
-      aov: val.orders > 0 ? Math.round(val.revenue / val.orders) : 0,
-    }));
+    return Array.from(dayMap.entries())
+      .sort((a, b) => a[1].timestamp - b[1].timestamp)
+      .map(([day, val]) => ({
+        day,
+        revenue: val.revenue,
+        orders: val.orders,
+        aov: val.orders > 0 ? Math.round(val.revenue / val.orders) : 0,
+      }));
   });
 
   readonly peakDayRevenue = computed<DailyRevenueData | null>(() => {
@@ -502,7 +505,10 @@ export class DashboardComponent implements OnInit {
    * Cụm Vận Hành Cột Phải: Danh sách Đơn hàng mới nhất từ bảng `orders` & `order_details` (ERD Bảng 3.3 & 3.4)
    */
   readonly recentOrderTasks = computed<RecentOrderTask[]>(() => {
-    const orders = this.apiService.orders() || [];
+    const orders = this.filterOrdersByTimeRange(
+      this.apiService.orders() || [],
+      this.activeTimeRange()
+    );
     const confirmedIds = this.confirmedOrderIds();
 
     return orders.slice(0, 4).map((o) => {
