@@ -12,7 +12,7 @@
 
 import { Component, ChangeDetectionStrategy, inject, signal, computed, OnInit, DestroyRef } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Product, ProductFragranceLink } from '../../../core/models/product.model';
@@ -75,6 +75,7 @@ export type AdminProductTab = 'perfumes' | 'coffret' | 'accessories';
 export class ProductsComponent implements OnInit {
   private readonly apiService = inject(ApiService);
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
 
   /** Danh sách sản phẩm nạp từ MongoDB REST API (/api/v1/perfumes?includeInactive=true) */
@@ -301,6 +302,17 @@ export class ProductsComponent implements OnInit {
     return Array.from(set).sort((a, b) => a.localeCompare(b));
   });
 
+  private clearSearchQueryParam(): void {
+    if (this.route.snapshot.queryParamMap.has('q')) {
+      this.router.navigate([], {
+        relativeTo: this.route,
+        queryParams: { q: null },
+        queryParamsHandling: 'merge',
+        replaceUrl: true,
+      });
+    }
+  }
+
   setActiveTab(tab: AdminProductTab): void {
     if (this.activeTab() === tab) return;
     this.activeTab.set(tab);
@@ -310,6 +322,7 @@ export class ProductsComponent implements OnInit {
     this.stockStatusFilter.set('all');
     this.sortColumn.set(null);
     this.currentPage.set(1);
+    this.clearSearchQueryParam();
   }
 
   // --- 4 CHỈ SỐ KPI THỰC TẾ THEO TAB ĐANG CHỌN (ERD Bảng 2.3 product & 2.5 volume) ---
@@ -332,7 +345,9 @@ export class ProductsComponent implements OnInit {
   );
 
   readonly lowStockVariantsCount = computed(() =>
-    this.activeTabItems().reduce((sum, p) => sum + p.lowStockVariantsCount, 0)
+    this.activeTabItems()
+      .filter((p) => p.isActive)
+      .reduce((sum, p) => sum + p.lowStockVariantsCount, 0)
   );
 
   readonly lowStockProductsCount = computed(() =>
