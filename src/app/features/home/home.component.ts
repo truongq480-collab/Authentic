@@ -8,6 +8,7 @@ import { WishlistService } from '../../core/services/wishlist.service';
 import { ApiService } from '../../core/services/api.service';
 import { CustomerReview } from '../../core/models/review.model';
 import { Category } from '../../core/models/category.model';
+import type { Banner } from '../../core/models/banner.model';
 import {
   BestsellerProduct,
   CategorySpotlight,
@@ -59,9 +60,59 @@ export class HomeComponent {
       .subscribe((cats) => {
         this.dbCategories.set(cats || []);
       });
+
+    this.apiService
+      .fetchBanners()
+      .pipe(take(1))
+      .subscribe((banners) => {
+        this.activeBanners.set(banners || []);
+      });
   }
 
   readonly dbCategories = signal<Category[]>([]);
+  readonly activeBanners = signal<Banner[]>([]);
+  readonly activeSliderIndex = signal<number>(0);
+
+  readonly homeSliderBanners = computed<Banner[]>(() =>
+    this.activeBanners().filter((b) => b.position === 'HOME_SLIDER')
+  );
+
+  readonly homeMiddleBanners = computed<Banner[]>(() =>
+    this.activeBanners().filter((b) => b.position === 'HOME_MIDDLE')
+  );
+
+  readonly currentSliderBanner = computed<Banner | null>(() => {
+    const list = this.homeSliderBanners();
+    if (list.length === 0) return null;
+    const idx = ((this.activeSliderIndex() % list.length) + list.length) % list.length;
+    return list[idx];
+  });
+
+  prevSliderBanner(): void {
+    const len = this.homeSliderBanners().length;
+    if (len <= 1) return;
+    this.activeSliderIndex.update((i) => (i - 1 + len) % len);
+  }
+
+  nextSliderBanner(): void {
+    const len = this.homeSliderBanners().length;
+    if (len <= 1) return;
+    this.activeSliderIndex.update((i) => (i + 1) % len);
+  }
+
+  selectSliderBanner(index: number): void {
+    this.activeSliderIndex.set(index);
+  }
+
+  onBannerClick(banner: Banner): void {
+    const url = (banner.linkUrl || '').trim();
+    if (!url) return;
+    if (/^https?:\/\//i.test(url)) {
+      window.open(url, '_blank', 'noopener,noreferrer');
+    } else {
+      this.router.navigateByUrl(url);
+    }
+  }
 
   /** URL ảnh Hero Baccarat 540 chính */
   readonly heroMainImage =

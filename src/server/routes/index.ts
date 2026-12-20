@@ -22,6 +22,7 @@ import { favoriteRouter } from './favorite.routes';
 import { shippingAddressRouter } from './shipping-address.routes';
 import { authRouter } from './auth.routes';
 import { userRouter } from './user.routes';
+import { bannerRouter } from './banner.routes';
 
 const router = Router();
 
@@ -59,5 +60,6 @@ router.use('/favorites', favoriteRouter);
 router.use('/shipping-addresses', shippingAddressRouter);
 router.use('/auth', authRouter);
 router.use('/users', userRouter);
+router.use('/banners', bannerRouter);
 
 export const apiV1Router = router;

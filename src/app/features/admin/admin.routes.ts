@@ -61,6 +61,12 @@ export const ADMIN_ROUTES: Routes = [
       import('./blog-cms/blog-cms.component').then((m) => m.BlogCmsComponent),
   },
   {
+    path: 'banners',
+    title: 'Quản Lý Banner Quảng Cáo • Admin | AUTHENTIC',
+    loadComponent: () =>
+      import('./banners/banners.component').then((m) => m.BannersComponent),
+  },
+  {
     path: 'reviews',
     title: 'Đánh Giá Khách Hàng • Admin | AUTHENTIC',
     loadComponent: () =>

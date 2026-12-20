@@ -11,6 +11,7 @@ import { ApiResponse } from '../../models/api-response.model';
 import { CustomerReview } from '../../models/review.model';
 import { Article } from '../../models/article.model';
 import { Voucher } from '../../models/voucher.model';
+import type { Banner, BannerPosition, SaveBannerPayload } from '../../models/banner.model';
 
 @Injectable({ providedIn: 'root' })
 export class MarketingApiService {
@@ -167,6 +168,62 @@ export class MarketingApiService {
       .delete<ApiResponse<unknown>>(`${environment.apiUrl}/vouchers/${encodeURIComponent(id)}`)
       .pipe(
         map((res) => ({ success: res?.success ?? true })),
+        catchError(() => of({ success: false }))
+      );
+  }
+
+  // --- Banners (ERD Bảng 4.2 `banner`) ---
+  fetchBanners(options?: {
+    position?: BannerPosition;
+    includeInactive?: boolean;
+  }): Observable<Banner[]> {
+    const params = new URLSearchParams();
+    if (options?.position) params.set('position', options.position);
+    if (options?.includeInactive) params.set('includeInactive', 'true');
+    const qs = params.toString();
+    const url = `${environment.apiUrl}/banners${qs ? `?${qs}` : ''}`;
+    return this.http.get<ApiResponse<Banner[]>>(url).pipe(
+      map((res) => res?.data || []),
+      catchError(() => of([]))
+    );
+  }
+
+  createBanner(
+    payload: SaveBannerPayload
+  ): Observable<{ success: boolean; data?: Banner; message?: string }> {
+    return this.http.post<ApiResponse<Banner>>(`${environment.apiUrl}/banners`, payload).pipe(
+      map((res) => ({ success: true, data: res?.data })),
+      catchError((error) =>
+        of({
+          success: false,
+          message: error?.error?.error || 'Không thể tạo banner lúc này.',
+        })
+      )
+    );
+  }
+
+  updateBanner(
+    id: string,
+    payload: Partial<SaveBannerPayload>
+  ): Observable<{ success: boolean; data?: Banner; message?: string }> {
+    return this.http
+      .patch<ApiResponse<Banner>>(`${environment.apiUrl}/banners/${encodeURIComponent(id)}`, payload)
+      .pipe(
+        map((res) => ({ success: true, data: res?.data })),
+        catchError((error) =>
+          of({
+            success: false,
+            message: error?.error?.error || 'Không thể cập nhật banner lúc này.',
+          })
+        )
+      );
+  }
+
+  deleteBanner(id: string): Observable<{ success: boolean; data?: Banner }> {
+    return this.http
+      .delete<ApiResponse<Banner>>(`${environment.apiUrl}/banners/${encodeURIComponent(id)}`)
+      .pipe(
+        map((res) => ({ success: res?.success ?? true, data: res?.data })),
         catchError(() => of({ success: false }))
       );
   }

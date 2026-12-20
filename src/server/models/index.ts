@@ -19,4 +19,4 @@ export * from './payment-method.model';
 export * from './cart.model';
 export * from './favorite.model';
 export * from './shipping-address.model';
-export * from './otp-verification.model';
+export * from './banner.model';

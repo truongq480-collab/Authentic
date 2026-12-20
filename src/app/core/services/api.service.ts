@@ -23,6 +23,7 @@ import type { PaymentMethod } from '../models/payment-method.model';
 import type { CustomerReview } from '../models/review.model';
 import type { Article } from '../models/article.model';
 import type { Voucher } from '../models/voucher.model';
+import type { Banner, BannerPosition, SaveBannerPayload } from '../models/banner.model';
 
 export type { ProductFilter, CreateOrderDto };
 
@@ -158,4 +159,10 @@ export class ApiService {
   createVoucher = (voucher: Partial<Voucher>) => this.marketingApi.createVoucher(voucher);
   updateVoucher = (id: string, voucher: Partial<Voucher>) => this.marketingApi.updateVoucher(id, voucher);
   deleteVoucher = (id: string) => this.marketingApi.deleteVoucher(id);
+  fetchBanners = (options?: { position?: BannerPosition; includeInactive?: boolean }): Observable<Banner[]> =>
+    this.marketingApi.fetchBanners(options);
+  createBanner = (payload: SaveBannerPayload) => this.marketingApi.createBanner(payload);
+  updateBanner = (id: string, payload: Partial<SaveBannerPayload>) =>
+    this.marketingApi.updateBanner(id, payload);
+  deleteBanner = (id: string) => this.marketingApi.deleteBanner(id);
 }

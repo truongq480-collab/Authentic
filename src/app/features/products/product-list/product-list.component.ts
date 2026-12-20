@@ -11,6 +11,7 @@ import { BrandInfo } from '../../../core/models/brand.model';
 import { Category } from '../../../core/models/category.model';
 import { FragranceGroup } from '../../../core/models/fragrance-group.model';
 import { FragranceNote } from '../../../core/models/fragrance.model';
+import type { Banner } from '../../../core/models/banner.model';
 import { isProductMatchSearch } from '../../../core/utils/vietnamese-search.util';
 import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
 import { QuickAddTrayComponent } from '../../../shared/components/quick-add-tray/quick-add-tray.component';
@@ -125,6 +126,7 @@ export class ProductListComponent implements OnInit {
   readonly dbCategories = signal<Category[]>([]);
   readonly fragranceGroups = signal<FragranceGroup[]>([]);
   readonly fragranceNotes = signal<FragranceNote[]>([]);
+  readonly sidebarBanners = signal<Banner[]>([]);
 
   // Danh sách danh mục động từ bảng ERD 2.2 categories (Nam, Nữ, Unisex...)
   readonly categoryList = computed<Category[]>(() => {
@@ -201,6 +203,11 @@ export class ProductListComponent implements OnInit {
       .getFragrances(false)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((notes) => this.fragranceNotes.set(notes || []));
+
+    this.apiService
+      .fetchBanners({ position: 'SIDEBAR' })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((banners) => this.sidebarBanners.set(banners || []));
 
     // Đồng bộ URL query params với state Signals (bảo vệ bộ nhớ qua takeUntilDestroyed)
     this.route.queryParams
