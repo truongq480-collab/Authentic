@@ -20,6 +20,7 @@ import { ApiService } from '../../../../core/services/api.service';
 import { AuthService } from '../../../../core/services/auth.service';
 import { CurrencyVndPipe } from '../../../../shared/pipes/currency-vnd.pipe';
 import { Order, normalizeOrderStatus, isOrderFullyCompleted } from '../../../../core/models/order.model';
+import type { CustomerReview } from '../../../../core/models/review.model';
 import type {
   OrderStatusFilter,
   OrderTrackingStep,
@@ -91,9 +92,11 @@ export class OrdersComponent implements OnInit {
   readonly reviewComment = signal<string>('');
   readonly reviewImageUrl = signal<string>('');
   readonly reviewImages = signal<string[]>([]);
+  readonly editingReviewId = signal<string | null>(null);
   readonly isSubmittingReview = signal<boolean>(false);
   readonly reviewError = signal<string | null>(null);
-  readonly reviewedItemIds = signal<Set<string>>(new Set<string>());
+  readonly userReviewsByDetailId = signal<Map<string, CustomerReview>>(new Map<string, CustomerReview>());
+  readonly reviewedItemIds = computed<Set<string>>(() => new Set(this.userReviewsByDetailId().keys()));
 
   /** Sự kiện sao chép mã hoặc thông báo cho component cha */
   readonly toastNotify = output<string>();
@@ -105,12 +108,16 @@ export class OrdersComponent implements OnInit {
         .getAllReviews()
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe((reviews) => {
-        if (reviews && reviews.length > 0) {
-          const userReviews = reviews.filter((r) => r.userId === user.id && r.orderDetailId);
-          const ids = new Set(userReviews.map((r) => r.orderDetailId!));
-          this.reviewedItemIds.set(ids);
-        }
-      });
+          if (reviews && reviews.length > 0) {
+            const map = new Map<string, CustomerReview>();
+            for (const r of reviews) {
+              if (r.userId === user.id && r.orderDetailId) {
+                map.set(r.orderDetailId, r);
+              }
+            }
+            this.userReviewsByDetailId.set(map);
+          }
+        });
     }
   }
 
@@ -753,10 +760,19 @@ export class OrdersComponent implements OnInit {
       productName: item.name,
       brand: item.brand,
     });
-    this.reviewRating.set(5);
-    this.reviewComment.set('');
+    const existing = this.userReviewsByDetailId().get(item.itemId);
+    if (existing) {
+      this.editingReviewId.set(existing.id);
+      this.reviewRating.set(existing.rating || 5);
+      this.reviewComment.set(existing.comment || '');
+      this.reviewImages.set(Array.isArray(existing.images) ? [...existing.images] : []);
+    } else {
+      this.editingReviewId.set(null);
+      this.reviewRating.set(5);
+      this.reviewComment.set('');
+      this.reviewImages.set([]);
+    }
     this.reviewImageUrl.set('');
-    this.reviewImages.set([]);
     this.reviewError.set(null);
     this.isReviewModalOpen.set(true);
   }
@@ -764,6 +780,7 @@ export class OrdersComponent implements OnInit {
   closeReviewModal(): void {
     this.isReviewModalOpen.set(false);
     this.reviewTarget.set(null);
+    this.editingReviewId.set(null);
     this.reviewError.set(null);
   }
 
@@ -853,6 +870,53 @@ export class OrdersComponent implements OnInit {
     this.isSubmittingReview.set(true);
     this.reviewError.set(null);
 
+    const editId = this.editingReviewId();
+    if (editId) {
+      this.apiService
+        .updateReview(editId, {
+          rating: this.reviewRating(),
+          comment,
+          images: this.reviewImages(),
+        })
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe({
+          next: (res) => {
+            this.isSubmittingReview.set(false);
+            if (res.success) {
+              this.userReviewsByDetailId.update((prev) => {
+                const next = new Map(prev);
+                const old = next.get(target.itemId);
+                next.set(target.itemId, {
+                  ...(old || {
+                    id: editId,
+                    userId: user.id,
+                    userName: user.name || 'Khách hàng Authentic',
+                    productId: target.productId,
+                    orderDetailId: target.itemId,
+                    isActive: true,
+                    createdAt: new Date().toISOString(),
+                  }),
+                  ...(res.data || {}),
+                  rating: this.reviewRating(),
+                  comment,
+                  images: [...this.reviewImages()],
+                });
+                return next;
+              });
+              this.closeReviewModal();
+              this.toastNotify.emit(`Đã cập nhật đánh giá cho "${target.productName}" thành công!`);
+            } else {
+              this.reviewError.set(res.message || 'Không thể cập nhật đánh giá lúc này.');
+            }
+          },
+          error: (err) => {
+            this.isSubmittingReview.set(false);
+            this.reviewError.set(err?.error?.error || 'Đã có lỗi xảy ra khi cập nhật đánh giá.');
+          },
+        });
+      return;
+    }
+
     this.apiService
       .createReview({
         userId: user.id,
@@ -870,14 +934,28 @@ export class OrdersComponent implements OnInit {
         next: (res) => {
           this.isSubmittingReview.set(false);
           if (res.success) {
-            this.reviewedItemIds.update((s) => {
-              const updated = new Set(s);
-              updated.add(target.itemId);
-              return updated;
+            this.userReviewsByDetailId.update((prev) => {
+              const next = new Map(prev);
+              next.set(
+                target.itemId,
+                res.data || {
+                  id: `REV-LOCAL-${Date.now()}`,
+                  userId: user.id,
+                  userName: user.name || 'Khách hàng Authentic',
+                  productId: target.productId,
+                  orderDetailId: target.itemId,
+                  rating: this.reviewRating(),
+                  comment,
+                  images: [...this.reviewImages()],
+                  isActive: true,
+                  createdAt: new Date().toISOString(),
+                }
+              );
+              return next;
             });
             this.closeReviewModal();
             this.toastNotify.emit(
-              `Cảm ơn quý khách! Đánh giá note hương cho "${target.productName}" đã được lưu trữ thành công.`
+              `Cảm ơn quý khách! Đánh giá cho "${target.productName}" đã được lưu thành công.`
             );
           } else {
             this.reviewError.set(res.message || 'Không thể lưu đánh giá lúc này.');

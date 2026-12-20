@@ -977,7 +977,12 @@
   }
 
   &__review-action {
-    margin-top: 2px;
+    margin-top: 4px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
   }
 
   &__review-btn {
@@ -990,13 +995,25 @@
     color: $color-primary;
     background: rgba(184, 134, 11, 0.08);
     border: 1px solid rgba(184, 134, 11, 0.3);
-    border-radius: 2px;
+    border-radius: 0;
     cursor: pointer;
     transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease-out, color 0.2s ease-out, background-color 0.2s ease-out, border-color 0.2s ease-out;
 
     &:hover {
       background: $color-primary;
       color: #ffffff;
+    }
+
+    &--edit {
+      color: $color-obsidian;
+      background: $color-surface-low;
+      border-color: rgba($color-obsidian, 0.18);
+
+      &:hover {
+        background: $color-obsidian;
+        color: #ffffff;
+        border-color: $color-obsidian;
+      }
     }
 
     .material-symbols-outlined {

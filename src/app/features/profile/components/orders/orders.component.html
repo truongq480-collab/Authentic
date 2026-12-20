@@ -290,10 +290,14 @@
                     <span class="material-symbols-outlined" aria-hidden="true">verified</span>
                     <span>Đã đánh giá</span>
                   </span>
+                  <button type="button" class="profile-archive-item__review-btn profile-archive-item__review-btn--edit" (click)="openReviewModal(detail.id, item)">
+                    <span class="material-symbols-outlined" aria-hidden="true">edit</span>
+                    <span>Sửa đánh giá</span>
+                  </button>
                   } @else {
                   <button type="button" class="profile-archive-item__review-btn" (click)="openReviewModal(detail.id, item)">
                     <span class="material-symbols-outlined" aria-hidden="true">rate_review</span>
-                    <span>Đánh giá hương</span>
+                    <span>Đánh giá sản phẩm</span>
                   </button>
                   }
                 </div>
@@ -360,7 +364,7 @@
         <div class="profile-modal__header-left">
           <span class="material-symbols-outlined profile-modal__header-icon" aria-hidden="true">rate_review</span>
           <div>
-            <h3 class="profile-modal__title">Cảm Nhận Khứu Giác Độc Bản</h3>
+            <h3 class="profile-modal__title">{{ editingReviewId() ? 'Chỉnh Sửa Đánh Giá' : 'Đánh Giá Sản Phẩm' }}</h3>
             <p class="profile-modal__subtitle">{{ target.brand }} — {{ target.productName }}</p>
           </div>
         </div>
@@ -477,10 +481,10 @@
           [disabled]="isSubmittingReview() || reviewComment().trim().length < 3">
           @if (isSubmittingReview()) {
             <span class="material-symbols-outlined profile-spinner" aria-hidden="true">progress_activity</span>
-            <span>Đang lưu trữ...</span>
+            <span>Đang lưu...</span>
           } @else {
-            <span class="material-symbols-outlined" aria-hidden="true">verified</span>
-            <span>Gửi Đánh Giá Thẩm Định</span>
+            <span class="material-symbols-outlined" aria-hidden="true">{{ editingReviewId() ? 'save' : 'verified' }}</span>
+            <span>{{ editingReviewId() ? 'Lưu Thay Đổi' : 'Gửi Đánh Giá' }}</span>
           }
         </button>
       </footer>

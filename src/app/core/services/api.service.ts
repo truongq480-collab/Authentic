@@ -143,6 +143,8 @@ export class ApiService {
   getReviewsByProduct = (productId: string): Observable<CustomerReview[]> =>
     this.marketingApi.getReviewsByProduct(productId);
   createReview = (data: Parameters<MarketingApiService['createReview']>[0]) => this.marketingApi.createReview(data);
+  updateReview = (id: string, data: Parameters<MarketingApiService['updateReview']>[1]) =>
+    this.marketingApi.updateReview(id, data);
   getAllReviews = (status?: string): Observable<CustomerReview[]> => this.marketingApi.getAllReviews(status);
   updateReviewStatus = (id: string, status: 'approved' | 'pending' | 'hidden') =>
     this.marketingApi.updateReviewStatus(id, status);

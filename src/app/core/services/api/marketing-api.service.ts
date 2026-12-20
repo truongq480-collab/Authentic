@@ -47,6 +47,24 @@ export class MarketingApiService {
     );
   }
 
+  /** Khách hàng chỉnh sửa đánh giá của chính mình (ERD 3.5: reviews.updated_at & 3.6 review_image) */
+  updateReview(
+    id: string,
+    data: { rating?: number; comment?: string; images?: string[] }
+  ): Observable<{ success: boolean; data?: CustomerReview; message?: string }> {
+    return this.http
+      .put<ApiResponse<CustomerReview>>(`${environment.apiUrl}/reviews/${encodeURIComponent(id)}`, data)
+      .pipe(
+        map((res) => ({ success: true, data: res?.data })),
+        catchError((error) =>
+          of({
+            success: false,
+            message: error?.error?.error || 'Không thể cập nhật đánh giá lúc này.',
+          })
+        )
+      );
+  }
+
   getAllReviews(status?: string): Observable<CustomerReview[]> {
     const url =
       status && status !== 'all'
