@@ -134,7 +134,14 @@ export class HomeComponent {
     this.startAutoSlideTimer();
   }
 
+  isGiftBanner(banner: Banner): boolean {
+    const url = (banner.linkUrl || '').toLowerCase();
+    const title = (banner.title || '').toLowerCase();
+    return url.startsWith('/gifts') || title.includes('quà tặng') || title.includes('discovery');
+  }
+
   isNewArrivalsBanner(banner: Banner, index: number): boolean {
+    if (this.isGiftBanner(banner)) return false;
     if (index === 1) return true;
     const url = (banner.linkUrl || '').toLowerCase();
     const title = (banner.title || '').toLowerCase();
@@ -147,10 +154,12 @@ export class HomeComponent {
   }
 
   getBannerEyebrow(banner: Banner, index: number): string {
+    if (this.isGiftBanner(banner)) return 'BỘ QUÀ TẶNG DISCOVERY';
     return this.isNewArrivalsBanner(banner, index) ? 'SẢN PHẨM MỚI VỀ' : 'CHIẾN DỊCH NỔI BẬT';
   }
 
   getBannerCtaLabel(banner: Banner, index: number): string {
+    if (this.isGiftBanner(banner)) return 'Khám phá bộ quà';
     return this.isNewArrivalsBanner(banner, index) ? 'Mua ngay' : 'Khám phá ngay';
   }
 
