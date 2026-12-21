@@ -77,4 +77,26 @@ describe('media.util — Chuẩn hóa domain & đường dẫn hình ảnh cho A
     ]);
     expect(response.data.nested.image).toBe('http://localhost:4200/images/uploads/banners/b1.webp');
   });
+
+  it('resolveMediaUrlsDeep gọi toJSON() trước khi duyệt để không làm rò rỉ $__ / _doc của Mongoose Document', () => {
+    const fakeMongooseDoc = {
+      $__: { activePaths: {} },
+      $isNew: false,
+      _doc: { id: 'PROD-1', name: 'Test', thumbnail: '/images/test.jpg' },
+      toJSON() {
+        return { id: 'PROD-1', name: 'Test', thumbnail: '/images/test.jpg', isActive: false };
+      },
+    };
+
+    const resolved = resolveMediaUrlsDeep({ success: true, data: fakeMongooseDoc }) as unknown as {
+      success: boolean;
+      data: Record<string, unknown>;
+    };
+
+    expect(resolved.data['$__']).toBeUndefined();
+    expect(resolved.data['_doc']).toBeUndefined();
+    expect(resolved.data['id']).toBe('PROD-1');
+    expect(resolved.data['isActive']).toBe(false);
+    expect(resolved.data['thumbnail']).toBe('http://localhost:4200/images/test.jpg');
+  });
 });

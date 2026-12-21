@@ -140,6 +140,15 @@ export function resolveMediaUrlsDeep<T>(payload: T, seen = new WeakSet<object>()
     return payload.map((item) => resolveMediaUrlsDeep(item, seen)) as unknown as T;
   }
 
+  // Hỗ trợ Mongoose Document (hoặc mọi object có toJSON()) giống hành vi gốc của JSON.stringify
+  const maybeJson = payload as { toJSON?: () => unknown };
+  if (typeof maybeJson.toJSON === 'function') {
+    const plain = maybeJson.toJSON();
+    if (plain !== payload) {
+      return resolveMediaUrlsDeep(plain, seen) as T;
+    }
+  }
+
   const result: Record<string, unknown> = {};
   for (const [key, val] of Object.entries(payload as Record<string, unknown>)) {
     result[key] = resolveMediaUrlsDeep(val, seen);
