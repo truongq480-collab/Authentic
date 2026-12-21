@@ -1,10 +1,13 @@
 import {
   Component,
   ChangeDetectionStrategy,
+  DestroyRef,
+  OnInit,
   inject,
   signal,
   computed,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { NgOptimizedImage } from '@angular/common';
@@ -12,6 +15,7 @@ import { ApiService } from '../../../core/services/api.service';
 import { CartService } from '../../../core/services/cart.service';
 import { WishlistService } from '../../../core/services/wishlist.service';
 import { Product, PerfumeVariant } from '../../../core/models/product.model';
+import { Category } from '../../../core/models/category.model';
 import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
 import { ScrollRevealDirective } from '../../../shared/directives/scroll-reveal.directive';
 import { GIFT_CRAFT_PILLARS, GiftCraftPillar } from '../models/gift-set.model';
@@ -23,12 +27,28 @@ import { GIFT_CRAFT_PILLARS, GiftCraftPillar } from '../models/gift-set.model';
   styleUrl: './gifts-page.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class GiftsPageComponent {
+export class GiftsPageComponent implements OnInit {
   private readonly apiService = inject(ApiService);
   private readonly cartService = inject(CartService);
   private readonly wishlistService = inject(WishlistService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly craftPillars: GiftCraftPillar[] = GIFT_CRAFT_PILLARS;
+  readonly dbCategories = signal<Category[]>([]);
+
+  /** Ảnh banner Bộ Quà Tặng: ưu tiên ảnh quản trị tải lên cho danh mục CAT-COFFRET */
+  readonly giftBannerImage = computed<string>(() => {
+    const catCoffret = this.dbCategories().find((c) => c.id === 'CAT-COFFRET');
+    return catCoffret?.image?.trim() || '/images/promo-trio-authentic.jpg';
+  });
+
+  ngOnInit(): void {
+    this.apiService.fetchProducts().pipe(takeUntilDestroyed(this.destroyRef)).subscribe();
+    this.apiService
+      .getCategories(false)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((cats) => this.dbCategories.set(cats || []));
+  }
 
   /**
    * 100% dữ liệu động lấy trực tiếp từ mục Bộ Quà Tặng Discovery trong Admin

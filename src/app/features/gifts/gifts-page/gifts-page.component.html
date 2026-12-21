@@ -1,55 +1,31 @@
 <div class="gifts-page">
-  <!-- 1. EDITORIAL HERO -->
-  <section class="gifts-hero">
-    <div class="container gifts-hero__grid">
-      <div class="gifts-hero__copy">
-        <nav class="gifts-breadcrumb" aria-label="Đường dẫn">
-          <a routerLink="/" class="gifts-breadcrumb__link">TRANG CHỦ</a>
-          <span class="gifts-breadcrumb__sep">/</span>
-          <span class="gifts-breadcrumb__current">BỘ QUÀ TẶNG</span>
-        </nav>
+  <!-- 1. HERO BANNER BỘ QUÀ TẶNG (ĐỒNG BỘ CHIỀU NGANG & PHONG CÁCH BANNER TRANG CHỦ) -->
+  <section class="gifts-banner" aria-label="Banner Bộ Quà Tặng Discovery">
+    <div class="container">
+      <div class="gifts-banner__stage">
+        <img [src]="giftBannerImage()" alt="Bộ quà tặng Discovery Set Authentic Atelier"
+          class="gifts-banner__img" />
+        <div class="gifts-banner__scrim" aria-hidden="true"></div>
 
-        <p class="gifts-hero__eyebrow">BỘ QUÀ TẶNG NƯỚC HOA • SET QUÀ TẶNG & MẪU THỬ</p>
-        <h1 class="gifts-hero__title">Nghệ Thuật Trao Hương</h1>
-        <p class="gifts-hero__lead">
-          Tuyển tập các bộ quà tặng Discovery Set &amp; Gift Coffret chính hãng được bảo quản tại
-          salon, đi kèm hộp cứng lót nhung, niêm phong sáp đỏ và thiệp chúc viết tay mực nâu đồng.
-        </p>
+        <div class="gifts-banner__content">
+          <nav class="gifts-banner__breadcrumb" aria-label="Đường dẫn">
+            <a routerLink="/" class="gifts-banner__crumb-link">TRANG CHỦ</a>
+            <span class="gifts-banner__crumb-sep" aria-hidden="true">/</span>
+            <span class="gifts-banner__crumb-current">BỘ QUÀ TẶNG</span>
+          </nav>
 
-        <div class="gifts-hero__actions">
-          <button type="button" class="gifts-btn gifts-btn--primary" (click)="scrollToCatalog()">
-            <span>Khám Phá {{ giftProducts().length }} Bộ Quà Tặng</span>
-            <span class="material-symbols-outlined" aria-hidden="true">arrow_downward</span>
-          </button>
-          <a routerLink="/products" class="gifts-btn gifts-btn--outline">
-            <span>Xem Nước Hoa Lẻ</span>
-          </a>
-        </div>
+          <span class="gifts-banner__eyebrow">BỘ QUÀ TẶNG NƯỚC HOA • DISCOVERY SETS</span>
+          <h1 class="gifts-banner__title">Nghệ Thuật Trao Hương</h1>
 
-        <dl class="gifts-hero__facts">
-          <div class="gifts-hero__fact">
-            <dt>Miễn phí hộp sơn mài</dt>
-            <dd>Cho đơn hàng từ 1.500.000₫</dd>
+          <div class="gifts-banner__actions">
+            <button type="button" class="gifts-banner__cta gifts-banner__cta--primary" (click)="scrollToCatalog()">
+              <span>Khám Phá {{ giftProducts().length }} Bộ Quà Tặng</span>
+              <span class="material-symbols-outlined" aria-hidden="true">arrow_downward</span>
+            </button>
+            <a routerLink="/products" class="gifts-banner__cta gifts-banner__cta--outline">
+              <span>Xem Nước Hoa Lẻ</span>
+            </a>
           </div>
-          <div class="gifts-hero__fact">
-            <dt>Thiệp viết tay</dt>
-            <dd>Giấy mỹ thuật 350gsm miễn phí</dd>
-          </div>
-          <div class="gifts-hero__fact">
-            <dt>Giao lạnh 2 giờ</dt>
-            <dd>Nội thành TP.HCM &amp; Hà Nội</dd>
-          </div>
-        </dl>
-      </div>
-
-      <div class="gifts-hero__media">
-        <div class="gifts-hero__frame">
-          <img ngSrc="/images/promo-trio-authentic.jpg" alt="Bộ quà tặng Discovery Set Authentic Atelier" width="820"
-            height="640" priority class="gifts-hero__img" />
-        </div>
-        <div class="gifts-hero__caption">
-          <span class="gifts-hero__caption-label">BỘ SƯU TẬP QUÀ TẶNG</span>
-          <span class="gifts-hero__caption-detail">Chính hãng 100% • Đóng gói quà tặng chuẩn Atelier</span>
         </div>
       </div>
     </div>
@@ -61,12 +37,8 @@
       <header class="gifts-section__head">
         <div>
           <p class="gifts-section__eyebrow">BỘ SƯU TẬP DISCOVERY SETS</p>
-          <h2 class="gifts-section__title">Bộ Quà Tặng Hiện Có ({{ filteredGiftProducts().length }})</h2>
+          <h2 class="gifts-section__title">Bộ Quà Tặng Hiện Có </h2>
         </div>
-        <p class="gifts-section__sub">
-          Mỗi bộ quà đều có sẵn nhiều quy cách hộp; chọn quy cách mong muốn và thêm trực tiếp vào
-          giỏ hàng để nhận kèm gói quà và thiệp viết tay.
-        </p>
       </header>
 
       <!-- Thanh tìm kiếm, lọc thương hiệu & sắp xếp -->
@@ -194,28 +166,6 @@
         }
       </div>
       }
-    </div>
-  </section>
-
-  <!-- 3. QUY CHUẨN CHẾ TÁC HỘP QUÀ TẠI SALON -->
-  <section class="gifts-section gifts-section--tinted gifts-craft" appScrollReveal>
-    <div class="container">
-      <header class="gifts-section__head gifts-section__head--compact">
-        <div>
-          <p class="gifts-section__eyebrow">ĐÓNG GÓI CHỈN CHU</p>
-          <h2 class="gifts-section__title">Tiêu Chuẩn Đóng Gói Quà Tặng</h2>
-        </div>
-      </header>
-
-      <div class="gifts-craft__grid">
-        @for (pillar of craftPillars; track pillar.index) {
-        <article class="gifts-craft__item">
-          <span class="gifts-craft__num">{{ pillar.index }}</span>
-          <h3 class="gifts-craft__title">{{ pillar.title }}</h3>
-          <p class="gifts-craft__desc">{{ pillar.description }}</p>
-        </article>
-        }
-      </div>
     </div>
   </section>
 </div>
