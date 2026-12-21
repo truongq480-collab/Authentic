@@ -28,6 +28,9 @@ export class ProductCardComponent {
   /** Hiển thị nút tim yêu thích */
   readonly showFavorite = input<boolean>(true);
 
+  /** Hiển thị nhãn lượt mua thực tế ngay dưới nút tim */
+  readonly showSoldCount = input<boolean>(false);
+
   /** Tooltip tùy chỉnh cho nút tim (VD: 'Xóa khỏi danh sách yêu thích') */
   readonly favoriteTitle = input<string>('');
 
@@ -56,6 +59,8 @@ export class ProductCardComponent {
   });
 
   readonly primaryBadge = computed<string>(() => this.product().concentration || 'EDP');
+
+  readonly soldCount = computed<number>(() => Math.max(0, Number(this.product().soldCount) || 0));
 
   readonly activeVariants = computed<PerfumeVariant[]>(() =>
     (this.product().variants || []).filter((v) => v.isActive !== false)

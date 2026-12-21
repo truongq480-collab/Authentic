@@ -22,19 +22,29 @@
       }
     </div>
 
-    <!-- Nút Yêu thích góc trên phải -->
-    @if (showFavorite()) {
-    <button type="button" class="product-card__wishlist-btn"
-      [class.product-card__wishlist-btn--active]="isFavorite()"
-      (click)="onFavoriteClick($event)"
-      [title]="favoriteAriaLabel()"
-      [attr.aria-label]="favoriteAriaLabel()">
-      <span class="material-symbols-outlined"
-        [style.fontVariationSettings]="isFavorite() ? '\'FILL\' 1' : '\'FILL\' 0'"
-        aria-hidden="true">
-        favorite
+    <!-- Nút Yêu thích & Lượt mua góc trên phải -->
+    @if (showFavorite() || showSoldCount()) {
+    <div class="product-card__top-right">
+      @if (showFavorite()) {
+      <button type="button" class="product-card__wishlist-btn"
+        [class.product-card__wishlist-btn--active]="isFavorite()"
+        (click)="onFavoriteClick($event)"
+        [title]="favoriteAriaLabel()"
+        [attr.aria-label]="favoriteAriaLabel()">
+        <span class="material-symbols-outlined"
+          [style.fontVariationSettings]="isFavorite() ? '\'FILL\' 1' : '\'FILL\' 0'"
+          aria-hidden="true">
+          favorite
+        </span>
+      </button>
+      }
+
+      @if (showSoldCount()) {
+      <span class="product-card__sold-pill" [attr.aria-label]="'Đã bán ' + soldCount() + ' lượt'">
+        Đã bán {{ soldCount() }}
       </span>
-    </button>
+      }
+    </div>
     }
 
     <!-- Khay chọn nhanh dung tích khi hover -->

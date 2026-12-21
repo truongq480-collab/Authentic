@@ -229,8 +229,9 @@
       <!-- Thẻ sản phẩm dùng chung (ProductCardComponent) -->
       <div class="bestsellers__grid">
         @for (item of filteredBestsellerProducts(); track item.id) {
-        <app-product-card [product]="item" [isFavorite]="isFavorite(item.id)" (cardClick)="onProductCardClick($event)"
-          (addToCart)="onProductCardAddToCart($event)" (favoriteToggle)="onProductCardFavoriteToggle($event)" />
+        <app-product-card [product]="item" [isFavorite]="isFavorite(item.id)" [showSoldCount]="true"
+          (cardClick)="onProductCardClick($event)" (addToCart)="onProductCardAddToCart($event)"
+          (favoriteToggle)="onProductCardFavoriteToggle($event)" />
         } @empty {
         <div class="bestsellers__empty col-span-full py-12 text-center text-stone-500">
           <p>Đang đồng bộ danh mục nước hoa từ máy chủ...</p>
