@@ -9,6 +9,8 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "test:api": "vitest run --pool=threads --maxWorkers=1",
+    "db:export": "node scripts/db-export.mjs",
+    "db:import": "node scripts/db-import.mjs",
     "check:budget": "node scripts/check-token-budget.mjs",
     "serve:ssr:Authentic": "node dist/Authentic/server/server.mjs"
   },
