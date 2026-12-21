@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, inject, signal, computed } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject, signal, computed, DestroyRef } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { NgOptimizedImage, DatePipe } from '@angular/common';
 import { take } from 'rxjs';
@@ -44,6 +44,7 @@ export class HomeComponent {
   private readonly cartService = inject(CartService);
   private readonly wishlistService = inject(WishlistService);
   private readonly apiService = inject(ApiService);
+  private readonly destroyRef = inject(DestroyRef);
 
   constructor() {
     // Tải đánh giá đã duyệt (Bảng 3.5 & 3.6 ERD) và danh mục giới tính (Bảng 2.2 ERD) từ MongoDB
@@ -67,11 +68,22 @@ export class HomeComponent {
       .subscribe((banners) => {
         this.activeBanners.set(banners || []);
       });
+
+    // Tự động chuyển slide Hero Banner mỗi 5 giây (tạm dừng khi rê chuột vào)
+    if (typeof window !== 'undefined') {
+      const timerId = window.setInterval(() => {
+        if (!this.isSliderPaused() && this.homeSliderBanners().length > 1) {
+          this.nextSliderBanner();
+        }
+      }, 5000);
+      this.destroyRef.onDestroy(() => window.clearInterval(timerId));
+    }
   }
 
   readonly dbCategories = signal<Category[]>([]);
   readonly activeBanners = signal<Banner[]>([]);
   readonly activeSliderIndex = signal<number>(0);
+  readonly isSliderPaused = signal<boolean>(false);
 
   readonly homeSliderBanners = computed<Banner[]>(() =>
     this.activeBanners().filter((b) => b.position === 'HOME_SLIDER')

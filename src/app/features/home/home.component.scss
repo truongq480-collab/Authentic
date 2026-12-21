@@ -2668,137 +2668,171 @@
 
 
 // ==============================================================================
-// BANNER QUẢNG CÁO ĐỘNG (ERD Bảng 4.2: HOME_SLIDER & HOME_MIDDLE)
+// HERO BANNER SLIDER TOÀN KHUNG (ERD Bảng 4.2: HOME_SLIDER) & HOME_MIDDLE
 // ==============================================================================
-.home-banner-slider {
-  padding: 28px 0 12px;
+.hero-banner-slider {
+  width: 100%;
+  background-color: $color-obsidian;
 
-  &__frame {
+  &__stage {
     position: relative;
     width: 100%;
-    height: 300px;
+    height: 520px;
     overflow: hidden;
-    background-color: $color-obsidian;
-    border: 1px solid rgba($color-obsidian, 0.1);
+    display: flex;
+    align-items: center;
+
+    @media (max-width: 1024px) {
+      height: 440px;
+    }
 
     @media (max-width: 767px) {
-      height: 220px;
-    }
-  }
-
-  &__media-btn {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    display: block;
-    padding: 0;
-    border: none;
-    background: none;
-    text-align: left;
-    cursor: pointer;
-
-    &:hover .home-banner-slider__img {
-      transform: scale(1.03);
+      height: 360px;
     }
   }
 
   &__img {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    object-position: center;
+    transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  &__caption {
+  &__scrim {
     position: absolute;
     inset: 0;
-    background: linear-gradient(90deg, rgba(22, 20, 18, 0.82) 0%, rgba(22, 20, 18, 0.35) 55%, transparent 100%);
-    padding: 36px 48px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 10px;
-
-    @media (max-width: 767px) {
-      padding: 24px;
-    }
+    background: linear-gradient(
+      90deg,
+      rgba(22, 20, 18, 0.84) 0%,
+      rgba(22, 20, 18, 0.48) 52%,
+      rgba(22, 20, 18, 0.14) 100%
+    );
+    pointer-events: none;
   }
 
-  &__kicker {
+  &__content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    padding-top: 12px;
+    padding-bottom: 24px;
+  }
+
+  &__eyebrow {
     font-family: $font-sans;
     font-size: 11px;
     font-weight: 700;
-    letter-spacing: 0.16em;
+    letter-spacing: 0.18em;
     color: $color-gold-light;
     text-transform: uppercase;
   }
 
   &__title {
     font-family: $font-serif;
-    font-size: clamp(1.5rem, 2.5vw, 2.25rem);
+    font-size: clamp(2rem, 3.8vw, 3.25rem);
     font-weight: 600;
+    line-height: 1.15;
     color: #ffffff;
-    max-width: 560px;
-    line-height: 1.2;
+    max-width: 680px;
     margin: 0;
+    text-wrap: balance;
+  }
+
+  &__actions {
+    margin-top: 8px;
   }
 
   &__cta {
     display: inline-flex;
     align-items: center;
-    width: fit-content;
-    margin-top: 4px;
-    padding: 9px 18px;
+    gap: 10px;
+    padding: 13px 26px;
     background-color: $color-primary;
     color: #ffffff;
+    border: 1px solid $color-primary;
     font-family: $font-sans;
-    font-size: 11.5px;
+    font-size: 12px;
     font-weight: 600;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+
+    &:hover {
+      background-color: $color-primary-dark;
+      border-color: $color-primary-dark;
+    }
+
+    &:active {
+      transform: scale(0.97);
+    }
   }
 
   &__nav {
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
-    width: 38px;
-    height: 38px;
-    background-color: rgba(253, 251, 247, 0.9);
-    color: $color-obsidian;
-    border: 1px solid rgba($color-obsidian, 0.14);
-    font-size: 22px;
+    z-index: 3;
+    width: 44px;
+    height: 44px;
+    background-color: rgba(253, 251, 247, 0.14);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.32);
+    font-size: 26px;
     line-height: 1;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
+    transition: background-color 0.18s ease, color 0.18s ease;
 
-    &--prev { left: 16px; }
-    &--next { right: 16px; }
+    &--prev { left: 20px; }
+    &--next { right: 20px; }
 
     &:hover {
-      background-color: $color-obsidian;
-      color: #ffffff;
+      background-color: #ffffff;
+      color: $color-obsidian;
+    }
+
+    @media (max-width: 767px) {
+      width: 36px;
+      height: 36px;
+      font-size: 20px;
+      &--prev { left: 10px; }
+      &--next { right: 10px; }
     }
   }
 
-  &__dots {
+  &__dots-wrap {
     position: absolute;
-    bottom: 14px;
-    right: 24px;
+    left: 0;
+    right: 0;
+    bottom: 24px;
+    z-index: 3;
+  }
+
+  &__dots {
     display: flex;
-    gap: 8px;
+    align-items: center;
+    gap: 10px;
   }
 
   &__dot {
-    width: 24px;
+    width: 32px;
     height: 3px;
-    background-color: rgba(255, 255, 255, 0.45);
+    background-color: rgba(255, 255, 255, 0.38);
     border: none;
     cursor: pointer;
+    transition: background-color 0.2s ease, width 0.2s ease;
 
     &--active {
+      width: 48px;
       background-color: #ffffff;
     }
   }

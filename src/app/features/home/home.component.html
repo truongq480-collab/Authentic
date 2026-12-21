@@ -13,8 +13,53 @@
   }
 
   <!-- ========================================================================= -->
-  <!-- 1. HERO SECTION WITH EDITORIAL ASYMMETRY                                  -->
+  <!-- 1. HERO BANNER SLIDER (ERD 4.2: HOME_SLIDER) & EDITORIAL HERO FALLBACK    -->
   <!-- ========================================================================= -->
+  @if (currentSliderBanner(); as slide) {
+  <section class="hero-banner-slider" aria-label="Banner chiến dịch nổi bật">
+    <div class="hero-banner-slider__stage" (mouseenter)="isSliderPaused.set(true)"
+      (mouseleave)="isSliderPaused.set(false)">
+      <img [src]="slide.image" [alt]="slide.title" class="hero-banner-slider__img" />
+      <div class="hero-banner-slider__scrim" aria-hidden="true"></div>
+
+      <div class="container hero-banner-slider__content">
+        <span class="hero-banner-slider__eyebrow">CHIẾN DỊCH NỔI BẬT</span>
+        <h1 class="hero-banner-slider__title">{{ slide.title }}</h1>
+
+        @if (slide.linkUrl) {
+        <div class="hero-banner-slider__actions">
+          <button type="button" class="hero-banner-slider__cta" (click)="onBannerClick(slide)">
+            <span>Khám phá ngay</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"
+              aria-hidden="true">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </button>
+        </div>
+        }
+      </div>
+
+      @if (homeSliderBanners().length > 1) {
+      <button type="button" class="hero-banner-slider__nav hero-banner-slider__nav--prev"
+        (click)="prevSliderBanner()" aria-label="Banner trước">&lsaquo;</button>
+      <button type="button" class="hero-banner-slider__nav hero-banner-slider__nav--next"
+        (click)="nextSliderBanner()" aria-label="Banner tiếp theo">&rsaquo;</button>
+
+      <div class="container hero-banner-slider__dots-wrap">
+        <div class="hero-banner-slider__dots" role="tablist" aria-label="Chọn banner hiển thị">
+          @for (b of homeSliderBanners(); track b.id; let i = $index) {
+          <button type="button" class="hero-banner-slider__dot"
+            [class.hero-banner-slider__dot--active]="currentSliderBanner()?.id === b.id"
+            (click)="selectSliderBanner(i)" [attr.aria-label]="'Xem banner ' + (i + 1)"
+            [attr.aria-selected]="currentSliderBanner()?.id === b.id" role="tab"></button>
+          }
+        </div>
+      </div>
+      }
+    </div>
+  </section>
+  } @else {
   <section class="editorial-hero">
     <div class="container editorial-hero__inner">
       <div class="editorial-hero__grid">
@@ -22,7 +67,7 @@
         <div class="editorial-hero__statement">
           <h1 class="editorial-hero__title">
             Thưởng Hương <br />
-            Không Mua Mù.
+            Không Mua Mù
           </h1>
 
           <p class="editorial-hero__desc">
@@ -100,48 +145,7 @@
       </div>
     </div>
   </section>
-
-  <!-- ========================================================================= -->
-  <!-- 1.5. BANNER SLIDER CHIẾN DỊCH (ERD Bảng 4.2: position = HOME_SLIDER)      -->
-  <!-- ========================================================================= -->
-  @if (currentSliderBanner(); as slide) {
-  <section class="home-banner-slider" aria-label="Banner chiến dịch nổi bật">
-    <div class="container">
-      <div class="home-banner-slider__frame">
-        <button type="button" class="home-banner-slider__media-btn" (click)="onBannerClick(slide)"
-          [attr.aria-label]="slide.title">
-          <img [src]="slide.image" [alt]="slide.title" class="home-banner-slider__img" loading="lazy" />
-          <div class="home-banner-slider__caption">
-            <span class="home-banner-slider__kicker">CHIẾN DỊCH NỔI BẬT</span>
-            <h2 class="home-banner-slider__title">{{ slide.title }}</h2>
-            @if (slide.linkUrl) {
-            <span class="home-banner-slider__cta">Khám phá ngay &rarr;</span>
-            }
-          </div>
-        </button>
-
-        @if (homeSliderBanners().length > 1) {
-        <button type="button" class="home-banner-slider__nav home-banner-slider__nav--prev"
-          aria-label="Banner trước" (click)="prevSliderBanner()">
-          ‹
-        </button>
-        <button type="button" class="home-banner-slider__nav home-banner-slider__nav--next"
-          aria-label="Banner tiếp theo" (click)="nextSliderBanner()">
-          ›
-        </button>
-        <div class="home-banner-slider__dots" role="tablist" aria-label="Chọn banner">
-          @for (b of homeSliderBanners(); track b.id; let idx = $index) {
-          <button type="button" class="home-banner-slider__dot"
-            [class.home-banner-slider__dot--active]="idx === (activeSliderIndex() % homeSliderBanners().length)"
-            [attr.aria-label]="'Banner ' + (idx + 1)" (click)="selectSliderBanner(idx)"></button>
-          }
-        </div>
-        }
-      </div>
-    </div>
-  </section>
   }
-
   <!-- ========================================================================= -->
   <!-- 2. DANH MỤC NỔI BẬT (CATEGORIES SPOTLIGHT)                                -->
   <!-- ========================================================================= -->
@@ -306,33 +310,6 @@
       </div>
     </div>
   </section>
-
-  <!-- ========================================================================= -->
-  <!-- 3.5. BANNER GIỮA TRANG (ERD Bảng 4.2: position = HOME_MIDDLE)             -->
-  <!-- ========================================================================= -->
-  @if (homeMiddleBanners().length > 0) {
-  <section class="home-banner-middle" aria-label="Banner chiến dịch giữa trang">
-    <div class="container">
-      <div class="home-banner-middle__grid"
-        [class.home-banner-middle__grid--single]="homeMiddleBanners().length === 1">
-        @for (mb of homeMiddleBanners(); track mb.id) {
-        <button type="button" class="home-banner-middle__card" (click)="onBannerClick(mb)"
-          [attr.aria-label]="mb.title">
-          <img [src]="mb.image" [alt]="mb.title" class="home-banner-middle__img" loading="lazy" />
-          <div class="home-banner-middle__overlay">
-            <span class="home-banner-middle__kicker">ƯU ĐÃI ĐỘC QUYỀN</span>
-            <h3 class="home-banner-middle__title">{{ mb.title }}</h3>
-            @if (mb.linkUrl) {
-            <span class="home-banner-middle__cta">Xem chi tiết &rarr;</span>
-            }
-          </div>
-        </button>
-        }
-      </div>
-    </div>
-  </section>
-  }
-
   <!-- ========================================================================= -->
   <!-- 4. THƯƠNG HIỆU NỔI BẬT (FEATURED BRANDS)                                   -->
   <!-- ========================================================================= -->
