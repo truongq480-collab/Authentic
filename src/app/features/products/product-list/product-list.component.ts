@@ -116,7 +116,7 @@ export class ProductListComponent implements OnInit {
 
   // Pagination signals
   readonly currentPage = signal<number>(1);
-  readonly pageSize = signal<number>(9);
+  readonly pageSize = signal<number>(12);
 
   // UI state signals
   readonly isFilterDrawerOpen = signal<boolean>(false);
@@ -188,6 +188,12 @@ export class ProductListComponent implements OnInit {
   });
 
   ngOnInit(): void {
+    // Luôn đồng bộ danh sách sản phẩm mới nhất từ MongoDB khi mở trang Sản phẩm
+    this.apiService
+      .fetchProducts()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe();
+
     // Nạp danh mục sản phẩm (ERD 2.2), Nhóm hương (ERD 2.7) & Nốt hương (ERD 2.6) từ MongoDB
     this.apiService
       .getCategories(false)
