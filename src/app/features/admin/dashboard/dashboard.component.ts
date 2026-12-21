@@ -61,6 +61,9 @@ export interface RecentOrderTask {
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '(document:keydown.escape)': 'closeOrderDetail()',
+  },
 })
 export class DashboardComponent implements OnInit {
   private readonly apiService = inject(ApiService);
@@ -75,6 +78,110 @@ export class DashboardComponent implements OnInit {
 
   /** ID đơn hàng đang gửi yêu cầu xác nhận lên backend (chống bấm đúp) */
   readonly confirmingOrderId = signal<string | null>(null);
+
+  /** ID đơn hàng đang mở xem chi tiết ngay trên Dashboard */
+  readonly selectedOrderDetailId = signal<string | null>(null);
+
+  /** ViewModel chi tiết đơn hàng mở trực tiếp trong Slide-over Drawer trên Dashboard */
+  readonly selectedOrderDetail = computed(() => {
+    const id = this.selectedOrderDetailId();
+    if (!id) return null;
+    const order = (this.apiService.orders() || []).find((o) => o.id === id);
+    if (!order) return null;
+
+    const confirmedIds = this.confirmedOrderIds();
+    const rawStatus = confirmedIds.includes(order.id) ? 'CONFIRMED' : (order.status as string);
+    let statusLabel = 'Chờ xác nhận';
+    let statusTone: 'error' | 'primary' | 'neutral' = 'error';
+    if (rawStatus === 'COMPLETED') {
+      statusLabel = 'Hoàn tất';
+      statusTone = 'neutral';
+    } else if (rawStatus === 'SHIPPING' || rawStatus === 'DECANTED_COMPLETED') {
+      statusLabel = 'Đang giao hàng';
+      statusTone = 'primary';
+    } else if (rawStatus === 'CONFIRMED' || rawStatus === 'DECANTING') {
+      statusLabel = 'Đã xác nhận';
+      statusTone = 'primary';
+    } else if (rawStatus === 'CANCELLED') {
+      statusLabel = 'Đã hủy';
+      statusTone = 'neutral';
+    }
+
+    const paymentStatusLabel =
+      order.paymentStatus === 'PAID'
+        ? 'Đã thanh toán'
+        : order.paymentStatus === 'REFUNDED'
+          ? 'Đã hoàn tiền'
+          : 'Chưa thanh toán';
+
+    const pmRaw = (order.paymentMethod || 'COD').toUpperCase();
+    const paymentMethodLabel =
+      pmRaw === 'COD'
+        ? 'COD (Tiền mặt khi nhận)'
+        : pmRaw === 'VIETQR'
+          ? 'Chuyển khoản VietQR'
+          : pmRaw === 'MOMO'
+            ? 'Ví MoMo'
+            : pmRaw === 'VNPAY'
+              ? 'VNPay'
+              : pmRaw === 'CARD'
+                ? 'Thẻ ngân hàng'
+                : pmRaw === 'CASH'
+                  ? 'Tiền mặt tại quầy'
+                  : order.paymentMethod || 'COD';
+
+    const catalog = this.apiService.products() || [];
+    const items = (order.items || []).map((it, idx) => {
+      const matched = catalog.find(
+        (p) =>
+          p.id === it.productId ||
+          p.name.trim().toLowerCase() === (it.productName || '').trim().toLowerCase()
+      );
+      const unitPrice = Number(it.priceAtPurchase ?? it.unitPrice) || 0;
+      const qty = Number(it.quantity) || 1;
+      return {
+        id: it.itemId || `${order.id}-item-${idx + 1}`,
+        productName: it.productName,
+        brand: it.brand || matched?.brand || 'Authentic',
+        volumeMl: it.volumeMl,
+        isDecant: it.isDecant !== false && it.volumeMl < 50,
+        quantity: qty,
+        unitPrice,
+        totalPrice: Number(it.totalPrice) || unitPrice * qty,
+        image: it.image || matched?.thumbnail || matched?.images?.[0] || '',
+      };
+    });
+
+    const createdAtFormatted = order.createdAt
+      ? `${new Date(order.createdAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })} · ${new Date(order.createdAt).toLocaleDateString('vi-VN')}`
+      : 'Mới đặt';
+
+    return {
+      id: order.id,
+      orderCode: order.orderCode || order.id,
+      status: rawStatus,
+      statusLabel,
+      statusTone,
+      canQuickConfirm: rawStatus === 'PENDING' || rawStatus === 'PENDING_DECANT',
+      paymentStatus: order.paymentStatus || 'UNPAID',
+      paymentStatusLabel,
+      paymentMethodLabel,
+      createdAtFormatted,
+      receiverName: order.customer?.name || 'Khách hàng',
+      receiverPhone: order.customer?.phone || '—',
+      receiverEmail: order.customer?.email || '',
+      shippingAddress: order.customer?.shippingAddress || 'Nhận trực tiếp tại cửa hàng',
+      customerNote: order.customer?.customerNote || '',
+      trackingNumber: order.trackingNumber || '',
+      cancelReason: order.cancelReason || '',
+      voucherCode: order.voucherCode || '',
+      subtotal: Number(order.subtotal) || items.reduce((s, i) => s + i.totalPrice, 0),
+      discountAmount: Number(order.discountAmount) || 0,
+      shippingFee: Number(order.shippingFee) || 0,
+      finalTotal: Number(order.finalTotal) || 0,
+      items,
+    };
+  });
 
   // Bộ lọc kỳ thời gian
   readonly activeTimeRange = signal<TimeRangeFilter>('month');
@@ -736,6 +843,34 @@ export class DashboardComponent implements OnInit {
 
   setTimeRange(range: TimeRangeFilter): void {
     this.activeTimeRange.set(range);
+  }
+
+  openOrderDetail(orderId: string): void {
+    this.selectedOrderDetailId.set(orderId);
+  }
+
+  closeOrderDetail(): void {
+    this.selectedOrderDetailId.set(null);
+  }
+
+  confirmSelectedOrderDetail(): void {
+    const detail = this.selectedOrderDetail();
+    if (!detail || !detail.canQuickConfirm) return;
+    this.confirmOrderQuick({
+      id: detail.id,
+      orderCode: detail.orderCode,
+      receiverName: detail.receiverName,
+      receiverPhone: detail.receiverPhone,
+      status: detail.status,
+      statusLabel: detail.statusLabel,
+      paymentStatus: detail.paymentStatus,
+      paymentStatusLabel: detail.paymentStatusLabel,
+      itemsSummary: '',
+      totalQuantity: detail.items.reduce((s, i) => s + i.quantity, 0),
+      totalAmount: detail.finalTotal,
+      createdDate: detail.createdAtFormatted,
+      tone: detail.statusTone,
+    });
   }
 
   /**

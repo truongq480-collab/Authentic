@@ -297,10 +297,11 @@
                                     {{ confirmingOrderId() === task.id ? 'Đang xác nhận...' : 'Xác nhận đơn' }}
                                 </button>
                                 }
-                                <a routerLink="/admin/orders" [queryParams]="{ orderId: task.id }"
-                                    class="admin-dashboard__task-btn admin-dashboard__task-btn--secondary">
+                                <button type="button"
+                                    class="admin-dashboard__task-btn admin-dashboard__task-btn--secondary"
+                                    (click)="openOrderDetail(task.id)">
                                     Chi tiết đơn hàng
-                                </a>
+                                </button>
                             </div>
                         </div>
                     </article>
@@ -697,4 +698,163 @@
             </div>
         </div>
     </section>
+
+    <!-- Slide-over Chi Tiết Đơn Hàng ngay trên Dashboard -->
+    @if (selectedOrderDetail(); as detail) {
+    <div class="admin-dashboard__drawer-backdrop" (click)="closeOrderDetail()" role="presentation">
+        <aside class="admin-dashboard__drawer" role="dialog" aria-modal="true"
+            aria-labelledby="dashboardOrderDetailTitle" (click)="$event.stopPropagation()">
+            <header class="admin-dashboard__drawer-header">
+                <div class="admin-dashboard__drawer-title-group">
+                    <span class="admin-dashboard__drawer-eyebrow font-label">CHI TIẾT ĐƠN HÀNG</span>
+                    <h2 id="dashboardOrderDetailTitle" class="admin-dashboard__drawer-title font-headline">
+                        #{{ detail.orderCode }}
+                    </h2>
+                    <div class="admin-dashboard__drawer-badges">
+                        <span class="admin-dashboard__status-pill"
+                            [class.admin-dashboard__status-pill--error]="detail.statusTone === 'error'"
+                            [class.admin-dashboard__status-pill--warning]="detail.paymentStatus !== 'PAID' && detail.statusTone !== 'error'">
+                            {{ detail.statusLabel }}
+                        </span>
+                        <span class="admin-dashboard__status-pill"
+                            [class.admin-dashboard__status-pill--warning]="detail.paymentStatus !== 'PAID'">
+                            {{ detail.paymentStatusLabel }}
+                        </span>
+                        <span class="admin-dashboard__drawer-time font-mono">{{ detail.createdAtFormatted }}</span>
+                    </div>
+                </div>
+                <button type="button" class="admin-dashboard__drawer-close" (click)="closeOrderDetail()"
+                    aria-label="Đóng chi tiết đơn hàng">
+                    <span class="material-symbols-outlined" aria-hidden="true">close</span>
+                </button>
+            </header>
+
+            <div class="admin-dashboard__drawer-body">
+                <!-- Thông tin người nhận & giao hàng -->
+                <section class="admin-dashboard__drawer-section">
+                    <h3 class="admin-dashboard__drawer-section-title font-label">Khách Hàng &amp; Giao Hàng</h3>
+                    <div class="admin-dashboard__drawer-info-grid">
+                        <div class="admin-dashboard__drawer-info-row">
+                            <span class="admin-dashboard__drawer-info-label">Người nhận</span>
+                            <strong class="admin-dashboard__drawer-info-val">{{ detail.receiverName }}</strong>
+                        </div>
+                        <div class="admin-dashboard__drawer-info-row">
+                            <span class="admin-dashboard__drawer-info-label">Số điện thoại</span>
+                            <span class="admin-dashboard__drawer-info-val font-mono">{{ detail.receiverPhone }}</span>
+                        </div>
+                        @if (detail.receiverEmail) {
+                        <div class="admin-dashboard__drawer-info-row">
+                            <span class="admin-dashboard__drawer-info-label">Email</span>
+                            <span class="admin-dashboard__drawer-info-val">{{ detail.receiverEmail }}</span>
+                        </div>
+                        }
+                        <div class="admin-dashboard__drawer-info-row">
+                            <span class="admin-dashboard__drawer-info-label">Địa chỉ giao</span>
+                            <span class="admin-dashboard__drawer-info-val">{{ detail.shippingAddress }}</span>
+                        </div>
+                        <div class="admin-dashboard__drawer-info-row">
+                            <span class="admin-dashboard__drawer-info-label">Thanh toán</span>
+                            <span class="admin-dashboard__drawer-info-val">{{ detail.paymentMethodLabel }}</span>
+                        </div>
+                        @if (detail.trackingNumber) {
+                        <div class="admin-dashboard__drawer-info-row">
+                            <span class="admin-dashboard__drawer-info-label">Mã vận đơn</span>
+                            <span class="admin-dashboard__drawer-info-val font-mono">{{ detail.trackingNumber }}</span>
+                        </div>
+                        }
+                        @if (detail.customerNote) {
+                        <div class="admin-dashboard__drawer-info-row">
+                            <span class="admin-dashboard__drawer-info-label">Ghi chú</span>
+                            <span class="admin-dashboard__drawer-info-val">{{ detail.customerNote }}</span>
+                        </div>
+                        }
+                        @if (detail.cancelReason) {
+                        <div class="admin-dashboard__drawer-info-row">
+                            <span class="admin-dashboard__drawer-info-label">Lý do hủy</span>
+                            <span class="admin-dashboard__drawer-info-val admin-dashboard__drawer-info-val--error">
+                                {{ detail.cancelReason }}
+                            </span>
+                        </div>
+                        }
+                    </div>
+                </section>
+
+                <!-- Danh sách sản phẩm -->
+                <section class="admin-dashboard__drawer-section">
+                    <h3 class="admin-dashboard__drawer-section-title font-label">
+                        Sản Phẩm Trong Đơn ({{ detail.items.length }})
+                    </h3>
+                    <div class="admin-dashboard__drawer-items">
+                        @for (item of detail.items; track item.id) {
+                        <div class="admin-dashboard__drawer-item">
+                            @if (item.image) {
+                            <img [src]="item.image" [alt]="item.productName" width="52" height="52"
+                                class="admin-dashboard__drawer-item-img" />
+                            } @else {
+                            <div class="admin-dashboard__drawer-item-placeholder" aria-hidden="true">
+                                <span class="material-symbols-outlined text-[20px]">fragrance</span>
+                            </div>
+                            }
+                            <div class="admin-dashboard__drawer-item-info">
+                                <strong class="admin-dashboard__drawer-item-name">{{ item.productName }}</strong>
+                                <span class="admin-dashboard__drawer-item-meta">
+                                    {{ item.brand }} · {{ item.volumeMl }}ml
+                                    ({{ item.isDecant ? 'Chiết' : 'Fullbox' }}) · SL: {{ item.quantity }}
+                                </span>
+                            </div>
+                            <div class="admin-dashboard__drawer-item-price font-mono">
+                                <strong>{{ item.totalPrice | currencyVnd }}</strong>
+                                <span>{{ item.unitPrice | currencyVnd }}/sp</span>
+                            </div>
+                        </div>
+                        }
+                    </div>
+                </section>
+
+                <!-- Tổng kết thanh toán -->
+                <section class="admin-dashboard__drawer-section admin-dashboard__drawer-summary">
+                    <div class="admin-dashboard__drawer-summary-row">
+                        <span>Tạm tính</span>
+                        <span class="font-mono">{{ detail.subtotal | currencyVnd }}</span>
+                    </div>
+                    @if (detail.discountAmount > 0) {
+                    <div class="admin-dashboard__drawer-summary-row">
+                        <span>Giảm giá {{ detail.voucherCode ? '(' + detail.voucherCode + ')' : '' }}</span>
+                        <span class="font-mono text-primary">-{{ detail.discountAmount | currencyVnd }}</span>
+                    </div>
+                    }
+                    <div class="admin-dashboard__drawer-summary-row">
+                        <span>Phí vận chuyển</span>
+                        <span class="font-mono">
+                            {{ detail.shippingFee > 0 ? (detail.shippingFee | currencyVnd) : 'Miễn phí' }}
+                        </span>
+                    </div>
+                    <div class="admin-dashboard__drawer-summary-row admin-dashboard__drawer-summary-row--total">
+                        <strong>Tổng thanh toán</strong>
+                        <strong class="font-mono text-primary">{{ detail.finalTotal | currencyVnd }}</strong>
+                    </div>
+                </section>
+            </div>
+
+            <footer class="admin-dashboard__drawer-footer">
+                <a routerLink="/admin/orders" [queryParams]="{ orderId: detail.id }"
+                    class="admin-dashboard__drawer-btn admin-dashboard__drawer-btn--ghost">
+                    Quản lý đầy đủ
+                </a>
+                <div class="admin-dashboard__drawer-footer-right">
+                    <button type="button" class="admin-dashboard__drawer-btn admin-dashboard__drawer-btn--secondary"
+                        (click)="closeOrderDetail()">
+                        Đóng
+                    </button>
+                    @if (detail.canQuickConfirm) {
+                    <button type="button" class="admin-dashboard__drawer-btn admin-dashboard__drawer-btn--primary"
+                        [disabled]="confirmingOrderId() === detail.id" (click)="confirmSelectedOrderDetail()">
+                        {{ confirmingOrderId() === detail.id ? 'Đang xác nhận...' : 'Xác nhận đơn' }}
+                    </button>
+                    }
+                </div>
+            </footer>
+        </aside>
+    </div>
+    }
 </div>
