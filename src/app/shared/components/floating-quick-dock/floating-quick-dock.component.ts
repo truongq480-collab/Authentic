@@ -42,12 +42,14 @@ export class FloatingQuickDockComponent {
   private readonly currentUrl = signal<string>(this.router.url);
 
   /**
-   * Nút giỏ hàng nổi ở góc màn hình chỉ hiển thị ở trang Sản phẩm (/products)
+   * Nút giỏ hàng nổi ở góc màn hình hiển thị ở Trang chủ (/), trang Sản phẩm (/products)
    * và trang Bộ quà tặng (/gifts).
    */
   readonly showCartButton = computed<boolean>(() => {
     const cleanPath = this.currentUrl().split('?')[0].split('#')[0];
     return (
+      cleanPath === '' ||
+      cleanPath === '/' ||
       cleanPath === '/products' ||
       cleanPath.startsWith('/products/') ||
       cleanPath === '/gifts' ||
