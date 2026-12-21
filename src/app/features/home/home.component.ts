@@ -2,7 +2,6 @@ import { Component, ChangeDetectionStrategy, inject, signal, computed, DestroyRe
 import { Router, RouterLink } from '@angular/router';
 import { NgOptimizedImage, DatePipe } from '@angular/common';
 import { take } from 'rxjs';
-import { CurrencyVndPipe } from '../../shared/pipes/currency-vnd.pipe';
 import { CartService } from '../../core/services/cart.service';
 import { WishlistService } from '../../core/services/wishlist.service';
 import { ApiService } from '../../core/services/api.service';
@@ -23,18 +22,15 @@ import {
 
 import { Product, PerfumeVariant } from '../../core/models/product.model';
 import { ScrollRevealDirective } from '../../shared/directives/scroll-reveal.directive';
-import { QuickAddTrayComponent } from '../../shared/components/quick-add-tray/quick-add-tray.component';
 import { ProductCardComponent } from '../../shared/components/product-card/product-card.component';
 
 @Component({
   selector: 'app-home',
   imports: [
     RouterLink,
-    CurrencyVndPipe,
     NgOptimizedImage,
     DatePipe,
     ScrollRevealDirective,
-    QuickAddTrayComponent,
     ProductCardComponent,
   ],
   templateUrl: './home.component.html',
