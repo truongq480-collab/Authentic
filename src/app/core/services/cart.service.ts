@@ -67,6 +67,7 @@ export class CartService {
   private readonly storeConfig = inject(StoreConfigService);
 
   constructor() {
+    this.storage.removeItem(STORAGE_KEYS.CLIENT_CART);
     this.syncVouchersFromApi();
     const initialUser = this.resolveInitialUserId();
     if (initialUser !== 'guest') {
@@ -1026,17 +1027,7 @@ export class CartService {
    */
   private loadItemsForUser(userId: string): CartItem[] {
     const key = this.getCartStorageKey(userId);
-    const existing = this.storage.getItem<CartItem[] | null>(key, null);
-    if (existing !== null) {
-      return existing;
-    }
-    // Migration fallback cho giỏ hàng cũ chưa có phân tách key
-    const legacy = this.storage.getItem<CartItem[] | null>(STORAGE_KEYS.CLIENT_CART, null);
-    if (legacy && legacy.length > 0 && userId !== 'guest') {
-      this.storage.setItem(key, legacy);
-      return legacy;
-    }
-    return [];
+    return this.storage.getItem<CartItem[] | null>(key, null) ?? [];
   }
 
   /**
@@ -1215,7 +1206,6 @@ export class CartService {
     this.items.set([]);
     this.unselectedItemIds.set([]);
     this.storage.setItem(this.getCartStorageKey('guest'), []);
-    this.storage.setItem(STORAGE_KEYS.CLIENT_CART, []);
 
     // Hủy áp dụng voucher và xóa voucher tạm
     this.appliedVoucher.set(null);
@@ -1225,7 +1215,5 @@ export class CartService {
   private saveToStorage(): void {
     const userKey = this.getCartStorageKey(this.currentUserId());
     this.storage.setItem(userKey, this.items());
-    // Đồng bộ mirror với key mặc định để các logic legacy vẫn tương thích
-    this.storage.setItem(STORAGE_KEYS.CLIENT_CART, this.items());
   }
 }
