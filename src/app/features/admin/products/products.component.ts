@@ -24,7 +24,6 @@ import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
 import { PaginationComponent } from '../../../shared/components/pagination/pagination.component';
 import {
   calculateDecantVariantPrice,
-  DEFAULT_DECANT_LOSS_RATE,
   getDecantPricingTier,
   resolveAnchorBottle,
   STANDARD_PERFUME_VOLUMES_ML,
@@ -485,22 +484,7 @@ export class ProductsComponent implements OnInit {
   readonly drawerIsActive = signal<boolean>(true);
   readonly drawerDescription = signal<string>('');
   readonly drawerVariants = signal<AdminProductVariant[]>([]);
-  readonly drawerAnchorVolumeMl = signal<number>(100);
-  readonly drawerAnchorPrice = signal<number>(5400000);
-  readonly autoRecalculateDecants = signal<boolean>(true);
   readonly standardPerfumeVolumes = STANDARD_PERFUME_VOLUMES_ML;
-
-  readonly anchorPricePerMl = computed<number>(() => {
-    const vol = Math.max(1, Number(this.drawerAnchorVolumeMl()) || 100);
-    const price = Math.max(0, Number(this.drawerAnchorPrice()) || 0);
-    return Math.round(price / vol);
-  });
-
-  readonly anchorPricePerMlWithLoss = computed<number>(() => {
-    const vol = Math.max(1, Number(this.drawerAnchorVolumeMl()) || 100);
-    const price = Math.max(0, Number(this.drawerAnchorPrice()) || 0);
-    return Math.round((price / vol) * (1 + DEFAULT_DECANT_LOSS_RATE));
-  });
   readonly drawerTopNotes = signal<string[]>([]);
   readonly drawerHeartNotes = signal<string[]>([]);
   readonly drawerBaseNotes = signal<string[]>([]);
@@ -637,8 +621,6 @@ export class ProductsComponent implements OnInit {
         this.drawerConcentration.set('EDP');
         this.drawerGender.set('UNISEX');
         const defaultAnchor = { volumeMl: 100, priceVnd: 5400000 };
-        this.drawerAnchorVolumeMl.set(defaultAnchor.volumeMl);
-        this.drawerAnchorPrice.set(defaultAnchor.priceVnd);
         this.drawerVariants.set(
           STANDARD_PERFUME_VOLUMES_ML.map((vol) => ({
             sku: `NEW-${vol}ML`,
@@ -671,9 +653,6 @@ export class ProductsComponent implements OnInit {
       const sortedEditVars: AdminProductVariant[] = JSON.parse(JSON.stringify(item.variants));
       if (this.drawerType() === 'perfumes') {
         sortedEditVars.sort((a, b) => Number(a.volumeMl) - Number(b.volumeMl));
-        const anchor = resolveAnchorBottle(sortedEditVars) ?? { volumeMl: 100, priceVnd: 5400000 };
-        this.drawerAnchorVolumeMl.set(anchor.volumeMl);
-        this.drawerAnchorPrice.set(anchor.priceVnd);
       }
       this.drawerVariants.set(sortedEditVars);
       this.drawerTopNotes.set([...item.topNotes]);
@@ -746,10 +725,7 @@ export class ProductsComponent implements OnInit {
 
     const existing = this.drawerVariants();
     const nextVol = suggestNextPerfumeVolume(existing.map((v) => v.volumeMl));
-    const anchor = {
-      volumeMl: Math.max(1, Number(this.drawerAnchorVolumeMl()) || 100),
-      priceVnd: Math.max(0, Number(this.drawerAnchorPrice()) || 5000000),
-    };
+    const anchor = resolveAnchorBottle(existing) ?? { volumeMl: 100, priceVnd: 5000000 };
     const autoPrice = calculateDecantVariantPrice(nextVol, anchor);
 
     this.drawerVariants.update((vars) => [
@@ -775,10 +751,7 @@ export class ProductsComponent implements OnInit {
       .toUpperCase()
       .replace(/[^A-Z0-9]/g, '')
       .slice(0, 8);
-    const anchor = {
-      volumeMl: Math.max(1, Number(this.drawerAnchorVolumeMl()) || 100),
-      priceVnd: Math.max(0, Number(this.drawerAnchorPrice()) || 5000000),
-    };
+    const anchor = resolveAnchorBottle(this.drawerVariants()) ?? { volumeMl: 100, priceVnd: 5000000 };
     const autoPrice = calculateDecantVariantPrice(vol, anchor);
 
     this.drawerVariants.update((vars) =>
@@ -794,17 +767,6 @@ export class ProductsComponent implements OnInit {
         },
       ].sort((a, b) => Number(a.volumeMl) - Number(b.volumeMl))
     );
-  }
-
-  onAnchorChange(nextVolumeMl: number, nextPrice: number): void {
-    const safeVol = Math.max(50, Number(nextVolumeMl) || 100);
-    const safePrice = Math.max(0, Number(nextPrice) || 0);
-    this.drawerAnchorVolumeMl.set(safeVol);
-    this.drawerAnchorPrice.set(safePrice);
-
-    if (this.autoRecalculateDecants() && safePrice > 0) {
-      this.applyAnchorPricingToVariants(false);
-    }
   }
 
   getVariantTierBadge(volumeMl: number): string {
@@ -823,40 +785,33 @@ export class ProductsComponent implements OnInit {
     return Math.round(price / vol);
   }
 
-  private applyAnchorPricingToVariants(showFeedback: boolean): void {
-    if (this.drawerType() !== 'perfumes') return;
-    const anchor = {
-      volumeMl: Math.max(1, Number(this.drawerAnchorVolumeMl()) || 100),
-      priceVnd: Math.max(0, Number(this.drawerAnchorPrice()) || 0),
-    };
-    if (anchor.priceVnd <= 0) {
-      if (showFeedback) {
-        this.showToast('Vui lòng nhập Giá niêm yết chai gốc (> 0₫) để tính giá chiết.');
-      }
+  /**
+   * Khi nhập giá tiền vào dòng Fullbox (≥ 50ml), tự động tính lại ngay giá cho toàn bộ biến thể chiết (< 50ml).
+   */
+  onVariantPriceChange(index: number, rawPrice: number): void {
+    const nextPrice = Math.max(0, Number(rawPrice) || 0);
+    const current = this.drawerVariants();
+    const target = current[index];
+    if (!target) return;
+
+    target.price = nextPrice;
+
+    if (this.drawerType() === 'perfumes' && Number(target.volumeMl) >= 50 && nextPrice > 0) {
+      const anchor = { volumeMl: Number(target.volumeMl), priceVnd: nextPrice };
+      const updated = current.map((v, i) => {
+        if (i === index || Number(v.volumeMl) >= 50) {
+          return v;
+        }
+        return {
+          ...v,
+          price: calculateDecantVariantPrice(v.volumeMl, anchor),
+        };
+      });
+      this.drawerVariants.set(updated);
       return;
     }
 
-    const updated = this.drawerVariants().map((v) => {
-      const vol = Number(v.volumeMl);
-      if (vol === anchor.volumeMl) {
-        return { ...v, price: anchor.priceVnd };
-      }
-      if (vol >= 50) {
-        return v;
-      }
-      return {
-        ...v,
-        price: calculateDecantVariantPrice(vol, anchor),
-      };
-    });
-
-    this.drawerVariants.set(updated);
-    if (showFeedback) {
-      const perMl = Math.round(anchor.priceVnd / anchor.volumeMl).toLocaleString('vi-VN');
-      this.showToast(
-        `Đã tính lại giá các size chiết theo chai gốc ${anchor.volumeMl}ml (${perMl}₫/ml, hao hụt 4% + phí vỏ/tem).`
-      );
-    }
+    this.drawerVariants.set([...current]);
   }
 
   /**
@@ -872,11 +827,9 @@ export class ProductsComponent implements OnInit {
     target.name = `${volumeMl}ml`;
 
     if (this.drawerType() === 'perfumes') {
-      const anchor = {
-        volumeMl: Math.max(1, Number(this.drawerAnchorVolumeMl()) || 100),
-        priceVnd: Math.max(0, Number(this.drawerAnchorPrice()) || 0),
-      };
-      if (anchor.priceVnd > 0 && volumeMl < 50) {
+      const otherVariants = current.filter((_, i) => i !== index);
+      const anchor = resolveAnchorBottle(otherVariants) ?? resolveAnchorBottle(current);
+      if (anchor && anchor.priceVnd > 0 && volumeMl < 50) {
         target.price = calculateDecantVariantPrice(volumeMl, anchor);
       }
       const baseSku = (this.drawerName() || 'AUT')
@@ -889,14 +842,6 @@ export class ProductsComponent implements OnInit {
     }
 
     this.drawerVariants.set([...current]);
-  }
-
-  /**
-   * Áp dụng công thức tính giá chiết (hao hụt 4% + hệ số theo dung tích + phí vỏ/tem)
-   * cho toàn bộ các biến thể chiết (< 50ml) dựa trên Mỏ Neo Giá Fullbox.
-   */
-  recalculateDecantPricesFromAnchor(): void {
-    this.applyAnchorPricingToVariants(true);
   }
 
   removeVariantRow(index: number): void {

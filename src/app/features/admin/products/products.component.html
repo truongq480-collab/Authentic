@@ -673,55 +673,6 @@
                     </div>
 
                     @if (drawerType() === 'perfumes') {
-                    <!-- Khối Mỏ Neo Giá (Chai Gốc Fullbox) -->
-                    <div class="admin-products__anchor-box">
-                        <div class="admin-products__anchor-head">
-                            <span class="admin-products__anchor-eyebrow font-label">MỎ NEO GIÁ (CHAI GỐC FULLBOX)</span>
-                            <button type="button" class="admin-products__anchor-recalc"
-                                (click)="recalculateDecantPricesFromAnchor()">
-                                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">calculate</span>
-                                <span>Tính lại tất cả</span>
-                            </button>
-                        </div>
-
-                        <div class="admin-products__anchor-grid">
-                            <div class="admin-products__anchor-field">
-                                <label class="admin-products__form-label">Dung tích gốc (ml)</label>
-                                <div class="admin-products__vol-input-wrap">
-                                    <input type="number" min="50" class="admin-products__form-input font-mono font-semibold"
-                                        [ngModel]="drawerAnchorVolumeMl()"
-                                        (ngModelChange)="onAnchorChange($event, drawerAnchorPrice())" />
-                                    <span>ml</span>
-                                </div>
-                            </div>
-
-                            <div class="admin-products__anchor-field">
-                                <label class="admin-products__form-label">Giá niêm yết chai gốc (₫)</label>
-                                <input type="number" min="0" step="10000"
-                                    class="admin-products__form-input font-mono font-bold"
-                                    [ngModel]="drawerAnchorPrice()"
-                                    (ngModelChange)="onAnchorChange(drawerAnchorVolumeMl(), $event)" />
-                            </div>
-
-                            <div class="admin-products__anchor-metric">
-                                <span class="admin-products__form-label">Đơn giá 1ml chuẩn</span>
-                                <strong class="admin-products__anchor-perml font-mono">
-                                    {{ anchorPricePerMl() | currencyVnd }}/ml
-                                </strong>
-                                <span class="admin-products__anchor-loss font-mono">
-                                    +4% hao hụt: {{ anchorPricePerMlWithLoss() | currencyVnd }}/ml
-                                </span>
-                            </div>
-                        </div>
-
-                        <label class="admin-products__anchor-toggle">
-                            <input type="checkbox" class="admin-products__checkbox"
-                                [checked]="autoRecalculateDecants()"
-                                (change)="autoRecalculateDecants.set(!autoRecalculateDecants())" />
-                            <span>Tự cập nhật giá các size chiết khi đổi giá chai gốc · Tự sắp xếp dung tích thấp → cao khi lưu</span>
-                        </label>
-                    </div>
-
                     <!-- Thanh Thêm Nhanh 5 Dung Tích Chuẩn (2ml, 5ml, 10ml, 20ml, 100ml) -->
                     <div class="admin-products__quick-vols">
                         <span class="admin-products__quick-vols-label font-label">Thêm nhanh dung tích:</span>
@@ -788,7 +739,7 @@
                                         <div class="admin-products__price-cell">
                                             <input type="number" min="0"
                                                 class="admin-products__variant-price-input font-mono font-bold"
-                                                [ngModel]="v.price" (ngModelChange)="v.price = $event" />
+                                                [ngModel]="v.price" (ngModelChange)="onVariantPriceChange(idx, $event)" />
                                             @if (drawerType() === 'perfumes' && v.price > 0) {
                                             <span class="admin-products__perml-hint font-mono">
                                                 ~{{ getPricePerMl(v) | currencyVnd }}/ml
