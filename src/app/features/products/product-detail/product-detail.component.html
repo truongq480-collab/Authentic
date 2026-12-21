@@ -73,18 +73,7 @@
           <div class="pdp-gallery-card__main-frame">
             <img [ngSrc]="galleryImages()[selectedImageIndex()]"
               [alt]="item.name + ' - Góc ảnh ' + (selectedImageIndex() + 1)" class="pdp-gallery-card__main-image"
-              width="600" height="750" priority />
-
-            <!-- Thanh Chú Thích Kính Mờ Đáy Ảnh -->
-            <div class="pdp-gallery-card__caption-bar">
-              <div class="pdp-gallery-card__caption-left">
-                <span class="material-symbols-outlined" aria-hidden="true">loupe</span>
-                <span class="pdp-gallery-card__caption-text">
-                  {{ galleryCaptions[selectedImageIndex()] || 'Chai nước hoa chính hãng tại boutique' }}
-                </span>
-              </div>
-              <span class="pdp-gallery-card__caption-tag">Hình chụp thực tế boutique</span>
-            </div>
+              width="500" height="650" priority />
           </div>
 
           <!-- Dải 5 Thumbnail Chuyển Góc Chụp -->
@@ -96,33 +85,6 @@
                 height="75" />
             </button>
             }
-          </div>
-        </div>
-
-        <!-- Thanh 3 Huy Hiệu Bảo Chứng Dưới Gallery -->
-        <div class="pdp-trust-bar">
-          <div class="pdp-trust-item">
-            <span class="material-symbols-outlined pdp-trust-item__icon" aria-hidden="true">security</span>
-            <div class="pdp-trust-item__text">
-              <span class="pdp-trust-item__title">Tem Vỡ Kiểm Định</span>
-              <span class="pdp-trust-item__sub">Kiểm tra mã vạch &amp; nguồn gốc</span>
-            </div>
-          </div>
-
-          <div class="pdp-trust-item">
-            <span class="material-symbols-outlined pdp-trust-item__icon" aria-hidden="true">science</span>
-            <div class="pdp-trust-item__text">
-              <span class="pdp-trust-item__title">Chiết Áp Suất Kín</span>
-              <span class="pdp-trust-item__sub">Không bay hơi, giữ 100% mùi</span>
-            </div>
-          </div>
-
-          <div class="pdp-trust-item">
-            <span class="material-symbols-outlined pdp-trust-item__icon" aria-hidden="true">local_shipping</span>
-            <div class="pdp-trust-item__text">
-              <span class="pdp-trust-item__title">Ship Hỏa Tốc 2H</span>
-              <span class="pdp-trust-item__sub">Nội thành HN &amp; TP. HCM</span>
-            </div>
           </div>
         </div>
       </div>
@@ -144,22 +106,26 @@
           </p>
         </div>
 
-        <!-- Chỉ Số Đánh Giá & Số Lượng Đã Bán -->
+        <!-- Chỉ Số Đánh Giá & Số Lượng Đã Bán Thực Tế (MongoDB: reviews & orders) -->
         <div class="pdp-rating-strip">
           <div class="pdp-rating-strip__stars">
-            <span class="material-symbols-outlined" aria-hidden="true">star</span>
-            <span class="material-symbols-outlined" aria-hidden="true">star</span>
-            <span class="material-symbols-outlined" aria-hidden="true">star</span>
-            <span class="material-symbols-outlined" aria-hidden="true">star</span>
-            <span class="material-symbols-outlined" aria-hidden="true">star</span>
-            <span class="pdp-rating-strip__score">{{ item.rating | number:'1.1-1' }}</span>
+            @for (star of [1, 2, 3, 4, 5]; track star) {
+            <span class="material-symbols-outlined"
+              [class.pdp-rating-strip__star--empty]="allReviews().length === 0 || star > averageRating()"
+              aria-hidden="true">star</span>
+            }
+            @if (allReviews().length > 0) {
+            <span class="pdp-rating-strip__score">{{ averageRating() | number:'1.1-1' }}</span>
+            } @else {
+            <span class="pdp-rating-strip__score pdp-rating-strip__score--muted">Chưa có đánh giá</span>
+            }
           </div>
           <span class="pdp-rating-strip__divider">|</span>
           <a href="#reviewsSection" class="pdp-rating-strip__reviews-link">
-            {{ allReviews().length || item.reviewCount }} đánh giá thực tế
+            {{ allReviews().length }} đánh giá
           </a>
           <span class="pdp-rating-strip__divider">|</span>
-          <span class="pdp-rating-strip__sold">Chiết áp suất kín tại salon</span>
+          <span class="pdp-rating-strip__sold">Đã bán {{ item.soldCount ?? 0 }}</span>
         </div>
 
         <!-- Khối Hiển Thị Giá Động Theo Dung Tích (ERD Bảng 2.5: volume.price) -->
@@ -172,7 +138,7 @@
         <!-- Bộ Chọn 5 Phân Loại Dung Tích Chuẩn Stitch -->
         <div class="pdp-variant-selector">
           <div class="pdp-variant-selector__heading">
-            <label class="pdp-variant-selector__label">Chọn Dung Tích / Phân Loại:</label>
+            <label class="pdp-variant-selector__label">Chọn Dung Tích:</label>
             <span class="pdp-variant-selector__selected-text">
               {{ selectedVariant()?.label }}
             </span>
@@ -205,19 +171,6 @@
             }
           </div>
         </div>
-
-        <!-- Banner Đặc Quyền Khấu Trừ 100% Tiền Chiết Khi Lên Fullbox -->
-        <div class="pdp-offset-banner">
-          <span class="material-symbols-outlined pdp-offset-banner__icon" aria-hidden="true">auto_awesome</span>
-          <div class="pdp-offset-banner__content">
-            <strong class="pdp-offset-banner__title">Đặc Quyền 100% Khấu Trừ Tiền Chiết Khi Lên Chai:</strong>
-            <p class="pdp-offset-banner__desc">
-              Toàn bộ số tiền mua chai chiết này sẽ được khấu trừ 100% vào hóa đơn nếu quý khách nâng cấp lên chai
-              Fullbox {{ item.name }} trong vòng 30 ngày.
-            </p>
-          </div>
-        </div>
-
         <!-- Bộ Đếm Số Lượng & Hai Nút Mua Hàng -->
         <div class="pdp-action-suite">
           <div class="pdp-action-suite__row">
@@ -236,29 +189,14 @@
 
             <button type="button" class="pdp-btn-add-cart" (click)="addToCart()"
               [disabled]="isSelectedVariantOutOfStock()">
-              <span class="material-symbols-outlined" aria-hidden="true">add_shopping_cart</span>
               <span>{{ isSelectedVariantOutOfStock() ? 'Tạm Hết Hàng' : 'Thêm Vào Giỏ' }}</span>
             </button>
           </div>
 
           <!-- Nút Mua Ngay Hỏa Tốc Nổi Bật Màu Hổ Phách -->
           <button type="button" class="pdp-btn-buynow" (click)="buyNow2H()" [disabled]="isSelectedVariantOutOfStock()">
-            <span class="material-symbols-outlined" aria-hidden="true">bolt</span>
-            <span>{{ isSelectedVariantOutOfStock() ? 'Hết Hàng Tạm Thời' : 'Mua Ngay — Giao Nhanh Nội Thành' }}</span>
+            <span>{{ isSelectedVariantOutOfStock() ? 'Hết Hàng Tạm Thời' : 'Mua Ngay' }}</span>
           </button>
-        </div>
-
-        <!-- Cam Kết Chất Lượng Tuyệt Đối -->
-        <div class="pdp-guarantee-box">
-          <span class="material-symbols-outlined pdp-guarantee-box__icon" aria-hidden="true">verified_user</span>
-          <div class="pdp-guarantee-box__content">
-            <span class="pdp-guarantee-box__title">Cam kết Chất lượng Tuyệt đối từ Authentic</span>
-            <p class="pdp-guarantee-box__desc">
-              100% Nước hoa chính hãng nguồn gốc Pháp, Ý &amp; Anh Quốc. Mỗi sản phẩm chiết đều có tem niêm phong chống
-              cạy mở và cam kết chính hãng 100%. Quý khách được quyền đồng kiểm cùng shipper trước khi thanh
-              toán.
-            </p>
-          </div>
         </div>
       </div>
     </div>
@@ -353,7 +291,7 @@
               }
             </div>
             <span class="pdp-reviews-score__sub">
-              {{ allReviews().length || item.reviewCount || 0 }} khách đã đánh giá
+              {{ allReviews().length }} khách đã đánh giá
             </span>
           </div>
 

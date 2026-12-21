@@ -17,6 +17,7 @@ import {
   normalizeProductGender,
 } from '../models';
 import { OrderModel } from '../models/order.model';
+import { ReviewModel } from '../models/review.model';
 import { AppError } from '../middlewares/error.middleware';
 import { resolveCategoryIdByGender } from './category.service';
 
@@ -233,7 +234,7 @@ export class PerfumeService {
 
     const skip = (page - 1) * limit;
 
-    const [items, total, soldAgg] = await Promise.all([
+    const [items, total, soldAgg, reviewAgg] = await Promise.all([
       PerfumeModel.find(query).sort(sortOption).skip(skip).limit(limit).lean(),
       PerfumeModel.countDocuments(query),
       OrderModel.aggregate<{ _id: string; soldCount: number }>([
@@ -246,6 +247,16 @@ export class PerfumeService {
           },
         },
       ]).catch(() => []),
+      ReviewModel.aggregate<{ _id: string; reviewCount: number; avgRating: number }>([
+        { $match: { isActive: { $ne: false } } },
+        {
+          $group: {
+            _id: '$productId',
+            reviewCount: { $sum: 1 },
+            avgRating: { $avg: '$rating' },
+          },
+        },
+      ]).catch(() => []),
     ]);
 
     const soldMap = new Map<string, number>();
@@ -255,10 +266,26 @@ export class PerfumeService {
       }
     }
 
-    const enrichedItems = items.map((item) => ({
-      ...item,
-      soldCount: soldMap.get(String(item.id)) ?? 0,
-    }));
+    const reviewMap = new Map<string, { reviewCount: number; rating: number }>();
+    for (const row of reviewAgg) {
+      if (row._id) {
+        reviewMap.set(String(row._id), {
+          reviewCount: Number(row.reviewCount) || 0,
+          rating: Number((Number(row.avgRating) || 0).toFixed(1)),
+        });
+      }
+    }
+
+    const enrichedItems = items.map((item) => {
+      const idKey = String(item.id);
+      const rev = reviewMap.get(idKey);
+      return {
+        ...item,
+        soldCount: soldMap.get(idKey) ?? 0,
+        reviewCount: rev ? rev.reviewCount : 0,
+        rating: rev ? rev.rating : 0,
+      };
+    });
 
     return {
       items: enrichedItems as unknown as IPerfume[],
@@ -274,7 +301,41 @@ export class PerfumeService {
     if (!perfume) {
       throw new AppError(404, `Không tìm thấy dòng nước hoa với mã: ${id}`);
     }
-    return perfume as unknown as IPerfume;
+
+    const [soldAgg, reviewAgg] = await Promise.all([
+      OrderModel.aggregate<{ _id: string; soldCount: number }>([
+        { $match: { status: { $ne: 'CANCELLED' } } },
+        { $unwind: '$items' },
+        { $match: { 'items.productId': perfume.id } },
+        {
+          $group: {
+            _id: '$items.productId',
+            soldCount: { $sum: { $ifNull: ['$items.quantity', 1] } },
+          },
+        },
+      ]).catch(() => []),
+      ReviewModel.aggregate<{ _id: string; reviewCount: number; avgRating: number }>([
+        { $match: { productId: perfume.id, isActive: { $ne: false } } },
+        {
+          $group: {
+            _id: '$productId',
+            reviewCount: { $sum: 1 },
+            avgRating: { $avg: '$rating' },
+          },
+        },
+      ]).catch(() => []),
+    ]);
+
+    const soldCount = Number(soldAgg[0]?.soldCount) || 0;
+    const reviewCount = Number(reviewAgg[0]?.reviewCount) || 0;
+    const rating = reviewCount > 0 ? Number((Number(reviewAgg[0]?.avgRating) || 0).toFixed(1)) : 0;
+
+    return {
+      ...perfume,
+      soldCount,
+      reviewCount,
+      rating,
+    } as unknown as IPerfume;
   }
 
   /**

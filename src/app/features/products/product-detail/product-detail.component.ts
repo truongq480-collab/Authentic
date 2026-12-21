@@ -143,21 +143,21 @@ export class ProductDetailComponent implements OnInit {
     () => this.allReviews().filter((r) => r.hasPhoto).length
   );
 
-  // Điểm trung bình đánh giá động từ tất cả review
+  // Điểm trung bình đánh giá động 100% từ bảng `reviews` MongoDB (0 nếu chưa có đánh giá)
   readonly averageRating = computed<number>(() => {
     const reviews = this.allReviews();
-    if (reviews.length === 0) return this.product()?.rating || 5.0;
+    if (reviews.length === 0) return 0;
     const sum = reviews.reduce((acc, r) => acc + (r.rating || 5), 0);
     return Number((sum / reviews.length).toFixed(1));
   });
 
-  // Phân bổ tỷ lệ số sao đánh giá (5, 4, 3, 2, 1 sao)
+  // Phân bổ tỷ lệ số sao đánh giá (5, 4, 3, 2, 1 sao) thực tế từ MongoDB
   readonly ratingBreakdown = computed<{ star: number; count: number; percent: number }[]>(() => {
     const reviews = this.allReviews();
     const total = reviews.length;
     const stars = [5, 4, 3, 2, 1];
     if (total === 0) {
-      return stars.map((s) => ({ star: s, count: 0, percent: s === 5 ? 100 : 0 }));
+      return stars.map((s) => ({ star: s, count: 0, percent: 0 }));
     }
     return stars.map((s) => {
       const count = reviews.filter((r) => Math.round(r.rating || 5) === s).length;

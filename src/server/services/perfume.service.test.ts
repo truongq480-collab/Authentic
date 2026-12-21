@@ -7,6 +7,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { PerfumeService } from './perfume.service';
 import { PerfumeModel, BrandModel } from '../models';
 import { OrderModel } from '../models/order.model';
+import { ReviewModel } from '../models/review.model';
 
 describe('PerfumeService - Quản lý tồn kho biến thể dung tích (ERD Volume Stock)', () => {
   const service = new PerfumeService();
@@ -96,10 +97,10 @@ describe('PerfumeService - Admin CRUD sản phẩm & biến thể (POST / PUT / 
     await expect(service.deletePerfume('PROD-MISSING')).rejects.toThrow('Không tìm thấy dòng nước hoa');
   });
 
-  it('getPerfumes tổng hợp soldCount thực tế từ OrderModel (bỏ qua đơn CANCELLED)', async () => {
+  it('getPerfumes tổng hợp soldCount, reviewCount và rating thực tế từ OrderModel & ReviewModel', async () => {
     const leanMock = vi.fn().mockResolvedValue([
-      { id: 'PROD-A', name: 'Aventus', isActive: true },
-      { id: 'PROD-B', name: 'Santal 33', isActive: true },
+      { id: 'PROD-A', name: 'Aventus', isActive: true, rating: 5, reviewCount: 99 },
+      { id: 'PROD-B', name: 'Santal 33', isActive: true, rating: 5, reviewCount: 50 },
     ]);
     const limitMock = vi.fn().mockReturnValue({ lean: leanMock });
     const skipMock = vi.fn().mockReturnValue({ limit: limitMock });
@@ -109,13 +110,50 @@ describe('PerfumeService - Admin CRUD sản phẩm & biến thể (POST / PUT / 
     vi.spyOn(OrderModel, 'aggregate').mockResolvedValueOnce([
       { _id: 'PROD-B', soldCount: 12 },
     ] as never);
+    vi.spyOn(ReviewModel, 'aggregate').mockResolvedValueOnce([
+      { _id: 'PROD-B', reviewCount: 3, avgRating: 4.6667 },
+    ] as never);
 
     const result = await service.getPerfumes({ limit: 10 });
-    const prodA = result.items.find((i) => i.id === 'PROD-A') as unknown as { soldCount?: number };
-    const prodB = result.items.find((i) => i.id === 'PROD-B') as unknown as { soldCount?: number };
+    const prodA = result.items.find((i) => i.id === 'PROD-A') as unknown as {
+      soldCount?: number;
+      reviewCount?: number;
+      rating?: number;
+    };
+    const prodB = result.items.find((i) => i.id === 'PROD-B') as unknown as {
+      soldCount?: number;
+      reviewCount?: number;
+      rating?: number;
+    };
 
     expect(prodA?.soldCount).toBe(0);
+    expect(prodA?.reviewCount).toBe(0);
+    expect(prodA?.rating).toBe(0);
+
     expect(prodB?.soldCount).toBe(12);
+    expect(prodB?.reviewCount).toBe(3);
+    expect(prodB?.rating).toBe(4.7);
+  });
+
+  it('getPerfumeById trả về soldCount, reviewCount và rating đồng bộ 100% với MongoDB', async () => {
+    vi.spyOn(PerfumeModel, 'findOne').mockReturnValueOnce({
+      lean: vi.fn().mockResolvedValue({ id: 'PROD-X', name: 'Baccarat 540', rating: 5, reviewCount: 120 }),
+    } as never);
+    vi.spyOn(OrderModel, 'aggregate').mockResolvedValueOnce([
+      { _id: 'PROD-X', soldCount: 7 },
+    ] as never);
+    vi.spyOn(ReviewModel, 'aggregate').mockResolvedValueOnce([
+      { _id: 'PROD-X', reviewCount: 2, avgRating: 4.5 },
+    ] as never);
+
+    const detail = (await service.getPerfumeById('PROD-X')) as unknown as {
+      soldCount?: number;
+      reviewCount?: number;
+      rating?: number;
+    };
+    expect(detail.soldCount).toBe(7);
+    expect(detail.reviewCount).toBe(2);
+    expect(detail.rating).toBe(4.5);
   });
 });
 
