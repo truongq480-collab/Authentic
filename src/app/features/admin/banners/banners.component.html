@@ -327,12 +327,11 @@
             <div class="admin-banners__field-row">
               <div class="admin-banners__field">
                 <label for="bnrLink">Đường Dẫn Đích Khi Bấm Vào</label>
-                <input
-                  id="bnrLink"
-                  type="text"
-                  class="font-mono"
-                  placeholder="VD: /products, /gifts, /brands"
-                  formControlName="linkUrl" />
+                <select id="bnrLink" formControlName="linkUrl">
+                  @for (opt of targetLinkOptions(); track opt.value) {
+                    <option [value]="opt.value">{{ opt.label }}</option>
+                  }
+                </select>
               </div>
 
               <div class="admin-banners__field">

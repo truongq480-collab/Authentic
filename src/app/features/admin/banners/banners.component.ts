@@ -32,6 +32,23 @@ export interface AdminBannerView extends Banner {
   scheduleLabel: string;
 }
 
+export interface TargetLinkOption {
+  value: string;
+  label: string;
+}
+
+const PRESET_TARGET_LINKS: readonly TargetLinkOption[] = [
+  { value: '', label: 'Không gắn liên kết' },
+  { value: '/products', label: 'Tất cả sản phẩm (/products)' },
+  { value: '/products?gender=nam', label: 'Nước hoa Nam (/products?gender=nam)' },
+  { value: '/products?gender=nu', label: 'Nước hoa Nữ (/products?gender=nu)' },
+  { value: '/products?gender=unisex', label: 'Nước hoa Unisex (/products?gender=unisex)' },
+  { value: '/gifts', label: 'Bộ quà tặng (/gifts)' },
+  { value: '/brands', label: 'Thương hiệu (/brands)' },
+  { value: '/promotions', label: 'Ưu đãi & Mã giảm giá (/promotions)' },
+  { value: '/knowledge', label: 'Kiến thức nước hoa (/knowledge)' },
+];
+
 const POSITION_LABELS: Record<BannerPosition, string> = {
   HOME_SLIDER: 'Slider Trang Chủ',
   HOME_MIDDLE: 'Giữa Trang Chủ',
@@ -90,6 +107,14 @@ export class BannersComponent implements OnInit {
   });
 
   readonly formPreview = signal(this.bannerForm.getRawValue());
+
+  readonly targetLinkOptions = computed<readonly TargetLinkOption[]>(() => {
+    const currentVal = (this.formPreview().linkUrl || '').trim();
+    if (!currentVal || PRESET_TARGET_LINKS.some((opt) => opt.value === currentVal)) {
+      return PRESET_TARGET_LINKS;
+    }
+    return [...PRESET_TARGET_LINKS, { value: currentVal, label: `Đường dẫn hiện tại (${currentVal})` }];
+  });
 
   ngOnInit(): void {
     this.bannerForm.valueChanges
