@@ -541,7 +541,9 @@
 
                 <div class="admin-dashboard__tasks-list">
                     @for (task of recentOrderTasks(); track task.id; let idx = $index) {
-                    <article class="admin-dashboard__task-item">
+                    <article class="admin-dashboard__task-item" role="button" tabindex="0"
+                        [attr.aria-label]="'Xem chi tiết đơn hàng #' + task.orderCode"
+                        (click)="openOrderDetail(task.id)" (keydown.enter)="openOrderDetail(task.id)">
                         <div class="admin-dashboard__task-num"
                             [class.admin-dashboard__task-num--error]="task.tone === 'error'"
                             [class.admin-dashboard__task-num--primary]="task.tone === 'primary'"
@@ -563,20 +565,15 @@
                                     {{ task.paymentStatusLabel }} • {{ task.statusLabel }}
                                 </span>
                             </div>
-                            <div class="admin-dashboard__task-actions">
-                                @if (task.status === 'PENDING' || task.status === 'PENDING_DECANT') {
+                            @if (task.status === 'PENDING' || task.status === 'PENDING_DECANT') {
+                            <div class="admin-dashboard__task-actions" (click)="$event.stopPropagation()">
                                 <button type="button"
                                     class="admin-dashboard__task-btn admin-dashboard__task-btn--primary"
                                     [disabled]="confirmingOrderId() === task.id" (click)="confirmOrderQuick(task)">
                                     {{ confirmingOrderId() === task.id ? 'Đang xác nhận...' : 'Xác nhận đơn' }}
                                 </button>
-                                }
-                                <button type="button"
-                                    class="admin-dashboard__task-btn admin-dashboard__task-btn--secondary"
-                                    (click)="openOrderDetail(task.id)">
-                                    Chi tiết đơn hàng
-                                </button>
                             </div>
+                            }
                         </div>
                     </article>
                     } @empty {

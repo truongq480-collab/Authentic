@@ -1421,10 +1421,20 @@
     gap: $space-sm;
     padding: $space-sm $space-md;
     background-color: $color-surface-low;
-    transition: background-color 160ms cubic-bezier(0.23, 1, 0.32, 1);
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition:
+      background-color 160ms cubic-bezier(0.23, 1, 0.32, 1),
+      border-color 160ms cubic-bezier(0.23, 1, 0.32, 1);
 
     &:hover {
       background-color: $color-surface-container;
+      border-color: rgba($color-primary, 0.28);
+    }
+
+    &:focus-visible {
+      outline: 2px solid $color-primary;
+      outline-offset: 2px;
     }
   }
 
