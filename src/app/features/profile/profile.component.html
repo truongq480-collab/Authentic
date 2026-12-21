@@ -39,7 +39,9 @@
       <aside class="profile-sidebar">
         <app-profile-sidebar [currentUser]="currentUser()" [activeTab]="activeTab()"
           [tierProgressPercent]="tierProgressPercent()" [pointsNeededForNextTier]="pointsNeededForNextTier()"
-          [wishlistCount]="wishlistItems().length" (tabChange)="setTab($event)" (logout)="logout()" />
+          [wishlistCount]="wishlistItems().length" [isUploadingAvatar]="isUploadingAvatar()"
+          (tabChange)="setTab($event)" (logout)="logout()"
+          (avatarChange)="onAvatarChange($event)" (avatarError)="showToast($event)" />
       </aside>
 
       <!-- Main Dashboard Area (8 Columns) -->
@@ -47,9 +49,8 @@
         @switch (activeTab()) {
         @case ('overview') {
         <app-profile-overview [currentUser]="currentUser()" [activeOrder]="activeOrder()" [userOrders]="userOrders()"
-          [wishlistItems]="wishlistItems()" [devices]="devices()"
-          [profileForm]="profileForm" (setTab)="setTab($event)" (saveProfile)="saveProfile()"
-          (requestPasswordChange)="requestPasswordChange()"
+          [wishlistItems]="wishlistItems()" [devices]="devices()" [profileForm]="profileForm" (setTab)="setTab($event)"
+          (saveProfile)="saveProfile()" (requestPasswordChange)="requestPasswordChange()"
           (logoutOtherDevices)="logoutOtherDevices()" (removeFromWishlist)="removeFromWishlist($event)"
           (addToCartFromWishlist)="addToCartFromWishlist($event)" (copyCode)="copyCode($event.code, $event.label)" />
         }
@@ -70,8 +71,7 @@
         <app-profile-vouchers (toastNotify)="showToast($event)" />
         }
         @case ('security') {
-        <app-profile-security [devices]="devices()"
-          (requestPasswordChange)="requestPasswordChange()"
+        <app-profile-security [devices]="devices()" (requestPasswordChange)="requestPasswordChange()"
           (logoutOtherDevices)="logoutOtherDevices()" />
         }
         }

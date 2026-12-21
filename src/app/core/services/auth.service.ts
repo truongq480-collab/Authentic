@@ -360,8 +360,14 @@ export class AuthService {
       return of({ success: false, message: 'Chưa đăng nhập!' });
     }
 
+    const { avatarUrl, ...rest } = updated;
+    const payload: Record<string, unknown> = {
+      ...rest,
+      ...(typeof avatarUrl === 'string' ? { avatar: avatarUrl } : {}),
+    };
+
     return this.http
-      .put<{ success: boolean; data: UserProfile }>(`${environment.apiUrl}/auth/me`, updated)
+      .put<{ success: boolean; data: UserProfile }>(`${environment.apiUrl}/auth/me`, payload)
       .pipe(
         tap((res) => {
           if (res && res.success && res.data) {

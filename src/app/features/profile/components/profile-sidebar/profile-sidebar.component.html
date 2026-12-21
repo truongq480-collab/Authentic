@@ -1,10 +1,19 @@
 <!-- Profile User Card (Chuẩn ERD Bảng 1.1 `user`) -->
 <div class="profile-tier-card">
   <div class="profile-tier-card__header">
-    <div class="profile-tier-card__avatar-wrap">
+    <div class="profile-tier-card__avatar-wrap"
+      [class.profile-tier-card__avatar-wrap--uploading]="isUploadingAvatar()">
       <img
         [src]="currentUser()?.avatarUrl || '/images/localized/asset-1fee5eb35e.jpg'"
         [alt]="currentUser()?.name || 'Avatar'" class="profile-tier-card__avatar" />
+      <label class="profile-tier-card__avatar-edit" title="Đổi ảnh đại diện (JPG, PNG, WebP tối đa 2MB)"
+        aria-label="Đổi ảnh đại diện">
+        <span class="material-symbols-outlined" aria-hidden="true">
+          {{ isUploadingAvatar() ? 'progress_activity' : 'photo_camera' }}
+        </span>
+        <input type="file" accept="image/jpeg,image/png,image/webp" class="profile-tier-card__avatar-input"
+          [disabled]="isUploadingAvatar()" (change)="onAvatarFileSelected($event)" />
+      </label>
     </div>
 
     <div class="profile-tier-card__user-info">

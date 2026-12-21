@@ -96,6 +96,9 @@ export class ProfileComponent implements OnInit {
   /** Trạng thái hiển thị Toast thông báo */
   readonly toastMessage = signal<string | null>(null);
 
+  /** Trạng thái đang tải ảnh đại diện mới lên máy chủ */
+  readonly isUploadingAvatar = signal<boolean>(false);
+
   /** Bộ lọc danh sách đơn hàng trong Tab Lịch Sử: ALL, ACTIVE, COMPLETED */
   readonly orderFilter = signal<'ALL' | 'ACTIVE' | 'COMPLETED'>('ALL');
 
@@ -414,6 +417,32 @@ export class ProfileComponent implements OnInit {
         },
         error: () => {
           this.showToast('Lỗi kết nối khi lưu thông tin hồ sơ. Vui lòng thử lại.');
+        },
+      });
+  }
+
+  /**
+   * Cập nhật ảnh đại diện (Avatar) trực tiếp qua PUT /api/v1/auth/me (lưu tệp vào public/images/uploads/avatars/)
+   */
+  onAvatarChange(base64DataUrl: string): void {
+    if (this.isUploadingAvatar()) return;
+    this.isUploadingAvatar.set(true);
+
+    this.authService
+      .updateProfile({ avatarUrl: base64DataUrl })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (res) => {
+          this.isUploadingAvatar.set(false);
+          if (res.success) {
+            this.showToast('Đã cập nhật ảnh đại diện thành công!');
+          } else {
+            this.showToast(res.message || 'Không thể cập nhật ảnh đại diện.');
+          }
+        },
+        error: () => {
+          this.isUploadingAvatar.set(false);
+          this.showToast('Lỗi kết nối khi tải ảnh đại diện. Vui lòng thử lại.');
         },
       });
   }

@@ -197,10 +197,15 @@ export class AuthService {
   /**
    * Cập nhật thông tin cá nhân & Sổ địa chỉ
    */
-  async updateProfile(userId: string, data: Partial<IUser>): Promise<UserResponseDto> {
-    const nextData: Partial<IUser> = { ...data };
-    if (typeof nextData.avatar === 'string') {
-      nextData.avatar = normalizeImageForStorage(nextData.avatar, 'avatars');
+  async updateProfile(
+    userId: string,
+    data: Partial<IUser> & { avatarUrl?: string }
+  ): Promise<UserResponseDto> {
+    const { avatarUrl, ...rest } = data;
+    const nextData: Partial<IUser> = { ...rest };
+    const rawAvatar = typeof nextData.avatar === 'string' ? nextData.avatar : avatarUrl;
+    if (typeof rawAvatar === 'string' && rawAvatar.trim().length > 0) {
+      nextData.avatar = normalizeImageForStorage(rawAvatar, 'avatars');
     }
     const user = await UserModel.findOneAndUpdate(
       { id: userId },

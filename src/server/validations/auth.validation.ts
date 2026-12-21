@@ -30,6 +30,7 @@ export const updateProfileSchema = z.object({
     name: z.string().min(2).optional(),
     phone: z.string().optional(),
     avatar: z.string().optional(),
+    avatarUrl: z.string().optional(),
     birthday: z.string().optional(),
     gender: z.enum(['female', 'male', 'other']).optional(),
     primaryAddress: z.string().optional(),
