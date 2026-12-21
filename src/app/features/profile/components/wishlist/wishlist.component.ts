@@ -16,14 +16,12 @@ import {
   signal,
   computed,
 } from '@angular/core';
-import { DecimalPipe } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { WishlistItem, ScentGroupKey } from '../../models/profile.model';
 import { ApiService } from '../../../../core/services/api.service';
 import { PerfumeVariant, Product } from '../../../../core/models/product.model';
-import { CurrencyVndPipe } from '../../../../shared/pipes/currency-vnd.pipe';
-import { QuickAddTrayComponent } from '../../../../shared/components/quick-add-tray/quick-add-tray.component';
+import { ProductCardComponent } from '../../../../shared/components/product-card/product-card.component';
 
 export interface WishlistCartAction {
   item: WishlistItem;
@@ -138,7 +136,7 @@ function normalizeVietnamese(inputText: string): string {
 
 @Component({
   selector: 'app-profile-wishlist',
-  imports: [RouterLink, DecimalPipe, CurrencyVndPipe, QuickAddTrayComponent],
+  imports: [RouterLink, ProductCardComponent],
   templateUrl: './wishlist.component.html',
   styleUrl: './wishlist.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -245,6 +243,32 @@ export class WishlistComponent implements OnInit {
 
   resetFilters(): void {
     this.selectedScentGroup.set('all');
+  }
+
+  toProduct(entry: EnrichedWishlistItem): Product {
+    if (entry.product) {
+      return entry.product;
+    }
+    return {
+      id: entry.productId,
+      name: entry.item.name,
+      brand: entry.item.brand,
+      concentration: 'EDP',
+      gender: 'UNISEX',
+      origin: 'France',
+      scentFamily: [],
+      scentNotes: { top: [], middle: [], base: [] },
+      description: entry.item.subtitle || '',
+      thumbnail: entry.item.image,
+      images: entry.item.image ? [entry.item.image] : [],
+      originalVolumeMl: 100,
+      fullboxPrice: entry.fullboxPrice || entry.decantPrice || 0,
+      variants: entry.variants,
+      rating: 5,
+      reviewCount: 0,
+      isFeatured: false,
+      isActive: true,
+    };
   }
 
   onCardClick(entry: EnrichedWishlistItem): void {

@@ -1,106 +1,71 @@
-<article class="perfume-card" (click)="onCardClick()">
-  <!-- Khung ảnh sản phẩm -->
-  <div class="perfume-card__media">
-    <img
-      [ngSrc]="product().thumbnail"
-      [alt]="product().name"
-      class="perfume-card__image"
-      width="300"
-      height="400"
-    />
+<article class="product-card" (click)="onCardClick()">
+  <!-- Khung ảnh 4:5 + Badge + Nút Yêu thích + Khay chọn nhanh dung tích -->
+  <div class="product-card__media">
+    @if (primaryImage(); as img) {
+    <img [src]="img" [alt]="product().name" class="product-card__img product-card__img--primary" loading="lazy" />
+    } @else {
+    <div class="product-card__img-placeholder" aria-hidden="true">
+      <span class="material-symbols-outlined">fragrance</span>
+    </div>
+    }
 
-    <!-- Huy hiệu nồng độ tinh dầu -->
-    <span class="perfume-card__badge-concentration">
-      {{ product().concentration | concentration }}
-    </span>
+    @if (secondaryImage(); as secImg) {
+    <img [src]="secImg" alt="" class="product-card__img product-card__img--secondary" loading="lazy"
+      aria-hidden="true" />
+    }
 
-    @if (product().isFeatured) {
-      <span class="perfume-card__badge-vip badge-vip-gold">
-        ★ Niche VIP
+    <!-- Badges góc trên trái -->
+    <div class="product-card__badges">
+      <span class="product-card__badge product-card__badge--dark">{{ primaryBadge() }}</span>
+      @if (badgeText()) {
+      <span class="product-card__badge product-card__badge--gold">{{ badgeText() }}</span>
+      }
+    </div>
+
+    <!-- Nút Yêu thích góc trên phải -->
+    @if (showFavorite()) {
+    <button type="button" class="product-card__wishlist-btn"
+      [class.product-card__wishlist-btn--active]="isFavorite()"
+      (click)="onFavoriteClick($event)"
+      [title]="favoriteAriaLabel()"
+      [attr.aria-label]="favoriteAriaLabel()">
+      <span class="material-symbols-outlined"
+        [style.fontVariationSettings]="isFavorite() ? '\'FILL\' 1' : '\'FILL\' 0'"
+        aria-hidden="true">
+        favorite
       </span>
+    </button>
+    }
+
+    <!-- Khay chọn nhanh dung tích khi hover -->
+    @if (activeVariants().length > 0) {
+    <div class="product-card__quick-tray" (click)="$event.stopPropagation()">
+      <app-quick-add-tray [variants]="activeVariants()" [productName]="product().name"
+        (addVariant)="onQuickAdd($event)" />
+    </div>
     }
   </div>
 
-  <!-- Thông tin nội dung -->
-  <div class="perfume-card__content">
-    <div class="perfume-card__brand-row">
-      <span class="perfume-card__brand label-caps">{{ product().brand }}</span>
-      <span class="perfume-card__gender">{{ product().gender }}</span>
+  <!-- Nội dung tinh gọn: Thương hiệu, Tên sản phẩm và Khoảng giá 1 dòng -->
+  <div class="product-card__body">
+    <div class="product-card__info">
+      <span class="product-card__brand">{{ product().brand }}</span>
+      <h3 class="product-card__title" [title]="product().name">
+        <a [routerLink]="['/products', product().id]" (click)="$event.stopPropagation()"
+          class="product-card__title-link">
+          {{ product().name }}
+        </a>
+      </h3>
     </div>
 
-    <h3 class="perfume-card__title" [title]="product().name">
-      <a
-        [routerLink]="['/products', product().id]"
-        (click)="$event.stopPropagation()"
-        style="color: inherit; text-decoration: none;"
-      >
-        {{ product().name }}
-      </a>
-    </h3>
-
-    <!-- Đánh giá sao -->
-    @if (showRating()) {
-      <div class="perfume-card__rating">
-        <app-rating-stars
-          [rating]="product().rating"
-          [reviewCount]="product().reviewCount"
-          size="sm"
-        />
-      </div>
-    }
-
-    <!-- Nốt hương tóm tắt -->
-    <p class="perfume-card__notes">
-      <span class="perfume-card__notes-label">Hương chính:</span>
-      {{ product().scentNotes.top.slice(0, 2).join(', ') }}, {{ product().scentNotes.middle[0] }}
-    </p>
-
-    <!-- Bộ chọn dung tích chiết nhanh -->
-    @if (showQuickSelect() && product().variants.length > 0) {
-      <div class="perfume-card__variants" (click)="$event.stopPropagation()">
-        <span class="perfume-card__variants-hint">Chọn dung tích:</span>
-        <div class="perfume-card__variant-pills">
-          @for (variant of product().variants; track variant.id) {
-            <button
-              type="button"
-              class="perfume-card__variant-pill"
-              [class.perfume-card__variant-pill--active]="selectedVariant()?.id === variant.id"
-              (click)="onSelectVariant(variant, $event)"
-              [attr.aria-label]="'Chọn dung tích ' + variant.volumeMl + 'ml ' + variant.label"
-              [title]="variant.label"
-            >
-              {{ variant.volumeMl }}ml
-            </button>
-          }
-        </div>
-      </div>
-    }
-
-    <!-- Chân thẻ: Giá & Nút thêm vào giỏ -->
-    <div class="perfume-card__footer">
-      <div class="perfume-card__price-box">
-        <span class="perfume-card__price-label">
-          {{ selectedVariant()?.volumeMl | perfumeVolume:selectedVariant()?.isDecant:true }}
-        </span>
-        <span class="perfume-card__price-value">
-          {{ selectedVariant()?.price | currencyVnd }}
-        </span>
-      </div>
-
-      <button
-        type="button"
-        class="perfume-card__add-btn"
-        (click)="onAddToCart($event)"
-        aria-label="Thêm chai chiết này vào giỏ hàng"
-        title="Thêm vào giỏ"
-      >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="perfume-card__cart-icon">
-          <circle cx="9" cy="21" r="1"></circle>
-          <circle cx="20" cy="21" r="1"></circle>
-          <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
-        </svg>
-        <span class="perfume-card__add-text">Thêm</span>
-      </button>
+    <div class="product-card__price-box">
+      <span class="product-card__price-range">
+        {{ minPrice() | currencyVnd }}
+        @if (maxPrice() > minPrice()) {
+        <span class="product-card__price-sep" aria-hidden="true">–</span>
+        {{ maxPrice() | currencyVnd }}
+        }
+      </span>
     </div>
   </div>
 </article>

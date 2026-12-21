@@ -14,7 +14,7 @@ import { FragranceNote } from '../../../core/models/fragrance.model';
 import type { Banner } from '../../../core/models/banner.model';
 import { isProductMatchSearch } from '../../../core/utils/vietnamese-search.util';
 import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
-import { QuickAddTrayComponent } from '../../../shared/components/quick-add-tray/quick-add-tray.component';
+import { ProductCardComponent } from '../../../shared/components/product-card/product-card.component';
 
 export interface FilterChip {
   id: string;
@@ -24,7 +24,7 @@ export interface FilterChip {
 
 @Component({
   selector: 'app-product-list',
-  imports: [RouterLink, FormsModule, CurrencyVndPipe, DecimalPipe, NgOptimizedImage, QuickAddTrayComponent],
+  imports: [RouterLink, FormsModule, CurrencyVndPipe, ProductCardComponent],
   templateUrl: './product-list.component.html',
   styleUrl: './product-list.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -659,6 +659,22 @@ export class ProductListComponent implements OnInit {
       decantPrice: this.getDecantPrice(product),
       image: product.thumbnail || product.images?.[0] || '',
       notes: this.getNotesSummary(product),
+      stockStatus: 'in_stock',
+    });
+  }
+
+  toggleFavoriteProduct(product: Product): void {
+    this.wishlistService.toggleWishlist({
+      id: product.id,
+      perfumeId: product.id,
+      brand: product.brand,
+      name: product.name,
+      subtitle: product.description ? product.description.slice(0, 60) + '...' : '',
+      tag: 'Yêu thích',
+      collectionBadge: product.concentration,
+      decantPrice: this.getDecantPrice(product),
+      image: product.thumbnail || product.images?.[0] || '',
+      notes: '',
       stockStatus: 'in_stock',
     });
   }

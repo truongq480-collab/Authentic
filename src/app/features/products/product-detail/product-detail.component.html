@@ -133,7 +133,8 @@
         <div class="pdp-header-info">
           <div class="pdp-header-info__top">
             <span class="pdp-header-info__brand">{{ item.brand }}</span>
-            <span class="pdp-header-info__sku">SKU: {{ selectedVariant()?.sku || selectedVariant()?.barcode || item.id }}</span>
+            <span class="pdp-header-info__sku">SKU: {{ selectedVariant()?.sku || selectedVariant()?.barcode || item.id
+              }}</span>
           </div>
 
           <h1 class="pdp-header-info__title">{{ item.name }}</h1>
@@ -166,13 +167,6 @@
           <div class="pdp-price-card__row">
             <span class="pdp-price-card__current">{{ selectedPrice() | currencyVnd }}</span>
           </div>
-          <div class="pdp-wear-strip">
-            <span>~{{ estimatedSprays() | number }} nhát xịt</span>
-            <span class="pdp-wear-strip__dot" aria-hidden="true">&middot;</span>
-            <span>~{{ estimatedWearDays() | number }} ngày dùng (4 nhát/ngày)</span>
-            <span class="pdp-wear-strip__dot" aria-hidden="true">&middot;</span>
-            <strong>{{ costPerWearDay() | currencyVnd }}/ngày</strong>
-          </div>
         </div>
 
         <!-- Bộ Chọn 5 Phân Loại Dung Tích Chuẩn Stitch -->
@@ -188,31 +182,25 @@
             @for (variant of activeVariants(); track variant.id) {
             <button type="button" class="pdp-variant-btn"
               [class.pdp-variant-btn--active]="selectedVariant()?.id === variant.id"
-              [class.pdp-variant-btn--fullbox]="!variant.isDecant"
-              [disabled]="(variant.stock ?? 0) <= 0"
+              [class.pdp-variant-btn--fullbox]="!variant.isDecant" [disabled]="(variant.stock ?? 0) <= 0"
               (click)="selectVariant(variant)">
-              @if ((variant.stock ?? 0) <= 0) {
-              <span class="pdp-variant-btn__badge">Hết hàng</span>
-              } @else if (variant.isDecant && variant.volumeMl === 10) {
-              <span class="pdp-variant-btn__badge">Khuyên dùng</span>
-              }
-              <div class="pdp-variant-btn__top">
-                <span class="pdp-variant-btn__title">
-                  @if (!variant.isDecant) {
-                  <span class="material-symbols-outlined pdp-variant-btn__gift-icon"
-                    aria-hidden="true">card_giftcard</span>
-                  }
-                  {{ variant.volumeMl | perfumeVolume:variant.isDecant:true }}
-                </span>
-                <span class="pdp-variant-btn__price">{{ variant.price | currencyVnd }}</span>
-              </div>
-              <span class="pdp-variant-btn__desc">
-                @if ((variant.stock ?? 0) <= 0) {
-                Tạm hết tồn kho — Vui lòng chọn dung tích khác
-                } @else {
-                Còn {{ variant.stock }} sản phẩm sẵn kho
+              @if ((variant.stock ?? 0) <= 0) { <span class="pdp-variant-btn__badge">Hết hàng</span>
+                } @else if (variant.isDecant && variant.volumeMl === 10) {
+                <span class="pdp-variant-btn__badge">Khuyên dùng</span>
                 }
-              </span>
+                <div class="pdp-variant-btn__top">
+                  <span class="pdp-variant-btn__title">
+                    @if (!variant.isDecant) {
+                    <span class="material-symbols-outlined pdp-variant-btn__gift-icon"
+                      aria-hidden="true">card_giftcard</span>
+                    }
+                    {{ variant.volumeMl | perfumeVolume:variant.isDecant:true }}
+                  </span>
+                  <span class="pdp-variant-btn__price">{{ variant.price | currencyVnd }}</span>
+                </div>
+                <span class="pdp-variant-btn__desc">
+                  @if ((variant.stock ?? 0) <= 0) { Tạm hết tồn kho — Vui lòng chọn dung tích khác } @else { Còn {{
+                    variant.stock }} sản phẩm sẵn kho } </span>
             </button>
             }
           </div>
@@ -234,18 +222,20 @@
         <div class="pdp-action-suite">
           <div class="pdp-action-suite__row">
             <div class="pdp-qty-stepper">
-              <button type="button" class="pdp-qty-stepper__btn" (click)="decreaseQty()" [disabled]="quantity() <= 1 || isSelectedVariantOutOfStock()"
-                aria-label="Giảm số lượng">
+              <button type="button" class="pdp-qty-stepper__btn" (click)="decreaseQty()"
+                [disabled]="quantity() <= 1 || isSelectedVariantOutOfStock()" aria-label="Giảm số lượng">
                 -
               </button>
               <span class="pdp-qty-stepper__val">{{ quantity() }}</span>
-              <button type="button" class="pdp-qty-stepper__btn" (click)="increaseQty()" [disabled]="quantity() >= maxSelectableQty() || isSelectedVariantOutOfStock()"
+              <button type="button" class="pdp-qty-stepper__btn" (click)="increaseQty()"
+                [disabled]="quantity() >= maxSelectableQty() || isSelectedVariantOutOfStock()"
                 aria-label="Tăng số lượng">
                 +
               </button>
             </div>
 
-            <button type="button" class="pdp-btn-add-cart" (click)="addToCart()" [disabled]="isSelectedVariantOutOfStock()">
+            <button type="button" class="pdp-btn-add-cart" (click)="addToCart()"
+              [disabled]="isSelectedVariantOutOfStock()">
               <span class="material-symbols-outlined" aria-hidden="true">add_shopping_cart</span>
               <span>{{ isSelectedVariantOutOfStock() ? 'Tạm Hết Hàng' : 'Thêm Vào Giỏ' }}</span>
             </button>
@@ -289,61 +279,61 @@
       </div>
 
       <div class="pdp-timeline" role="list" aria-label="Diễn tiến tầng hương theo thời gian">
-          <!-- Giai đoạn 1: Hương Đầu -->
-          <div class="pdp-timeline__stage" role="listitem">
-            <div class="pdp-timeline__time pdp-timeline__time--top">
-              <span class="pdp-timeline__hours">0 – 15 phút</span>
-              <span class="pdp-timeline__phase">Hương Đầu</span>
-            </div>
-            <div class="pdp-timeline__body">
-              <h3 class="pdp-timeline__notes">{{ item.scentNotes.top.join(' · ') }}</h3>
-              <p class="pdp-timeline__caption">Tỏa hương mạnh tức thì khi vừa chạm da, định hình ấn tượng đầu tiên.</p>
-              <div class="pdp-timeline__bar" aria-hidden="true">
-                <span class="pdp-timeline__fill pdp-timeline__fill--top"></span>
-              </div>
-            </div>
+        <!-- Giai đoạn 1: Hương Đầu -->
+        <div class="pdp-timeline__stage" role="listitem">
+          <div class="pdp-timeline__time pdp-timeline__time--top">
+            <span class="pdp-timeline__hours">0 – 15 phút</span>
+            <span class="pdp-timeline__phase">Hương Đầu</span>
           </div>
-
-          <!-- Giai đoạn 2: Hương Giữa -->
-          <div class="pdp-timeline__stage" role="listitem">
-            <div class="pdp-timeline__time pdp-timeline__time--heart">
-              <span class="pdp-timeline__hours">1 – 4 giờ</span>
-              <span class="pdp-timeline__phase">Hương Giữa</span>
+          <div class="pdp-timeline__body">
+            <h3 class="pdp-timeline__notes">{{ item.scentNotes.top.join(' · ') }}</h3>
+            <p class="pdp-timeline__caption">Tỏa hương mạnh tức thì khi vừa chạm da, định hình ấn tượng đầu tiên.</p>
+            <div class="pdp-timeline__bar" aria-hidden="true">
+              <span class="pdp-timeline__fill pdp-timeline__fill--top"></span>
             </div>
-            <div class="pdp-timeline__body">
-              <h3 class="pdp-timeline__notes">{{ item.scentNotes.middle.join(' · ') }}</h3>
-              <p class="pdp-timeline__caption">Tầng hương chính nổi bật và lưu lại lâu nhất trên da.</p>
-              <div class="pdp-timeline__bar" aria-hidden="true">
-                <span class="pdp-timeline__fill pdp-timeline__fill--heart"></span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Giai đoạn 3: Hương Cuối -->
-          <div class="pdp-timeline__stage" role="listitem">
-            <div class="pdp-timeline__time pdp-timeline__time--base">
-              <span class="pdp-timeline__hours">4 – 12+ giờ</span>
-              <span class="pdp-timeline__phase">Hương Cuối</span>
-            </div>
-            <div class="pdp-timeline__body">
-              <h3 class="pdp-timeline__notes">{{ item.scentNotes.base.join(' · ') }}</h3>
-              <p class="pdp-timeline__caption">Dư âm trầm ấm, bám bền trên cổ tay và vạt áo đến cuối ngày.</p>
-              <div class="pdp-timeline__bar" aria-hidden="true">
-                <span class="pdp-timeline__fill pdp-timeline__fill--base"></span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Nhãn Nhóm Hương Chính -->
-          <div class="pdp-families-row">
-            <span class="pdp-families-row__label">Nhóm hương:</span>
-            @for (fam of item.scentFamily; track fam) {
-            <span class="pdp-family-chip">{{ fam }}</span>
-            }
-            <span class="pdp-family-chip">{{ item.gender }}</span>
-            <span class="pdp-family-chip">{{ item.concentration }}</span>
           </div>
         </div>
+
+        <!-- Giai đoạn 2: Hương Giữa -->
+        <div class="pdp-timeline__stage" role="listitem">
+          <div class="pdp-timeline__time pdp-timeline__time--heart">
+            <span class="pdp-timeline__hours">1 – 4 giờ</span>
+            <span class="pdp-timeline__phase">Hương Giữa</span>
+          </div>
+          <div class="pdp-timeline__body">
+            <h3 class="pdp-timeline__notes">{{ item.scentNotes.middle.join(' · ') }}</h3>
+            <p class="pdp-timeline__caption">Tầng hương chính nổi bật và lưu lại lâu nhất trên da.</p>
+            <div class="pdp-timeline__bar" aria-hidden="true">
+              <span class="pdp-timeline__fill pdp-timeline__fill--heart"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Giai đoạn 3: Hương Cuối -->
+        <div class="pdp-timeline__stage" role="listitem">
+          <div class="pdp-timeline__time pdp-timeline__time--base">
+            <span class="pdp-timeline__hours">4 – 12+ giờ</span>
+            <span class="pdp-timeline__phase">Hương Cuối</span>
+          </div>
+          <div class="pdp-timeline__body">
+            <h3 class="pdp-timeline__notes">{{ item.scentNotes.base.join(' · ') }}</h3>
+            <p class="pdp-timeline__caption">Dư âm trầm ấm, bám bền trên cổ tay và vạt áo đến cuối ngày.</p>
+            <div class="pdp-timeline__bar" aria-hidden="true">
+              <span class="pdp-timeline__fill pdp-timeline__fill--base"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Nhãn Nhóm Hương Chính -->
+        <div class="pdp-families-row">
+          <span class="pdp-families-row__label">Nhóm hương:</span>
+          @for (fam of item.scentFamily; track fam) {
+          <span class="pdp-family-chip">{{ fam }}</span>
+          }
+          <span class="pdp-family-chip">{{ item.gender }}</span>
+          <span class="pdp-family-chip">{{ item.concentration }}</span>
+        </div>
+      </div>
     </div>
   </section>
   }
@@ -481,7 +471,9 @@
 
       <div class="pdp-related-grid">
         @for (rel of relatedProducts(); track rel.id) {
-        <app-product-card [product]="rel" (cardClick)="onRelatedProductClick($event)" />
+        <app-product-card [product]="rel" [badgeText]="rel.isFeatured ? 'Bestseller' : ''"
+          [isFavorite]="isRelatedFavorite(rel.id)" (cardClick)="onRelatedProductClick($event)"
+          (addToCart)="onRelatedAddToCart($event)" (favoriteToggle)="onRelatedFavoriteToggle($event)" />
         }
       </div>
     </div>
@@ -549,8 +541,10 @@
           <div class="pdp-modal-alert pdp-modal-alert--error" role="status">
             <span class="material-symbols-outlined" aria-hidden="true">verified_user</span>
             <span>
-              Chỉ khách hàng đã mua sản phẩm này và có đơn ở trạng thái <strong>Hoàn thành</strong> mới có thể gửi đánh giá.
-              <a routerLink="/profile" [queryParams]="{ tab: 'orders' }" (click)="closeReviewModal()" style="text-decoration: underline; font-weight: 600;">
+              Chỉ khách hàng đã mua sản phẩm này và có đơn ở trạng thái <strong>Hoàn thành</strong> mới có thể gửi đánh
+              giá.
+              <a routerLink="/profile" [queryParams]="{ tab: 'orders' }" (click)="closeReviewModal()"
+                style="text-decoration: underline; font-weight: 600;">
                 Xem đơn hàng của bạn
               </a>
             </span>

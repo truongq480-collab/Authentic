@@ -24,6 +24,7 @@ import {
 import { Product, PerfumeVariant } from '../../core/models/product.model';
 import { ScrollRevealDirective } from '../../shared/directives/scroll-reveal.directive';
 import { QuickAddTrayComponent } from '../../shared/components/quick-add-tray/quick-add-tray.component';
+import { ProductCardComponent } from '../../shared/components/product-card/product-card.component';
 
 @Component({
   selector: 'app-home',
@@ -34,6 +35,7 @@ import { QuickAddTrayComponent } from '../../shared/components/quick-add-tray/qu
     DatePipe,
     ScrollRevealDirective,
     QuickAddTrayComponent,
+    ProductCardComponent,
   ],
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss',
@@ -347,22 +349,27 @@ export class HomeComponent {
     return ranked.map((p) => this.mapProductToCard(p, 'Chiết Xi-Lanh'));
   });
 
-  // Những sản phẩm mới cập bến (ưu tiên createdAt mới nhất từ MongoDB, lấy 4 sản phẩm mới nhất)
-  readonly newArrivalsList = computed<BestsellerProduct[]>(() => {
+  // Danh sách 4 sản phẩm mới nhất (Product gốc dùng cho <app-product-card>)
+  readonly newArrivalProducts = computed<Product[]>(() => {
     const prods = this.apiService
       .products()
       .filter((p) => p.isActive && p.categoryId !== 'CAT-COFFRET' && p.categoryId !== 'CAT-ACCESSORY');
     if (!prods || prods.length === 0) return [];
 
-    const sorted = [...prods].sort((a, b) => {
-      const aTime = a.createdAt ? new Date(a.createdAt).getTime() : 0;
-      const bTime = b.createdAt ? new Date(b.createdAt).getTime() : 0;
-      if (bTime !== aTime) return bTime - aTime;
-      return (b.releaseYear || 0) - (a.releaseYear || 0);
-    });
-
-    return sorted.slice(0, 4).map((p) => this.mapProductToCard(p, 'Mới Về'));
+    return [...prods]
+      .sort((a, b) => {
+        const aTime = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+        const bTime = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+        if (bTime !== aTime) return bTime - aTime;
+        return (b.releaseYear || 0) - (a.releaseYear || 0);
+      })
+      .slice(0, 4);
   });
+
+  // Những sản phẩm mới cập bến (ưu tiên createdAt mới nhất từ MongoDB, lấy 4 sản phẩm mới nhất)
+  readonly newArrivalsList = computed<BestsellerProduct[]>(() =>
+    this.newArrivalProducts().map((p) => this.mapProductToCard(p, 'Mới Về'))
+  );
 
   // Brands được nạp động từ ApiService / MongoDB (Bảng 2.3 ERD)
   readonly brandsList = computed<BrandShowcaseItem[]>(() => {
@@ -708,6 +715,47 @@ export class HomeComponent {
     const matched = filter === 'all' ? list : list.filter((item) => item.scentFamily === filter);
     return matched.slice(0, 4);
   });
+
+  // Danh sách 4 sản phẩm được yêu thích nhất theo bộ lọc nhóm hương (Product gốc dùng cho <app-product-card>)
+  readonly filteredBestsellerProducts = computed<Product[]>(() => {
+    const prods = this.apiService
+      .products()
+      .filter((p) => p.isActive && p.categoryId !== 'CAT-COFFRET' && p.categoryId !== 'CAT-ACCESSORY');
+    const byId = new Map(prods.map((p) => [p.id, p]));
+    return this.filteredBestsellers()
+      .map((item) => byId.get(item.id))
+      .filter((p): p is Product => Boolean(p));
+  });
+
+  onProductCardClick(product: Product): void {
+    this.router.navigate(['/products', product.id]);
+  }
+
+  onProductCardAddToCart(event: { product: Product; variant: PerfumeVariant }): void {
+    this.cartService.addItem(event.product, event.variant, 1);
+  }
+
+  onProductCardFavoriteToggle(product: Product): void {
+    const firstPrice =
+      product.variants?.find((v) => v.isDecant)?.price ??
+      product.variants?.[0]?.price ??
+      product.fullboxPrice ??
+      0;
+
+    this.wishlistService.toggleWishlist({
+      id: product.id,
+      perfumeId: product.id,
+      brand: product.brand || 'Authentic',
+      name: product.name,
+      subtitle: product.description ? product.description.slice(0, 60) + '...' : '',
+      tag: 'Yêu thích',
+      collectionBadge: product.concentration || 'EDP',
+      decantPrice: firstPrice,
+      image: product.thumbnail || product.images?.[0] || '',
+      notes: '',
+      stockStatus: 'in_stock',
+    });
+  }
 
   setFilter(filter: 'all' | 'woody' | 'amber' | 'fresh'): void {
     this.activeFilter.set(filter);

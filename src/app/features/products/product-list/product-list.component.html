@@ -339,95 +339,13 @@
           <div class="catalog-grid" [class.catalog-grid--cols-3]="gridCols() === 3"
             [class.catalog-grid--cols-4]="gridCols() === 4">
             @for (product of paginatedProducts(); track product.id) {
-            <article class="catalog-card" (click)="onProductCardClick(product)">
-              <!-- MEDIA & HOVER TRAY -->
-              <div class="catalog-card__media">
-                <img [ngSrc]="product.thumbnail" [alt]="product.name"
-                  class="catalog-card__image catalog-card__image--primary" width="300" height="400" />
-                @if (getSecondaryImage(product); as altImg) {
-                <img [src]="altImg" [alt]="product.name + ' - góc nhìn cận cảnh'"
-                  class="catalog-card__image catalog-card__image--secondary" loading="lazy" aria-hidden="true" />
-                }
-
-                <!-- Badges Top Left -->
-                <div class="catalog-card__badges">
-                  @if (product.isFeatured) {
-                  <span class="catalog-card__badge-tag catalog-card__badge-tag--dark">
-                    Bestseller Niche
-                  </span>
-                  } @else {
-                  <span class="catalog-card__badge-tag catalog-card__badge-tag--dark">
-                    Chính Hãng 100%
-                  </span>
-                  }
-                  <span class="catalog-card__badge-tag catalog-card__badge-tag--translucent">
-                    {{ product.concentration }}
-                  </span>
-                </div>
-
-                <!-- Wishlist Heart Button -->
-                <button type="button" class="catalog-card__wishlist-btn"
-                  [class.catalog-card__wishlist-btn--active]="isFavorite(product.id)"
-                  (click)="toggleFavorite(product, $event)"
-                  [attr.aria-label]="(isFavorite(product.id) ? 'Xóa khỏi' : 'Thêm vào') + ' danh sách yêu thích'">
-                  <span class="material-symbols-outlined"
-                    [style.fontVariationSettings]="isFavorite(product.id) ? '\'FILL\' 1' : '\'FILL\' 0'"
-                    aria-hidden="true">
-                    favorite
-                  </span>
-                </button>
-
-                <!-- Quick-Add Volume Tray 1:3 (Cột 1: Giỏ hàng | Cột 3: Giá động + 2/5/10/20ml) -->
-                <div class="catalog-card__quick-tray catalog-card__quick-tray--volumes"
-                  (click)="$event.stopPropagation()">
-                  <app-quick-add-tray [variants]="product.variants" [productName]="product.name"
-                    (addVariant)="onQuickAddVariant(product, $event)" />
-                </div>
-              </div>
-
-              <!-- CARD DETAILS CONTENT -->
-              <div class="catalog-card__body">
-                <div class="catalog-card__header-info">
-                  <span class="catalog-card__brand">{{ product.brand }}</span>
-                  <h3 class="catalog-card__title" [title]="product.name">
-                    <a [routerLink]="['/products', product.id]" (click)="$event.stopPropagation()"
-                      style="color: inherit; text-decoration: none;">
-                      {{ product.name }}
-                    </a>
-                  </h3>
-
-                  <!-- Scent Notes Summary -->
-                  <p class="catalog-card__notes">
-                    <span class="material-symbols-outlined" aria-hidden="true">grain</span>
-                    <span>{{ getNotesSummary(product) }}</span>
-                  </p>
-
-                  <!-- Star Ratings -->
-                  <div class="catalog-card__rating">
-                    <div class="catalog-card__stars">
-                      <span class="material-symbols-outlined" aria-hidden="true">star</span>
-                      <span class="material-symbols-outlined" aria-hidden="true">star</span>
-                      <span class="material-symbols-outlined" aria-hidden="true">star</span>
-                      <span class="material-symbols-outlined" aria-hidden="true">star</span>
-                      <span class="material-symbols-outlined" aria-hidden="true">star</span>
-                    </div>
-                    <span class="catalog-card__rating-val">{{ product.rating | number:'1.1-1' }}</span>
-                    <span class="catalog-card__reviews">({{ product.reviewCount }} đánh giá)</span>
-                  </div>
-                </div>
-
-                <!-- KHOẢNG GIÁ TỪ THẤP NHẤT ĐẾN CAO NHẤT -->
-                <div class="catalog-card__price-box catalog-card__price-box--range">
-                  <span class="catalog-card__price-range">
-                    {{ getMinPrice(product) | currencyVnd }}
-                    @if (getMaxPrice(product) > getMinPrice(product)) {
-                    <span class="catalog-card__price-sep" aria-hidden="true">–</span>
-                    {{ getMaxPrice(product) | currencyVnd }}
-                    }
-                  </span>
-                </div>
-              </div>
-            </article>
+            <app-product-card
+              [product]="product"
+              [badgeText]="product.isFeatured ? 'Bestseller' : ''"
+              [isFavorite]="isFavorite(product.id)"
+              (cardClick)="onProductCardClick($event)"
+              (addToCart)="onQuickAddVariant($event.product, $event.variant)"
+              (favoriteToggle)="toggleFavoriteProduct($event)" />
             }
           </div>
           }

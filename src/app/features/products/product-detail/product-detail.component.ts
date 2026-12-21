@@ -413,6 +413,36 @@ onRelatedProductClick(prod: Product): void {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
+isRelatedFavorite(productId: string): boolean {
+  return this.wishlistService.isWishlisted(productId);
+}
+
+onRelatedAddToCart(event: { product: Product; variant: PerfumeVariant }): void {
+  this.cartService.addItem(event.product, event.variant, 1);
+}
+
+onRelatedFavoriteToggle(prod: Product): void {
+  const firstPrice =
+    prod.variants?.find((v) => v.isDecant)?.price ??
+    prod.variants?.[0]?.price ??
+    prod.fullboxPrice ??
+    0;
+
+  this.wishlistService.toggleWishlist({
+    id: prod.id,
+    perfumeId: prod.id,
+    brand: prod.brand,
+    name: prod.name,
+    subtitle: prod.description ? prod.description.slice(0, 60) + '...' : '',
+    tag: 'Yêu thích',
+    collectionBadge: prod.concentration,
+    decantPrice: firstPrice,
+    image: prod.thumbnail || prod.images?.[0] || '',
+    notes: '',
+    stockStatus: 'in_stock',
+  });
+}
+
 /**
  * Mở modal đánh giá sản phẩm (ERD Bảng 3.5 & 3.6).
  * Yêu cầu đăng nhập & chỉ cho phép gửi khi có dòng `order_details` thuộc đơn `COMPLETED` chưa đánh giá.

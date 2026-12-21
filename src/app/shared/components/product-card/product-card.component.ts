@@ -1,85 +1,99 @@
-import { Component, ChangeDetectionStrategy, input, output, signal, computed, OnInit } from '@angular/core';
-import { NgOptimizedImage } from '@angular/common';
+import { Component, ChangeDetectionStrategy, input, output, computed } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PerfumeVariant, Product } from '../../../core/models/product.model';
 import { CurrencyVndPipe } from '../../pipes/currency-vnd.pipe';
-import { PerfumeVolumePipe } from '../../pipes/perfume-volume.pipe';
-import { ConcentrationPipe } from '../../pipes/concentration.pipe';
-import { RatingStarsComponent } from '../rating-stars/rating-stars.component';
+import { QuickAddTrayComponent } from '../quick-add-tray/quick-add-tray.component';
 
+/**
+ * Thẻ sản phẩm dùng chung toàn bộ Storefront (Trang chủ, Bộ sưu tập, Yêu thích, Sản phẩm tương tự).
+ * Nhận trực tiếp model `Product` gốc từ MongoDB để đảm bảo 100% đồng nhất dữ liệu và giao diện.
+ */
 @Component({
   selector: 'app-product-card',
-  imports: [
-    RouterLink,
-    CurrencyVndPipe,
-    PerfumeVolumePipe,
-    ConcentrationPipe,
-    RatingStarsComponent,
-    NgOptimizedImage,
-  ],
+  imports: [RouterLink, CurrencyVndPipe, QuickAddTrayComponent],
   templateUrl: './product-card.component.html',
   styleUrl: './product-card.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ProductCardComponent implements OnInit {
-  /** Thông tin chai nước hoa */
+export class ProductCardComponent {
+  /** Dữ liệu sản phẩm gốc (ERD Bảng 2.3 product + 2.4 product_image + 2.5 volume) */
   readonly product = input.required<Product>();
 
-  /** Hiển thị các nút chọn dung tích chiết nhanh */
-  readonly showQuickSelect = input<boolean>(true);
+  /** Nhãn phụ góc trên trái (VD: 'Mới Về', 'Chiết Xi-Lanh') */
+  readonly badgeText = input<string>('');
 
-  /** Hiển thị đánh giá sao */
-  readonly showRating = input<boolean>(true);
+  /** Trạng thái đã yêu thích */
+  readonly isFavorite = input<boolean>(false);
 
-  /** Sự kiện khi người dùng nhấn xem chi tiết sản phẩm */
+  /** Hiển thị nút tim yêu thích */
+  readonly showFavorite = input<boolean>(true);
+
+  /** Tooltip tùy chỉnh cho nút tim (VD: 'Xóa khỏi danh sách yêu thích') */
+  readonly favoriteTitle = input<string>('');
+
+  /** Sự kiện khi bấm vào thẻ sản phẩm */
   readonly cardClick = output<Product>();
 
-  /** Sự kiện khi người dùng thêm sản phẩm với biến thể cụ thể vào giỏ hàng */
+  /** Sự kiện khi chọn nhanh dung tích từ khay Quick-Add */
   readonly addToCart = output<{ product: Product; variant: PerfumeVariant }>();
 
-  /** Biến thể đang được chọn (Mặc định ưu tiên 10ml Signature hoặc biến thể đầu tiên) */
-  readonly selectedVariantId = signal<string>('');
+  /** Sự kiện khi bấm nút tim yêu thích */
+  readonly favoriteToggle = output<Product>();
 
-  readonly selectedVariant = computed<PerfumeVariant | undefined>(() => {
-    const variants = this.product().variants;
-    if (!variants || variants.length === 0) return undefined;
-
-    const currentId = this.selectedVariantId();
-    if (currentId) {
-      const match = variants.find((v) => v.id === currentId);
-      if (match) return match;
-    }
-
-    // Ưu tiên chọn 10ml Signature mặc định nếu có
-    const decant10 = variants.find((v) => v.volumeMl === 10);
-    return decant10 || variants[0];
+  readonly primaryImage = computed<string>(() => {
+    const p = this.product();
+    return p.thumbnail || p.images?.[0] || p.productImages?.[0]?.link || '';
   });
 
-  ngOnInit(): void {
-    const variants = this.product().variants;
-    if (variants && variants.length > 0) {
-      const decant10 = variants.find((v) => v.volumeMl === 10);
-      this.selectedVariantId.set(decant10 ? decant10.id : variants[0].id);
-    }
-  }
+  readonly secondaryImage = computed<string | null>(() => {
+    const p = this.product();
+    const primary = this.primaryImage();
+    const candidates = [
+      ...(p.images || []),
+      ...(p.productImages || []).map((img) => img.link),
+    ].filter((url) => !!url && url !== primary);
+    return candidates[0] ?? null;
+  });
 
-  onSelectVariant(variant: PerfumeVariant, event: MouseEvent): void {
-    event.stopPropagation();
-    this.selectedVariantId.set(variant.id);
-  }
+  readonly primaryBadge = computed<string>(() => this.product().concentration || 'EDP');
 
-  onAddToCart(event: MouseEvent): void {
-    event.stopPropagation();
-    const variant = this.selectedVariant();
-    if (variant) {
-      this.addToCart.emit({
-        product: this.product(),
-        variant,
-      });
-    }
-  }
+  readonly activeVariants = computed<PerfumeVariant[]>(() =>
+    (this.product().variants || []).filter((v) => v.isActive !== false)
+  );
+
+  readonly minPrice = computed<number>(() => {
+    const prices = this.activeVariants()
+      .map((v) => Number(v.price))
+      .filter((price) => price > 0);
+    return prices.length > 0 ? Math.min(...prices) : Number(this.product().fullboxPrice) || 0;
+  });
+
+  readonly maxPrice = computed<number>(() => {
+    const prices = this.activeVariants()
+      .map((v) => Number(v.price))
+      .filter((price) => price > 0);
+    return prices.length > 0 ? Math.max(...prices) : Number(this.product().fullboxPrice) || 0;
+  });
+
+  readonly favoriteAriaLabel = computed<string>(() => {
+    const custom = this.favoriteTitle().trim();
+    if (custom) return custom;
+    const name = this.product().name;
+    return this.isFavorite()
+      ? `Xóa ${name} khỏi danh sách yêu thích`
+      : `Thêm ${name} vào danh sách yêu thích`;
+  });
 
   onCardClick(): void {
     this.cardClick.emit(this.product());
+  }
+
+  onFavoriteClick(event: MouseEvent): void {
+    event.stopPropagation();
+    this.favoriteToggle.emit(this.product());
+  }
+
+  onQuickAdd(variant: PerfumeVariant): void {
+    this.addToCart.emit({ product: this.product(), variant });
   }
 }

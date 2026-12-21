@@ -100,128 +100,18 @@
   </section>
   }
 
-  <!-- 3. Wishlist Cards Grid (Synced 100% with /products .catalog-card) -->
+  <!-- 3. Wishlist Cards Grid (Synced 100% with shared <app-product-card>) -->
   @if (filteredItems().length > 0) {
   <section class="profile-wishlist-grid" aria-label="Danh sách các chai nước hoa yêu thích">
     @for (entry of filteredItems(); track entry.item.id) {
-    <article class="catalog-card" (click)="onCardClick(entry)">
-      <!-- MEDIA & HOVER QUICK-ADD TRAY -->
-      <div class="catalog-card__media">
-        <img
-          [src]="entry.product?.thumbnail || entry.item.image"
-          [alt]="entry.item.name"
-          class="catalog-card__image catalog-card__image--primary"
-          loading="lazy" />
-        @if (entry.secondaryImage) {
-        <img
-          [src]="entry.secondaryImage"
-          [alt]="entry.item.name + ' - góc nhìn cận cảnh'"
-          class="catalog-card__image catalog-card__image--secondary"
-          loading="lazy"
-          aria-hidden="true" />
-        }
-
-        <!-- Badges Top Left -->
-        <div class="catalog-card__badges">
-          @if (entry.product?.isFeatured) {
-          <span class="catalog-card__badge-tag catalog-card__badge-tag--dark">Bestseller Niche</span>
-          } @else {
-          <span class="catalog-card__badge-tag catalog-card__badge-tag--dark">Chính Hãng 100%</span>
-          }
-          <span class="catalog-card__badge-tag catalog-card__badge-tag--translucent">
-            {{ entry.product?.concentration || entry.item.collectionBadge || 'EDP' }}
-          </span>
-        </div>
-
-        <!-- Wishlist Heart Button (Active -> Click to unfavorite) -->
-        <button
-          type="button"
-          class="catalog-card__wishlist-btn catalog-card__wishlist-btn--active"
-          (click)="onRemove(entry.item.id, $event)"
-          title="Xóa khỏi danh sách yêu thích"
-          aria-label="Xóa khỏi danh sách yêu thích">
-          <span
-            class="material-symbols-outlined"
-            style="font-variation-settings: 'FILL' 1"
-            aria-hidden="true">
-            favorite
-          </span>
-        </button>
-
-        <!-- Quick-Add Volume Tray (Synced with /products) -->
-        @if (entry.variants.length > 0) {
-        <div class="catalog-card__quick-tray catalog-card__quick-tray--volumes" (click)="$event.stopPropagation()">
-          <app-quick-add-tray
-            [variants]="entry.variants"
-            [productName]="entry.item.name"
-            (addVariant)="onQuickAddVariant(entry, $event)" />
-        </div>
-        }
-      </div>
-
-      <!-- CARD DETAILS CONTENT -->
-      <div class="catalog-card__body">
-        <div class="catalog-card__header-info">
-          <span class="catalog-card__brand">{{ entry.item.brand }}</span>
-          <h3 class="catalog-card__title" [title]="entry.item.name">
-            <a
-              [routerLink]="['/products', entry.productId]"
-              (click)="$event.stopPropagation()"
-              class="catalog-card__title-link">
-              {{ entry.item.name }}
-            </a>
-          </h3>
-
-          <!-- Scent Notes Summary -->
-          <p class="catalog-card__notes">
-            <span class="material-symbols-outlined" aria-hidden="true">grain</span>
-            <span>{{ entry.notesSummary }}</span>
-          </p>
-
-          <!-- Star Ratings -->
-          @if (entry.product) {
-          <div class="catalog-card__rating">
-            <div class="catalog-card__stars" aria-hidden="true">
-              <span class="material-symbols-outlined">star</span>
-              <span class="material-symbols-outlined">star</span>
-              <span class="material-symbols-outlined">star</span>
-              <span class="material-symbols-outlined">star</span>
-              <span class="material-symbols-outlined">star</span>
-            </div>
-            <span class="catalog-card__rating-val">{{ entry.product.rating | number:'1.1-1' }}</span>
-            <span class="catalog-card__reviews">({{ entry.product.reviewCount }} đánh giá)</span>
-          </div>
-          }
-        </div>
-
-        <!-- DUAL-PRICE SPECTRUM BREAKDOWN BOX -->
-        <div class="catalog-card__price-box">
-          <div
-            class="catalog-card__price-tier"
-            (click)="onAddTierToCart(entry, 'decant', $event)"
-            title="Nhấn để thêm chai chiết vào giỏ">
-            <span class="catalog-card__tier-label">{{ entry.decantLabel }}</span>
-            <span class="catalog-card__tier-value catalog-card__tier-value--primary">
-              {{ entry.decantPrice | currencyVnd }}
-            </span>
-          </div>
-
-          @if (entry.fullboxPrice > 0) {
-          <div class="catalog-card__tier-divider"></div>
-
-          <div
-            class="catalog-card__price-tier catalog-card__price-tier--right"
-            (click)="onAddTierToCart(entry, 'fullbox', $event)"
-            title="Nhấn để thêm Fullbox vào giỏ">
-            <span class="catalog-card__tier-label">{{ entry.fullboxLabel }}</span>
-            <span class="catalog-card__tier-value">
-              {{ entry.fullboxPrice | currencyVnd }}
-            </span>
-          </div>
-          }
-        </div>
-      </div>
-    </article>
+    <app-product-card
+      [product]="toProduct(entry)"
+      [badgeText]="entry.product?.isFeatured ? 'Bestseller' : ''"
+      [isFavorite]="true"
+      favoriteTitle="Xóa khỏi danh sách yêu thích"
+      (cardClick)="onCardClick(entry)"
+      (addToCart)="onQuickAddVariant(entry, $event.variant)"
+      (favoriteToggle)="onRemove(entry.item.id)" />
     }
   </section>
   } @else if (items().length === 0) {

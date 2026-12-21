@@ -226,68 +226,16 @@
         </div>
       </div>
 
-      <!-- Specialized Stitch Bestseller Cards Grid -->
+      <!-- Thẻ sản phẩm dùng chung (ProductCardComponent) -->
       <div class="bestsellers__grid">
-        @for (item of filteredBestsellers(); track item.id) {
-        <article class="bestseller-card" (click)="navigateToProduct(item)">
-          <!-- Khung ảnh sản phẩm -->
-          <div class="bestseller-card__media">
-            <img [ngSrc]="item.image" [alt]="item.name" class="bestseller-card__img" fill />
-
-            <!-- Badges -->
-            <div class="bestseller-card__badges">
-              <span class="bestseller-card__badge bestseller-card__badge--dark">{{ item.badges[0] }}</span>
-              @if (item.badges[1]) {
-              <span class="bestseller-card__badge bestseller-card__badge--gold">{{ item.badges[1] }}</span>
-              }
-            </div>
-
-            <!-- Nút Favorite -->
-            <button type="button" class="bestseller-card__fav-btn"
-              [class.bestseller-card__fav-btn--active]="isFavorite(item.id)" (click)="toggleFavorite(item.id, $event)"
-              [attr.aria-label]="'Thêm ' + item.name + ' vào danh sách yêu thích'" title="Thêm vào yêu thích">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                class="bestseller-card__fav-icon">
-                <path
-                  d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z">
-                </path>
-              </svg>
-            </button>
-
-            <!-- Quick-Add Volume Tray 1:3 đồng bộ với Bộ Sưu Tập -->
-            <div class="bestseller-card__hover-actions bestseller-card__hover-actions--volumes"
-              (click)="$event.stopPropagation()">
-              <app-quick-add-tray [variants]="item.variants || []" [productName]="item.name"
-                (addVariant)="onQuickAddBestsellerVariant(item, $event)" />
-            </div>
-          </div>
-
-          <!-- Nội dung chi tiết sản phẩm -->
-          <div class="bestseller-card__body">
-            <span class="bestseller-card__brand">{{ item.brand }}</span>
-            <h4 class="bestseller-card__title">{{ item.name }}</h4>
-            <!-- Đánh giá sao -->
-            <div class="bestseller-card__rating">
-              <div class="bestseller-card__stars" aria-hidden="true">★★★★★</div>
-              @if (item.reviewCount > 0) {
-              <span class="bestseller-card__reviews">{{ item.rating }} ({{ item.reviewCount }} đánh giá)</span>
-              } @else {
-              <span class="bestseller-card__reviews">{{ item.rating }} · Chiết chuẩn salon</span>
-              }
-            </div>
-
-            <!-- Price Tier Distinction Box (Chiết 10ml vs Fullbox cạnh nhau) -->
-            <div class="bestseller-card__price-box bestseller-card__price-box--range">
-              <span class="bestseller-card__price-range">
-                {{ (item.minPrice ?? item.decantPrice) | currencyVnd }}
-                @if ((item.maxPrice ?? item.fullboxPrice) > (item.minPrice ?? item.decantPrice)) {
-                <span class="bestseller-card__price-sep" aria-hidden="true">–</span>
-                {{ (item.maxPrice ?? item.fullboxPrice) | currencyVnd }}
-                }
-              </span>
-            </div>
-          </div>
-        </article>
+        @for (item of filteredBestsellerProducts(); track item.id) {
+        <app-product-card
+          [product]="item"
+          badgeText="Chiết Xi-Lanh"
+          [isFavorite]="isFavorite(item.id)"
+          (cardClick)="onProductCardClick($event)"
+          (addToCart)="onProductCardAddToCart($event)"
+          (favoriteToggle)="onProductCardFavoriteToggle($event)" />
         } @empty {
         <div class="bestsellers__empty col-span-full py-12 text-center text-stone-500">
           <p>Đang đồng bộ danh mục nước hoa từ máy chủ...</p>
@@ -330,60 +278,14 @@
       </div>
 
       <div class="bestsellers__grid">
-        @for (item of newArrivalsList(); track item.id) {
-        <article class="bestseller-card" (click)="navigateToProduct(item)">
-          <div class="bestseller-card__media">
-            <img [ngSrc]="item.image" [alt]="item.name" class="bestseller-card__img" fill />
-
-            <div class="bestseller-card__badges">
-              <span class="bestseller-card__badge bestseller-card__badge--dark">{{ item.badges[0] }}</span>
-              @if (item.badges[1]) {
-              <span class="bestseller-card__badge bestseller-card__badge--gold">{{ item.badges[1] }}</span>
-              }
-            </div>
-
-            <button type="button" class="bestseller-card__fav-btn"
-              [class.bestseller-card__fav-btn--active]="isFavorite(item.id)" (click)="toggleFavorite(item.id, $event)"
-              [attr.aria-label]="'Thêm ' + item.name + ' vào danh sách yêu thích'" title="Thêm vào yêu thích">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                class="bestseller-card__fav-icon">
-                <path
-                  d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z">
-                </path>
-              </svg>
-            </button>
-
-            <div class="bestseller-card__hover-actions bestseller-card__hover-actions--volumes"
-              (click)="$event.stopPropagation()">
-              <app-quick-add-tray [variants]="item.variants || []" [productName]="item.name"
-                (addVariant)="onQuickAddBestsellerVariant(item, $event)" />
-            </div>
-          </div>
-
-          <div class="bestseller-card__body">
-            <span class="bestseller-card__brand">{{ item.brand }}</span>
-            <h4 class="bestseller-card__title">{{ item.name }}</h4>
-
-            <div class="bestseller-card__rating">
-              <div class="bestseller-card__stars" aria-hidden="true">★★★★★</div>
-              @if (item.reviewCount > 0) {
-              <span class="bestseller-card__reviews">{{ item.rating }} ({{ item.reviewCount }} đánh giá)</span>
-              } @else {
-              <span class="bestseller-card__reviews">{{ item.rating }} · Chiết chuẩn salon</span>
-              }
-            </div>
-
-            <div class="bestseller-card__price-box bestseller-card__price-box--range">
-              <span class="bestseller-card__price-range">
-                {{ (item.minPrice ?? item.decantPrice) | currencyVnd }}
-                @if ((item.maxPrice ?? item.fullboxPrice) > (item.minPrice ?? item.decantPrice)) {
-                <span class="bestseller-card__price-sep" aria-hidden="true">–</span>
-                {{ (item.maxPrice ?? item.fullboxPrice) | currencyVnd }}
-                }
-              </span>
-            </div>
-          </div>
-        </article>
+        @for (item of newArrivalProducts(); track item.id) {
+        <app-product-card
+          [product]="item"
+          badgeText="Mới Về"
+          [isFavorite]="isFavorite(item.id)"
+          (cardClick)="onProductCardClick($event)"
+          (addToCart)="onProductCardAddToCart($event)"
+          (favoriteToggle)="onProductCardFavoriteToggle($event)" />
         }
       </div>
     </div>
