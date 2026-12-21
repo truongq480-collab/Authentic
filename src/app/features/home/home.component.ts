@@ -336,7 +336,7 @@ export class HomeComponent {
       return bTime - aTime;
     });
 
-    return ranked.slice(0, 8).map((p) => this.mapProductToCard(p, 'Chiết Xi-Lanh'));
+    return ranked.map((p) => this.mapProductToCard(p, 'Chiết Xi-Lanh'));
   });
 
   // Những sản phẩm mới cập bến (ưu tiên createdAt mới nhất từ MongoDB, lấy 4 sản phẩm mới nhất)
@@ -693,12 +693,12 @@ export class HomeComponent {
     }, 4000);
   }
 
-  // Danh sách sản phẩm bán chạy theo filter
+  // Danh sách 4 sản phẩm được yêu thích nhất theo bộ lọc nhóm hương
   readonly filteredBestsellers = computed<BestsellerProduct[]>(() => {
     const list = this.bestsellersList();
     const filter = this.activeFilter();
-    if (filter === 'all') return list;
-    return list.filter((item) => item.scentFamily === filter);
+    const matched = filter === 'all' ? list : list.filter((item) => item.scentFamily === filter);
+    return matched.slice(0, 4);
   });
 
   setFilter(filter: 'all' | 'woody' | 'amber' | 'fresh'): void {
