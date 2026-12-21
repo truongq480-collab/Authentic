@@ -15,6 +15,7 @@ import type { Banner } from '../../../core/models/banner.model';
 import { isProductMatchSearch } from '../../../core/utils/vietnamese-search.util';
 import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
 import { ProductCardComponent } from '../../../shared/components/product-card/product-card.component';
+import { PaginationComponent } from '../../../shared/components/pagination/pagination.component';
 
 export interface FilterChip {
   id: string;
@@ -24,7 +25,7 @@ export interface FilterChip {
 
 @Component({
   selector: 'app-product-list',
-  imports: [RouterLink, FormsModule, CurrencyVndPipe, ProductCardComponent],
+  imports: [RouterLink, FormsModule, CurrencyVndPipe, ProductCardComponent, PaginationComponent],
   templateUrl: './product-list.component.html',
   styleUrl: './product-list.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -116,7 +117,7 @@ export class ProductListComponent implements OnInit {
 
   // Pagination signals
   readonly currentPage = signal<number>(1);
-  readonly pageSize = signal<number>(12);
+  readonly pageSize = signal<number>(9);
 
   // UI state signals
   readonly isFilterDrawerOpen = signal<boolean>(false);

@@ -349,6 +349,15 @@
               (favoriteToggle)="toggleFavoriteProduct($event)" />
             }
           </div>
+
+          <!-- THANH PHÂN TRANG DÙNG CHUNG -->
+          <div class="catalog-pagination-wrap">
+            <app-pagination
+              [currentPage]="currentPage()"
+              [totalItems]="filteredProducts().length"
+              [pageSize]="pageSize()"
+              (pageChange)="goToPage($event)" />
+          </div>
           }
         </main>
       </div>
