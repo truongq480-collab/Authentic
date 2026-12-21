@@ -90,9 +90,17 @@ export class ProductDetailComponent implements OnInit {
     return base;
   });
 
-  // Chỉ hiển thị các biến thể dung tích còn mở bán (ERD 2.5 volume.is_active = true)
+  // Chỉ hiển thị các biến thể dung tích còn mở bán (ERD 2.5 volume.is_active = true),
+  // luôn sắp xếp chiết nhỏ (< 50ml) trước, Fullbox (≥ 50ml) sau và tăng dần theo dung tích ml
   readonly activeVariants = computed<PerfumeVariant[]>(() => {
-    return (this.product()?.variants || []).filter((v) => v.isActive !== false);
+    return (this.product()?.variants || [])
+      .filter((v) => v.isActive !== false)
+      .sort((a, b) => {
+        const aIsFullbox = !a.isDecant || Number(a.volumeMl) >= 50 ? 1 : 0;
+        const bIsFullbox = !b.isDecant || Number(b.volumeMl) >= 50 ? 1 : 0;
+        if (aIsFullbox !== bIsFullbox) return aIsFullbox - bIsFullbox;
+        return (Number(a.volumeMl) || 0) - (Number(b.volumeMl) || 0);
+      });
   });
 
   // Số lượng tối đa được phép mua theo tồn kho thực tế của biến thể (ERD 2.5 volume.stock)
