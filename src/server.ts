@@ -19,8 +19,8 @@ import { securityHeaders } from './server/middlewares/security.middleware';
 
 app.disable('x-powered-by');
 app.use(securityHeaders);
-app.use(express.json({ limit: '1mb' }));
-app.use(express.urlencoded({ extended: true, limit: '1mb' }));
+app.use(express.json({ limit: '5mb' }));
+app.use(express.urlencoded({ extended: true, limit: '5mb' }));
 
 /**
  * CORS headers cho API (hỗ trợ danh sách origin hợp lệ qua CORS_ORIGIN)
@@ -60,6 +60,19 @@ connectDatabase().catch((err) => {
 
 app.use('/api/v1', apiV1Router);
 app.use('/api', apiV1Router); // Alias thuận tiện
+
+/**
+ * Serve uploaded & localized images directly from public/images (hỗ trợ ảnh upload runtime)
+ */
+const publicImagesFolder = join(process.cwd(), 'public', 'images');
+app.use(
+  '/images',
+  express.static(publicImagesFolder, {
+    maxAge: '7d',
+    index: false,
+    redirect: false,
+  }),
+);
 
 /**
  * Serve static files from /browser

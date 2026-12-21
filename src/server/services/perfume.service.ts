@@ -20,6 +20,7 @@ import { OrderModel } from '../models/order.model';
 import { ReviewModel } from '../models/review.model';
 import { AppError } from '../middlewares/error.middleware';
 import { resolveCategoryIdByGender } from './category.service';
+import { normalizeImageForStorage } from '../utils/media.util';
 
 export interface PerfumeFilterOptions {
   search?: string;
@@ -414,7 +415,7 @@ export class PerfumeService {
         .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
         .map((img, idx) => ({
           id: img.id || `${productId}-img-${idx + 1}`,
-          link: img.link.trim(),
+          link: normalizeImageForStorage(img.link, 'perfumes'),
           isPrimary: Boolean(img.isPrimary),
           sortOrder: img.sortOrder ?? idx,
         }));
@@ -430,8 +431,13 @@ export class PerfumeService {
       };
     }
 
-    const cleanImages = (payload.images || []).map((u) => u.trim()).filter(Boolean);
-    const thumbnail = payload.thumbnail?.trim() || cleanImages[0] || 'assets/images/default-perfume.jpg';
+    const cleanImages = (payload.images || [])
+      .map((u) => normalizeImageForStorage(u, 'perfumes'))
+      .filter(Boolean);
+    const thumbnail =
+      normalizeImageForStorage(payload.thumbnail || '', 'perfumes') ||
+      cleanImages[0] ||
+      '/images/hero-main-authentic.jpg';
     const finalImages = cleanImages.length > 0 ? cleanImages : [thumbnail];
     return {
       productImages: finalImages.map((link, idx) => ({

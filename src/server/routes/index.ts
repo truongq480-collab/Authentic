@@ -23,8 +23,16 @@ import { shippingAddressRouter } from './shipping-address.routes';
 import { authRouter } from './auth.routes';
 import { userRouter } from './user.routes';
 import { bannerRouter } from './banner.routes';
+import { resolveMediaUrlsDeep } from '../utils/media.util';
 
 const router = Router();
+
+// Tự động ghép APP_BASE_URL (VD: http://localhost:4200) vào mọi đường dẫn /images/... trong phản hồi JSON của API
+router.use((_req, res, next) => {
+  const originalJson = res.json.bind(res);
+  res.json = ((body: unknown) => originalJson(resolveMediaUrlsDeep(body))) as typeof res.json;
+  next();
+});
 
 // Health check endpoint
 router.get('/health', (_req, res) => {

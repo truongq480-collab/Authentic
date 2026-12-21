@@ -5,6 +5,7 @@
 
 import { BannerModel, type IBanner, type BannerPosition } from '../models';
 import { AppError } from '../middlewares/error.middleware';
+import { normalizeImageForStorage } from '../utils/media.util';
 
 export interface CreateBannerDto {
   title: string;
@@ -74,7 +75,7 @@ export class BannerService {
     const created = await BannerModel.create({
       id,
       title: data.title.trim(),
-      image: data.image.trim(),
+      image: normalizeImageForStorage(data.image, 'banners'),
       linkUrl: (data.linkUrl || '').trim(),
       position: data.position,
       sortOrder: typeof data.sortOrder === 'number' ? data.sortOrder : 0,
@@ -99,7 +100,7 @@ export class BannerService {
     }
 
     if (payload.title !== undefined) existing.title = payload.title.trim();
-    if (payload.image !== undefined) existing.image = payload.image.trim();
+    if (payload.image !== undefined) existing.image = normalizeImageForStorage(payload.image, 'banners');
     if (payload.linkUrl !== undefined) existing.linkUrl = payload.linkUrl.trim();
     if (payload.position !== undefined) existing.position = payload.position;
     if (payload.sortOrder !== undefined) existing.sortOrder = payload.sortOrder;

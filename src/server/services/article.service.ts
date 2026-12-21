@@ -5,6 +5,7 @@
 
 import { ArticleModel, IArticle } from '../models';
 import { AppError } from '../middlewares/error.middleware';
+import { normalizeImageForStorage } from '../utils/media.util';
 
 export function toVietnameseSlug(text: string): string {
   return (text || '')
@@ -92,8 +93,8 @@ export class ArticleService {
 
     const summary = (data.summary ?? data.excerpt ?? titleClean).trim().slice(0, 500);
     const image =
-      (data.image ?? data.thumbnail ?? '').trim() ||
-      'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?q=80&w=1200&auto=format&fit=crop';
+      normalizeImageForStorage(data.image ?? data.thumbnail ?? '', 'articles') ||
+      '/images/hero-main-authentic.jpg';
     const isActive =
       data.isActive !== undefined ? data.isActive : data.isPublished !== false;
 
@@ -144,7 +145,7 @@ export class ArticleService {
     }
     if (data.content !== undefined) existing.content = data.content.trim();
     if (data.image !== undefined || data.thumbnail !== undefined) {
-      const nextImg = (data.image ?? data.thumbnail ?? '').trim();
+      const nextImg = normalizeImageForStorage(data.image ?? data.thumbnail ?? '', 'articles');
       existing.image = nextImg;
       existing.thumbnail = nextImg;
     }
