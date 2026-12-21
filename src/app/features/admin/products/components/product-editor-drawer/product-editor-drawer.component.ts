@@ -20,10 +20,10 @@ import {
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Product, ProductFragranceLink } from '../../../../../core/models/product.model';
+import { Product } from '../../../../../core/models/product.model';
 import { Category } from '../../../../../core/models/category.model';
 import { BrandInfo } from '../../../../../core/models/brand.model';
-import { FragranceNote } from '../../../../../core/models/fragrance.model';
+import { FragranceGroup } from '../../../../../core/models/fragrance-group.model';
 import { ApiService } from '../../../../../core/services/api.service';
 import { CurrencyVndPipe } from '../../../../../shared/pipes/currency-vnd.pipe';
 import {
@@ -75,7 +75,7 @@ export class ProductEditorDrawerComponent implements OnInit {
 
   readonly categories = signal<Category[]>([]);
   readonly brandsList = signal<BrandInfo[]>([]);
-  readonly fragrancesList = signal<FragranceNote[]>([]);
+  readonly fragranceGroups = signal<FragranceGroup[]>([]);
   readonly isSaving = signal<boolean>(false);
 
   readonly drawerType = signal<AdminProductTab>('perfumes');
@@ -93,10 +93,7 @@ export class ProductEditorDrawerComponent implements OnInit {
   readonly drawerDescription = signal<string>('');
   readonly drawerVariants = signal<AdminProductVariant[]>([]);
   readonly standardPerfumeVolumes = STANDARD_PERFUME_VOLUMES_ML;
-  readonly drawerTopNotes = signal<string[]>([]);
-  readonly drawerHeartNotes = signal<string[]>([]);
-  readonly drawerBaseNotes = signal<string[]>([]);
-  readonly drawerFragranceLinks = signal<ProductFragranceLink[]>([]);
+  readonly drawerScentFamilies = signal<string[]>([]);
   readonly drawerSelectedPerfumeNames = signal<string[]>([]);
   readonly drawerImages = signal<string[]>([]);
   readonly newImageUrl = signal<string>('');
@@ -155,11 +152,11 @@ export class ProductEditorDrawerComponent implements OnInit {
       });
 
     this.apiService
-      .getFragrances(true)
+      .getFragranceGroups(false)
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((frags) => {
-        if (frags && frags.length > 0) {
-          this.fragrancesList.set(frags);
+      .subscribe((groups) => {
+        if (groups && groups.length > 0) {
+          this.fragranceGroups.set(groups.filter((g) => g.isActive !== false));
         }
       });
   }
@@ -200,7 +197,7 @@ export class ProductEditorDrawerComponent implements OnInit {
       this.drawerIsActive.set(true);
       this.drawerDescription.set('');
       this.drawerImages.set([]);
-      this.drawerFragranceLinks.set([]);
+      this.drawerScentFamilies.set([]);
       this.drawerSelectedPerfumeNames.set([]);
 
       if (targetType === 'coffret') {
@@ -212,9 +209,6 @@ export class ProductEditorDrawerComponent implements OnInit {
           { sku: 'COFFRET-3X2ML', name: 'Hộp 3×2ml', volumeMl: 6, price: 420000, stock: 25, isActive: true },
           { sku: 'COFFRET-3X5ML', name: 'Hộp 3×5ml', volumeMl: 15, price: 890000, stock: 15, isActive: true },
         ]);
-        this.drawerTopNotes.set([]);
-        this.drawerHeartNotes.set([]);
-        this.drawerBaseNotes.set([]);
       } else if (targetType === 'accessories') {
         this.drawerBrand.set('Authentic Atelier');
         this.drawerCategoryId.set('CAT-ACCESSORY');
@@ -224,9 +218,6 @@ export class ProductEditorDrawerComponent implements OnInit {
           { sku: 'ACC-5ML', name: 'Vỏ chiết 5ml Mạ Vàng', volumeMl: 5, price: 95000, stock: 50, isActive: true },
           { sku: 'ACC-10ML', name: 'Vỏ chiết 10ml Mạ Vàng', volumeMl: 10, price: 120000, stock: 50, isActive: true },
         ]);
-        this.drawerTopNotes.set([]);
-        this.drawerHeartNotes.set([]);
-        this.drawerBaseNotes.set([]);
       } else {
         this.drawerBrand.set('');
         this.drawerCategoryId.set('CAT-UNISEX');
@@ -243,9 +234,6 @@ export class ProductEditorDrawerComponent implements OnInit {
             isActive: true,
           }))
         );
-        this.drawerTopNotes.set(['Cam Bergamot']);
-        this.drawerHeartNotes.set(['Hoa diên vĩ']);
-        this.drawerBaseNotes.set(['Gỗ tuyết tùng']);
       }
       return;
     }
@@ -270,20 +258,8 @@ export class ProductEditorDrawerComponent implements OnInit {
       sortedEditVars.sort((a, b) => Number(a.volumeMl) - Number(b.volumeMl));
     }
     this.drawerVariants.set(sortedEditVars);
-    this.drawerTopNotes.set([...item.topNotes]);
-    this.drawerHeartNotes.set([...item.heartNotes]);
-    this.drawerBaseNotes.set([...item.baseNotes]);
+    this.drawerScentFamilies.set([...(item.scentFamily || [])]);
     this.drawerImages.set([...item.images]);
-    this.drawerFragranceLinks.set([]);
-
-    if (targetType === 'perfumes') {
-      this.apiService
-        .getProductFragrances(item.id)
-        .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe((links) => {
-          this.drawerFragranceLinks.set(links || []);
-        });
-    }
 
     if (targetType === 'coffret') {
       const matchedNames = this.perfumeItems()
@@ -317,38 +293,41 @@ export class ProductEditorDrawerComponent implements OnInit {
     }
   }
 
-  addFragranceLink(layer: 'TOP' | 'HEART' | 'BASE', fragranceId: string): void {
-    const id = fragranceId.trim();
-    if (!id) return;
-    const exists = this.drawerFragranceLinks().some(
-      (l) => l.fragranceId === id && l.scentLayer === layer
-    );
-    if (exists) return;
-    this.drawerFragranceLinks.update((list) => [...list, { fragranceId: id, scentLayer: layer }]);
-    const frag = this.fragrancesList().find((f) => f.id === id);
-    if (frag) {
-      if (layer === 'TOP' && !this.drawerTopNotes().includes(frag.name)) {
-        this.drawerTopNotes.update((n) => [...n, frag.name]);
-      } else if (layer === 'HEART' && !this.drawerHeartNotes().includes(frag.name)) {
-        this.drawerHeartNotes.update((n) => [...n, frag.name]);
-      } else if (layer === 'BASE' && !this.drawerBaseNotes().includes(frag.name)) {
-        this.drawerBaseNotes.update((n) => [...n, frag.name]);
+  private toScentFamilyValue(group: FragranceGroup): string {
+    const slug = (group.slug || '').trim();
+    if (!slug) return group.name.trim();
+    return slug.charAt(0).toUpperCase() + slug.slice(1).toLowerCase();
+  }
+
+  isFragranceGroupSelected(group: FragranceGroup): boolean {
+    const slugLower = (group.slug || '').trim().toLowerCase();
+    const nameLower = (group.name || '').trim().toLowerCase();
+    const idLower = (group.id || '').trim().toLowerCase();
+    return this.drawerScentFamilies().some((val) => {
+      const v = val.trim().toLowerCase();
+      return v === slugLower || v === nameLower || v === idLower;
+    });
+  }
+
+  toggleFragranceGroup(group: FragranceGroup): void {
+    const canonical = this.toScentFamilyValue(group);
+    const slugLower = (group.slug || '').trim().toLowerCase();
+    const nameLower = (group.name || '').trim().toLowerCase();
+    const idLower = (group.id || '').trim().toLowerCase();
+
+    this.drawerScentFamilies.update((list) => {
+      const exists = list.some((val) => {
+        const v = val.trim().toLowerCase();
+        return v === slugLower || v === nameLower || v === idLower;
+      });
+      if (exists) {
+        return list.filter((val) => {
+          const v = val.trim().toLowerCase();
+          return v !== slugLower && v !== nameLower && v !== idLower;
+        });
       }
-    }
-  }
-
-  removeFragranceLink(layer: 'TOP' | 'HEART' | 'BASE', fragranceId: string): void {
-    this.drawerFragranceLinks.update((list) =>
-      list.filter((l) => !(l.fragranceId === fragranceId && l.scentLayer === layer))
-    );
-  }
-
-  getFragranceLinksByLayer(layer: 'TOP' | 'HEART' | 'BASE'): ProductFragranceLink[] {
-    return this.drawerFragranceLinks().filter((l) => l.scentLayer === layer);
-  }
-
-  getFragranceNameById(fragranceId: string): string {
-    return this.fragrancesList().find((f) => f.id === fragranceId)?.name || fragranceId;
+      return [...list, canonical];
+    });
   }
 
   moveDrawerImage(index: number, delta: -1 | 1): void {
@@ -592,31 +571,6 @@ export class ProductEditorDrawerComponent implements OnInit {
     this.drawerImages.update((imgs) => imgs.filter((_, i) => i !== index));
   }
 
-  addNote(tier: 'top' | 'heart' | 'base', event: KeyboardEvent, inputEl: HTMLInputElement): void {
-    if (event.key === 'Enter' && inputEl.value.trim()) {
-      event.preventDefault();
-      const val = inputEl.value.trim();
-      if (tier === 'top') {
-        this.drawerTopNotes.update((n) => [...n, val]);
-      } else if (tier === 'heart') {
-        this.drawerHeartNotes.update((n) => [...n, val]);
-      } else {
-        this.drawerBaseNotes.update((n) => [...n, val]);
-      }
-      inputEl.value = '';
-    }
-  }
-
-  removeNote(tier: 'top' | 'heart' | 'base', index: number): void {
-    if (tier === 'top') {
-      this.drawerTopNotes.update((n) => n.filter((_, i) => i !== index));
-    } else if (tier === 'heart') {
-      this.drawerHeartNotes.update((n) => n.filter((_, i) => i !== index));
-    } else {
-      this.drawerBaseNotes.update((n) => n.filter((_, i) => i !== index));
-    }
-  }
-
   /**
    * Lưu cấu hình sản phẩm, tồn kho & giá biến thể trực tiếp xuống MongoDB (POST / PUT /api/v1/perfumes)
    */
@@ -724,14 +678,7 @@ export class ProductEditorDrawerComponent implements OnInit {
       images: this.drawerImages(),
       productImages,
       thumbnail: this.drawerImages()[0] || 'assets/images/default-perfume.jpg',
-      scentNotes:
-        type === 'perfumes'
-          ? {
-              topNotes: this.drawerTopNotes(),
-              heartNotes: this.drawerHeartNotes(),
-              baseNotes: this.drawerBaseNotes(),
-            }
-          : { topNotes: [], heartNotes: [], baseNotes: [] },
+      scentFamily: type === 'perfumes' ? this.drawerScentFamilies() : [],
       variants: cleanedVariants.map((v) => ({
         id: v.id,
         sku: v.sku.trim(),
@@ -747,10 +694,6 @@ export class ProductEditorDrawerComponent implements OnInit {
     };
 
     const id = this.editingProductId();
-    const fragLinksToSave = this.drawerFragranceLinks().map((l) => ({
-      fragranceId: l.fragranceId,
-      scentLayer: l.scentLayer,
-    }));
     this.isSaving.set(true);
 
     if (id) {
@@ -760,12 +703,6 @@ export class ProductEditorDrawerComponent implements OnInit {
         .subscribe((updated) => {
           this.isSaving.set(false);
           if (updated) {
-            if (type === 'perfumes') {
-              this.apiService
-                .replaceProductFragrances(id, fragLinksToSave)
-                .pipe(takeUntilDestroyed(this.destroyRef))
-                .subscribe();
-            }
             this.saved.emit({ mode: 'edit', product: updated });
             this.notify.emit(`Đã lưu cập nhật "${updated.name}" vào MongoDB thành công!`);
             this.close();
@@ -780,12 +717,6 @@ export class ProductEditorDrawerComponent implements OnInit {
         .subscribe((created) => {
           this.isSaving.set(false);
           if (created) {
-            if (type === 'perfumes' && fragLinksToSave.length > 0) {
-              this.apiService
-                .replaceProductFragrances(created.id, fragLinksToSave)
-                .pipe(takeUntilDestroyed(this.destroyRef))
-                .subscribe();
-            }
             this.saved.emit({ mode: 'new', product: created });
             this.notify.emit(`Đã thêm mới "${created.name}" vào cơ sở dữ liệu thành công!`);
             this.close();

@@ -42,6 +42,7 @@ export interface AdminProductItem {
   totalStock: number;
   lowStockVariantsCount: number;
   variants: AdminProductVariant[];
+  scentFamily: string[];
   topNotes: string[];
   heartNotes: string[];
   baseNotes: string[];
@@ -139,6 +140,7 @@ export function mapProductToAdminItem(p: Product): AdminProductItem {
     totalStock,
     lowStockVariantsCount,
     variants,
+    scentFamily: Array.isArray(p.scentFamily) ? p.scentFamily : [],
     topNotes: p.scentNotes?.top || [],
     heartNotes: p.scentNotes?.middle || [],
     baseNotes: p.scentNotes?.base || [],

@@ -514,80 +514,56 @@
     }
   }
 
-  &__pyramid-wrap {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  &__tier-box {
-    padding: 14px 16px;
-    background-color: $color-surface-low;
-  }
-
-  &__tier-header {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 8px;
-  }
-
-  &__tier-label {
+  &__group-counter {
     font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: $color-obsidian;
+    font-weight: 600;
+    color: $text-secondary;
   }
 
-  &__tags-container {
+  &__groups-grid {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
     gap: 8px;
-
-    &--spaced {
-      margin-bottom: 6px;
-    }
+    padding: 14px;
+    background-color: $color-surface-low;
+    border: 1px solid rgba($color-obsidian, 0.08);
   }
 
-  &__note-tag {
+  &__group-chip {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 4px 10px;
+    padding: 7px 12px;
     background-color: $color-surface-lowest;
+    border: 1px solid rgba($color-obsidian, 0.14);
+    font-family: $font-sans;
     font-size: 12px;
+    font-weight: 500;
     color: $color-obsidian;
-    box-shadow: $shadow-sm;
-  }
-
-  &__tag-remove-btn {
-    background: none;
-    border: none;
-    padding: 0;
-    color: $color-secondary;
     cursor: pointer;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
 
     &:hover {
-      color: $color-error;
+      border-color: $color-primary;
+      color: $color-primary;
+    }
+
+    &--selected {
+      background-color: $color-obsidian;
+      border-color: $color-obsidian;
+      color: $color-surface-lowest;
+
+      &:hover {
+        background-color: $color-primary;
+        border-color: $color-primary;
+        color: $color-surface-lowest;
+      }
     }
   }
 
-  &__add-tag-input {
-    border: none;
-    background: transparent;
-    padding: 4px 8px;
+  &__groups-empty {
     font-size: 12px;
-    color: $color-obsidian;
-
-    &::placeholder {
-      color: $color-secondary;
-    }
-
-    &:focus {
-      outline: none;
-    }
+    color: $text-secondary;
   }
 
   &__image-add-row {

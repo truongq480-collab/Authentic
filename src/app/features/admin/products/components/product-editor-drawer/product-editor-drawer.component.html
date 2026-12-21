@@ -319,140 +319,35 @@
                 </div>
             </section>
 
-            <!-- Phân Khu 3: Kim Tự Tháp Tầng Hương (Chỉ hiển thị cho Nước Hoa - Bảng 2.7 product_fragrance) -->
+            <!-- Phân Khu 3: Nhóm Hương Sản Phẩm (Dữ liệu thật từ collection `fragrance_groups` MongoDB) -->
             @if (drawerType() === 'perfumes') {
             <section class="admin-product-drawer__section">
-                <div class="admin-product-drawer__section-title-wrap">
-                    <span class="admin-product-drawer__section-indicator"></span>
-                    <h3 class="admin-product-drawer__section-title font-headline">3. Tầng Hương Sản Phẩm</h3>
+                <div class="admin-product-drawer__section-title-wrap admin-product-drawer__section-title-wrap--between">
+                    <div class="admin-product-drawer__section-title-wrap">
+                        <span class="admin-product-drawer__section-indicator"></span>
+                        <h3 class="admin-product-drawer__section-title font-headline">3. Nhóm Hương Sản Phẩm</h3>
+                    </div>
+                    <span class="admin-product-drawer__group-counter font-mono">
+                        Đã chọn {{ drawerScentFamilies().length }} nhóm
+                    </span>
                 </div>
 
-                <div class="admin-product-drawer__pyramid-wrap">
-                    <div class="admin-product-drawer__tier-box">
-                        <div class="admin-product-drawer__tier-header">
-                            <span class="material-symbols-outlined text-primary text-[18px]"
-                                aria-hidden="true">wb_twilight</span>
-                            <span class="admin-product-drawer__tier-label font-label">Hương Đầu (TOP)</span>
-                        </div>
-                        @if (fragrancesList().length > 0) {
-                        <div class="admin-product-drawer__tags-container admin-product-drawer__tags-container--spaced">
-                            @for (link of getFragranceLinksByLayer('TOP'); track link.fragranceId) {
-                            <span class="admin-product-drawer__note-tag">
-                                <span>{{ getFragranceNameById(link.fragranceId) }}</span>
-                                <button type="button" class="admin-product-drawer__tag-remove-btn"
-                                    (click)="removeFragranceLink('TOP', link.fragranceId)">
-                                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">close</span>
-                                </button>
-                            </span>
-                            }
-                            <select class="admin-product-drawer__form-select admin-product-drawer__fragrance-select"
-                                aria-label="Gắn nhóm hương tầng đầu"
-                                (change)="addFragranceLink('TOP', $any($event.target).value); $any($event.target).value = ''">
-                                <option value="">+ Chọn nốt hương có sẵn...</option>
-                                @for (f of fragrancesList(); track f.id) {
-                                <option [value]="f.id">{{ f.name }}</option>
-                                }
-                            </select>
-                        </div>
-                        }
-                        <div class="admin-product-drawer__tags-container">
-                            @for (note of drawerTopNotes(); track note; let idx = $index) {
-                            <span class="admin-product-drawer__note-tag">
-                                <span>{{ note }}</span>
-                                <button type="button" class="admin-product-drawer__tag-remove-btn"
-                                    (click)="removeNote('top', idx)">
-                                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">close</span>
-                                </button>
-                            </span>
-                            }
-                            <input #topInput type="text" class="admin-product-drawer__add-tag-input"
-                                placeholder="+ Thêm nốt (Enter)" (keydown)="addNote('top', $event, topInput)" />
-                        </div>
-                    </div>
-
-                    <div class="admin-product-drawer__tier-box">
-                        <div class="admin-product-drawer__tier-header">
-                            <span class="material-symbols-outlined text-primary text-[18px]"
-                                aria-hidden="true">spa</span>
-                            <span class="admin-product-drawer__tier-label font-label">Hương Giữa (HEART)</span>
-                        </div>
-                        @if (fragrancesList().length > 0) {
-                        <div class="admin-product-drawer__tags-container admin-product-drawer__tags-container--spaced">
-                            @for (link of getFragranceLinksByLayer('HEART'); track link.fragranceId) {
-                            <span class="admin-product-drawer__note-tag">
-                                <span>{{ getFragranceNameById(link.fragranceId) }}</span>
-                                <button type="button" class="admin-product-drawer__tag-remove-btn"
-                                    (click)="removeFragranceLink('HEART', link.fragranceId)">
-                                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">close</span>
-                                </button>
-                            </span>
-                            }
-                            <select class="admin-product-drawer__form-select admin-product-drawer__fragrance-select"
-                                aria-label="Gắn nhóm hương tầng giữa"
-                                (change)="addFragranceLink('HEART', $any($event.target).value); $any($event.target).value = ''">
-                                <option value="">+ Chọn nốt hương có sẵn...</option>
-                                @for (f of fragrancesList(); track f.id) {
-                                <option [value]="f.id">{{ f.name }}</option>
-                                }
-                            </select>
-                        </div>
-                        }
-                        <div class="admin-product-drawer__tags-container">
-                            @for (note of drawerHeartNotes(); track note; let idx = $index) {
-                            <span class="admin-product-drawer__note-tag">
-                                <span>{{ note }}</span>
-                                <button type="button" class="admin-product-drawer__tag-remove-btn"
-                                    (click)="removeNote('heart', idx)">
-                                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">close</span>
-                                </button>
-                            </span>
-                            }
-                            <input #heartInput type="text" class="admin-product-drawer__add-tag-input"
-                                placeholder="+ Thêm nốt (Enter)" (keydown)="addNote('heart', $event, heartInput)" />
-                        </div>
-                    </div>
-
-                    <div class="admin-product-drawer__tier-box">
-                        <div class="admin-product-drawer__tier-header">
-                            <span class="material-symbols-outlined text-primary text-[18px]"
-                                aria-hidden="true">forest</span>
-                            <span class="admin-product-drawer__tier-label font-label">Hương Cuối (BASE)</span>
-                        </div>
-                        @if (fragrancesList().length > 0) {
-                        <div class="admin-product-drawer__tags-container admin-product-drawer__tags-container--spaced">
-                            @for (link of getFragranceLinksByLayer('BASE'); track link.fragranceId) {
-                            <span class="admin-product-drawer__note-tag">
-                                <span>{{ getFragranceNameById(link.fragranceId) }}</span>
-                                <button type="button" class="admin-product-drawer__tag-remove-btn"
-                                    (click)="removeFragranceLink('BASE', link.fragranceId)">
-                                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">close</span>
-                                </button>
-                            </span>
-                            }
-                            <select class="admin-product-drawer__form-select admin-product-drawer__fragrance-select"
-                                aria-label="Gắn nhóm hương tầng cuối"
-                                (change)="addFragranceLink('BASE', $any($event.target).value); $any($event.target).value = ''">
-                                <option value="">+ Chọn nốt hương có sẵn...</option>
-                                @for (f of fragrancesList(); track f.id) {
-                                <option [value]="f.id">{{ f.name }}</option>
-                                }
-                            </select>
-                        </div>
-                        }
-                        <div class="admin-product-drawer__tags-container">
-                            @for (note of drawerBaseNotes(); track note; let idx = $index) {
-                            <span class="admin-product-drawer__note-tag">
-                                <span>{{ note }}</span>
-                                <button type="button" class="admin-product-drawer__tag-remove-btn"
-                                    (click)="removeNote('base', idx)">
-                                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">close</span>
-                                </button>
-                            </span>
-                            }
-                            <input #baseInput type="text" class="admin-product-drawer__add-tag-input"
-                                placeholder="+ Thêm nốt (Enter)" (keydown)="addNote('base', $event, baseInput)" />
-                        </div>
-                    </div>
+                <div class="admin-product-drawer__groups-grid" role="group" aria-label="Chọn nhóm hương cho sản phẩm">
+                    @for (group of fragranceGroups(); track group.id) {
+                    <button type="button" class="admin-product-drawer__group-chip"
+                        [class.admin-product-drawer__group-chip--selected]="isFragranceGroupSelected(group)"
+                        [attr.aria-pressed]="isFragranceGroupSelected(group)"
+                        (click)="toggleFragranceGroup(group)">
+                        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">
+                            {{ isFragranceGroupSelected(group) ? 'check_circle' : 'radio_button_unchecked' }}
+                        </span>
+                        <span>{{ group.name }}</span>
+                    </button>
+                    } @empty {
+                    <span class="admin-product-drawer__groups-empty">
+                        Chưa có nhóm hương nào được kích hoạt trong danh mục Nhóm hương.
+                    </span>
+                    }
                 </div>
             </section>
             }
