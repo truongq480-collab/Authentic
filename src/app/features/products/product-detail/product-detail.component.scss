@@ -1177,47 +1177,12 @@ box-shadow: $shadow-sm;
 
   &__text {
     margin: 0;
+    width: 100%;
     font-family: $font-sans;
     font-size: 0.96875rem;
     line-height: 1.75;
     color: $text-primary;
-    max-width: 78ch;
     white-space: pre-line;
-  }
-
-  &__notes {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
-    padding-top: 16px;
-    border-top: 1px solid rgba($color-obsidian, 0.08);
-
-    @media (max-width: 767px) {
-      grid-template-columns: 1fr;
-      gap: 12px;
-    }
-  }
-
-  &__note-col {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  &__note-label {
-    font-family: $font-sans;
-    font-size: 10.5px;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: $color-primary;
-  }
-
-  &__note-val {
-    font-family: $font-sans;
-    font-size: 0.875rem;
-    line-height: 1.5;
-    color: $text-secondary;
   }
 }
 

@@ -214,29 +214,6 @@
         <p class="pdp-description-card__text">
           {{ item.description || 'Tác phẩm nước hoa chính hãng được tuyển chọn và chiết chuẩn salon tại Authentic.' }}
         </p>
-
-        @if ((item.scentNotes?.top?.length || 0) > 0 || (item.scentNotes?.middle?.length || 0) > 0 || (item.scentNotes?.base?.length || 0) > 0) {
-        <div class="pdp-description-card__notes">
-          @if (item.scentNotes?.top?.length) {
-          <div class="pdp-description-card__note-col">
-            <span class="pdp-description-card__note-label">Hương đầu</span>
-            <span class="pdp-description-card__note-val">{{ item.scentNotes.top.join(', ') }}</span>
-          </div>
-          }
-          @if (item.scentNotes?.middle?.length) {
-          <div class="pdp-description-card__note-col">
-            <span class="pdp-description-card__note-label">Hương giữa</span>
-            <span class="pdp-description-card__note-val">{{ item.scentNotes.middle.join(', ') }}</span>
-          </div>
-          }
-          @if (item.scentNotes?.base?.length) {
-          <div class="pdp-description-card__note-col">
-            <span class="pdp-description-card__note-label">Hương cuối</span>
-            <span class="pdp-description-card__note-val">{{ item.scentNotes.base.join(', ') }}</span>
-          </div>
-          }
-        </div>
-        }
       </div>
     </div>
   </section>
