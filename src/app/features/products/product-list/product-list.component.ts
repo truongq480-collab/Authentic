@@ -603,6 +603,20 @@ export class ProductListComponent implements OnInit {
     return this.allProducts().filter((p) => p.variants.some((v) => !v.isDecant)).length;
   }
 
+  getMinPrice(p: Product): number {
+    const prices = (p.variants || [])
+      .filter((v) => v.isActive !== false && Number(v.price) > 0)
+      .map((v) => Number(v.price));
+    return prices.length > 0 ? Math.min(...prices) : Number(p.fullboxPrice) || 0;
+  }
+
+  getMaxPrice(p: Product): number {
+    const prices = (p.variants || [])
+      .filter((v) => v.isActive !== false && Number(v.price) > 0)
+      .map((v) => Number(v.price));
+    return prices.length > 0 ? Math.max(...prices) : Number(p.fullboxPrice) || 0;
+  }
+
   getDecantPrice(p: Product): number {
     const decant = p.variants.find((v) => v.volumeMl === 10) || p.variants.find((v) => v.isDecant) || p.variants[0];
     return decant ? decant.price : p.variants[0]?.price || 0;

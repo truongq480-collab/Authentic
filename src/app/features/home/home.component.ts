@@ -253,6 +253,12 @@ export class HomeComponent {
   private mapProductToCard(p: Product, secondaryBadge: string): BestsellerProduct {
     const decantVar = p.variants?.find((v) => v.isDecant && v.volumeMl === 10) || p.variants?.[0];
     const fullVar = p.variants?.find((v) => !v.isDecant) || p.variants?.[p.variants.length - 1];
+    const validPrices = (p.variants || [])
+      .filter((v) => v.isActive !== false && Number(v.price) > 0)
+      .map((v) => Number(v.price));
+    const fallbackPrice = Number(p.fullboxPrice) || decantVar?.price || 0;
+    const minPrice = validPrices.length > 0 ? Math.min(...validPrices) : fallbackPrice;
+    const maxPrice = validPrices.length > 0 ? Math.max(...validPrices) : fallbackPrice;
 
     const scentFamilyMap: Record<string, 'woody' | 'amber' | 'fresh'> = {
       Woody: 'woody',
@@ -288,6 +294,8 @@ export class HomeComponent {
       decantPrice: decantVar?.price || 0,
       fullboxLabel: fullVar ? `Chai gốc ${fullVar.volumeMl}ml` : 'Chai gốc nguyên seal',
       fullboxPrice: fullVar?.price || 0,
+      minPrice,
+      maxPrice,
       variants: p.variants || [],
       honestWarning: tasting.note,
       wearPerformance: {

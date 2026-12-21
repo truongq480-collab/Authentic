@@ -48,6 +48,9 @@ export interface BestsellerProduct {
   decantPrice: number;
   fullboxLabel: string;
   fullboxPrice: number;
+  /** Giá thấp nhất và cao nhất trong các biến thể dung tích */
+  minPrice?: number;
+  maxPrice?: number;
   /** Danh sách biến thể dung tích thật (2, 5, 10, 20ml, Fullbox) dùng cho khay Quick-Add 1:3 */
   variants?: PerfumeVariant[];
   /** Lời khuyên thẳng thắn của chuyên gia, bao gồm cả điểm kén mũi nếu có */

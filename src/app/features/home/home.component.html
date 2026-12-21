@@ -277,24 +277,14 @@
             </div>
 
             <!-- Price Tier Distinction Box (Chiết 10ml vs Fullbox cạnh nhau) -->
-            <div class="bestseller-card__price-box">
-              <div class="bestseller-card__price-tier" (click)="onAddToCart(item, 'decant', $event)"
-                title="Nhấn để chọn mua chiết 10ml">
-                <span class="bestseller-card__tier-label">{{ item.decantLabel }}</span>
-                <strong class="bestseller-card__tier-val bestseller-card__tier-val--gold">
-                  {{ item.decantPrice | currencyVnd }}
-                </strong>
-              </div>
-
-              <div class="bestseller-card__tier-divider"></div>
-
-              <div class="bestseller-card__price-tier bestseller-card__price-tier--right"
-                (click)="onAddToCart(item, 'fullbox', $event)" title="Nhấn để chọn mua Fullbox">
-                <span class="bestseller-card__tier-label">{{ item.fullboxLabel }}</span>
-                <strong class="bestseller-card__tier-val">
-                  {{ item.fullboxPrice | currencyVnd }}
-                </strong>
-              </div>
+            <div class="bestseller-card__price-box bestseller-card__price-box--range">
+              <span class="bestseller-card__price-range">
+                {{ (item.minPrice ?? item.decantPrice) | currencyVnd }}
+                @if ((item.maxPrice ?? item.fullboxPrice) > (item.minPrice ?? item.decantPrice)) {
+                <span class="bestseller-card__price-sep" aria-hidden="true">–</span>
+                {{ (item.maxPrice ?? item.fullboxPrice) | currencyVnd }}
+                }
+              </span>
             </div>
           </div>
         </article>
@@ -308,8 +298,7 @@
       <!-- Big CTA to Decant Collection -->
       <div class="bestsellers__cta-wrap">
         <a [routerLink]="['/products']" [queryParams]="{ size: '10ml' }" class="bestsellers__cta-btn">
-          <span>Xem Toàn Bộ {{ totalCatalogCount() > 0 ? totalCatalogCount() + ' Sản Phẩm' : 'Bộ Sưu Tập' }} Chiết 10ml
-            Chính Hãng</span>
+          <span>Xem Toàn Bộ Sản Phẩm</span>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="bestsellers__cta-arrow"
             aria-hidden="true">
             <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -328,9 +317,6 @@
       <div class="new-arrivals__header">
         <div>
           <h2 class="new-arrivals__title">Những Sản Phẩm Mới</h2>
-          <p class="new-arrivals__desc">
-            Những mùi hương mới cập bến và vừa mở mẻ chiết chính hãng tại Authentic.
-          </p>
         </div>
 
         <a [routerLink]="['/products']" [queryParams]="{ sort: 'newest' }" class="new-arrivals__more-link">
@@ -387,24 +373,14 @@
               }
             </div>
 
-            <div class="bestseller-card__price-box">
-              <div class="bestseller-card__price-tier" (click)="onAddToCart(item, 'decant', $event)"
-                title="Nhấn để chọn mua chiết 10ml">
-                <span class="bestseller-card__tier-label">{{ item.decantLabel }}</span>
-                <strong class="bestseller-card__tier-val bestseller-card__tier-val--gold">
-                  {{ item.decantPrice | currencyVnd }}
-                </strong>
-              </div>
-
-              <div class="bestseller-card__tier-divider"></div>
-
-              <div class="bestseller-card__price-tier bestseller-card__price-tier--right"
-                (click)="onAddToCart(item, 'fullbox', $event)" title="Nhấn để chọn mua Fullbox">
-                <span class="bestseller-card__tier-label">{{ item.fullboxLabel }}</span>
-                <strong class="bestseller-card__tier-val">
-                  {{ item.fullboxPrice | currencyVnd }}
-                </strong>
-              </div>
+            <div class="bestseller-card__price-box bestseller-card__price-box--range">
+              <span class="bestseller-card__price-range">
+                {{ (item.minPrice ?? item.decantPrice) | currencyVnd }}
+                @if ((item.maxPrice ?? item.fullboxPrice) > (item.minPrice ?? item.decantPrice)) {
+                <span class="bestseller-card__price-sep" aria-hidden="true">–</span>
+                {{ (item.maxPrice ?? item.fullboxPrice) | currencyVnd }}
+                }
+              </span>
             </div>
           </div>
         </article>
