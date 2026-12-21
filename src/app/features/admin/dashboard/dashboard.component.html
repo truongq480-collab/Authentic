@@ -196,37 +196,18 @@
                 <div>
                     <h2 class="admin-dashboard__card-title font-headline">
                         {{ revenueChartMode() === 'weekly' ? 'Biểu Đồ Doanh Thu 4 Tuần Trong Tháng' :
-                        revenueChartMode() === 'yearly' ? 'Phân Tích Doanh Thu 12 Tháng Trong Năm (T1 – T12)' :
-                        'Chi Tiết Doanh Thu Theo Ngày Đặt Hàng' }}
+                        revenueChartMode() === 'yearly' ? 'Phân Tích Doanh Thu 12 Tháng (T1 – T12)' :
+                        activeTimeRange() === 'today' ? 'Chi Tiết Doanh Thu Hôm Nay' :
+                        'Biểu Đồ Doanh Thu 7 Ngày Qua' }}
                     </h2>
                     <p class="admin-dashboard__card-subtitle admin-dashboard__card-subtitle--chart">
-                        {{ revenueChartMode() === 'weekly' ? 'Tổng hợp từ các đơn hàng hợp lệ theo từng tuần trong
-                        tháng' :
-                        revenueChartMode() === 'yearly' ? 'So sánh doanh thu chiết nhỏ (< 50ml) và chai lớn (≥ 50ml) qua
-                        12 tháng' :
-                        'Doanh thu thực tế và giá trị đơn hàng trung bình (AOV) theo ngày phát sinh đơn' }}
+                        {{ revenueChartMode() === 'weekly' ? 'Tổng hợp từ các đơn hàng hợp lệ theo từng tuần trong tháng này' :
+                        revenueChartMode() === 'yearly' ? 'So sánh doanh thu chiết nhỏ (< 50ml) và chai lớn / bộ quà qua 12 tháng' :
+                        'Doanh thu thực tế và giá trị đơn hàng trung bình (AOV) theo từng ngày' }}
                     </p>
                 </div>
 
                 <div class="admin-dashboard__header-right">
-                    <div class="admin-dashboard__chart-modes font-label">
-                        <button type="button" class="admin-dashboard__chart-mode-btn"
-                            [class.admin-dashboard__chart-mode-btn--active]="revenueChartMode() === 'weekly'"
-                            (click)="setRevenueChartMode('weekly')">
-                            4 Tuần
-                        </button>
-                        <button type="button" class="admin-dashboard__chart-mode-btn"
-                            [class.admin-dashboard__chart-mode-btn--active]="revenueChartMode() === 'yearly'"
-                            (click)="setRevenueChartMode('yearly')">
-                            12 Tháng
-                        </button>
-                        <button type="button" class="admin-dashboard__chart-mode-btn"
-                            [class.admin-dashboard__chart-mode-btn--active]="revenueChartMode() === 'monthly'"
-                            (click)="setRevenueChartMode('monthly')">
-                            Theo Ngày
-                        </button>
-                    </div>
-
                     <div class="admin-dashboard__legend-row">
                         @if (revenueChartMode() === 'monthly') {
                         <div class="admin-dashboard__legend-item">
@@ -240,7 +221,7 @@
                         </div>
                         <div class="admin-dashboard__legend-item">
                             <span class="admin-dashboard__legend-color admin-dashboard__legend-color--secondary"></span>
-                            <span>Chai lớn (≥ 50ml)</span>
+                            <span>Chai lớn &amp; Bộ quà</span>
                         </div>
                         }
                     </div>
@@ -282,9 +263,9 @@
                 <div class="admin-dashboard__metric-strip font-label">
                     <span>Doanh thu chiết nhỏ: <strong>{{ categoryBreakdown().decantAmount | currencyVnd }} ({{
                             categoryBreakdown().decantUnits }} đv)</strong></span>
-                    <span class="admin-dashboard__reorder-stat font-medium">Doanh thu chai lớn: {{
-                        categoryBreakdown().fullboxAmount | currencyVnd }} ({{ categoryBreakdown().fullboxUnits }}
-                        đv)</span>
+                    <span class="admin-dashboard__reorder-stat font-medium">Chai lớn &amp; Bộ quà: {{
+                        (categoryBreakdown().fullboxAmount + categoryBreakdown().coffretAmount) | currencyVnd }} ({{
+                        categoryBreakdown().fullboxUnits + categoryBreakdown().coffretUnits }} đv)</span>
                 </div>
             </div>
             } @else if (revenueChartMode() === 'yearly') {
@@ -360,22 +341,27 @@
             } @else {
             <!-- By Day Breakdown -->
             <div class="admin-dashboard__yearly-chart">
+                @if (validOrders().length === 0) {
+                <div class="admin-dashboard__chart-empty">
+                    <span class="material-symbols-outlined text-[28px]" aria-hidden="true">bar_chart</span>
+                    <p>Chưa phát sinh đơn hàng hợp lệ trong kỳ đã chọn.</p>
+                </div>
+                } @else {
                 <div class="admin-dashboard__yearly-bars">
                     @for (d of monthlyDaysRevenue(); track d.day) {
                     <div class="admin-dashboard__yearly-col">
                         <div class="admin-dashboard__yearly-stack"
                             [title]="'Ngày ' + d.day + ': ' + (d.revenue | currencyVnd) + ' (' + d.orders + ' đơn, AOV: ' + (d.aov | currencyVnd) + ')'">
                             <div class="admin-dashboard__yearly-seg admin-dashboard__yearly-seg--decant"
-                                [style.height.%]="totalRevenueKpi() > 0 ? (d.revenue / totalRevenueKpi()) * 85 : 10">
+                                [style.height.%]="d.revenue > 0 ? (d.revenue / maxDailyRevenue()) * 85 : 0">
                             </div>
                         </div>
                         <span class="admin-dashboard__yearly-label font-label">{{ d.day }}</span>
                         <span class="admin-dashboard__yearly-val font-mono">{{ d.revenue | currencyVnd }}</span>
                     </div>
-                    } @empty {
-                    <div class="p-6 text-center text-secondary">Chưa có dữ liệu đơn hàng theo ngày.</div>
                     }
                 </div>
+                }
 
                 <div class="admin-dashboard__metric-strip font-label">
                     <span>Giá trị đơn trung bình (AOV): <strong>{{ averageOrderValue() | currencyVnd }} /
@@ -405,6 +391,9 @@
                         <circle cx="50" cy="50" fill="transparent" r="38" stroke="#837568"
                             [attr.stroke-dasharray]="categoryBreakdown().fullboxDashArray"
                             [attr.stroke-dashoffset]="categoryBreakdown().fullboxDashOffset" stroke-width="6"></circle>
+                        <circle cx="50" cy="50" fill="transparent" r="38" stroke="#cca730"
+                            [attr.stroke-dasharray]="categoryBreakdown().coffretDashArray"
+                            [attr.stroke-dashoffset]="categoryBreakdown().coffretDashOffset" stroke-width="6"></circle>
                     </svg>
                     <div class="admin-dashboard__donut-center">
                         <span class="admin-dashboard__donut-center-label">Nhóm chủ lực</span>
@@ -415,12 +404,12 @@
                     </div>
                 </div>
 
-                <!-- Tabular Legend (per app-screens.md §6.4 & §7.4) -->
+                <!-- Tabular Legend (3 nhóm chuẩn Quản lý sản phẩm) -->
                 <table class="admin-dashboard__table">
                     <thead>
                         <tr>
-                            <th>Nhóm biến thể</th>
-                            <th class="text-right">Số lượng</th>
+                            <th>Nhóm sản phẩm</th>
+                            <th class="text-right">SL</th>
                             <th class="text-right">Doanh thu</th>
                             <th class="text-right">Tỷ lệ</th>
                         </tr>
@@ -451,6 +440,19 @@
                             <td class="text-right font-mono font-semibold">{{ categoryBreakdown().fullboxPercent }}%
                             </td>
                         </tr>
+                        <tr class="admin-dashboard__table-row">
+                            <td>
+                                <div class="admin-dashboard__legend-title-group">
+                                    <span
+                                        class="admin-dashboard__legend-dot admin-dashboard__legend-dot--tertiary"></span>
+                                    <span>Bộ Quà Tặng</span>
+                                </div>
+                            </td>
+                            <td class="text-right font-mono">{{ categoryBreakdown().coffretUnits }}</td>
+                            <td class="text-right font-mono">{{ categoryBreakdown().coffretAmount | currencyVnd }}</td>
+                            <td class="text-right font-mono font-semibold">{{ categoryBreakdown().coffretPercent }}%
+                            </td>
+                        </tr>
                     </tbody>
                 </table>
             </div>
@@ -471,7 +473,6 @@
             <div class="admin-dashboard__table-header">
                 <div>
                     <h2 class="admin-dashboard__card-title font-headline">Giám Sát Tồn Kho Biến Thể Dung Tích</h2>
-                    <p class="admin-dashboard__card-subtitle">Top 5 sản phẩm có lượng tồn kho thấp nhất — bấm vào sản phẩm để cập nhật trực tiếp</p>
                 </div>
                 <a routerLink="/admin/products" class="admin-dashboard__table-link">
                     <span>Cập nhật tồn kho &amp; giá</span>
@@ -492,12 +493,11 @@
                     </thead>
                     <tbody>
                         @for (v of volumeStockAlerts(); track v.id) {
-                        <tr class="admin-dashboard__table-row admin-dashboard__table-row--clickable"
-                            role="button" tabindex="0"
+                        <tr class="admin-dashboard__table-row admin-dashboard__table-row--clickable" role="button"
+                            tabindex="0"
                             [attr.aria-label]="'Chỉnh sửa tồn kho sản phẩm ' + v.productName + ' (' + v.volumeMl + 'ml)'"
                             title="Nhấn để mở bảng sửa sản phẩm & cập nhật tồn kho trực tiếp"
-                            (click)="openProductEditor(v)"
-                            (keydown.enter)="openProductEditor(v)">
+                            (click)="openProductEditor(v)" (keydown.enter)="openProductEditor(v)">
                             <td>
                                 <span class="admin-dashboard__product-name font-headline">{{ v.productName }}</span>
                                 <div class="admin-dashboard__product-meta-line">
@@ -536,7 +536,6 @@
                 <div class="admin-dashboard__quick-header">
                     <div>
                         <h2 class="admin-dashboard__card-title font-headline">Đơn Hàng Cần Xử Lý &amp; Mới Nhất</h2>
-                        <p class="admin-dashboard__card-subtitle">Ưu tiên đơn chờ xác nhận lên đầu để thao tác nhanh</p>
                     </div>
                     <a routerLink="/admin/orders" class="admin-dashboard__table-link">
                         <span>Tất cả đơn ({{ pipelineStats().total }})</span>
@@ -588,15 +587,6 @@
                     }
                 </div>
             </div>
-
-            <footer class="admin-dashboard__atelier-status-bar">
-                <div class="admin-dashboard__sommelier-status">
-                    <span>Quản trị viên trực: <strong>{{ activeAdminName() }}</strong></span>
-                </div>
-                <span class="admin-dashboard__temp-indicator font-mono">
-                    AOV: {{ averageOrderValue() | currencyVnd }}
-                </span>
-            </footer>
         </div>
     </section>
 
@@ -700,22 +690,15 @@
     </section>
 
     <!-- Modal Chi Tiết Đơn Hàng dùng chung 100% với trang Quản lý đơn hàng -->
-    <app-admin-order-detail-modal
-        [order]="selectedOrderForModal()"
-        [productsCatalog]="productsCatalog()"
-        (closed)="closeOrderDetail()"
-        (orderUpdated)="onOrderUpdatedFromModal($event)"
+    <app-admin-order-detail-modal [order]="selectedOrderForModal()" [productsCatalog]="productsCatalog()"
+        (closed)="closeOrderDetail()" (orderUpdated)="onOrderUpdatedFromModal($event)"
         (notify)="showDashboardToast($event)">
     </app-admin-order-detail-modal>
 
     <!-- Modal Sửa Sản Phẩm & Biến Thể Dung Tích dùng chung 100% với trang Quản lý sản phẩm -->
-    <app-admin-product-editor-drawer
-        [isOpen]="editingProductId() !== null"
-        mode="edit"
-        [product]="selectedProductForEditor()"
-        [highlightVolumeMl]="editingHighlightVolumeMl()"
-        (closed)="closeProductEditor()"
-        (saved)="onProductSavedFromDrawer($event)"
+    <app-admin-product-editor-drawer [isOpen]="editingProductId() !== null" mode="edit"
+        [product]="selectedProductForEditor()" [highlightVolumeMl]="editingHighlightVolumeMl()"
+        (closed)="closeProductEditor()" (saved)="onProductSavedFromDrawer($event)"
         (notify)="showDashboardToast($event)">
     </app-admin-product-editor-drawer>
 </div>

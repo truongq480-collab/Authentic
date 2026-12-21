@@ -110,8 +110,13 @@ export class DashboardComponent implements OnInit {
   // Thông báo Toast
   readonly actionToast = signal<string | null>(null);
 
-  // Chế độ biểu đồ doanh thu
-  readonly revenueChartMode = signal<RevenueChartMode>('weekly');
+  // Chế độ biểu đồ doanh thu đồng bộ hoàn toàn theo bộ lọc thời gian trên Header
+  readonly revenueChartMode = computed<RevenueChartMode>(() => {
+    const range = this.activeTimeRange();
+    if (range === 'month') return 'weekly';
+    if (range === 'custom') return 'yearly';
+    return 'monthly';
+  });
   readonly showYearlyTable = signal<boolean>(false);
 
   // Tab bảng xếp hạng sản phẩm (Bán chạy theo order_details vs Đánh giá cao theo reviews & is_hot)
@@ -135,14 +140,13 @@ export class DashboardComponent implements OnInit {
       });
   }
 
-  /** Lọc mảng đơn hàng theo kỳ thời gian đang chọn */
+  /** Lọc mảng đơn hàng theo kỳ thời gian đang chọn (chuẩn mốc 00:00:00 theo ngày lịch) */
   private filterOrdersByTimeRange(orders: Order[], range: TimeRangeFilter): Order[] {
     if (range === 'custom' || orders.length === 0) {
       return orders;
     }
 
     const nowDate = new Date();
-    const nowMs = nowDate.getTime();
 
     if (range === 'month') {
       const targetYear = nowDate.getFullYear();
@@ -158,12 +162,39 @@ export class DashboardComponent implements OnInit {
       });
     }
 
-    const cutoffMs = range === 'today' ? 24 * 3600 * 1000 : 7 * 24 * 3600 * 1000;
+    const startOfToday = new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate()).getTime();
+    const endOfToday = startOfToday + 24 * 3600 * 1000 - 1;
+    const rangeStartMs = range === 'today' ? startOfToday : startOfToday - 6 * 24 * 3600 * 1000;
+
     return orders.filter((o) => {
-      if (!o.createdAt) return true;
+      if (!o.createdAt) return false;
       const createdMs = new Date(o.createdAt).getTime();
-      return Number.isFinite(createdMs) && nowMs - createdMs <= cutoffMs;
+      return Number.isFinite(createdMs) && createdMs >= rangeStartMs && createdMs <= endOfToday;
     });
+  }
+
+  /**
+   * Phân loại chính xác dòng đơn hàng vào 3 nhóm chuẩn theo Quản lý sản phẩm:
+   * - `coffret`: Bộ Quà Tặng Discovery (`CAT-COFFRET`)
+   * - `decant`: Nước hoa chiết nhỏ (`< 50ml`)
+   * - `fullbox`: Nước hoa chai lớn Fullbox (`≥ 50ml`)
+   */
+  private classifyOrderItemGroup(
+    item: { productId?: string; productName?: string; volumeMl?: number; isDecant?: boolean },
+    products: ReturnType<typeof this.apiService.products>
+  ): 'decant' | 'fullbox' | 'coffret' {
+    const prod =
+      products.find((p) => p.id === item.productId) ||
+      products.find((p) => p.name.toLowerCase() === (item.productName || '').toLowerCase());
+    const rawCat = prod ? ((prod as unknown as Record<string, unknown>)['categoryId'] as string | undefined) : undefined;
+    if (
+      rawCat === 'CAT-COFFRET' ||
+      (item.productId || '').toUpperCase().startsWith('PROD-COFFRET-')
+    ) {
+      return 'coffret';
+    }
+    const vol = Number(item.volumeMl) || 10;
+    return item.isDecant || vol < 50 ? 'decant' : 'fullbox';
   }
 
   /**
@@ -288,23 +319,30 @@ export class DashboardComponent implements OnInit {
   });
 
   /**
-   * Phân tích tỷ trọng doanh thu theo Biến thể Dung tích (ERD Bảng 2.5 `volume.volume_ml` & Bảng 3.4 `order_details`):
-   * 1. Biến thể chiết nhỏ (`volume_ml < 50ml`)
-   * 2. Biến thể chai lớn Fullbox (`volume_ml >= 50ml`)
+   * Phân tích tỷ trọng doanh thu theo 3 nhóm chuẩn Quản lý sản phẩm:
+   * 1. Chiết nhỏ (`< 50ml`)
+   * 2. Chai lớn Fullbox (`≥ 50ml`)
+   * 3. Bộ Quà Tặng Discovery (`CAT-COFFRET`)
    */
   readonly categoryBreakdown = computed(() => {
     const orders = this.validOrders();
+    const products = this.apiService.products() || [];
     let decantAmount = 0;
     let fullboxAmount = 0;
+    let coffretAmount = 0;
     let decantUnits = 0;
     let fullboxUnits = 0;
+    let coffretUnits = 0;
 
     for (const order of orders) {
       for (const item of order.items || []) {
         const qty = Number(item.quantity) || 1;
         const lineTotal = Number(item.totalPrice) || (Number(item.unitPrice) || 0) * qty;
-        const vol = Number(item.volumeMl) || 10;
-        if (item.isDecant || vol < 50) {
+        const group = this.classifyOrderItemGroup(item, products);
+        if (group === 'coffret') {
+          coffretAmount += lineTotal;
+          coffretUnits += qty;
+        } else if (group === 'decant') {
           decantAmount += lineTotal;
           decantUnits += qty;
         } else {
@@ -314,55 +352,53 @@ export class DashboardComponent implements OnInit {
       }
     }
 
-    const total = decantAmount + fullboxAmount;
+    const total = decantAmount + fullboxAmount + coffretAmount;
     const decantPercent = total > 0 ? Math.round((decantAmount / total) * 100) : 0;
-    const fullboxPercent = total > 0 ? Math.max(0, 100 - decantPercent) : 0;
+    const coffretPercent = total > 0 ? Math.round((coffretAmount / total) * 100) : 0;
+    const fullboxPercent = total > 0 ? Math.max(0, 100 - decantPercent - coffretPercent) : 0;
 
     // Chu vi hình tròn SVG r=38 là 2 * PI * 38 = 238.76
     const circumference = 238.76;
     const decantDash = Number(((decantPercent / 100) * circumference).toFixed(2));
     const fullboxDash = Number(((fullboxPercent / 100) * circumference).toFixed(2));
+    const coffretDash = Number(((coffretPercent / 100) * circumference).toFixed(2));
 
-    const mainCategoryName =
-      total === 0
-        ? 'Chưa có dữ liệu'
-        : fullboxPercent > decantPercent
-          ? 'Chai lớn (≥ 50ml)'
-          : 'Chiết nhỏ (< 50ml)';
-    const mainCategoryPercent = total === 0 ? 0 : Math.max(decantPercent, fullboxPercent);
+    const ranked = [
+      { name: 'Chiết nhỏ (< 50ml)', pct: decantPercent },
+      { name: 'Chai lớn (≥ 50ml)', pct: fullboxPercent },
+      { name: 'Bộ Quà Tặng', pct: coffretPercent },
+    ].sort((a, b) => b.pct - a.pct);
+
+    const mainCategoryName = total === 0 ? 'Chưa có dữ liệu' : ranked[0].name;
+    const mainCategoryPercent = total === 0 ? 0 : ranked[0].pct;
 
     return {
       total,
       decantAmount,
       fullboxAmount,
+      coffretAmount,
       decantUnits,
       fullboxUnits,
+      coffretUnits,
       decantPercent,
       fullboxPercent,
+      coffretPercent,
       decantDashArray: `${decantDash} ${circumference}`,
       fullboxDashArray: `${fullboxDash} ${circumference}`,
       fullboxDashOffset: -decantDash,
+      coffretDashArray: `${coffretDash} ${circumference}`,
+      coffretDashOffset: -(decantDash + fullboxDash),
       mainCategoryName,
       mainCategoryPercent,
     };
   });
 
   /**
-   * Biểu đồ 4 Tuần liên tiếp (Tuần 1 -> Tuần 4) tổng hợp từ `orders.created_at`
-   * Đảm bảo luôn hiển thị đủ 4 cột trên trục thời gian, không bao giờ bị 1 cột lẻ loi.
+   * Biểu đồ 4 Tuần liên tiếp (Tuần 1 -> Tuần 4) khi Header chọn 'Tháng này'
    */
   readonly weeklyRevenue = computed<WeeklyRevenuePoint[]>(() => {
-    const allOrders = this.validOrders();
-    const nowDate = new Date();
-    // Khi xem kỳ 'Toàn bộ', chỉ lấy đơn của tháng hiện tại để 4 tuần không bị trộn lẫn nhiều tháng
-    const orders =
-      this.activeTimeRange() === 'custom'
-        ? allOrders.filter((o) => {
-            if (!o.createdAt) return false;
-            const d = new Date(o.createdAt);
-            return d.getFullYear() === nowDate.getFullYear() && d.getMonth() === nowDate.getMonth();
-          })
-        : allOrders;
+    const orders = this.validOrders();
+    const products = this.apiService.products() || [];
     const buckets: Array<{ label: string; decant: number; fullbox: number; count: number }> = [
       { label: 'Tuần 1 (01–07)', decant: 0, fullbox: 0, count: 0 },
       { label: 'Tuần 2 (08–14)', decant: 0, fullbox: 0, count: 0 },
@@ -379,7 +415,8 @@ export class DashboardComponent implements OnInit {
       for (const item of order.items || []) {
         const qty = Number(item.quantity) || 1;
         const lineTotal = Number(item.totalPrice) || (Number(item.unitPrice) || 0) * qty;
-        if (item.isDecant || (item.volumeMl || 10) < 50) {
+        const group = this.classifyOrderItemGroup(item, products);
+        if (group === 'decant') {
           buckets[weekIdx].decant += lineTotal;
         } else {
           buckets[weekIdx].fullbox += lineTotal;
@@ -405,11 +442,11 @@ export class DashboardComponent implements OnInit {
   });
 
   /**
-   * Biểu đồ 12 Tháng trong năm (T1 -> T12) tổng hợp từ `orders.created_at`
-   * Luôn dựng đủ trục 12 tháng, tháng nào chưa phát sinh đơn hiển thị 0₫ trung thực.
+   * Biểu đồ 12 Tháng trong năm (T1 -> T12) khi Header chọn 'Toàn bộ'
    */
   readonly yearlyRevenueData = computed<MonthlyRevenueData[]>(() => {
     const orders = this.validOrders();
+    const products = this.apiService.products() || [];
     const monthMap = new Map<
       number,
       { decantRevenue: number; fullboxRevenue: number; totalRevenue: number; ordersCount: number }
@@ -428,7 +465,8 @@ export class DashboardComponent implements OnInit {
       for (const item of order.items || []) {
         const qty = Number(item.quantity) || 1;
         const lineTotal = Number(item.totalPrice) || (Number(item.unitPrice) || 0) * qty;
-        if (item.isDecant || (item.volumeMl || 10) < 50) {
+        const group = this.classifyOrderItemGroup(item, products);
+        if (group === 'decant') {
           current.decantRevenue += lineTotal;
         } else {
           current.fullboxRevenue += lineTotal;
@@ -462,11 +500,25 @@ export class DashboardComponent implements OnInit {
     return Math.max(1, ...this.yearlyRevenueData().map((m) => m.totalRevenue));
   });
 
+  /**
+   * Biểu đồ Theo Ngày (dùng cho 'Hôm nay' và '7 ngày qua'):
+   * Khi chọn '7 ngày qua', luôn dựng đủ 7 cột ngày liên tiếp để trục thời gian liền mạch.
+   */
   readonly monthlyDaysRevenue = computed<DailyRevenueData[]>(() => {
     const orders = this.validOrders();
-    if (!orders || orders.length === 0) return [];
-
+    const range = this.activeTimeRange();
     const dayMap = new Map<string, { revenue: number; orders: number; timestamp: number }>();
+
+    if (range === '7days') {
+      const now = new Date();
+      for (let offset = 6; offset >= 0; offset--) {
+        const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - offset);
+        const dayKey =
+          String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0');
+        dayMap.set(dayKey, { revenue: 0, orders: 0, timestamp: d.getTime() });
+      }
+    }
+
     for (const order of orders) {
       const d = order.createdAt ? new Date(order.createdAt) : new Date();
       const dayKey =
@@ -488,8 +540,12 @@ export class DashboardComponent implements OnInit {
       }));
   });
 
+  readonly maxDailyRevenue = computed<number>(() => {
+    return Math.max(1, ...this.monthlyDaysRevenue().map((d) => d.revenue));
+  });
+
   readonly peakDayRevenue = computed<DailyRevenueData | null>(() => {
-    const days = this.monthlyDaysRevenue();
+    const days = this.monthlyDaysRevenue().filter((d) => d.revenue > 0);
     if (days.length === 0) return null;
     return [...days].sort((a, b) => b.revenue - a.revenue)[0];
   });
@@ -776,10 +832,6 @@ export class DashboardComponent implements OnInit {
       .slice(0, 6);
   });
 
-  setRevenueChartMode(mode: RevenueChartMode): void {
-    this.revenueChartMode.set(mode);
-  }
-
   setLeaderboardTab(tab: ProductLeaderboardTab): void {
     this.leaderboardTab.set(tab);
   }
@@ -869,7 +921,7 @@ export class DashboardComponent implements OnInit {
           ? '7 ngày qua'
           : this.activeTimeRange() === 'month'
             ? 'Tháng này'
-            : 'Tùy chỉnh';
+            : 'Toàn bộ';
 
     const csvRows: string[] = [];
     csvRows.push(`"BÁO CÁO HOẠT ĐỘNG KINH DOANH - AUTHENTIC HAUTE PARFUMERIE"`);
