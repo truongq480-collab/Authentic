@@ -4,7 +4,7 @@
  * dựa trên Angular Signals và đồng bộ tự động với LocalStorage.
  */
 
-import { Injectable, inject, signal, computed } from '@angular/core';
+import { Injectable, inject, signal, computed, effect, untracked } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { take, catchError, of } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -72,6 +72,30 @@ export class CartService {
     if (initialUser !== 'guest') {
       this.fetchServerCart(initialUser);
     }
+
+    // Tự động gỡ bỏ mã Voucher ngay khi giỏ hàng không còn đủ điều kiện (VD: giảm số lượng, xóa món,
+    // tổng tiền tụt dưới minOrderValue, mã hết hạn/hết lượt hoặc bị tắt trong Admin) -> tránh dính mã ở Giỏ & Thanh toán.
+    effect(() => {
+      const applied = this.appliedVoucher();
+      if (!applied) return;
+
+      const selSub = this.selectedSubtotal();
+      const vouchers = this.availableVouchers();
+
+      if (selSub <= 0) {
+        untracked(() => this.removeVoucher());
+        return;
+      }
+
+      if (vouchers.length > 0) {
+        const liveMatch = vouchers.find(
+          (v) => v.code.toUpperCase() === applied.code.toUpperCase()
+        );
+        if (!liveMatch || !this.evaluateVoucherEligibility(liveMatch, selSub).eligible) {
+          untracked(() => this.removeVoucher());
+        }
+      }
+    });
   }
 
   /** Làm mới danh sách voucher trực tiếp từ MongoDB (GET /api/v1/vouchers) */
