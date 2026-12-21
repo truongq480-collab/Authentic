@@ -513,7 +513,7 @@ export class SettingsComponent implements OnInit {
     if (this.storeForm.invalid) {
       this.storeForm.markAllAsTouched();
       this.showToast(
-        'Vui lòng điền đầy đủ thông tin cửa hàng, tài khoản ngân hàng và biểu phí hợp lệ.',
+        'Vui lòng điền đầy đủ thông tin cửa hàng và tài khoản ngân hàng hợp lệ.',
         'error'
       );
       return;
