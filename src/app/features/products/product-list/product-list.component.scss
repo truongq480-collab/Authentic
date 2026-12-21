@@ -994,25 +994,29 @@ padding: 12px 20px;
   }
 
   &__price-box--range {
+    margin-top: auto;
+    padding: 12px 0 2px;
+    background-color: transparent;
+    border-top: 1px solid rgba($color-obsidian, 0.08);
     justify-content: flex-start;
-    padding: 9px 12px;
   }
 
   &__price-range {
     display: inline-flex;
     align-items: baseline;
     flex-wrap: wrap;
-    gap: 5px;
+    gap: 6px;
     font-family: $font-sans;
     font-size: 0.9375rem;
     font-weight: 700;
     color: $color-primary;
     font-variant-numeric: tabular-nums;
     letter-spacing: -0.01em;
+    line-height: 1.25;
   }
 
   &__price-sep {
-    color: $text-secondary;
+    color: rgba($color-obsidian, 0.35);
     font-weight: 400;
   }
 
@@ -1601,25 +1605,29 @@ border: none;
   }
 
   &__price-box--range {
+    margin-top: auto;
+    padding: 12px 0 2px;
+    background-color: transparent;
+    border-top: 1px solid rgba($color-obsidian, 0.08);
     justify-content: flex-start;
-    padding: 9px 12px;
   }
 
   &__price-range {
     display: inline-flex;
     align-items: baseline;
     flex-wrap: wrap;
-    gap: 5px;
+    gap: 6px;
     font-family: $font-sans;
     font-size: 0.9375rem;
     font-weight: 700;
     color: $color-primary;
     font-variant-numeric: tabular-nums;
     letter-spacing: -0.01em;
+    line-height: 1.25;
   }
 
   &__price-sep {
-    color: $text-secondary;
+    color: rgba($color-obsidian, 0.35);
     font-weight: 400;
   }
 
