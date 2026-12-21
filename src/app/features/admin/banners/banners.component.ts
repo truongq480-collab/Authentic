@@ -108,19 +108,34 @@ export class BannersComponent implements OnInit {
   });
 
   readonly formPreview = signal(this.bannerForm.getRawValue());
+  readonly productTargetLinks = signal<TargetLinkOption[]>([]);
 
   readonly targetLinkOptions = computed<readonly TargetLinkOption[]>(() => {
+    const baseOptions: TargetLinkOption[] = [...PRESET_TARGET_LINKS, ...this.productTargetLinks()];
     const currentVal = (this.formPreview().linkUrl || '').trim();
-    if (!currentVal || PRESET_TARGET_LINKS.some((opt) => opt.value === currentVal)) {
-      return PRESET_TARGET_LINKS;
+    if (!currentVal || baseOptions.some((opt) => opt.value === currentVal)) {
+      return baseOptions;
     }
-    return [...PRESET_TARGET_LINKS, { value: currentVal, label: `Đường dẫn hiện tại (${currentVal})` }];
+    return [...baseOptions, { value: currentVal, label: `Đường dẫn hiện tại (${currentVal})` }];
   });
 
   ngOnInit(): void {
     this.bannerForm.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.formPreview.set(this.bannerForm.getRawValue()));
+
+    this.apiService
+      .fetchProducts()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((products) => {
+        const opts: TargetLinkOption[] = (products || [])
+          .filter((p) => p.isActive !== false)
+          .map((p) => ({
+            value: `/products/${p.id}`,
+            label: `Sản phẩm: ${p.brand} — ${p.name} (/products/${p.id})`,
+          }));
+        this.productTargetLinks.set(opts);
+      });
 
     this.loadBanners();
   }

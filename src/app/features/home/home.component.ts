@@ -139,7 +139,12 @@ export class HomeComponent {
     if (index === 1) return true;
     const url = (banner.linkUrl || '').toLowerCase();
     const title = (banner.title || '').toLowerCase();
-    return url.includes('sort=newest') || title.includes('sản phẩm mới') || title.includes('mới về');
+    return (
+      url.startsWith('/products/') ||
+      url.includes('sort=newest') ||
+      title.includes('sản phẩm mới') ||
+      title.includes('mới về')
+    );
   }
 
   getBannerEyebrow(banner: Banner, index: number): string {
