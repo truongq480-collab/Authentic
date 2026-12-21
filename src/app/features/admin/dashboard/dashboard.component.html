@@ -72,13 +72,14 @@
                 </p>
             </div>
 
-            <div class="admin-dashboard__vip-stat-box">
+            <div class="admin-dashboard__vip-stat-box"
+                [class.admin-dashboard__vip-stat-box--triple]="totalShippingKpi() > 0">
                 <div class="admin-dashboard__vip-type">
                     <span>Tạm tính</span>
                     <strong>{{ totalSubtotalKpi() | currencyVnd }}</strong>
                 </div>
                 @if (totalShippingKpi() > 0) {
-                <div class="admin-dashboard__vip-type">
+                <div class="admin-dashboard__vip-type admin-dashboard__vip-type--center">
                     <span>Phí giao</span>
                     <strong>+{{ totalShippingKpi() | currencyVnd }}</strong>
                 </div>
@@ -187,141 +188,6 @@
         </article>
     </section>
 
-    <!-- 3. Operational Split (7:5): Volume Stock Alerts (Bảng 2.5 volume) & Recent Orders Queue (Bảng 3.3 orders) -->
-    <section class="admin-dashboard__ops-split">
-        <!-- Left (7 cols): Volume Stock Watchlist (ERD Bảng 2.5 volume) -->
-        <div class="admin-dashboard__table-card">
-            <div class="admin-dashboard__table-header">
-                <div>
-                    <h2 class="admin-dashboard__card-title font-headline">Giám Sát Tồn Kho Biến Thể Dung Tích</h2>
-                    <p class="admin-dashboard__card-subtitle">Các biến thể dung tích có lượng tồn kho thấp nhất</p>
-                </div>
-                <a routerLink="/admin/products" class="admin-dashboard__table-link">
-                    <span>Cập nhật tồn kho &amp; giá</span>
-                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">arrow_forward</span>
-                </a>
-            </div>
-
-            <div class="admin-dashboard__table-wrap">
-                <table class="admin-dashboard__table">
-                    <thead>
-                        <tr>
-                            <th>Sản phẩm &amp; Mã SKU</th>
-                            <th class="text-right">Dung tích</th>
-                            <th class="text-right">Giá bán hiện tại</th>
-                            <th class="text-right">Tồn kho</th>
-                            <th class="text-right">Trạng thái</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @for (v of volumeStockAlerts(); track v.id) {
-                        <tr class="admin-dashboard__table-row">
-                            <td>
-                                <span class="admin-dashboard__product-name font-headline">{{ v.productName }}</span>
-                                <div class="admin-dashboard__product-meta-line">
-                                    <span class="admin-dashboard__product-brand">{{ v.brand }}</span>
-                                    <span class="admin-dashboard__sku-chip font-mono">{{ v.sku }}</span>
-                                </div>
-                            </td>
-                            <td class="text-right font-mono font-medium">{{ v.volumeMl }} ml</td>
-                            <td class="text-right font-mono">
-                                <span>{{ v.price | currencyVnd }}</span>
-                            </td>
-                            <td class="text-right font-mono font-semibold">{{ v.stock }}</td>
-                            <td class="text-right">
-                                <span class="admin-dashboard__status-pill"
-                                    [class.admin-dashboard__status-pill--error]="v.urgency === 'critical'"
-                                    [class.admin-dashboard__status-pill--warning]="v.urgency === 'warning'">
-                                    {{ v.urgencyLabel }}
-                                </span>
-                            </td>
-                        </tr>
-                        } @empty {
-                        <tr>
-                            <td colspan="5" class="text-center py-8 text-secondary">
-                                Chưa có dữ liệu biến thể sản phẩm trong kho.
-                            </td>
-                        </tr>
-                        }
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-        <!-- Right (5 cols): Recent Orders Action Queue (ERD Bảng 3.3 orders & 3.4 order_details) -->
-        <div class="admin-dashboard__quick-feed-card">
-            <div class="admin-dashboard__quick-feed-top">
-                <div class="admin-dashboard__quick-header">
-                    <div>
-                        <h2 class="admin-dashboard__card-title font-headline">Đơn Hàng Cần Xử Lý &amp; Mới Nhất</h2>
-                        <p class="admin-dashboard__card-subtitle">Ưu tiên đơn chờ xác nhận lên đầu để thao tác nhanh</p>
-                    </div>
-                    <a routerLink="/admin/orders" class="admin-dashboard__table-link">
-                        <span>Tất cả đơn ({{ pipelineStats().total }})</span>
-                        <span class="material-symbols-outlined text-[14px]" aria-hidden="true">arrow_forward</span>
-                    </a>
-                </div>
-
-                <div class="admin-dashboard__tasks-list">
-                    @for (task of recentOrderTasks(); track task.id; let idx = $index) {
-                    <article class="admin-dashboard__task-item">
-                        <div class="admin-dashboard__task-num"
-                            [class.admin-dashboard__task-num--error]="task.tone === 'error'"
-                            [class.admin-dashboard__task-num--primary]="task.tone === 'primary'"
-                            [class.admin-dashboard__task-num--neutral]="task.tone === 'neutral'">
-                            {{ idx + 1 }}
-                        </div>
-                        <div class="admin-dashboard__task-body">
-                            <div class="admin-dashboard__task-top">
-                                <strong class="admin-dashboard__task-title">#{{ task.orderCode }} • {{ task.receiverName
-                                    }}</strong>
-                                <span class="admin-dashboard__task-time font-mono">{{ task.createdDate }}</span>
-                            </div>
-                            <p class="admin-dashboard__task-desc">{{ task.itemsSummary }}</p>
-                            <div class="admin-dashboard__task-meta-row">
-                                <span class="font-mono font-semibold text-primary">{{ task.totalAmount | currencyVnd
-                                    }}</span>
-                                <span class="admin-dashboard__status-pill"
-                                    [class.admin-dashboard__status-pill--warning]="task.paymentStatus !== 'PAID'">
-                                    {{ task.paymentStatusLabel }} • {{ task.statusLabel }}
-                                </span>
-                            </div>
-                            <div class="admin-dashboard__task-actions">
-                                @if (task.status === 'PENDING' || task.status === 'PENDING_DECANT') {
-                                <button type="button"
-                                    class="admin-dashboard__task-btn admin-dashboard__task-btn--primary"
-                                    [disabled]="confirmingOrderId() === task.id" (click)="confirmOrderQuick(task)">
-                                    {{ confirmingOrderId() === task.id ? 'Đang xác nhận...' : 'Xác nhận đơn' }}
-                                </button>
-                                }
-                                <button type="button"
-                                    class="admin-dashboard__task-btn admin-dashboard__task-btn--secondary"
-                                    (click)="openOrderDetail(task.id)">
-                                    Chi tiết đơn hàng
-                                </button>
-                            </div>
-                        </div>
-                    </article>
-                    } @empty {
-                    <div class="p-6 text-center text-secondary font-label">
-                        Chưa phát sinh đơn hàng trong kỳ đã chọn.
-                    </div>
-                    }
-                </div>
-            </div>
-
-            <footer class="admin-dashboard__atelier-status-bar">
-                <div class="admin-dashboard__sommelier-status">
-                    <span>Quản trị viên trực: <strong>{{ activeAdminName() }}</strong></span>
-                </div>
-                <span class="admin-dashboard__temp-indicator font-mono">
-                    AOV: {{ averageOrderValue() | currencyVnd }}
-                </span>
-            </footer>
-        </div>
-    </section>
-
-    <!-- 4. Analytics Split (8:4): Revenue Evolution & Volume Category Share -->
     <!-- 3. Analytics Split (8:4): Revenue Evolution & Volume Category Share -->
     <section class="admin-dashboard__analytics-split">
         <!-- Revenue Evolution Chart -->
@@ -336,7 +202,7 @@
                     <p class="admin-dashboard__card-subtitle admin-dashboard__card-subtitle--chart">
                         {{ revenueChartMode() === 'weekly' ? 'Tổng hợp từ các đơn hàng hợp lệ theo từng tuần trong
                         tháng' :
-                        revenueChartMode() === 'yearly' ? 'So sánh doanh thu chiết nhỏ (≤ 30ml) và chai lớn (≥ 50ml) qua
+                        revenueChartMode() === 'yearly' ? 'So sánh doanh thu chiết nhỏ (< 50ml) và chai lớn (≥ 50ml) qua
                         12 tháng' :
                         'Doanh thu thực tế và giá trị đơn hàng trung bình (AOV) theo ngày phát sinh đơn' }}
                     </p>
@@ -370,7 +236,7 @@
                         } @else {
                         <div class="admin-dashboard__legend-item">
                             <span class="admin-dashboard__legend-color admin-dashboard__legend-color--primary"></span>
-                            <span>Chiết nhỏ (≤ 30ml)</span>
+                            <span>Chiết nhỏ (< 50ml)</span>
                         </div>
                         <div class="admin-dashboard__legend-item">
                             <span class="admin-dashboard__legend-color admin-dashboard__legend-color--secondary"></span>
@@ -466,7 +332,7 @@
                         <thead>
                             <tr>
                                 <th>Tháng</th>
-                                <th class="text-right">Chiết nhỏ (≤ 30ml)</th>
+                                <th class="text-right">Chiết nhỏ (< 50ml)</th>
                                 <th class="text-right">Chai lớn (≥ 50ml)</th>
                                 <th class="text-right">Tổng doanh thu</th>
                                 <th class="text-right">Số đơn hàng</th>
@@ -565,7 +431,7 @@
                                 <div class="admin-dashboard__legend-title-group">
                                     <span
                                         class="admin-dashboard__legend-dot admin-dashboard__legend-dot--primary"></span>
-                                    <span>Chiết nhỏ (≤ 30ml)</span>
+                                    <span>Chiết nhỏ (< 50ml)</span>
                                 </div>
                             </td>
                             <td class="text-right font-mono">{{ categoryBreakdown().decantUnits }}</td>

@@ -313,7 +313,7 @@ export class DashboardComponent implements OnInit {
         ? 'Chưa có dữ liệu'
         : fullboxPercent > decantPercent
           ? 'Chai lớn (≥ 50ml)'
-          : 'Chiết nhỏ (≤ 30ml)';
+          : 'Chiết nhỏ (< 50ml)';
     const mainCategoryPercent = total === 0 ? 0 : Math.max(decantPercent, fullboxPercent);
 
     return {
