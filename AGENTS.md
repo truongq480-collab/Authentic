@@ -89,6 +89,7 @@ Khi người dùng yêu cầu review code hoặc trước khi đề xuất chỉ
 - Execute features incrementally following micro-tasks.
 - Ensure strict TypeScript typing and 0 compile errors after each task.
 - Commit to Git after each successful micro-task using Conventional Commits (`feat:`, `fix:`, `refactor:`, `style:`, `chore:`).
+- Automatically push to `origin/master` (`git push origin master`) after each successful commit once TypeScript/Angular compilation and relevant tests pass with 0 errors. Never stage or push `.env` or secret files.
 
 ## 4 Trụ Cột Kỹ Năng Thiết Kế & Kiểm Thử Bắt Buộc (Mandatory Design & Testing Pillars)
 
