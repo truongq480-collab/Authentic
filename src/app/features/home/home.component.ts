@@ -857,6 +857,32 @@ export class HomeComponent {
     }
   }
 
+  /**
+   * Chuyển thao tác cuộn con lăn chuột dọc thành cuộn ngang mượt khi rê chuột vào box Đánh giá.
+   * Tự động trả quyền cuộn dọc lại cho trang khi đã chạm biên trái hoặc biên phải.
+   */
+  onReviewsWheel(event: WheelEvent, container: HTMLElement): void {
+    if (container.scrollWidth <= container.clientWidth) return;
+    if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+
+    const atStart = container.scrollLeft <= 1;
+    const atEnd = container.scrollLeft + container.clientWidth >= container.scrollWidth - 1;
+
+    if ((event.deltaY > 0 && !atEnd) || (event.deltaY < 0 && !atStart)) {
+      event.preventDefault();
+      container.scrollLeft += event.deltaY;
+    }
+  }
+
+  /** Nút mũi tên cuộn ngang nhanh từng thẻ đánh giá */
+  scrollReviews(container: HTMLElement, direction: -1 | 1): void {
+    const step = Math.max(320, Math.round(container.clientWidth * 0.72));
+    container.scrollBy({
+      left: direction * step,
+      behavior: 'smooth',
+    });
+  }
+
   onSubscribeVoucher(): void {
     if (this.emailInput().trim()) {
       this.isVoucherSubscribed.set(true);
