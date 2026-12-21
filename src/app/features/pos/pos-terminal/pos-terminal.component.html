@@ -119,8 +119,8 @@
       <div class="pos-catalog__body">
         <div class="pos-catalog__meta-row">
           <span>
-            Hiển thị <strong>{{ filteredPerfumes().length }}</strong> sản phẩm thật từ MongoDB · Bấm
-            <strong>1 chạm</strong> vào dung tích để thêm ngay vào đơn
+            Hiển thị <strong>{{ filteredPerfumes().length }}</strong> sản phẩm thật từ MongoDB · Bấm vào sản phẩm để
+            <strong>chọn biến thể dung tích</strong>
           </span>
         </div>
 
@@ -132,7 +132,12 @@
         } @else {
         <div class="pos-grid">
           @for (perfume of filteredPerfumes(); track perfume.id) {
-          <article class="pos-card">
+          <article class="pos-card pos-card--clickable"
+            [class.pos-card--out]="perfume.totalStock === 0"
+            role="button" tabindex="0"
+            [attr.aria-label]="'Chọn biến thể dung tích cho ' + perfume.name"
+            (click)="openVariantPicker(perfume)"
+            (keydown.enter)="openVariantPicker(perfume)">
             <div class="pos-card__top">
               <div class="pos-card__media">
                 @if (perfume.image) {
@@ -171,23 +176,23 @@
               </div>
             </div>
 
-            <!-- Chọn dung tích 1 chạm trực tiếp trên thẻ (volume.stock thật) -->
-            <div class="pos-card__variants">
-              @for (v of perfume.variants; track v.variantId) {
-              <button type="button" class="pos-var-btn" [class.pos-var-btn--fullbox]="v.isFull"
-                [class.pos-var-btn--low]="v.stock > 0 && v.stock <= 3"
-                [class.pos-var-btn--out]="v.stock <= 0" [disabled]="v.stock <= 0" (click)="quickAddToCart(perfume, v)"
-                [title]="v.sku + ' · Tồn kho: ' + v.stock">
-                <div class="pos-var-btn__top">
-                  <span class="pos-var-btn__vol">{{ v.volumeLabel }}</span>
-                  <span class="pos-var-btn__stock">
-                    {{ v.stock <= 0 ? 'Hết' : 'SL ' + v.stock }} </span>
-                </div>
-                <span class="pos-var-btn__price">{{ v.priceShort }}</span>
-              </button>
-              } @empty {
-              <span class="pos-card__no-variant">Chưa có biến thể mở bán</span>
-              }
+            <!-- Thanh tóm tắt khoảng giá & mở popup chọn biến thể -->
+            <div class="pos-card__footer">
+              @let range = getPerfumePriceRange(perfume);
+              <span class="pos-card__price-range">
+                @if (range.min > 0) {
+                {{ range.min | currencyVnd }}
+                @if (range.max > range.min) {
+                <span>– {{ range.max | currencyVnd }}</span>
+                }
+                } @else {
+                Liên hệ
+                }
+              </span>
+              <span class="pos-card__pick-pill">
+                <span>{{ perfume.variants.length }} biến thể</span>
+                <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+              </span>
             </div>
           </article>
           } @empty {
@@ -606,6 +611,61 @@
         </button>
       </div>
     </div>
+  </div>
+  }
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 0: POPUP CHỌN BIẾN THỂ DUNG TÍCH SẢN PHẨM                         -->
+  <!-- ======================================================================= -->
+  @if (selectedPerfumeForVariant(); as picked) {
+  <div class="pos-modal-backdrop" (click)="closeVariantPicker()">
+    <section class="pos-modal pos-variant-modal" role="dialog" aria-modal="true"
+      aria-labelledby="variantPickerTitle" (click)="$event.stopPropagation()">
+      <header class="pos-modal__header">
+        <div class="pos-variant-modal__head-info">
+          <div class="pos-variant-modal__thumb">
+            @if (picked.image) {
+            <img [src]="picked.image" [alt]="picked.name" width="48" height="56" />
+            } @else {
+            <span class="material-symbols-outlined" aria-hidden="true">liquor</span>
+            }
+          </div>
+          <div>
+            <span class="pos-variant-modal__brand">{{ picked.brand }} · {{ picked.concentration }}</span>
+            <h2 id="variantPickerTitle" class="pos-modal__title">{{ picked.name }}</h2>
+          </div>
+        </div>
+        <button type="button" class="pos-modal__close" aria-label="Đóng" (click)="closeVariantPicker()">
+          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        </button>
+      </header>
+
+      <div class="pos-modal__body pos-variant-modal__body">
+        <p class="pos-variant-modal__hint">Chọn dung tích cần bán để thêm ngay vào đơn hàng:</p>
+
+        <div class="pos-variant-modal__grid">
+          @for (v of picked.variants; track v.variantId) {
+          <button type="button" class="pos-variant-option"
+            [class.pos-variant-option--fullbox]="v.isFull"
+            [class.pos-variant-option--low]="v.stock > 0 && v.stock <= 3"
+            [class.pos-variant-option--out]="v.stock <= 0"
+            [disabled]="v.stock <= 0"
+            (click)="selectVariantFromPopup(picked, v)">
+            <div class="pos-variant-option__top">
+              <strong class="pos-variant-option__vol">{{ v.volumeLabel }}</strong>
+              <span class="pos-variant-option__stock">
+                {{ v.stock <= 0 ? 'Hết hàng' : 'Còn ' + v.stock }}
+              </span>
+            </div>
+            <div class="pos-variant-option__bottom">
+              <span class="pos-variant-option__sku">{{ v.sku }}</span>
+              <strong class="pos-variant-option__price">{{ v.price | currencyVnd }}</strong>
+            </div>
+          </button>
+          }
+        </div>
+      </div>
+    </section>
   </div>
   }
 

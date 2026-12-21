@@ -231,6 +231,9 @@ export class PosTerminalComponent implements OnInit, OnDestroy {
     })
   );
 
+  // --- VARIANT PICKER POPUP MODAL ---
+  readonly selectedPerfumeForVariant = signal<PosPerfumeCard | null>(null);
+
   // --- CHECKOUT, K80 RECEIPT MODAL & SHORTCUTS MODAL ---
   readonly isSubmitting = signal<boolean>(false);
   readonly checkoutError = signal<string | null>(null);
@@ -357,7 +360,32 @@ export class PosTerminalComponent implements OnInit, OnDestroy {
     };
   }
 
-  // --- 1-CLICK ADD TO CART & CART MANAGEMENT ---
+  // --- VARIANT PICKER POPUP & CART MANAGEMENT ---
+  openVariantPicker(perfume: PosPerfumeCard): void {
+    if (perfume.variants.length === 0) {
+      this.showToast(`${perfume.name} hiện chưa có biến thể mở bán.`);
+      return;
+    }
+    this.selectedPerfumeForVariant.set(perfume);
+  }
+
+  closeVariantPicker(): void {
+    this.selectedPerfumeForVariant.set(null);
+  }
+
+  selectVariantFromPopup(perfume: PosPerfumeCard, variant: PosVariantOption): void {
+    this.quickAddToCart(perfume, variant);
+    if (variant.stock > 0) {
+      this.closeVariantPicker();
+    }
+  }
+
+  getPerfumePriceRange(perfume: PosPerfumeCard): { min: number; max: number } {
+    const prices = perfume.variants.map((v) => v.price).filter((p) => p > 0);
+    if (prices.length === 0) return { min: 0, max: 0 };
+    return { min: Math.min(...prices), max: Math.max(...prices) };
+  }
+
   quickAddToCart(perfume: PosPerfumeCard, variant: PosVariantOption): void {
     this.checkoutError.set(null);
     if (variant.stock <= 0) {
@@ -892,6 +920,7 @@ export class PosTerminalComponent implements OnInit, OnDestroy {
   }
 
   closeAllModals(): void {
+    this.closeVariantPicker();
     this.isShortcutsModalOpen.set(false);
     this.closeAddCustomerModal();
     if (this.isK80ModalOpen()) {
@@ -918,11 +947,16 @@ export class PosTerminalComponent implements OnInit, OnDestroy {
       this.focusSearchForScan(false);
     } else if (e.key === 'F9') {
       e.preventDefault();
-      if (!this.isK80ModalOpen() && !this.isAddCustomerModalOpen()) {
+      if (!this.isK80ModalOpen() && !this.isAddCustomerModalOpen() && !this.selectedPerfumeForVariant()) {
         this.completeCheckout();
       }
     } else if (e.key === 'Escape') {
-      if (this.isK80ModalOpen() || this.isAddCustomerModalOpen() || this.isShortcutsModalOpen()) {
+      if (
+        this.selectedPerfumeForVariant() ||
+        this.isK80ModalOpen() ||
+        this.isAddCustomerModalOpen() ||
+        this.isShortcutsModalOpen()
+      ) {
         e.preventDefault();
         this.closeAllModals();
       } else if (this.showCustomerDropdown()) {
