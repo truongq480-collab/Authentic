@@ -1,0 +1,295 @@
+@if (view(); as cur) {
+<div class="admin-order-modal" role="dialog" aria-modal="true" aria-labelledby="order-detail-title">
+    <div class="admin-order-modal__backdrop" (click)="close()"></div>
+
+    <aside class="admin-order-modal__container">
+        <!-- Header -->
+        <header class="admin-order-modal__header">
+            <div class="admin-order-modal__header-main">
+                <span class="admin-order-modal__eyebrow font-label">
+                    CHI TIẾT ĐƠN HÀNG · {{ cur.channel === 'POS' ? 'TẠI QUẦY POS' : 'TRỰC TUYẾN ONLINE' }}
+                </span>
+                <div class="admin-order-modal__code-row">
+                    <h2 class="admin-order-modal__title font-mono" id="order-detail-title">{{ cur.code }}</h2>
+                    <button type="button" class="admin-order-modal__copy-btn admin-order-modal__copy-btn--light"
+                        title="Sao chép mã đơn" (click)="copyText(cur.code, 'mã đơn')">
+                        <span class="material-symbols-outlined text-[15px]" aria-hidden="true">content_copy</span>
+                    </button>
+                </div>
+                <span class="admin-order-modal__time">Đặt lúc {{ cur.timeString }}</span>
+            </div>
+
+            <button type="button" class="admin-order-modal__close" aria-label="Đóng chi tiết đơn hàng"
+                (click)="close()">
+                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">close</span>
+            </button>
+        </header>
+
+        <div class="admin-order-modal__body">
+            <!-- 1. 5-Step Visual Order Stepper (or Cancelled Banner) -->
+            @if (cur.statusKey !== 'cancelled') {
+            <div class="admin-order-modal__stepper" aria-label="Tiến trình đơn hàng">
+                <div class="admin-order-modal__step" [class.admin-order-modal__step--done]="cur.stepIndex > 1"
+                    [class.admin-order-modal__step--active]="cur.stepIndex === 1">
+                    <span class="admin-order-modal__step-dot">
+                        @if (cur.stepIndex > 1) {
+                        <span class="material-symbols-outlined text-[14px]" aria-hidden="true">check</span>
+                        } @else { 1 }
+                    </span>
+                    <span class="admin-order-modal__step-label">Chờ xác nhận</span>
+                </div>
+
+                <div class="admin-order-modal__step-line" [class.admin-order-modal__step-line--done]="cur.stepIndex > 1"></div>
+
+                <div class="admin-order-modal__step" [class.admin-order-modal__step--done]="cur.stepIndex > 2"
+                    [class.admin-order-modal__step--active]="cur.stepIndex === 2">
+                    <span class="admin-order-modal__step-dot">
+                        @if (cur.stepIndex > 2) {
+                        <span class="material-symbols-outlined text-[14px]" aria-hidden="true">check</span>
+                        } @else { 2 }
+                    </span>
+                    <span class="admin-order-modal__step-label">Đã xác nhận</span>
+                </div>
+
+                <div class="admin-order-modal__step-line" [class.admin-order-modal__step-line--done]="cur.stepIndex > 2"></div>
+
+                <div class="admin-order-modal__step" [class.admin-order-modal__step--done]="cur.stepIndex > 3"
+                    [class.admin-order-modal__step--active]="cur.stepIndex === 3">
+                    <span class="admin-order-modal__step-dot">
+                        @if (cur.stepIndex > 3) {
+                        <span class="material-symbols-outlined text-[14px]" aria-hidden="true">check</span>
+                        } @else { 3 }
+                    </span>
+                    <span class="admin-order-modal__step-label">Đang giao hàng</span>
+                </div>
+
+                <div class="admin-order-modal__step-line" [class.admin-order-modal__step-line--done]="cur.stepIndex > 3"></div>
+
+                <div class="admin-order-modal__step" [class.admin-order-modal__step--done]="cur.stepIndex > 4"
+                    [class.admin-order-modal__step--active]="cur.stepIndex === 4">
+                    <span class="admin-order-modal__step-dot">
+                        @if (cur.stepIndex > 4) {
+                        <span class="material-symbols-outlined text-[14px]" aria-hidden="true">check</span>
+                        } @else { 4 }
+                    </span>
+                    <span class="admin-order-modal__step-label">Đã giao hàng</span>
+                </div>
+
+                <div class="admin-order-modal__step-line" [class.admin-order-modal__step-line--done]="cur.stepIndex >= 5"></div>
+
+                <div class="admin-order-modal__step" [class.admin-order-modal__step--done]="cur.stepIndex >= 5">
+                    <span class="admin-order-modal__step-dot">
+                        @if (cur.stepIndex >= 5) {
+                        <span class="material-symbols-outlined text-[14px]" aria-hidden="true">check</span>
+                        } @else { 5 }
+                    </span>
+                    <span class="admin-order-modal__step-label">Hoàn tất</span>
+                </div>
+            </div>
+            } @else {
+            <div class="admin-order-modal__cancelled-notice">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">cancel</span>
+                <div>
+                    <strong>Đã hủy</strong>
+                    <p>{{ cur.cancelReason || 'Đã hủy theo yêu cầu quản trị và hoàn trả tồn kho.' }}</p>
+                </div>
+            </div>
+            }
+
+            <!-- 2. Receiver Snapshot + 1-Click Copy -->
+            <div class="admin-order-modal__section-box">
+                <div class="admin-order-modal__section-head">
+                    <span class="admin-order-modal__section-label font-label">Thông Tin Người Nhận</span>
+                    <span class="admin-order-modal__pay-method-tag font-label">{{ cur.paymentMethodLabel }}</span>
+                </div>
+
+                <div class="admin-order-modal__client-row">
+                    <p class="admin-order-modal__client-name font-headline">{{ cur.customerName }}</p>
+                    <button type="button" class="admin-order-modal__copy-inline" title="Sao chép số điện thoại"
+                        (click)="copyText(cur.customerPhone, 'SĐT')">
+                        <span class="font-mono">{{ cur.customerPhone }}</span>
+                        <span class="material-symbols-outlined text-[14px]" aria-hidden="true">content_copy</span>
+                    </button>
+                </div>
+
+                <div class="admin-order-modal__address-row">
+                    <p class="admin-order-modal__client-meta">{{ cur.customerAddress }}</p>
+                    <button type="button" class="admin-order-modal__copy-btn" title="Sao chép địa chỉ giao hàng"
+                        (click)="copyText(cur.customerAddress, 'địa chỉ')">
+                        <span class="material-symbols-outlined text-[15px]" aria-hidden="true">content_copy</span>
+                    </button>
+                </div>
+
+                @if (cur.parsedNotes.length > 0) {
+                <div class="admin-order-modal__parsed-notes">
+                    @for (n of cur.parsedNotes; track $index) {
+                    <div class="admin-order-modal__note-chip-row">
+                        <span class="material-symbols-outlined admin-order-modal__note-chip-icon" aria-hidden="true">{{
+                            n.icon }}</span>
+                        <div class="admin-order-modal__note-chip-content">
+                            <span class="admin-order-modal__note-chip-label font-label">{{ n.label }}</span>
+                            <span class="admin-order-modal__note-chip-text">{{ n.text }}</span>
+                        </div>
+                    </div>
+                    }
+                </div>
+                }
+            </div>
+
+            <!-- 3. Order Items List -->
+            <div class="admin-order-modal__items-block">
+                <span class="admin-order-modal__section-label font-label">
+                    Chi Tiết Sản Phẩm ({{ cur.items.length }} dòng)
+                </span>
+                <div class="admin-order-modal__items-list">
+                    @for (item of cur.items; track item.id) {
+                    <div class="admin-order-modal__line-item">
+                        @if (item.image) {
+                        <img [src]="item.image" [alt]="item.productName" class="admin-order-modal__item-thumb"
+                            (error)="onItemImageError(item.id)" />
+                        } @else {
+                        <div class="admin-order-modal__item-avatar font-mono">{{ item.initials }}</div>
+                        }
+
+                        <div class="admin-order-modal__item-info">
+                            <p class="admin-order-modal__item-name">{{ item.productName }}</p>
+                            <p class="admin-order-modal__item-meta">
+                                {{ item.brand }} · {{ item.volumeMl }}ml {{ item.isDecant ? 'Chiết' : 'Fullbox' }} ×
+                                {{ item.quantity }}
+                            </p>
+                        </div>
+
+                        <div class="admin-order-modal__item-price font-mono">
+                            {{ item.totalPrice | currencyVnd }}
+                        </div>
+                    </div>
+                    }
+                </div>
+            </div>
+
+            <!-- 4. Financial Reconciliation -->
+            <div class="admin-order-modal__finance-box">
+                <div class="admin-order-modal__finance-row">
+                    <span>Tạm tính</span>
+                    <span class="font-mono">{{ cur.subtotal | currencyVnd }}</span>
+                </div>
+                <div class="admin-order-modal__finance-row">
+                    <span>
+                        Giảm giá
+                        @if (cur.voucherCode) {
+                        <code class="admin-order-modal__voucher-chip font-mono">{{ cur.voucherCode }}</code>
+                        }
+                    </span>
+                    <span class="font-mono" [class.text-primary]="cur.discountAmount > 0">
+                        {{ cur.discountAmount > 0 ? '-' + (cur.discountAmount | currencyVnd) : (0 | currencyVnd) }}
+                    </span>
+                </div>
+                <div class="admin-order-modal__finance-row">
+                    <span>Phí vận chuyển</span>
+                    <span class="font-mono">{{ cur.shippingFee === 0 ? 'Miễn phí' : (cur.shippingFee | currencyVnd) }}</span>
+                </div>
+                <div class="admin-order-modal__finance-row admin-order-modal__finance-row--total">
+                    <span>Tổng thanh toán</span>
+                    <strong class="font-mono text-primary">{{ cur.totalAmount | currencyVnd }}</strong>
+                </div>
+            </div>
+
+            <!-- 5. Payment Status Control -->
+            <div class="admin-order-modal__control-block admin-order-modal__no-print">
+                <span class="admin-order-modal__section-label font-label">Trạng Thái Thanh Toán</span>
+                @if (cur.statusKey === 'cancelled' && cur.paymentStatus === 'PAID') {
+                <div class="admin-order-modal__refund-alert">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">warning</span>
+                    <span>Đơn đã thanh toán trước khi hủy — vui lòng hoàn tiền cho khách và bấm <strong>Đã hoàn tiền</strong>.</span>
+                </div>
+                }
+                <div class="admin-order-modal__payment-segment">
+                    <button type="button" class="admin-order-modal__seg-btn"
+                        [class.admin-order-modal__seg-btn--active]="cur.paymentStatus === 'UNPAID'"
+                        [disabled]="isUpdating() || !canSetPaymentStatus(cur, 'UNPAID')"
+                        [title]="getPaymentStatusTooltip(cur, 'UNPAID')"
+                        (click)="updatePaymentStatus(cur, 'UNPAID')">
+                        Chưa thanh toán
+                    </button>
+                    <button type="button" class="admin-order-modal__seg-btn admin-order-modal__seg-btn--paid"
+                        [class.admin-order-modal__seg-btn--active]="cur.paymentStatus === 'PAID'"
+                        [disabled]="isUpdating() || !canSetPaymentStatus(cur, 'PAID')"
+                        [title]="getPaymentStatusTooltip(cur, 'PAID')"
+                        (click)="updatePaymentStatus(cur, 'PAID')">
+                        Đã thanh toán
+                    </button>
+                    <button type="button" class="admin-order-modal__seg-btn admin-order-modal__seg-btn--refund"
+                        [class.admin-order-modal__seg-btn--active]="cur.paymentStatus === 'REFUNDED'"
+                        [disabled]="isUpdating() || !canSetPaymentStatus(cur, 'REFUNDED')"
+                        [title]="getPaymentStatusTooltip(cur, 'REFUNDED')"
+                        (click)="updatePaymentStatus(cur, 'REFUNDED')">
+                        Đã hoàn tiền
+                    </button>
+                </div>
+            </div>
+
+            @if (cur.statusKey === 'completed') {
+            <div class="admin-order-modal__completed-notice">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">verified</span>
+                <span>Đơn hàng đã hoàn tất giao nhận — khách hàng đã có thể gửi đánh giá sản phẩm.</span>
+            </div>
+            }
+
+            <!-- Inline Cancel Reason Form -->
+            @if (showCancelBox()) {
+            <div class="admin-order-modal__cancel-box admin-order-modal__no-print">
+                <label class="admin-order-modal__section-label font-label">Lý do hủy đơn (bắt buộc) *</label>
+                <input type="text" class="admin-order-modal__input"
+                    placeholder="VD: Khách yêu cầu đổi dung tích / Không liên hệ được..."
+                    [ngModel]="cancelReasonInput()" (ngModelChange)="cancelReasonInput.set($event)" />
+                <div class="admin-order-modal__cancel-actions">
+                    <button type="button" class="admin-order-modal__btn-outline font-label"
+                        (click)="showCancelBox.set(false)">
+                        Đóng
+                    </button>
+                    <button type="button" class="admin-order-modal__btn-danger font-label" [disabled]="isUpdating()"
+                        (click)="confirmCancelOrder(cur)">
+                        Xác Nhận Hủy &amp; Hoàn Kho
+                    </button>
+                </div>
+            </div>
+            }
+        </div>
+
+        <!-- Sticky Footer Actions -->
+        <footer class="admin-order-modal__footer admin-order-modal__no-print">
+            @if (cur.statusKey === 'pending' || cur.statusKey === 'preparing' || cur.statusKey === 'shipping') {
+            <button type="button" class="admin-order-modal__btn-advance font-label" [disabled]="isUpdating()"
+                (click)="advanceOrderStatus(cur)">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">
+                    {{ cur.statusKey === 'pending' ? 'check_circle' : cur.statusKey === 'preparing' ?
+                    'local_shipping' : 'done_all' }}
+                </span>
+                @if (cur.statusKey === 'pending') {
+                <span>Xác Nhận Đơn</span>
+                } @else if (cur.statusKey === 'preparing') {
+                <span>Bàn Giao Vận Chuyển</span>
+                } @else {
+                <span>Hoàn Tất Đơn Hàng</span>
+                }
+            </button>
+            }
+
+            <div class="admin-order-modal__secondary-pair">
+                <button type="button" class="admin-order-modal__btn-outline font-label" (click)="printOrderSlip()">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">print</span>
+                    <span>In Phiếu Đơn</span>
+                </button>
+
+                @if (cur.statusKey !== 'completed' && cur.statusKey !== 'cancelled') {
+                <button type="button" class="admin-order-modal__btn-danger-outline font-label" [disabled]="isUpdating()"
+                    (click)="showCancelBox.set(!showCancelBox())">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span>
+                    <span>Hủy Đơn Hàng</span>
+                </button>
+                }
+            </div>
+        </footer>
+    </aside>
+</div>
+}

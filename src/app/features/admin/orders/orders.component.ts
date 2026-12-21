@@ -19,6 +19,7 @@ import { PaymentMethod } from '../../../core/models/payment-method.model';
 import { Product } from '../../../core/models/product.model';
 import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
 import { PaginationComponent } from '../../../shared/components/pagination/pagination.component';
+import { OrderDetailModalComponent } from './components/order-detail-modal/order-detail-modal.component';
 
 export type AdminOrderStatusKey = 'pending' | 'preparing' | 'shipping' | 'completed' | 'cancelled';
 
@@ -76,7 +77,7 @@ export interface AdminOrderRecord {
 
 @Component({
   selector: 'app-admin-orders',
-  imports: [CommonModule, FormsModule, CurrencyVndPipe, PaginationComponent],
+  imports: [CommonModule, FormsModule, CurrencyVndPipe, PaginationComponent, OrderDetailModalComponent],
   templateUrl: './orders.component.html',
   styleUrl: './orders.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -441,6 +442,17 @@ export class OrdersComponent implements OnInit {
     this.cancelReasonInput.set('');
     const found = this.rawOrders().find((o) => o.id === orderId);
     this.trackingInput.set(found?.trackingNumber || '');
+  }
+
+  readonly selectedRawOrder = computed<Order | null>(() => {
+    if (!this.isDetailDrawerOpen()) return null;
+    const id = this.selectedOrderId();
+    if (!id) return null;
+    return this.rawOrders().find((o) => o.id === id) ?? null;
+  });
+
+  onOrderUpdatedFromModal(updated: Order): void {
+    this.rawOrders.update((list) => list.map((o) => (o.id === updated.id ? updated : o)));
   }
 
   openOrderDrawer(orderId: string): void {
