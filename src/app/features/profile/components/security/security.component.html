@@ -1,7 +1,7 @@
 <div class="profile-tab-pane">
   <header class="profile-tab-pane__header">
     <h2 class="profile-tab-pane__title">Cài Đặt Mật Khẩu &amp; Bảo Mật</h2>
-    <p class="profile-tab-pane__subtitle">Quản lý mật khẩu, xác thực 2 lớp (2FA) và các thiết bị đang đăng nhập tài khoản AUTHENTIC</p>
+    <p class="profile-tab-pane__subtitle">Quản lý mật khẩu và các thiết bị đang đăng nhập tài khoản AUTHENTIC</p>
   </header>
 
   <div class="profile-security-stack">
@@ -16,23 +16,7 @@
       </button>
     </div>
 
-    <!-- 2. Xác thực 2 lớp (2FA) -->
-    <div class="profile-security-box">
-      <div class="profile-security-box__info">
-        <div class="profile-security-box__title-row">
-          <strong class="profile-security-box__title">Xác thực hai lớp (2FA)</strong>
-          <span class="profile-security-badge" [class.profile-security-badge--on]="twoFactorEnabled()">
-            {{ twoFactorEnabled() ? 'Đang bật' : 'Đang tắt' }}
-          </span>
-        </div>
-        <span class="profile-security-box__sub">Bảo vệ tài khoản bằng mã xác nhận mỗi khi đăng nhập từ thiết bị lạ</span>
-      </div>
-      <button type="button" class="profile-btn profile-btn--outline" (click)="onToggleTwoFactor()">
-        {{ twoFactorEnabled() ? 'Tắt 2FA' : 'Bật 2FA' }}
-      </button>
-    </div>
-
-    <!-- 3. Thiết bị & Phiên đăng nhập -->
+    <!-- 2. Thiết bị & Phiên đăng nhập -->
     <div class="profile-security-devices">
       <div class="profile-security-devices__head">
         <div>

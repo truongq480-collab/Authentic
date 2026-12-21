@@ -30,13 +30,11 @@ export class OverviewComponent {
   readonly userOrders = input<Order[]>([]);
   readonly wishlistItems = input<WishlistItem[]>([]);
   readonly devices = input<ActiveDevice[]>([]);
-  readonly twoFactorEnabled = input<boolean>(true);
   readonly profileForm = input.required<FormGroup>();
 
   readonly setTab = output<ProfileTab>();
   readonly saveProfile = output<void>();
   readonly requestPasswordChange = output<void>();
-  readonly toggleTwoFactor = output<void>();
   readonly logoutOtherDevices = output<void>();
   readonly removeFromWishlist = output<string>();
   readonly addToCartFromWishlist = output<WishlistItem>();
@@ -61,10 +59,6 @@ export class OverviewComponent {
 
   onRequestPasswordChange(): void {
     this.requestPasswordChange.emit();
-  }
-
-  onToggleTwoFactor(): void {
-    this.toggleTwoFactor.emit();
   }
 
   onLogoutOtherDevices(): void {

@@ -29,10 +29,6 @@
       <div class="profile-hero__content">
         <div class="profile-hero__meta">
           <h1 class="profile-hero__title">Xin chào, {{ currentUser()?.name || 'Khách Hàng' }}</h1>
-          <p class="profile-hero__desc">
-            Quản lý thông tin tài khoản, theo dõi đơn hàng, sổ địa chỉ giao hàng và danh sách mùi hương yêu thích của
-            bạn tại AUTHENTIC.
-          </p>
         </div>
       </div>
     </header>
@@ -51,9 +47,9 @@
         @switch (activeTab()) {
         @case ('overview') {
         <app-profile-overview [currentUser]="currentUser()" [activeOrder]="activeOrder()" [userOrders]="userOrders()"
-          [wishlistItems]="wishlistItems()" [devices]="devices()" [twoFactorEnabled]="twoFactorEnabled()"
+          [wishlistItems]="wishlistItems()" [devices]="devices()"
           [profileForm]="profileForm" (setTab)="setTab($event)" (saveProfile)="saveProfile()"
-          (requestPasswordChange)="requestPasswordChange()" (toggleTwoFactor)="toggleTwoFactor()"
+          (requestPasswordChange)="requestPasswordChange()"
           (logoutOtherDevices)="logoutOtherDevices()" (removeFromWishlist)="removeFromWishlist($event)"
           (addToCartFromWishlist)="addToCartFromWishlist($event)" (copyCode)="copyCode($event.code, $event.label)" />
         }
@@ -74,8 +70,8 @@
         <app-profile-vouchers (toastNotify)="showToast($event)" />
         }
         @case ('security') {
-        <app-profile-security [twoFactorEnabled]="twoFactorEnabled()" [devices]="devices()"
-          (requestPasswordChange)="requestPasswordChange()" (toggleTwoFactor)="toggleTwoFactor()"
+        <app-profile-security [devices]="devices()"
+          (requestPasswordChange)="requestPasswordChange()"
           (logoutOtherDevices)="logoutOtherDevices()" />
         }
         }

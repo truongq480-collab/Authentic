@@ -96,9 +96,6 @@ export class ProfileComponent implements OnInit {
   /** Trạng thái hiển thị Toast thông báo */
   readonly toastMessage = signal<string | null>(null);
 
-  /** Trạng thái bật/tắt xác thực 2 lớp (2FA) */
-  readonly twoFactorEnabled = signal<boolean>(true);
-
   /** Bộ lọc danh sách đơn hàng trong Tab Lịch Sử: ALL, ACTIVE, COMPLETED */
   readonly orderFilter = signal<'ALL' | 'ACTIVE' | 'COMPLETED'>('ALL');
 
@@ -419,19 +416,6 @@ export class ProfileComponent implements OnInit {
           this.showToast('Lỗi kết nối khi lưu thông tin hồ sơ. Vui lòng thử lại.');
         },
       });
-  }
-
-  /**
-   * Bật/Tắt xác thực 2 lớp (2FA)
-   */
-  toggleTwoFactor(): void {
-    const nextState = !this.twoFactorEnabled();
-    this.twoFactorEnabled.set(nextState);
-    if (nextState) {
-      this.showToast('Đã kích hoạt xác thực hai yếu tố (2FA) qua SMS!');
-    } else {
-      this.showToast('Đã tắt xác thực hai yếu tố (2FA).');
-    }
   }
 
   /**
