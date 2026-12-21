@@ -368,31 +368,9 @@
         </div>
       </div>
 
-      <!-- C3. Tổng kết, Voucher thật, 3 Phương thức thanh toán & 2 Nút hành động -->
+      <!-- C3. Tổng kết, 3 Phương thức thanh toán & 2 Nút hành động -->
       <div class="pos-summary">
-        <!-- Mã Voucher (ERD 3.2 vouchers) -->
-        <div class="pos-voucher-row">
-          <input type="text" class="pos-voucher-row__input" placeholder="Nhập mã Voucher (bảng vouchers)..."
-            aria-label="Nhập mã giảm giá" [ngModel]="voucherInput()" (ngModelChange)="voucherInput.set($event)"
-            (keydown.enter)="applyVoucherCode()" />
-          <button type="button" class="pos-voucher-row__btn" [disabled]="isCheckingVoucher() || !voucherInput().trim()"
-            (click)="applyVoucherCode()">
-            {{ isCheckingVoucher() ? '...' : 'Áp mã' }}
-          </button>
-        </div>
-
-        @if (voucherError()) {
-        <div class="pos-voucher-error" role="alert">{{ voucherError() }}</div>
-        }
-
-        @if (appliedVoucher(); as voucher) {
-        <div class="pos-voucher-applied">
-          <span><strong>{{ voucher.code }}</strong> · {{ voucher.description }}</span>
-          <button type="button" (click)="removeVoucher()">Gỡ</button>
-        </div>
-        }
-
-        <!-- Tạm tính / Giảm giá / Tổng cộng -->
+        <!-- Tạm tính / Tổng cộng -->
         <div class="pos-totals">
           <div class="pos-totals__row">
             <span>Tạm tính</span>
