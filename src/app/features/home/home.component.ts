@@ -69,13 +69,13 @@ export class HomeComponent {
         this.activeBanners.set(banners || []);
       });
 
-    // Tự động chuyển slide Hero Banner mỗi 5 giây (tạm dừng khi rê chuột vào)
+    // Tự động chuyển slide Hero Banner mỗi 3 giây (tạm dừng khi rê chuột vào)
     if (typeof window !== 'undefined') {
       const timerId = window.setInterval(() => {
         if (!this.isSliderPaused() && this.homeSliderBanners().length > 1) {
           this.nextSliderBanner();
         }
-      }, 5000);
+      }, 3000);
       this.destroyRef.onDestroy(() => window.clearInterval(timerId));
     }
   }
