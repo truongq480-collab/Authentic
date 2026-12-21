@@ -12,7 +12,8 @@
   <button type="button" class="profile-stat-card profile-stat-card--interactive" (click)="onSelectTab('wishlist')">
     <div class="profile-stat-card__header">
       <span class="profile-stat-card__label">Yêu Thích</span>
-      <span class="material-symbols-outlined profile-stat-card__icon profile-stat-card__icon--primary" aria-hidden="true">favorite</span>
+      <span class="material-symbols-outlined profile-stat-card__icon profile-stat-card__icon--primary"
+        aria-hidden="true">favorite</span>
     </div>
     <strong class="profile-stat-card__value">{{ wishlistItems().length }} mục</strong>
     <span class="profile-stat-card__sub profile-stat-card__sub--muted">Mở bộ sưu tập cá nhân &rarr;</span>
@@ -25,17 +26,18 @@
   <header class="profile-waybill-section__header">
     <div class="profile-waybill-section__badge-live">
       <span class="material-symbols-outlined" aria-hidden="true">
-        {{ normalizedActiveStatus() === 'CANCELLED' ? 'cancel' : isActiveOrderCompleted() ? 'verified' : 'local_shipping' }}
+        {{ normalizedActiveStatus() === 'CANCELLED' ? 'cancel' : isActiveOrderCompleted() ? 'verified' :
+        'local_shipping' }}
       </span>
       <span>
         @if (isActiveOrderCompleted()) {
-          Đơn Hàng Đã Hoàn Tất
+        Đơn Hàng Đã Hoàn Tất
         } @else if (normalizedActiveStatus() === 'CANCELLED') {
-          Đơn Hàng Gần Nhất (Đã Hủy)
+        Đơn Hàng Gần Nhất (Đã Hủy)
         } @else if (normalizedActiveStatus() === 'COMPLETED') {
-          Đã Giao Hàng &bull; Chờ Xác Nhận Thanh Toán
+        Đã Giao Hàng &bull; Chờ Xác Nhận Thanh Toán
         } @else {
-          Theo Dõi Đơn Hàng Thời Gian Thực
+        Theo Dõi Đơn Hàng Thời Gian Thực
         }
       </span>
     </div>
@@ -43,7 +45,8 @@
       <div>
         <h2 class="profile-waybill-section__title">Đơn hàng #{{ order.id }}</h2>
         <p class="profile-waybill-section__meta">
-          Khởi tạo: {{ order.createdAt | date:'dd/MM/yyyy HH:mm' }} &bull; Đơn vị: {{ order.carrierName || 'Giao Hàng Hỏa Tốc 2H' }}
+          Khởi tạo: {{ order.createdAt | date:'dd/MM/yyyy HH:mm' }} &bull; Đơn vị: {{ order.carrierName || 'Giao Hàng
+          Hỏa Tốc 2H' }}
         </p>
       </div>
       @if (isActiveOrderCompleted()) {
@@ -73,13 +76,16 @@
   <div class="checkout-timeline-block">
     <div class="checkout-stepper">
       <!-- Bước 1: Chờ xác nhận -->
-      <div class="checkout-step" [class.checkout-step--completed]="isStepCompleted(1)" [class.checkout-step--active]="isStepActive(1)">
+      <div class="checkout-step" [class.checkout-step--completed]="isStepCompleted(1)"
+        [class.checkout-step--active]="isStepActive(1)">
         <div class="checkout-step__marker">
-          <span class="material-symbols-outlined" aria-hidden="true">{{ isStepCompleted(1) ? 'check' : 'receipt_long' }}</span>
+          <span class="material-symbols-outlined" aria-hidden="true">{{ isStepCompleted(1) ? 'check' : 'receipt_long'
+            }}</span>
           @if (isStepActive(1)) { <span class="checkout-step__pulse-ring"></span> }
         </div>
         <div class="checkout-step__content">
-          <div class="checkout-step__badge" [class.checkout-step__badge--success]="isStepCompleted(1)" [class.checkout-step__badge--active]="isStepActive(1)">
+          <div class="checkout-step__badge" [class.checkout-step__badge--success]="isStepCompleted(1)"
+            [class.checkout-step__badge--active]="isStepActive(1)">
             <span>Chờ xác nhận</span>
           </div>
         </div>
@@ -88,13 +94,16 @@
       <div class="checkout-step-connector" [class.checkout-step-connector--active]="isStepCompleted(1)"></div>
 
       <!-- Bước 2: Đã xác nhận -->
-      <div class="checkout-step" [class.checkout-step--completed]="isStepCompleted(2)" [class.checkout-step--active]="isStepActive(2)">
+      <div class="checkout-step" [class.checkout-step--completed]="isStepCompleted(2)"
+        [class.checkout-step--active]="isStepActive(2)">
         <div class="checkout-step__marker">
-          <span class="material-symbols-outlined" aria-hidden="true">{{ isStepCompleted(2) ? 'check' : 'inventory_2' }}</span>
+          <span class="material-symbols-outlined" aria-hidden="true">{{ isStepCompleted(2) ? 'check' : 'inventory_2'
+            }}</span>
           @if (isStepActive(2)) { <span class="checkout-step__pulse-ring"></span> }
         </div>
         <div class="checkout-step__content">
-          <div class="checkout-step__badge" [class.checkout-step__badge--success]="isStepCompleted(2)" [class.checkout-step__badge--active]="isStepActive(2)">
+          <div class="checkout-step__badge" [class.checkout-step__badge--success]="isStepCompleted(2)"
+            [class.checkout-step__badge--active]="isStepActive(2)">
             <span>Đã xác nhận</span>
           </div>
         </div>
@@ -103,13 +112,16 @@
       <div class="checkout-step-connector" [class.checkout-step-connector--active]="isStepCompleted(2)"></div>
 
       <!-- Bước 3: Đang giao hàng -->
-      <div class="checkout-step" [class.checkout-step--completed]="isStepCompleted(3)" [class.checkout-step--active]="isStepActive(3)">
+      <div class="checkout-step" [class.checkout-step--completed]="isStepCompleted(3)"
+        [class.checkout-step--active]="isStepActive(3)">
         <div class="checkout-step__marker">
-          <span class="material-symbols-outlined" aria-hidden="true">{{ isStepCompleted(3) ? 'check' : 'local_shipping' }}</span>
+          <span class="material-symbols-outlined" aria-hidden="true">{{ isStepCompleted(3) ? 'check' : 'local_shipping'
+            }}</span>
           @if (isStepActive(3)) { <span class="checkout-step__pulse-ring"></span> }
         </div>
         <div class="checkout-step__content">
-          <div class="checkout-step__badge" [class.checkout-step__badge--success]="isStepCompleted(3)" [class.checkout-step__badge--active]="isStepActive(3)">
+          <div class="checkout-step__badge" [class.checkout-step__badge--success]="isStepCompleted(3)"
+            [class.checkout-step__badge--active]="isStepActive(3)">
             <span>Đang giao hàng</span>
           </div>
         </div>
@@ -118,9 +130,11 @@
       <div class="checkout-step-connector" [class.checkout-step-connector--active]="isStepCompleted(3)"></div>
 
       <!-- Bước 4: Đã giao hàng -->
-      <div class="checkout-step" [class.checkout-step--completed]="isStepCompleted(4)" [class.checkout-step--active]="isStepActive(4)">
+      <div class="checkout-step" [class.checkout-step--completed]="isStepCompleted(4)"
+        [class.checkout-step--active]="isStepActive(4)">
         <div class="checkout-step__marker">
-          <span class="material-symbols-outlined" aria-hidden="true">{{ isStepCompleted(4) ? 'check' : 'home_pin' }}</span>
+          <span class="material-symbols-outlined" aria-hidden="true">{{ isStepCompleted(4) ? 'check' : 'home_pin'
+            }}</span>
         </div>
         <div class="checkout-step__content">
           <div class="checkout-step__badge" [class.checkout-step__badge--success]="isStepCompleted(4)">
@@ -176,12 +190,9 @@
   <!-- Footer Actions -->
   <div class="profile-waybill-section__footer">
     <div class="profile-waybill-section__guarantee">
-      <span class="material-symbols-outlined" aria-hidden="true">verified</span>
-      <span>Cam kết 100% nước hoa chính hãng cho từng sản phẩm trong đơn hàng</span>
     </div>
     <div class="profile-waybill-section__actions">
       <button type="button" (click)="onSelectTab('orders')" class="profile-btn profile-btn--outline">
-        <span class="material-symbols-outlined" aria-hidden="true">history</span>
         <span>Tất Cả Đơn ({{ userOrders().length }})</span>
       </button>
     </div>
@@ -192,7 +203,7 @@
   <span class="material-symbols-outlined profile-empty-orders__icon" aria-hidden="true">shopping_bag</span>
   <h3 class="profile-empty-orders__title">Quý khách chưa có đơn hàng nào</h3>
   <p class="profile-empty-orders__desc">
-    Khám phá kho tàng nước hoa Niche thượng hạng và trải nghiệm nghệ thuật san chiết vô trùng ngay hôm nay.
+    Khám phá kho tàng nước hoa thượng hạng ngay hôm nay.
   </p>
   <a routerLink="/products" class="profile-btn profile-btn--primary">
     Khám Phá Bộ Sưu Tập Hương Thơm
@@ -204,14 +215,13 @@
 <div class="profile-form-card">
   <header class="profile-form-card__header">
     <div>
-        <div class="profile-form-card__badge">
-          <span class="material-symbols-outlined" aria-hidden="true">manage_accounts</span>
-          <span>Thông Tin Tài Khoản</span>
-        </div>
-        <h3 class="profile-form-card__title">Hồ Sơ Cá Nhân &amp; Bảo Mật</h3>
+      <div class="profile-form-card__badge">
+        <span class="material-symbols-outlined" aria-hidden="true">manage_accounts</span>
+        <span>Thông Tin Tài Khoản</span>
+      </div>
+      <h3 class="profile-form-card__title">Hồ Sơ Cá Nhân &amp; Bảo Mật</h3>
     </div>
     <button type="button" class="profile-btn profile-btn--primary" (click)="onSaveProfile()">
-      <span class="material-symbols-outlined" aria-hidden="true">save</span>
       <span>Lưu Thay Đổi</span>
     </button>
   </header>
@@ -253,7 +263,8 @@
         <div class="profile-form-group">
           <label class="profile-form-label" for="profileAddress">Địa chỉ liên hệ chính</label>
           <div class="profile-input-wrap profile-input-wrap--textarea">
-            <textarea id="profileAddress" rows="2" formControlName="primaryAddress" class="profile-input profile-input--textarea"
+            <textarea id="profileAddress" rows="2" formControlName="primaryAddress"
+              class="profile-input profile-input--textarea"
               placeholder="Nhập địa chỉ nhận hàng mặc định của bạn"></textarea>
             <span class="material-symbols-outlined profile-input-wrap__icon" aria-hidden="true">pin_drop</span>
           </div>
@@ -295,36 +306,13 @@
     </button>
   </header>
 
-  @if (wishlistItems().length > 0) {
+  @if (wishlistProductCards().length > 0) {
   <div class="profile-wishlist-grid">
-    @for (item of wishlistItems(); track item.id) {
-    <div class="profile-wishlist-card">
-      <div class="profile-wishlist-card__image-box">
-        <img [src]="item.image" [alt]="item.name" class="profile-wishlist-card__image" />
-        <span class="profile-wishlist-card__tag">{{ item.tag }}</span>
-        <button type="button" class="profile-wishlist-card__btn-fav" (click)="onRemoveFromWishlist(item.id)"
-          title="Bỏ yêu thích" aria-label="Bỏ yêu thích sản phẩm">
-          <span class="material-symbols-outlined" aria-hidden="true">favorite</span>
-        </button>
-      </div>
-
-      <div class="profile-wishlist-card__body">
-        <span class="profile-wishlist-card__brand">{{ item.brand }}</span>
-        <h4 class="profile-wishlist-card__name">{{ item.name }}</h4>
-        <p class="profile-wishlist-card__notes">{{ item.notes }}</p>
-
-        <div class="profile-wishlist-card__footer">
-          <div class="profile-wishlist-card__price-row">
-            <span class="profile-wishlist-card__price-label">Chiết 10ml:</span>
-            <strong class="profile-wishlist-card__price">{{ item.decantPrice | currencyVnd }}</strong>
-          </div>
-          <button type="button" class="profile-btn profile-btn--add-cart" (click)="onAddToCart(item)">
-            <span class="material-symbols-outlined" aria-hidden="true">local_mall</span>
-            <span>Thêm Vào Giỏ</span>
-          </button>
-        </div>
-      </div>
-    </div>
+    @for (entry of wishlistProductCards(); track entry.item.id) {
+    <app-product-card [product]="entry.product" [badgeText]="entry.product.isFeatured ? 'Bestseller' : ''"
+      [isFavorite]="true" favoriteTitle="Xóa khỏi danh sách yêu thích" (cardClick)="onWishlistCardClick(entry.product)"
+      (addToCart)="onQuickAddVariant(entry.item, $event.variant)"
+      (favoriteToggle)="onRemoveFromWishlist(entry.item.id)" />
     }
   </div>
   } @else {
@@ -335,4 +323,3 @@
   </div>
   }
 </div>
-

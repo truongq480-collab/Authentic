@@ -6,7 +6,7 @@
 
 import { Component, ChangeDetectionStrategy, input, output, inject, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { UserProfile } from '../../../../core/services/auth.service';
 import { Order, normalizeOrderStatus, isOrderFullyCompleted } from '../../../../core/models/order.model';
@@ -14,16 +14,19 @@ import { WishlistItem, ActiveDevice, ProfileTab } from '../../models/profile.mod
 import { CurrencyVndPipe } from '../../../../shared/pipes/currency-vnd.pipe';
 import { PerfumeVolumePipe } from '../../../../shared/pipes/perfume-volume.pipe';
 import { ApiService } from '../../../../core/services/api.service';
+import { PerfumeVariant, Product } from '../../../../core/models/product.model';
+import { ProductCardComponent } from '../../../../shared/components/product-card/product-card.component';
 
 @Component({
   selector: 'app-profile-overview',
-  imports: [CommonModule, RouterLink, ReactiveFormsModule, CurrencyVndPipe, PerfumeVolumePipe],
+  imports: [CommonModule, RouterLink, ReactiveFormsModule, CurrencyVndPipe, PerfumeVolumePipe, ProductCardComponent],
   templateUrl: './overview.component.html',
   styleUrl: './overview.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class OverviewComponent {
   private readonly apiService = inject(ApiService);
+  private readonly router = inject(Router);
 
   readonly currentUser = input<UserProfile | null>(null);
   readonly activeOrder = input<Order | null>(null);
@@ -37,8 +40,90 @@ export class OverviewComponent {
   readonly requestPasswordChange = output<void>();
   readonly logoutOtherDevices = output<void>();
   readonly removeFromWishlist = output<string>();
-  readonly addToCartFromWishlist = output<WishlistItem>();
+  readonly addToCartFromWishlist = output<WishlistItem | { item: WishlistItem; volumeMl?: number }>();
   readonly copyCode = output<{ code: string; label: string }>();
+
+  /** Map WishlistItem sang Product chuẩn để render đồng bộ qua <app-product-card> */
+  readonly wishlistProductCards = computed<Array<{ item: WishlistItem; product: Product }>>(() => {
+    const products = this.apiService.products();
+    return this.wishlistItems().map((item) => {
+      const targetId = item.perfumeId || item.id;
+      const matched =
+        products.find((p) => p.id === targetId || p.slug === targetId) ||
+        products.find((p) => p.name.trim().toLowerCase() === item.name.trim().toLowerCase());
+
+      if (matched) {
+        return { item, product: matched };
+      }
+
+      const fallbackProduct: Product = {
+        id: targetId,
+        name: item.name,
+        brand: item.brand,
+        concentration: 'EDP',
+        gender: 'UNISEX',
+        origin: 'France',
+        scentFamily: [],
+        scentNotes: { top: [], middle: [], base: [] },
+        description: item.subtitle || '',
+        thumbnail: item.image,
+        images: item.image ? [item.image] : [],
+        originalVolumeMl: 100,
+        fullboxPrice: item.fullboxPrice || item.decantPrice || 0,
+        variants: [
+          {
+            id: `${targetId}-10ml`,
+            sku: `${targetId}-10ML`,
+            barcode: '',
+            label: 'Chiết 10ml',
+            volumeMl: 10,
+            isDecant: true,
+            costPrice: 0,
+            multiplier: 1,
+            accessoryCost: 0,
+            price: item.decantPrice || 0,
+            stock: 10,
+            isAvailable: true,
+          },
+          ...(item.fullboxPrice
+            ? [
+                {
+                  id: `${targetId}-100ml`,
+                  sku: `${targetId}-100ML`,
+                  barcode: '',
+                  label: 'Fullbox 100ml',
+                  volumeMl: 100,
+                  isDecant: false,
+                  costPrice: 0,
+                  multiplier: 1,
+                  accessoryCost: 0,
+                  price: item.fullboxPrice,
+                  stock: 5,
+                  isAvailable: true,
+                },
+              ]
+            : []),
+        ],
+        rating: 5,
+        reviewCount: 0,
+        isFeatured: false,
+        isActive: true,
+      };
+
+      return { item, product: fallbackProduct };
+    });
+  });
+
+  onWishlistCardClick(product: Product): void {
+    this.router.navigate(['/products', product.id]);
+  }
+
+  onQuickAddVariant(item: WishlistItem, variant: PerfumeVariant): void {
+    this.addToCartFromWishlist.emit({
+      item,
+      volumeMl: variant.volumeMl,
+    });
+  }
 
   getItemImage(productId: string): string {
     const prod = this.apiService.products().find((p) => p.id === productId);
