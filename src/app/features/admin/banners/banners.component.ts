@@ -58,7 +58,6 @@ export class BannersComponent implements OnInit {
 
   // Bộ lọc & phân trang
   readonly searchQuery = signal<string>('');
-  readonly positionFilter = signal<'all' | BannerPosition>('all');
   readonly statusFilter = signal<'all' | BannerComputedStatus>('all');
   readonly currentPage = signal<number>(1);
   readonly pageSize = signal<number>(6);
@@ -66,7 +65,6 @@ export class BannersComponent implements OnInit {
   readonly hasActiveFilters = computed<boolean>(
     () =>
       this.searchQuery().trim().length > 0 ||
-      this.positionFilter() !== 'all' ||
       this.statusFilter() !== 'all'
   );
 
@@ -188,18 +186,9 @@ export class BannersComponent implements OnInit {
   readonly inactiveBannersCount = computed(
     () => this.allBanners().filter((b) => b.computedStatus === 'inactive').length
   );
-  readonly positionCounts = computed(() => {
-    const list = this.allBanners();
-    return {
-      slider: list.filter((b) => b.position === 'HOME_SLIDER').length,
-      middle: list.filter((b) => b.position === 'HOME_MIDDLE').length,
-      sidebar: list.filter((b) => b.position === 'SIDEBAR').length,
-    };
-  });
 
   readonly filteredBanners = computed<AdminBannerView[]>(() => {
     const q = this.searchQuery().trim().toLowerCase();
-    const pos = this.positionFilter();
     const st = this.statusFilter();
 
     return this.allBanners().filter((b) => {
@@ -208,9 +197,8 @@ export class BannersComponent implements OnInit {
         b.title.toLowerCase().includes(q) ||
         (b.linkUrl || '').toLowerCase().includes(q) ||
         b.id.toLowerCase().includes(q);
-      const matchPos = pos === 'all' || b.position === pos;
       const matchSt = st === 'all' || b.computedStatus === st;
-      return matchQ && matchPos && matchSt;
+      return matchQ && matchSt;
     });
   });
 
@@ -225,7 +213,6 @@ export class BannersComponent implements OnInit {
 
   resetFilters(): void {
     this.searchQuery.set('');
-    this.positionFilter.set('all');
     this.statusFilter.set('all');
     this.currentPage.set(1);
   }
@@ -256,7 +243,7 @@ export class BannersComponent implements OnInit {
       title: banner.title,
       image: banner.image,
       linkUrl: banner.linkUrl || '',
-      position: banner.position,
+      position: 'HOME_SLIDER',
       sortOrder: banner.sortOrder ?? 0,
       startDate: this.toDateInputValue(banner.startDate),
       endDate: this.toDateInputValue(banner.endDate),

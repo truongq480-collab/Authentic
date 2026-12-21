@@ -4,7 +4,7 @@
     <div class="admin-banners__header-left">
       <h1 class="admin-banners__title font-headline">Quản Lý Banner Quảng Cáo</h1>
       <p class="admin-banners__subtitle font-body">
-        Điều phối banner slider trang chủ, dải chiến dịch giữa trang và thanh bên sản phẩm theo lịch hiển thị.
+        Điều phối chuỗi banner trình chiếu trên đầu trang chủ (tự động chuyển mỗi 3 giây) theo thứ tự và lịch hiển thị.
       </p>
     </div>
 
@@ -30,7 +30,7 @@
           <span class="admin-banners__kpi-value">{{ totalBannersCount() }}</span>
           <span class="admin-banners__kpi-unit">chiến dịch</span>
         </div>
-        <p class="admin-banners__kpi-sub">{{ inactiveBannersCount() }} banner đang tạm tắt</p>
+        <p class="admin-banners__kpi-sub">Chạy luân phiên 3 giây / slide trên trang chủ</p>
       </div>
       <div class="admin-banners__kpi-icon-box admin-banners__kpi-icon-box--primary">
         <span class="material-symbols-outlined text-[22px]" aria-hidden="true">view_carousel</span>
@@ -67,17 +67,15 @@
 
     <article class="admin-banners__kpi-card">
       <div class="admin-banners__kpi-info">
-        <span class="admin-banners__kpi-label font-label">Phân Bổ Vị Trí</span>
+        <span class="admin-banners__kpi-label font-label">Đang Tạm Tắt</span>
         <div class="admin-banners__kpi-val-group">
-          <span class="admin-banners__kpi-value text-primary">{{ positionCounts().slider }}</span>
-          <span class="admin-banners__kpi-unit">slider</span>
+          <span class="admin-banners__kpi-value text-primary">{{ inactiveBannersCount() }}</span>
+          <span class="admin-banners__kpi-unit">banner</span>
         </div>
-        <p class="admin-banners__kpi-sub">
-          {{ positionCounts().middle }} Giữa trang · {{ positionCounts().sidebar }} Thanh bên
-        </p>
+        <p class="admin-banners__kpi-sub">Đang ẩn khỏi đầu trang chủ</p>
       </div>
       <div class="admin-banners__kpi-icon-box admin-banners__kpi-icon-box--tertiary">
-        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">dashboard</span>
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">visibility_off</span>
       </div>
     </article>
   </section>
@@ -94,17 +92,6 @@
           [ngModel]="searchQuery()"
           (ngModelChange)="searchQuery.set($event); onFilterChange()" />
       </div>
-
-      <select
-        class="admin-banners__select"
-        aria-label="Lọc theo vị trí hiển thị"
-        [ngModel]="positionFilter()"
-        (ngModelChange)="positionFilter.set($event); onFilterChange()">
-        <option value="all">Tất cả vị trí</option>
-        <option value="HOME_SLIDER">Slider Trang Chủ</option>
-        <option value="HOME_MIDDLE">Giữa Trang Chủ</option>
-        <option value="SIDEBAR">Thanh Bên Sản Phẩm</option>
-      </select>
 
       <select
         class="admin-banners__select"
@@ -144,12 +131,11 @@
       <table class="admin-banners__table">
         <thead>
           <tr class="font-label">
-            <th scope="col" style="width: 36%">Banner &amp; Đường Dẫn Đích</th>
-            <th scope="col" style="width: 17%">Vị Trí Hiển Thị</th>
-            <th scope="col" class="text-center" style="width: 11%">Thứ Tự</th>
-            <th scope="col" style="width: 16%">Lịch Hiển Thị</th>
-            <th scope="col" class="text-center" style="width: 10%">Trạng Thái</th>
-            <th scope="col" class="text-right" style="width: 10%">Thao Tác</th>
+            <th scope="col" style="width: 46%">Banner &amp; Đường Dẫn Đích</th>
+            <th scope="col" class="text-center" style="width: 13%">Thứ Tự</th>
+            <th scope="col" style="width: 18%">Lịch Hiển Thị</th>
+            <th scope="col" class="text-center" style="width: 12%">Trạng Thái</th>
+            <th scope="col" class="text-right" style="width: 11%">Thao Tác</th>
           </tr>
         </thead>
         <tbody>
@@ -174,10 +160,6 @@
                     </span>
                   </div>
                 </div>
-              </td>
-
-              <td>
-                <span class="admin-banners__pos-pill">{{ b.positionLabel }}</span>
               </td>
 
               <td class="text-center">
@@ -240,7 +222,7 @@
             </tr>
           } @empty {
             <tr>
-              <td colspan="6" class="admin-banners__empty-cell">
+              <td colspan="5" class="admin-banners__empty-cell">
                 <span class="material-symbols-outlined text-[32px]" aria-hidden="true">view_carousel</span>
                 <p>Chưa có banner nào phù hợp với bộ lọc hiện tại.</p>
               </td>
@@ -299,7 +281,7 @@
                 </div>
               }
               <div class="admin-banners__preview-overlay">
-                <span class="admin-banners__preview-pos">{{ formPreview().position }}</span>
+                <span class="admin-banners__preview-pos">BANNER TRANG CHỦ</span>
                 <strong class="admin-banners__preview-title font-headline">
                   {{ formPreview().title || 'Tiêu đề banner chiến dịch' }}
                 </strong>
@@ -342,24 +324,15 @@
               }
             </div>
 
-            <div class="admin-banners__field">
-              <label for="bnrLink">Đường Dẫn Đích Khi Bấm Vào</label>
-              <input
-                id="bnrLink"
-                type="text"
-                class="font-mono"
-                placeholder="VD: /products, /gifts, /brands"
-                formControlName="linkUrl" />
-            </div>
-
             <div class="admin-banners__field-row">
               <div class="admin-banners__field">
-                <label for="bnrPos">Vị Trí Hiển Thị *</label>
-                <select id="bnrPos" formControlName="position">
-                  <option value="HOME_SLIDER">Slider Trang Chủ</option>
-                  <option value="HOME_MIDDLE">Giữa Trang Chủ</option>
-                  <option value="SIDEBAR">Thanh Bên Sản Phẩm</option>
-                </select>
+                <label for="bnrLink">Đường Dẫn Đích Khi Bấm Vào</label>
+                <input
+                  id="bnrLink"
+                  type="text"
+                  class="font-mono"
+                  placeholder="VD: /products, /gifts, /brands"
+                  formControlName="linkUrl" />
               </div>
 
               <div class="admin-banners__field">
