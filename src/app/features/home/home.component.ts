@@ -1,6 +1,6 @@
 import { Component, ChangeDetectionStrategy, inject, signal, computed, DestroyRef } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { NgOptimizedImage, DatePipe } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { take } from 'rxjs';
 import { CartService } from '../../core/services/cart.service';
 import { WishlistService } from '../../core/services/wishlist.service';
@@ -28,7 +28,6 @@ import { ProductCardComponent } from '../../shared/components/product-card/produ
   selector: 'app-home',
   imports: [
     RouterLink,
-    NgOptimizedImage,
     DatePipe,
     ScrollRevealDirective,
     ProductCardComponent,
