@@ -245,6 +245,59 @@ export class HomeComponent {
     return (sum / list.length).toFixed(1);
   });
 
+  private mapProductToCard(p: Product, secondaryBadge: string): BestsellerProduct {
+    const decantVar = p.variants?.find((v) => v.isDecant && v.volumeMl === 10) || p.variants?.[0];
+    const fullVar = p.variants?.find((v) => !v.isDecant) || p.variants?.[p.variants.length - 1];
+
+    const scentFamilyMap: Record<string, 'woody' | 'amber' | 'fresh'> = {
+      Woody: 'woody',
+      Leather: 'woody',
+      Oriental: 'amber',
+      Gourmand: 'amber',
+      Citrus: 'fresh',
+      Aquatic: 'fresh',
+      Floral: 'fresh',
+      Aromatic: 'fresh',
+    };
+    const primaryFamily = p.scentFamily?.[0] || 'Woody';
+    const fam = scentFamilyMap[primaryFamily] || 'woody';
+
+    const topNotes = p.scentNotes?.top || [];
+    const heartNotes = p.scentNotes?.middle || [];
+    const baseNotes = p.scentNotes?.base || [];
+    const combinedNotes = [...topNotes, ...heartNotes, ...baseNotes];
+    const tasting = resolveSommelierProfile(p.name, primaryFamily);
+    const realReviews = this.approvedReviews().filter((r) => r.productId === p.id).length;
+
+    return {
+      id: p.id,
+      name: p.name,
+      brand: p.brand,
+      notes: combinedNotes.slice(0, 4).join(', ') || 'Nốt hương Niche độc bản',
+      rating: p.rating || 5.0,
+      reviewCount: realReviews,
+      image: p.thumbnail || p.images?.[0] || '',
+      badges: [p.concentration, secondaryBadge].filter(Boolean) as string[],
+      scentFamily: fam,
+      decantLabel: decantVar ? `Chiết ${decantVar.volumeMl}ml chuẩn` : 'Chiết 10ml chuẩn',
+      decantPrice: decantVar?.price || 0,
+      fullboxLabel: fullVar ? `Chai gốc ${fullVar.volumeMl}ml` : 'Chai gốc nguyên seal',
+      fullboxPrice: fullVar?.price || 0,
+      variants: p.variants || [],
+      honestWarning: tasting.note,
+      wearPerformance: {
+        longevity: '8 - 12 giờ trên da',
+        sillage: 'Tỏa tốt trong bán kính 1 cánh tay',
+        bestOccasion: tasting.occasion,
+      },
+      scentPyramid: {
+        top: topNotes.join(', ') || 'Nốt hương tươi mát',
+        heart: heartNotes.join(', ') || 'Tầng hương tim quý giá',
+        base: baseNotes.join(', ') || 'Gỗ và hổ phách bền bỉ',
+      },
+    };
+  }
+
   // Bestsellers được tính toán phản ứng động từ ApiService / MongoDB (Bảng 2.1 & 2.5 ERD)
   readonly bestsellersList = computed<BestsellerProduct[]>(() => {
     const prods = this.apiService
@@ -252,58 +305,28 @@ export class HomeComponent {
       .filter((p) => p.isActive && p.categoryId !== 'CAT-COFFRET' && p.categoryId !== 'CAT-ACCESSORY');
     if (!prods || prods.length === 0) return [];
 
-    return prods.slice(0, 8).map((p) => {
-      const decantVar = p.variants?.find((v) => v.isDecant && v.volumeMl === 10) || p.variants?.[0];
-      const fullVar = p.variants?.find((v) => !v.isDecant) || p.variants?.[p.variants.length - 1];
+    return prods.slice(0, 8).map((p) => this.mapProductToCard(p, 'Chiết Xi-Lanh'));
+  });
 
-      const scentFamilyMap: Record<string, 'woody' | 'amber' | 'fresh'> = {
-        Woody: 'woody',
-        Leather: 'woody',
-        Oriental: 'amber',
-        Gourmand: 'amber',
-        Citrus: 'fresh',
-        Aquatic: 'fresh',
-        Floral: 'fresh',
-        Aromatic: 'fresh',
-      };
-      const primaryFamily = p.scentFamily?.[0] || 'Woody';
-      const fam = scentFamilyMap[primaryFamily] || 'woody';
+  // Những sản phẩm mới cập bến (ưu tiên createdAt / releaseYear mới nhất, lấy 4 sản phẩm nổi bật mới)
+  readonly newArrivalsList = computed<BestsellerProduct[]>(() => {
+    const prods = this.apiService
+      .products()
+      .filter((p) => p.isActive && p.categoryId !== 'CAT-COFFRET' && p.categoryId !== 'CAT-ACCESSORY');
+    if (!prods || prods.length === 0) return [];
 
-      const topNotes = p.scentNotes?.top || [];
-      const heartNotes = p.scentNotes?.middle || [];
-      const baseNotes = p.scentNotes?.base || [];
-      const combinedNotes = [...topNotes, ...heartNotes, ...baseNotes];
-      const tasting = resolveSommelierProfile(p.name, primaryFamily);
-      const realReviews = this.approvedReviews().filter((r) => r.productId === p.id).length;
-
-      return {
-        id: p.id,
-        name: p.name,
-        brand: p.brand,
-        notes: combinedNotes.slice(0, 4).join(', ') || 'Nốt hương Niche độc bản',
-        rating: p.rating || 5.0,
-        reviewCount: realReviews,
-        image: p.thumbnail || p.images?.[0] || '',
-        badges: [p.concentration, 'Chiết Xi-Lanh'].filter(Boolean) as string[],
-        scentFamily: fam,
-        decantLabel: decantVar ? `Chiết ${decantVar.volumeMl}ml chuẩn` : 'Chiết 10ml chuẩn',
-        decantPrice: decantVar?.price || 0,
-        fullboxLabel: fullVar ? `Chai gốc ${fullVar.volumeMl}ml` : 'Chai gốc nguyên seal',
-        fullboxPrice: fullVar?.price || 0,
-        variants: p.variants || [],
-        honestWarning: tasting.note,
-        wearPerformance: {
-          longevity: '8 - 12 giờ trên da',
-          sillage: 'Tỏa tốt trong bán kính 1 cánh tay',
-          bestOccasion: tasting.occasion,
-        },
-        scentPyramid: {
-          top: topNotes.join(', ') || 'Nốt hương tươi mát',
-          heart: heartNotes.join(', ') || 'Tầng hương tim quý giá',
-          base: baseNotes.join(', ') || 'Gỗ và hổ phách bền bỉ',
-        },
-      };
+    const sorted = [...prods].reverse().sort((a, b) => {
+      const aTime = (a as Product & { createdAt?: string }).createdAt
+        ? new Date((a as Product & { createdAt?: string }).createdAt!).getTime()
+        : 0;
+      const bTime = (b as Product & { createdAt?: string }).createdAt
+        ? new Date((b as Product & { createdAt?: string }).createdAt!).getTime()
+        : 0;
+      if (bTime !== aTime) return bTime - aTime;
+      return (b.releaseYear || 0) - (a.releaseYear || 0);
     });
+
+    return sorted.slice(0, 4).map((p) => this.mapProductToCard(p, 'Mới Về'));
   });
 
   // Brands được nạp động từ ApiService / MongoDB (Bảng 2.3 ERD)
