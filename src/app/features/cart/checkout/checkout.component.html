@@ -108,310 +108,268 @@
             </div>
 
             @if (!shouldShowInlineAddressForm()) {
-              <button type="button" class="checkout-card__btn-saved-address" (click)="useSavedAddress()">
-                <span class="material-symbols-outlined" aria-hidden="true">
-                  {{ isAddressPickerOpen() ? 'close' : 'swap_horiz' }}
-                </span>
-                <span>{{ isAddressPickerOpen() ? 'Đóng danh sách' : 'Thay đổi' }}</span>
-              </button>
+            <button type="button" class="checkout-card__btn-saved-address" (click)="useSavedAddress()">
+              <span class="material-symbols-outlined" aria-hidden="true">
+                {{ isAddressPickerOpen() ? 'close' : 'swap_horiz' }}
+              </span>
+              <span>{{ isAddressPickerOpen() ? 'Đóng danh sách' : 'Thay đổi' }}</span>
+            </button>
             } @else if (savedAddresses().length > 0) {
-              <button type="button" class="checkout-card__btn-saved-address" (click)="cancelNewAddressForm()">
-                <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
-                <span>Quay lại địa chỉ đã lưu</span>
-              </button>
+            <button type="button" class="checkout-card__btn-saved-address" (click)="cancelNewAddressForm()">
+              <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+              <span>Quay lại địa chỉ đã lưu</span>
+            </button>
             }
           </header>
 
           @if (!shouldShowInlineAddressForm()) {
-            <!-- TRẠNG THÁI A: THẺ TEXT TÓM TẮT ĐỊA CHỈ GIAO HÀNG -->
-            <div class="checkout-address-summary" role="region" aria-label="Địa chỉ giao nhận hàng đang chọn">
-              <div class="checkout-address-summary__icon-wrap" aria-hidden="true">
-                <span class="material-symbols-outlined">location_on</span>
+          <!-- TRẠNG THÁI A: THẺ TEXT TÓM TẮT ĐỊA CHỈ GIAO HÀNG -->
+          <div class="checkout-address-summary" role="region" aria-label="Địa chỉ giao nhận hàng đang chọn">
+            <div class="checkout-address-summary__icon-wrap" aria-hidden="true">
+              <span class="material-symbols-outlined">location_on</span>
+            </div>
+            <div class="checkout-address-summary__content">
+              <div class="checkout-address-summary__meta">
+                <strong class="checkout-address-summary__name">{{ fullName() }}</strong>
+                <span class="checkout-address-summary__sep" aria-hidden="true">|</span>
+                <span class="checkout-address-summary__phone">{{ phone() }}</span>
+                @if (selectedSavedAddress()?.isDefault) {
+                <span class="checkout-address-summary__badge">Mặc định</span>
+                }
               </div>
-              <div class="checkout-address-summary__content">
-                <div class="checkout-address-summary__meta">
-                  <strong class="checkout-address-summary__name">{{ fullName() }}</strong>
-                  <span class="checkout-address-summary__sep" aria-hidden="true">|</span>
-                  <span class="checkout-address-summary__phone">{{ phone() }}</span>
-                  @if (selectedSavedAddress()?.isDefault) {
-                    <span class="checkout-address-summary__badge">Mặc định</span>
+              <p class="checkout-address-summary__text">{{ formattedShippingAddress() }}</p>
+            </div>
+          </div>
+
+          <!-- POPUP MODAL CHỌN HOẶC THÊM ĐỊA CHỈ MỚI (Mở khi bấm "Thay đổi") -->
+          @if (isAddressPickerOpen()) {
+          <div class="checkout-addr-modal-backdrop" role="dialog" aria-modal="true"
+            aria-labelledby="checkoutAddrModalTitle" (click)="closeAddressModal()">
+            <div class="checkout-addr-modal" (click)="$event.stopPropagation()">
+              <header class="checkout-addr-modal__header">
+                <div>
+                  <h3 id="checkoutAddrModalTitle" class="checkout-addr-modal__title">
+                    @if (isAddingNewAddress()) {
+                    Thêm Địa Chỉ Nhận Hàng Mới
+                    } @else {
+                    Chọn Địa Chỉ Nhận Hàng ({{ savedAddresses().length }})
+                    }
+                  </h3>
+                  <p class="checkout-addr-modal__sub">
+                    @if (isAddingNewAddress()) {
+                    Địa chỉ mới sẽ được lưu vào sổ địa chỉ và áp dụng ngay cho đơn hàng này
+                    } @else {
+                    Chọn từ sổ địa chỉ đã lưu hoặc thêm địa chỉ giao hàng mới
+                    }
+                  </p>
+                </div>
+                <button type="button" class="checkout-addr-modal__close" aria-label="Đóng cửa sổ chọn địa chỉ"
+                  (click)="closeAddressModal()">
+                  <span class="material-symbols-outlined" aria-hidden="true">close</span>
+                </button>
+              </header>
+
+              <div class="checkout-addr-modal__body">
+                @if (!isAddingNewAddress()) {
+                <div class="checkout-address-picker__list">
+                  @for (addr of savedAddresses(); track addr.id) {
+                  <button type="button" class="checkout-address-picker__item"
+                    [class.checkout-address-picker__item--active]="selectedSavedAddress()?.id === addr.id"
+                    (click)="applySavedAddressItem(addr)">
+                    <div class="checkout-address-picker__top">
+                      <strong>{{ addr.recipientName }}</strong>
+                      <span class="checkout-address-picker__phone">{{ addr.phone }}</span>
+                      @if (addr.isDefault) {
+                      <span class="checkout-address-picker__default">Mặc định</span>
+                      }
+                      @if (selectedSavedAddress()?.id === addr.id) {
+                      <span class="checkout-addr-modal__check material-symbols-outlined"
+                        aria-hidden="true">check_circle</span>
+                      }
+                    </div>
+                    <p class="checkout-address-picker__addr">
+                      {{ addr.fullAddress || (addr.streetAddress + ', ' + addr.ward + ', ' + addr.province) }}
+                    </p>
+                  </button>
                   }
                 </div>
-                <p class="checkout-address-summary__text">{{ formattedShippingAddress() }}</p>
+                } @else {
+                <div class="checkout-form-grid">
+                  <div class="checkout-form-grid__row-2">
+                    <div class="checkout-field">
+                      <label for="modalFullNameInput" class="checkout-field__label">
+                        Họ và tên người nhận *
+                      </label>
+                      <input id="modalFullNameInput" type="text" class="checkout-field__input"
+                        [ngModel]="draftFullName()" (ngModelChange)="draftFullName.set($event)"
+                        placeholder="Nhập họ và tên..." required />
+                    </div>
+
+                    <div class="checkout-field">
+                      <label for="modalPhoneInput" class="checkout-field__label">
+                        Số điện thoại *
+                      </label>
+                      <input id="modalPhoneInput" type="tel" class="checkout-field__input" [ngModel]="draftPhone()"
+                        (ngModelChange)="draftPhone.set($event)" placeholder="Ví dụ: 0918 345 678" required />
+                    </div>
+                  </div>
+
+                  <div class="checkout-form-grid__row-2">
+                    <div class="checkout-field">
+                      <label for="modalProvinceSelect" class="checkout-field__label">Tỉnh / Thành phố *</label>
+                      <app-searchable-select inputId="modalProvinceSelect" ariaLabel="Chọn Tỉnh / Thành phố"
+                        placeholder="Chọn Tỉnh / Thành phố" searchPlaceholder="Tìm Tỉnh / Thành phố..."
+                        [options]="provinceOptions()" [value]="draftProvince()"
+                        (valueChange)="onDraftProvinceChange($event)" />
+                    </div>
+
+                    <div class="checkout-field">
+                      <label for="modalWardSelect" class="checkout-field__label">Phường / Xã *</label>
+                      <app-searchable-select inputId="modalWardSelect" ariaLabel="Chọn Phường / Xã"
+                        placeholder="Chọn Phường / Xã" searchPlaceholder="Tìm Phường / Xã..."
+                        [options]="draftWardOptions()" [value]="draftWard()" (valueChange)="draftWard.set($event)" />
+                    </div>
+                  </div>
+
+                  <div class="checkout-field">
+                    <label for="modalDetailedAddressInput" class="checkout-field__label">
+                      Địa chỉ chi tiết (Số nhà, Tòa nhà, Căn hộ) *
+                    </label>
+                    <input id="modalDetailedAddressInput" type="text" class="checkout-field__input"
+                      [ngModel]="draftDetailedAddress()" (ngModelChange)="draftDetailedAddress.set($event)"
+                      placeholder="Ví dụ: Căn hộ 12B Landmark Riverside, 2 Bis Tôn Đức Thắng" required />
+                  </div>
+
+                  <label class="checkout-save-address-bar__check">
+                    <input type="checkbox" [checked]="saveAsDefaultAddress()"
+                      (change)="saveAsDefaultAddress.set($any($event.target).checked)" />
+                    <span>Đặt làm địa chỉ nhận hàng mặc định</span>
+                  </label>
+                </div>
+                }
+              </div>
+
+              <footer class="checkout-addr-modal__footer">
+                @if (!isAddingNewAddress()) {
+                <a routerLink="/profile" [queryParams]="{ tab: 'addresses' }" class="checkout-address-picker__manage">
+                  Quản lý sổ địa chỉ
+                </a>
+                <div class="checkout-addr-modal__footer-right">
+                  <button type="button" class="checkout-address-picker__add-btn" (click)="openNewAddressForm()">
+                    <span class="material-symbols-outlined" aria-hidden="true">add</span>
+                    <span>Thêm địa chỉ mới</span>
+                  </button>
+                  <button type="button" class="checkout-addr-modal__btn-close" (click)="closeAddressModal()">
+                    Đóng
+                  </button>
+                </div>
+                } @else {
+                <button type="button" class="checkout-addr-modal__btn-close" (click)="cancelNewAddressForm()">
+                  &larr; Quay lại danh sách
+                </button>
+                <div class="checkout-addr-modal__footer-right">
+                  <button type="button" class="checkout-save-address-bar__btn" [disabled]="isSavingAddress()"
+                    (click)="saveAddressToBook(true)">
+                    <span class="material-symbols-outlined" aria-hidden="true">bookmark_added</span>
+                    <span>{{ isSavingAddress() ? 'Đang lưu...' : 'Lưu & Chọn địa chỉ này' }}</span>
+                  </button>
+                </div>
+                }
+              </footer>
+            </div>
+          </div>
+          }
+          } @else {
+          <!-- TRẠNG THÁI B: FORM INLINE LẦN ĐẦU (Tài khoản mới chưa có địa chỉ hoặc đang thêm địa chỉ mới) -->
+          @if (savedAddresses().length === 0) {
+          <p class="checkout-address-first-hint">
+            <span class="material-symbols-outlined" aria-hidden="true">info</span>
+            <span>Tài khoản của bạn chưa có địa chỉ nhận hàng. Nhập thông tin bên dưới để lưu mặc định cho lần mua này
+              và các đơn sau.</span>
+          </p>
+          }
+
+          <div class="checkout-form-grid">
+            <!-- Họ tên & SĐT -->
+            <div class="checkout-form-grid__row-2">
+              <div class="checkout-field">
+                <label for="fullNameInput" class="checkout-field__label">
+                  Họ và tên người nhận *
+                </label>
+                <input id="fullNameInput" type="text" class="checkout-field__input" [ngModel]="fullName()"
+                  (ngModelChange)="fullName.set($event)" placeholder="Nhập họ và tên..." required />
+              </div>
+
+              <div class="checkout-field">
+                <label for="phoneInput" class="checkout-field__label">
+                  Số điện thoại *
+                </label>
+                <input id="phoneInput" type="tel" class="checkout-field__input" [ngModel]="phone()"
+                  (ngModelChange)="phone.set($event)" placeholder="Ví dụ: 0918 345 678" required />
               </div>
             </div>
 
-            <!-- POPUP MODAL CHỌN HOẶC THÊM ĐỊA CHỈ MỚI (Mở khi bấm "Thay đổi") -->
-            @if (isAddressPickerOpen()) {
-              <div
-                class="checkout-addr-modal-backdrop"
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="checkoutAddrModalTitle"
-                (click)="closeAddressModal()">
-                <div class="checkout-addr-modal" (click)="$event.stopPropagation()">
-                  <header class="checkout-addr-modal__header">
-                    <div>
-                      <h3 id="checkoutAddrModalTitle" class="checkout-addr-modal__title">
-                        @if (isAddingNewAddress()) {
-                          Thêm Địa Chỉ Nhận Hàng Mới
-                        } @else {
-                          Chọn Địa Chỉ Nhận Hàng ({{ savedAddresses().length }})
-                        }
-                      </h3>
-                      <p class="checkout-addr-modal__sub">
-                        @if (isAddingNewAddress()) {
-                          Địa chỉ mới sẽ được lưu vào sổ địa chỉ và áp dụng ngay cho đơn hàng này
-                        } @else {
-                          Chọn từ sổ địa chỉ đã lưu hoặc thêm địa chỉ giao hàng mới
-                        }
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      class="checkout-addr-modal__close"
-                      aria-label="Đóng cửa sổ chọn địa chỉ"
-                      (click)="closeAddressModal()">
-                      <span class="material-symbols-outlined" aria-hidden="true">close</span>
-                    </button>
-                  </header>
-
-                  <div class="checkout-addr-modal__body">
-                    @if (!isAddingNewAddress()) {
-                      <div class="checkout-address-picker__list">
-                        @for (addr of savedAddresses(); track addr.id) {
-                        <button
-                          type="button"
-                          class="checkout-address-picker__item"
-                          [class.checkout-address-picker__item--active]="selectedSavedAddress()?.id === addr.id"
-                          (click)="applySavedAddressItem(addr)">
-                          <div class="checkout-address-picker__top">
-                            <strong>{{ addr.recipientName }}</strong>
-                            <span class="checkout-address-picker__phone">{{ addr.phone }}</span>
-                            @if (addr.isDefault) {
-                              <span class="checkout-address-picker__default">Mặc định</span>
-                            }
-                            @if (selectedSavedAddress()?.id === addr.id) {
-                              <span class="checkout-addr-modal__check material-symbols-outlined" aria-hidden="true">check_circle</span>
-                            }
-                          </div>
-                          <p class="checkout-address-picker__addr">
-                            {{ addr.fullAddress || (addr.streetAddress + ', ' + addr.ward + ', ' + addr.province) }}
-                          </p>
-                        </button>
-                        }
-                      </div>
-                    } @else {
-                      <div class="checkout-form-grid">
-                        <div class="checkout-form-grid__row-2">
-                          <div class="checkout-field">
-                            <label for="modalFullNameInput" class="checkout-field__label">
-                              Họ và tên người nhận *
-                            </label>
-                            <input id="modalFullNameInput" type="text" class="checkout-field__input" [ngModel]="draftFullName()"
-                              (ngModelChange)="draftFullName.set($event)" placeholder="Nhập họ và tên..." required />
-                          </div>
-
-                          <div class="checkout-field">
-                            <label for="modalPhoneInput" class="checkout-field__label">
-                              Số điện thoại *
-                            </label>
-                            <input id="modalPhoneInput" type="tel" class="checkout-field__input" [ngModel]="draftPhone()"
-                              (ngModelChange)="draftPhone.set($event)" placeholder="Ví dụ: 0918 345 678" required />
-                          </div>
-                        </div>
-
-                        <div class="checkout-form-grid__row-2">
-                          <div class="checkout-field">
-                            <label for="modalProvinceSelect" class="checkout-field__label">Tỉnh / Thành phố *</label>
-                            <app-searchable-select
-                              inputId="modalProvinceSelect"
-                              ariaLabel="Chọn Tỉnh / Thành phố"
-                              placeholder="Chọn Tỉnh / Thành phố"
-                              searchPlaceholder="Tìm Tỉnh / Thành phố..."
-                              [options]="provinceOptions()"
-                              [value]="draftProvince()"
-                              (valueChange)="onDraftProvinceChange($event)" />
-                          </div>
-
-                          <div class="checkout-field">
-                            <label for="modalWardSelect" class="checkout-field__label">Phường / Xã *</label>
-                            <app-searchable-select
-                              inputId="modalWardSelect"
-                              ariaLabel="Chọn Phường / Xã"
-                              placeholder="Chọn Phường / Xã"
-                              searchPlaceholder="Tìm Phường / Xã..."
-                              [options]="draftWardOptions()"
-                              [value]="draftWard()"
-                              (valueChange)="draftWard.set($event)" />
-                          </div>
-                        </div>
-
-                        <div class="checkout-field">
-                          <label for="modalDetailedAddressInput" class="checkout-field__label">
-                            Địa chỉ chi tiết (Số nhà, Tòa nhà, Căn hộ) *
-                          </label>
-                          <input id="modalDetailedAddressInput" type="text" class="checkout-field__input" [ngModel]="draftDetailedAddress()"
-                            (ngModelChange)="draftDetailedAddress.set($event)"
-                            placeholder="Ví dụ: Căn hộ 12B Landmark Riverside, 2 Bis Tôn Đức Thắng" required />
-                        </div>
-
-                        <label class="checkout-save-address-bar__check">
-                          <input
-                            type="checkbox"
-                            [checked]="saveAsDefaultAddress()"
-                            (change)="saveAsDefaultAddress.set($any($event.target).checked)" />
-                          <span>Đặt làm địa chỉ nhận hàng mặc định</span>
-                        </label>
-                      </div>
-                    }
-                  </div>
-
-                  <footer class="checkout-addr-modal__footer">
-                    @if (!isAddingNewAddress()) {
-                      <a
-                        routerLink="/profile"
-                        [queryParams]="{ tab: 'addresses' }"
-                        class="checkout-address-picker__manage">
-                        Quản lý sổ địa chỉ
-                      </a>
-                      <div class="checkout-addr-modal__footer-right">
-                        <button
-                          type="button"
-                          class="checkout-address-picker__add-btn"
-                          (click)="openNewAddressForm()">
-                          <span class="material-symbols-outlined" aria-hidden="true">add</span>
-                          <span>Thêm địa chỉ mới</span>
-                        </button>
-                        <button
-                          type="button"
-                          class="checkout-addr-modal__btn-close"
-                          (click)="closeAddressModal()">
-                          Đóng
-                        </button>
-                      </div>
-                    } @else {
-                      <button
-                        type="button"
-                        class="checkout-addr-modal__btn-close"
-                        (click)="cancelNewAddressForm()">
-                        &larr; Quay lại danh sách
-                      </button>
-                      <div class="checkout-addr-modal__footer-right">
-                        <button
-                          type="button"
-                          class="checkout-save-address-bar__btn"
-                          [disabled]="isSavingAddress()"
-                          (click)="saveAddressToBook(true)">
-                          <span class="material-symbols-outlined" aria-hidden="true">bookmark_added</span>
-                          <span>{{ isSavingAddress() ? 'Đang lưu...' : 'Lưu & Chọn địa chỉ này' }}</span>
-                        </button>
-                      </div>
-                    }
-                  </footer>
-                </div>
+            <!-- Location Selectors (2 cấp: Tỉnh/Thành phố & Phường/Xã chuẩn sau sáp nhập) -->
+            <div class="checkout-location-block">
+              <div class="checkout-location-block__badge-row">
+                <span class="checkout-location-block__badge">
+                  <span class="material-symbols-outlined" aria-hidden="true">verified</span>
+                  <span>Đơn Vị Hành Chính Chuẩn Sau Sáp Nhập 2025</span>
+                </span>
               </div>
-            }
-          } @else {
-            <!-- TRẠNG THÁI B: FORM INLINE LẦN ĐẦU (Tài khoản mới chưa có địa chỉ hoặc đang thêm địa chỉ mới) -->
-            @if (savedAddresses().length === 0) {
-              <p class="checkout-address-first-hint">
-                <span class="material-symbols-outlined" aria-hidden="true">info</span>
-                <span>Tài khoản của bạn chưa có địa chỉ nhận hàng. Nhập thông tin bên dưới để lưu mặc định cho lần mua này và các đơn sau.</span>
-              </p>
-            }
 
-            <div class="checkout-form-grid">
-              <!-- Họ tên & SĐT -->
               <div class="checkout-form-grid__row-2">
                 <div class="checkout-field">
-                  <label for="fullNameInput" class="checkout-field__label">
-                    Họ và tên người nhận *
-                  </label>
-                  <input id="fullNameInput" type="text" class="checkout-field__input" [ngModel]="fullName()"
-                    (ngModelChange)="fullName.set($event)" placeholder="Nhập họ và tên..." required />
+                  <label for="provinceSelect" class="checkout-field__label">Tỉnh / Thành phố *</label>
+                  <app-searchable-select inputId="provinceSelect" ariaLabel="Chọn Tỉnh / Thành phố"
+                    placeholder="Chọn Tỉnh / Thành phố" searchPlaceholder="Tìm Tỉnh / Thành phố..."
+                    [options]="provinceOptions()" [value]="selectedProvince()"
+                    (valueChange)="onProvinceChange($event)" />
                 </div>
 
                 <div class="checkout-field">
-                  <label for="phoneInput" class="checkout-field__label">
-                    Số điện thoại *
-                  </label>
-                  <input id="phoneInput" type="tel" class="checkout-field__input" [ngModel]="phone()"
-                    (ngModelChange)="phone.set($event)" placeholder="Ví dụ: 0918 345 678" required />
+                  <label for="wardSelect" class="checkout-field__label">Phường / Xã *</label>
+                  <app-searchable-select inputId="wardSelect" ariaLabel="Chọn Phường / Xã"
+                    placeholder="Chọn Phường / Xã" searchPlaceholder="Tìm Phường / Xã..." [options]="wardOptions()"
+                    [value]="selectedWard()" (valueChange)="onWardChange($event)" />
                 </div>
               </div>
-
-              <!-- Location Selectors (2 cấp: Tỉnh/Thành phố & Phường/Xã chuẩn sau sáp nhập) -->
-              <div class="checkout-location-block">
-                <div class="checkout-location-block__badge-row">
-                  <span class="checkout-location-block__badge">
-                    <span class="material-symbols-outlined" aria-hidden="true">verified</span>
-                    <span>Đơn Vị Hành Chính Chuẩn Sau Sáp Nhập 2025</span>
-                  </span>
-                </div>
-
-                <div class="checkout-form-grid__row-2">
-                  <div class="checkout-field">
-                    <label for="provinceSelect" class="checkout-field__label">Tỉnh / Thành phố *</label>
-                    <app-searchable-select
-                      inputId="provinceSelect"
-                      ariaLabel="Chọn Tỉnh / Thành phố"
-                      placeholder="Chọn Tỉnh / Thành phố"
-                      searchPlaceholder="Tìm Tỉnh / Thành phố..."
-                      [options]="provinceOptions()"
-                      [value]="selectedProvince()"
-                      (valueChange)="onProvinceChange($event)" />
-                  </div>
-
-                  <div class="checkout-field">
-                    <label for="wardSelect" class="checkout-field__label">Phường / Xã *</label>
-                    <app-searchable-select
-                      inputId="wardSelect"
-                      ariaLabel="Chọn Phường / Xã"
-                      placeholder="Chọn Phường / Xã"
-                      searchPlaceholder="Tìm Phường / Xã..."
-                      [options]="wardOptions()"
-                      [value]="selectedWard()"
-                      (valueChange)="onWardChange($event)" />
-                  </div>
-                </div>
-              </div>
-
-              <!-- Địa chỉ chi tiết -->
-              <div class="checkout-field">
-                <label for="detailedAddressInput" class="checkout-field__label">
-                  Địa chỉ chi tiết (Số nhà, Tòa nhà, Căn hộ) *
-                </label>
-                <input id="detailedAddressInput" type="text" class="checkout-field__input" [ngModel]="detailedAddress()"
-                  (ngModelChange)="detailedAddress.set($event)"
-                  placeholder="Ví dụ: Căn hộ 12B Landmark Riverside, 2 Bis Tôn Đức Thắng" required />
-              </div>
-
-              <!-- Thanh lưu địa chỉ vào Sổ địa chỉ cá nhân -->
-              @if (isLoggedIn()) {
-                <div class="checkout-address-form-actions">
-                  <label class="checkout-address-form-actions__checkbox">
-                    <input type="checkbox" [ngModel]="saveAsDefaultAddress()" (ngModelChange)="saveAsDefaultAddress.set($event)" />
-                    <span>Đặt làm địa chỉ mặc định</span>
-                  </label>
-                  <div class="checkout-address-form-actions__btns">
-                    @if (savedAddresses().length > 0) {
-                      <button type="button" class="checkout-address-form-actions__btn-cancel" (click)="cancelNewAddressForm()">
-                        Hủy
-                      </button>
-                    }
-                    <button
-                      type="button"
-                      class="checkout-address-form-actions__btn-save"
-                      [disabled]="isSavingAddress()"
-                      (click)="saveAddressToBook(true)">
-                      <span class="material-symbols-outlined" aria-hidden="true">bookmark_added</span>
-                      <span>{{ isSavingAddress() ? 'Đang lưu...' : 'Lưu & dùng địa chỉ này' }}</span>
-                    </button>
-                  </div>
-                </div>
-              }
             </div>
+
+            <!-- Địa chỉ chi tiết -->
+            <div class="checkout-field">
+              <label for="detailedAddressInput" class="checkout-field__label">
+                Địa chỉ chi tiết (Số nhà, Tòa nhà, Căn hộ) *
+              </label>
+              <input id="detailedAddressInput" type="text" class="checkout-field__input" [ngModel]="detailedAddress()"
+                (ngModelChange)="detailedAddress.set($event)"
+                placeholder="Ví dụ: Căn hộ 12B Landmark Riverside, 2 Bis Tôn Đức Thắng" required />
+            </div>
+
+            <!-- Thanh lưu địa chỉ vào Sổ địa chỉ cá nhân -->
+            @if (isLoggedIn()) {
+            <div class="checkout-address-form-actions">
+              <label class="checkout-address-form-actions__checkbox">
+                <input type="checkbox" [ngModel]="saveAsDefaultAddress()"
+                  (ngModelChange)="saveAsDefaultAddress.set($event)" />
+                <span>Đặt làm địa chỉ mặc định</span>
+              </label>
+              <div class="checkout-address-form-actions__btns">
+                @if (savedAddresses().length > 0) {
+                <button type="button" class="checkout-address-form-actions__btn-cancel"
+                  (click)="cancelNewAddressForm()">
+                  Hủy
+                </button>
+                }
+                <button type="button" class="checkout-address-form-actions__btn-save" [disabled]="isSavingAddress()"
+                  (click)="saveAddressToBook(true)">
+                  <span class="material-symbols-outlined" aria-hidden="true">bookmark_added</span>
+                  <span>{{ isSavingAddress() ? 'Đang lưu...' : 'Lưu & dùng địa chỉ này' }}</span>
+                </button>
+              </div>
+            </div>
+            }
+          </div>
           }
         </section>
 
@@ -435,7 +393,7 @@
                 <div class="checkout-shipping-card__top-line">
                   <div class="checkout-shipping-card__title-wrap">
                     <strong class="checkout-shipping-card__title">
-                      Giao Hỏa Tốc 2H (Nội Thành Sài Gòn &amp; Hà Nội)
+                      Giao Hỏa Tốc
                     </strong>
                     <span class="checkout-shipping-card__rec-badge">Khuyên Dùng</span>
                   </div>
@@ -460,7 +418,7 @@
                 <div class="checkout-shipping-card__top-line">
                   <div class="checkout-shipping-card__title-wrap">
                     <strong class="checkout-shipping-card__title">
-                      Giao Nhanh Tiêu Chuẩn Toàn Quốc (ViettelPost Tuyến Nhanh 24h - 48h)
+                      Giao Nhanh Tiêu Chuẩn Toàn Quốc
                     </strong>
                   </div>
                   <span class="checkout-shipping-card__fee">
@@ -473,45 +431,6 @@
                 </div>
               </div>
             </label>
-          </div>
-        </section>
-
-        <!-- 3. PHƯƠNG THỨC THANH TOÁN BẢO MẬT -->
-        <section class="checkout-card">
-          <header class="checkout-card__header">
-            <div class="checkout-card__title-box">
-              <span class="checkout-card__badge-num">3</span>
-              <h2 class="checkout-card__title">Phương Thức Thanh Toán Bảo Mật</h2>
-            </div>
-            <span class="checkout-card__auto-badge">Tự động xử lý</span>
-          </header>
-
-          <div class="checkout-gateway-list">
-            @for (method of onlinePaymentMethods(); track method.id) {
-            <label class="checkout-gateway-card"
-              [class.checkout-gateway-card--selected]="selectedPaymentCode() === method.code"
-              (click)="setPaymentByCode(method.code)">
-              <div class="checkout-gateway-card__top">
-                <div class="checkout-gateway-card__left">
-                  <input type="radio" name="payment_method" [value]="method.code" class="checkout-gateway-card__radio"
-                    [checked]="selectedPaymentCode() === method.code" />
-                  <span class="material-symbols-outlined checkout-gateway-card__icon" aria-hidden="true">
-                    {{ method.icon || 'payments' }}
-                  </span>
-                  <strong class="checkout-gateway-card__name">
-                    {{ method.name }}
-                  </strong>
-                </div>
-                @if (method.code === 'VIETQR') {
-                <span class="checkout-gateway-card__rec-badge">Khuyên Dùng</span>
-                } @else if (method.code === 'COD') {
-                <span class="checkout-gateway-card__info-note">Đồng kiểm hàng</span>
-                } @else {
-                <span class="checkout-gateway-card__badge-tag">Bảo Mật</span>
-                }
-              </div>
-            </label>
-            }
           </div>
         </section>
       </div>
@@ -571,37 +490,14 @@
             }
           </div>
           @if (groupedItems().length > 2) {
-            <div class="checkout-summary-card__scroll-hint">
-              <span class="material-symbols-outlined" aria-hidden="true">unfold_more</span>
-              <span>Cuộn xuống để xem đủ {{ groupedItems().length }} sản phẩm</span>
-            </div>
-          }
-
-          <!-- Thông tin mã ưu đãi đã áp từ Giỏ hàng (chỉ hiển thị, không cho thay đổi) -->
-          @if (appliedVoucher(); as voucher) {
-          <div class="checkout-voucher-readonly">
-            <div class="checkout-voucher-readonly__left">
-              <span class="material-symbols-outlined checkout-voucher-readonly__icon" aria-hidden="true">sell</span>
-              <span class="checkout-voucher-readonly__label">Mã ưu đãi:</span>
-              <strong class="checkout-voucher-readonly__code">{{ voucher.code }}</strong>
-            </div>
-            <span class="checkout-voucher-readonly__badge">
-              @if (voucherDiscountAmount() > 0) {
-                -{{ voucherDiscountAmount() | currencyVnd }}
-              } @else {
-                Đã áp dụng
-              }
-            </span>
+          <div class="checkout-summary-card__scroll-hint">
+            <span class="material-symbols-outlined" aria-hidden="true">unfold_more</span>
+            <span>Cuộn xuống để xem đủ {{ groupedItems().length }} sản phẩm</span>
           </div>
           }
 
           <!-- Price Breakdown (Voucher chỉ hiển thị read-only từ trang Giỏ hàng) -->
           <div class="checkout-breakdown">
-            <div class="checkout-breakdown__row">
-              <span>Số lượng</span>
-              <strong>{{ totalQuantity() }} sản phẩm</strong>
-            </div>
-
             <div class="checkout-breakdown__row">
               <span>Tổng tiền hàng</span>
               <strong>{{ subtotal() | currencyVnd }}</strong>
@@ -613,23 +509,6 @@
               <strong>-{{ voucherDiscountAmount() | currencyVnd }}</strong>
             </div>
             }
-
-            @if (vipDiscountAmount() > 0) {
-            <div class="checkout-breakdown__row checkout-breakdown__row--gold">
-              <span>Chiết khấu VIP</span>
-              <strong>-{{ vipDiscountAmount() | currencyVnd }}</strong>
-            </div>
-            }
-
-            <div class="checkout-breakdown__row">
-              <span>{{ shippingMethod() === 'express_2h' ? 'Phí vận chuyển hỏa tốc 2H' : 'Phí vận chuyển tiêu chuẩn'
-                }}</span>
-              @if (shippingFee() === 0) {
-              <strong class="checkout-breakdown__free-ship">Miễn phí (0₫)</strong>
-              } @else {
-              <strong>{{ shippingFee() | currencyVnd }}</strong>
-              }
-            </div>
           </div>
 
           <!-- Grand Total Bar -->
@@ -642,18 +521,16 @@
             </div>
 
             @if (orderSubmitError()) {
-              <div class="checkout-total-bar__error" role="alert">
-                <span class="material-symbols-outlined" aria-hidden="true">error</span>
-                <span>{{ orderSubmitError() }}</span>
-              </div>
+            <div class="checkout-total-bar__error" role="alert">
+              <span class="material-symbols-outlined" aria-hidden="true">error</span>
+              <span>{{ orderSubmitError() }}</span>
+            </div>
             }
 
             <!-- Big Royale CTA Button -->
             @if (isLoggedIn()) {
-            <button type="button" class="checkout-total-bar__btn-submit" [disabled]="isPlacingOrder()" (click)="placeOrder()">
-              <span class="material-symbols-outlined" aria-hidden="true">
-                {{ isPlacingOrder() ? 'progress_activity' : 'lock' }}
-              </span>
+            <button type="button" class="checkout-total-bar__btn-submit" [disabled]="isPlacingOrder()"
+              (click)="placeOrder()">
               <span>{{ isPlacingOrder() ? 'ĐANG XÁC NHẬN ĐƠN HÀNG...' : 'XÁC NHẬN ĐẶT HÀNG & THANH TOÁN' }}</span>
             </button>
             } @else {
@@ -695,26 +572,23 @@
           <span class="checkout-letter__code-wrap">
             <span>Mã đơn</span>
             <strong class="checkout-letter__code">#{{ orderCode() }}</strong>
-            <button
-              type="button"
-              class="checkout-letter__copy-btn"
-              (click)="copyOrderCode()"
-              title="Sao chép mã đơn hàng"
-              aria-label="Sao chép mã đơn hàng">
+            <button type="button" class="checkout-letter__copy-btn" (click)="copyOrderCode()"
+              title="Sao chép mã đơn hàng" aria-label="Sao chép mã đơn hàng">
               <span class="material-symbols-outlined" aria-hidden="true">content_copy</span>
             </button>
           </span>
           <span class="checkout-letter__dot" aria-hidden="true">&bull;</span>
           @if (isPaymentPaid()) {
-            <span class="checkout-letter__pill checkout-letter__pill--paid">
-              <span class="material-symbols-outlined" aria-hidden="true">verified</span>
-              <span>Đã thanh toán &middot; VietQR</span>
-            </span>
+          <span class="checkout-letter__pill checkout-letter__pill--paid">
+            <span class="material-symbols-outlined" aria-hidden="true">verified</span>
+            <span>Đã thanh toán &middot; VietQR</span>
+          </span>
           } @else {
-            <span class="checkout-letter__pill checkout-letter__pill--cod">
-              <span class="material-symbols-outlined" aria-hidden="true">payments</span>
-              <span>{{ selectedPaymentCode() === 'COD' ? 'COD · Thanh toán khi nhận hàng' : 'Chờ xác nhận thanh toán' }}</span>
-            </span>
+          <span class="checkout-letter__pill checkout-letter__pill--cod">
+            <span class="material-symbols-outlined" aria-hidden="true">payments</span>
+            <span>{{ selectedPaymentCode() === 'COD' ? 'COD · Thanh toán khi nhận hàng' : 'Chờ xác nhận thanh toán'
+              }}</span>
+          </span>
           }
         </div>
       </header>
@@ -787,15 +661,15 @@
           <p class="checkout-letter__val">
             <strong>{{ placedOrder()?.customer?.name || fullName() }}</strong>
             @if (placedOrder()?.customer?.phone || phone()) {
-              <span> &middot; {{ placedOrder()?.customer?.phone || phone() }}</span>
+            <span> &middot; {{ placedOrder()?.customer?.phone || phone() }}</span>
             }
             <br />
             <span>{{ placedOrder()?.customer?.shippingAddress || formattedShippingAddress() }}</span>
           </p>
           @if (placedOrder()?.customer?.customerNote || deliveryNotes()) {
-            <p class="checkout-letter__note">
-              Ghi chú: {{ placedOrder()?.customer?.customerNote || deliveryNotes() }}
-            </p>
+          <p class="checkout-letter__note">
+            Ghi chú: {{ placedOrder()?.customer?.customerNote || deliveryNotes() }}
+          </p>
           }
         </div>
 
@@ -805,7 +679,8 @@
           <p class="checkout-letter__val">
             {{ shippingMethod() === 'express_2h' ? 'Giao Hỏa Tốc 2H' : 'Giao Nhanh Tiêu Chuẩn 24h - 48h' }}
             &middot;
-            {{ (placedOrder()?.shippingFee || 0) === 0 ? 'Miễn phí' : ((placedOrder()?.shippingFee || 0) | currencyVnd) }}
+            {{ (placedOrder()?.shippingFee || 0) === 0 ? 'Miễn phí' : ((placedOrder()?.shippingFee || 0) | currencyVnd)
+            }}
           </p>
         </div>
       </div>
@@ -819,11 +694,11 @@
           <div class="checkout-letter__item">
             <div class="checkout-letter__item-thumb">
               @if (item.image) {
-                <img [src]="item.image" [alt]="item.productName" />
+              <img [src]="item.image" [alt]="item.productName" />
               } @else {
-                <span class="material-symbols-outlined" aria-hidden="true">
-                  {{ item.isDecant ? 'science' : 'local_mall' }}
-                </span>
+              <span class="material-symbols-outlined" aria-hidden="true">
+                {{ item.isDecant ? 'science' : 'local_mall' }}
+              </span>
               }
             </div>
             <div class="checkout-letter__item-info">
