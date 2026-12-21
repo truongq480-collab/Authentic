@@ -373,64 +373,40 @@
           }
         </section>
 
-        <!-- 2. PHƯƠNG THỨC GIAO HÀNG CAO CẤP -->
+        <!-- 2. PHƯƠNG THỨC THANH TOÁN -->
         <section class="checkout-card">
           <header class="checkout-card__header">
             <div class="checkout-card__title-box">
               <span class="checkout-card__badge-num">2</span>
-              <h2 class="checkout-card__title">Phương Thức Giao Hàng Cao Cấp</h2>
+              <h2 class="checkout-card__title">Phương Thức Thanh Toán</h2>
             </div>
           </header>
 
-          <div class="checkout-shipping-list">
-            <!-- Option 1: 2H Express (Khuyên dùng) -->
-            <label class="checkout-shipping-card"
-              [class.checkout-shipping-card--selected]="shippingMethod() === 'express_2h'"
-              (click)="setShippingMethod('express_2h')">
-              <input type="radio" name="shipping_method" value="express_2h" class="checkout-shipping-card__radio"
-                [checked]="shippingMethod() === 'express_2h'" />
-              <div class="checkout-shipping-card__content">
-                <div class="checkout-shipping-card__top-line">
-                  <div class="checkout-shipping-card__title-wrap">
-                    <strong class="checkout-shipping-card__title">
-                      Giao Hỏa Tốc
-                    </strong>
-                    <span class="checkout-shipping-card__rec-badge">Khuyên Dùng</span>
-                  </div>
-                  <span class="checkout-shipping-card__fee">
-                    @if (expressShippingFee() === 0) {
-                    Miễn Phí
-                    } @else {
-                    {{ expressShippingFee() | currencyVnd }}
-                    }
+          <div class="checkout-gateway-list" role="radiogroup" aria-label="Chọn phương thức thanh toán">
+            @for (method of onlinePaymentMethods(); track method.id) {
+            <label class="checkout-gateway-card"
+              [class.checkout-gateway-card--selected]="selectedPaymentCode() === method.code"
+              (click)="setPaymentByCode(method.code)">
+              <div class="checkout-gateway-card__top">
+                <div class="checkout-gateway-card__left">
+                  <input type="radio" name="payment_method" [value]="method.code" class="checkout-gateway-card__radio"
+                    [checked]="selectedPaymentCode() === method.code" />
+                  <span class="material-symbols-outlined checkout-gateway-card__icon" aria-hidden="true">
+                    {{ method.icon || (method.code === 'VIETQR' ? 'qr_code_2' : 'payments') }}
                   </span>
+                  <strong class="checkout-gateway-card__name">{{ method.name }}</strong>
                 </div>
+                @if (method.code === 'VIETQR') {
+                <span class="checkout-gateway-card__rec-badge">Khuyên Dùng</span>
+                }
               </div>
+              @if (method.description) {
+              <p class="checkout-gateway-card__desc">{{ method.description }}</p>
+              }
             </label>
-
-            <!-- Option 2: Nationwide Fast -->
-            <label class="checkout-shipping-card"
-              [class.checkout-shipping-card--selected]="shippingMethod() === 'standard'"
-              (click)="setShippingMethod('standard')">
-              <input type="radio" name="shipping_method" value="standard" class="checkout-shipping-card__radio"
-                [checked]="shippingMethod() === 'standard'" />
-              <div class="checkout-shipping-card__content">
-                <div class="checkout-shipping-card__top-line">
-                  <div class="checkout-shipping-card__title-wrap">
-                    <strong class="checkout-shipping-card__title">
-                      Giao Nhanh Tiêu Chuẩn Toàn Quốc
-                    </strong>
-                  </div>
-                  <span class="checkout-shipping-card__fee">
-                    @if (standardShippingFee() === 0) {
-                    Miễn Phí
-                    } @else {
-                    {{ standardShippingFee() | currencyVnd }}
-                    }
-                  </span>
-                </div>
-              </div>
-            </label>
+            } @empty {
+            <p class="checkout-gateway-card__info-note">Đang tải danh sách phương thức thanh toán...</p>
+            }
           </div>
         </section>
       </div>
