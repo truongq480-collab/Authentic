@@ -202,79 +202,44 @@
     </div>
   </section>
 
-  <!-- 3. CẤU TRÚC KHỨU GIÁC: DIỄN TIẾN TỎA HƯƠNG THEO GIỜ & HIỆU NĂNG -->
-  @if (item.scentNotes.top.length > 0 || item.scentNotes.middle.length > 0 || item.scentNotes.base.length > 0) {
-  <section class="pdp-pyramid-section">
+  <!-- 3. MÔ TẢ SẢN PHẨM & TẦNG HƯƠNG -->
+  <section class="pdp-description-section" id="descriptionSection">
     <div class="pdp-container">
-      <div class="pdp-section-header">
-        <div>
-          <h2 class="pdp-section-title">Diễn Tiến 3 Tầng Hương Theo Giờ</h2>
+      <div class="pdp-description-card">
+        <div class="pdp-description-card__header">
+          <span class="pdp-section-kicker">Thông tin tác phẩm</span>
+          <h2 class="pdp-section-title">Mô Tả Sản Phẩm</h2>
         </div>
-        <p class="pdp-section-desc">
-          Mỗi tầng hương mở ra theo nhịp nhiệt độ cơ thể — từ ấn tượng mở màn tới dư vị trầm sâu lưu lại trên da và cổ
-          áo.
+
+        <p class="pdp-description-card__text">
+          {{ item.description || 'Tác phẩm nước hoa chính hãng được tuyển chọn và chiết chuẩn salon tại Authentic.' }}
         </p>
-      </div>
 
-      <div class="pdp-timeline" role="list" aria-label="Diễn tiến tầng hương theo thời gian">
-        <!-- Giai đoạn 1: Hương Đầu -->
-        <div class="pdp-timeline__stage" role="listitem">
-          <div class="pdp-timeline__time pdp-timeline__time--top">
-            <span class="pdp-timeline__hours">0 – 15 phút</span>
-            <span class="pdp-timeline__phase">Hương Đầu</span>
+        @if ((item.scentNotes?.top?.length || 0) > 0 || (item.scentNotes?.middle?.length || 0) > 0 || (item.scentNotes?.base?.length || 0) > 0) {
+        <div class="pdp-description-card__notes">
+          @if (item.scentNotes?.top?.length) {
+          <div class="pdp-description-card__note-col">
+            <span class="pdp-description-card__note-label">Hương đầu</span>
+            <span class="pdp-description-card__note-val">{{ item.scentNotes.top.join(', ') }}</span>
           </div>
-          <div class="pdp-timeline__body">
-            <h3 class="pdp-timeline__notes">{{ item.scentNotes.top.join(' · ') }}</h3>
-            <p class="pdp-timeline__caption">Tỏa hương mạnh tức thì khi vừa chạm da, định hình ấn tượng đầu tiên.</p>
-            <div class="pdp-timeline__bar" aria-hidden="true">
-              <span class="pdp-timeline__fill pdp-timeline__fill--top"></span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Giai đoạn 2: Hương Giữa -->
-        <div class="pdp-timeline__stage" role="listitem">
-          <div class="pdp-timeline__time pdp-timeline__time--heart">
-            <span class="pdp-timeline__hours">1 – 4 giờ</span>
-            <span class="pdp-timeline__phase">Hương Giữa</span>
-          </div>
-          <div class="pdp-timeline__body">
-            <h3 class="pdp-timeline__notes">{{ item.scentNotes.middle.join(' · ') }}</h3>
-            <p class="pdp-timeline__caption">Tầng hương chính nổi bật và lưu lại lâu nhất trên da.</p>
-            <div class="pdp-timeline__bar" aria-hidden="true">
-              <span class="pdp-timeline__fill pdp-timeline__fill--heart"></span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Giai đoạn 3: Hương Cuối -->
-        <div class="pdp-timeline__stage" role="listitem">
-          <div class="pdp-timeline__time pdp-timeline__time--base">
-            <span class="pdp-timeline__hours">4 – 12+ giờ</span>
-            <span class="pdp-timeline__phase">Hương Cuối</span>
-          </div>
-          <div class="pdp-timeline__body">
-            <h3 class="pdp-timeline__notes">{{ item.scentNotes.base.join(' · ') }}</h3>
-            <p class="pdp-timeline__caption">Dư âm trầm ấm, bám bền trên cổ tay và vạt áo đến cuối ngày.</p>
-            <div class="pdp-timeline__bar" aria-hidden="true">
-              <span class="pdp-timeline__fill pdp-timeline__fill--base"></span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Nhãn Nhóm Hương Chính -->
-        <div class="pdp-families-row">
-          <span class="pdp-families-row__label">Nhóm hương:</span>
-          @for (fam of item.scentFamily; track fam) {
-          <span class="pdp-family-chip">{{ fam }}</span>
           }
-          <span class="pdp-family-chip">{{ item.gender }}</span>
-          <span class="pdp-family-chip">{{ item.concentration }}</span>
+          @if (item.scentNotes?.middle?.length) {
+          <div class="pdp-description-card__note-col">
+            <span class="pdp-description-card__note-label">Hương giữa</span>
+            <span class="pdp-description-card__note-val">{{ item.scentNotes.middle.join(', ') }}</span>
+          </div>
+          }
+          @if (item.scentNotes?.base?.length) {
+          <div class="pdp-description-card__note-col">
+            <span class="pdp-description-card__note-label">Hương cuối</span>
+            <span class="pdp-description-card__note-val">{{ item.scentNotes.base.join(', ') }}</span>
+          </div>
+          }
         </div>
+        }
       </div>
     </div>
   </section>
-  }
 
   <!-- 4. ĐÁNH GIÁ THỰC TẾ & ẢNH UNBOXING KHÁCH HÀNG -->
   <section class="pdp-reviews-section" id="reviewsSection">
@@ -311,10 +276,6 @@
 
         <!-- Nút Viết Đánh Giá & Bộ Lọc Đánh Giá Nhanh -->
         <div class="pdp-reviews-action-panel">
-          <button type="button" class="pdp-write-review-btn" (click)="openReviewModal()">
-            <span class="material-symbols-outlined" aria-hidden="true">rate_review</span>
-            <span>Viết Đánh Giá</span>
-          </button>
 
           <div class="pdp-reviews-filter-chips">
             <button type="button" class="pdp-filter-chip" [class.pdp-filter-chip--active]="reviewFilter() === 'all'"
