@@ -11,6 +11,7 @@ import type { ScentLayer } from '../models';
 export class PerfumeController {
   async getPerfumes(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
+      const parseBool = (val: unknown): boolean => val === true || val === 'true';
       const {
         search,
         brand,
@@ -28,22 +29,22 @@ export class PerfumeController {
         sortBy,
         page,
         limit,
-      } = req.query as Record<string, string | undefined>;
+      } = req.query as Record<string, unknown>;
 
       const result = await perfumeService.getPerfumes({
-        search,
-        brand,
-        brandId,
-        categoryId,
-        fragranceId,
-        scentLayer: scentLayer as ScentLayer | undefined,
-        concentration,
-        gender,
-        minPrice: minPrice ? Number(minPrice) : undefined,
-        maxPrice: maxPrice ? Number(maxPrice) : undefined,
-        isHot: isHot !== undefined ? isHot === 'true' : undefined,
-        isFeatured: isFeatured !== undefined ? isFeatured === 'true' : undefined,
-        includeInactive: includeInactive === 'true',
+        search: typeof search === 'string' ? search : undefined,
+        brand: typeof brand === 'string' ? brand : undefined,
+        brandId: typeof brandId === 'string' ? brandId : undefined,
+        categoryId: typeof categoryId === 'string' ? categoryId : undefined,
+        fragranceId: typeof fragranceId === 'string' ? fragranceId : undefined,
+        scentLayer: typeof scentLayer === 'string' ? (scentLayer as ScentLayer) : undefined,
+        concentration: typeof concentration === 'string' ? concentration : undefined,
+        gender: typeof gender === 'string' ? gender : undefined,
+        minPrice: minPrice !== undefined && minPrice !== '' ? Number(minPrice) : undefined,
+        maxPrice: maxPrice !== undefined && maxPrice !== '' ? Number(maxPrice) : undefined,
+        isHot: isHot !== undefined ? parseBool(isHot) : undefined,
+        isFeatured: isFeatured !== undefined ? parseBool(isFeatured) : undefined,
+        includeInactive: parseBool(includeInactive),
         sortBy: sortBy as 'price-asc' | 'price-desc' | 'rating' | 'name' | 'newest',
         page: page ? Number(page) : 1,
         limit: limit ? Number(limit) : 50,
