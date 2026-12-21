@@ -5,6 +5,7 @@
 
 import { ReviewModel, ReviewImageModel, IReview, OrderModel, PerfumeModel } from '../models';
 import { AppError } from '../middlewares/error.middleware';
+import { normalizeImageForStorage } from '../utils/media.util';
 
 export const MAX_REVIEW_IMAGES = 5;
 
@@ -132,7 +133,7 @@ export class ReviewService {
     }
 
     const cleanImages = Array.isArray(data.images)
-      ? data.images.map((u) => u.trim()).filter(Boolean)
+      ? data.images.map((u) => normalizeImageForStorage(u, 'reviews')).filter(Boolean)
       : [];
     if (cleanImages.length > MAX_REVIEW_IMAGES) {
       throw new AppError(400, `Mỗi đánh giá chỉ được đính kèm tối đa ${MAX_REVIEW_IMAGES} hình ảnh.`);
@@ -173,7 +174,7 @@ export class ReviewService {
       id,
       userId: data.userId,
       userName: data.userName,
-      userAvatar: data.userAvatar || '',
+      userAvatar: normalizeImageForStorage(data.userAvatar || '', 'avatars'),
       productId: data.productId,
       orderDetailId: data.orderDetailId,
       rating: Math.round(data.rating),
@@ -219,7 +220,9 @@ export class ReviewService {
     }
 
     if (payload.images !== undefined) {
-      const cleanImages = payload.images.map((u) => u.trim()).filter(Boolean);
+      const cleanImages = payload.images
+        .map((u) => normalizeImageForStorage(u, 'reviews'))
+        .filter(Boolean);
       if (cleanImages.length > MAX_REVIEW_IMAGES) {
         throw new AppError(400, `Mỗi đánh giá chỉ được đính kèm tối đa ${MAX_REVIEW_IMAGES} hình ảnh.`);
       }

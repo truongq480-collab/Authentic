@@ -9,6 +9,7 @@ import { UserModel, IUser } from '../models/user.model';
 import { AppError } from '../middlewares/error.middleware';
 import { AuthJwtPayload, UserRole } from '../middlewares/auth.middleware';
 import { getJwtSecret } from '../config/jwt';
+import { normalizeImageForStorage } from '../utils/media.util';
 
 const JWT_EXPIRES_IN = '7d';
 
@@ -197,9 +198,13 @@ export class AuthService {
    * Cập nhật thông tin cá nhân & Sổ địa chỉ
    */
   async updateProfile(userId: string, data: Partial<IUser>): Promise<UserResponseDto> {
+    const nextData: Partial<IUser> = { ...data };
+    if (typeof nextData.avatar === 'string') {
+      nextData.avatar = normalizeImageForStorage(nextData.avatar, 'avatars');
+    }
     const user = await UserModel.findOneAndUpdate(
       { id: userId },
-      { $set: data },
+      { $set: nextData },
       { new: true, runValidators: true }
     );
     if (!user) {
