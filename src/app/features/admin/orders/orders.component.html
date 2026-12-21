@@ -10,13 +10,11 @@
 
         <div class="admin-orders__header-actions font-label">
             <button type="button" class="admin-orders__btn-secondary" (click)="refreshOrders(true)">
-                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">refresh</span>
                 <span>Làm Mới</span>
             </button>
 
             <button type="button" class="admin-orders__btn-primary" (click)="exportOrdersCsv()">
-                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">file_download</span>
-                <span>Xuất CSV ({{ filteredOrders().length }})</span>
+                <span>Xuất CSV</span>
             </button>
         </div>
     </header>
@@ -216,13 +214,6 @@
 
                         <td>
                             <p class="admin-orders__item-summary" [title]="o.itemsSummary">{{ o.itemsSummary }}</p>
-                            @if (o.isUrgent) {
-                            <span class="admin-orders__urgent-tag font-label">
-                                <span class="material-symbols-outlined admin-orders__urgent-icon"
-                                    aria-hidden="true">bolt</span>
-                                <span>Hỏa tốc</span>
-                            </span>
-                            }
                         </td>
 
                         <td>
@@ -315,12 +306,8 @@
     </section>
 
     <!-- 6. MODAL CHI TIẾT & XỬ LÝ ĐƠN HÀNG DÙNG CHUNG (ERD 3.3 & 3.4) -->
-    <app-admin-order-detail-modal
-        [order]="selectedRawOrder()"
-        [productsCatalog]="productsCatalog()"
-        (closed)="closeOrderDrawer()"
-        (orderUpdated)="onOrderUpdatedFromModal($event)"
-        (notify)="showToast($event)">
+    <app-admin-order-detail-modal [order]="selectedRawOrder()" [productsCatalog]="productsCatalog()"
+        (closed)="closeOrderDrawer()" (orderUpdated)="onOrderUpdatedFromModal($event)" (notify)="showToast($event)">
     </app-admin-order-detail-modal>
 
     @if (toastMessage()) {

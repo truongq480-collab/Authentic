@@ -58,7 +58,6 @@ interface ModalOrderView {
   voucherCode: string;
   subtotal: number;
   discountAmount: number;
-  shippingFee: number;
   totalAmount: number;
   items: ModalOrderLineItem[];
 }
@@ -185,7 +184,6 @@ export class OrderDetailModalComponent {
       voucherCode: order.voucherCode || '',
       subtotal,
       discountAmount: Number(order.discountAmount) || 0,
-      shippingFee: Number(order.shippingFee) || 0,
       totalAmount: Number(order.finalTotal) || 0,
       items,
     };
@@ -225,12 +223,18 @@ export class OrderDetailModalComponent {
       .split('|')
       .map((part) => part.trim())
       .filter(Boolean)
+      .filter((part) => {
+        const upper = part.replace(/^\[|\]$/g, '').trim().toUpperCase();
+        return (
+          !upper.includes('HỎA TỐC') &&
+          !upper.includes('BẢO ÔN') &&
+          !upper.includes('GIAO TIÊU CHUẨN') &&
+          !upper.includes('PHƯƠNG THỨC GIAO')
+        );
+      })
       .map((part) => {
         const clean = part.replace(/^\[|\]$/g, '').trim();
         const upper = clean.toUpperCase();
-        if (upper.includes('HỎA TỐC') || upper.includes('BẢO ÔN')) {
-          return { label: 'Vận chuyển', text: clean, icon: 'bolt' };
-        }
         if (upper.includes('GÓI QUÀ') || upper.includes('HỘP NHUNG')) {
           return { label: 'Gói quà', text: clean, icon: 'redeem' };
         }

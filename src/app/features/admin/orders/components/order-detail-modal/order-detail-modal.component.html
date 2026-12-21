@@ -184,10 +184,6 @@
                         {{ cur.discountAmount > 0 ? '-' + (cur.discountAmount | currencyVnd) : (0 | currencyVnd) }}
                     </span>
                 </div>
-                <div class="admin-order-modal__finance-row">
-                    <span>Phí vận chuyển</span>
-                    <span class="font-mono">{{ cur.shippingFee === 0 ? 'Miễn phí' : (cur.shippingFee | currencyVnd) }}</span>
-                </div>
                 <div class="admin-order-modal__finance-row admin-order-modal__finance-row--total">
                     <span>Tổng thanh toán</span>
                     <strong class="font-mono text-primary">{{ cur.totalAmount | currencyVnd }}</strong>

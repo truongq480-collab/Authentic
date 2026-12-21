@@ -62,7 +62,6 @@ export interface AdminOrderRecord {
   subtotal: number;
   discountAmount: number;
   voucherCode: string;
-  shippingFee: number;
   totalAmount: number;
   rawStatus: OrderDecantStatus;
   statusKey: AdminOrderStatusKey;
@@ -70,7 +69,6 @@ export interface AdminOrderRecord {
   stepIndex: number;
   trackingNumber: string;
   cancelReason: string;
-  isUrgent: boolean;
   itemsSummary: string;
   items: AdminOrderLineItem[];
 }
@@ -311,17 +309,13 @@ export class OrdersComponent implements OnInit {
         subtotal: order.subtotal || 0,
         discountAmount: order.discountAmount || 0,
         voucherCode: order.voucherCode || '',
-        shippingFee: order.shippingFee || 0,
-        totalAmount: order.finalTotal ?? Math.max(0, (order.subtotal || 0) - (order.discountAmount || 0) + (order.shippingFee || 0)),
+        totalAmount: order.finalTotal ?? Math.max(0, (order.subtotal || 0) - (order.discountAmount || 0)),
         rawStatus: order.status || 'PENDING_DECANT',
         statusKey,
         statusLabel,
         stepIndex,
         trackingNumber: order.trackingNumber || '',
         cancelReason: order.cancelReason || '',
-        isUrgent:
-          order.shippingMethod === 'express_2h' ||
-          customerNote.toUpperCase().includes('HỎA TỐC'),
         itemsSummary,
         items,
       };
@@ -480,12 +474,18 @@ export class OrdersComponent implements OnInit {
       .split('|')
       .map((part) => part.trim())
       .filter(Boolean)
+      .filter((part) => {
+        const upper = part.replace(/^\[|\]$/g, '').trim().toUpperCase();
+        return (
+          !upper.includes('HỎA TỐC') &&
+          !upper.includes('BẢO ÔN') &&
+          !upper.includes('GIAO TIÊU CHUẨN') &&
+          !upper.includes('PHƯƠNG THỨC GIAO')
+        );
+      })
       .map((part) => {
         const clean = part.replace(/^\[|\]$/g, '').trim();
         const upper = clean.toUpperCase();
-        if (upper.includes('HỎA TỐC') || upper.includes('BẢO ÔN')) {
-          return { label: 'Vận chuyển', text: clean, icon: 'bolt' };
-        }
         if (upper.includes('GÓI QUÀ') || upper.includes('HỘP NHUNG')) {
           return { label: 'Gói quà', text: clean, icon: 'redeem' };
         }
@@ -690,7 +690,6 @@ export class OrdersComponent implements OnInit {
         'Trạng thái đơn',
         'Tạm tính',
         'Giảm giá',
-        'Phí ship',
         'Tổng thanh toán',
       ],
       ...list.map((o) => [
@@ -704,7 +703,6 @@ export class OrdersComponent implements OnInit {
         o.statusLabel,
         String(o.subtotal),
         String(o.discountAmount),
-        String(o.shippingFee),
         String(o.totalAmount),
       ]),
     ];
