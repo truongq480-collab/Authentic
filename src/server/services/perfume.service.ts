@@ -16,6 +16,7 @@ import {
   ScentLayer,
   normalizeProductGender,
 } from '../models';
+import { OrderModel } from '../models/order.model';
 import { AppError } from '../middlewares/error.middleware';
 import { resolveCategoryIdByGender } from './category.service';
 
@@ -232,13 +233,35 @@ export class PerfumeService {
 
     const skip = (page - 1) * limit;
 
-    const [items, total] = await Promise.all([
+    const [items, total, soldAgg] = await Promise.all([
       PerfumeModel.find(query).sort(sortOption).skip(skip).limit(limit).lean(),
       PerfumeModel.countDocuments(query),
+      OrderModel.aggregate<{ _id: string; soldCount: number }>([
+        { $match: { status: { $ne: 'CANCELLED' } } },
+        { $unwind: '$items' },
+        {
+          $group: {
+            _id: '$items.productId',
+            soldCount: { $sum: { $ifNull: ['$items.quantity', 1] } },
+          },
+        },
+      ]).catch(() => []),
     ]);
 
+    const soldMap = new Map<string, number>();
+    for (const row of soldAgg) {
+      if (row._id) {
+        soldMap.set(String(row._id), Number(row.soldCount) || 0);
+      }
+    }
+
+    const enrichedItems = items.map((item) => ({
+      ...item,
+      soldCount: soldMap.get(String(item.id)) ?? 0,
+    }));
+
     return {
-      items: items as unknown as IPerfume[],
+      items: enrichedItems as unknown as IPerfume[],
       total,
       page,
       limit,

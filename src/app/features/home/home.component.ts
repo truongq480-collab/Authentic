@@ -303,14 +303,40 @@ export class HomeComponent {
     };
   }
 
-  // Bestsellers được tính toán phản ứng động từ ApiService / MongoDB (Bảng 2.1 & 2.5 ERD)
+  // Bestsellers xếp hạng theo: Lượt mua thực tế (order_details) -> Đánh giá thực tế (reviews) -> Điểm sao -> Nổi bật (is_hot)
   readonly bestsellersList = computed<BestsellerProduct[]>(() => {
     const prods = this.apiService
       .products()
       .filter((p) => p.isActive && p.categoryId !== 'CAT-COFFRET' && p.categoryId !== 'CAT-ACCESSORY');
     if (!prods || prods.length === 0) return [];
 
-    return prods.slice(0, 8).map((p) => this.mapProductToCard(p, 'Chiết Xi-Lanh'));
+    const reviews = this.approvedReviews();
+    const reviewCountMap = new Map<string, number>();
+    for (const r of reviews) {
+      if (r.productId) {
+        reviewCountMap.set(r.productId, (reviewCountMap.get(r.productId) ?? 0) + 1);
+      }
+    }
+
+    const ranked = [...prods].sort((a, b) => {
+      const soldDiff = (b.soldCount ?? 0) - (a.soldCount ?? 0);
+      if (soldDiff !== 0) return soldDiff;
+
+      const revDiff = (reviewCountMap.get(b.id) ?? 0) - (reviewCountMap.get(a.id) ?? 0);
+      if (revDiff !== 0) return revDiff;
+
+      const ratingDiff = (b.rating ?? 0) - (a.rating ?? 0);
+      if (ratingDiff !== 0) return ratingDiff;
+
+      const hotDiff = Number(Boolean(b.isHot || b.isFeatured)) - Number(Boolean(a.isHot || a.isFeatured));
+      if (hotDiff !== 0) return hotDiff;
+
+      const aTime = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+      const bTime = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+      return bTime - aTime;
+    });
+
+    return ranked.slice(0, 8).map((p) => this.mapProductToCard(p, 'Chiết Xi-Lanh'));
   });
 
   // Những sản phẩm mới cập bến (ưu tiên createdAt mới nhất từ MongoDB, lấy 4 sản phẩm mới nhất)

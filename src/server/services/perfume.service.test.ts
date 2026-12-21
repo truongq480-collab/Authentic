@@ -6,6 +6,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { PerfumeService } from './perfume.service';
 import { PerfumeModel, BrandModel } from '../models';
+import { OrderModel } from '../models/order.model';
 
 describe('PerfumeService - Quản lý tồn kho biến thể dung tích (ERD Volume Stock)', () => {
   const service = new PerfumeService();
@@ -93,6 +94,28 @@ describe('PerfumeService - Admin CRUD sản phẩm & biến thể (POST / PUT / 
   it('deletePerfume thực hiện xóa mềm (isActive = false) và ném 404 nếu không tìm thấy (ERD §6)', async () => {
     vi.spyOn(PerfumeModel, 'findOneAndUpdate').mockResolvedValueOnce(null as never);
     await expect(service.deletePerfume('PROD-MISSING')).rejects.toThrow('Không tìm thấy dòng nước hoa');
+  });
+
+  it('getPerfumes tổng hợp soldCount thực tế từ OrderModel (bỏ qua đơn CANCELLED)', async () => {
+    const leanMock = vi.fn().mockResolvedValue([
+      { id: 'PROD-A', name: 'Aventus', isActive: true },
+      { id: 'PROD-B', name: 'Santal 33', isActive: true },
+    ]);
+    const limitMock = vi.fn().mockReturnValue({ lean: leanMock });
+    const skipMock = vi.fn().mockReturnValue({ limit: limitMock });
+    const sortMock = vi.fn().mockReturnValue({ skip: skipMock });
+    vi.spyOn(PerfumeModel, 'find').mockReturnValueOnce({ sort: sortMock } as never);
+    vi.spyOn(PerfumeModel, 'countDocuments').mockResolvedValueOnce(2 as never);
+    vi.spyOn(OrderModel, 'aggregate').mockResolvedValueOnce([
+      { _id: 'PROD-B', soldCount: 12 },
+    ] as never);
+
+    const result = await service.getPerfumes({ limit: 10 });
+    const prodA = result.items.find((i) => i.id === 'PROD-A') as unknown as { soldCount?: number };
+    const prodB = result.items.find((i) => i.id === 'PROD-B') as unknown as { soldCount?: number };
+
+    expect(prodA?.soldCount).toBe(0);
+    expect(prodB?.soldCount).toBe(12);
   });
 });
 

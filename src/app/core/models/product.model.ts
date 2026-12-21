@@ -139,6 +139,8 @@ export interface Product {
   rating: number;
   /** Số lượt đánh giá */
   reviewCount: number;
+  /** Tổng số lượng đã bán thực tế từ đơn hàng hợp lệ (ERD Bảng 3.3 & 3.4: orders + order_details) */
+  soldCount?: number;
   /** Sản phẩm nổi bật (ERD Bảng 2.3: product.is_hot, đồng bộ với isFeatured) */
   isHot?: boolean;
   /** Sản phẩm nổi bật / Best-seller trên trang chủ */
@@ -205,6 +207,7 @@ export function normalizeProduct(raw: Partial<Product>): Product {
     variants: Array.isArray(raw.variants) ? raw.variants : [],
     rating: raw.rating || 5,
     reviewCount: raw.reviewCount || 0,
+    soldCount: typeof raw.soldCount === 'number' ? raw.soldCount : 0,
     isHot: Boolean(raw.isHot ?? raw.isFeatured),
     isFeatured: Boolean(raw.isHot ?? raw.isFeatured),
     isActive: raw.isActive !== false,
