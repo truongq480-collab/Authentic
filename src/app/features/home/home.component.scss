@@ -1032,7 +1032,7 @@
 
   // Bottom CTA
   &__cta-wrap {
-    margin-top: 48px;
+    margin-top: 28px;
     display: flex;
     justify-content: center;
   }
@@ -3160,14 +3160,22 @@
 // ==============================================================================
 // 4. NHỮNG SẢN PHẨM MỚI (NEW ARRIVALS)
 // ==============================================================================
+.bestsellers {
+  padding-bottom: 36px;
+
+  @include mobile {
+    padding-bottom: 24px;
+  }
+}
+
 .new-arrivals {
-  padding: 56px 0;
-  background-color: $color-surface-low;
+  padding: 36px 0 48px;
+  background-color: $color-surface;
   border-top: 1px solid rgba($color-obsidian, 0.06);
   border-bottom: 1px solid rgba($color-obsidian, 0.06);
 
   @include mobile {
-    padding: 40px 0;
+    padding: 28px 0 36px;
   }
 
   &__header {
