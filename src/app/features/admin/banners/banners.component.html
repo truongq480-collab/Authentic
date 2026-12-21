@@ -10,12 +10,10 @@
 
     <div class="admin-banners__header-actions font-label">
       <button type="button" class="admin-banners__btn-secondary" (click)="loadBanners(true)">
-        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">refresh</span>
         <span>Làm Mới</span>
       </button>
 
       <button type="button" class="admin-banners__btn-primary" (click)="openCreateModal()">
-        <span class="material-symbols-outlined text-[17px]" aria-hidden="true">add_photo_alternate</span>
         <span>Thêm Banner Mới</span>
       </button>
     </div>
@@ -85,18 +83,12 @@
     <div class="admin-banners__filter-grid">
       <div class="admin-banners__search-wrap">
         <span class="material-symbols-outlined admin-banners__search-icon" aria-hidden="true">search</span>
-        <input
-          type="text"
-          class="admin-banners__search-input"
-          placeholder="Tìm theo tên banner, đường dẫn đích hoặc mã..."
-          [ngModel]="searchQuery()"
+        <input type="text" class="admin-banners__search-input"
+          placeholder="Tìm theo tên banner, đường dẫn đích hoặc mã..." [ngModel]="searchQuery()"
           (ngModelChange)="searchQuery.set($event); onFilterChange()" />
       </div>
 
-      <select
-        class="admin-banners__select"
-        aria-label="Lọc theo trạng thái"
-        [ngModel]="statusFilter()"
+      <select class="admin-banners__select" aria-label="Lọc theo trạng thái" [ngModel]="statusFilter()"
         (ngModelChange)="statusFilter.set($event); onFilterChange()">
         <option value="all">Tất cả trạng thái</option>
         <option value="live">Đang hiển thị</option>
@@ -105,10 +97,7 @@
         <option value="inactive">Đang tắt</option>
       </select>
 
-      <button
-        type="button"
-        class="admin-banners__btn-reset font-label"
-        [disabled]="!hasActiveFilters()"
+      <button type="button" class="admin-banners__btn-reset font-label" [disabled]="!hasActiveFilters()"
         (click)="resetFilters()">
         Đặt Lại
       </button>
@@ -140,103 +129,81 @@
         </thead>
         <tbody>
           @for (b of pagedBanners(); track b.id) {
-            <tr
-              class="admin-banners__tr"
-              [class.admin-banners__tr--inactive]="b.computedStatus === 'inactive' || b.computedStatus === 'expired'"
-              (click)="openEditModal(b)">
-              <td>
-                <div class="admin-banners__banner-cell">
-                  <img
-                    [src]="b.image"
-                    [alt]="b.title"
-                    width="96"
-                    height="52"
-                    loading="lazy"
-                    class="admin-banners__thumb" />
-                  <div class="admin-banners__banner-text">
-                    <strong class="admin-banners__banner-title">{{ b.title }}</strong>
-                    <span class="admin-banners__banner-link font-mono">
-                      {{ b.linkUrl || 'Không gắn liên kết' }}
-                    </span>
-                  </div>
+          <tr class="admin-banners__tr"
+            [class.admin-banners__tr--inactive]="b.computedStatus === 'inactive' || b.computedStatus === 'expired'"
+            (click)="openEditModal(b)">
+            <td>
+              <div class="admin-banners__banner-cell">
+                <img [src]="b.image" [alt]="b.title" width="96" height="52" loading="lazy"
+                  class="admin-banners__thumb" />
+                <div class="admin-banners__banner-text">
+                  <strong class="admin-banners__banner-title">{{ b.title }}</strong>
+                  <span class="admin-banners__banner-link font-mono">
+                    {{ b.linkUrl || 'Không gắn liên kết' }}
+                  </span>
                 </div>
-              </td>
+              </div>
+            </td>
 
-              <td class="text-center">
-                <div class="admin-banners__order-controls" (click)="$event.stopPropagation()">
-                  <button
-                    type="button"
-                    class="admin-banners__order-btn"
-                    title="Đưa lên trước"
-                    [disabled]="b.sortOrder <= 0"
-                    (click)="adjustSortOrder(b, -1, $event)">
-                    ↑
-                  </button>
-                  <span class="admin-banners__order-num font-mono">{{ b.sortOrder }}</span>
-                  <button
-                    type="button"
-                    class="admin-banners__order-btn"
-                    title="Đưa xuống sau"
-                    (click)="adjustSortOrder(b, 1, $event)">
-                    ↓
-                  </button>
-                </div>
-              </td>
+            <td class="text-center">
+              <div class="admin-banners__order-controls" (click)="$event.stopPropagation()">
+                <button type="button" class="admin-banners__order-btn" title="Đưa lên trước"
+                  [disabled]="b.sortOrder <= 0" (click)="adjustSortOrder(b, -1, $event)">
+                  ↑
+                </button>
+                <span class="admin-banners__order-num font-mono">{{ b.sortOrder }}</span>
+                <button type="button" class="admin-banners__order-btn" title="Đưa xuống sau"
+                  (click)="adjustSortOrder(b, 1, $event)">
+                  ↓
+                </button>
+              </div>
+            </td>
 
-              <td>
-                <span class="admin-banners__schedule font-mono">{{ b.scheduleLabel }}</span>
-              </td>
+            <td>
+              <span class="admin-banners__schedule font-mono">{{ b.scheduleLabel }}</span>
+            </td>
 
-              <td class="text-center">
-                <span
-                  class="admin-banners__status-pill font-label"
-                  [class.admin-banners__status-pill--live]="b.computedStatus === 'live'"
-                  [class.admin-banners__status-pill--scheduled]="b.computedStatus === 'scheduled'"
-                  [class.admin-banners__status-pill--expired]="b.computedStatus === 'expired'"
-                  [class.admin-banners__status-pill--inactive]="b.computedStatus === 'inactive'">
-                  {{ b.statusLabel }}
-                </span>
-              </td>
+            <td class="text-center">
+              <span class="admin-banners__status-pill font-label"
+                [class.admin-banners__status-pill--live]="b.computedStatus === 'live'"
+                [class.admin-banners__status-pill--scheduled]="b.computedStatus === 'scheduled'"
+                [class.admin-banners__status-pill--expired]="b.computedStatus === 'expired'"
+                [class.admin-banners__status-pill--inactive]="b.computedStatus === 'inactive'">
+                {{ b.statusLabel }}
+              </span>
+            </td>
 
-              <td class="text-right">
-                <div class="admin-banners__actions-group" (click)="$event.stopPropagation()">
-                  <button
-                    type="button"
-                    class="admin-banners__icon-btn"
-                    title="Chỉnh sửa banner"
-                    (click)="openEditModal(b)">
-                    <span class="material-symbols-outlined text-[17px]" aria-hidden="true">edit</span>
-                  </button>
+            <td class="text-right">
+              <div class="admin-banners__actions-group" (click)="$event.stopPropagation()">
+                <button type="button" class="admin-banners__icon-btn" title="Chỉnh sửa banner"
+                  (click)="openEditModal(b)">
+                  <span class="material-symbols-outlined text-[17px]" aria-hidden="true">edit</span>
+                </button>
 
-                  <button
-                    type="button"
-                    class="admin-banners__icon-btn"
-                    [title]="b.isActive ? 'Tạm tắt hiển thị' : 'Bật hiển thị banner'"
-                    (click)="toggleBannerActive(b, $event)">
-                    <span class="material-symbols-outlined text-[17px]" aria-hidden="true">
-                      {{ b.isActive ? 'visibility_off' : 'visibility' }}
-                    </span>
-                  </button>
-                </div>
-              </td>
-            </tr>
+                <button type="button" class="admin-banners__icon-btn"
+                  [title]="b.isActive ? 'Tạm tắt hiển thị' : 'Bật hiển thị banner'"
+                  (click)="toggleBannerActive(b, $event)">
+                  <span class="material-symbols-outlined text-[17px]" aria-hidden="true">
+                    {{ b.isActive ? 'visibility_off' : 'visibility' }}
+                  </span>
+                </button>
+              </div>
+            </td>
+          </tr>
           } @empty {
-            <tr>
-              <td colspan="5" class="admin-banners__empty-cell">
-                <span class="material-symbols-outlined text-[32px]" aria-hidden="true">view_carousel</span>
-                <p>Chưa có banner nào phù hợp với bộ lọc hiện tại.</p>
-              </td>
-            </tr>
+          <tr>
+            <td colspan="5" class="admin-banners__empty-cell">
+              <span class="material-symbols-outlined text-[32px]" aria-hidden="true">view_carousel</span>
+              <p>Chưa có banner nào phù hợp với bộ lọc hiện tại.</p>
+            </td>
+          </tr>
           }
         </tbody>
       </table>
     </div>
 
     <div class="admin-banners__pagination-wrap">
-      <app-pagination
-        [currentPage]="currentPage()"
-        [totalItems]="filteredBanners().length"
-        [pageSize]="pageSize()"
+      <app-pagination [currentPage]="currentPage()" [totalItems]="filteredBanners().length" [pageSize]="pageSize()"
         (pageChange)="currentPage.set($event)">
       </app-pagination>
     </div>
@@ -244,138 +211,129 @@
 
   <!-- 5. CREATE / EDIT BANNER MODAL (Sticky Header & Sticky Footer) -->
   @if (isModalOpen()) {
-    <div class="admin-banners__modal-backdrop" (click)="closeModal()" role="presentation">
-      <aside
-        class="admin-banners__modal"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="bannerModalTitle"
-        (click)="$event.stopPropagation()">
-        <header class="admin-banners__modal-header">
-          <div>
-            <span class="admin-banners__modal-eyebrow font-label">
-              {{ editingBannerId() ? 'CHỈNH SỬA CHIẾN DỊCH' : 'TẠO BANNER MỚI' }}
-            </span>
-            <h2 id="bannerModalTitle" class="admin-banners__modal-title font-headline">
-              {{ editingBannerId() ? 'Cập Nhật Banner Quảng Cáo' : 'Thêm Banner Quảng Cáo' }}
-            </h2>
-          </div>
-          <button type="button" class="admin-banners__modal-close" (click)="closeModal()" aria-label="Đóng">
-            <span class="material-symbols-outlined" aria-hidden="true">close</span>
-          </button>
-        </header>
+  <div class="admin-banners__modal-backdrop" (click)="closeModal()" role="presentation">
+    <aside class="admin-banners__modal" role="dialog" aria-modal="true" aria-labelledby="bannerModalTitle"
+      (click)="$event.stopPropagation()">
+      <header class="admin-banners__modal-header">
+        <div>
+          <span class="admin-banners__modal-eyebrow font-label">
+            {{ editingBannerId() ? 'CHỈNH SỬA CHIẾN DỊCH' : 'TẠO BANNER MỚI' }}
+          </span>
+          <h2 id="bannerModalTitle" class="admin-banners__modal-title font-headline">
+            {{ editingBannerId() ? 'Cập Nhật Banner Quảng Cáo' : 'Thêm Banner Quảng Cáo' }}
+          </h2>
+        </div>
+        <button type="button" class="admin-banners__modal-close" (click)="closeModal()" aria-label="Đóng">
+          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        </button>
+      </header>
 
-        <form class="admin-banners__modal-form" [formGroup]="bannerForm" (ngSubmit)="submitBannerForm()">
-          <div class="admin-banners__modal-body">
-            <!-- Live Banner Preview -->
-            <div class="admin-banners__preview-box">
-              @if (formPreview().image) {
-                <img
-                  [src]="formPreview().image"
-                  [alt]="formPreview().title || 'Xem trước banner'"
-                  class="admin-banners__preview-img" />
-              } @else {
-                <div class="admin-banners__preview-empty">
-                  <span class="material-symbols-outlined text-[28px]" aria-hidden="true">image</span>
-                  <span>Xem trước ảnh banner sẽ hiển thị tại đây</span>
-                </div>
-              }
-              <div class="admin-banners__preview-overlay">
-                <span class="admin-banners__preview-pos">BANNER TRANG CHỦ</span>
-                <strong class="admin-banners__preview-title font-headline">
-                  {{ formPreview().title || 'Tiêu đề banner chiến dịch' }}
-                </strong>
-              </div>
+      <form class="admin-banners__modal-form" [formGroup]="bannerForm" (ngSubmit)="submitBannerForm()">
+        <div class="admin-banners__modal-body">
+          <!-- Live Banner Preview -->
+          <div class="admin-banners__preview-box">
+            @if (formPreview().image) {
+            <img [src]="formPreview().image" [alt]="formPreview().title || 'Xem trước banner'"
+              class="admin-banners__preview-img" />
+            } @else {
+            <div class="admin-banners__preview-empty">
+              <span class="material-symbols-outlined text-[28px]" aria-hidden="true">image</span>
+              <span>Xem trước ảnh banner sẽ hiển thị tại đây</span>
             </div>
-
-            @if (formError()) {
-              <div class="admin-banners__form-error" role="alert">{{ formError() }}</div>
             }
-
-            <div class="admin-banners__field">
-              <label for="bnrTitle">Tên Banner / Chữ thay thế (Alt) *</label>
-              <input
-                id="bnrTitle"
-                type="text"
-                placeholder="VD: Bộ Sưu Tập Nước Hoa Mùa Đông 2026"
-                formControlName="title" />
+            <div class="admin-banners__preview-overlay">
+              <span class="admin-banners__preview-pos">BANNER TRANG CHỦ</span>
+              <strong class="admin-banners__preview-title font-headline">
+                {{ formPreview().title || 'Tiêu đề banner chiến dịch' }}
+              </strong>
             </div>
-
-            <div class="admin-banners__field">
-              <label for="bnrImage">Hình Ảnh Banner (Dán URL hoặc tải từ máy ≤ 2MB) *</label>
-              <div class="admin-banners__image-row">
-                <input
-                  id="bnrImage"
-                  type="text"
-                  placeholder="/images/localized/... hoặc https://..."
-                  formControlName="image" />
-                <label class="admin-banners__upload-btn font-label" title="Tải ảnh JPG/PNG/WebP tối đa 2MB">
-                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">upload</span>
-                  <span>Tải Ảnh</span>
-                  <input
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    hidden
-                    (change)="onBannerFileSelected($event)" />
-                </label>
-              </div>
-              @if (uploadError()) {
-                <span class="admin-banners__upload-error">{{ uploadError() }}</span>
-              }
-            </div>
-
-            <div class="admin-banners__field-row">
-              <div class="admin-banners__field">
-                <label for="bnrLink">Đường Dẫn Đích Khi Bấm Vào</label>
-                <select id="bnrLink" formControlName="linkUrl">
-                  @for (opt of targetLinkOptions(); track opt.value) {
-                    <option [value]="opt.value">{{ opt.label }}</option>
-                  }
-                </select>
-              </div>
-
-              <div class="admin-banners__field">
-                <label for="bnrSort">Thứ Tự Hiển Thị (nhỏ hiện trước)</label>
-                <input id="bnrSort" type="number" min="0" class="font-mono" formControlName="sortOrder" />
-              </div>
-            </div>
-
-            <div class="admin-banners__field-row">
-              <div class="admin-banners__field">
-                <label for="bnrStart">Ngày Bắt Đầu (để trống = chạy ngay)</label>
-                <input id="bnrStart" type="date" class="font-mono" formControlName="startDate" />
-              </div>
-
-              <div class="admin-banners__field">
-                <label for="bnrEnd">Ngày Kết Thúc (để trống = không hết hạn)</label>
-                <input id="bnrEnd" type="date" class="font-mono" formControlName="endDate" />
-              </div>
-            </div>
-
-            <label class="admin-banners__switch-row">
-              <input type="checkbox" formControlName="isActive" />
-              <span>Bật hiển thị banner trên website ngay sau khi lưu</span>
-            </label>
           </div>
 
-          <footer class="admin-banners__modal-footer">
-            <button type="button" class="admin-banners__btn-secondary" (click)="closeModal()">
-              Hủy Bỏ
-            </button>
-            <button type="submit" class="admin-banners__btn-primary" [disabled]="isSaving()">
-              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">save</span>
-              <span>{{ isSaving() ? 'Đang Lưu...' : (editingBannerId() ? 'Lưu Thay Đổi' : 'Tạo Banner') }}</span>
-            </button>
-          </footer>
-        </form>
-      </aside>
-    </div>
+          @if (formError()) {
+          <div class="admin-banners__form-error" role="alert">{{ formError() }}</div>
+          }
+
+          <div class="admin-banners__field">
+            <label for="bnrTitle">Tên Banner / Chữ thay thế (Alt) *</label>
+            <input id="bnrTitle" type="text" placeholder="VD: Bộ Sưu Tập Nước Hoa Mùa Đông 2026"
+              formControlName="title" />
+          </div>
+
+          <div class="admin-banners__field">
+            <label for="bnrImage">Hình Ảnh Banner (Dán URL hoặc tải từ máy ≤ 2MB) *</label>
+            <div class="admin-banners__image-row">
+              <input id="bnrImage" type="text" placeholder="/images/localized/... hoặc https://..."
+                formControlName="image" (focus)="$any($event.target).select()" (paste)="onBannerImagePaste($event)" />
+              @if (formPreview().image) {
+              <button type="button" class="admin-banners__btn-secondary" title="Xóa đường dẫn ảnh hiện tại"
+                (click)="clearBannerImage()">
+                Xóa link
+              </button>
+              }
+              <label class="admin-banners__upload-btn font-label" title="Tải ảnh JPG/PNG/WebP tối đa 2MB">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">upload</span>
+                <span>Tải Ảnh</span>
+                <input type="file" accept="image/jpeg,image/png,image/webp" hidden
+                  (change)="onBannerFileSelected($event)" />
+              </label>
+            </div>
+            @if (uploadError()) {
+            <span class="admin-banners__upload-error">{{ uploadError() }}</span>
+            }
+          </div>
+
+          <div class="admin-banners__field-row">
+            <div class="admin-banners__field">
+              <label for="bnrLink">Đường Dẫn Đích Khi Bấm Vào</label>
+              <select id="bnrLink" formControlName="linkUrl">
+                @for (opt of targetLinkOptions(); track opt.value) {
+                <option [value]="opt.value">{{ opt.label }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="admin-banners__field">
+              <label for="bnrSort">Thứ Tự Hiển Thị (nhỏ hiện trước)</label>
+              <input id="bnrSort" type="number" min="0" class="font-mono" formControlName="sortOrder" />
+            </div>
+          </div>
+
+          <div class="admin-banners__field-row">
+            <div class="admin-banners__field">
+              <label for="bnrStart">Ngày Bắt Đầu (để trống = chạy ngay)</label>
+              <input id="bnrStart" type="date" class="font-mono" formControlName="startDate" />
+            </div>
+
+            <div class="admin-banners__field">
+              <label for="bnrEnd">Ngày Kết Thúc (để trống = không hết hạn)</label>
+              <input id="bnrEnd" type="date" class="font-mono" formControlName="endDate" />
+            </div>
+          </div>
+
+          <label class="admin-banners__switch-row">
+            <input type="checkbox" formControlName="isActive" />
+            <span>Bật hiển thị banner trên website ngay sau khi lưu</span>
+          </label>
+        </div>
+
+        <footer class="admin-banners__modal-footer">
+          <button type="button" class="admin-banners__btn-secondary" (click)="closeModal()">
+            Hủy Bỏ
+          </button>
+          <button type="submit" class="admin-banners__btn-primary" [disabled]="isSaving()">
+            <span class="material-symbols-outlined text-[17px]" aria-hidden="true">save</span>
+            <span>{{ isSaving() ? 'Đang Lưu...' : (editingBannerId() ? 'Lưu Thay Đổi' : 'Tạo Banner') }}</span>
+          </button>
+        </footer>
+      </form>
+    </aside>
+  </div>
   }
 
   @if (toastMessage()) {
-    <div class="admin-banners__toast" role="status" aria-live="polite">
-      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check_circle</span>
-      <span>{{ toastMessage() }}</span>
-    </div>
+  <div class="admin-banners__toast" role="status" aria-live="polite">
+    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check_circle</span>
+    <span>{{ toastMessage() }}</span>
+  </div>
   }
 </div>

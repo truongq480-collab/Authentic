@@ -308,6 +308,24 @@ export class BannersComponent implements OnInit {
     }
   }
 
+  clearBannerImage(): void {
+    this.bannerForm.controls.image.setValue('');
+    this.uploadError.set(null);
+  }
+
+  /**
+   * Khi Admin dán URL ảnh mới (https://... hoặc /images/...), tự động thay thế toàn bộ giá trị cũ
+   * để tránh bị nối chuỗi `/images/cu.jpghttps://moi...`.
+   */
+  onBannerImagePaste(event: ClipboardEvent): void {
+    const pasted = event.clipboardData?.getData('text')?.trim() || '';
+    if (/^(https?:\/\/|\/images\/|data:image\/)/i.test(pasted)) {
+      event.preventDefault();
+      this.bannerForm.controls.image.setValue(pasted);
+      this.uploadError.set(null);
+    }
+  }
+
   onBannerFileSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
