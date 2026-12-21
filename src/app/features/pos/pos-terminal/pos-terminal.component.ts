@@ -96,28 +96,46 @@ export class PosTerminalComponent implements OnInit, OnDestroy {
 
   // --- CATALOG & 1-ROW FILTER STATE (100% REAL MONGODB) ---
   readonly perfumes = signal<PosPerfumeCard[]>([]);
+  readonly activeCatalogTab = signal<'perfumes' | 'coffret'>('perfumes');
   readonly isLoadingCatalog = signal<boolean>(false);
   readonly searchKeyword = signal<string>('');
   readonly selectedType = signal<PosProductTypeFilter>('all');
   readonly selectedBrand = signal<string>('all');
   readonly selectedScent = signal<string>('all');
 
-  /** Danh sách thương hiệu nạp động từ bảng `brands` + danh sách sản phẩm */
+  /** Tách bạch Nước hoa lẻ và Bộ Quà Tặng Discovery (CAT-COFFRET) */
+  readonly perfumeCatalogItems = computed<PosPerfumeCard[]>(() =>
+    this.perfumes().filter((p) => p.categoryId !== 'CAT-COFFRET' && !p.isAccessory)
+  );
+
+  readonly coffretCatalogItems = computed<PosPerfumeCard[]>(() =>
+    this.perfumes().filter((p) => p.categoryId === 'CAT-COFFRET')
+  );
+
+  readonly activeCatalogItems = computed<PosPerfumeCard[]>(() =>
+    this.activeCatalogTab() === 'coffret' ? this.coffretCatalogItems() : this.perfumeCatalogItems()
+  );
+
+  setCatalogTab(tab: 'perfumes' | 'coffret'): void {
+    if (this.activeCatalogTab() === tab) return;
+    this.activeCatalogTab.set(tab);
+    this.selectedBrand.set('all');
+    this.selectedScent.set('all');
+  }
+
+  /** Danh sách thương hiệu nạp động theo tab đang chọn */
   readonly availableBrands = computed<string[]>(() => {
     const set = new Set<string>();
-    for (const b of this.apiService.brands()) {
-      if (b.isActive !== false && b.name) set.add(b.name.trim());
-    }
-    for (const p of this.perfumes()) {
+    for (const p of this.activeCatalogItems()) {
       if (p.brand) set.add(p.brand.trim());
     }
     return Array.from(set).sort((a, b) => a.localeCompare(b));
   });
 
-  /** Danh sách nhóm hương nạp động từ dữ liệu sản phẩm MongoDB */
+  /** Danh sách nhóm hương nạp động theo tab đang chọn */
   readonly availableScents = computed<string[]>(() => {
     const set = new Set<string>();
-    for (const p of this.perfumes()) {
+    for (const p of this.activeCatalogItems()) {
       for (const fam of p.scentFamilies) {
         if (fam) set.add(fam);
       }
@@ -131,7 +149,7 @@ export class PosTerminalComponent implements OnInit, OnDestroy {
     const brand = this.selectedBrand().toLowerCase();
     const scent = this.selectedScent().toLowerCase();
 
-    return this.perfumes().filter((p) => {
+    return this.activeCatalogItems().filter((p) => {
       if (type === 'decant' && !p.variants.some((v) => v.isDecant)) return false;
       if (type === 'fullbox' && (p.isAccessory || !p.variants.some((v) => v.isFull))) return false;
       if (type === 'accessory' && !p.isAccessory) return false;

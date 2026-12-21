@@ -6,8 +6,8 @@
     <!-- Trái: Logo thương hiệu + Tên hệ thống -->
     <div class="pos-header__brand">
       <div class="pos-header__logo">
-        <img ngSrc="/images/localized/asset-3e62effe96.png" alt="Logo Authentic" class="pos-header__logo-img"
-          width="36" height="36" priority />
+        <img ngSrc="/images/localized/asset-3e62effe96.png" alt="Logo Authentic" class="pos-header__logo-img" width="36"
+          height="36" priority />
       </div>
       <div class="pos-header__brand-info">
         <span class="pos-header__brand-title">Authentic</span>
@@ -85,6 +85,27 @@
   <main class="pos-workspace">
     <!-- ==================== B. CỘT TRÁI (75%): SẢN PHẨM ==================== -->
     <section class="pos-catalog" aria-label="Danh mục nước hoa và tồn kho">
+      <!-- B0. Tabs tách bạch Nước Hoa & Bộ Quà Tặng Discovery -->
+      <nav class="pos-catalog-tabs" role="tablist" aria-label="Phân nhóm sản phẩm bán tại quầy">
+        <button type="button" role="tab" class="pos-catalog-tabs__btn"
+          [class.pos-catalog-tabs__btn--active]="activeCatalogTab() === 'perfumes'"
+          [attr.aria-selected]="activeCatalogTab() === 'perfumes'"
+          (click)="setCatalogTab('perfumes')">
+          <span class="material-symbols-outlined" aria-hidden="true">liquor</span>
+          <span>Nước Hoa</span>
+          <span class="pos-catalog-tabs__count">{{ perfumeCatalogItems().length }}</span>
+        </button>
+
+        <button type="button" role="tab" class="pos-catalog-tabs__btn"
+          [class.pos-catalog-tabs__btn--active]="activeCatalogTab() === 'coffret'"
+          [attr.aria-selected]="activeCatalogTab() === 'coffret'"
+          (click)="setCatalogTab('coffret')">
+          <span class="material-symbols-outlined" aria-hidden="true">redeem</span>
+          <span>Bộ Quà Tặng Discovery</span>
+          <span class="pos-catalog-tabs__count">{{ coffretCatalogItems().length }}</span>
+        </button>
+      </nav>
+
       <!-- B1. Thanh lọc nhanh 1 hàng duy nhất theo Thương hiệu & Nhóm hương -->
       <div class="pos-filter-bar">
         <div class="pos-filter-bar__pills" role="tablist" aria-label="Lọc theo thương hiệu">
@@ -92,7 +113,7 @@
             [class.pos-filter-pill--active]="selectedBrand() === 'all'" [attr.aria-selected]="selectedBrand() === 'all'"
             (click)="selectedBrand.set('all')">
             <span>Tất cả</span>
-            <span class="pos-filter-pill__count">({{ perfumes().length }})</span>
+            <span class="pos-filter-pill__count">({{ activeCatalogItems().length }})</span>
           </button>
 
           @for (b of availableBrands(); track b) {
@@ -104,6 +125,7 @@
           }
         </div>
 
+        @if (activeCatalogTab() === 'perfumes') {
         <div class="pos-filter-bar__selects">
           <select class="pos-filter-select" aria-label="Lọc theo nhóm hương" [ngModel]="selectedScent()"
             (ngModelChange)="selectedScent.set($event)">
@@ -113,15 +135,12 @@
             }
           </select>
         </div>
+        }
       </div>
 
       <!-- B2. Lưới sản phẩm cuộn độc lập (3 cột) -->
       <div class="pos-catalog__body">
         <div class="pos-catalog__meta-row">
-          <span>
-            Hiển thị <strong>{{ filteredPerfumes().length }}</strong> sản phẩm thật từ MongoDB · Bấm vào sản phẩm để
-            <strong>chọn biến thể dung tích</strong>
-          </span>
         </div>
 
         @if (isLoadingCatalog() && perfumes().length === 0) {
@@ -132,12 +151,9 @@
         } @else {
         <div class="pos-grid">
           @for (perfume of filteredPerfumes(); track perfume.id) {
-          <article class="pos-card pos-card--clickable"
-            [class.pos-card--out]="perfume.totalStock === 0"
-            role="button" tabindex="0"
-            [attr.aria-label]="'Chọn biến thể dung tích cho ' + perfume.name"
-            (click)="openVariantPicker(perfume)"
-            (keydown.enter)="openVariantPicker(perfume)">
+          <article class="pos-card pos-card--clickable" [class.pos-card--out]="perfume.totalStock === 0" role="button"
+            tabindex="0" [attr.aria-label]="'Chọn biến thể dung tích cho ' + perfume.name"
+            (click)="openVariantPicker(perfume)" (keydown.enter)="openVariantPicker(perfume)">
             <div class="pos-card__top">
               <div class="pos-card__media">
                 @if (perfume.image) {
@@ -619,8 +635,8 @@
   <!-- ======================================================================= -->
   @if (selectedPerfumeForVariant(); as picked) {
   <div class="pos-modal-backdrop" (click)="closeVariantPicker()">
-    <section class="pos-modal pos-variant-modal" role="dialog" aria-modal="true"
-      aria-labelledby="variantPickerTitle" (click)="$event.stopPropagation()">
+    <section class="pos-modal pos-variant-modal" role="dialog" aria-modal="true" aria-labelledby="variantPickerTitle"
+      (click)="$event.stopPropagation()">
       <header class="pos-modal__header">
         <div class="pos-variant-modal__head-info">
           <div class="pos-variant-modal__thumb">
@@ -645,17 +661,13 @@
 
         <div class="pos-variant-modal__grid">
           @for (v of picked.variants; track v.variantId) {
-          <button type="button" class="pos-variant-option"
-            [class.pos-variant-option--fullbox]="v.isFull"
-            [class.pos-variant-option--low]="v.stock > 0 && v.stock <= 3"
-            [class.pos-variant-option--out]="v.stock <= 0"
-            [disabled]="v.stock <= 0"
-            (click)="selectVariantFromPopup(picked, v)">
+          <button type="button" class="pos-variant-option" [class.pos-variant-option--fullbox]="v.isFull"
+            [class.pos-variant-option--low]="v.stock > 0 && v.stock <= 3" [class.pos-variant-option--out]="v.stock <= 0"
+            [disabled]="v.stock <= 0" (click)="selectVariantFromPopup(picked, v)">
             <div class="pos-variant-option__top">
               <strong class="pos-variant-option__vol">{{ v.volumeLabel }}</strong>
               <span class="pos-variant-option__stock">
-                {{ v.stock <= 0 ? 'Hết hàng' : 'Còn ' + v.stock }}
-              </span>
+                {{ v.stock <= 0 ? 'Hết hàng' : 'Còn ' + v.stock }} </span>
             </div>
             <div class="pos-variant-option__bottom">
               <span class="pos-variant-option__sku">{{ v.sku }}</span>
