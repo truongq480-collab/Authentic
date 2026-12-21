@@ -5,11 +5,9 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import jwt from 'jsonwebtoken';
-import bcrypt from 'bcryptjs';
 import { AuthService } from './auth.service';
 import { AuthJwtPayload } from '../middlewares/auth.middleware';
-import { OtpVerificationModel, UserModel } from '../models';
-import { smsService } from './sms.service';
+import { UserModel } from '../models';
 
 describe('AuthService', () => {
   const service = new AuthService();
@@ -134,73 +132,5 @@ describe('AuthService', () => {
         password: 'Password@123',
       })
     ).rejects.toThrow('Email này đã tồn tại');
-  });
-
-  it('phải gửi mã OTP về đúng số điện thoại đã chuẩn hóa và chặn gửi lại trước 60 giây', async () => {
-    vi.spyOn(UserModel, 'findOne').mockResolvedValue(null);
-    vi.spyOn(OtpVerificationModel, 'findOne').mockResolvedValueOnce(null);
-    vi.spyOn(OtpVerificationModel, 'findOneAndUpdate').mockResolvedValue({} as any);
-    const smsSpy = vi.spyOn(smsService, 'sendOtp').mockResolvedValue({
-      provider: 'mock',
-      delivered: true,
-      devOtpPreview: '123456',
-    });
-
-    const result = await service.sendRegisterOtp('+84 918 345 678', 'newuser@authentic.vn');
-    expect(result.phone).toBe('0918345678');
-    expect(result.maskedPhone).toBe('0918 ••• 678');
-    expect(smsSpy).toHaveBeenCalledWith('0918345678', expect.stringMatching(/^\d{6}$/), 180);
-
-    // Thử gửi lại ngay khi còn cooldown 60s
-    vi.spyOn(OtpVerificationModel, 'findOne').mockResolvedValueOnce({
-      resendAvailableAt: new Date(Date.now() + 45_000),
-    } as any);
-    await expect(service.sendRegisterOtp('0918345678')).rejects.toThrow('Vui lòng đợi');
-  });
-
-  it('phải xác thực đúng OTP 6 số, từ chối khi sai/hết hạn và chỉ cho phép đăng ký khớp SĐT', async () => {
-    const validHash = await bcrypt.hash('654321', 6);
-
-    // Sai OTP -> tăng attempts
-    vi.spyOn(OtpVerificationModel, 'findOne').mockResolvedValueOnce({
-      _id: 'otp-1',
-      phone: '0918345678',
-      otpHash: validHash,
-      attempts: 0,
-      maxAttempts: 5,
-      expiresAt: new Date(Date.now() + 120_000),
-    } as any);
-    const updateSpy = vi.spyOn(OtpVerificationModel, 'updateOne').mockResolvedValue({} as any);
-
-    await expect(service.verifyRegisterOtp('0918345678', '000000')).rejects.toThrow(
-      'Mã OTP không chính xác (còn 4 lần thử).'
-    );
-    expect(updateSpy).toHaveBeenCalled();
-
-    // Đúng OTP -> xóa bản ghi OTP và cấp token khớp SĐT
-    vi.spyOn(OtpVerificationModel, 'findOne').mockResolvedValueOnce({
-      _id: 'otp-1',
-      phone: '0918345678',
-      otpHash: validHash,
-      attempts: 1,
-      maxAttempts: 5,
-      expiresAt: new Date(Date.now() + 120_000),
-    } as any);
-    vi.spyOn(OtpVerificationModel, 'deleteOne').mockResolvedValue({} as any);
-
-    const verified = await service.verifyRegisterOtp('0918345678', '654321');
-    expect(verified.phone).toBe('0918345678');
-    expect(verified.otpVerificationToken).toBeTruthy();
-
-    // Đăng ký bằng SĐT khác với SĐT đã verify OTP -> bị chặn
-    await expect(
-      service.register({
-        name: 'Người Dùng Test',
-        email: 'khac@authentic.vn',
-        phone: '0909111222',
-        password: 'Password@123',
-        otpVerificationToken: verified.otpVerificationToken,
-      })
-    ).rejects.toThrow('Số điện thoại đăng ký không khớp với số đã xác thực OTP.');
   });
 });

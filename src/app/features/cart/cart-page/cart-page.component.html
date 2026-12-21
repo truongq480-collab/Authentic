@@ -167,15 +167,12 @@
                     <div class="cart-qty-stepper">
                       <button type="button" class="cart-qty-stepper__btn"
                         [class.cart-qty-stepper__btn--locked]="item.quantity <= 1"
-                        [attr.aria-disabled]="item.quantity <= 1 ? 'true' : null"
-                        (click)="decreaseQty(item)"
+                        [attr.aria-disabled]="item.quantity <= 1 ? 'true' : null" (click)="decreaseQty(item)"
                         aria-label="Giảm số lượng">
                         &minus;
                       </button>
-                      <input type="text" inputmode="numeric" pattern="[0-9]*"
-                        class="cart-qty-stepper__input"
-                        [value]="item.quantity"
-                        (change)="onQuantityInputCommit(item, $event)"
+                      <input type="text" inputmode="numeric" pattern="[0-9]*" class="cart-qty-stepper__input"
+                        [value]="item.quantity" (change)="onQuantityInputCommit(item, $event)"
                         (keydown.enter)="onQuantityInputCommit(item, $event)"
                         [attr.aria-label]="'Số lượng ' + item.product.name + ' (' + getSelectedVariantLabel(item) + ')'" />
                       <button type="button" class="cart-qty-stepper__btn" (click)="increaseQty(item)"
@@ -314,7 +311,7 @@
       </div>
       <h1 class="cart-empty-state__title">Giỏ hàng của quý khách đang trống</h1>
       <p class="cart-empty-state__desc">
-        Khám phá bộ sưu tập nước hoa Niche chính hãng và các ống chiết vô trùng y khoa tại Authentic Atelier.
+        Khám phá bộ sưu tập nước hoa chính hãng tại Authentic.
       </p>
       <div class="cart-empty-state__actions">
         <a routerLink="/products" class="cart-empty-state__btn-shop">

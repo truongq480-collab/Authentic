@@ -18,18 +18,17 @@ export const authGuard: CanActivateFn = (_route, state) => {
   }
 
   const isCheckout = state.url.includes('checkout');
-  const isCart = state.url.startsWith('/cart');
   const message = isCheckout
-    ? 'Vui lòng đăng nhập tài khoản để tiến hành thanh toán đơn hàng.'
-    : isCart
-      ? 'Vui lòng đăng nhập tài khoản để xem và thao tác với giỏ hàng.'
-      : 'Vui lòng đăng nhập tài khoản để tiếp tục.';
+    ? 'Quý khách vui lòng đăng nhập tài khoản để tiến hành thanh toán đơn hàng (Theo chuẩn ERD Bảng 3.3)!'
+    : 'Quý khách vui lòng đăng nhập để truy cập không gian cá nhân Salon Privé!';
 
-  // Thông báo và mở Modal Đăng nhập
+  // Thông báo trang trọng và mở Auth Modal
   authService.showToast(message, 'info');
   authService.openLogin();
 
-  return router.createUrlTree(['/'], {
+  // Điều hướng: Nếu checkout thì về /cart, còn lại về trang chủ
+  const fallbackUrl = isCheckout ? '/cart' : '/';
+  return router.createUrlTree([fallbackUrl], {
     queryParams: { returnUrl: state.url },
   });
 };

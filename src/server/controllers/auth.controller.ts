@@ -27,42 +27,6 @@ export class AuthController {
   }
 
   /**
-   * Gửi mã OTP xác thực SĐT khi đăng ký
-   * POST /api/v1/auth/register/send-otp
-   */
-  async sendRegisterOtp(req: Request, res: Response, next: NextFunction): Promise<void> {
-    try {
-      const { phone, email } = req.body as { phone: string; email?: string };
-      const result = await authService.sendRegisterOtp(phone, email);
-
-      res.status(200).json({
-        success: true,
-        data: result,
-      });
-    } catch (error) {
-      next(error);
-    }
-  }
-
-  /**
-   * Xác thực mã OTP 6 chữ số khi đăng ký
-   * POST /api/v1/auth/register/verify-otp
-   */
-  async verifyRegisterOtp(req: Request, res: Response, next: NextFunction): Promise<void> {
-    try {
-      const { phone, otpCode } = req.body as { phone: string; otpCode: string };
-      const result = await authService.verifyRegisterOtp(phone, otpCode);
-
-      res.status(200).json({
-        success: true,
-        data: result,
-      });
-    } catch (error) {
-      next(error);
-    }
-  }
-
-  /**
    * Đăng ký hội viên mới
    * POST /api/v1/auth/register
    */

@@ -13,27 +13,12 @@ export const loginSchema = z.object({
   }),
 });
 
-export const sendRegisterOtpSchema = z.object({
-  body: z.object({
-    phone: z.string().min(9, 'Số điện thoại phải từ 9 chữ số trở lên'),
-    email: z.string().email('Địa chỉ email không hợp lệ').optional(),
-  }),
-});
-
-export const verifyRegisterOtpSchema = z.object({
-  body: z.object({
-    phone: z.string().min(9, 'Số điện thoại không hợp lệ'),
-    otpCode: z.string().regex(/^\d{6}$/, 'Mã OTP phải gồm đúng 6 chữ số'),
-  }),
-});
-
 export const registerSchema = z.object({
   body: z.object({
     name: z.string().min(2, 'Họ và tên phải có tối thiểu 2 ký tự'),
     email: z.string().email('Địa chỉ email không hợp lệ'),
     phone: z.string().min(9, 'Số điện thoại phải từ 9 chữ số trở lên'),
     password: z.string().min(6, 'Mật khẩu bảo mật phải từ 6 ký tự trở lên'),
-    otpVerificationToken: z.string().min(10, 'Vui lòng xác thực mã OTP số điện thoại trước khi đăng ký'),
     birthday: z.string().optional(),
     gender: z.enum(['female', 'male', 'other']).optional(),
     agreedToTerms: z.boolean().optional(),

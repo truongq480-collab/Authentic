@@ -445,12 +445,12 @@
     cursor: pointer;
     z-index: 2;
 
-    &:focus-visible + .cart-checkbox__box {
+    &:focus-visible+.cart-checkbox__box {
       outline: 2px solid $color-primary;
       outline-offset: 2px;
     }
 
-    &:checked + .cart-checkbox__box {
+    &:checked+.cart-checkbox__box {
       background-color: $color-primary;
       border-color: $color-primary;
 
@@ -460,7 +460,7 @@
       }
     }
 
-    &:indeterminate + .cart-checkbox__box {
+    &:indeterminate+.cart-checkbox__box {
       background-color: $color-primary;
       border-color: $color-primary;
 
@@ -751,8 +751,8 @@
     }
 
     &__input {
-      width: 28px;
-      height: 28px;
+      width: 22px;
+      height: 22px;
       padding: 0;
       border: 1px solid rgba(20, 18, 16, 0.18);
       border-radius: 4px;
@@ -779,6 +779,7 @@
     opacity: 0;
     transform: translateY(-4px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -1662,6 +1663,7 @@
     &::-webkit-scrollbar {
       height: 3px;
     }
+
     &::-webkit-scrollbar-thumb {
       background: rgba(20, 18, 16, 0.15);
     }
@@ -2386,8 +2388,13 @@
 }
 
 @keyframes voucherBackdropFade {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes voucherModalEnter {
@@ -2395,6 +2402,7 @@
     opacity: 0;
     transform: translateY(14px) scale(0.98);
   }
+
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
@@ -2485,6 +2493,7 @@
     opacity: 0;
     transform: translateY(16px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
