@@ -572,7 +572,8 @@ export class DashboardComponent implements OnInit {
   }
 
   /**
-   * Cụm Vận Hành Cột Phải: Danh sách Đơn hàng mới nhất từ bảng `orders` & `order_details` (ERD Bảng 3.3 & 3.4)
+   * Cụm Vận Hành Cột Phải: Danh sách Đơn hàng cần xử lý từ bảng `orders` & `order_details` (ERD Bảng 3.3 & 3.4).
+   * Tự động loại bỏ các đơn đã hoàn tất (`COMPLETED`) hoặc đã hủy (`CANCELLED`).
    */
   readonly recentOrderTasks = computed<RecentOrderTask[]>(() => {
     const orders = this.filterOrdersByTimeRange(
@@ -581,16 +582,20 @@ export class DashboardComponent implements OnInit {
     );
     const confirmedIds = this.confirmedOrderIds();
 
+    const activeOrders = orders.filter((o) => {
+      const raw = confirmedIds.includes(o.id) ? 'CONFIRMED' : (o.status as string);
+      return raw !== 'COMPLETED' && raw !== 'CANCELLED';
+    });
+
     const getPriority = (o: Order): number => {
       const raw = confirmedIds.includes(o.id) ? 'CONFIRMED' : (o.status as string);
       if (raw === 'PENDING' || raw === 'PENDING_DECANT') return 0;
       if (raw === 'CONFIRMED' || raw === 'DECANTING') return 1;
       if (raw === 'SHIPPING' || raw === 'DECANTED_COMPLETED') return 2;
-      if (raw === 'COMPLETED') return 3;
-      return 4;
+      return 3;
     };
 
-    const prioritized = [...orders].sort((a, b) => {
+    const prioritized = [...activeOrders].sort((a, b) => {
       const pDiff = getPriority(a) - getPriority(b);
       if (pDiff !== 0) return pDiff;
       const ta = a.createdAt ? new Date(a.createdAt).getTime() : 0;
