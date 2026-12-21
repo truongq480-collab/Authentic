@@ -5,6 +5,7 @@
 
 import { BrandModel, IBrand } from '../models';
 import { AppError } from '../middlewares/error.middleware';
+import { normalizeImageForStorage } from '../utils/media.util';
 
 function slugifyVietnamese(text: string): string {
   return text
@@ -52,8 +53,8 @@ export class BrandService {
       country: (data.country || 'Pháp').trim(),
       foundedYear: data.foundedYear,
       description: (data.description || `Nhà hương Niche ${name}`).trim(),
-      logo: (data.logo || 'assets/images/default-brand.png').trim(),
-      banner: data.banner,
+      logo: normalizeImageForStorage(data.logo || '', 'brands') || 'assets/images/default-brand.png',
+      banner: data.banner ? normalizeImageForStorage(data.banner, 'brands') : undefined,
       story: data.story,
       isActive: data.isActive !== false,
     });
@@ -71,7 +72,8 @@ export class BrandService {
     if (data.country !== undefined) brand.country = data.country.trim() || 'Quốc tế';
     if (data.foundedYear !== undefined) brand.foundedYear = data.foundedYear;
     if (data.description !== undefined) brand.description = data.description.trim();
-    if (data.logo !== undefined && data.logo.trim()) brand.logo = data.logo.trim();
+    if (data.logo !== undefined) brand.logo = normalizeImageForStorage(data.logo, 'brands');
+    if (data.banner !== undefined) brand.banner = normalizeImageForStorage(data.banner, 'brands');
     if (data.isActive !== undefined) brand.isActive = data.isActive;
 
     await brand.save();

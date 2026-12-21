@@ -395,6 +395,7 @@ export class CategoriesAndNotesComponent implements OnInit {
   readonly formCategoryDescription = signal<string>('');
   readonly formCategoryImage = signal<string>('');
   readonly categoryUploadError = signal<string | null>(null);
+  readonly brandUploadError = signal<string | null>(null);
 
   // --- FORM MODAL: FRAGRANCE GROUP (ERD Bảng 2.7 fragrance_group) ---
   readonly editingGroupId = signal<string | null>(null);
@@ -572,6 +573,34 @@ export class CategoriesAndNotesComponent implements OnInit {
       this.formCategoryImage.set('');
     }
     this.activeModal.set('category');
+  }
+
+  onBrandLogoSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+
+    const allowed = ['image/jpeg', 'image/png', 'image/webp'];
+    if (!allowed.includes(file.type)) {
+      this.brandUploadError.set('Chỉ hỗ trợ ảnh định dạng JPG, PNG hoặc WebP.');
+      input.value = '';
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      this.brandUploadError.set('Dung lượng logo không được vượt quá 2MB.');
+      input.value = '';
+      return;
+    }
+
+    this.brandUploadError.set(null);
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        this.formBrandLogo.set(reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
+    input.value = '';
   }
 
   onCategoryImageSelected(event: Event): void {

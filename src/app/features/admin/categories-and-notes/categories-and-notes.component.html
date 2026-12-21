@@ -465,9 +465,20 @@
                             [ngModel]="formBrandCountry()" (ngModelChange)="formBrandCountry.set($event)" />
                     </div>
                     <div>
-                        <label class="admin-categories__form-label">Đường Dẫn Logo</label>
-                        <input type="text" class="admin-categories__form-input" placeholder="https://... hoặc /images/..."
-                            [ngModel]="formBrandLogo()" (ngModelChange)="formBrandLogo.set($event)" />
+                        <label class="admin-categories__form-label">Logo Thương Hiệu (Dán URL hoặc tải ≤ 2MB)</label>
+                        <div class="admin-categories__image-row">
+                            <input type="text" class="admin-categories__form-input" placeholder="https://... hoặc /images/..."
+                                [ngModel]="formBrandLogo()" (ngModelChange)="formBrandLogo.set($event)" />
+                            <label class="admin-categories__upload-btn font-label" title="Tải ảnh JPG/PNG/WebP tối đa 2MB">
+                                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">upload</span>
+                                <span>Tải Ảnh</span>
+                                <input type="file" accept="image/jpeg,image/png,image/webp" hidden
+                                    (change)="onBrandLogoSelected($event)" />
+                            </label>
+                        </div>
+                        @if (brandUploadError()) {
+                        <span class="admin-categories__upload-error">{{ brandUploadError() }}</span>
+                        }
                     </div>
                 </div>
 
