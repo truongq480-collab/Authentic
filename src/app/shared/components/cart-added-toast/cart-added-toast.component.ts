@@ -38,7 +38,7 @@ interface RichToastViewModel {
 /**
  * @component CartAddedToastComponent
  * @description Thẻ phản hồi Rich Card (Loại 1) chuẩn Parisian Atelier:
- * - Hiển thị khi thêm sản phẩm vào giỏ hàng trên trang Sản phẩm (/products) & Bộ quà tặng (/gifts).
+ * - Hiển thị khi thêm sản phẩm vào giỏ hàng trên Trang chủ (/), trang Sản phẩm (/products), Bộ quà tặng (/gifts) & Tài khoản (/profile).
  * - Hiển thị khi bấm nút yêu thích trên thẻ / trang chi tiết sản phẩm (ngoại trừ nút tim trên Header).
  * Chỉ animate thuộc tính GPU composite transform/opacity.
  */
@@ -65,14 +65,18 @@ export class CartAddedToastComponent {
   /** Vị trí top động bám sát mép dưới Header (tối thiểu 20px khi Header đã cuộn khuất) */
   readonly topOffsetPx = signal<number>(158);
 
-  /** Chỉ bật Rich Card giỏ hàng trên trang Sản phẩm (/products) và Bộ quà tặng (/gifts) */
+  /** Bật Rich Card giỏ hàng trên Trang chủ (/), Sản phẩm (/products), Bộ quà tặng (/gifts) & Tài khoản (/profile) */
   private readonly isRichCartRoute = computed<boolean>(() => {
     const cleanPath = this.currentUrl().split('?')[0].split('#')[0];
     return (
+      cleanPath === '' ||
+      cleanPath === '/' ||
       cleanPath === '/products' ||
       cleanPath.startsWith('/products/') ||
       cleanPath === '/gifts' ||
-      cleanPath.startsWith('/gifts/')
+      cleanPath.startsWith('/gifts/') ||
+      cleanPath === '/profile' ||
+      cleanPath.startsWith('/profile/')
     );
   });
 
