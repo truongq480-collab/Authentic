@@ -228,7 +228,7 @@ export class PerfumeService {
     else if (sortBy === 'price-desc') sortOption = { fullboxPrice: -1 };
     else if (sortBy === 'rating') sortOption = { rating: -1 };
     else if (sortBy === 'name') sortOption = { name: 1 };
-    else if (sortBy === 'newest') sortOption = { releaseYear: -1, createdAt: -1 };
+    else if (sortBy === 'newest') sortOption = { createdAt: -1, releaseYear: -1 };
 
     const skip = (page - 1) * limit;
 

@@ -63,6 +63,11 @@ export class HomeComponent {
       });
 
     this.apiService
+      .fetchProducts()
+      .pipe(take(1))
+      .subscribe();
+
+    this.apiService
       .fetchBanners()
       .pipe(take(1))
       .subscribe((banners) => {
@@ -308,20 +313,16 @@ export class HomeComponent {
     return prods.slice(0, 8).map((p) => this.mapProductToCard(p, 'Chiết Xi-Lanh'));
   });
 
-  // Những sản phẩm mới cập bến (ưu tiên createdAt / releaseYear mới nhất, lấy 4 sản phẩm nổi bật mới)
+  // Những sản phẩm mới cập bến (ưu tiên createdAt mới nhất từ MongoDB, lấy 4 sản phẩm mới nhất)
   readonly newArrivalsList = computed<BestsellerProduct[]>(() => {
     const prods = this.apiService
       .products()
       .filter((p) => p.isActive && p.categoryId !== 'CAT-COFFRET' && p.categoryId !== 'CAT-ACCESSORY');
     if (!prods || prods.length === 0) return [];
 
-    const sorted = [...prods].reverse().sort((a, b) => {
-      const aTime = (a as Product & { createdAt?: string }).createdAt
-        ? new Date((a as Product & { createdAt?: string }).createdAt!).getTime()
-        : 0;
-      const bTime = (b as Product & { createdAt?: string }).createdAt
-        ? new Date((b as Product & { createdAt?: string }).createdAt!).getTime()
-        : 0;
+    const sorted = [...prods].sort((a, b) => {
+      const aTime = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+      const bTime = b.createdAt ? new Date(b.createdAt).getTime() : 0;
       if (bTime !== aTime) return bTime - aTime;
       return (b.releaseYear || 0) - (a.releaseYear || 0);
     });

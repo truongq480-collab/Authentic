@@ -145,6 +145,10 @@ export interface Product {
   isFeatured: boolean;
   /** Trạng thái kinh doanh */
   isActive: boolean;
+  /** Thời điểm tạo bản ghi trên MongoDB (ERD Bảng 2.3: product.created_at) */
+  createdAt?: string;
+  /** Thời điểm cập nhật gần nhất */
+  updatedAt?: string;
 }
 
 /** Bí danh thuận tiện tương đương với Product */
@@ -204,6 +208,8 @@ export function normalizeProduct(raw: Partial<Product>): Product {
     isHot: Boolean(raw.isHot ?? raw.isFeatured),
     isFeatured: Boolean(raw.isHot ?? raw.isFeatured),
     isActive: raw.isActive !== false,
+    createdAt: raw.createdAt,
+    updatedAt: raw.updatedAt,
   };
 }
 
