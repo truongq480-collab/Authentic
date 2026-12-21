@@ -93,6 +93,7 @@ export class OrdersComponent implements OnInit {
   readonly productsCatalog = signal<Product[]>([]);
   readonly paymentMethodsList = signal<PaymentMethod[]>([]);
   readonly brokenImageIds = signal<Set<string>>(new Set());
+  private readonly pendingOpenOrderId = signal<string | null>(null);
 
   // Bộ lọc & phân trang
   readonly selectedOrderId = signal<string>('');
@@ -119,6 +120,12 @@ export class OrdersComponent implements OnInit {
         if (q) {
           this.searchQuery.set(q);
           this.currentPage.set(1);
+        }
+
+        const orderId = (params.get('orderId') || '').trim();
+        if (orderId) {
+          this.pendingOpenOrderId.set(orderId);
+          this.tryOpenPendingOrder();
         }
       });
 
@@ -148,9 +155,20 @@ export class OrdersComponent implements OnInit {
     if (cachedOrders?.length) {
       this.rawOrders.set(cachedOrders);
       this.selectOrder(cachedOrders[0].id);
+      this.tryOpenPendingOrder();
     }
 
     this.refreshOrders(false);
+  }
+
+  private tryOpenPendingOrder(): void {
+    const target = this.pendingOpenOrderId();
+    if (!target) return;
+    const found = this.rawOrders().find((o) => o.id === target || o.orderCode === target);
+    if (found) {
+      this.pendingOpenOrderId.set(null);
+      this.openOrderDrawer(found.id);
+    }
   }
 
   refreshOrders(showFeedback = true): void {
@@ -163,6 +181,7 @@ export class OrdersComponent implements OnInit {
           if (orders.length > 0 && !orders.some((o) => o.id === this.selectedOrderId())) {
             this.selectOrder(orders[0].id);
           }
+          this.tryOpenPendingOrder();
           if (showFeedback) {
             this.showToast(`Đã đồng bộ ${orders.length} đơn hàng mới nhất từ MongoDB.`);
           }

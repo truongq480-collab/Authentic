@@ -87,7 +87,8 @@
                 }
                 <div class="admin-dashboard__vip-type admin-dashboard__vip-type--right">
                     <span>Giảm Voucher</span>
-                    <strong>{{ totalDiscountKpi() > 0 ? '-' + (totalDiscountKpi() | currencyVnd) : (0 | currencyVnd) }}</strong>
+                    <strong>{{ totalDiscountKpi() > 0 ? '-' + (totalDiscountKpi() | currencyVnd) : (0 | currencyVnd)
+                        }}</strong>
                 </div>
             </div>
         </article>
@@ -171,7 +172,8 @@
                     <p class="admin-dashboard__kpi-value">{{ formatVnNumber(inventoryStats().totalVariantStock) }}</p>
                     <span class="admin-dashboard__ml-unit">đơn vị</span>
                 </div>
-                <p class="admin-dashboard__kpi-sub">Thuộc {{ inventoryStats().activeProductsCount }} sản phẩm đang bán</p>
+                <p class="admin-dashboard__kpi-sub">Thuộc {{ inventoryStats().activeProductsCount }} sản phẩm đang bán
+                </p>
             </div>
 
             <div class="admin-dashboard__vip-stat-box">
@@ -290,11 +292,12 @@
                                 @if (task.status === 'PENDING' || task.status === 'PENDING_DECANT') {
                                 <button type="button"
                                     class="admin-dashboard__task-btn admin-dashboard__task-btn--primary"
+                                    [disabled]="confirmingOrderId() === task.id"
                                     (click)="confirmOrderQuick(task)">
-                                    Xác nhận đơn
+                                    {{ confirmingOrderId() === task.id ? 'Đang xác nhận...' : 'Xác nhận đơn' }}
                                 </button>
                                 }
-                                <a routerLink="/admin/orders"
+                                <a routerLink="/admin/orders" [queryParams]="{ orderId: task.id }"
                                     class="admin-dashboard__task-btn admin-dashboard__task-btn--secondary">
                                     Chi tiết đơn hàng
                                 </a>
@@ -446,7 +449,8 @@
                 }
 
                 <div class="admin-dashboard__metric-strip font-label">
-                    <span>{{ activeTimeRange() === 'custom' ? 'Tổng tiền hàng năm' : 'Tổng tiền hàng kỳ chọn' }}: <strong class="text-primary">{{ totalYearRevenue() | currencyVnd
+                    <span>{{ activeTimeRange() === 'custom' ? 'Tổng tiền hàng năm' : 'Tổng tiền hàng kỳ chọn' }}:
+                        <strong class="text-primary">{{ totalYearRevenue() | currencyVnd
                             }}</strong> (Chiết nhỏ: {{ totalDecantYearRevenue() | currencyVnd }} • Chai lớn: {{
                         totalFullboxYearRevenue() | currencyVnd }})</span>
                     <button type="button" class="admin-dashboard__table-toggle-btn font-label"
@@ -683,7 +687,8 @@
                         } @empty {
                         <tr>
                             <td colspan="8" class="text-center py-8 text-secondary">
-                                {{ leaderboardTab() === 'bestsellers' ? 'Chưa phát sinh đơn bán hàng trong kỳ đã chọn.' : 'Chưa có dữ liệu sản phẩm trong kho.' }}
+                                {{ leaderboardTab() === 'bestsellers' ? 'Chưa phát sinh đơn bán hàng trong kỳ đã chọn.'
+                                : 'Chưa có dữ liệu sản phẩm trong kho.' }}
                             </td>
                         </tr>
                         }

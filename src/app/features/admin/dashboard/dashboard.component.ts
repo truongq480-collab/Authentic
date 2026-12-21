@@ -73,6 +73,9 @@ export class DashboardComponent implements OnInit {
   /** Danh sách ID đơn hàng đã xác nhận nhanh trên Dashboard */
   private readonly confirmedOrderIds = signal<string[]>([]);
 
+  /** ID đơn hàng đang gửi yêu cầu xác nhận lên backend (chống bấm đúp) */
+  readonly confirmingOrderId = signal<string | null>(null);
+
   // Bộ lọc kỳ thời gian
   readonly activeTimeRange = signal<TimeRangeFilter>('month');
 
@@ -736,13 +739,35 @@ export class DashboardComponent implements OnInit {
   }
 
   /**
-   * Xác nhận nhanh đơn hàng mới (chuyển trạng thái sang CONFIRMED theo chuẩn ERD Bảng 3.3 `orders.status`)
+   * Xác nhận nhanh đơn hàng mới (gọi API PATCH /api/orders/:id/status -> CONFIRMED theo chuẩn ERD Bảng 3.3 `orders.status`)
    */
   confirmOrderQuick(task: RecentOrderTask): void {
-    this.confirmedOrderIds.update((ids) => [...ids, task.id]);
-    this.apiService.updateOrderStatus(task.id, 'CONFIRMED');
-    this.actionToast.set(`Đã xác nhận đơn hàng #${task.orderCode} của khách ${task.receiverName}.`);
-    setTimeout(() => this.actionToast.set(null), 4000);
+    if (this.confirmingOrderId() === task.id) return;
+    this.confirmingOrderId.set(task.id);
+
+    this.apiService
+      .updateOrderWorkflowApi(task.id, { status: 'CONFIRMED' })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (updated) => {
+          this.confirmingOrderId.set(null);
+          if (updated) {
+            this.confirmedOrderIds.update((ids) => (ids.includes(task.id) ? ids : [...ids, task.id]));
+            this.apiService.fetchOrders().pipe(takeUntilDestroyed(this.destroyRef)).subscribe();
+            this.actionToast.set(
+              `Đã xác nhận đơn hàng #${task.orderCode} của khách ${task.receiverName} và lưu vào hệ thống.`
+            );
+          } else {
+            this.actionToast.set(`Không thể xác nhận đơn hàng #${task.orderCode}. Vui lòng thử lại.`);
+          }
+          setTimeout(() => this.actionToast.set(null), 4000);
+        },
+        error: () => {
+          this.confirmingOrderId.set(null);
+          this.actionToast.set(`Lỗi kết nối khi xác nhận đơn hàng #${task.orderCode}. Vui lòng thử lại.`);
+          setTimeout(() => this.actionToast.set(null), 4000);
+        },
+      });
   }
 
   /**
