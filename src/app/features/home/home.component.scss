@@ -1334,34 +1334,27 @@
   }
 
   &__price-box--range {
-    margin-top: auto;
-    padding: 12px 0 2px;
-    background-color: transparent;
-    border-radius: 0;
-    border-top: 1px solid rgba($color-obsidian, 0.08);
-    justify-content: flex-start;
-
-    &:hover {
-      background-color: transparent;
-    }
+    justify-content: center;
+    padding: 9px 10px;
   }
 
   &__price-range {
     display: inline-flex;
     align-items: baseline;
-    flex-wrap: wrap;
+    justify-content: center;
+    flex-wrap: nowrap;
+    white-space: nowrap;
     gap: 6px;
     font-family: $font-sans;
-    font-size: 0.9375rem;
+    font-size: clamp(0.75rem, 1.05vw, 0.875rem);
     font-weight: 700;
     color: $color-primary;
     font-variant-numeric: tabular-nums;
     letter-spacing: -0.01em;
-    line-height: 1.25;
   }
 
   &__price-sep {
-    color: rgba($color-obsidian, 0.35);
+    color: $text-secondary;
     font-weight: 400;
   }
 
