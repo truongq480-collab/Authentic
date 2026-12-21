@@ -70,14 +70,27 @@ export class HomeComponent {
       });
 
     // Tự động chuyển slide Hero Banner mỗi 3 giây (tạm dừng khi rê chuột vào)
-    if (typeof window !== 'undefined') {
-      const timerId = window.setInterval(() => {
-        if (!this.isSliderPaused() && this.homeSliderBanners().length > 1) {
-          this.nextSliderBanner();
-        }
-      }, 3000);
-      this.destroyRef.onDestroy(() => window.clearInterval(timerId));
+    this.startAutoSlideTimer();
+    this.destroyRef.onDestroy(() => this.clearAutoSlideTimer());
+  }
+
+  private sliderTimerId: number | null = null;
+
+  private clearAutoSlideTimer(): void {
+    if (this.sliderTimerId !== null && typeof window !== 'undefined') {
+      window.clearInterval(this.sliderTimerId);
+      this.sliderTimerId = null;
     }
+  }
+
+  private startAutoSlideTimer(): void {
+    if (typeof window === 'undefined') return;
+    this.clearAutoSlideTimer();
+    this.sliderTimerId = window.setInterval(() => {
+      if (!this.isSliderPaused() && this.homeSliderBanners().length > 1) {
+        this.activeSliderIndex.update((i) => (i + 1) % this.homeSliderBanners().length);
+      }
+    }, 3000);
   }
 
   readonly dbCategories = signal<Category[]>([]);
@@ -104,16 +117,19 @@ export class HomeComponent {
     const len = this.homeSliderBanners().length;
     if (len <= 1) return;
     this.activeSliderIndex.update((i) => (i - 1 + len) % len);
+    this.startAutoSlideTimer();
   }
 
   nextSliderBanner(): void {
     const len = this.homeSliderBanners().length;
     if (len <= 1) return;
     this.activeSliderIndex.update((i) => (i + 1) % len);
+    this.startAutoSlideTimer();
   }
 
   selectSliderBanner(index: number): void {
     this.activeSliderIndex.set(index);
+    this.startAutoSlideTimer();
   }
 
   onBannerClick(banner: Banner): void {

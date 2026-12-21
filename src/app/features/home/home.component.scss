@@ -2670,7 +2670,17 @@
 // ==============================================================================
 // HERO BANNER SLIDER TOÀN KHUNG (ERD Bảng 4.2: HOME_SLIDER) & HOME_MIDDLE
 // ==============================================================================
+@keyframes heroBannerProgress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
 .hero-banner-slider {
+  --ease-banner-out: cubic-bezier(0.23, 1, 0.32, 1);
   width: 100%;
   background-color: $color-obsidian;
 
@@ -2679,8 +2689,6 @@
     width: 100%;
     height: 520px;
     overflow: hidden;
-    display: flex;
-    align-items: center;
 
     @media (max-width: 1024px) {
       height: 440px;
@@ -2688,6 +2696,49 @@
 
     @media (max-width: 767px) {
       height: 360px;
+    }
+
+    &--paused .hero-banner-slider__dot--active .hero-banner-slider__dot-fill {
+      animation-play-state: paused;
+    }
+  }
+
+  &__slide {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 1;
+    transition: opacity 650ms var(--ease-banner-out);
+
+    &--active {
+      opacity: 1;
+      pointer-events: auto;
+      z-index: 2;
+
+      .hero-banner-slider__img {
+        transform: scale(1);
+      }
+
+      .hero-banner-slider__eyebrow {
+        opacity: 1;
+        transform: translateY(0);
+        transition-delay: 80ms;
+      }
+
+      .hero-banner-slider__title {
+        opacity: 1;
+        transform: translateY(0);
+        transition-delay: 140ms;
+      }
+
+      .hero-banner-slider__actions {
+        opacity: 1;
+        transform: translateY(0);
+        transition-delay: 200ms;
+      }
     }
   }
 
@@ -2698,7 +2749,8 @@
     height: 100%;
     object-fit: cover;
     object-position: center;
-    transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    transform: scale(1.06);
+    transition: transform 900ms var(--ease-banner-out);
   }
 
   &__scrim {
@@ -2731,6 +2783,11 @@
     letter-spacing: 0.18em;
     color: $color-gold-light;
     text-transform: uppercase;
+    opacity: 0;
+    transform: translateY(14px);
+    transition:
+      opacity 480ms var(--ease-banner-out),
+      transform 520ms var(--ease-banner-out);
   }
 
   &__title {
@@ -2742,10 +2799,20 @@
     max-width: 680px;
     margin: 0;
     text-wrap: balance;
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+      opacity 520ms var(--ease-banner-out),
+      transform 560ms var(--ease-banner-out);
   }
 
   &__actions {
     margin-top: 8px;
+    opacity: 0;
+    transform: translateY(14px);
+    transition:
+      opacity 480ms var(--ease-banner-out),
+      transform 520ms var(--ease-banner-out);
   }
 
   &__cta {
@@ -2762,11 +2829,16 @@
     letter-spacing: 0.1em;
     text-transform: uppercase;
     cursor: pointer;
-    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+    transition:
+      background-color 180ms ease,
+      border-color 180ms ease,
+      transform 140ms var(--ease-banner-out);
 
-    &:hover {
-      background-color: $color-primary-dark;
-      border-color: $color-primary-dark;
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background-color: $color-primary-dark;
+        border-color: $color-primary-dark;
+      }
     }
 
     &:active {
@@ -2790,14 +2862,23 @@
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    transition: background-color 0.18s ease, color 0.18s ease;
+    transition:
+      background-color 180ms ease,
+      color 180ms ease,
+      transform 140ms var(--ease-banner-out);
 
     &--prev { left: 20px; }
     &--next { right: 20px; }
 
-    &:hover {
-      background-color: #ffffff;
-      color: $color-obsidian;
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background-color: #ffffff;
+        color: $color-obsidian;
+      }
+    }
+
+    &:active {
+      transform: translateY(-50%) scale(0.95);
     }
 
     @media (max-width: 767px) {
@@ -2824,16 +2905,51 @@
   }
 
   &__dot {
-    width: 32px;
+    position: relative;
+    width: 44px;
     height: 3px;
-    background-color: rgba(255, 255, 255, 0.38);
+    padding: 0;
+    background-color: rgba(255, 255, 255, 0.3);
     border: none;
     cursor: pointer;
-    transition: background-color 0.2s ease, width 0.2s ease;
 
-    &--active {
-      width: 48px;
-      background-color: #ffffff;
+    &::before {
+      content: '';
+      position: absolute;
+      inset: -10px 0;
+    }
+  }
+
+  &__dot-fill {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background-color: #ffffff;
+    transform-origin: left center;
+    transform: scaleX(0);
+  }
+
+  &__dot--active &__dot-fill {
+    animation: heroBannerProgress 3000ms linear forwards;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &__slide {
+      transition: opacity 200ms ease;
+    }
+
+    &__img,
+    &__eyebrow,
+    &__title,
+    &__actions {
+      transform: none;
+      transition: opacity 200ms ease;
+      transition-delay: 0ms;
+    }
+
+    &__dot--active &__dot-fill {
+      animation: none;
+      transform: scaleX(1);
     }
   }
 }
