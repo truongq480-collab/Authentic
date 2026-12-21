@@ -471,7 +471,7 @@
             <div class="admin-dashboard__table-header">
                 <div>
                     <h2 class="admin-dashboard__card-title font-headline">Giám Sát Tồn Kho Biến Thể Dung Tích</h2>
-                    <p class="admin-dashboard__card-subtitle">Các biến thể dung tích có lượng tồn kho thấp nhất</p>
+                    <p class="admin-dashboard__card-subtitle">Top 5 sản phẩm có lượng tồn kho thấp nhất — bấm vào sản phẩm để cập nhật trực tiếp</p>
                 </div>
                 <a routerLink="/admin/products" class="admin-dashboard__table-link">
                     <span>Cập nhật tồn kho &amp; giá</span>
@@ -492,7 +492,12 @@
                     </thead>
                     <tbody>
                         @for (v of volumeStockAlerts(); track v.id) {
-                        <tr class="admin-dashboard__table-row">
+                        <tr class="admin-dashboard__table-row admin-dashboard__table-row--clickable"
+                            role="button" tabindex="0"
+                            [attr.aria-label]="'Chỉnh sửa tồn kho sản phẩm ' + v.productName + ' (' + v.volumeMl + 'ml)'"
+                            title="Nhấn để mở bảng sửa sản phẩm & cập nhật tồn kho trực tiếp"
+                            (click)="openProductEditor(v)"
+                            (keydown.enter)="openProductEditor(v)">
                             <td>
                                 <span class="admin-dashboard__product-name font-headline">{{ v.productName }}</span>
                                 <div class="admin-dashboard__product-meta-line">
@@ -702,4 +707,15 @@
         (orderUpdated)="onOrderUpdatedFromModal($event)"
         (notify)="showDashboardToast($event)">
     </app-admin-order-detail-modal>
+
+    <!-- Modal Sửa Sản Phẩm & Biến Thể Dung Tích dùng chung 100% với trang Quản lý sản phẩm -->
+    <app-admin-product-editor-drawer
+        [isOpen]="editingProductId() !== null"
+        mode="edit"
+        [product]="selectedProductForEditor()"
+        [highlightVolumeMl]="editingHighlightVolumeMl()"
+        (closed)="closeProductEditor()"
+        (saved)="onProductSavedFromDrawer($event)"
+        (notify)="showDashboardToast($event)">
+    </app-admin-product-editor-drawer>
 </div>

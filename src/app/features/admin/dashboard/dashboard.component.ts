@@ -16,7 +16,10 @@ import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
 import { ApiService } from '../../../core/services/api.service';
 import { AuthService, UserProfile } from '../../../core/services/auth.service';
 import { Order } from '../../../core/models/order.model';
+import { Product } from '../../../core/models/product.model';
 import { OrderDetailModalComponent } from '../orders/components/order-detail-modal/order-detail-modal.component';
+import { ProductEditorDrawerComponent } from '../products/components/product-editor-drawer/product-editor-drawer.component';
+import { AdminProductItem, mapProductToAdminItem } from '../products/models/admin-product.model';
 import type {
   TimeRangeFilter,
   RevenueChartMode,
@@ -58,7 +61,7 @@ export interface RecentOrderTask {
 
 @Component({
   selector: 'app-dashboard',
-  imports: [CommonModule, RouterLink, CurrencyVndPipe, OrderDetailModalComponent],
+  imports: [CommonModule, RouterLink, CurrencyVndPipe, OrderDetailModalComponent, ProductEditorDrawerComponent],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -80,11 +83,23 @@ export class DashboardComponent implements OnInit {
   /** ID đơn hàng đang mở xem chi tiết ngay trên Dashboard */
   readonly selectedOrderDetailId = signal<string | null>(null);
 
+  /** ID sản phẩm & dung tích đang mở sửa trực tiếp từ box Giám sát tồn kho */
+  readonly editingProductId = signal<string | null>(null);
+  readonly editingHighlightVolumeMl = signal<number | null>(null);
+
   /** Bản ghi Order gốc truyền vào modal chi tiết đơn hàng dùng chung với trang Quản lý đơn */
   readonly selectedOrderForModal = computed<Order | null>(() => {
     const id = this.selectedOrderDetailId();
     if (!id) return null;
     return (this.apiService.orders() || []).find((o) => o.id === id) ?? null;
+  });
+
+  /** Hồ sơ sản phẩm truyền vào modal chỉnh sửa sản phẩm dùng chung với trang Quản lý sản phẩm */
+  readonly selectedProductForEditor = computed<AdminProductItem | null>(() => {
+    const id = this.editingProductId();
+    if (!id) return null;
+    const found = (this.apiService.products() || []).find((p) => p.id === id);
+    return found ? mapProductToAdminItem(found) : null;
   });
 
   readonly productsCatalog = computed(() => this.apiService.products() || []);
@@ -492,7 +507,9 @@ export class DashboardComponent implements OnInit {
   });
 
   /**
-   * Cụm Vận Hành Cột Trái: Danh sách Biến thể Dung tích có tồn kho thấp nhất (ERD Bảng 2.5: `volume.stock`)
+   * Cụm Vận Hành Cột Trái: Top 5 sản phẩm có biến thể dung tích tồn kho thấp nhất (ERD Bảng 2.5: `volume.stock`).
+   * Mỗi sản phẩm lấy biến thể đang hoạt động có tồn kho thấp nhất để đại diện; sau khi cập nhật tồn kho,
+   * các sản phẩm có tồn kho thấp tiếp theo sẽ tự động đẩy lên thay thế trong top 5.
    */
   readonly volumeStockAlerts = computed<VolumeStockAlert[]>(() => {
     const products = this.apiService.products() || [];
@@ -500,35 +517,54 @@ export class DashboardComponent implements OnInit {
 
     for (const p of products) {
       if (p.isActive === false) continue;
-      for (const v of p.variants || []) {
-        const stock = typeof v.stock === 'number' ? v.stock : 20;
-        const urgency: VolumeStockAlert['urgency'] =
-          stock <= 5 ? 'critical' : stock <= 10 ? 'warning' : 'normal';
-        const urgencyLabel =
-          stock <= 0
-            ? 'Hết hàng'
-            : urgency === 'critical'
-              ? 'Sắp hết hàng'
-              : urgency === 'warning'
-                ? 'Tồn kho thấp'
-                : 'Đủ tồn kho';
+      const rawVariants = p.variants || [];
+      if (rawVariants.length === 0) continue;
 
-        alerts.push({
-          id: `${p.id}_${v.id}`,
-          productId: p.id,
-          productName: p.name,
-          brand: p.brand,
-          volumeMl: v.volumeMl,
-          sku: v.sku || v.barcode || v.id,
-          price: v.price,
-          stock,
-          urgency,
-          urgencyLabel,
-        });
-      }
+      const activeVariants = rawVariants.filter((v) => v.isActive !== false);
+      const pool = activeVariants.length > 0 ? activeVariants : rawVariants;
+
+      const lowestVariant = [...pool].sort((a, b) => {
+        const stockA = typeof a.stock === 'number' ? a.stock : 20;
+        const stockB = typeof b.stock === 'number' ? b.stock : 20;
+        if (stockA !== stockB) return stockA - stockB;
+        return (Number(a.volumeMl) || 0) - (Number(b.volumeMl) || 0);
+      })[0];
+
+      if (!lowestVariant) continue;
+
+      const stock = typeof lowestVariant.stock === 'number' ? lowestVariant.stock : 20;
+      const urgency: VolumeStockAlert['urgency'] =
+        stock <= 5 ? 'critical' : stock <= 10 ? 'warning' : 'normal';
+      const urgencyLabel =
+        stock <= 0
+          ? 'Hết hàng'
+          : urgency === 'critical'
+            ? 'Sắp hết hàng'
+            : urgency === 'warning'
+              ? 'Tồn kho thấp'
+              : 'Đủ tồn kho';
+
+      alerts.push({
+        id: `${p.id}_${lowestVariant.id}`,
+        productId: p.id,
+        productName: p.name,
+        brand: p.brand,
+        volumeMl: lowestVariant.volumeMl,
+        sku: lowestVariant.sku || lowestVariant.barcode || lowestVariant.id,
+        price: lowestVariant.price,
+        stock,
+        urgency,
+        urgencyLabel,
+      });
     }
 
-    return alerts.sort((a, b) => a.stock - b.stock).slice(0, 8);
+    return alerts
+      .sort((a, b) => {
+        if (a.stock !== b.stock) return a.stock - b.stock;
+        if (a.volumeMl !== b.volumeMl) return a.volumeMl - b.volumeMl;
+        return a.productName.localeCompare(b.productName, 'vi');
+      })
+      .slice(0, 5);
   });
 
   formatVnNumber(value: number): string {
@@ -757,6 +793,20 @@ export class DashboardComponent implements OnInit {
 
   closeOrderDetail(): void {
     this.selectedOrderDetailId.set(null);
+  }
+
+  openProductEditor(alert: VolumeStockAlert): void {
+    this.editingProductId.set(alert.productId);
+    this.editingHighlightVolumeMl.set(alert.volumeMl);
+  }
+
+  closeProductEditor(): void {
+    this.editingProductId.set(null);
+    this.editingHighlightVolumeMl.set(null);
+  }
+
+  onProductSavedFromDrawer(_event: { mode: 'new' | 'edit'; product: Product }): void {
+    this.apiService.fetchProducts().pipe(takeUntilDestroyed(this.destroyRef)).subscribe();
   }
 
   onOrderUpdatedFromModal(updated: Order): void {
