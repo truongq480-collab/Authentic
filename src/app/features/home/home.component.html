@@ -171,7 +171,7 @@
         <a [routerLink]="cat.route ? [cat.route] : ['/products']" [queryParams]="cat.queryParam"
           class="cat-spotlight__card">
           <div class="cat-spotlight__media">
-            <img [ngSrc]="cat.image" [alt]="cat.name" class="cat-spotlight__img" fill />
+            <img [src]="cat.image" [alt]="cat.name" class="cat-spotlight__img" loading="lazy" />
             <div class="cat-spotlight__overlay"></div>
             @if (cat.tag) {
             <span class="cat-spotlight__badge">{{ cat.tag }}</span>

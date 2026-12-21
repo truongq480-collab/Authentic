@@ -85,6 +85,7 @@ Danh mục sản phẩm.
 | id | BIGINT | PK | Mã danh mục |
 | name | VARCHAR(100) | NN | Tên danh mục |
 | slug | VARCHAR(120) | NN, UQ | Chuỗi dùng trên URL |
+| image | VARCHAR(500) |  | Ảnh bìa đại diện danh mục trên trang chủ |
 | is_active | BOOLEAN | NN, mặc định 1 | Còn hiển thị hay không |
 
 ### 2.3. product

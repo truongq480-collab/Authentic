@@ -11,6 +11,7 @@ export const CreateCategorySchema = z.object({
     name: z.string().trim().min(1, 'Tên danh mục là bắt buộc').max(100, 'Tên danh mục tối đa 100 ký tự'),
     slug: z.string().trim().max(120).optional(),
     description: z.string().trim().max(1000).optional(),
+    image: z.string().trim().max(3_000_000).optional(),
     isActive: z.boolean().optional(),
   }),
 });
@@ -23,6 +24,7 @@ export const UpdateCategorySchema = z.object({
     name: z.string().trim().min(1).max(100).optional(),
     slug: z.string().trim().max(120).optional(),
     description: z.string().trim().max(1000).optional(),
+    image: z.string().trim().max(3_000_000).optional(),
     isActive: z.boolean().optional(),
   }),
 });

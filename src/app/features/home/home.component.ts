@@ -204,6 +204,7 @@ export class HomeComponent {
     const catMen = cats.find((c) => c.id === 'CAT-MEN');
     const catWomen = cats.find((c) => c.id === 'CAT-WOMEN');
     const catUnisex = cats.find((c) => c.id === 'CAT-UNISEX');
+    const catCoffret = cats.find((c) => c.id === 'CAT-COFFRET');
 
     return [
       {
@@ -211,7 +212,7 @@ export class HomeComponent {
         name: catMen?.name || 'Nước Hoa Nam',
         subtitle: catMen?.description || 'Gỗ Tuyết Tùng Hun Khói, Trầm Hương, Da Thuộc Cổ Điển',
         countCta: men.length > 0 ? `Xem ${men.length} tác phẩm` : 'Khám phá ngay',
-        image: pickImg(men, 0, '/images/hero-main-authentic.jpg'),
+        image: catMen?.image?.trim() || pickImg(men, 0, '/images/hero-main-authentic.jpg'),
         queryParam: { category: catMen?.slug || 'nuoc-hoa-nam' },
       },
       {
@@ -219,7 +220,7 @@ export class HomeComponent {
         name: catWomen?.name || 'Nước Hoa Nữ',
         subtitle: catWomen?.description || 'Hoa Hồng Thổ Nhĩ Kỳ, Vani Rượu Bourbon, Hoa Diên Vĩ',
         countCta: women.length > 0 ? `Xem ${women.length} tác phẩm` : 'Khám phá ngay',
-        image: pickImg(women, 1, '/images/hero-decant-authentic.jpg'),
+        image: catWomen?.image?.trim() || pickImg(women, 1, '/images/hero-decant-authentic.jpg'),
         queryParam: { category: catWomen?.slug || 'nuoc-hoa-nu' },
       },
       {
@@ -227,7 +228,7 @@ export class HomeComponent {
         name: catUnisex?.name || 'Nước Hoa Unisex',
         subtitle: catUnisex?.description || 'Cam Bergamot Calabria, Đàn Hương Úc, Xạ Hương Khoáng',
         countCta: unisex.length > 0 ? `Xem ${unisex.length} tác phẩm` : 'Khám phá ngay',
-        image: pickImg(unisex, 2, '/images/promo-trio-authentic.jpg'),
+        image: catUnisex?.image?.trim() || pickImg(unisex, 2, '/images/promo-trio-authentic.jpg'),
         queryParam: { category: catUnisex?.slug || 'nuoc-hoa-unisex' },
       },
       {
@@ -235,7 +236,7 @@ export class HomeComponent {
         name: 'Bộ Quà Tặng Discovery',
         subtitle: 'Tuyển tập Discovery Set & Gift Coffret chính hãng kèm thiệp viết tay Atelier',
         countCta: coffrets.length > 0 ? `Xem ${coffrets.length} bộ quà tặng` : 'Khám phá Bộ Quà Tặng',
-        image: coffrets[0]?.thumbnail || '/images/promo-trio-authentic.jpg',
+        image: catCoffret?.image?.trim() || coffrets[0]?.thumbnail || '/images/promo-trio-authentic.jpg',
         route: '/gifts',
         queryParam: {},
       },

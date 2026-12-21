@@ -5,6 +5,7 @@
 
 import { CategoryModel, ICategory } from '../models';
 import { AppError } from '../middlewares/error.middleware';
+import { normalizeImageForStorage } from '../utils/media.util';
 
 export interface SeedCategoryItem {
   id: string;
@@ -113,6 +114,7 @@ export class CategoryService {
       name,
       slug,
       description: (data.description || '').trim(),
+      image: normalizeImageForStorage(data.image || '', 'categories'),
       isActive: data.isActive !== false,
     });
 
@@ -128,6 +130,7 @@ export class CategoryService {
     if (data.name !== undefined && data.name.trim()) category.name = data.name.trim();
     if (data.slug !== undefined && data.slug.trim()) category.slug = slugifyVietnamese(data.slug.trim());
     if (data.description !== undefined) category.description = data.description.trim();
+    if (data.image !== undefined) category.image = normalizeImageForStorage(data.image, 'categories');
     if (data.isActive !== undefined) category.isActive = data.isActive;
 
     await category.save();

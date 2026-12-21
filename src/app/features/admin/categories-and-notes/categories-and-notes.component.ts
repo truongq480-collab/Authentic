@@ -393,6 +393,8 @@ export class CategoriesAndNotesComponent implements OnInit {
   readonly formCategoryName = signal<string>('');
   readonly formCategorySlug = signal<string>('');
   readonly formCategoryDescription = signal<string>('');
+  readonly formCategoryImage = signal<string>('');
+  readonly categoryUploadError = signal<string | null>(null);
 
   // --- FORM MODAL: FRAGRANCE GROUP (ERD Bảng 2.7 fragrance_group) ---
   readonly editingGroupId = signal<string | null>(null);
@@ -555,18 +557,49 @@ export class CategoriesAndNotesComponent implements OnInit {
 
   // --- MODAL HANDLERS: CATEGORY ---
   openCategoryModal(cat?: Category): void {
+    this.categoryUploadError.set(null);
     if (cat) {
       this.editingCategoryId.set(cat.id);
       this.formCategoryName.set(cat.name);
       this.formCategorySlug.set(cat.slug);
       this.formCategoryDescription.set(cat.description || '');
+      this.formCategoryImage.set(cat.image || '');
     } else {
       this.editingCategoryId.set(null);
       this.formCategoryName.set('');
       this.formCategorySlug.set('');
       this.formCategoryDescription.set('');
+      this.formCategoryImage.set('');
     }
     this.activeModal.set('category');
+  }
+
+  onCategoryImageSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+
+    const allowed = ['image/jpeg', 'image/png', 'image/webp'];
+    if (!allowed.includes(file.type)) {
+      this.categoryUploadError.set('Chỉ hỗ trợ ảnh định dạng JPG, PNG hoặc WebP.');
+      input.value = '';
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      this.categoryUploadError.set('Dung lượng ảnh không được vượt quá 2MB.');
+      input.value = '';
+      return;
+    }
+
+    this.categoryUploadError.set(null);
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        this.formCategoryImage.set(reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
+    input.value = '';
   }
 
   saveCategory(): void {
@@ -581,6 +614,7 @@ export class CategoriesAndNotesComponent implements OnInit {
       name,
       slug: this.formCategorySlug().trim() || undefined,
       description: this.formCategoryDescription().trim(),
+      image: this.formCategoryImage().trim(),
     };
 
     const editId = this.editingCategoryId();

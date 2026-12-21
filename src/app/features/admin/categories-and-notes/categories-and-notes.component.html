@@ -284,8 +284,20 @@
                     @for (cat of filteredCategories(); track cat.id) {
                     <tr class="admin-categories__tr" [class.admin-categories__tr--hidden]="cat.isActive === false">
                         <td>
-                            <strong class="admin-categories__brand-name font-headline">{{ cat.name }}</strong>
-                            <span class="admin-categories__brand-code font-mono">{{ cat.id }}</span>
+                            <div class="admin-categories__brand-cell">
+                                <div class="admin-categories__cat-thumb">
+                                    @if (cat.image) {
+                                    <img [src]="cat.image" [alt]="cat.name" class="admin-categories__cat-thumb-img"
+                                        loading="lazy" />
+                                    } @else {
+                                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">image</span>
+                                    }
+                                </div>
+                                <div class="admin-categories__brand-meta">
+                                    <strong class="admin-categories__brand-name font-headline">{{ cat.name }}</strong>
+                                    <span class="admin-categories__brand-code font-mono">{{ cat.id }}</span>
+                                </div>
+                            </div>
                         </td>
                         <td>
                             <code class="admin-categories__slug-chip font-mono">?category={{ cat.slug }}</code>
@@ -520,6 +532,41 @@
                         placeholder="Mô tả ngắn gọn về nhóm sản phẩm thuộc danh mục này..."
                         [ngModel]="formCategoryDescription()"
                         (ngModelChange)="formCategoryDescription.set($event)"></textarea>
+                </div>
+
+                <div>
+                    <label class="admin-categories__form-label">Ảnh Bìa Danh Mục (Hiển thị trên Trang Chủ)</label>
+                    <div class="admin-categories__cat-preview">
+                        @if (formCategoryImage()) {
+                        <img [src]="formCategoryImage()" [alt]="formCategoryName() || 'Xem trước ảnh danh mục'"
+                            class="admin-categories__cat-preview-img" />
+                        <button type="button" class="admin-categories__cat-clear-btn"
+                            title="Xóa ảnh bìa (quay về tự động)" (click)="formCategoryImage.set('')">
+                            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span>
+                        </button>
+                        } @else {
+                        <div class="admin-categories__cat-preview-empty">
+                            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">add_photo_alternate</span>
+                            <span>Chưa chọn ảnh bìa (để trống sẽ tự lấy ảnh sản phẩm)</span>
+                        </div>
+                        }
+                    </div>
+
+                    <div class="admin-categories__image-row">
+                        <input type="text" class="admin-categories__form-input font-mono"
+                            placeholder="/images/localized/... hoặc dán URL ảnh"
+                            [ngModel]="formCategoryImage()"
+                            (ngModelChange)="formCategoryImage.set($event)" />
+                        <label class="admin-categories__upload-btn font-label" title="Tải ảnh JPG/PNG/WebP tối đa 2MB">
+                            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">upload</span>
+                            <span>Tải Ảnh</span>
+                            <input type="file" accept="image/jpeg,image/png,image/webp" hidden
+                                (change)="onCategoryImageSelected($event)" />
+                        </label>
+                    </div>
+                    @if (categoryUploadError()) {
+                    <span class="admin-categories__upload-error">{{ categoryUploadError() }}</span>
+                    }
                 </div>
             </div>
 
