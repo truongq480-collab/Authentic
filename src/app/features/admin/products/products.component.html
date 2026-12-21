@@ -662,11 +662,32 @@
                                 }
                             </h3>
                         </div>
-                        <button type="button" class="admin-products__btn-text" (click)="addNewVariantRow()">
-                            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add_circle</span>
-                            <span>{{ drawerType() === 'perfumes' ? 'Thêm biến thể' : 'Thêm quy cách' }}</span>
-                        </button>
+                        <div class="admin-products__section-actions">
+                            @if (drawerType() === 'perfumes') {
+                            <button type="button" class="admin-products__btn-text"
+                                title="Tự động tính lại giá tất cả size chiết (< 50ml) theo giá chai Fullbox"
+                                (click)="recalculateDecantPricesFromAnchor()">
+                                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">calculate</span>
+                                <span>Tính giá chiết</span>
+                            </button>
+                            }
+                            <button type="button" class="admin-products__btn-text" (click)="addNewVariantRow()">
+                                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add_circle</span>
+                                <span>{{ drawerType() === 'perfumes' ? 'Thêm biến thể' : 'Thêm quy cách' }}</span>
+                            </button>
+                        </div>
                     </div>
+
+                    @if (drawerType() === 'perfumes') {
+                    <p class="admin-products__pricing-hint">
+                        Tự động tính giá theo chai Fullbox (hao hụt 4%):
+                        <strong>2ml</strong> ×1.7 (+6k) ·
+                        <strong>5ml</strong> ×1.5 (+12k) ·
+                        <strong>10ml</strong> ×1.35 (+15k) ·
+                        <strong>20–30ml</strong> ×1.22 (+20k) ·
+                        <strong>≥50ml</strong> giữ giá niêm yết.
+                    </p>
+                    }
 
                     <div class="admin-products__drawer-table-wrap">
                         <table class="admin-products__drawer-table">
@@ -691,7 +712,7 @@
                                         <div class="admin-products__vol-input-wrap">
                                             <input type="number" min="1"
                                                 class="admin-products__variant-num-input font-mono font-semibold"
-                                                [ngModel]="v.volumeMl" (ngModelChange)="v.volumeMl = $event" />
+                                                [ngModel]="v.volumeMl" (ngModelChange)="onVariantVolumeChange(idx, $event)" />
                                             <span>ml</span>
                                         </div>
                                         } @else {

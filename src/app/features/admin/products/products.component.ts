@@ -22,6 +22,11 @@ import { FragranceNote } from '../../../core/models/fragrance.model';
 import { ApiService } from '../../../core/services/api.service';
 import { CurrencyVndPipe } from '../../../shared/pipes/currency-vnd.pipe';
 import { PaginationComponent } from '../../../shared/components/pagination/pagination.component';
+import {
+  calculateDecantVariantPrice,
+  resolveAnchorBottle,
+  suggestNextPerfumeVolume,
+} from '../../../core/utils/decant-pricing.util';
 
 /** Biến thể dung tích theo chuẩn Bảng 2.5 `volume` */
 export interface AdminProductVariant {
@@ -612,8 +617,16 @@ export class ProductsComponent implements OnInit {
         this.drawerCategoryId.set('CAT-UNISEX');
         this.drawerConcentration.set('EDP');
         this.drawerGender.set('UNISEX');
+        const defaultAnchor = { volumeMl: 100, priceVnd: 5400000 };
         this.drawerVariants.set([
-          { sku: 'NEW-10ML', name: '10ml', volumeMl: 10, price: 790000, stock: 25, isActive: true },
+          {
+            sku: 'NEW-10ML',
+            name: '10ml',
+            volumeMl: 10,
+            price: calculateDecantVariantPrice(10, defaultAnchor),
+            stock: 25,
+            isActive: true,
+          },
           { sku: 'NEW-50ML', name: '50ml', volumeMl: 50, price: 3200000, stock: 15, isActive: true },
           { sku: 'NEW-100ML', name: '100ml', volumeMl: 100, price: 5400000, stock: 10, isActive: true },
         ]);
@@ -705,17 +718,82 @@ export class ProductsComponent implements OnInit {
       return;
     }
 
+    const existing = this.drawerVariants();
+    const nextVol = suggestNextPerfumeVolume(existing.map((v) => v.volumeMl));
+    const anchor = resolveAnchorBottle(existing) ?? { volumeMl: 100, priceVnd: 5000000 };
+    const autoPrice = calculateDecantVariantPrice(nextVol, anchor);
+
     this.drawerVariants.update((vars) => [
       ...vars,
       {
-        sku: `${baseSku || 'AUT'}-${vars.length + 1}-30ML`,
-        name: '30ml',
-        volumeMl: 30,
-        price: 1850000,
-        stock: 20,
+        sku: `${baseSku || 'AUT'}-${nextVol}ML`,
+        name: `${nextVol}ml`,
+        volumeMl: nextVol,
+        price: autoPrice,
+        stock: nextVol >= 50 ? 10 : 25,
         isActive: true,
       },
     ]);
+  }
+
+  /**
+   * Tự động tính lại giá khi Admin thay đổi dung tích (ml) của một dòng biến thể nước hoa.
+   */
+  onVariantVolumeChange(index: number, rawVolume: number): void {
+    const volumeMl = Math.max(1, Number(rawVolume) || 1);
+    const current = this.drawerVariants();
+    const target = current[index];
+    if (!target) return;
+
+    target.volumeMl = volumeMl;
+    target.name = `${volumeMl}ml`;
+
+    if (this.drawerType() === 'perfumes') {
+      const otherVariants = current.filter((_, i) => i !== index);
+      const anchor = resolveAnchorBottle(otherVariants) ?? resolveAnchorBottle(current);
+      if (anchor && volumeMl < 50) {
+        target.price = calculateDecantVariantPrice(volumeMl, anchor);
+      }
+      const baseSku = (this.drawerName() || 'AUT')
+        .toUpperCase()
+        .replace(/[^A-Z0-9]/g, '')
+        .slice(0, 8);
+      if (!target.sku || /^(AUT|NEW|[A-Z0-9]{1,8})-\d+ML$/i.test(target.sku)) {
+        target.sku = `${baseSku || 'AUT'}-${volumeMl}ML`;
+      }
+    }
+
+    this.drawerVariants.set([...current]);
+  }
+
+  /**
+   * Áp dụng công thức tính giá chiết (hao hụt 4% + hệ số theo dung tích + phí vỏ/tem)
+   * cho toàn bộ các biến thể chiết (< 50ml) dựa trên chai Fullbox (≥ 50ml).
+   */
+  recalculateDecantPricesFromAnchor(): void {
+    if (this.drawerType() !== 'perfumes') return;
+    const current = this.drawerVariants();
+    const anchor = resolveAnchorBottle(current);
+    if (!anchor || anchor.volumeMl < 50) {
+      this.showToast('Cần có ít nhất 1 biến thể Fullbox (≥ 50ml, VD: 100ml) có giá bán để làm chuẩn tính giá chiết.');
+      return;
+    }
+
+    const updated = current.map((v) => {
+      if (Number(v.volumeMl) >= 50) {
+        return v;
+      }
+      return {
+        ...v,
+        price: calculateDecantVariantPrice(v.volumeMl, anchor),
+      };
+    });
+
+    this.drawerVariants.set(updated);
+    const perMl = Math.round(anchor.priceVnd / anchor.volumeMl).toLocaleString('vi-VN');
+    this.showToast(
+      `Đã tính lại giá các size chiết theo chai gốc ${anchor.volumeMl}ml (${perMl}₫/ml, hao hụt 4% + phí vỏ/tem).`
+    );
   }
 
   removeVariantRow(index: number): void {
