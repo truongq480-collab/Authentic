@@ -135,6 +135,21 @@ export class HomeComponent {
     this.startAutoSlideTimer();
   }
 
+  isNewArrivalsBanner(banner: Banner, index: number): boolean {
+    if (index === 1) return true;
+    const url = (banner.linkUrl || '').toLowerCase();
+    const title = (banner.title || '').toLowerCase();
+    return url.includes('sort=newest') || title.includes('sản phẩm mới') || title.includes('mới về');
+  }
+
+  getBannerEyebrow(banner: Banner, index: number): string {
+    return this.isNewArrivalsBanner(banner, index) ? 'SẢN PHẨM MỚI VỀ' : 'CHIẾN DỊCH NỔI BẬT';
+  }
+
+  getBannerCtaLabel(banner: Banner, index: number): string {
+    return this.isNewArrivalsBanner(banner, index) ? 'Mua ngay' : 'Khám phá ngay';
+  }
+
   onBannerClick(banner: Banner): void {
     const url = (banner.linkUrl || '').trim();
     if (!url) return;

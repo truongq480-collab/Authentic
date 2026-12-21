@@ -20,7 +20,7 @@
     <div class="container">
       <div class="hero-banner-slider__stage" [class.hero-banner-slider__stage--paused]="isSliderPaused()"
         (mouseenter)="isSliderPaused.set(true)" (mouseleave)="isSliderPaused.set(false)">
-        @for (slide of homeSliderBanners(); track slide.id) {
+        @for (slide of homeSliderBanners(); track slide.id; let idx = $index) {
         <div class="hero-banner-slider__slide"
           [class.hero-banner-slider__slide--active]="currentSliderBanner()?.id === slide.id"
           [attr.aria-hidden]="currentSliderBanner()?.id !== slide.id">
@@ -28,14 +28,14 @@
           <div class="hero-banner-slider__scrim" aria-hidden="true"></div>
 
           <div class="hero-banner-slider__content">
-            <span class="hero-banner-slider__eyebrow">CHIẾN DỊCH NỔI BẬT</span>
+            <span class="hero-banner-slider__eyebrow">{{ getBannerEyebrow(slide, idx) }}</span>
             <h1 class="hero-banner-slider__title">{{ slide.title }}</h1>
 
             @if (slide.linkUrl) {
             <div class="hero-banner-slider__actions">
               <button type="button" class="hero-banner-slider__cta" (click)="onBannerClick(slide)"
                 [attr.tabindex]="currentSliderBanner()?.id === slide.id ? 0 : -1">
-                <span>Khám phá ngay</span>
+                <span>{{ getBannerCtaLabel(slide, idx) }}</span>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"
                   aria-hidden="true">
                   <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -58,101 +58,15 @@
           <div class="hero-banner-slider__dots" role="tablist" aria-label="Chọn banner hiển thị">
             @for (b of homeSliderBanners(); track b.id; let i = $index) {
             <button type="button" class="hero-banner-slider__dot"
-              [class.hero-banner-slider__dot--active]="currentSliderBanner()?.id === b.id" (click)="selectSliderBanner(i)"
-              [attr.aria-label]="'Xem banner ' + (i + 1)" [attr.aria-selected]="currentSliderBanner()?.id === b.id"
-              role="tab">
+              [class.hero-banner-slider__dot--active]="currentSliderBanner()?.id === b.id"
+              (click)="selectSliderBanner(i)" [attr.aria-label]="'Xem banner ' + (i + 1)"
+              [attr.aria-selected]="currentSliderBanner()?.id === b.id" role="tab">
               <span class="hero-banner-slider__dot-fill" aria-hidden="true"></span>
             </button>
             }
           </div>
         </div>
         }
-      </div>
-    </div>
-  </section>
-  } @else {
-  <section class="editorial-hero">
-    <div class="container editorial-hero__inner">
-      <div class="editorial-hero__grid">
-        <!-- Cột trái: Tuyên ngôn nghệ thuật (Editorial Statement) -->
-        <div class="editorial-hero__statement">
-          <h1 class="editorial-hero__title">
-            Thưởng Hương <br />
-            Không Mua Mù
-          </h1>
-
-          <p class="editorial-hero__desc">
-            Chúng tôi chiết trực tiếp từng ống 2ml, 5ml và 10ml từ chai gốc chính hãng, giúp bạn dùng thử nhiều mùi
-            hương trước khi chọn chai lớn. Trải nghiệm mùi hương
-            chân thật trên da trọn một tuần trước khi bạn quyết định đầu tư một chai Fullbox đắt đỏ.
-          </p>
-
-          <!-- Dual Call to Actions -->
-          <div class="editorial-hero__actions">
-            <a routerLink="/products" class="btn-obsidian editorial-hero__btn-primary">
-              <span>Khám phá Sản phẩm</span>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                class="editorial-hero__btn-arrow">
-                <line x1="5" y1="12" x2="19" y2="12"></line>
-                <polyline points="12 5 19 12 12 19"></polyline>
-              </svg>
-            </a>
-          </div>
-
-          <!-- 3 Tangible Craftsmanship Proofs -->
-          <div class="editorial-hero__metas">
-            <div class="editorial-hero__meta-col">
-              <span class="editorial-hero__meta-num">Chai Gốc</span>
-              <span class="editorial-hero__meta-label">Mở mẻ chiết mỗi ngày</span>
-            </div>
-            <div class="editorial-hero__meta-divider"></div>
-            <div class="editorial-hero__meta-col">
-              <span class="editorial-hero__meta-num">100%</span>
-              <span class="editorial-hero__meta-label">Chiết kín khí từ chai gốc</span>
-            </div>
-            <div class="editorial-hero__meta-divider"></div>
-            <div class="editorial-hero__meta-col">
-              <span class="editorial-hero__meta-num">Chính Hãng</span>
-              <span class="editorial-hero__meta-label">Đầy đủ tem nhãn &amp; hóa đơn</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Cột phải: Visual Narrative Mosaic (2 ảnh lồng ghép) -->
-        <div class="editorial-hero__mosaic">
-          <!-- Ảnh chính 4:5 Baccarat 540 trên đá travertine (LCP Priority) -->
-          <div class="editorial-hero__main-frame">
-            <img [ngSrc]="heroMainImage" alt="Baccarat Rouge 540 Extrait de Parfum trên đá Travertine"
-              class="editorial-hero__main-img" fill priority />
-
-            <!-- Floating Olfactory Badge -->
-            <div class="editorial-hero__floating-card">
-              <div class="editorial-hero__floating-left">
-                <span class="editorial-hero__floating-icon-box">
-                  <svg viewBox="0 0 24 24" fill="currentColor" class="editorial-hero__floating-svg">
-                    <path
-                      d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z">
-                    </path>
-                  </svg>
-                </span>
-                <div class="editorial-hero__floating-text">
-                  <span class="editorial-hero__floating-tag">MẺ CHIẾT SÁNG NAY</span>
-                  <span class="editorial-hero__floating-title">Baccarat Rouge 540 Extrait</span>
-                </div>
-              </div>
-              <div class="editorial-hero__floating-right">
-                <span class="editorial-hero__floating-price-label">Chiết 10ml chuẩn</span>
-                <p class="editorial-hero__floating-price-val">890.000₫</p>
-              </div>
-            </div>
-          </div>
-
-          <!-- Staggered Accent Visual (Xoay 2.5 độ ở góc trên phải) -->
-          <div class="editorial-hero__accent-frame">
-            <img [ngSrc]="heroAccentImage" alt="Ống chiết thủy tinh nghệ nhân phun sương"
-              class="editorial-hero__accent-img" fill />
-          </div>
-        </div>
       </div>
     </div>
   </section>

@@ -111,7 +111,7 @@ export class ProductListComponent implements OnInit {
   });
 
   // Sort & Layout signals
-  readonly sortBy = signal<'popular' | 'bestseller' | 'price-asc' | 'price-desc' | 'rating'>('bestseller');
+  readonly sortBy = signal<'popular' | 'bestseller' | 'newest' | 'price-asc' | 'price-desc' | 'rating'>('bestseller');
   readonly gridCols = signal<3 | 4>(3);
 
   // Pagination signals
@@ -219,6 +219,19 @@ export class ProductListComponent implements OnInit {
         }
         if (params['category']) {
           this.selectedCategory.set(String(params['category']).trim());
+        }
+        if (params['sort']) {
+          const s = String(params['sort']).trim().toLowerCase();
+          if (
+            s === 'newest' ||
+            s === 'bestseller' ||
+            s === 'popular' ||
+            s === 'price-asc' ||
+            s === 'price-desc' ||
+            s === 'rating'
+          ) {
+            this.sortBy.set(s);
+          }
         }
         if (params['gender']) {
           const g = String(params['gender']).trim().toLowerCase();
@@ -427,6 +440,11 @@ export class ProductListComponent implements OnInit {
       }
       if (sort === 'rating') {
         return b.rating - a.rating;
+      }
+      if (sort === 'newest') {
+        const tA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+        const tB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+        return tB - tA;
       }
       if (sort === 'bestseller') {
         return (b.reviewCount || 0) - (a.reviewCount || 0);
@@ -926,7 +944,13 @@ export class ProductListComponent implements OnInit {
   }
 
   onSortChange(event: Event): void {
-    const val = (event.target as HTMLSelectElement).value as 'popular' | 'bestseller' | 'price-asc' | 'price-desc' | 'rating';
+    const val = (event.target as HTMLSelectElement).value as
+      | 'popular'
+      | 'bestseller'
+      | 'newest'
+      | 'price-asc'
+      | 'price-desc'
+      | 'rating';
     this.sortBy.set(val);
     this.currentPage.set(1);
   }

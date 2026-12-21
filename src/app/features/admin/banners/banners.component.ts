@@ -40,6 +40,7 @@ export interface TargetLinkOption {
 const PRESET_TARGET_LINKS: readonly TargetLinkOption[] = [
   { value: '', label: 'Không gắn liên kết' },
   { value: '/products', label: 'Tất cả sản phẩm (/products)' },
+  { value: '/products?sort=newest', label: 'Sản phẩm mới nhất (/products?sort=newest)' },
   { value: '/products?gender=nam', label: 'Nước hoa Nam (/products?gender=nam)' },
   { value: '/products?gender=nu', label: 'Nước hoa Nữ (/products?gender=nu)' },
   { value: '/products?gender=unisex', label: 'Nước hoa Unisex (/products?gender=unisex)' },
