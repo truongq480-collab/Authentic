@@ -3059,14 +3059,13 @@
 
   &__title {
     font-family: $font-serif;
-    font-size: 2rem;
-    font-weight: 600;
-    color: $color-obsidian;
+    font-size: 2.5rem; // 40px (đồng bộ với .bestsellers__title)
+    font-weight: 400;
+    color: #1c1c19;
     margin: 0 0 6px;
-    line-height: 1.2;
 
     @include mobile {
-      font-size: 1.625rem;
+      font-size: 1.75rem;
     }
   }
 
