@@ -401,7 +401,7 @@ export class PerfumeService {
         isAvailable: isActive,
         isActive,
       };
-    });
+    }).sort((a, b) => a.volumeMl - b.volumeMl);
   }
 
   /** Chuẩn hóa mảng ảnh sản phẩm chuẩn ERD Bảng 2.4 `product_image` */

@@ -69,8 +69,8 @@ export const DECANT_PRICING_TIERS: readonly DecantPricingTier[] = [
   { label: 'Chai chiết 20ml – 30ml', maxVolumeMl: 49, multiplier: 1.22, packagingFeeVnd: 20000 },
 ];
 
-/** Thứ tự gợi ý dung tích khi bấm "+ Thêm biến thể" trên trang Admin */
-export const STANDARD_PERFUME_VOLUMES_ML: readonly number[] = [2, 5, 10, 20, 30, 50, 100];
+/** 5 mốc dung tích chuẩn tự động (từ thấp đến cao): 2ml, 5ml, 10ml, 20ml, 100ml */
+export const STANDARD_PERFUME_VOLUMES_ML: readonly number[] = [2, 5, 10, 20, 100];
 
 /** Làm tròn số tiền VNĐ về bội số dễ đọc (mặc định 1.000₫) */
 export function roundCurrencyVnd(amount: number, roundTo: number = 1000): number {

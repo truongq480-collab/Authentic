@@ -66,8 +66,9 @@ describe('decant-pricing.util — Công thức tính giá nước hoa chiết th
     expect(anchor).toEqual({ volumeMl: 100, priceVnd: 5_400_000 });
   });
 
-  it('suggestNextPerfumeVolume chọn đúng dung tích chuẩn chưa tồn tại', () => {
-    expect(suggestNextPerfumeVolume([10, 50, 100])).toBe(2);
+  it('suggestNextPerfumeVolume chọn đúng dung tích chuẩn chưa tồn tại trong bộ 2/5/10/20/100ml', () => {
+    expect(suggestNextPerfumeVolume([10, 100])).toBe(2);
     expect(suggestNextPerfumeVolume([2, 5, 10, 100])).toBe(20);
+    expect(suggestNextPerfumeVolume([2, 5, 10, 20])).toBe(100);
   });
 });
