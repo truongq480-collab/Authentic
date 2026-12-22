@@ -66,4 +66,4 @@ For more information on using the Angular CLI, including detailed command refere
 | **truongq480-collab** | https://github.com/truongq480-collab |
 | **TrungAnhBH** | https://github.com/TrungAnhBH (Member) |
 | **phamtanan-collab** | https://github.com/phamtanan-collab (Member) |
-| **devdat4869** | https://github.com/devdat4869 |
+| **devdat4869** | https://github.com/devdat4869 (Member) |
