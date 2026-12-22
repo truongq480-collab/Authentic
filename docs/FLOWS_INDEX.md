@@ -82,3 +82,82 @@
 - **Dashboard Tổng quan:** `src/app/features/admin/dashboard/dashboard.component.ts` — Bộ lọc thời gian đồng bộ, biểu đồ doanh thu, cơ cấu 3 nhóm dung tích, Top 5 sản phẩm tồn kho thấp (bấm mở sửa trực tiếp), danh sách đơn cần xử lý.
 - **Cài đặt Cửa hàng:** `src/app/features/admin/settings/settings.component.ts` — Thông tin cửa hàng & bật/tắt cổng thanh toán.
 - **Backend Payment API:** `src/server/routes/payment-method.routes.ts`
+
+---
+
+## Bảng Tổng Hợp CRUD (Thêm · Sửa · Xóa) & Tên Biến Chi Tiết
+
+> Dự án áp dụng **Xóa mềm (`isActive: false` / `CANCELLED`)** cho các bảng có lịch sử giao dịch (`orders`, `users`, `perfumes`, `brands`, `categories`, `payment_methods`) theo chuẩn Mục 6 tài liệu ERD để không làm vỡ khóa ngoại hay mất lịch sử đơn hàng.
+
+### I. Phía Khách Hàng (Client CRUD)
+
+#### 1. Tài khoản & Hồ sơ (`[FLOW-01]`, `[FLOW-04]`) — `src/server/validations/auth.validation.ts`
+- **Đăng nhập (`POST /api/v1/auth/login`):** `identifier` *(email/SĐT)*, `password`, `rememberMe`
+- **Đăng ký (`POST /api/v1/auth/register`):** `name`, `email`, `phone`, `password`, `birthday`, `gender` *(`'female' | 'male' | 'other'`)*, `agreedToTerms`
+- **Sửa hồ sơ & Avatar (`PUT /api/v1/auth/me`):** `name`, `phone`, `avatar` / `avatarUrl`, `birthday`, `gender`, `primaryAddress`, `addresses`
+- **Đổi mật khẩu (`PUT /api/v1/auth/password`):** `currentPassword`, `newPassword`
+
+#### 2. Giỏ hàng (`[FLOW-03]`) — `src/server/validations/cart.validation.ts`
+- **Thêm vào giỏ (`POST /api/v1/cart`):** `userId`, `volumeId`, `productId`, `productName`, `brand`, `volumeMl`, `isDecant`, `quantity`, `unitPrice`, `thumbnail`
+- **Sửa số lượng (`PUT /api/v1/cart/:id`):** `id` *(param)*, `quantity`, `userId`
+- **Gộp giỏ Guest (`POST /api/v1/cart/sync`):** `userId`, `items[]` *(`cartItemId`, `volumeId`, `productId`, `volumeMl`, `quantity`, `unitPrice`...)*
+- **Xóa (`DELETE /api/v1/cart/:id` hoặc `DELETE /api/v1/cart`):** `id`
+
+#### 3. Yêu thích (`[FLOW-04]`) — `src/server/validations/favorite.validation.ts`
+- **Thêm / Bật tắt (`POST /api/v1/favorites`, `/toggle`):** `userId`, `productId`, `perfumeId`, `name`, `brand`, `notes`, `tag`, `decantPrice`, `image`
+- **Gộp Guest (`POST /api/v1/favorites/sync`):** `userId`, `items[]`
+- **Xóa (`DELETE /api/v1/favorites/:productId`):** `productId`
+
+#### 4. Sổ địa chỉ (`[FLOW-04]`) — `src/server/validations/shipping-address.validation.ts`
+- **Thêm / Sửa (`POST /api/v1/shipping-addresses`, `PUT /:id`):** `userId`, `receiverName` / `recipientName`, `receiverPhone` / `phone`, `receiverAddress` / `fullAddress`, `province`, `district`, `ward`, `streetAddress`, `addressType` *(`'home' | 'office' | 'salon'`)*, `isDefault`
+- **Đặt mặc định / Xóa (`PATCH /:id/default`, `DELETE /:id`):** `id`
+
+#### 5. Đơn hàng (`[FLOW-03]`, `[FLOW-08]`) — `src/server/validations/order.validation.ts`
+- **Tạo đơn (`POST /api/v1/orders`):**
+  - Thông tin đơn: `userId` *(bắt buộc)*, `orderChannel` *(`'ONLINE' | 'POS'`)*, `subtotal`, `discountAmount`, `voucherId`, `voucherCode`, `shippingFee`, `finalTotal`, `paymentMethod`, `paymentMethodId`, `paymentStatus` *(`'UNPAID' | 'PAID' | 'REFUNDED'`)*
+  - `customer`: `name`, `phone`, `email`, `shippingAddress`, `customerNote`
+  - `items[]`: `itemId`, `productId`, `volumeId`, `productName`, `brand`, `volumeMl`, `isDecant`, `quantity`, `unitPrice`, `totalPrice`, `image`
+- **Khách hủy đơn (`PATCH /api/v1/orders/:id/cancel`):** `id`, `cancelReason` *(tự động hoàn tồn kho)*
+- **Admin cập nhật trạng thái (`PATCH /api/v1/orders/:id/status`):** `id`, `status` *(`'PENDING' | 'CONFIRMED' | 'SHIPPING' | 'COMPLETED' | 'CANCELLED'`)*, `paymentStatus`
+
+#### 6. Đánh giá (`[FLOW-04]`, `[FLOW-09]`) — `src/server/validations/review.validation.ts`
+- **Tạo đánh giá (`POST /api/v1/reviews`):** `userId`, `userName`, `userAvatar`, `productId`, `orderDetailId` *(duy nhất — mỗi dòng đơn 1 review)*, `rating` *(1–5)*, `comment`, `images[]` *(tối đa 5 ảnh)*
+- **Khách sửa đánh giá (`PUT /api/v1/reviews/:id`):** `id`, `rating`, `comment`, `images[]`
+- **Admin ẩn/hiện (`PATCH /api/v1/reviews/:id/status`):** `id`, `isActive` *(hoặc `status: 'approved' | 'hidden'`)*
+- **Admin xóa (`DELETE /api/v1/reviews/:id`):** `id`
+
+---
+
+### II. Phía Quản Trị (Admin CRUD — `requireRole(['admin'])`)
+
+#### 7. Sản phẩm & Biến thể dung tích (`[FLOW-07]`) — `src/server/validations/perfume.validation.ts`
+- **Thêm / Sửa (`POST /api/v1/perfumes`, `PUT /:id`):**
+  - Sản phẩm: `id`, `name`, `brand`, `brandId`, `categoryId`, `concentration` *(`'EDC' | 'EDT' | 'EDP' | 'Parfum' | 'Extrait'`)*, `gender`, `description`, `thumbnail`, `images[]`, `scentFamily[]`, `scentNotes` *(`{ top[], middle[], base[] }`)*, `isActive`, `isHot`, `isFeatured`
+  - Biến thể `variants[]`: `id`, `sku`, `barcode`, `label`, `volumeMl`, `isDecant`, `price`, `costPrice`, `stock`, `isAvailable`, `isActive`
+  - Ảnh `productImages[]`: `id`, `link`, `isPrimary`, `sortOrder`
+- **Ẩn/Hiện & Xóa (`PUT /:id`, `DELETE /:id`):** `id`, `isActive`
+
+#### 8. Thương hiệu, Danh mục & Nhóm hương (`[FLOW-07]`)
+- **Thương hiệu (`brand.validation.ts`):** `id`, `name`, `country`, `foundedYear`, `description`, `logo`, `banner`, `story`, `isActive`
+- **Danh mục (`category.validation.ts`):** `id`, `name`, `slug`, `description`, `image`, `isActive`
+- **Nhóm hương (`fragrance-group.validation.ts`):** `id`, `name`, `slug`, `isActive`
+
+#### 9. Khách hàng & Nhân viên POS (`[FLOW-09]`) — `src/server/validations/user.validation.ts`
+- **Tạo nhân viên POS (`POST /api/v1/users/staff`):** `name`, `email`, `phone`, `password`
+- **Khóa / Mở khóa (`PATCH /api/v1/users/:id/status`):** `id`, `isActive`
+
+#### 10. Mã giảm giá (`[FLOW-09]`) — `src/server/validations/voucher.validation.ts`
+- **Thêm / Sửa (`POST /api/v1/vouchers`, `PATCH /:id`):** `id`, `code`, `title`, `description`, `discountType` *(`'PERCENT' | 'FIXED'`)*, `discountValue`, `minOrderValue`, `maxDiscount`, `usageLimit`, `startDate`, `expiryDate` / `endDate`, `isActive`
+- **Xóa (`DELETE /api/v1/vouchers/:id`):** `id`
+
+#### 11. Banner Quảng cáo (`[FLOW-09]`) — `src/server/validations/banner.validation.ts`
+- **Thêm / Sửa (`POST /api/v1/banners`, `PATCH /:id`):** `title`, `image`, `linkUrl`, `position` *(`'HOME_SLIDER' | 'HOME_MIDDLE' | 'SIDEBAR'`)*, `sortOrder`, `startDate`, `endDate`, `isActive`
+- **Xóa (`DELETE /api/v1/banners/:id`):** `id`
+
+#### 12. Bài viết Blog (`[FLOW-09]`) — `src/server/validations/article.validation.ts`
+- **Thêm / Sửa (`POST /api/v1/articles`, `PATCH /:id`):** `id`, `title`, `slug`, `summary` / `excerpt`, `content`, `image` / `thumbnail`, `category`, `author`, `tags[]`, `readTimeMinutes`, `isActive`, `isPublished`
+- **Xóa (`DELETE /api/v1/articles/:id`):** `id`
+
+#### 13. Phương thức thanh toán (`[FLOW-10]`) — `src/server/validations/payment-method.validation.ts`
+- **Thêm / Sửa (`POST /api/v1/payment-methods`, `PATCH /:id`):** `id`, `code` *(`'VIETQR' | 'COD' | 'CASH'`)*, `name`, `description`, `icon`, `displayOrder`, `instructions`, `isActive`
+- **Bật / Tắt nhanh (`PATCH /:id/toggle`):** `id`, `isActive`
