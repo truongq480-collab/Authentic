@@ -57,3 +57,13 @@ Angular CLI does not come with an end-to-end testing framework by default. You c
 ## Additional Resources
 
 For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+
+
+## Contributors
+
+| GitHub | Profile |
+| :--- | :--- |
+| **truongq480-collab** | https://github.com/truongq480-collab |
+| **TrungAnhBH** | https://github.com/TrungAnhBH |
+| **phamtanan-collab** | https://github.com/phamtanan-collab |
+| **devdat4869** | https://github.com/devdat4869 |
