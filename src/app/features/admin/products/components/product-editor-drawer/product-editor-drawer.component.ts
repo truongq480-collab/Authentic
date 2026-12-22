@@ -1,3 +1,4 @@
+// [FLOW-07] Quản lý Sản phẩm & Giá chiết — Popup dùng chung sửa sản phẩm, tự tính giá chiết từ Fullbox 100ml & chọn Nhóm hương
 /**
  * @file product-editor-drawer.component.ts
  * @description Modal chỉnh sửa / thêm mới Sản Phẩm & Biến Thể Dung Tích dùng chung 100% giữa

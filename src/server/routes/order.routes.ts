@@ -1,3 +1,4 @@
+// [FLOW-03] Giỏ hàng & Thanh toán (CORE) — REST API /api/v1/orders (requireAuth + Zod validate)
 /**
  * @file order.routes.ts
  * @description Định nghĩa các RESTful routes cho đơn hàng Online & POS (chuẩn bảo mật OWASP & ERD 3.3).

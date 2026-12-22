@@ -1,3 +1,4 @@
+// [FLOW-05] Nội dung & Khuyến mãi — Trang Ưu đãi & Săn mã Voucher (/promotions)
 import {
   Component,
   ChangeDetectionStrategy,

@@ -1,3 +1,4 @@
+// [FLOW-08] Xử lý Đơn hàng (Admin) — Quản lý tập trung đơn Online & POS, chuyển trạng thái & xuất CSV (/admin/orders)
 /**
  * @file orders.component.ts
  * @description Quản Lý Đơn Hàng & Giao Nhận (Admin Orders Management).

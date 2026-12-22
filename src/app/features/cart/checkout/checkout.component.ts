@@ -1,3 +1,4 @@
+// [FLOW-03] Giỏ hàng & Thanh toán (CORE) — Trang Thanh toán (/checkout): địa chỉ, VietQR/COD, đặt đơn & xác nhận
 /**
  * @file checkout.component.ts
  * @description Trình điều khiển trang Giao Hàng & Thanh Toán Cao Cấp (Haute Parfumerie Checkout Step 2)

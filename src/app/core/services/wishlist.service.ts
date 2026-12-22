@@ -1,3 +1,4 @@
+// [FLOW-04] Tài khoản & Hậu mãi — Service Yêu thích (Guest localStorage & tự gộp lên MongoDB khi đăng nhập)
 /**
  * @file wishlist.service.ts
  * @description Centralized Reactive Wishlist Service cho Authentic Haute Parfumerie.

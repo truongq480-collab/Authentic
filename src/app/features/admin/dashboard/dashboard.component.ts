@@ -1,3 +1,4 @@
+// [FLOW-10] Báo cáo & Cài đặt (Admin) — Dashboard doanh thu đồng bộ bộ lọc, cơ cấu 3 nhóm dung tích & Top 5 tồn kho thấp
 /**
  * @file dashboard.component.ts
  * @description Tổng quan Hoạt Động Kinh Doanh & Vận Hành (Admin Dashboard).

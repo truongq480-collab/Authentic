@@ -1,3 +1,4 @@
+// [FLOW-01] Xác thực & Phân quyền — REST API /api/v1/auth (login, register, me, password)
 /**
  * @file auth.routes.ts
  * @description Định tuyến API Xác thực (/api/v1/auth) cho Authentic Haute Parfumerie (có Rate Limiting OWASP A07).

@@ -1,3 +1,4 @@
+// [FLOW-04] Tài khoản & Hậu mãi — Trung tâm tài khoản (/profile): hồ sơ, Avatar, sổ địa chỉ, đơn hàng, yêu thích
 /**
  * @file profile.component.ts
  * @description Trung Tâm Hội Viên Thượng Khách & Quản Lý Hồ Sơ Cá Nhân (Salon Privé Profile).

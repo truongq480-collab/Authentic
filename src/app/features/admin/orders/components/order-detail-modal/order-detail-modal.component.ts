@@ -1,3 +1,4 @@
+// [FLOW-08] Xử lý Đơn hàng (Admin) — Popup chi tiết đơn hàng dùng chung (Dashboard & Orders)
 import {
   Component,
   ChangeDetectionStrategy,

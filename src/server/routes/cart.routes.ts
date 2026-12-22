@@ -1,3 +1,4 @@
+// [FLOW-03] Giỏ hàng & Thanh toán (CORE) — REST API /api/v1/cart (đồng bộ giỏ hàng theo user)
 /**
  * @file cart.routes.ts
  * @description Định nghĩa các RESTful routes cho giỏ hàng trên máy chủ (Bảng 1.4 ERD: cart).

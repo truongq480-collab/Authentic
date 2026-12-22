@@ -1,3 +1,4 @@
+// [FLOW-09] Marketing & CRM (Admin) — Quản trị Bài viết Blog (/admin/blog-cms)
 /**
  * @file blog-cms.component.ts
  * @description Quản Trị Tin Tức & Bài Viết (Admin News & Editorial CMS).

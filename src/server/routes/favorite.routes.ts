@@ -1,3 +1,4 @@
+// [FLOW-04] Tài khoản & Hậu mãi — REST API /api/v1/favorites (lưu & đồng bộ danh sách yêu thích)
 /**
  * @file favorite.routes.ts
  * @description Định nghĩa các RESTful routes cho sản phẩm yêu thích (Bảng 1.3 ERD: favorites).

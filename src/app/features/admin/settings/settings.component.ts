@@ -1,3 +1,4 @@
+// [FLOW-10] Báo cáo & Cài đặt (Admin) — Cấu hình thông tin cửa hàng & bật/tắt Phương thức thanh toán (/admin/settings)
 /**
  * @file settings.component.ts
  * @description Quản trị Phương Thức Thanh Toán Động (Bảng 3.1 ERD: payment_methods)

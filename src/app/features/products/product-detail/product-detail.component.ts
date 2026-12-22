@@ -1,3 +1,4 @@
+// [FLOW-02] Khám phá & Sản phẩm — Chi tiết sản phẩm PDP, chọn dung tích 2ml-100ml, 3 tầng hương & đánh giá
 import {
   Component,
   ChangeDetectionStrategy,

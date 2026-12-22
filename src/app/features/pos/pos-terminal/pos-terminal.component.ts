@@ -1,3 +1,4 @@
+// [FLOW-06] Bán hàng tại quầy POS — Màn hình POS (/pos): tách Nước hoa/Bộ Quà Tặng, popup biến thể, chốt đơn & in K80
 /**
  * @file pos-terminal.component.ts
  * @description Trạm Thu Ngân POS 1 Trang Duy Nhất (Single-Page Full-Viewport 100vh) cho AUTHENTIC Haute Parfumerie.

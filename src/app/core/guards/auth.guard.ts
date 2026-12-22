@@ -1,3 +1,4 @@
+// [FLOW-01] Xác thực & Phân quyền — Guard chặn Guest vào /checkout và mở Auth Modal
 /**
  * @file auth.guard.ts
  * @description Functional Guard bảo vệ các trang dữ liệu cá nhân (Salon Privé, Profile, Checkout).

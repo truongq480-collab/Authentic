@@ -1,3 +1,4 @@
+// [FLOW-03] Giỏ hàng & Thanh toán (CORE) — Service quản lý giỏ Guest/User, Voucher tự động & đồng bộ MongoDB
 /**
  * @file cart.service.ts
  * @description Service quản lý giỏ hàng trực tuyến (E-commerce Online Cart)

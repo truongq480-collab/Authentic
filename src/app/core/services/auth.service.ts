@@ -1,3 +1,4 @@
+// [FLOW-01] Xác thực & Phân quyền — Service đăng nhập, đăng ký, JWT & tự gộp giỏ hàng Guest
 /**
  * @file auth.service.ts
  * @description Centralized Authentication & Privé Club Membership Service cho Authentic Haute Parfumerie.

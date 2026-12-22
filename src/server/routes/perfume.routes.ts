@@ -1,3 +1,4 @@
+// [FLOW-02] Khám phá & Sản phẩm — REST API /api/v1/perfumes (CRUD sản phẩm & biến thể dung tích)
 /**
  * @file perfume.routes.ts
  * @description Định nghĩa các RESTful routes cho danh mục nước hoa.

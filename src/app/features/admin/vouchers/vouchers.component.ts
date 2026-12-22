@@ -1,3 +1,4 @@
+// [FLOW-09] Marketing & CRM (Admin) — Quản lý Mã giảm giá Voucher (/admin/vouchers)
 /**
  * @file vouchers.component.ts
  * @description Quản Lý Mã Giảm Giá (Admin Vouchers Management).
@@ -519,7 +520,7 @@ export class VouchersComponent implements OnInit {
 
   copyCode(code: string): void {
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
-      navigator.clipboard.writeText(code).catch(() => {});
+      navigator.clipboard.writeText(code).catch(() => { });
     }
     this.showToast(`Đã sao chép mã ${code}.`);
   }

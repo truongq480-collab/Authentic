@@ -1,3 +1,4 @@
+// [FLOW-02] Khám phá & Sản phẩm — Thẻ sản phẩm dùng chung toàn Storefront + khay Quick-Add
 import { Component, ChangeDetectionStrategy, input, output, computed } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PerfumeVariant, Product } from '../../../core/models/product.model';

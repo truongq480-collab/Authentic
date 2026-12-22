@@ -1,3 +1,4 @@
+// [FLOW-10] Báo cáo & Cài đặt (Admin) — REST API /api/v1/payment-methods (quản lý cổng thanh toán động)
 /**
  * @file payment-method.routes.ts
  * @description Định nghĩa các RESTful routes cho phương thức thanh toán động (Bảng 3.1 ERD).

@@ -1,3 +1,4 @@
+// [FLOW-09] Marketing & CRM (Admin) — Quản lý Banner quảng cáo Trang chủ (/admin/banners)
 /**
  * @file banners.component.ts
  * @description Quản lý Banner Quảng Cáo (Bảng 4.2 `banner` trong ERD 19 bảng).

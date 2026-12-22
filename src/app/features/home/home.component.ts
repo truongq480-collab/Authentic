@@ -1,3 +1,4 @@
+// [FLOW-02] Khám phá & Sản phẩm — Trang chủ Storefront (Banner động, Bestsellers, Sản phẩm mới, Đánh giá)
 import { Component, ChangeDetectionStrategy, inject, signal, computed, DestroyRef } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { DatePipe } from '@angular/common';
@@ -172,14 +173,6 @@ export class HomeComponent {
       this.router.navigateByUrl(url);
     }
   }
-
-  /** URL ảnh Hero Baccarat 540 chính */
-  readonly heroMainImage =
-    '/images/hero-main-authentic.jpg';
-
-  /** URL ảnh Hero ống chiết nghệ nhân */
-  readonly heroAccentImage =
-    '/images/hero-decant-authentic.jpg';
 
   // Dữ liệu thủ công tĩnh từ models
   readonly craftPerks: AtelierCraftPerk[] = HOME_CRAFT_PERKS;

@@ -1,3 +1,4 @@
+// [FLOW-07] Quản lý Sản phẩm & Giá chiết — Trang Quản trị Sản phẩm (/admin/products): thêm/sửa/ẩn hiện
 /**
  * @file products.component.ts
  * @description Quản lý Danh mục Sản Phẩm & Biến Thể Dung Tích (Admin Products & Volume Variants).

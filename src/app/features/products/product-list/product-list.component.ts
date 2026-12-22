@@ -1,3 +1,4 @@
+// [FLOW-02] Khám phá & Sản phẩm — Danh mục nước hoa, bộ lọc, tìm kiếm & phân trang (/products)
 import { Component, ChangeDetectionStrategy, signal, computed, inject, OnInit, DestroyRef, effect } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, ActivatedRoute, RouterLink } from '@angular/router';

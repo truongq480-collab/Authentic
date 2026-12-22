@@ -1,3 +1,4 @@
+// [FLOW-04] Tài khoản & Hậu mãi — REST API /api/v1/reviews (tạo/sửa đánh giá theo ERD 3.5 & Admin kiểm duyệt)
 /**
  * @file review.routes.ts
  * @description Định nghĩa các RESTful routes cho đánh giá sản phẩm (Verified Reviews — ERD 3.5 & 3.6).

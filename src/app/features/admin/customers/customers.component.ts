@@ -1,3 +1,4 @@
+// [FLOW-09] Marketing & CRM (Admin) — Quản lý Khách hàng & Nhân viên POS (/admin/customers)
 /**
  * @file customers.component.ts
  * @description Quản Lý Khách Hàng (Admin Customers Management).

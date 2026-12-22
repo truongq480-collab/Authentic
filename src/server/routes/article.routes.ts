@@ -1,3 +1,4 @@
+// [FLOW-05] Nội dung & Khuyến mãi — REST API /api/v1/articles (bài viết tin tức/kiến thức)
 /**
  * @file article.routes.ts
  * @description Định nghĩa các RESTful routes cho Tin tức & Bài viết (/api/v1/articles) kèm RBAC Admin & Zod Validation.

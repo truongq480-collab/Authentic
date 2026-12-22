@@ -1,3 +1,4 @@
+// [FLOW-06] Bán hàng tại quầy POS — Service giỏ hàng tại quầy & tạm giữ đơn POS
 /**
  * @file pos-cart.service.ts
  * @description Service quản lý giỏ hàng bán lẻ tại quầy POS (Cashier Terminal),

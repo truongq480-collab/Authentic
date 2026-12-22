@@ -1,3 +1,4 @@
+// [FLOW-09] Marketing & CRM (Admin) — Kiểm duyệt Đánh giá khách hàng (/admin/reviews)
 /**
  * @file reviews.component.ts
  * @description Quản Lý & Kiểm Duyệt Đánh Giá Khách Hàng (Admin Reviews Moderation).

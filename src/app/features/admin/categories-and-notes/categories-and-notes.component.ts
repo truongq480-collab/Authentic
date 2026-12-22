@@ -1,3 +1,4 @@
+// [FLOW-07] Quản lý Sản phẩm & Giá chiết — Quản lý Thương hiệu, Danh mục (kèm ảnh) & Nhóm hương (/admin/categories-and-notes)
 /**
  * @file categories-and-notes.component.ts
  * @description Quản Lý Thương Hiệu, Danh Mục & Nốt Hương (Admin Brands, Categories & Fragrance Notes).

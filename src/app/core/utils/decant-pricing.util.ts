@@ -1,3 +1,4 @@
+// [FLOW-07] Quản lý Sản phẩm & Giá chiết — Công thức tự động tính giá chiết 2ml/5ml/10ml/20ml từ giá Fullbox
 /**
  * @file decant-pricing.util.ts
  * @description Bộ công cụ tính toán giá bán nước hoa chiết tự động theo dung tích

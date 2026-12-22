@@ -1,3 +1,4 @@
+// [FLOW-05] Nội dung & Khuyến mãi — Trang Kiến thức hương thơm (/knowledge)
 import { Component, ChangeDetectionStrategy, signal, computed, inject, OnInit, DestroyRef } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';

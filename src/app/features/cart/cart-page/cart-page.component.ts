@@ -1,3 +1,4 @@
+// [FLOW-03] Giỏ hàng & Thanh toán (CORE) — Trang Giỏ hàng (/cart): đổi dung tích, áp Voucher, chặn Guest thanh toán
 /**
  * @file cart-page.component.ts
  * @description Trình điều khiển Giỏ Hàng Tuyển Chọn (Haute Parfumerie Master Cart).

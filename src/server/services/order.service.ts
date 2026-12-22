@@ -1,3 +1,4 @@
+// [FLOW-03] Giỏ hàng & Thanh toán (CORE) — Nghiệp vụ tạo đơn, kiểm tra Voucher, trừ kho nguyên tử & hoàn kho khi hủy
 /**
  * @file order.service.ts
  * @description Service xử lý nghiệp vụ đơn hàng Online, POS, xác thực giá & voucher phía máy chủ (Server-side Pricing),
